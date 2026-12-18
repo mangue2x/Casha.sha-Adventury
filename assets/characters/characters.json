@@ -1,0 +1,215 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "rows": [
+    "down",
+    "up",
+    "right",
+    "left"
+  ],
+  "columns": [
+    "idle_0",
+    "idle_1",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+  ],
+  "animations": {
+    "idle": {
+      "columns": [
+        0,
+        1
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "walk": {
+      "columns": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "fps": 8,
+      "loop": true
+    }
+  },
+  "options": {
+    "race": [
+      "humano",
+      "sylvan",
+      "feral",
+      "aquaris",
+      "terrano",
+      "umbrano"
+    ],
+    "skin": [
+      "humano_claro",
+      "humano_medio",
+      "humano_escuro",
+      "sylvan",
+      "terrano",
+      "umbrano",
+      "feral",
+      "aquaris"
+    ],
+    "hair": [
+      "curto",
+      "longo",
+      "espetado",
+      "careca"
+    ],
+    "hair_color": [
+      "preto",
+      "castanho",
+      "ruivo",
+      "loiro",
+      "branco",
+      "verde",
+      "azul",
+      "rosa"
+    ],
+    "headwear": [
+      "capuz",
+      "elmo",
+      "chapeu",
+      "chapeu_mago",
+      "nenhum"
+    ],
+    "outfit": [
+      "tunica",
+      "manto",
+      "armadura",
+      "colete"
+    ],
+    "cloth": [
+      "vermelho",
+      "azul",
+      "verde",
+      "roxo",
+      "marrom",
+      "cinza",
+      "teal"
+    ],
+    "gear": [
+      "ferro",
+      "couro",
+      "vermelho",
+      "palha",
+      "roxo",
+      "verde"
+    ],
+    "accessory": [
+      "cachecol",
+      "capa",
+      "nenhum"
+    ],
+    "eye": [
+      "preto",
+      "brilho",
+      "azul"
+    ]
+  },
+  "cast": [
+    {
+      "id": "aprendiz_ardor",
+      "race": "humano",
+      "skin": "humano_medio",
+      "hair": "curto",
+      "hair_color": "castanho",
+      "headwear": "capuz",
+      "outfit": "manto",
+      "cloth": "vermelho",
+      "gear": "ferro",
+      "accessory": "nenhum"
+    },
+    {
+      "id": "batedor_sylvan",
+      "race": "sylvan",
+      "skin": "sylvan",
+      "hair": "longo",
+      "hair_color": "loiro",
+      "headwear": "nenhum",
+      "outfit": "tunica",
+      "cloth": "verde",
+      "gear": "verde",
+      "accessory": "cachecol"
+    },
+    {
+      "id": "guarda_terrano",
+      "race": "terrano",
+      "skin": "terrano",
+      "hair": "curto",
+      "hair_color": "preto",
+      "headwear": "elmo",
+      "outfit": "armadura",
+      "cloth": "cinza",
+      "gear": "ferro",
+      "accessory": "capa"
+    },
+    {
+      "id": "mistico_umbrano",
+      "race": "umbrano",
+      "skin": "umbrano",
+      "hair": "longo",
+      "hair_color": "branco",
+      "headwear": "nenhum",
+      "outfit": "manto",
+      "cloth": "roxo",
+      "gear": "roxo",
+      "accessory": "nenhum",
+      "eye": "brilho"
+    },
+    {
+      "id": "cacador_feral",
+      "race": "feral",
+      "skin": "feral",
+      "hair": "curto",
+      "hair_color": "ruivo",
+      "headwear": "nenhum",
+      "outfit": "colete",
+      "cloth": "marrom",
+      "gear": "vermelho",
+      "accessory": "cachecol"
+    },
+    {
+      "id": "maruja_aquaris",
+      "race": "aquaris",
+      "skin": "aquaris",
+      "hair": "longo",
+      "hair_color": "azul",
+      "headwear": "nenhum",
+      "outfit": "tunica",
+      "cloth": "teal",
+      "gear": "couro",
+      "accessory": "nenhum"
+    },
+    {
+      "id": "viajante_piratobas",
+      "race": "humano",
+      "skin": "humano_escuro",
+      "hair": "curto",
+      "hair_color": "preto",
+      "headwear": "chapeu",
+      "outfit": "colete",
+      "cloth": "azul",
+      "gear": "palha",
+      "accessory": "capa"
+    },
+    {
+      "id": "alquimista_ludegreens",
+      "race": "humano",
+      "skin": "humano_claro",
+      "hair": "espetado",
+      "hair_color": "rosa",
+      "headwear": "chapeu_mago",
+      "outfit": "manto",
+      "cloth": "verde",
+      "gear": "couro",
+      "accessory": "nenhum"
+    }
+  ]
+}
