@@ -20,12 +20,13 @@ func _ready() -> void:
 			failures.append("%s: não carregou (erro de script)" % file)
 			print("FAIL %s (não carregou)" % file)
 			continue
-		var suite: Variant = script.new()
-		if not (suite is TestCase):
+		var instance: Variant = script.new()
+		if not (instance is TestCase):
 			total += 1
 			failures.append("%s: não estende TestCase" % file)
 			print("FAIL %s (não estende TestCase)" % file)
 			continue
+		var suite: TestCase = instance
 		for m in suite.get_method_list():
 			var name: String = m.name
 			if not name.begins_with("test_"):
