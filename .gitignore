@@ -1,0 +1,17 @@
+# Godot 4
+.godot/
+.import/
+*.translation
+export_presets.cfg.local
+/build/
+/exports/
+*.apk
+*.aab
+*.ipa
+*.tmp
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.swp
