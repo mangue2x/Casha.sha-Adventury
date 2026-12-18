@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "category": "companions",
+  "owner_agent": 7,
+  "note": "GDD §6. Cada espécie exige Quest de Vinculação. Começar por Brask.",
+  "entries": [
+    {
+      "id": "brask",
+      "name": "Brask",
+      "element": "fogo",
+      "identity": "Pequeno espírito flamejante."
+    },
+    {
+      "id": "glacim",
+      "name": "Glacim",
+      "element": "gelo",
+      "identity": "Cristal vivo."
+    },
+    {
+      "id": "mossu",
+      "name": "Mossu",
+      "element": "natureza",
+      "identity": "Cogumelo ambulante."
+    },
+    {
+      "id": "noxu",
+      "name": "Noxu",
+      "element": "sombra",
+      "identity": "Espírito flutuante."
+    },
+    {
+      "id": "zipp",
+      "name": "Zipp",
+      "element": "eletricidade",
+      "identity": "Ave faiscante."
+    },
+    {
+      "id": "bluum",
+      "name": "Bluum",
+      "element": "agua",
+      "identity": "Ser aquático."
+    },
+    {
+      "id": "rokk",
+      "name": "Rokk",
+      "element": "terra",
+      "identity": "Pedra animada."
+    },
+    {
+      "id": "lumii",
+      "name": "Lumii",
+      "element": "luz",
+      "identity": "Estrela flutuante."
+    },
+    {
+      "id": "voryx",
+      "name": "Voryx",
+      "element": "caos",
+      "identity": "Entidade misteriosa."
+    }
+  ]
+}

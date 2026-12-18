@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "category": "races",
+  "owner_agent": 3,
+  "note": "GDD §3. Bônus numéricos a definir pelo Agente 03.",
+  "entries": [
+    {
+      "id": "humano",
+      "name": "Humano",
+      "identity": "Equilíbrio e adaptação."
+    },
+    {
+      "id": "sylvan",
+      "name": "Sylvan",
+      "identity": "Agilidade e vínculo natural."
+    },
+    {
+      "id": "terrano",
+      "name": "Terrano",
+      "identity": "Força, defesa e terra."
+    },
+    {
+      "id": "umbrano",
+      "name": "Umbrano",
+      "identity": "Espírito, inteligência e sombra."
+    },
+    {
+      "id": "feral",
+      "name": "Feral",
+      "identity": "Percepção e velocidade."
+    },
+    {
+      "id": "aquaris",
+      "name": "Aquaris",
+      "identity": "Suporte, resistência aquática."
+    }
+  ]
+}

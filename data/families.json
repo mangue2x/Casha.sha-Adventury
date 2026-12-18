@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "category": "families",
+  "owner_agent": 3,
+  "note": "GDD §15. 20 famílias. chance_bp por família; soma 10000.",
+  "entries": [
+    {
+      "id": "julius",
+      "name": "Julius",
+      "rarity": "lendaria",
+      "chance_bp": 50
+    },
+    {
+      "id": "romulus",
+      "name": "Romulus",
+      "rarity": "lendaria",
+      "chance_bp": 50
+    },
+    {
+      "id": "liras",
+      "name": "Liras",
+      "rarity": "epica",
+      "chance_bp": 300
+    },
+    {
+      "id": "nerysters",
+      "name": "Nerysters",
+      "rarity": "epica",
+      "chance_bp": 300
+    },
+    {
+      "id": "henbraicos",
+      "name": "Henbraicos",
+      "rarity": "epica",
+      "chance_bp": 300
+    },
+    {
+      "id": "rodrigues",
+      "name": "Rodrigues",
+      "rarity": "rara",
+      "chance_bp": 400
+    },
+    {
+      "id": "valkyrios",
+      "name": "Valkyrios",
+      "rarity": "rara",
+      "chance_bp": 400
+    },
+    {
+      "id": "tururures",
+      "name": "Tururures",
+      "rarity": "rara",
+      "chance_bp": 400
+    },
+    {
+      "id": "pompozos",
+      "name": "Pompozos",
+      "rarity": "rara",
+      "chance_bp": 400
+    },
+    {
+      "id": "matheuses",
+      "name": "Matheuses",
+      "rarity": "rara",
+      "chance_bp": 400
+    },
+    {
+      "id": "nicolos",
+      "name": "Nicolos",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "sousas",
+      "name": "Sousas",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "pherlaros",
+      "name": "Pherlaros",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "joseres",
+      "name": "Joséres",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "carloz",
+      "name": "Carloz",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "mauricius",
+      "name": "Mauricius",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "gomester",
+      "name": "Gomester",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "isabelos",
+      "name": "Isabelos",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "malutes",
+      "name": "Malutes",
+      "rarity": "comum",
+      "chance_bp": 700
+    },
+    {
+      "id": "tavaroz",
+      "name": "Tavaroz",
+      "rarity": "comum",
+      "chance_bp": 700
+    }
+  ]
+}

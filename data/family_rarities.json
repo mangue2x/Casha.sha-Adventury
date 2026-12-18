@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "category": "family_rarities",
+  "owner_agent": 3,
+  "note": "GDD §15. chance_bp em pontos-base (10000 = 100%). Sorteio: raridade primeiro, depois família com chance igual dentro dela.",
+  "entries": [
+    {
+      "id": "lendaria",
+      "name": "Lendária",
+      "chance_bp": 100,
+      "resistance_pct": 12,
+      "learning_pct": 15,
+      "affinity_pct": 10,
+      "origin_difficulty": "facilitada"
+    },
+    {
+      "id": "epica",
+      "name": "Épica",
+      "chance_bp": 900,
+      "resistance_pct": 8,
+      "learning_pct": 10,
+      "affinity_pct": 6,
+      "origin_difficulty": "moderada"
+    },
+    {
+      "id": "rara",
+      "name": "Rara",
+      "chance_bp": 2000,
+      "resistance_pct": 4,
+      "learning_pct": 5,
+      "affinity_pct": 3,
+      "origin_difficulty": "normal"
+    },
+    {
+      "id": "comum",
+      "name": "Comum",
+      "chance_bp": 7000,
+      "resistance_pct": 0,
+      "learning_pct": 0,
+      "affinity_pct": 0,
+      "origin_difficulty": "desafiadora"
+    }
+  ]
+}

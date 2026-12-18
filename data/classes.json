@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "category": "classes",
+  "owner_agent": 3,
+  "note": "GDD §4. Classe calculada por pares de atributos + talento + afinidade (Agente 03). Desempate determinístico.",
+  "entries": [
+    {
+      "id": "guerreiro",
+      "name": "Guerreiro",
+      "primary": "for",
+      "secondary": "des"
+    },
+    {
+      "id": "guardiao",
+      "name": "Guardião",
+      "primary": "vit",
+      "secondary": "for"
+    },
+    {
+      "id": "alquimista",
+      "name": "Alquimista",
+      "primary": "int",
+      "secondary": "sor"
+    },
+    {
+      "id": "espiritualista",
+      "name": "Espiritualista",
+      "primary": "esp",
+      "secondary": "int"
+    },
+    {
+      "id": "cacador",
+      "name": "Caçador",
+      "primary": "agi",
+      "secondary": "des"
+    },
+    {
+      "id": "explorador",
+      "name": "Explorador",
+      "primary": "agi",
+      "secondary": "sor"
+    },
+    {
+      "id": "curandeiro",
+      "name": "Curandeiro",
+      "primary": "esp",
+      "secondary": "vit"
+    },
+    {
+      "id": "arcanista",
+      "name": "Arcanista",
+      "primary": "int",
+      "secondary": "esp"
+    },
+    {
+      "id": "duelista",
+      "name": "Duelista",
+      "primary": "des",
+      "secondary": "for"
+    }
+  ]
+}

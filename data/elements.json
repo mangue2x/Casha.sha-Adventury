@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "category": "elements",
+  "owner_agent": 5,
+  "note": "GDD §5/§6/§7. Combinações elementais ficam em recipes/combos (Agente 05).",
+  "entries": [
+    {
+      "id": "fogo",
+      "name": "Fogo"
+    },
+    {
+      "id": "gelo",
+      "name": "Gelo"
+    },
+    {
+      "id": "natureza",
+      "name": "Natureza"
+    },
+    {
+      "id": "sombra",
+      "name": "Sombra"
+    },
+    {
+      "id": "eletricidade",
+      "name": "Eletricidade"
+    },
+    {
+      "id": "agua",
+      "name": "Água"
+    },
+    {
+      "id": "terra",
+      "name": "Terra"
+    },
+    {
+      "id": "luz",
+      "name": "Luz"
+    },
+    {
+      "id": "caos",
+      "name": "Caos"
+    },
+    {
+      "id": "vento",
+      "name": "Vento"
+    },
+    {
+      "id": "som",
+      "name": "Som"
+    },
+    {
+      "id": "metal",
+      "name": "Metal"
+    },
+    {
+      "id": "luz_primordial",
+      "name": "Luz primordial"
+    }
+  ]
+}

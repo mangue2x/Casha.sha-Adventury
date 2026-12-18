@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "category": "regions",
+  "owner_agent": 4,
+  "note": "GDD §7/§16. Região natal sorteada só entre is_origin (origin_chance_bp soma 10000).",
+  "entries": [
+    {
+      "id": "ardor",
+      "name": "Ardor",
+      "habitat": "Vila vulcânica e forjas",
+      "element": [
+        "fogo"
+      ],
+      "challenge": 1,
+      "is_origin": true,
+      "story_order": 0,
+      "origin_chance_bp": 3334
+    },
+    {
+      "id": "ludegreens",
+      "name": "Ludegreens",
+      "habitat": "Vila verde, agricultura e alquimia",
+      "element": [
+        "natureza"
+      ],
+      "challenge": 1,
+      "is_origin": true,
+      "story_order": 1,
+      "origin_chance_bp": 3333
+    },
+    {
+      "id": "piratobas",
+      "name": "Piratobas",
+      "habitat": "Vila pesqueira e exploradores",
+      "element": [
+        "agua"
+      ],
+      "challenge": 1,
+      "is_origin": true,
+      "story_order": 2,
+      "origin_chance_bp": 3333
+    },
+    {
+      "id": "tarabajira",
+      "name": "Tarabajira",
+      "habitat": "Becos dos ratos e ladrões",
+      "element": [
+        "sombra"
+      ],
+      "challenge": 2,
+      "is_origin": false,
+      "story_order": 3,
+      "boss": "Ratão, o Usurpador"
+    },
+    {
+      "id": "ingaratus",
+      "name": "Ingaratus",
+      "habitat": "Floresta selvagem",
+      "element": [
+        "natureza"
+      ],
+      "challenge": 3,
+      "is_origin": false,
+      "story_order": 4,
+      "boss": "Aratus, o Guardião Ancestral"
+    },
+    {
+      "id": "consetion",
+      "name": "Consetion",
+      "habitat": "Praia das naveganças",
+      "element": [
+        "agua",
+        "vento"
+      ],
+      "challenge": 3,
+      "is_origin": false,
+      "story_order": 5,
+      "boss": "Capitão Sem Rumo"
+    },
+    {
+      "id": "ohbela_city",
+      "name": "Ohbela City",
+      "habitat": "Cidade festeira",
+      "element": [
+        "luz",
+        "som"
+      ],
+      "challenge": 3,
+      "is_origin": false,
+      "story_order": 6,
+      "boss": "Mestre do Frevo Caótico"
+    },
+    {
+      "id": "hellcity",
+      "name": "Hellcity",
+      "habitat": "Manguezal tecnológico e enchentes",
+      "element": [
+        "eletricidade",
+        "agua"
+      ],
+      "challenge": 4,
+      "is_origin": false,
+      "story_order": 7,
+      "boss": "Aratu.exe"
+    },
+    {
+      "id": "jangateros",
+      "name": "Jangateros",
+      "habitat": "Porta do Abatedouro (masmorra)",
+      "element": [
+        "sombra",
+        "metal"
+      ],
+      "challenge": 5,
+      "is_origin": false,
+      "story_order": 8,
+      "boss": "O Carcereiro"
+    },
+    {
+      "id": "itaseaca",
+      "name": "Itaseaca",
+      "habitat": "Ilha do paraíso e templos antigos",
+      "element": [
+        "luz_primordial"
+      ],
+      "challenge": 5,
+      "is_origin": false,
+      "story_order": 9,
+      "boss": "Guardião do Paraíso"
+    }
+  ]
+}

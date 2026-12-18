@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "category": "attributes",
+  "owner_agent": 3,
+  "note": "GDD §4. IDs estáveis; nomes podem ser traduzidos.",
+  "entries": [
+    {
+      "id": "for",
+      "name": "Força",
+      "abbr": "FOR",
+      "role": "Dano físico"
+    },
+    {
+      "id": "vit",
+      "name": "Vitalidade",
+      "abbr": "VIT",
+      "role": "Vida e resistência física"
+    },
+    {
+      "id": "agi",
+      "name": "Agilidade",
+      "abbr": "AGI",
+      "role": "Movimentação e esquiva"
+    },
+    {
+      "id": "int",
+      "name": "Inteligência",
+      "abbr": "INT",
+      "role": "Potência alquímica"
+    },
+    {
+      "id": "esp",
+      "name": "Espírito",
+      "abbr": "ESP",
+      "role": "Vínculo e poderes espirituais"
+    },
+    {
+      "id": "des",
+      "name": "Destreza",
+      "abbr": "DES",
+      "role": "Precisão e velocidade de ataque"
+    },
+    {
+      "id": "sor",
+      "name": "Sorte",
+      "abbr": "SOR",
+      "role": "Descoberta e exploração"
+    }
+  ]
+}
