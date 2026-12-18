@@ -1,0 +1,103 @@
+# Contratos de dados
+
+Dono: Agente 01. Código-fonte da verdade: `scripts/core/contracts/`.
+Mudança incompatível = incrementar versão + migração + teste.
+
+## Versões (`Schema`)
+
+| Constante | Valor | Muda quando |
+|---|---|---|
+| `GAME_VERSION` | "0.0.1" | Cada entrega |
+| `SAVE_SCHEMA_VERSION` | 1 | Formato de save muda (exige migração em `save_migrations.gd`) |
+| `GENERATOR_VERSION` | 1 | Gerador procedural muda resultado para a mesma seed |
+| `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
+
+## IDs (`Ids`)
+
+- **Definição:** `^[a-z][a-z0-9_]{1,63}$`, ASCII sem acento. Ex.: `julius`,
+  `ohbela_city`, `elixir_do_sapao`. Nunca renomeie um ID publicado; o nome
+  exibido (`name`) pode mudar livremente.
+- **Instância:** `<prefixo>_<16 hex>`, gerado com `Ids.new_id(prefixo)`.
+
+| Prefixo | Uso |
+|---|---|
+| `plr` | Jogador (estável por dispositivo, salvo em `user://profile.json`) |
+| `cmp` | Campanha |
+| `itm` | Instância de item |
+| `cmn` | Instância de Primordial |
+| `ent` | Entidade de mundo (inimigo, baú, NPC instanciado) |
+| `evt` | Evento do Livro de Memórias |
+
+## Arquivos de dados (`data/<categoria>.json`)
+
+```json
+{
+  "schema_version": 1,
+  "category": "families",
+  "owner_agent": 3,
+  "note": "texto livre",
+  "entries": [ { "id": "julius", "name": "Julius", "rarity": "lendaria", "chance_bp": 50 } ]
+}
+```
+
+`category` = nome do arquivo. Campos obrigatórios por categoria em
+`DataRegistry.REQUIRED_FIELDS`. Só o agente dono (`owner_agent`) altera o arquivo.
+
+| Arquivo | Dono | Conteúdo (GDD) |
+|---|---|---|
+| attributes.json | 03 | 7 atributos (§4) |
+| races.json | 03 | 6 raças (§3) |
+| family_rarities.json | 03 | 4 raridades, chances e bônus (§15) |
+| families.json | 03 | 20 famílias (§15) |
+| classes.json | 03 | 9 classes por par de atributos (§4) |
+| regions.json | 04 | 10 regiões, elemento, desafio, origem, chefe (§7, §16) |
+| elements.json | 05 | Elementos base |
+| companions.json | 07 | 9 Primordiais (§6) |
+
+Próximos (a criar pelos donos): `weapons.json` (05/06), `recipes.json` (05),
+`items.json` (05), `enemies.json` (06), `quests.json` (08), `npcs.json` (08).
+
+## Intenção (`Intent`)
+
+```json
+{ "v": 1, "type": "alchemy.craft", "player_id": "plr_…", "seq": 42, "payload": { } }
+```
+
+- `type` = `<modulo>.<acao>`; o módulo registra o handler em `setup()`.
+- `seq` cresce por jogador; o host descarta repetidos ou antigos (`duplicate_or_old_seq`).
+- `payload` com no máximo 32 chaves; valores simples (números, strings, arrays curtos).
+- Resposta: `{ "ok": true, "changes": {…} }` ou `{ "ok": false, "error": "codigo" }`.
+
+Erros estruturais padrão: `not_a_dictionary`, `missing_<campo>`, `protocol_mismatch`,
+`bad_type`, `bad_player_id`, `bad_seq`, `bad_payload`, `unknown_type`,
+`duplicate_or_old_seq`, `not_authority`, `no_transport`.
+
+## Saves (`SaveManager` + `Schema`)
+
+Envelope de todo arquivo:
+
+```json
+{
+  "schema_version": 1, "kind": "player", "game_version": "0.0.1",
+  "saved_at_unix": 1766086000, "checksum": "<sha256>", "data": { }
+}
+```
+
+| Arquivo | `kind` | Conteúdo |
+|---|---|---|
+| `user://profile.json` | profile | `player_id`, nome, ajustes |
+| `user://campaigns/<cmp>/campaign.json` | campaign | `Schema.new_campaign_save()`: seed, generator_version, capítulo, participantes, regiões, mudanças do mundo, quests, chefes, eventos, checkpoint |
+| `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
+
+Cada seção do save do jogador tem um agente dono (comentado em `schema.gd`).
+A seção `identity` é gravada **uma única vez** pelo Agente 03 e nunca reescrita.
+
+Gravação: `.tmp` → relê e confere checksum → atual vira `.bak` → `.tmp` vira principal.
+Leitura: principal; se inválido (`corrupt_json`, `checksum_mismatch`, `wrong_kind`…), usa `.bak`.
+Save de versão **mais nova** que o jogo é recusado (`newer_version`), nunca sobrescrito.
+
+## Sinais (`EventBus`)
+
+Lista completa e emissor de cada sinal em `scripts/core/event_bus.gd`.
+Sinais novos: PR para `develop` com revisão do Agente 01.

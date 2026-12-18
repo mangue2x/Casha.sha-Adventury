@@ -1,0 +1,99 @@
+# Casha.sha Adventury
+
+> *O destino escolhe sua origem. A alquimia faz o resto da bagunça.*
+
+RPG mobile original em pixel art 8-bit, top-down, com mundo procedural, combate
+automático, alquimia de elixires fictícios, famílias hereditárias, Primordiais
+(criaturas elementais) e cooperação **somente por Wi-Fi local**.
+Prioridade iOS, suporte Android. Feito em **Godot 4 + GDScript**.
+
+Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
+
+**Política:** gratuito para jogar, sem anúncios, microtransações, passes,
+assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
+nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
+
+## Estado atual — v0.0.1 (Fase 1: Fundação)
+
+| O que existe | Status |
+|---|---|
+| Projeto Godot 4.8, renderizador Compatibility, paisagem, pixels sem filtro | pronto e testado |
+| Arquitetura modular com os 10 módulos de agente registrados | pronto (módulos 02–09 são *stubs*) |
+| Autoloads: `GameLog`, `EventBus`, `DataRegistry`, `SaveManager`, `GameSession`, `ModuleRegistry` | pronto e testado |
+| Contratos: IDs estáveis, intenções host-autoritativas, saves versionados | pronto e testado |
+| Save com gravação atômica, backup, checksum e migrações | pronto e testado |
+| Dados do GDD: 20 famílias, 6 raças, 7 atributos, 9 classes, 10 regiões, 9 Primordiais, elementos | cadastrado e validado |
+| Cena de integração (andar, salvar F5, carregar F9, painel de módulos) | pronto, testado no desktop |
+| Multiplayer, personagem, mundo, alquimia, combate etc. | **não implementado** (Fases 2–4) |
+| Teste em iPhone/Android | **não realizado** (precisa de aparelho; ver docs/TESTING.md) |
+
+![Cena de integração](docs/img/integracao-fase1.png)
+
+## Como rodar
+
+1. Baixe o **Godot 4.8 estável** (versão padrão, não a .NET) em
+   <https://godotengine.org/download>. É gratuito (licença MIT).
+2. Abra o Godot → **Importar** → selecione o `project.godot` desta pasta.
+3. Aperte **F5** (Executar projeto).
+   - Setas/WASD: mover · F5 (no jogo): salvar checkpoint · F9: carregar.
+
+### Verificação automática (sem abrir o editor)
+
+```bash
+# Linux/macOS
+GODOT=/caminho/para/godot tools/check.sh
+```
+```bat
+:: Windows (use o executável *_console.exe para ver a saída)
+set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
+tools\check.bat
+```
+
+Roda 20 testes unitários + o teste de fumaça da cena de integração. Saída
+esperada: `RESULTADO: 20 testes, 0 falhas` e `SMOKE OK — 10 módulos`.
+
+## Estrutura
+
+```
+project.godot          configuração (dono: Agente 01)
+assets/                arte e áudio originais (Agente 09)
+data/                  definições de design em JSON (dono por arquivo: campo owner_agent)
+scenes/main/           cena principal / integração (Agente 01)
+scenes/<area>/         cenas de cada área (menus, lobby, world, player, inventory, combat)
+scripts/core/          núcleo e contratos (Agente 01)
+scripts/network/       Agente 02 — Multiplayer LAN
+scripts/character/     Agente 03 — Personagem e famílias
+scripts/procedural/    Agente 04 — Mundo procedural
+scripts/alchemy/       Agente 05 — Alquimia e inventário
+scripts/combat/        Agente 06 — Combate e inimigos
+scripts/companions/    Agente 07 — Primordiais
+scripts/quests/        Agente 08 — História e quests
+scripts/ui/            Agente 09 — Interface e áudio
+scripts/save/          Agente 10 — Salvamento e qualidade
+tests/                 testes automatizados
+tools/                 scripts de verificação
+docs/                  arquitetura, contratos, branches, testes
+```
+
+## Documentação
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — como os sistemas se comunicam e padrões de código
+- [docs/CONTRACTS.md](docs/CONTRACTS.md) — formatos de dados, IDs, intenções e saves
+- [docs/BRANCHES.md](docs/BRANCHES.md) — Git, branches por agente, propriedade de pastas e integração
+- [docs/TESTING.md](docs/TESTING.md) — testes feitos, como rodar e testes físicos pendentes
+- [CHANGELOG.md](CHANGELOG.md) — histórico por versão
+
+## Roadmap
+
+Fase 1 Fundação (**esta**) → Fase 2 Protótipo (02 LAN, 03 personagem, 04 primeiro
+mapa, 09 controles) → Fase 3 Gameplay (05, 06, 07) → Fase 4 Campanha (08) →
+Fase 5 Validação (01, 10). Detalhes no GDD §12.
+
+## Limitações conhecidas
+
+- Arte é placeholder original desenhado em código; nenhum asset final ainda.
+- Sem multiplayer: `GameSession` já tem o ponto de encaixe (`set_transport`), mas o ENet é da Fase 2.
+- Sem joystick touch (Agente 09, Fase 2). O mouse emula toque no desktop.
+- Exportação Android/iOS não configurada (Agente 10). Ao configurar, incluir
+  `data/*.json` no filtro de recursos não-Godot do preset de exportação.
+- Publicação na App Store exige programa pago da Apple e um Mac: decisão do dono do projeto.
