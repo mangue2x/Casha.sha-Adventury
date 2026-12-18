@@ -1,0 +1,115 @@
+extends Node
+## DataRegistry (autoload) — carrega DEFINIÇÕES de design de res://data/*.json.
+## Dono: Agente 01 (formato). Conteúdo de cada arquivo: agente dono da categoria.
+##
+## Formato de cada arquivo data/<categoria>.json:
+## {
+##   "schema_version": 1,
+##   "category": "families",
+##   "owner_agent": 3,
+##   "entries": [ { "id": "julius", ... }, ... ]
+## }
+## Definição (imutável, em data/) ≠ instância (estado salvo, em user://).
+
+const DATA_DIR := "res://data"
+
+## Campos obrigatórios por categoria, além de "id".
+const REQUIRED_FIELDS := {
+	"attributes": ["name"],
+	"elements": ["name"],
+	"races": ["name"],
+	"families": ["name", "rarity"],
+	"family_rarities": ["name", "chance_bp", "resistance_pct", "learning_pct", "affinity_pct", "origin_difficulty"],
+	"classes": ["name", "primary", "secondary"],
+	"regions": ["name", "element", "challenge", "is_origin"],
+	"companions": ["name", "element"],
+}
+
+var _defs: Dictionary = {}  # categoria -> { id -> Dictionary }
+var _errors: PackedStringArray = []
+
+
+func _ready() -> void:
+	reload()
+
+
+func reload() -> void:
+	_defs.clear()
+	_errors.clear()
+	var dir := DirAccess.open(DATA_DIR)
+	if dir == null:
+		_error("Pasta de dados ausente: %s" % DATA_DIR)
+		return
+	for file in dir.get_files():
+		# Em builds exportados os arquivos podem aparecer com sufixo .remap/.import.
+		var name := file.trim_suffix(".remap")
+		if name.get_extension() == "json":
+			_load_file("%s/%s" % [DATA_DIR, name])
+	GameLog.info("data", "Categorias carregadas: %s" % ", ".join(PackedStringArray(_defs.keys())))
+
+
+func has_category(category: String) -> bool:
+	return _defs.has(category)
+
+
+func get_def(category: String, id: String) -> Dictionary:
+	return _defs.get(category, {}).get(id, {})
+
+
+func has_def(category: String, id: String) -> bool:
+	return _defs.get(category, {}).has(id)
+
+
+func list_ids(category: String) -> PackedStringArray:
+	return PackedStringArray(_defs.get(category, {}).keys())
+
+
+func list_defs(category: String) -> Array:
+	return _defs.get(category, {}).values()
+
+
+func errors() -> PackedStringArray:
+	return _errors
+
+
+func _load_file(path: String) -> void:
+	var text := FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		_error("Arquivo vazio ou ilegível: %s" % path)
+		return
+	var parsed: Variant = JSON.parse_string(text)
+	if typeof(parsed) != TYPE_DICTIONARY:
+		_error("JSON inválido: %s" % path)
+		return
+	var doc: Dictionary = parsed
+	var category: String = str(doc.get("category", ""))
+	if category.is_empty() or category != path.get_file().get_basename():
+		_error("%s: 'category' deve ser igual ao nome do arquivo" % path)
+		return
+	if int(doc.get("schema_version", -1)) != Schema.DATA_SCHEMA_VERSION:
+		_error("%s: schema_version incompatível" % path)
+		return
+	var table := {}
+	var required: Array = REQUIRED_FIELDS.get(category, [])
+	for entry in doc.get("entries", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			_error("%s: entrada não é objeto" % path)
+			continue
+		var id := str(entry.get("id", ""))
+		if not Ids.is_def_id(id):
+			_error("%s: id inválido '%s'" % [path, id])
+			continue
+		if table.has(id):
+			_error("%s: id duplicado '%s'" % [path, id])
+			continue
+		var missing := required.filter(func(f): return not entry.has(f))
+		if not missing.is_empty():
+			_error("%s/%s: campos ausentes %s" % [path, id, missing])
+			continue
+		table[id] = entry
+	_defs[category] = table
+
+
+func _error(msg: String) -> void:
+	_errors.append(msg)
+	GameLog.error("data", msg)

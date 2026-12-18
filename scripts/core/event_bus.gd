@@ -1,0 +1,51 @@
+extends Node
+## EventBus (autoload) — sinais globais para comunicação desacoplada entre módulos.
+## Dono: Agente 01. Para adicionar um sinal, abra PR para develop citando o módulo
+## emissor e os ouvintes. Nunca emita sinais de outro módulo "por conveniência".
+##
+## Regra: sinais descrevem FATOS já validados pelo host (passado), não pedidos.
+## Pedidos de jogadores passam por GameSession.submit_intent().
+
+# --- Sessão / rede (emissor: GameSession / Agente 02)
+signal session_mode_changed(mode: int)
+signal player_joined(player_id: String)
+signal player_left(player_id: String)
+
+# --- Intenções (emissor: GameSession)
+signal intent_applied(intent: Dictionary, result: Dictionary)
+signal intent_rejected(intent: Dictionary, reason: String)
+
+# --- Módulos (emissor: ModuleRegistry)
+signal module_registered(module_id: String, status: String)
+signal modules_ready(report: Array)
+
+# --- Save (emissor: SaveManager / Agente 10)
+signal save_completed(kind: String, path: String)
+signal save_failed(kind: String, path: String, error: String)
+signal save_recovered(kind: String, path: String, source: String)
+
+# --- Mundo (emissor: Agente 04)
+signal region_entered(player_id: String, region_id: String)
+
+# --- Personagem (emissor: Agente 03)
+signal character_created(player_id: String)
+signal player_leveled_up(player_id: String, level: int)
+
+# --- Alquimia / inventário (emissor: Agente 05)
+signal inventory_changed(player_id: String)
+signal effect_started(player_id: String, effect_id: String, duration_s: float)
+signal effect_expired(player_id: String, effect_id: String)
+
+# --- Combate (emissor: Agente 06)
+signal entity_damaged(target_id: String, amount: int, element: String)
+signal entity_defeated(target_id: String, by_player_id: String)
+
+# --- Primordiais (emissor: Agente 07)
+signal companion_bonded(player_id: String, species_id: String)
+
+# --- Quests / narrativa (emissor: Agente 08)
+signal quest_updated(quest_id: String, state: String)
+signal memory_recorded(event_id: String)
+
+# --- UI (qualquer módulo pode pedir um aviso curto; UI do Agente 09 exibe)
+signal toast_requested(text: String)

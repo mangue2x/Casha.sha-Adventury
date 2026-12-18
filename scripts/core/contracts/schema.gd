@@ -1,0 +1,98 @@
+class_name Schema
+extends RefCounted
+## Versões e formatos oficiais dos contratos de dados. Dono: Agente 01.
+## Qualquer mudança incompatível em um formato salvo ou trafegado em rede
+## EXIGE incrementar a versão correspondente e registrar migração
+## (ver docs/CONTRACTS.md e scripts/save/save_migrations.gd).
+
+## Versão do jogo exibida ao jogador e checada no lobby.
+const GAME_VERSION := "0.0.1"
+## Versão do formato dos saves (envelope + conteúdo).
+const SAVE_SCHEMA_VERSION := 1
+## Versão do gerador procedural (Agente 04). Seeds só reproduzem o mesmo mundo
+## com a mesma versão do gerador.
+const GENERATOR_VERSION := 1
+## Versão do protocolo de rede (Agente 02). Host recusa clientes divergentes.
+const PROTOCOL_VERSION := 1
+## Versão dos arquivos em data/*.json.
+const DATA_SCHEMA_VERSION := 1
+
+## Tipos de save.
+const KIND_PROFILE := "profile"
+const KIND_PLAYER := "player"
+const KIND_CAMPAIGN := "campaign"
+
+## Caminhos de persistência (sempre em user://, nunca em res://).
+const PROFILE_PATH := "user://profile.json"
+const CAMPAIGNS_DIR := "user://campaigns"
+
+
+static func campaign_dir(campaign_id: String) -> String:
+	return "%s/%s" % [CAMPAIGNS_DIR, campaign_id]
+
+
+static func campaign_path(campaign_id: String) -> String:
+	return "%s/campaign.json" % campaign_dir(campaign_id)
+
+
+static func player_path(campaign_id: String, player_id: String) -> String:
+	return "%s/players/%s.json" % [campaign_dir(campaign_id), player_id]
+
+
+## Perfil local do dispositivo: guarda o ID estável do jogador.
+static func new_profile(player_id: String) -> Dictionary:
+	return {
+		"player_id": player_id,
+		"display_name": "",
+		"settings": {
+			"music_volume": 0.8,
+			"sfx_volume": 0.8,
+			"text_scale": 1.0,
+			"muted": false,
+		},
+	}
+
+
+## Save INDIVIDUAL do jogador por campanha (GDD §9). Cada seção pertence a um
+## agente; o agente dono preenche e valida os campos da sua seção.
+static func new_player_save(campaign_id: String, player_id: String) -> Dictionary:
+	return {
+		"campaign_id": campaign_id,
+		"player_id": player_id,
+		# Agente 03 — identidade permanente (gravada uma única vez).
+		"identity": {},
+		# Agente 03 — XP, nível, atributos, maestria.
+		"progression": {"level": 1, "xp": 0, "attributes": {}, "mastery": {}},
+		# Agente 05 — itens como INSTÂNCIAS (instance_id + def_id + estado).
+		"inventory": {"items": [], "shortcuts": []},
+		"equipment": {},
+		"grimoire": {"recipes": []},
+		"active_effects": [],
+		# Agente 07 — Primordiais.
+		"companions": {"active": "", "reserve": [], "sanctuary": []},
+		# Agente 08 — diário pessoal / Livro de Memórias.
+		"journal": {"biography": "", "memories": [], "decisions": []},
+		# Agente 04 / 10 — último ponto seguro.
+		"location": {"region_id": "", "position": [0, 0], "checkpoint_id": ""},
+	}
+
+
+## Save COLETIVO da campanha (GDD §9). O host é a fonte oficial.
+static func new_campaign_save(campaign_id: String, world_seed: int, host_player_id: String) -> Dictionary:
+	return {
+		"campaign_id": campaign_id,
+		"seed": world_seed,
+		"generator_version": GENERATOR_VERSION,
+		"chapter": "o_despertar",
+		"difficulty": "normal",
+		"host_player_id": host_player_id,
+		"participants": [host_player_id],
+		# Agente 04 — regiões descobertas e alterações persistidas do mundo.
+		"regions": {},
+		"world_changes": {},
+		# Agente 08 — quests coletivas, chefes e eventos.
+		"quests": {},
+		"bosses": {},
+		"events": [],
+		"checkpoint": {"id": "", "at_unix": 0},
+	}
