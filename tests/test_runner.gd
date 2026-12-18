@@ -13,7 +13,19 @@ func _ready() -> void:
 		file = file.trim_suffix(".remap")
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
 			continue
-		var suite: TestCase = load("%s/%s" % [UNIT_DIR, file]).new()
+		# Script com erro de parse carrega como null: conta como falha em vez de travar.
+		var script: Variant = load("%s/%s" % [UNIT_DIR, file])
+		if script == null or not (script as GDScript).can_instantiate():
+			total += 1
+			failures.append("%s: não carregou (erro de script)" % file)
+			print("FAIL %s (não carregou)" % file)
+			continue
+		var suite: Variant = script.new()
+		if not (suite is TestCase):
+			total += 1
+			failures.append("%s: não estende TestCase" % file)
+			print("FAIL %s (não estende TestCase)" % file)
+			continue
 		for m in suite.get_method_list():
 			var name: String = m.name
 			if not name.begins_with("test_"):
