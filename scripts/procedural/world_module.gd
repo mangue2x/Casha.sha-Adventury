@@ -56,7 +56,7 @@ func travel_to(area: String) -> void:
 		"arredores":
 			map = WildMap.generate(region, _seed)
 			if from_dungeon:
-				map.spawn = map.exits.masmorra + Vector2i(2, 0)
+				map.spawn = (map as WildMap).beside_ruins(2.0)
 		_:
 			map = VillageMap.generate(region, _seed)
 	for pid: String in _actors.keys():

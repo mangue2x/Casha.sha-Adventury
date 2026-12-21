@@ -95,8 +95,8 @@ func _place_waiting() -> void:
 		for room in dungeon.rooms:
 			if room.kind == "chefe" and room.cleared:
 				cell = room.rect.get_center()
-	elif map.exits.has("masmorra"):
-		cell = map.exits.masmorra + Vector2i(4, 0)
+	elif map is WildMap:
+		cell = (map as WildMap).beside_ruins(3.0)
 	if cell.x < 0 or map.features.has(cell):
 		return
 	for pid: String in _world().player_ids():

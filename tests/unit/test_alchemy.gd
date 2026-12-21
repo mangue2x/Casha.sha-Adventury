@@ -153,6 +153,7 @@ func test_mods_reach_combat() -> void:
 	p.hp = 10.0
 	_run(1.0)
 	check(p.hp > 12.0, "não regenerou")
+	p.cooldown = 1000.0  # a arma inicial é sorteada e as de longe acertariam a criatura
 	var eid: String = _combat().spawn_enemy("slime", _world().actor(pid).position + Vector2(-70, 0))
 	_run(0.3)
 	check_eq(_combat().enemies[eid].state in [_combat().State.IDLE, _combat().State.PATROL], true, "viu de longe apesar da sombra")

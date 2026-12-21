@@ -110,10 +110,14 @@ func test_closed_rooms_are_sealed() -> void:
 func test_wild_leads_to_ruins_and_back() -> void:
 	for region: String in REGIONS:
 		for s in 40:
-			var m := WildMap.generate(region, s)
+			var m := WildMap.generate(region, s) as WildMap
 			var seen := m.reachable_from(m.spawn)
 			check(seen.has(m.exits.masmorra), "%s seed %d: ruínas inalcançáveis" % [region, s])
-			check(m.is_free(m.exits.masmorra + Vector2i(2, 0)) and seen.has(m.exits.masmorra + Vector2i(4, 0)), "%s seed %d: chegada bloqueada" % [region, s])
+			for distance: float in [2.0, 3.0]:
+				var cell := m.beside_ruins(distance)
+				var apart := cell.distance_to(m.exits.masmorra)
+				check(seen.has(cell) and apart >= distance and apart < distance + 1.5, "%s seed %d: chegada bloqueada" % [region, s])
+				check(not m.resources.has(cell), "%s seed %d: planta na chegada" % [region, s])
 	var pid := _enter()
 	_mod("world").travel_to("arredores")
 	_put(pid, _mod("world").map.exits.masmorra)
@@ -235,7 +239,7 @@ func test_quest_from_start_to_companion() -> void:
 	_mod("world").travel_to("arredores")
 	_run(0.05)
 	check_eq(_send(pid, "companions.bond").get("error"), "too_far")
-	_put(pid, _mod("world").map.exits.masmorra + Vector2i(4, 0))
+	_put(pid, (_mod("world").map as WildMap).beside_ruins(3.0))
 	check(_send(pid, "companions.bond").ok, "não vinculou")
 	check_eq(_mod("companions").active(pid), "brask")
 	check_eq(_send(pid, "companions.bond").get("error"), "quest_required", "vinculou duas vezes")

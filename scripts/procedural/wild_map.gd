@@ -37,6 +37,15 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	return m
 
 
+## Célula livre mais próxima das ruínas a pelo menos esta distância da entrada.
+func beside_ruins(distance: float) -> Vector2i:
+	var ruins: Vector2i = exits.masmorra
+	for cell: Vector2i in reachable_from(ruins):
+		if cell.distance_to(ruins) >= distance:
+			return cell
+	return ruins
+
+
 func _place_enemies(rng: RandomNumberGenerator) -> void:
 	var open: Array = reachable_from(spawn).keys()
 	var tries := 0
