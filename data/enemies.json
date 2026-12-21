@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "enemies",
   "owner_agent": 6,
-  "note": "behavior: perseguidor, atirador ou investida. Distâncias em pixels, tempos em segundos.",
+  "note": "behavior: perseguidor, atirador, investida ou chefe. areas: onde aparece por sorteio (vazio = só em sala própria). Distâncias em pixels, tempos em segundos.",
   "entries": [
     {
       "id": "slime",
@@ -19,7 +19,11 @@
       "cooldown": 1.1,
       "xp": 20,
       "element": "agua",
-      "weakness": "eletricidade"
+      "weakness": "eletricidade",
+      "areas": [
+        "arredores",
+        "masmorra"
+      ]
     },
     {
       "id": "morcego",
@@ -38,7 +42,11 @@
       "cooldown": 1.6,
       "xp": 25,
       "element": "sombra",
-      "weakness": "luz"
+      "weakness": "luz",
+      "areas": [
+        "arredores",
+        "masmorra"
+      ]
     },
     {
       "id": "lobo",
@@ -57,7 +65,61 @@
       "cooldown": 1.8,
       "xp": 35,
       "element": "vento",
-      "weakness": "fogo"
+      "weakness": "fogo",
+      "areas": [
+        "arredores",
+        "masmorra"
+      ]
+    },
+    {
+      "id": "golem",
+      "name": "Golem de Calçada",
+      "sprite": "golem_pedra",
+      "behavior": "perseguidor",
+      "areas": [],
+      "hp": 190,
+      "damage": 30,
+      "defense": 25,
+      "speed": 24,
+      "sight": 170,
+      "reach": 24,
+      "windup": 0.8,
+      "cooldown": 1.5,
+      "xp": 80,
+      "element": "terra",
+      "weakness": "gelo",
+      "radius": 13,
+      "push_pct": 20,
+      "stun_pct": 60
+    },
+    {
+      "id": "obelisco",
+      "name": "Obelisco Rabugento",
+      "sprite": "chefe_obelisco",
+      "behavior": "chefe",
+      "areas": [],
+      "hp": 620,
+      "damage": 26,
+      "defense": 15,
+      "speed": 26,
+      "sight": 260,
+      "reach": 170,
+      "slam_radius": 52,
+      "shot_speed": 105,
+      "fan_shots": 5,
+      "fan_deg": 70,
+      "ring_shots": 12,
+      "windup": 0.9,
+      "cooldown": 1.8,
+      "summon": "morcego",
+      "summon_count": 2,
+      "rage_mult": 0.7,
+      "xp": 260,
+      "element": "terra",
+      "weakness": "gelo",
+      "radius": 15,
+      "push_pct": 0,
+      "stun_pct": 30
     }
   ]
 }

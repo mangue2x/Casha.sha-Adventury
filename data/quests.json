@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "category": "quests",
+  "owner_agent": 8,
+  "note": "steps.kind: entregar (item, amount), derrotar (target), vincular (species) ou falar. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>.",
+  "entries": [
+    {
+      "id": "ultimo_cuscuz",
+      "name": "O Último Cuscuz",
+      "type": "vinculacao",
+      "giver": "dona_zefinha",
+      "steps": [
+        {
+          "id": "raizes",
+          "kind": "entregar",
+          "item": "raiz_carmim",
+          "amount": 3,
+          "text": "Leve 3 Raízes Carmim para Dona Zefinha."
+        },
+        {
+          "id": "chefe",
+          "kind": "derrotar",
+          "target": "obelisco",
+          "text": "Vença o Obelisco Rabugento nas ruínas, no fim da trilha dos arredores."
+        },
+        {
+          "id": "vinculo",
+          "kind": "vincular",
+          "species": "brask",
+          "text": "Ofereça o cuscuz a Brask. Ele espera na sala do chefe ou perto da entrada das ruínas."
+        },
+        {
+          "id": "volta",
+          "kind": "falar",
+          "text": "Volte com Brask para Dona Zefinha."
+        }
+      ],
+      "rewards": {
+        "xp": 200,
+        "items": {
+          "cristal_violeta": 4,
+          "semente_faisca": 4,
+          "flor_dourada": 4
+        },
+        "reputation": 5
+      },
+      "memory": "O dia em que o fogão de Dona Zefinha voltou a acender, e o cuscuz também."
+    }
+  ]
+}

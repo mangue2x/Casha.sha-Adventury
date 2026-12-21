@@ -11,7 +11,11 @@ const TERRAIN := {"grama": 0, "terra": 1, "agua": 2, "areia": 3, "pedra": 4}
 const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1)]
 
-const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os arredores", "vila": "Voltar para a vila"}
+const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os arredores", "vila": "Voltar para a vila",
+	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas"}
+const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
+const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
+const WALL := preload("res://assets/lobby/parede.png")
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
@@ -52,6 +56,12 @@ var _toast: Label
 var _toast_left := 0.0
 var _plants: Dictionary = {}  # célula -> Sprite2D
 var _copies: Array[AnimatedSprite2D] = []
+var _companions: GameModule = ModuleRegistry.get_module("companions")
+var _quests: GameModule = ModuleRegistry.get_module("quests")
+var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
+var _features: Dictionary = {}  # célula -> Sprite2D
+var _follower_nodes: Dictionary = {}  # player_id -> Sprite2D
+var _objective: Label
 var _masks: Dictionary = {}
 var _sent_dir := Vector2.ZERO
 var _sent_run := false
@@ -113,7 +123,8 @@ func _process(delta: float) -> void:
 	_world.tick(delta)
 	_alchemy.tick(delta)
 	_combat.tick(delta)
-	if _world.map != _drawn_map:
+	_companions.tick(delta)
+	if _world.map != _drawn_map or _world.map.exits.size() != _portals.size():
 		_build_stage()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % 4
@@ -148,6 +159,21 @@ func interact() -> void:
 		return
 	if target.id == "salao":
 		return_to_lobby()
+		return
+	if target.id == "primordial":
+		var bond := GameSession.submit_intent("companions.bond")
+		if bond.ok:
+			toast("%s agora anda com você!" % DataRegistry.get_def("companions", bond.changes.species).name)
+		return
+	if target.id == "uso":
+		var used := GameSession.submit_intent("combat.use")
+		if used.ok and used.changes.kind == "fonte":
+			toast("Vida recuperada!")
+		elif used.ok:
+			var names := PackedStringArray()
+			for item: String in used.changes.items:
+				names.append("+%d %s" % [used.changes.items[item], DataRegistry.get_def("ingredients", item).name])
+			toast(", ".join(names))
 		return
 	if target.id == "coleta":
 		var found := GameSession.submit_intent("alchemy.gather")
@@ -259,6 +285,15 @@ func _target() -> Dictionary:
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": EXIT_LABELS[exit]}
+	var feature: Dictionary = _world.near_feature(_pid)
+	match feature.get("kind", ""):
+		"bau":
+			return {"id": "uso", "label": "Abrir baú"}
+		"fonte":
+			return {"id": "uso", "label": "Beber da fonte"}
+		"primordial":
+			if _quests.species_to_bond(_pid) == feature.species:
+				return {"id": "primordial", "label": "Oferecer cuscuz a " + str(DataRegistry.get_def("companions", feature.species).name)}
 	var resource: Dictionary = _alchemy.near_resource(_pid)
 	if not resource.is_empty():
 		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
@@ -299,8 +334,51 @@ func _draw_player() -> void:
 		if copies:
 			copy.position = a.position + Vector2.from_angle(_time * 1.5 + TAU * i / _copies.size()) * 26.0
 			copy.play(_player.animation)
+	_draw_features()
+	_draw_followers()
 	for cell: Vector2i in _plants:
 		_plants[cell].visible = _alchemy.is_grown(cell)
+
+
+func _draw_features() -> void:
+	for cell: Vector2i in _gates:
+		_gates[cell].visible = _world.map.blocked.has(cell)
+	for cell: Vector2i in _world.map.features:
+		var feature: Dictionary = _world.map.features[cell]
+		if not _features.has(cell):
+			var s := Sprite2D.new()
+			var spirit: bool = feature.kind == "primordial"
+			s.texture = load("res://assets/primordiais/%s.png" % feature.species if spirit else FEATURE_ART[feature.kind])
+			s.hframes = 7 if spirit else 1
+			s.offset = Vector2(0, -5 if spirit else -8)
+			s.position = VillageMap.center_of(cell)
+			_objects.add_child(s)
+			_features[cell] = s
+		var node: Sprite2D = _features[cell]
+		if feature.kind == "primordial":
+			node.frame = int(_time * 6) % 4
+			node.visible = _quests.species_to_bond(_pid) == feature.species
+		else:
+			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
+
+
+func _draw_followers() -> void:
+	for pid: String in _companions.followers:
+		var species: String = _companions.active(pid)
+		if species == "":
+			continue
+		if not _follower_nodes.has(pid):
+			var s := Sprite2D.new()
+			s.texture = load("res://assets/primordiais/%s.png" % species)
+			s.hframes = 7
+			s.offset = Vector2(0, -5)
+			_objects.add_child(s)
+			_follower_nodes[pid] = s
+		var f: Dictionary = _companions.followers[pid]
+		var node: Sprite2D = _follower_nodes[pid]
+		node.position = f.pos
+		node.flip_h = f.facing_left
+		node.frame = 4 + int(f.since_attack * 10) if f.since_attack < 0.3 else int(_time * 6) % 4
 
 
 ## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
@@ -324,12 +402,40 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 	_held.show_behind_parent = dir.y < -0.5
 
 
+## Chão de pedra sobre fundo escuro, com parede em volta de tudo que é pisável.
+func _build_dungeon_ground(tiles: TileSet) -> void:
+	var back := ColorRect.new()
+	back.color = Color("120d1c")
+	back.size = Vector2(VillageMap.SIZE * VillageMap.TILE)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_stage.add_child(back)
+	var walls := {}
+	for cell: Vector2i in _world.map.plaza:
+		for step in NEIGHBORS:
+			if not _world.map.plaza.has(cell + step):
+				walls[cell + step] = true
+	for cell: Vector2i in walls:
+		_wall_at(cell, _stage)
+	_add_layer(tiles, "pedra", _world.map.plaza)
+
+
+func _wall_at(cell: Vector2i, parent: Node) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = WALL
+	s.position = VillageMap.center_of(cell)
+	parent.add_child(s)
+	return s
+
+
 func _build_ground() -> void:
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	var tiles: TileSet = load(folder + "terrenos.tres")
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
 	for i in manifest.masks.size():
 		_masks[int(manifest.masks[i])] = i
+	if _world.map.area == "masmorra":
+		_build_dungeon_ground(tiles)
+		return
 	var all := {}
 	for y in VillageMap.SIZE.y:
 		for x in VillageMap.SIZE.x:
@@ -381,6 +487,14 @@ func _build_objects(identity: Dictionary) -> void:
 		portal.position = VillageMap.center_of(cell)
 		_objects.add_child(portal)
 		_portals.append(portal)
+	_features.clear()
+	_follower_nodes.clear()
+	_gates.clear()
+	if _world.map is DungeonMap:
+		for room in (_world.map as DungeonMap).rooms:
+			if room.kind in DungeonMap.FIGHTS:
+				for cell: Vector2i in room.doors:
+					_gates[cell] = _wall_at(cell, _objects)
 	_plants.clear()
 	for cell: Vector2i in _world.map.resources:
 		var plant := Sprite2D.new()
@@ -445,7 +559,13 @@ func _build_hud() -> void:
 	_hp_bar = _bar("vida", corner + Vector2(0, 38))
 	_xp_bar = _bar("xp", corner + Vector2(0, 54))
 	_effects = _label("", _hud)
-	_effects.position = corner + Vector2(0, 70)
+	_effects.position = corner + Vector2(0, 92)
+	_objective = _label("", _hud)
+	_objective.position = corner + Vector2(0, 70)
+	_objective.size = Vector2(250, 20)
+	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_objective.add_theme_font_size_override("font_size", 8)
+	_objective.add_theme_color_override("font_color", Color("ffcb54"))
 	_effects.add_theme_font_size_override("font_size", 8)
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -498,8 +618,8 @@ func _draw_hud() -> void:
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
-	if _world.map.area == "arredores":
-		place = "Arredores de " + place
+	place = AREA_NAMES.get(_world.map.area, "") + place
+	_objective.text = _quests.objective(_pid)
 	_info.text = "%s  Nv %d\n%s" % [sheet.identity.name, level, place]
 	var p: Dictionary = _combat.player(_pid)
 	_hp_bar.value = p.get("hp", 1.0) / float(p.get("max_hp", 1))
@@ -514,6 +634,9 @@ func _draw_hud() -> void:
 		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
 		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
 	var lines := PackedStringArray()
+	var species: String = _companions.active(_pid)
+	if species != "":
+		lines.append("%s Nv %d" % [DataRegistry.get_def("companions", species).name, int(_companions.bonded(_pid, species).level)])
 	for effect: Dictionary in _alchemy.effects(_pid):
 		lines.append("%s %ds" % [effect.name, ceili(float(effect.left))])
 	_effects.text = "\n".join(lines)

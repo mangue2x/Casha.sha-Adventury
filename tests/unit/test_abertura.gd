@@ -54,6 +54,11 @@ func test_title_to_character_sheet() -> void:
 		scene.equip_weapon("varinha", 0)
 		check_eq(character.sheet(pid).equipment.weapons[0], "varinha", "a forja não trocou a arma")
 		scene.close_popup()
+		for i: int in [1, 2, 4]:  # baú, alquimia e missões
+			scene.player_pos = scene.STATIONS[i].pos + Vector2(0, 24)
+			scene.interact()
+			check(scene.popup != null and scene.popup.get_child_count() > 0, "estação vazia: " + scene.STATIONS[i].id)
+			scene.close_popup()
 		scene.show_title()
 		check_eq(GameSession.campaign_id, "", "voltar ao título deveria fechar a campanha")
 		check_eq(scene._last_campaign(), cid, "Continuar deveria achar a campanha")

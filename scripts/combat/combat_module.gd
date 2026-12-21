@@ -40,6 +40,7 @@ func setup() -> void:
 	GameSession.register_handler("combat.equip", _on_equip)
 	GameSession.register_handler("combat.target", _on_target)
 	GameSession.register_handler("combat.recover", _on_recover)
+	GameSession.register_handler("combat.use", _on_use)
 	EventBus.player_leveled_up.connect(_on_level_up)
 
 
@@ -88,6 +89,7 @@ func tick(delta: float) -> void:
 	for e: Dictionary in enemies.values():
 		_tick_enemy(e, dt)
 	_tick_shots(dt)
+	_tick_rooms()
 
 
 func _enter_map(map: VillageMap) -> void:
@@ -96,7 +98,7 @@ func _enter_map(map: VillageMap) -> void:
 	shots.clear()
 	_impacts.clear()
 	_players.clear()
-	var types := DataRegistry.list_ids("enemies")
+	var types := _types_for(map.area)
 	for i in map.enemy_cells.size():
 		var cell: Vector2i = map.enemy_cells[i]
 		var level := 1 + int((WildMap.ENTRY_CELL.x - cell.x) / 16.0)
@@ -111,8 +113,105 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 		"id": eid, "type": type, "def": def, "level": level, "home": pos, "pos": pos,
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
 		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
+		"attack": "", "raged": false,
 	}
 	return eid
+
+
+## Criaturas que aparecem por sorteio numa área.
+func _types_for(area: String) -> Array:
+	return DataRegistry.list_defs("enemies").filter(func(d: Dictionary) -> bool: return area in d.areas).map(
+		func(d: Dictionary) -> String: return d.id)
+
+
+func _radius(e: Dictionary) -> float:
+	return float(e.def.get("radius", ENEMY_RADIUS))
+
+
+## Criatura viva mais próxima e à vista de um ponto, ou "".
+func nearest_enemy(pos: Vector2, reach: float) -> String:
+	var best := ""
+	for e: Dictionary in enemies.values():
+		var distance := pos.distance_to(e.pos)
+		if e.state != State.DEFEATED and distance <= reach and _map.has_sight(pos, e.pos):
+			best = e.id
+			reach = distance
+	return best
+
+
+func companion_hit(pid: String, enemy_id: String, raw: float, element: String) -> void:
+	_strike(enemies[enemy_id], pid, {"raw": raw, "crit": false, "element": element, "push": Vector2.ZERO,
+		"stun": 0.0, "category": "vinculo"})
+
+
+func _notice(pos: Vector2, text: String) -> void:
+	events.append({"type": "notice", "pos": pos, "amount": 0, "crit": false, "element": "", "text": text})
+
+
+# --- Salas da masmorra
+
+
+func _tick_rooms() -> void:
+	var dungeon := _map as DungeonMap
+	if dungeon == null:
+		return
+	for room in dungeon.rooms:
+		if room.cleared or room.kind not in DungeonMap.FIGHTS:
+			continue
+		if not room.closed:
+			for pid: String in _players:
+				var cell := VillageMap.cell_of(_world().actor(pid).position)
+				if not _players[pid].down and room.rect.grow(-1).has_point(cell):
+					_start_room(dungeon, room, pid)
+					break
+		elif room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+			dungeon.open_room(room)
+			_notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
+
+
+## Fecha a sala com o grupo inteiro dentro e solta as criaturas.
+func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
+	var entry: Vector2 = _world().actor(pid).position
+	for other: String in _players:
+		if not room.rect.grow(-1).has_point(VillageMap.cell_of(_world().actor(other).position)):
+			_world().place(other, entry)
+	dungeon.close_room(room)
+	var level := 1 + int(room.depth / 2.0)
+	var center := VillageMap.center_of(room.rect.get_center())
+	match room.kind:
+		"chefe":
+			room.enemies.append(spawn_enemy("obelisco", center, 1 + int(_party_level() / 5.0)))
+			_notice(center, DataRegistry.get_def("enemies", "obelisco").name)
+		"elite":
+			room.enemies.append(spawn_enemy("golem", _spot_in(room), level))
+			_fill_room(room, 1, level)
+		_:
+			_fill_room(room, 3 + mini(1, int(room.depth / 3.0)), level)
+
+
+func _fill_room(room: Dictionary, amount: int, level: int) -> void:
+	var types := _types_for("masmorra")
+	for i in amount:
+		room.enemies.append(spawn_enemy(types[rng.randi_range(0, types.size() - 1)], _spot_in(room), level))
+
+
+## Ponto da sala longe dos jogadores: o melhor de alguns sorteios.
+func _spot_in(room: Dictionary) -> Vector2:
+	var inner: Rect2i = room.rect.grow(-1)
+	var best := VillageMap.center_of(inner.position)
+	for i in 8:
+		var point := VillageMap.center_of(inner.position
+			+ Vector2i(rng.randi_range(0, inner.size.x - 1), rng.randi_range(0, inner.size.y - 1)))
+		if _nearest_player(point).get("distance", 0.0) > _nearest_player(best).get("distance", 0.0):
+			best = point
+	return best
+
+
+func _party_level() -> int:
+	var highest := 1
+	for pid: String in _players:
+		highest = maxi(highest, int(_character().sheet(pid).progression.level))
+	return highest
 
 
 # --- Jogadores
@@ -199,14 +298,14 @@ func _tick_player(pid: String, dt: float) -> void:
 ## Prioridade: alvo escolhido, ameaça imediata, mais próximo.
 func _pick_target(pid: String) -> Dictionary:
 	var pos: Vector2 = _world().actor(pid).position
-	var reach := float(weapon(pid).range) + ENEMY_RADIUS
+	var reach := float(weapon(pid).range)
 	var best := {}
 	var best_score := INF
 	for e: Dictionary in enemies.values():
 		if e.state == State.DEFEATED:
 			continue
 		var distance := pos.distance_to(e.pos)
-		if distance > reach or not _map.has_sight(pos, e.pos):
+		if distance > reach + _radius(e) or not _map.has_sight(pos, e.pos):
 			continue
 		var score := distance
 		if e.id == _players[pid].target:
@@ -239,7 +338,7 @@ func _attack(pid: String, target: Dictionary) -> void:
 				"owner": pid, "weapon": w, "damage": 0.0, "element": element})
 		return
 	for e: Dictionary in enemies.values():
-		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(w.range) + ENEMY_RADIUS:
+		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(w.range) + _radius(e):
 			continue
 		var angle := absf(dir.angle_to(pos.direction_to(e.pos)))
 		if e.id == target.id or (rad_to_deg(angle) <= float(w.arc) / 2.0 and _map.has_sight(pos, e.pos)):
@@ -289,13 +388,13 @@ func _strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	e.target = pid
 	# Quem já armou o golpe não é empurrado; só o atordoamento interrompe.
 	if e.state not in [State.PREPARE, State.ATTACK]:
-		e.pos = _world().slide(e.pos, hit.push)
+		e.pos = _world().slide(e.pos, hit.push * float(e.def.get("push_pct", 100)) / 100.0)
 	events.append({"type": "hit", "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)
 	elif hit.stun > 0.0:
-		_set_state(e, State.STUNNED, hit.stun)
+		_set_state(e, State.STUNNED, hit.stun * float(e.def.get("stun_pct", 100)) / 100.0)
 	elif e.state in [State.IDLE, State.PATROL, State.RETREAT]:
 		_set_state(e, State.CHASE)
 
@@ -364,6 +463,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	var foe := _nearest_player(e.pos)
 	var distance: float = foe.get("distance", INF)
 	if e.state == State.DEFEATED:
+		if _map is DungeonMap:
+			return  # sala vencida continua vencida
 		if e.timer <= 0.0 and _nearest_player(e.home).get("distance", INF) > 160.0:
 			e.pos = e.home
 			e.hp = e.max_hp
@@ -403,7 +504,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		State.ATTACK:
 			if e.def.behavior == "investida":
 				e.pos = _world().slide(e.pos, e.dir * float(e.def.dash_speed) * dt)
-				if not e.landed and distance <= ENEMY_RADIUS + PLAYER_RADIUS:
+				if not e.landed and distance <= _radius(e) + PLAYER_RADIUS:
 					e.landed = true
 					_hurt_player(foe.id, e.level, float(e.def.damage), "")
 			if e.timer <= 0.0:
@@ -432,16 +533,57 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 	var to: Vector2 = e.pos.direction_to(foe.pos)
 	e.dir = to
 	var sight := _map.has_sight(e.pos, foe.pos)
+	if e.def.behavior == "chefe" and not e.raged and e.hp <= e.max_hp / 2.0:
+		_enrage(e)
 	if foe.distance <= float(e.def.reach) and e.cooldown <= 0.0 and sight:
-		_set_state(e, State.PREPARE, float(e.def.windup))
+		if e.def.behavior == "chefe":
+			e.attack = "pancada" if foe.distance <= float(e.def.slam_radius) * 0.9 else "tiros"
+		_set_state(e, State.PREPARE, float(e.def.windup) * _rage(e))
 		return
 	if e.def.behavior == "atirador" and sight:
 		if foe.distance < float(e.def.keep):
 			_walk(e, -to, dt)
 		elif foe.distance > float(e.def.reach) * 0.85:
 			_walk(e, to, dt)
-	elif foe.distance > ENEMY_RADIUS + 5.0:
+	elif foe.distance > _radius(e) + 5.0:
 		_walk(e, to, dt)
+
+
+## Segunda fase do chefe: chama ajuda, ataca mais rápido e atira em círculo.
+func _enrage(e: Dictionary) -> void:
+	e.raged = true
+	_notice(e.pos, "Agora ele se zangou!")
+	for i in int(e.def.summon_count):
+		var side := Vector2(28.0 if i % 2 == 0 else -28.0, 0)
+		var eid := spawn_enemy(e.def.summon, _world().slide(e.pos, side), e.level)
+		if _map is DungeonMap:
+			for room in (_map as DungeonMap).rooms:
+				if e.id in room.enemies:
+					room.enemies.append(eid)
+
+
+func _rage(e: Dictionary) -> float:
+	return float(e.def.rage_mult) if e.raged else 1.0
+
+
+func _boss_attack(e: Dictionary) -> void:
+	if e.attack == "pancada":
+		events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": e.def.element,
+			"radius": float(e.def.slam_radius)})
+		for pid: String in _players:
+			if e.pos.distance_to(_world().actor(pid).position) <= float(e.def.slam_radius):
+				_hurt_player(pid, e.level, float(e.def.damage), "")
+		return
+	var amount := int(e.def.ring_shots if e.raged else e.def.fan_shots)
+	for i in amount:
+		var angle := TAU * i / amount if e.raged else deg_to_rad(float(e.def.fan_deg)) * (float(i) / (amount - 1) - 0.5)
+		_enemy_shot(e, e.dir.rotated(angle), 0.6)
+
+
+func _enemy_shot(e: Dictionary, dir: Vector2, strength := 1.0) -> void:
+	shots.append({"pos": e.pos, "vel": dir * float(e.def.shot_speed), "left": 170.0, "flown": 0.0,
+		"owner": "", "weapon": {}, "damage": float(e.def.damage) * strength, "element": e.def.element,
+		"level": e.level})
 
 
 ## Anda e, se bater de frente em algo, tenta contornar pelo lado.
@@ -456,7 +598,7 @@ func _walk(e: Dictionary, dir: Vector2, dt: float) -> void:
 
 ## A direção é travada aqui: quem se moveu durante o aviso escapa da investida.
 func _start_attack(e: Dictionary, foe: Dictionary) -> void:
-	e.cooldown = float(e.def.cooldown)
+	e.cooldown = float(e.def.cooldown) * _rage(e)
 	e.landed = false
 	_set_state(e, State.ATTACK, float(e.def.get("dash_time", ATTACK_ANIM)))
 	if foe.is_empty():
@@ -466,9 +608,9 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 			if foe.distance <= float(e.def.reach) + 6.0:
 				_hurt_player(foe.id, e.level, float(e.def.damage), "")
 		"atirador":
-			shots.append({"pos": e.pos, "vel": e.dir * float(e.def.shot_speed), "left": 170.0, "flown": 0.0,
-				"owner": "", "weapon": {}, "damage": float(e.def.damage), "element": e.def.element,
-				"level": e.level})
+			_enemy_shot(e, e.dir)
+		"chefe":
+			_boss_attack(e)
 
 
 # --- Projéteis
@@ -500,7 +642,7 @@ func _shot_landed(s: Dictionary) -> bool:
 		_hurt_player(foe.id, s.level, s.damage, s.element)
 		return not _world().is_dodging(foe.id)
 	for e: Dictionary in enemies.values():
-		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > ENEMY_RADIUS + 2.0:
+		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > _radius(e) + 2.0:
 			continue
 		var dir: Vector2 = s.vel.normalized()
 		var area := float(s.weapon.area)
@@ -563,6 +705,33 @@ func _on_recover(intent: Dictionary) -> Dictionary:
 	_players.erase(intent.player_id)
 	_world().travel_to("vila")
 	return Intent.ok({"player_id": intent.player_id})
+
+
+## Abre um baú ou bebe da fonte. Vale para o grupo todo, uma vez só.
+func _on_use(intent: Dictionary) -> Dictionary:
+	if not _players.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if _players[intent.player_id].down:
+		return Intent.fail("down")
+	var feature: Dictionary = _world().near_feature(intent.player_id)
+	var items := {}
+	match feature.get("kind", ""):
+		"bau":
+			var kinds := Array(DataRegistry.list_ids("ingredients"))
+			for i in 3:
+				items[kinds.pop_at(rng.randi_range(0, kinds.size() - 1))] = 2
+			for pid: String in _players:
+				_alchemy().potions(pid)
+				for item: String in items:
+					_alchemy().add_item(pid, item, items[item])
+		"fonte":
+			for p: Dictionary in _players.values():
+				if not p.down:
+					p.hp = float(p.max_hp)
+		_:
+			return Intent.fail("too_far")
+	feature.used = true
+	return Intent.ok({"kind": feature.kind, "items": items})
 
 
 func _on_level_up(player_id: String, _level: int) -> void:

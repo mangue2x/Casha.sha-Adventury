@@ -13,6 +13,8 @@ const MAX_STEP := 4.0        # maior avanço por checagem, para não atravessar 
 const BODY := Vector2(5, 3)  # metade da caixa de colisão, nos pés
 const TALK_RANGE := 30.0
 const SAFE_CHECKPOINT := "vila"
+## Saídas que levam a um lugar com outro nome.
+const EXIT_AREAS := {"atalho": "arredores"}
 
 var map: VillageMap = null
 var _actors: Dictionary = {}
@@ -42,10 +44,21 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 	EventBus.region_entered.emit(player_id, region_id)
 
 
-## Leva todos os jogadores da sessão para a vila ou para os arredores.
+## Leva todos os jogadores da sessão para a vila, os arredores ou uma
+## masmorra nova.
 func travel_to(area: String) -> void:
 	store_locations()
-	map = WildMap.generate(map.region_id, _seed) if area == "arredores" else VillageMap.generate(map.region_id, _seed)
+	var region := map.region_id
+	var from_dungeon := map.area == "masmorra"
+	match area:
+		"masmorra":
+			map = DungeonMap.generate(region, randi())
+		"arredores":
+			map = WildMap.generate(region, _seed)
+			if from_dungeon:
+				map.spawn = map.exits.masmorra + Vector2i(2, 0)
+		_:
+			map = VillageMap.generate(region, _seed)
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
@@ -144,6 +157,21 @@ func near_exit(player_id: String) -> String:
 	return ""
 
 
+## Baú, fonte ou Primordial ao alcance, ainda não usado. Vazio se não houver.
+func near_feature(player_id: String) -> Dictionary:
+	if map != null:
+		for cell: Vector2i in map.features:
+			if not map.features[cell].used and _is_near(player_id, cell):
+				return map.features[cell]
+	return {}
+
+
+## Leva um jogador a outro ponto do mapa. Só o host chama.
+func place(player_id: String, point: Vector2) -> void:
+	if _actors.has(player_id) and _fits(point):
+		_actors[player_id].position = point
+
+
 func _is_near(player_id: String, cell: Vector2i) -> bool:
 	if map == null or not _actors.has(player_id):
 		return false
@@ -190,10 +218,10 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	if _actors[intent.player_id].frozen:
 		return Intent.fail("down")
 	var to := str(intent.payload.get("to", ""))
-	if to not in ["vila", "arredores"] or near_exit(intent.player_id) != to:
+	if to in ["", "salao"] or near_exit(intent.player_id) != to:
 		return Intent.fail("too_far")
-	travel_to(to)
-	return Intent.ok({"area": to})
+	travel_to(EXIT_AREAS.get(to, to))
+	return Intent.ok({"area": map.area})
 
 
 func _move(a: Dictionary, motion: Vector2) -> void:

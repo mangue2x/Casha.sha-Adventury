@@ -22,8 +22,19 @@ func refresh(delta: float) -> void:
 	for e: Dictionary in _combat.enemies.values():
 		_draw_enemy(e)
 	_draw_shots()
+	queue_redraw()
 	for fact: Dictionary in _combat.events:
 		_show_fact(fact)
+
+
+## Círculo de aviso da pancada do chefe: enche até a hora do golpe.
+func _draw() -> void:
+	for e: Dictionary in _combat.enemies.values():
+		if e.state == _combat.State.PREPARE and e.attack == "pancada":
+			var radius := float(e.def.slam_radius)
+			var filled := 1.0 - clampf(e.timer / float(e.def.windup), 0.0, 1.0)
+			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
+			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
 
 
 func _draw_enemy(e: Dictionary) -> void:
@@ -55,11 +66,12 @@ func _new_enemy(e: Dictionary) -> Sprite2D:
 	var body := Sprite2D.new()
 	body.texture = load("res://assets/creatures/%s.png" % e.def.sprite)
 	body.hframes = 7
-	body.offset = Vector2(0, -5)
+	var tall := body.texture.get_height()
+	body.offset = Vector2(0, 3 - tall / 2.0)
 	var back := ColorRect.new()
 	back.color = Color("1b1424")
 	back.size = Vector2(16, 3)
-	back.position = Vector2(-8, -18)
+	back.position = Vector2(-8, -tall - 2)
 	var fill := ColorRect.new()
 	fill.color = Color("d54d58")
 	fill.size = Vector2(14, 1)
@@ -112,6 +124,11 @@ func _show_fact(fact: Dictionary) -> void:
 		"drink":
 			_effect(effect_texture(fact.element), fact.pos)
 			_ring(fact.pos, fact.radius)
+		"slam":
+			_ring(fact.pos, fact.radius)
+			_effect(effect_texture(fact.element), fact.pos)
+		"notice":
+			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
 			_text("+%d %s" % [fact.amount, DataRegistry.get_def("ingredients", fact.item).name],
 				fact.pos + Vector2(0, -10), Color("9ce6d1"))

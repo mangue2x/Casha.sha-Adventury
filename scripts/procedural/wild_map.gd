@@ -27,6 +27,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 		m._path(Vector2i(to.x, from.y), to)
 		m._path(from, Vector2i(to.x, from.y))
 		from = to
+	m.exits["masmorra"] = from  # as ruínas ficam no fim da trilha
 	for x: int in [15, 28]:
 		m._add_lake(Vector2(x, 7 if rng.randf() < 0.5 else 25),
 			Vector2(rng.randf_range(2.5, 4.0), rng.randf_range(2.0, 3.2)))
@@ -64,7 +65,7 @@ func _place_resources(world_seed: int) -> void:
 	while resources.size() < RESOURCES and tries < 4000:
 		tries += 1
 		var cell: Vector2i = open[rng.randi_range(0, open.size() - 1)]
-		if paths.has(cell) or cell.distance_to(ENTRY_CELL) < RESOURCE_SPACING:
+		if paths.has(cell) or exits.values().any(func(c: Vector2i) -> bool: return c.distance_to(cell) < RESOURCE_SPACING):
 			continue
 		if resources.keys().all(func(c: Vector2i) -> bool: return c.distance_to(cell) >= RESOURCE_SPACING):
 			resources[cell] = kinds[resources.size() % kinds.size()]

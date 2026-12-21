@@ -90,6 +90,15 @@ func _items(player_id: String) -> Array:
 	return _character().sheet(player_id).get("inventory", {}).get("items", [])
 
 
+## Gasta ingredientes de uma vez. Falha sem mexer em nada se faltar.
+func spend(player_id: String, def_id: String, amount: int) -> bool:
+	if amount < 1 or count(player_id, def_id) < amount:
+		return false
+	_take(player_id, def_id, amount)
+	EventBus.inventory_changed.emit(player_id)
+	return true
+
+
 func _take(player_id: String, def_id: String, amount: int) -> void:
 	var items := _items(player_id)
 	for item: Dictionary in items:

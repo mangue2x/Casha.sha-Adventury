@@ -515,13 +515,36 @@ func interact() -> void:
 		panel.closed.connect(close_popup)
 		popup.add_child(panel)
 		return
-	var title := caption(str(target.name), Vector2(0, 60), 24)
-	center(title)
-	title.reparent(popup)
-	var note := caption("Estação reservada para a próxima etapa.", Vector2(0, 140))
-	center(note)
-	note.reparent(popup)
-	button("Fechar", Vector2(264, 258), Vector2(112, 36), close_popup, popup).grab_focus()
+	show_quests()
+
+
+## Quadro de missões: etapas, Primordial ativo e Livro de Memórias.
+func show_quests() -> void:
+	var pid := GameSession.local_player_id
+	var quests := ModuleRegistry.get_module("quests")
+	var companions := ModuleRegistry.get_module("companions")
+	var y := 20
+	for quest in DataRegistry.list_defs("quests"):
+		paragraph(quest.name, Vector2(40, y), Vector2(560, 20), popup).add_theme_color_override("font_color", Color("ffcb54"))
+		y += 22
+		var done: bool = quests.is_done(pid, quest.id)
+		var step: Dictionary = quests.current_step(pid, quest.id)
+		var text := "Concluída!" if done else str(step.get("text", "Converse com %s na vila." % DataRegistry.get_def("npcs", quest.giver).name))
+		if not step.is_empty():
+			text = "Etapa %d de %d. %s" % [quest.steps.find(step) + 1, quest.steps.size(), text]
+		paragraph(text, Vector2(40, y), Vector2(560, 52), popup)
+		y += 60
+	var species: String = companions.active(pid)
+	var bond: Dictionary = companions.bonded(pid, species)
+	paragraph("Primordial: %s" % ("nenhum ainda" if bond.is_empty() else "%s, nível %d" % [_name_of("companions", species), int(bond.level)]),
+		Vector2(40, y), Vector2(560, 20), popup)
+	y += 30
+	paragraph("Livro de Memórias", Vector2(40, y), Vector2(560, 20), popup).add_theme_color_override("font_color", Color("ffcb54"))
+	var memories := PackedStringArray()
+	for memory: Dictionary in _sheet().journal.memories.slice(-3):
+		memories.append(memory.text)
+	paragraph("\n".join(memories) if not memories.is_empty() else "Em branco, por enquanto.", Vector2(40, y + 22), Vector2(560, 100), popup)
+	button("Fechar", Vector2(264, 304), Vector2(112, 36), close_popup, popup).grab_focus()
 
 
 func close_popup() -> void:

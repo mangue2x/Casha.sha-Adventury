@@ -1,0 +1,171 @@
+class_name DungeonMap
+extends VillageMap
+## Módulo 04 — masmorra: salas ligadas por corredores numa grade de 4 x 3.
+## Tudo que não é chão bloqueia. Salas de luta fecham as passagens até o fim
+## do combate. Mesma região e semente geram sempre a mesma masmorra.
+
+const GRID := Vector2i(4, 3)
+const BLOCK := Vector2i(12, 10)
+const MIN_ROOMS := 7
+const MAX_ROOMS := 10
+const MIN_BOSS_DEPTH := 3
+const FIGHTS := ["combate", "elite", "chefe"]
+const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+
+## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies}.
+var rooms: Array[Dictionary] = []
+
+
+static func generate(region: String, world_seed: int) -> VillageMap:
+	var m := DungeonMap.new()
+	m.region_id = region
+	m.area = "masmorra"
+	m.npcs = {}
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("masmorra|%s|%d|%d" % [region, world_seed, Schema.GENERATOR_VERSION])
+	while not m._plan(rng):
+		pass
+	m._carve(rng)
+	m._furnish()
+	return m
+
+
+func is_cleared(kind: String) -> bool:
+	return rooms.any(func(r: Dictionary) -> bool: return r.kind == kind and r.cleared)
+
+
+func close_room(room: Dictionary) -> void:
+	room.closed = true
+	for cell: Vector2i in room.doors:
+		blocked[cell] = true
+
+
+## Sala vencida. A do chefe ganha um baú e uma saída direta.
+func open_room(room: Dictionary) -> void:
+	room.closed = false
+	room.cleared = true
+	for cell: Vector2i in room.doors:
+		blocked.erase(cell)
+	if room.kind == "chefe":
+		exits["atalho"] = room.rect.position + Vector2i(1, 1)
+		features[room.rect.end - Vector2i(2, 2)] = {"kind": "bau", "used": false}
+
+
+## Sorteia as salas e as ligações. Falha se o chefe ficar perto demais.
+func _plan(rng: RandomNumberGenerator) -> bool:
+	rooms.clear()
+	var at := {}
+	var amount := rng.randi_range(MIN_ROOMS, MAX_ROOMS)
+	_add_room(at, Vector2i(0, rng.randi_range(0, GRID.y - 1)))
+	while rooms.size() < amount:
+		var from := rng.randi_range(0, rooms.size() - 1)
+		var spot: Vector2i = rooms[from].grid + STEPS[rng.randi_range(0, 3)]
+		if Rect2i(Vector2i.ZERO, GRID).has_point(spot) and not at.has(spot):
+			_add_room(at, spot)
+			_link(from, rooms.size() - 1)
+	# Uma ligação a mais cria um caminho alternativo.
+	for i in 12:
+		var a := rng.randi_range(1, rooms.size() - 1)
+		var spot: Vector2i = rooms[a].grid + STEPS[rng.randi_range(0, 3)]
+		var b: int = at.get(spot, 0)
+		if b > 0 and b not in rooms[a].links:
+			_link(a, b)
+			break
+	_measure()
+	var boss := -1
+	for i in rooms.size():
+		if rooms[i].links.size() == 1 and rooms[i].depth >= MIN_BOSS_DEPTH and (boss < 0 or rooms[i].depth > rooms[boss].depth):
+			boss = i
+	if boss < 0:
+		return false
+	rooms[0].kind = "entrada"
+	rooms[boss].kind = "chefe"
+	# As salas afastadas e sem saída ganham tesouro e descanso; uma vira elite.
+	var others: Array = range(1, rooms.size()).filter(func(i: int) -> bool: return i != boss and rooms[i].depth >= 2)
+	others.sort_custom(func(a: int, b: int) -> bool:
+		return a < b if rooms[a].links.size() == rooms[b].links.size() else rooms[a].links.size() < rooms[b].links.size())
+	for kind: String in ["tesouro", "descanso", "elite"]:
+		if not others.is_empty():
+			rooms[others.pop_front()].kind = kind
+	return true
+
+
+func _add_room(at: Dictionary, spot: Vector2i) -> void:
+	at[spot] = rooms.size()
+	rooms.append({"grid": spot, "rect": Rect2i(), "kind": "combate", "depth": 0, "links": [],
+		"doors": [], "closed": false, "cleared": false, "enemies": []})
+
+
+func _link(a: int, b: int) -> void:
+	rooms[a].links.append(b)
+	rooms[b].links.append(a)
+
+
+func _measure() -> void:
+	var seen := {0: true}
+	var queue: Array[int] = [0]
+	while not queue.is_empty():
+		var i: int = queue.pop_front()
+		for j: int in rooms[i].links:
+			if not seen.has(j):
+				seen[j] = true
+				rooms[j].depth = rooms[i].depth + 1
+				queue.append(j)
+
+
+func _carve(rng: RandomNumberGenerator) -> void:
+	for room in rooms:
+		var big: bool = room.kind == "chefe"
+		var extent := Vector2i(10 if big else rng.randi_range(8, 10), 8 if big else rng.randi_range(6, 8))
+		var slack := BLOCK - extent - Vector2i(1, 1)
+		var corner: Vector2i = room.grid * BLOCK + Vector2i(rng.randi_range(1, slack.x), rng.randi_range(1, slack.y) + 1)
+		room.rect = Rect2i(corner, extent)
+		_fill(plaza, room.rect)
+	for a in rooms.size():
+		for b: int in rooms[a].links:
+			if a < b:
+				_corridor(rooms[a], rooms[b])
+	for y in SIZE.y:
+		for x in SIZE.x:
+			if not plaza.has(Vector2i(x, y)):
+				blocked[Vector2i(x, y)] = true
+	for room in rooms:
+		var around: Rect2i = room.rect.grow(1)
+		for y in range(around.position.y, around.end.y):
+			for x in range(around.position.x, around.end.x):
+				var cell := Vector2i(x, y)
+				if plaza.has(cell) and not room.rect.has_point(cell):
+					room.doors.append(cell)
+
+
+## Corredor de duas células que dobra na divisa entre os dois blocos.
+func _corridor(a: Dictionary, b: Dictionary) -> void:
+	var from: Vector2i = a.rect.get_center()
+	var to: Vector2i = b.rect.get_center()
+	var edge := Vector2i(maxi(a.grid.x, b.grid.x), maxi(a.grid.y, b.grid.y)) * BLOCK
+	if a.grid.y == b.grid.y:
+		var x := edge.x - 1
+		_strip(from, Vector2i(x, from.y))
+		_strip(Vector2i(x, from.y), Vector2i(x, to.y))
+		_strip(Vector2i(x, to.y), to)
+	else:
+		_strip(from, Vector2i(from.x, edge.y))
+		_strip(Vector2i(from.x, edge.y), Vector2i(to.x, edge.y))
+		_strip(Vector2i(to.x, edge.y), to)
+
+
+func _strip(from: Vector2i, to: Vector2i) -> void:
+	var low := Vector2i(mini(from.x, to.x), mini(from.y, to.y))
+	var high := Vector2i(maxi(from.x, to.x), maxi(from.y, to.y))
+	_fill(plaza, Rect2i(low, high - low + Vector2i(2, 2)))
+
+
+func _furnish() -> void:
+	var start: Rect2i = rooms[0].rect
+	exits = {"arredores": start.position + Vector2i(1, 1)}
+	spawn = start.position + Vector2i(5, 3)
+	for room in rooms:
+		if room.kind == "tesouro":
+			features[room.rect.get_center()] = {"kind": "bau", "used": false}
+		elif room.kind == "descanso":
+			features[room.rect.get_center()] = {"kind": "fonte", "used": false}

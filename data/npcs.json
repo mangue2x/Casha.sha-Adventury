@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "npcs",
   "owner_agent": 8,
-  "note": "NPCs e diálogos. Marcadores: {nome}, {familia}, {regiao}, {afinidade}. goto vazio encerra. reputation vale uma vez por conversa.",
+  "note": "NPCs e diálogos. Marcadores: {nome}, {familia}, {regiao}, {afinidade}. goto vazio encerra. reputation vale uma vez por conversa. quest nas opções: aceitar, entregar ou concluir a missão de quem fala.",
   "entries": [
     {
       "id": "seu_tonho",
@@ -150,6 +150,10 @@
             {
               "text": "Obrigado pela dica!",
               "goto": ""
+            },
+            {
+              "text": "A senhora precisa de ajuda?",
+              "goto": "missao_nova"
             }
           ]
         },
@@ -160,6 +164,10 @@
               "text": "Vou lembrar disso.",
               "goto": "",
               "reputation": 1
+            },
+            {
+              "text": "A senhora precisa de ajuda?",
+              "goto": "missao_nova"
             }
           ]
         },
@@ -168,6 +176,98 @@
           "options": [
             {
               "text": "Obrigado, Dona Zefinha.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova": {
+          "text": "Meu fogão apagou, {nome}. Brask, o foguinho que morava nele, fugiu para as ruínas com medo de um obelisco rabugento. Sem ele, acabou-se o cuscuz.",
+          "options": [
+            {
+              "text": "Eu trago Brask de volta.",
+              "goto": "missao_plano",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não posso.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_plano": {
+          "text": "Primeiro me traga 3 Raízes Carmim. Faço um cuscuz de brasa, que é o único jeito de ele confiar em gente. Nasce muita raiz nos arredores.",
+          "options": [
+            {
+              "text": "Já volto.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_raizes": {
+          "text": "E as 3 Raízes Carmim? Nascem nos arredores, são vermelhas e esquentam a mão.",
+          "options": [
+            {
+              "text": "Estou procurando.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_raizes_pronto": {
+          "text": "Isso é que é raiz! Me dê cá que o cuscuz de brasa sai agora.",
+          "options": [
+            {
+              "text": "Entregar 3 Raízes Carmim.",
+              "goto": "missao_partida",
+              "quest": "entregar"
+            },
+            {
+              "text": "Ainda vou usar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_partida": {
+          "text": "Pronto. As ruínas ficam no fim da trilha, a oeste. O obelisco é de pedra: gelo racha ele. E não coma o cuscuz no caminho!",
+          "options": [
+            {
+              "text": "Prometo tentar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_chefe": {
+          "text": "O obelisco ainda está de pé? Saia do círculo quando ele se armar, e leve um elixir de gelo.",
+          "options": [
+            {
+              "text": "Pode deixar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_vinculo": {
+          "text": "Derrubou o obelisco? Então procure Brask e ofereça o cuscuz com calma. Ele escolhe quem quer seguir.",
+          "options": [
+            {
+              "text": "Vou lá.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_volta": {
+          "text": "Brask! O fogão acendeu só de te ver. E olhe, ele não quer mais largar de ti, {nome}. Pois que vá, desde que venha almoçar.",
+          "options": [
+            {
+              "text": "Combinado, Dona Zefinha.",
+              "goto": "missao_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_fim": {
+          "text": "Tome uns cristais que guardei e um prato bem cheio. Herói também lava a louça, viu?",
+          "options": [
+            {
+              "text": "Sim, senhora.",
               "goto": ""
             }
           ]

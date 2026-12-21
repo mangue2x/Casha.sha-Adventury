@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.5.0 — Ruínas, chefe e Primordial
+
+- Ruínas no fim da trilha dos arredores: masmorra de 7 a 10 salas, sorteada a cada entrada, com combate, elite, tesouro, descanso e chefe.
+- Salas de luta fecham as passagens até a última criatura cair e puxam o grupo todo para dentro.
+- Chefe Obelisco Rabugento: pancada com aviso no chão, tiros em leque e segunda fase com ajuda e tiros em círculo.
+- Golem de Calçada, criatura de elite das ruínas.
+- Missão completa O Último Cuscuz, dada por Dona Zefinha, com quatro etapas, recompensa e registro no Livro de Memórias.
+- Primordial Brask, obtido só pela missão: segue o jogador, ataca sozinho, ganha nível e fica mais forte com elixires de fogo.
+- Objetivo atual na tela e quadro de Missões no salão.
+- Limitações: um único chefe e um único Primordial, sem melhorias temporárias entre as salas e sem som.
+
 ## v0.4.0 — Alquimia e inventário
 
 - Inventário aberto pela bolsa, na exploração, ou pelo Baú e pela Alquimia, no salão. Sozinho, ele pausa o jogo.

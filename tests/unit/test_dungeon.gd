@@ -1,0 +1,328 @@
+extends TestCase
+## Módulos 04, 06, 07 e 08: masmorra, chefe, missão do cuscuz e Primordial.
+
+const REGIONS := ["ardor", "ludegreens", "piratobas"]
+
+var _seq := 0
+
+
+func _mod(id: String) -> GameModule:
+	return ModuleRegistry.get_module(id)
+
+
+func _sheet(pid: String) -> Dictionary:
+	return _mod("character").sheet(pid)
+
+
+func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
+	_seq += 1
+	return GameSession.receive_remote_intent(Intent.make(type, pid, _seq, payload), pid)
+
+
+func _enter() -> String:
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	_send(pid, "character.perform_ritual", {"name": "Zefa"})
+	_mod("world").enter_village(pid, "ardor", 5)
+	_run(0.05)
+	return pid
+
+
+func _run(seconds: float) -> void:
+	for i in ceili(seconds / 0.05):
+		for id: String in ["world", "alchemy", "combat", "companions"]:
+			_mod(id).tick(0.05)
+
+
+func _leave() -> void:
+	_mod("world").leave()
+	_run(0.05)
+
+
+func _put(pid: String, cell: Vector2i) -> void:
+	_mod("world").actor(pid).position = VillageMap.center_of(cell)
+
+
+func _room(kind: String) -> Dictionary:
+	for room in (_mod("world").map as DungeonMap).rooms:
+		if room.kind == kind:
+			return room
+	return {}
+
+
+## Vence na hora tudo que está vivo na sala, inclusive quem for chamado depois.
+func _clear(pid: String, room: Dictionary) -> void:
+	for turn in 3:
+		for eid: String in room.enemies.duplicate():
+			if _mod("combat").enemies[eid].state != _mod("combat").State.DEFEATED:
+				_mod("combat").companion_hit(pid, eid, 1.0e6, "")
+		_mod("combat").tick(0.0)
+
+
+func _talk(pid: String, options: Array) -> Dictionary:
+	_put(pid, VillageMap.NPC_CELLS.dona_zefinha + Vector2i.DOWN)
+	var r := _send(pid, "quests.talk", {"npc": "dona_zefinha"})
+	for option: int in options:
+		r = _send(pid, "quests.choose", {"option": option})
+		check(r.ok, "conversa recusada: %s" % r)
+	return r
+
+
+func test_dungeons_are_valid() -> void:
+	for region: String in REGIONS:
+		for s in 80:
+			var where := "%s seed %d" % [region, s]
+			var m := DungeonMap.generate(region, s) as DungeonMap
+			check(m.rooms.size() >= 5 and m.rooms.size() <= 12, where)
+			var kinds := {}
+			var seen := m.reachable_from(m.spawn)
+			for room in m.rooms:
+				kinds[room.kind] = int(kinds.get(room.kind, 0)) + 1
+				check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
+				check(seen.has(room.rect.get_center()), where + ": sala isolada")
+				check(not room.doors.is_empty(), where + ": sala sem passagem")
+				for other in m.rooms:
+					check(other == room or not other.rect.grow(1).intersects(room.rect), where + ": salas coladas")
+			for kind: String in ["entrada", "chefe", "tesouro", "combate"]:
+				check(int(kinds.get(kind, 0)) >= 1, "%s sem %s" % [where, kind])
+			check_eq(kinds.chefe, 1, where)
+			for cell: Vector2i in m.features.keys() + m.exits.values():
+				check(m.is_free(cell), where + ": objeto na parede")
+			check_eq((DungeonMap.generate(region, s) as DungeonMap).plaza, m.plaza, where)
+
+
+## Com as passagens de uma sala fechadas, ninguém entra nem sai dela.
+func test_closed_rooms_are_sealed() -> void:
+	for s in 60:
+		var m := DungeonMap.generate("ardor", s) as DungeonMap
+		for room in m.rooms:
+			if room.kind not in DungeonMap.FIGHTS:
+				continue
+			m.close_room(room)
+			for cell: Vector2i in m.reachable_from(room.rect.get_center()):
+				if not room.rect.has_point(cell):
+					check(false, "seed %d: sala %s com buraco" % [s, room.kind])
+					break
+			for cell: Vector2i in room.doors:
+				m.blocked.erase(cell)
+
+
+func test_wild_leads_to_ruins_and_back() -> void:
+	for region: String in REGIONS:
+		for s in 40:
+			var m := WildMap.generate(region, s)
+			var seen := m.reachable_from(m.spawn)
+			check(seen.has(m.exits.masmorra), "%s seed %d: ruínas inalcançáveis" % [region, s])
+			check(m.is_free(m.exits.masmorra + Vector2i(2, 0)) and seen.has(m.exits.masmorra + Vector2i(4, 0)), "%s seed %d: chegada bloqueada" % [region, s])
+	var pid := _enter()
+	_mod("world").travel_to("arredores")
+	_put(pid, _mod("world").map.exits.masmorra)
+	check(_send(pid, "world.travel", {"to": "masmorra"}).ok, "não entrou")
+	check(_mod("world").map is DungeonMap, "não é masmorra")
+	check_eq(_mod("world").near_exit(pid), "", "nasceu em cima da saída")
+	_put(pid, _mod("world").map.exits.arredores)
+	check(_send(pid, "world.travel", {"to": "arredores"}).ok, "não saiu")
+	check(VillageMap.cell_of(_mod("world").actor(pid).position).distance_to(_mod("world").map.exits.masmorra) < 4.0, "voltou longe das ruínas")
+	_leave()
+
+
+func test_rooms_lock_fight_and_open() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("masmorra")
+	_run(0.05)
+	check(_mod("combat").enemies.is_empty(), "criaturas antes da hora")
+	var second := Ids.new_id(Ids.PREFIX_PLAYER)
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", second))
+	_send(second, "character.perform_ritual", {"name": "Tonho"})
+	_mod("world").add_actor(second)
+	_run(0.05)
+	var room := _room("combate")
+	_put(pid, room.rect.get_center())
+	_mod("combat").tick(0.0)
+	check(room.closed and room.enemies.size() >= 3, "sala não fechou")
+	check(room.rect.has_point(VillageMap.cell_of(_mod("world").actor(second).position)), "aliado ficou preso do lado de fora")
+	for eid: String in room.enemies:
+		check(room.rect.has_point(VillageMap.cell_of(_mod("combat").enemies[eid].pos)), "criatura fora da sala")
+	_clear(pid, room)
+	check(room.cleared and not room.closed, "sala não abriu")
+	check(_mod("world").map.reachable_from(_mod("world").map.spawn).has(room.rect.get_center()), "passagem continua fechada")
+	_run(30.0)
+	check(room.enemies.all(func(eid: String) -> bool: return _mod("combat").enemies[eid].state == _mod("combat").State.DEFEATED), "criatura renasceu")
+	_leave()
+
+
+func test_chest_and_fountain_work_once() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("masmorra")
+	_run(0.05)
+	check_eq(_send(pid, "combat.use").get("error"), "too_far")
+	_put(pid, _room("tesouro").rect.get_center())
+	var r := _send(pid, "combat.use")
+	check(r.ok and r.changes.items.size() == 3, "baú vazio")
+	for item: String in r.get("changes", {}).get("items", {}):
+		check_eq(_mod("alchemy").count(pid, item), 4, item)
+	check_eq(_send(pid, "combat.use").get("error"), "too_far", "baú aberto duas vezes")
+	_mod("world").map.features[VillageMap.cell_of(_mod("world").actor(pid).position)] = {"kind": "fonte", "used": false}
+	_mod("combat").player(pid).hp = 5.0
+	check(_send(pid, "combat.use").ok, "fonte não funcionou")
+	check_eq(int(_mod("combat").player(pid).hp), _mod("combat").player(pid).max_hp)
+	_leave()
+
+
+func test_boss_attacks_and_gets_angry() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("masmorra")
+	_run(0.05)
+	var room := _room("chefe")
+	_put(pid, room.rect.position + Vector2i(1, 1))
+	_mod("combat").tick(0.0)
+	var boss: Dictionary = _mod("combat").enemies[room.enemies[0]]
+	check_eq(boss.type, "obelisco")
+	var attacks := {}
+	for i in 500:
+		_mod("combat").player(pid).hp = 1.0e6
+		boss.hp = boss.max_hp
+		_run(0.05)
+		_mod("combat").player(pid).hp = 1.0e6
+		if boss.state == _mod("combat").State.ATTACK:
+			attacks[boss.attack] = true
+			_put(pid, VillageMap.cell_of(boss.pos) if attacks.size() == 1 and boss.attack == "tiros" else room.rect.position + Vector2i(1, 1))
+	check_eq(attacks.size(), 2, "ataques vistos: %s" % [attacks])
+	check(not boss.raged, "zangou com a vida cheia")
+	boss.hp = int(boss.max_hp / 3.0)
+	for i in 100:
+		_mod("combat").player(pid).hp = 1.0e6
+		_run(0.05)
+		if boss.raged:
+			break
+	check(boss.raged, "não mudou de fase")
+	check_eq(room.enemies.size(), 3, "não chamou ajuda")
+	_clear(pid, room)
+	check(room.cleared, "chefe não abriu a sala")
+	check(_mod("world").map.exits.has("atalho"), "sem saída direta")
+	_put(pid, _mod("world").map.exits.atalho)
+	check(_send(pid, "world.travel", {"to": "atalho"}).ok, "atalho não funciona")
+	check_eq(_mod("world").map.area, "arredores")
+	_leave()
+
+
+func test_quest_from_start_to_companion() -> void:
+	var pid := _enter()
+	var quests := _mod("quests")
+	check("Dona Zefinha" in quests.objective(pid), "sem objetivo inicial")
+	check_eq(_send(pid, "companions.bond").get("error"), "quest_required")
+	_talk(pid, [0, 2, 0, 0])  # comida, precisa de ajuda, aceitar, já volto
+	check_eq(quests.current_step(pid, "ultimo_cuscuz").get("id"), "raizes")
+	check("(2/3)" in quests.objective(pid) or "(0/3)" in quests.objective(pid), quests.objective(pid))
+	check("arredores" in _talk(pid, []).changes.text, "deveria pedir as raízes")
+	_mod("alchemy").potions(pid)
+	_mod("alchemy").add_item(pid, "raiz_carmim", 2)
+	_talk(pid, [0, 0])
+	check_eq(quests.current_step(pid, "ultimo_cuscuz").get("id"), "chefe")
+	check_eq(_mod("alchemy").count(pid, "raiz_carmim"), 1, "raízes não foram entregues")
+
+	_mod("world").travel_to("masmorra")
+	_run(0.05)
+	var room := _room("chefe")
+	_put(pid, room.rect.get_center() + Vector2i(3, 2))
+	_mod("combat").tick(0.0)
+	_clear(pid, room)
+	check_eq(quests.current_step(pid, "ultimo_cuscuz").get("id"), "vinculo")
+	_mod("companions").tick(0.05)
+	check_eq(_mod("companions").active(pid), "", "vínculo sem conversa")
+
+	# Quem sai antes encontra Brask perto da entrada.
+	_mod("world").travel_to("arredores")
+	_run(0.05)
+	check_eq(_send(pid, "companions.bond").get("error"), "too_far")
+	_put(pid, _mod("world").map.exits.masmorra + Vector2i(4, 0))
+	check(_send(pid, "companions.bond").ok, "não vinculou")
+	check_eq(_mod("companions").active(pid), "brask")
+	check_eq(_send(pid, "companions.bond").get("error"), "quest_required", "vinculou duas vezes")
+
+	_mod("world").travel_to("vila")
+	_run(0.05)
+	var before := int(_mod("alchemy").count(pid, "flor_dourada"))
+	_talk(pid, [0, 0])
+	check(quests.is_done(pid, "ultimo_cuscuz"), "missão não terminou")
+	check_eq(_mod("alchemy").count(pid, "flor_dourada"), before + 4)
+	check_eq(_sheet(pid).journal.memories.size(), 1)
+	check_eq(quests.objective(pid), "")
+	_talk(pid, [0])
+	check_eq(_mod("alchemy").count(pid, "flor_dourada"), before + 4, "recompensa repetida")
+	# Passa pelo save sem perder nada.
+	_mod("character").load_sheet(JSON.parse_string(JSON.stringify(_sheet(pid))))
+	check(quests.is_done(pid, "ultimo_cuscuz") and _mod("companions").active(pid) == "brask", "perdeu no save")
+	_leave()
+
+
+func test_boss_only_counts_on_the_right_step() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("arredores")
+	_run(0.05)
+	var eid: String = _mod("combat").spawn_enemy("obelisco", _mod("world").actor(pid).position)
+	_mod("combat").companion_hit(pid, eid, 1.0e6, "")
+	check(_mod("quests").current_step(pid, "ultimo_cuscuz").is_empty(), "avançou sem aceitar")
+	_leave()
+
+
+func test_companion_follows_fights_and_learns() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("arredores")
+	_run(0.05)
+	_mod("combat").enemies.clear()
+	_sheet(pid).companions = {"active": "brask", "reserve": [], "sanctuary": [], "bonded": {"brask": {"instance_id": "cmn_0000000000000001", "level": 1, "xp": 0}}}
+	_run(0.1)
+	var start: Vector2 = _mod("world").actor(pid).position
+	_mod("world").actor(pid).position = start + Vector2(-60, 0)
+	_run(1.0)
+	check(_mod("companions").followers[pid].pos.distance_to(_mod("world").actor(pid).position) < 24.0, "não seguiu")
+	_mod("combat").player(pid).cooldown = 1000.0
+	var eid: String = _mod("combat").spawn_enemy("lobo", _mod("world").actor(pid).position + Vector2(-50, 0))
+	_mod("combat").enemies[eid].hp = 5
+	_run(2.0)
+	check_eq(_mod("combat").enemies[eid].state, _mod("combat").State.DEFEATED, "Brask não atacou")
+	check(int(_sheet(pid).companions.bonded.brask.xp) > 0, "Brask não aprendeu")
+	_leave()
+
+
+func test_scene_plays_the_dungeon() -> void:
+	var character := _mod("character")
+	var save := _mod("save")
+	var pid: String = GameSession.local_player_id
+	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+	save.campaign = {"seed": 12, "participants": []}
+	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
+	save.campaign = {}
+	check(scene._objective.text != "", "sem objetivo na tela")
+	character.sheet(pid).journal["quests"] = {"ultimo_cuscuz": {"step": 1, "done": false}}
+	_mod("world").travel_to("arredores")
+	scene._process(0.016)
+	_put(pid, _mod("world").map.exits.masmorra)
+	scene.interact()
+	scene._process(0.016)
+	check(_mod("world").map is DungeonMap, "não entrou nas ruínas")
+	_put(pid, _room("tesouro").rect.get_center())
+	scene.interact()
+	check("+2" in scene._toast.text, "baú sem aviso: " + scene._toast.text)
+	var room := _room("chefe")
+	_put(pid, room.rect.position + Vector2i(2, 4))
+	scene._process(0.016)
+	check(scene._gates[room.doors[0]].visible, "passagem fechada não aparece")
+	for i in 80:
+		_mod("combat").player(pid).hp = 1.0e6
+		scene._process(0.05)
+	_clear(pid, room)
+	scene._process(0.016)
+	scene._process(0.016)
+	check(not scene._gates[room.doors[0]].visible, "passagem aberta continua na tela")
+	check_eq(scene._portals.size(), 2, "saída nova não apareceu")
+	_put(pid, room.rect.get_center())
+	scene.interact()
+	scene._process(0.016)
+	check_eq(_mod("companions").active(pid), "brask", "Brask não veio")
+	check(scene._follower_nodes.has(pid), "Brask não aparece")
+	scene.free()
+	character.unload_all()

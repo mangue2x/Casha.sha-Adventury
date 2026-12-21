@@ -59,6 +59,16 @@
       "drop_chance_pct": 60,
       "slow_factor": 0.5,
       "history_size": 20
+    },
+    {
+      "id": "primordiais",
+      "range": 95,
+      "interval": 1.4,
+      "power": 9,
+      "power_per_level": 3,
+      "power_per_esp": 0.5,
+      "synergy_mult": 1.5,
+      "max_level": 100
     }
   ]
 }
