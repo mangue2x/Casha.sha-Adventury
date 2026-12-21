@@ -270,6 +270,24 @@
         "gesto": {
           "actions": "assets/characters/modular/cabelo/moicano_gesto_acoes.png"
         }
+      },
+      "franja": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/franja_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/franja_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/franja_gesto_acoes.png"
+        }
+      },
+      "disfarce": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/disfarce_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/disfarce_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/disfarce_gesto_acoes.png"
+        }
       }
     },
     "roupa": {

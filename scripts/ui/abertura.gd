@@ -29,11 +29,26 @@ const STATIONS := [
 	{"id":"forja", "name":"Forja", "pos":Vector2(520, 228), "tex":preload("res://assets/lobby/forja.png")},
 	{"id":"missoes", "name":"Missões", "pos":Vector2(220, 82), "tex":preload("res://assets/lobby/missoes.png")},
 ]
+## Viajantes que descansam no salão. As camadas ficam em assets/lobby/elenco.
+const TRAVELER_LAYERS := ["corpo", "traje", "cabelo", "extra"]
+const TRAVELER_FRAMES := 12
+const TRAVELER_FRAME_TIME := 0.12
+const TRAVELERS := [
+	{"id":"brasa", "pos":Vector2(50, 175), "line":"Brasa: Se cheirar a queimado, fui eu."},
+	{"id":"mare", "pos":Vector2(590, 175), "line":"Maré: Trouxe o mar no bolso. Vazou."},
+	{"id":"caju", "pos":Vector2(210, 150), "line":"Caju: Eu vi primeiro. O que era mesmo?"},
+	{"id":"lua", "pos":Vector2(430, 150), "line":"Lua: De dia eu só finjo que acordei."},
+	{"id":"duna", "pos":Vector2(210, 215), "line":"Duna: Tem areia até no meu elixir."},
+	{"id":"raio", "pos":Vector2(430, 215), "line":"Raio: Cheguei antes de sair de casa!"},
+	{"id":"coral", "pos":Vector2(180, 300), "line":"Coral: A flor é cheirosa. E morde."},
+	{"id":"nevoa", "pos":Vector2(460, 300), "line":"Névoa: Você me viu? Que pena."},
+]
 const PORTAL_POS := Vector2(320, 75)
 const ART := "res://assets/ui/abertura/"
 var lobby := false
 var player_pos := Vector2(320, 280)
 var hero: Texture2D
+var traveler_art := {}  # id -> texturas na ordem de TRAVELER_LAYERS
 var framed := false  # título e telas de texto desenham a moldura larga
 var elapsed := 0.0
 var facing := 0
@@ -296,6 +311,7 @@ func show_origin() -> void:
 	var d: Dictionary = _sheet().identity
 	open_page(d.name)
 	_portrait(Vector2(60, 76), root)
+	_crest(Vector2(524, 76), root)
 	paragraph(_origin_text(d), Vector2(180, 72), Vector2(410, 90))
 	paragraph(_sheet().journal.biography, Vector2(60, 176), Vector2(530, 104))
 	button("Entrar no salão", Vector2(210, 288), Vector2(220, 36), enter_lobby).grab_focus()
@@ -320,6 +336,16 @@ func _portrait(pos: Vector2, parent: Control) -> void:
 	parent.add_child(picture)
 
 
+## Brasão da família, em escala 2.
+func _crest(pos: Vector2, parent: Control) -> void:
+	var picture := TextureRect.new()
+	picture.texture = load("res://assets/ui/brasoes/%s.png" % _sheet().identity.family)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.position = pos
+	picture.size = Vector2(64, 48)
+	parent.add_child(picture)
+
+
 ## Ficha com os atributos. A origem é só leitura; os pontos vêm dos níveis.
 func show_sheet() -> void:
 	for child in popup.get_children():
@@ -327,6 +353,7 @@ func show_sheet() -> void:
 	var s := _sheet()
 	var p: Dictionary = s.progression
 	_portrait(Vector2(40, 24), popup)
+	_crest(Vector2(536, 24), popup)
 	paragraph(s.identity.name, Vector2(150, 20), Vector2(200, 20), popup)
 	paragraph(_origin_text(s.identity), Vector2(150, 44), Vector2(450, 90), popup)
 	paragraph("Nível %d   Experiência %d/%d   Pontos %d" % [int(p.level), int(p.xp),
@@ -351,6 +378,9 @@ func enter_lobby() -> void:
 	lobby = true
 	framed = false
 	hero = CharacterComposer.base_sheet(_sheet().identity)
+	for t: Dictionary in TRAVELERS:
+		traveler_art[t.id] = TRAVELER_LAYERS.map(func(layer: String) -> Texture2D:
+			return load("res://assets/lobby/elenco/%s/%s.png" % [layer, t.id]))
 	player_pos = Vector2(320, 280)
 	clear_ui()
 	caption("Salão da Casha", Vector2(12, 8))
@@ -386,14 +416,14 @@ func _process(delta: float) -> void:
 				facing = 0 if dir.y > 0 else 1
 			var next := (player_pos + dir.normalized() * 85 * delta).clamp(Vector2(40, 54), Vector2(600, 316))
 			var blocked := false
-			for s in STATIONS:
+			for s in STATIONS + TRAVELERS:
 				if next.distance_to(s.pos) < 20:
 					blocked = true
 			if not blocked:
 				player_pos = next
 		var target := nearby()
 		if hint:
-			hint.text = "E / Usar: " + str(target.get("name", "")) if not target.is_empty() else "Ande até uma estação ou ao portal."
+			hint.text = "E / Usar: " + str(target.get("name", "")) if not target.is_empty() else traveler_line()
 	queue_redraw()
 
 
@@ -404,6 +434,14 @@ func nearby() -> Dictionary:
 		if player_pos.distance_to(s.pos) < 38:
 			return s
 	return {}
+
+
+## Fala do viajante mais próximo, ou a dica padrão.
+func traveler_line() -> String:
+	for t: Dictionary in TRAVELERS:
+		if player_pos.distance_to(t.pos) < 34:
+			return t.line
+	return "Ande até uma estação ou ao portal."
 
 
 func interact() -> void:
@@ -482,6 +520,20 @@ func _draw() -> void:
 		Rect2(pf * 48, 0, 48, 48))
 	for s in STATIONS:
 		draw_texture_rect(s.tex, Rect2(s.pos - Vector2(24,24), Vector2(48,48)), false)
+	_draw_travelers(false)
 	var col := (int(elapsed * 8) % 4) + 2 if moving else int(elapsed * 2) % 2
 	draw_texture_rect_region(hero, Rect2(player_pos - Vector2(16,16), Vector2(32,32)),
 		Rect2(col * 16, facing * 16, 16, 16))
+	_draw_travelers(true)
+
+
+## Quem está mais embaixo na tela aparece na frente do jogador.
+func _draw_travelers(in_front: bool) -> void:
+	for i in TRAVELERS.size():
+		var t: Dictionary = TRAVELERS[i]
+		if (t.pos.y > player_pos.y) != in_front:
+			continue
+		var frame := (int(elapsed / TRAVELER_FRAME_TIME) + i * 5) % TRAVELER_FRAMES
+		for texture: Texture2D in traveler_art[t.id]:
+			draw_texture_rect_region(texture, Rect2(t.pos - Vector2(16, 16), Vector2(32, 32)),
+				Rect2(frame * 16, 0, 16, 16))

@@ -103,6 +103,16 @@
         16
       ],
       "layers": []
+    },
+    "pocao_caos": {
+      "file": "assets/potions/pocao_caos.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
     }
   }
 }

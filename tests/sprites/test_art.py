@@ -17,7 +17,7 @@ class ArtTests(unittest.TestCase):
         self.assertEqual(data["directions"],["down","up","right","left"])
         self.assertEqual(len(data["action_columns"]),10)
         self.assertEqual(len(data["options"]["corpo"]),6)
-        self.assertEqual(len(data["options"]["cabelo"]),8)
+        self.assertEqual(len(data["options"]["cabelo"]),10)
         for group in data["options"].values():
             for option in group.values():
                 for paths in option.values():
@@ -34,12 +34,12 @@ class ArtTests(unittest.TestCase):
                             self.assertIsNotNone(im.crop((x,y,x+16,y+16)).getbbox())
 
     def test_counts(self):
-        for path,count in [("assets/potions/manifest.json",10),
+        for path,count in [("assets/potions/manifest.json",11),
                            ("assets/ingredients/manifest.json",10),
                            ("assets/weapons/manifest.json",8),
                            ("assets/creatures/manifest.json",6)]:
             self.assertEqual(len(read(path)["sprites"]),count)
-        self.assertEqual(len(read("assets/effects/manifest.json")["effects"]),11)
+        self.assertEqual(len(read("assets/effects/manifest.json")["effects"]),14)
         for region in ["ardor","ludegreens","piratobas","tarabajira"]:
             data=read("assets/tilesets/"+region+"/manifest.json")
             self.assertEqual(len(data["masks"]),47)

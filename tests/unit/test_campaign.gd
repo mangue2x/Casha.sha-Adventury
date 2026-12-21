@@ -59,6 +59,19 @@ func test_composer_builds_every_look() -> void:
 		check(CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)) != null, "folha de ações")
 
 
+func test_composer_builds_every_hair() -> void:
+	var identity: Dictionary = Ritual.perform("Teste", 1).identity
+	for hair in Ritual.HAIRS:
+		identity.appearance.hair = hair
+		check(CharacterComposer.base_sheet(identity) != null, hair)
+		check(CharacterComposer.action_sheet(identity) != null, hair)
+
+
+func test_every_family_has_a_crest() -> void:
+	for id in DataRegistry.list_ids("families"):
+		check(ResourceLoader.exists("res://assets/ui/brasoes/%s.png" % id), "sem brasão: " + id)
+
+
 func test_composer_changes_hair_color() -> void:
 	var identity: Dictionary = Ritual.perform("Teste", 1).identity
 	identity.appearance.hair = "longo"

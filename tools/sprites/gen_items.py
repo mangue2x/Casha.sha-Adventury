@@ -61,7 +61,10 @@ def ingredient(index,cols):
 
 def main():
     colors=ELEMENTS|EXTRA
-    export_icons("potions",{"pocao_"+n:potion(n,c,i) for i,(n,c) in enumerate(colors.items())})
+    potions={"pocao_"+n:potion(n,c,i) for i,(n,c) in enumerate(colors.items())}
+    with Image.open(ROOT/"assets/potions/pocao_caos.png") as im:  # desenhada à parte
+        potions["pocao_caos"]=im.convert("RGBA")
+    export_icons("potions",potions)
     names=["folha_lunar","cogumelo_ambar","cristal_violeta","semente_faisca","concha_azul",
            "raiz_carmim","flor_dourada","mineral_cinza","baga_noturna","sal_de_vento"]
     palette=[colors[n] for n in ("natureza","terra","sombra","fogo","agua","fogo","luz","metal","sombra","ar")]

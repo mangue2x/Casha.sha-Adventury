@@ -213,6 +213,8 @@ texture_margin_bottom = 8.0
     for name in ["inventario","mapa","alquimia","missoes","configuracoes","salvar","moedas"]:
         emit("icone_"+name,icon(name,GOLD))
     for name,col in ELEMENTS.items(): emit("elemento_"+name,icon(name,col))
+    for name in ("gelo","eletricidade","caos"):  # desenhados à parte
+        with Image.open(out/("elemento_"+name+".png")) as im: emit("elemento_"+name,im.convert("RGBA"))
     for name in ("esquerda","direita"): emit("seta_"+name,icon(name,GOLD))
     font(out)
     with Image.open(out/"fonte_pixel.png") as atlas:

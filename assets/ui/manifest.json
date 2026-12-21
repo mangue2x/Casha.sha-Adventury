@@ -318,6 +318,27 @@
         16
       ]
     },
+    "elemento_gelo": {
+      "file": "elemento_gelo.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_eletricidade": {
+      "file": "elemento_eletricidade.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_caos": {
+      "file": "elemento_caos.png",
+      "size": [
+        16,
+        16
+      ]
+    },
     "seta_esquerda": {
       "file": "seta_esquerda.png",
       "size": [

@@ -63,3 +63,10 @@ Para verificar os recursos após importar o projeto no Godot
 godot --headless --path . --script res://tests/sprites/check_tilesets.gd
 godot --headless --path . res://tests/test_runner.tscn
 ```
+
+## Arte desenhada à parte
+
+Estes arquivos não saem dos geradores: `assets/lobby/elenco` (viajantes do salão, só vista
+frontal, 12 quadros de 0,12 s, camadas corpo, traje, cabelo e extra), `assets/ui/brasoes`
+(um por família) e gelo, eletricidade e caos em `assets/effects`, `assets/ui` e
+`assets/potions`. Os geradores apenas incluem os três elementos nos manifestos.

@@ -32,6 +32,19 @@ def add_hair():
                 for y, row in enumerate(["......OO........",".....OLHO.......",".....OLHHO......",".....OHHHHO.....",".....OHHHHO....."]):
                     base.put_rows(g,[row],y)
             HAIR[name][direction] = ["".join(row) for row in g]
+    # Trechos trocados sobre o cabelo curto: (linha, coluna, desenho).
+    for name, edits in {
+        "franja": {"down":[(5,3,"OHHHHHh..."),(6,3,"OHHh......")],"right":[(5,9,"HHHHO"),(6,10,"HhO")]},
+        "disfarce": {"down":[(1,4,"."*8),(2,4,"O"*8),(3,3,"OHHLLHHHHO"),(4,3,"OhHHHHHHhO"),(5,3,"O..........")],
+                     "up":[(1,4,"."*8),(2,4,"O"*8),(3,3,"OHHLLHHHHO")],
+                     "right":[(1,4,"."*8),(2,4,"O"*8),(3,3,"OHHLLHHHHO")]},
+    }.items():
+        HAIR[name] = {}
+        for direction in ("down","up","right"):
+            g = base.blank()
+            base.put_rows(g, HAIR["curto"][direction])
+            for y,x,text in edits.get(direction,[]): g[y][x:x+len(text)] = text
+            HAIR[name][direction] = ["".join(row) for row in g]
 
 
 def layers(cfg, direction, leg="stand", dy=0):

@@ -1,0 +1,49 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "frames": 12,
+  "seconds_per_frame": 0.12,
+  "layers": [
+    "corpo",
+    "traje",
+    "cabelo",
+    "extra"
+  ],
+  "note": "Vista frontal, só para o salão. Camadas do fundo para a frente.",
+  "entries": [
+    {
+      "id": "brasa",
+      "name": "Brasa"
+    },
+    {
+      "id": "mare",
+      "name": "Maré"
+    },
+    {
+      "id": "caju",
+      "name": "Caju"
+    },
+    {
+      "id": "lua",
+      "name": "Lua"
+    },
+    {
+      "id": "duna",
+      "name": "Duna"
+    },
+    {
+      "id": "raio",
+      "name": "Raio"
+    },
+    {
+      "id": "coral",
+      "name": "Coral"
+    },
+    {
+      "id": "nevoa",
+      "name": "Névoa"
+    }
+  ]
+}

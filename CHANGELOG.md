@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.2.1 — Sprites novos
+
+- Oito viajantes no salão (Brasa, Maré, Caju, Lua, Duna, Raio, Coral e Névoa), animados e com uma fala cada.
+- Dois cabelos novos no Ritual da Casha: franja e disfarce.
+- Brasão da família na tela de origem e na ficha, para as 20 famílias.
+- Efeitos e ícones de gelo, eletricidade e caos, e a poção de caos, prontos para o combate e a alquimia.
+
 ## v0.2.0 — Vila
 
 - Vila explorável nas três regiões de origem, gerada pela seed da campanha: praça, portal e moradores fixos; casas, lago e árvores variam.

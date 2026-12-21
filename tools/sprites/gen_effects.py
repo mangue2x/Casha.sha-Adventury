@@ -7,6 +7,8 @@ from sprite_utils import ROOT, save_png, write_json, preview, sheet
 EFFECTS={"impacto":GOLD,"cura":ELEMENTS["natureza"],"fumaca":STEEL,
          "brilho_item":ELEMENTS["luz"],**ELEMENTS}
 
+DRAWN=("gelo","eletricidade","caos")
+
 
 def effect(name,colors,frame):
     b,s,l=colors; im=Image.new("RGBA",(16,16)); d=ImageDraw.Draw(im)
@@ -83,6 +85,10 @@ def main():
         save_png(im,out/(name+".png")); previews.append((name,im))
         records[name]={"file":name+".png","frames":[[i*16,0,16,16] for i in range(4)],
                        "fps":8,"loop":False}
+    # Tiras desenhadas à parte; o gerador só as cataloga.
+    for name in DRAWN:
+        with Image.open(out/(name+".png")) as im: previews.append((name,im.convert("RGBA")))
+        records[name]=dict(records["fogo"],file=name+".png")
     write_json(out/"manifest.json",{"frame_size":[16,16],"effects":records})
     preview(previews,ROOT/"docs/img/efeitos_x4.png",3)
 

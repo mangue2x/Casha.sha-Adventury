@@ -33,6 +33,12 @@ func test_title_to_character_sheet() -> void:
 		check(scene.framed, "deveria mostrar a origem")
 		scene.enter_lobby()
 		check(scene.hero != null, "salão sem o sprite do personagem")
+		for t: Dictionary in scene.TRAVELERS:
+			for texture: Texture2D in scene.traveler_art[t.id]:
+				check(texture != null and texture.get_size() == Vector2(192, 16), "camada de " + t.id)
+			scene.player_pos = t.pos + Vector2(0, 24)
+			check_eq(scene.traveler_line(), t.line)
+			check(scene.nearby().is_empty(), "%s cobre uma estação" % t.id)
 		scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
 		character.sheet(pid).progression.points = 1
 		scene.interact()

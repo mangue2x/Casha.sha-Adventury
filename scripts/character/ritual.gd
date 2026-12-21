@@ -6,7 +6,8 @@ extends RefCounted
 const NAME_MIN := 2
 const NAME_MAX := 16
 const HUMAN_SKINS: Array[String] = ["humano_claro", "humano_medio", "humano_escuro"]
-const HAIRS: Array[String] = ["curto", "longo", "espetado", "careca", "ondulado", "tranca", "coque", "moicano"]
+const HAIRS: Array[String] = ["curto", "longo", "espetado", "careca", "ondulado", "tranca", "coque", "moicano",
+	"franja", "disfarce"]
 const HAIR_COLORS: Array[String] = ["preto", "castanho", "ruivo", "loiro", "branco", "verde", "azul", "rosa"]
 const CLOTHS: Array[String] = ["vermelho", "azul", "verde", "roxo", "marrom", "cinza", "teal"]
 const CLASS_OUTFIT := {
