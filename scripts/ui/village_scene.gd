@@ -149,7 +149,8 @@ func recover() -> void:
 		_touch.show()
 
 
-## Tocar numa criatura faz dela o alvo prioritário; tocar no vazio desfaz.
+## Tocar numa criatura faz dela o alvo prioritário; tocar nela de novo desfaz.
+## Toques no vazio não contam, porque os botões da direita também passam por aqui.
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
@@ -163,7 +164,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		if e.state != _combat.State.DEFEATED and distance < best_distance:
 			best = e.id
 			best_distance = distance
-	GameSession.submit_intent("combat.target", {"id": best})
+	if best != "":
+		var same: bool = _combat.player(_pid).get("target", "") == best
+		GameSession.submit_intent("combat.target", {"id": "" if same else best})
 
 
 func return_to_lobby() -> void:
