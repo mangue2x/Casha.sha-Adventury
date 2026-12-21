@@ -62,7 +62,7 @@ var hint: Label
 var touch_dir := Vector2.ZERO
 var touch_group: Control
 var room: Label  # aviso da sala no salão
-var _network: GameModule = ModuleRegistry.get_module("network")
+@onready var _network: GameModule = ModuleRegistry.get_module("network")
 var _note_left := 0.0
 static var last_address := ""
 

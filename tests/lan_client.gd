@@ -9,10 +9,10 @@ var _step := 0
 var _scene: Node
 var _start := Vector2.ZERO
 var _busy := false
-var _network: GameModule = ModuleRegistry.get_module("network")
-var _world: GameModule = ModuleRegistry.get_module("world")
-var _combat: GameModule = ModuleRegistry.get_module("combat")
-var _pid: String = GameSession.local_player_id
+@onready var _network: GameModule = ModuleRegistry.get_module("network")
+@onready var _world: GameModule = ModuleRegistry.get_module("world")
+@onready var _combat: GameModule = ModuleRegistry.get_module("combat")
+@onready var _pid: String = GameSession.local_player_id
 
 
 func _ready() -> void:
