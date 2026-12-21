@@ -6,6 +6,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 
 - Base de sprites dos personagens v0.1: 8 folhas 16x16 (4 direções x 6 quadros) em `assets/characters/`, `CharacterSpriteBuilder` (SpriteFrames), 5 testes, gerador em `tools/sprites/` (Python + Pillow, opcional). Revisado e integrado pelo módulo 01.
 - Runner de testes: arquivo de teste com erro de script agora conta como falha em vez de travar.
+- Celular: direcional de toque, botões Salvar/Carregar e geração automática do IPA (sem assinatura) e do APK de debug. Guia em `docs/CELULAR.md`.
 - Testado: Godot 4.8 Linux headless, 25 testes, 0 falhas; fumaça OK.
 - Limitação: os testes de sprite leem os PNG direto do disco, então rodam a partir do código-fonte, não de um build exportado.
 

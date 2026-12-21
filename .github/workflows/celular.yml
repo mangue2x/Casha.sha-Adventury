@@ -91,8 +91,8 @@ jobs:
 
   iphone:
     name: iPhone
-    needs: android
-    runs-on: macos-latest
+    # Intel: a fila das máquinas Mac arm64 grátis estava sem vaga.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
@@ -101,15 +101,16 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/godot-ci
-          key: godot-4.8-stable-iphone-1
+          key: godot-4.8-stable-iphone-${{ runner.arch }}-1
       - name: Baixar Godot
         if: steps.godot.outputs.cache-hit != 'true'
         run: |
           mkdir -p ~/godot-ci && cd ~/godot-ci
-          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_macos.arm64.zip"
+          ARCH="$(uname -m)"
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_macos.$ARCH.zip"
           curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
-          curl -fsSL --retry 3 "$GODOT_URL/SHA512-SUMS.txt" | grep -E '_macos.arm64.zip$|stable_export_templates.tpz$' | grep -v mono | shasum -a 512 -c -
-          mkdir app && unzip -q Godot_v4.8-stable_macos.arm64.zip -d app
+          curl -fsSL --retry 3 "$GODOT_URL/SHA512-SUMS.txt" | grep -E "_macos.$ARCH.zip\$|stable_export_templates.tpz\$" | grep -v mono | shasum -a 512 -c -
+          mkdir app && unzip -q "Godot_v4.8-stable_macos.$ARCH.zip" -d app
           unzip -q Godot_v4.8-stable_export_templates.tpz templates/ios.zip templates/version.txt
           rm ./*.zip ./*.tpz
       - name: Gerar projeto do Xcode
@@ -145,6 +146,8 @@ jobs:
   publicar:
     name: Publicar
     needs: [android, iphone]
+    # Publica o Android mesmo que o iPhone falhe.
+    if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -163,5 +166,4 @@ jobs:
           gh release view teste-celular >/dev/null 2>&1 || \
             gh release create teste-celular --prerelease --target "$GITHUB_SHA" --title "Teste no celular" --notes "$NOTAS"
           gh release edit teste-celular --prerelease --notes "$NOTAS"
-          gh release upload teste-celular --clobber \
-            "$(find saida -name '*.ipa')" "$(find saida -name '*.apk')"
+          find saida \( -name '*.ipa' -o -name '*.apk' \) -print0 | xargs -0 gh release upload teste-celular --clobber

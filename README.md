@@ -80,6 +80,7 @@ docs/                  arquitetura, contratos, branches, testes
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — como os sistemas se comunicam e padrões de código
 - [docs/CONTRACTS.md](docs/CONTRACTS.md) — formatos de dados, IDs, intenções e saves
 - [docs/BRANCHES.md](docs/BRANCHES.md) — Git, branches por módulo, propriedade de pastas e integração
+- [docs/CELULAR.md](docs/CELULAR.md) — como instalar e testar no iPhone e no Android
 - [docs/TESTING.md](docs/TESTING.md) — testes feitos, como rodar e testes físicos pendentes
 - [CHANGELOG.md](CHANGELOG.md) — histórico por versão
 
@@ -93,7 +94,6 @@ Fase 5 Validação (01, 10). Detalhes no GDD §12.
 
 - Arte é placeholder original desenhado em código; nenhum asset final ainda.
 - Sem multiplayer: `GameSession` já tem o ponto de encaixe (`set_transport`), mas o ENet é da Fase 2.
-- Sem joystick touch (Módulo 09, Fase 2). O mouse emula toque no desktop.
-- Exportação Android/iOS não configurada (Módulo 10). Ao configurar, incluir
-  `data/*.json` no filtro de recursos não-Godot do preset de exportação.
+- O direcional de toque é provisório; o joystick final é da Fase 2 (Módulo 09). O mouse emula toque no desktop.
+- Exportação Android/iOS só para teste: APK de debug e IPA sem assinatura (ver docs/CELULAR.md).
 - Publicação na App Store exige programa pago da Apple e um Mac: decisão do dono do projeto.
