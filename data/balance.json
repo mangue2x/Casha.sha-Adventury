@@ -42,6 +42,23 @@
       "respawn_s": 25,
       "level_hp_pct": 35,
       "level_damage_pct": 20
+    },
+    {
+      "id": "alquimia",
+      "doses": 3,
+      "brew_cost": 2,
+      "start_items": 2,
+      "duration_s": 20,
+      "cooldown_s": 30,
+      "pure_mult": 1.25,
+      "element_affinity_pct": 10,
+      "max_active": 2,
+      "max_stack": 99,
+      "gather_amount": 2,
+      "regrow_s": 90,
+      "drop_chance_pct": 60,
+      "slow_factor": 0.5,
+      "history_size": 20
     }
   ]
 }

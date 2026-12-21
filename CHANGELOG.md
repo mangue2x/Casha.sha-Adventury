@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.4.0 — Alquimia e inventário
+
+- Inventário aberto pela bolsa, na exploração, ou pelo Baú e pela Alquimia, no salão. Sozinho, ele pausa o jogo.
+- Cinco poções editáveis: nome, cor, frasco, uma ou duas essências e catalisador. Preparar gasta ingredientes e enche três doses.
+- Dez ingredientes, colhidos nos arredores ou deixados por criaturas do mesmo elemento.
+- Dez combinações elementais para descobrir. Os outros pares viram misturas caóticas: gigantismo, invisibilidade parcial ou cópias.
+- Grimório com receitas descobertas, favoritas e últimos preparos.
+- Até dois elixires ativos por vez. Os efeitos acabam com o tempo ou quando o personagem cai; as receitas ficam para sempre.
+- Limitações: sem som, sem compra e venda e sem troca de itens entre jogadores.
+
 ## v0.3.2 — Logo nova
 
 - A logo do menu agora traz a lata Aratu Alquimix no lugar do frasco.

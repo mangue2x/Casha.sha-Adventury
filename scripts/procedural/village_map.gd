@@ -21,6 +21,7 @@ var spawn := SPAWN_CELL
 var exits := {"salao": PORTAL_CELL, "arredores": GATE_CELL}
 var npcs := NPC_CELLS
 var enemy_cells: Array[Vector2i] = []
+var resources := {}  # Vector2i -> id do ingrediente
 var paths := {}  # Vector2i -> true
 var plaza := {}
 var water := {}

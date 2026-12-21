@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "category": "catalysts",
+  "owner_agent": 5,
+  "note": "Multiplicadores da poção. Não gastam ingredientes.",
+  "entries": [
+    {
+      "id": "ambar",
+      "name": "Âmbar Denso",
+      "text": "Dura mais.",
+      "power": 0.9,
+      "duration": 1.5,
+      "cooldown": 1
+    },
+    {
+      "id": "brasa",
+      "name": "Brasa Viva",
+      "text": "Mais forte e mais curto.",
+      "power": 1.35,
+      "duration": 0.8,
+      "cooldown": 1
+    },
+    {
+      "id": "sereno",
+      "name": "Gota de Sereno",
+      "text": "Volta mais rápido.",
+      "power": 1,
+      "duration": 1,
+      "cooldown": 0.65
+    }
+  ]
+}

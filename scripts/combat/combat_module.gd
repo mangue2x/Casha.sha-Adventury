@@ -21,6 +21,7 @@ var events: Array = []
 var rng := RandomNumberGenerator.new()
 
 var _players: Dictionary = {}
+var _impacts: Array = []  # explosões de poção à espera do próximo tick
 var _map: VillageMap = null
 
 
@@ -81,6 +82,9 @@ func tick(delta: float) -> void:
 		if not _players.has(pid):
 			_players[pid] = _new_player(pid)
 		_tick_player(pid, dt)
+	for impact: Dictionary in _impacts:
+		_resolve_impact(impact)
+	_impacts.clear()
 	for e: Dictionary in enemies.values():
 		_tick_enemy(e, dt)
 	_tick_shots(dt)
@@ -90,6 +94,7 @@ func _enter_map(map: VillageMap) -> void:
 	_map = map
 	enemies.clear()
 	shots.clear()
+	_impacts.clear()
 	_players.clear()
 	var types := DataRegistry.list_ids("enemies")
 	for i in map.enemy_cells.size():
@@ -105,7 +110,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 	enemies[eid] = {
 		"id": eid, "type": type, "def": def, "level": level, "home": pos, "pos": pos,
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
-		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {},
+		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
 	}
 	return eid
 
@@ -125,7 +130,50 @@ func _stats(pid: String) -> Dictionary:
 	var sheet: Dictionary = _character().sheet(pid)
 	var w := weapon(pid)
 	var damage := float(w.get("damage", 0))
-	return CharacterRules.derived(sheet.get("progression", {}).get("attributes", {}), damage, damage)
+	var stats := CharacterRules.derived(sheet.get("progression", {}).get("attributes", {}), damage, damage)
+	var mods: Dictionary = _alchemy().mods(pid)
+	stats.defense += float(mods.get("defense", 0.0))
+	stats.crit_pct += float(mods.get("crit_pct", 0.0))
+	return stats
+
+
+func max_hp(pid: String) -> int:
+	return int(_stats(pid).max_hp)
+
+
+## Efeito imediato de uma poção: cura na hora; a explosão sai no próximo tick.
+func potion_impact(pid: String, info: Dictionary) -> void:
+	if not _players.has(pid):
+		return
+	var p: Dictionary = _players[pid]
+	p.hp = minf(p.max_hp, p.hp + p.max_hp * float(info.heal_pct) / 100.0)
+	_impacts.append({"player": pid, "info": info})
+
+
+## Ataque mágico = potência do elixir + INT x 2, como nas armas mágicas.
+func _resolve_impact(impact: Dictionary) -> void:
+	var pid: String = impact.player
+	var actor: Dictionary = _world().actor(pid)
+	if actor.is_empty():
+		return
+	var pos: Vector2 = actor.position
+	var info: Dictionary = impact.info
+	var burst: Dictionary = info.burst
+	events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": info.element,
+		"radius": float(burst.get("radius", 0))})
+	if burst.is_empty():
+		return
+	var attributes: Dictionary = _character().sheet(pid).progression.attributes
+	var raw: float = CharacterRules.derived(attributes, 0.0, float(burst.power)).magic_attack * float(info.power)
+	for e: Dictionary in enemies.values():
+		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(burst.radius) or not _map.has_sight(pos, e.pos):
+			continue
+		e.slow = maxf(e.slow, float(burst.slow))
+		var push: Vector2 = pos.direction_to(e.pos) * float(burst.push)
+		if float(burst.push) < 0.0:
+			push = push.limit_length(maxf(0.0, pos.distance_to(e.pos) - 14.0))
+		_strike(e, pid, {"raw": raw, "crit": false, "element": info.element, "push": push,
+			"stun": float(burst.stun), "category": "elixires"})
 
 
 func _tick_player(pid: String, dt: float) -> void:
@@ -137,7 +185,8 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.since_attack += dt
 	if p.down:
 		return
-	p.max_hp = int(_stats(pid).max_hp)
+	p.max_hp = max_hp(pid)
+	p.hp = minf(p.max_hp, p.hp + p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
 	if p.calm >= float(_rules().regen_delay_s):
 		p.hp = minf(p.max_hp, p.hp + p.max_hp * float(_rules().regen_pct_per_s) / 100.0 * dt)
 	if p.cooldown > 0.0 or _world().is_dodging(pid):
@@ -175,7 +224,7 @@ func _attack(pid: String, target: Dictionary) -> void:
 	var w := weapon(pid)
 	var pos: Vector2 = _world().actor(pid).position
 	var dir := pos.direction_to(target.pos)
-	p.cooldown = float(w.interval)
+	p.cooldown = float(w.interval) / (1.0 + float(_alchemy().mods(pid).get("haste_pct", 0.0)) / 100.0)
 	p.attack_left = ATTACK_ANIM
 	p.since_attack = 0.0
 	p.attack_dir = dir
@@ -198,6 +247,9 @@ func _attack(pid: String, target: Dictionary) -> void:
 
 
 func _weapon_element(pid: String, w: Dictionary) -> String:
+	var infused: String = _alchemy().infusion(pid)
+	if infused != "":
+		return infused
 	if w.element == "afinidade":
 		return str(_character().sheet(pid).identity.affinity)
 	return w.element
@@ -212,11 +264,21 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2) -> void
 		int(int(sheet.progression.mastery.get(w.category, 0)) / float(rules.mastery_kills_per_pct)))
 	if sheet.identity.weapon_specialty in w.specialties:
 		bonus += int(rules.specialty_pct)
-	raw *= float(w.mult) * (100 + bonus) / 100.0
+	var mods: Dictionary = _alchemy().mods(pid)
+	raw *= float(w.mult) * (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
 	var crit := rng.randf() * 100.0 < float(stats.crit_pct)
 	if crit:
 		raw *= float(rules.crit_mult)
-	var element := _weapon_element(pid, w)
+	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))
+	_strike(e, pid, {"raw": raw, "crit": crit, "element": _weapon_element(pid, w), "push": dir * float(w.knockback),
+		"stun": float(w.crit_stun) if crit else 0.0, "category": w.category})
+
+
+## Aplica um golpe já calculado: {raw, crit, element, push, stun, category}.
+func _strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
+	var rules := _rules()
+	var raw: float = hit.raw
+	var element: String = hit.element
 	if element != "" and element == e.def.weakness:
 		raw *= float(rules.weakness_mult)
 	elif element != "" and element == e.def.element:
@@ -227,24 +289,27 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2) -> void
 	e.target = pid
 	# Quem já armou o golpe não é empurrado; só o atordoamento interrompe.
 	if e.state not in [State.PREPARE, State.ATTACK]:
-		e.pos = _world().slide(e.pos, dir * float(w.knockback))
-	events.append({"type": "hit", "pos": e.pos, "amount": amount, "crit": crit, "element": element})
+		e.pos = _world().slide(e.pos, hit.push)
+	events.append({"type": "hit", "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:
-		_defeat_enemy(e, pid, w)
-	elif crit and float(w.crit_stun) > 0.0:
-		_set_state(e, State.STUNNED, float(w.crit_stun))
+		_defeat_enemy(e, pid, hit.category)
+	elif hit.stun > 0.0:
+		_set_state(e, State.STUNNED, hit.stun)
 	elif e.state in [State.IDLE, State.PATROL, State.RETREAT]:
 		_set_state(e, State.CHASE)
 
 
-func _defeat_enemy(e: Dictionary, pid: String, w: Dictionary) -> void:
+func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	_set_state(e, State.DEFEATED, float(_rules().respawn_s))
 	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
 	var mastery: Dictionary = _character().sheet(pid).progression.mastery
-	mastery[w.category] = int(mastery.get(w.category, 0)) + 1
+	mastery[category] = int(mastery.get(category, 0)) + 1
 	for hitter: String in e.hitters:
 		_character().grant_xp(hitter, int(e.def.xp) * int(e.level))
+		var item: String = _alchemy().drop_from(hitter, e.def.element)
+		if item != "":
+			events.append({"type": "loot", "pos": e.pos, "player": hitter, "item": item, "amount": 1, "crit": false, "element": ""})
 	EventBus.entity_defeated.emit(e.id, pid)
 
 
@@ -260,7 +325,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	if element != "":
 		raw *= (100 - int(_character().sheet(pid).identity.bonus.resistance_pct)) / 100.0
 	var amount := CharacterRules.damage_taken(raw, float(_stats(pid).defense))
-	p.hp = maxf(0.0, p.hp - amount)
+	p.hp = maxf(0.0, p.hp - _alchemy().absorb(pid, amount))
 	p.grace = float(_rules().hurt_grace_s)
 	p.calm = 0.0
 	events.append({"type": "hurt", "pos": pos, "amount": amount, "crit": false, "element": element})
@@ -295,6 +360,7 @@ func _nearest_player(pos: Vector2) -> Dictionary:
 func _tick_enemy(e: Dictionary, dt: float) -> void:
 	e.timer -= dt
 	e.cooldown = maxf(0.0, e.cooldown - dt)
+	e.slow = maxf(0.0, e.slow - dt)
 	var foe := _nearest_player(e.pos)
 	var distance: float = foe.get("distance", INF)
 	if e.state == State.DEFEATED:
@@ -302,12 +368,13 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			e.pos = e.home
 			e.hp = e.max_hp
 			e.hitters = {}
+			e.slow = 0.0
 			e.target = ""
 			_set_state(e, State.IDLE, 1.0)
 		return
 	if distance > ACTIVE_DISTANCE and e.state in [State.IDLE, State.PATROL]:
 		return
-	var sees: bool = distance <= float(e.def.sight) and _map.has_sight(e.pos, foe.pos)
+	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) and _map.has_sight(e.pos, foe.pos)
 	match e.state:
 		State.IDLE, State.PATROL:
 			if sees:
@@ -318,14 +385,14 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 				e.dir = e.pos.direction_to(e.home) if away else Vector2.from_angle(rng.randf() * TAU)
 				_set_state(e, State.PATROL, rng.randf_range(0.6, 1.4))
 			elif e.state == State.PATROL:
-				e.pos = _world().slide(e.pos, e.dir * float(e.def.speed) * 0.4 * dt)
+				e.pos = _world().slide(e.pos, e.dir * _speed(e) * 0.4 * dt)
 				if e.timer <= 0.0:
 					_set_state(e, State.IDLE, rng.randf_range(0.8, 2.2))
 		State.DETECT, State.STUNNED:
 			if e.timer <= 0.0:
 				_set_state(e, State.CHASE)
 		State.CHASE:
-			if foe.is_empty() or distance > float(e.def.sight) * 1.8 or e.pos.distance_to(e.home) > LEASH:
+			if foe.is_empty() or distance > _sight(e, foe.id) * 1.8 or e.pos.distance_to(e.home) > LEASH:
 				e.target = ""
 				_set_state(e, State.RETREAT, 6.0)
 			else:
@@ -351,6 +418,15 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 				_set_state(e, State.IDLE, 1.0)
 
 
+func _speed(e: Dictionary) -> float:
+	return float(e.def.speed) * (float(_alchemy_rules().slow_factor) if e.slow > 0.0 else 1.0)
+
+
+## Distância em que a criatura enxerga este jogador.
+func _sight(e: Dictionary, pid: String) -> float:
+	return float(e.def.sight) * maxf(0.2, 1.0 + float(_alchemy().mods(pid).get("sight_pct", 0.0)) / 100.0)
+
+
 func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 	e.target = foe.id
 	var to: Vector2 = e.pos.direction_to(foe.pos)
@@ -370,7 +446,7 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 
 ## Anda e, se bater de frente em algo, tenta contornar pelo lado.
 func _walk(e: Dictionary, dir: Vector2, dt: float) -> void:
-	var step := float(e.def.speed) * dt
+	var step := _speed(e) * dt
 	var next: Vector2 = _world().slide(e.pos, dir * step)
 	if next.distance_to(e.pos) < step * 0.3:
 		var side := dir.orthogonal() * (1.0 if hash(e.id) % 2 == 0 else -1.0)
@@ -498,6 +574,14 @@ func _on_level_up(player_id: String, _level: int) -> void:
 
 func _rules() -> Dictionary:
 	return DataRegistry.get_def("balance", "combate")
+
+
+func _alchemy_rules() -> Dictionary:
+	return DataRegistry.get_def("balance", "alquimia")
+
+
+func _alchemy() -> GameModule:
+	return ModuleRegistry.get_module("alchemy")
 
 
 func _world() -> GameModule:

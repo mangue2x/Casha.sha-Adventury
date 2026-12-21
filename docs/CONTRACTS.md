@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.3.2" | Cada entrega |
+| `GAME_VERSION` | "0.4.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 1 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -57,11 +57,11 @@ Mudança incompatível = incrementar versão + migração + teste.
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
 | enemies.json | 06 | Criaturas e comportamentos |
+| ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores das poções |
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 
-Próximos (a criar pelos donos): `recipes.json` (05),
-`items.json` (05), `quests.json` (08), `npcs.json` (08).
+Próximos (a criar pelos donos): `quests.json` (08), `npcs.json` (08).
 
 ## Intenção (`Intent`)
 
@@ -96,6 +96,9 @@ Envelope de todo arquivo:
 | `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
 
 Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
+`inventory.items` são pilhas `{instance_id, def_id, qty}`; `inventory.shortcuts` são as cinco poções
+`{name, flask, color, primary, secondary, catalyst, doses}`. `grimoire` guarda `recipes`, `history` e `favorites`.
+`active_effects` são os elixires em uso `{id, slot, name, element, mods, visual, shield, left}`.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma.
 `journal.reputation` (opcional) guarda a reputação por região.
 A seção `progression` guarda também `points`, os pontos de atributo livres.

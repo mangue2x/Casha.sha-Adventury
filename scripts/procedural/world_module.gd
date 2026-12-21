@@ -64,7 +64,7 @@ func add_actor(player_id: String) -> void:
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
-		"frozen": false,
+		"frozen": false, "boost": 1.0,
 		"speed_factor": 1.0 + mini(agility, 50) / 100.0,
 	}
 
@@ -92,6 +92,12 @@ func is_dodging(player_id: String) -> bool:
 func set_frozen(player_id: String, frozen: bool) -> void:
 	if _actors.has(player_id):
 		_actors[player_id].frozen = frozen
+
+
+## Multiplicador temporário de velocidade, vindo dos elixires. Só o host chama.
+func set_boost(player_id: String, factor: float) -> void:
+	if _actors.has(player_id):
+		_actors[player_id].boost = maxf(0.1, factor)
 
 
 ## Copia a posição atual para as fichas antes de salvar. Só a vila é ponto
@@ -122,7 +128,7 @@ func tick(delta: float) -> void:
 			_move(a, a.dodge_dir * DODGE_SPEED * dodge)
 		if walk > 0.0 and a.dir != Vector2.ZERO:
 			var speed := RUN_SPEED if a.run else WALK_SPEED
-			_move(a, a.dir * speed * a.speed_factor * walk)
+			_move(a, a.dir * speed * a.speed_factor * a.boost * walk)
 
 
 func is_near_npc(player_id: String, npc_id: String) -> bool:

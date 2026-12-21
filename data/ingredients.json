@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "category": "ingredients",
+  "owner_agent": 5,
+  "note": "Cada ingrediente carrega a essência de um elemento. mods: damage_pct, defense, crit_pct, haste_pct, speed_pct, regen_pct (vida por segundo), shield_pct (da vida máxima), sight_pct (visão das criaturas), slow_s (lentidão causada pela arma), infuse 1 dá o elemento à arma.",
+  "entries": [
+    {
+      "id": "raiz_carmim",
+      "name": "Raiz Carmim",
+      "element": "fogo",
+      "text": "Arde só de olhar.",
+      "mods": {
+        "damage_pct": 20,
+        "infuse": 1
+      }
+    },
+    {
+      "id": "concha_azul",
+      "name": "Concha Azul",
+      "element": "agua",
+      "text": "Dá para ouvir a maré reclamando.",
+      "mods": {
+        "regen_pct": 2.5
+      }
+    },
+    {
+      "id": "folha_lunar",
+      "name": "Folha Lunar",
+      "element": "natureza",
+      "text": "Cresce de noite, por preguiça do sol.",
+      "mods": {
+        "regen_pct": 1,
+        "defense": 12
+      }
+    },
+    {
+      "id": "baga_noturna",
+      "name": "Baga Noturna",
+      "element": "sombra",
+      "text": "Some do bolso quando apaga a luz.",
+      "mods": {
+        "sight_pct": -45,
+        "crit_pct": 8
+      }
+    },
+    {
+      "id": "flor_dourada",
+      "name": "Flor Dourada",
+      "element": "luz",
+      "text": "Brilha até em dia de feira.",
+      "mods": {
+        "crit_pct": 12,
+        "infuse": 1
+      }
+    },
+    {
+      "id": "sal_de_vento",
+      "name": "Sal de Vento",
+      "element": "vento",
+      "text": "Melhor segurar com as duas mãos.",
+      "mods": {
+        "speed_pct": 25
+      }
+    },
+    {
+      "id": "semente_faisca",
+      "name": "Semente-Faísca",
+      "element": "eletricidade",
+      "text": "Dá choque e pede desculpa.",
+      "mods": {
+        "haste_pct": 25,
+        "infuse": 1
+      }
+    },
+    {
+      "id": "mineral_cinza",
+      "name": "Mineral Cinza",
+      "element": "metal",
+      "text": "Pesado que só conversa de fila.",
+      "mods": {
+        "defense": 30
+      }
+    },
+    {
+      "id": "cogumelo_ambar",
+      "name": "Cogumelo Âmbar",
+      "element": "terra",
+      "text": "Tem gosto de quintal molhado.",
+      "mods": {
+        "shield_pct": 25
+      }
+    },
+    {
+      "id": "cristal_violeta",
+      "name": "Cristal Violeta",
+      "element": "gelo",
+      "text": "Nunca derrete. Nem em Ardor.",
+      "mods": {
+        "slow_s": 1.5,
+        "infuse": 1
+      }
+    }
+  ]
+}

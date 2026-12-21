@@ -44,6 +44,8 @@ func _draw_enemy(e: Dictionary) -> void:
 		body.modulate = Color(1.8, 0.9, 0.5)
 	elif state == _combat.State.STUNNED:
 		body.modulate = Color(0.7, 0.7, 1.0)
+	elif e.slow > 0.0:
+		body.modulate = Color(0.6, 0.9, 1.3)
 	var bar: ColorRect = body.get_child(0)
 	bar.visible = e.hp < e.max_hp
 	(bar.get_child(0) as ColorRect).size.x = 14.0 * e.hp / e.max_hp
@@ -107,6 +109,12 @@ func _show_fact(fact: Dictionary) -> void:
 		"hurt":
 			_effect(effect_texture(fact.element), fact.pos)
 			_text("-%d" % fact.amount, fact.pos, Color("ff6b6b"))
+		"drink":
+			_effect(effect_texture(fact.element), fact.pos)
+			_ring(fact.pos, fact.radius)
+		"loot":
+			_text("+%d %s" % [fact.amount, DataRegistry.get_def("ingredients", fact.item).name],
+				fact.pos + Vector2(0, -10), Color("9ce6d1"))
 		"dodge":
 			_text("Esquivou!", fact.pos, Color("9ce6d1"))
 		"alert":
@@ -127,6 +135,25 @@ func _effect(texture: Texture2D, pos: Vector2) -> void:
 	var t := s.create_tween()
 	t.tween_property(s, "frame", 3, 0.3)
 	t.tween_callback(s.queue_free)
+
+
+## Mostra até onde a explosão da poção chegou.
+func _ring(pos: Vector2, radius: float) -> void:
+	if radius <= 0.0:
+		return
+	var ring := Line2D.new()
+	ring.closed = true
+	ring.width = 2.0
+	ring.default_color = Color("ffcb54")
+	for i in 32:
+		ring.add_point(Vector2.from_angle(TAU * i / 32.0) * radius)
+	ring.position = pos
+	ring.scale = Vector2(0.2, 0.2)
+	add_child(ring)
+	var t := ring.create_tween()
+	t.tween_property(ring, "scale", Vector2.ONE, 0.2)
+	t.tween_property(ring, "modulate:a", 0.0, 0.25)
+	t.tween_callback(ring.queue_free)
 
 
 func _text(text: String, pos: Vector2, color: Color) -> void:

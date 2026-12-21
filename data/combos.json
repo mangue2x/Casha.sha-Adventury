@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "category": "combos",
+  "owner_agent": 5,
+  "note": "elements: par que forma a combinação; vazio é mistura caótica, sorteada pelo par. burst: explosão ao beber (push negativo puxa). heal_pct: cura na hora. visual: gigante, fantasma ou copias.",
+  "entries": [
+    {
+      "id": "plasma",
+      "name": "Plasma",
+      "elements": [
+        "fogo",
+        "eletricidade"
+      ],
+      "text": "Ataques mais fortes e rápidos.",
+      "mods": {
+        "damage_pct": 20,
+        "haste_pct": 10
+      },
+      "burst": {},
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "magma",
+      "name": "Magma",
+      "elements": [
+        "fogo",
+        "terra"
+      ],
+      "text": "Explode ao redor de quem bebe.",
+      "mods": {},
+      "burst": {
+        "power": 40,
+        "radius": 60,
+        "push": 8,
+        "stun": 0,
+        "slow": 0
+      },
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "choque_termico",
+      "name": "Choque Térmico",
+      "elements": [
+        "fogo",
+        "gelo"
+      ],
+      "text": "Explode e atordoa.",
+      "mods": {},
+      "burst": {
+        "power": 25,
+        "radius": 70,
+        "push": 8,
+        "stun": 1.5,
+        "slow": 0
+      },
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "tempestade",
+      "name": "Tempestade",
+      "elements": [
+        "agua",
+        "eletricidade"
+      ],
+      "text": "Raios numa área grande.",
+      "mods": {},
+      "burst": {
+        "power": 32,
+        "radius": 95,
+        "push": 8,
+        "stun": 0,
+        "slow": 0
+      },
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "regeneracao",
+      "name": "Regeneração",
+      "elements": [
+        "agua",
+        "natureza"
+      ],
+      "text": "Cura na hora e continua curando.",
+      "mods": {
+        "regen_pct": 2
+      },
+      "burst": {},
+      "heal_pct": 30,
+      "visual": ""
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "elements": [
+        "luz",
+        "sombra"
+      ],
+      "text": "Críticos muito mais comuns.",
+      "mods": {
+        "crit_pct": 20
+      },
+      "burst": {},
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "armadura_viva",
+      "name": "Armadura Viva",
+      "elements": [
+        "terra",
+        "natureza"
+      ],
+      "text": "Casca grossa e escudo extra.",
+      "mods": {
+        "defense": 30,
+        "shield_pct": 20
+      },
+      "burst": {},
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "tornado",
+      "name": "Tornado Flamejante",
+      "elements": [
+        "vento",
+        "fogo"
+      ],
+      "text": "Queima e empurra todo mundo.",
+      "mods": {},
+      "burst": {
+        "power": 28,
+        "radius": 80,
+        "push": 45,
+        "stun": 0,
+        "slow": 0
+      },
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "nevasca",
+      "name": "Nevasca",
+      "elements": [
+        "gelo",
+        "vento"
+      ],
+      "text": "Deixa as criaturas lentas.",
+      "mods": {},
+      "burst": {
+        "power": 15,
+        "radius": 105,
+        "push": 8,
+        "stun": 0,
+        "slow": 4
+      },
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "magnetismo",
+      "name": "Magnetismo",
+      "elements": [
+        "metal",
+        "eletricidade"
+      ],
+      "text": "Puxa as criaturas e endurece você.",
+      "mods": {
+        "defense": 20
+      },
+      "burst": {
+        "power": 15,
+        "radius": 110,
+        "push": -40,
+        "stun": 0,
+        "slow": 0
+      },
+      "heal_pct": 0,
+      "visual": ""
+    },
+    {
+      "id": "caos_gigante",
+      "name": "Gigantismo",
+      "elements": [],
+      "text": "Você cresce. Muito.",
+      "mods": {
+        "damage_pct": 20,
+        "speed_pct": -10
+      },
+      "burst": {},
+      "heal_pct": 0,
+      "visual": "gigante"
+    },
+    {
+      "id": "caos_fantasma",
+      "name": "Meio Sumido",
+      "elements": [],
+      "text": "Você fica quase invisível.",
+      "mods": {
+        "sight_pct": -35
+      },
+      "burst": {},
+      "heal_pct": 0,
+      "visual": "fantasma"
+    },
+    {
+      "id": "caos_copias",
+      "name": "Cadê Eu?",
+      "elements": [],
+      "text": "Aparecem cópias suas por todo lado.",
+      "mods": {
+        "defense": 20
+      },
+      "burst": {},
+      "heal_pct": 0,
+      "visual": "copias"
+    }
+  ]
+}

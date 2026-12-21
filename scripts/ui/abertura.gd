@@ -509,6 +509,12 @@ func interact() -> void:
 	if target.id == "forja":
 		show_weapons()
 		return
+	if target.id in ["bau", "alquimia"]:
+		var panel := InventoryPanel.new()
+		panel.tab = "ingredientes" if target.id == "bau" else "pocoes"
+		panel.closed.connect(close_popup)
+		popup.add_child(panel)
+		return
 	var title := caption(str(target.name), Vector2(0, 60), 24)
 	center(title)
 	title.reparent(popup)

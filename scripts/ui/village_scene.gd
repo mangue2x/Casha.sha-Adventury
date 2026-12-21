@@ -15,14 +15,18 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
+const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
+	"too_many_effects": "Só dois elixires por vez."}
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
 var defeat_panel: Control = null
+var inventory: InventoryPanel = null
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
+var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _stage: Node2D
 var _drawn_map: VillageMap
 var _view: CombatView
@@ -41,6 +45,13 @@ var _hp_bar: TextureProgressBar
 var _xp_bar: TextureProgressBar
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
+var _potion_buttons: Array[TouchScreenButton] = []
+var _bag: TouchScreenButton
+var _effects: Label
+var _toast: Label
+var _toast_left := 0.0
+var _plants: Dictionary = {}  # célula -> Sprite2D
+var _copies: Array[AnimatedSprite2D] = []
 var _masks: Dictionary = {}
 var _sent_dir := Vector2.ZERO
 var _sent_run := false
@@ -94,8 +105,13 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_toast_left -= delta
+	_toast.visible = _toast_left > 0.0
+	if inventory != null and GameSession.mode == GameSession.Mode.SOLO:
+		return  # sozinho, o inventário pausa o jogo
 	_send_input()
 	_world.tick(delta)
+	_alchemy.tick(delta)
 	_combat.tick(delta)
 	if _world.map != _drawn_map:
 		_build_stage()
@@ -109,7 +125,7 @@ func _process(delta: float) -> void:
 		if defeat_panel == null:
 			_show_defeat()
 		return
-	if dialogue != null:
+	if dialogue != null or inventory != null:
 		return
 	var target := _target()
 	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
@@ -117,7 +133,12 @@ func _process(delta: float) -> void:
 		GameSession.submit_intent("world.dodge")
 	if Input.is_action_just_pressed("swap_weapon"):
 		GameSession.submit_intent("combat.swap")
-	if Input.is_action_just_pressed("interact"):
+	for i in _potion_buttons.size():
+		if Input.is_action_just_pressed("potion_%d" % (i + 1)):
+			drink(i)
+	if Input.is_action_just_pressed("inventory"):
+		open_inventory()
+	elif Input.is_action_just_pressed("interact"):
 		interact()
 
 
@@ -128,12 +149,46 @@ func interact() -> void:
 	if target.id == "salao":
 		return_to_lobby()
 		return
+	if target.id == "coleta":
+		var found := GameSession.submit_intent("alchemy.gather")
+		if found.ok:
+			toast("+%d %s" % [found.changes.amount, DataRegistry.get_def("ingredients", found.changes.item).name])
+		elif found.error == "full":
+			toast("Sua bolsa não cabe mais disso.")
+		return
 	if target.id in _world.map.exits:
 		GameSession.submit_intent("world.travel", {"to": target.id})
 		return
 	var r := GameSession.submit_intent("quests.talk", {"npc": target.id})
 	if r.ok:
 		_show_dialogue(r.changes)
+
+
+func open_inventory() -> void:
+	if inventory != null or dialogue != null or defeat_panel != null:
+		return
+	_hint.text = ""
+	_touch.hide()
+	inventory = InventoryPanel.new()
+	inventory.closed.connect(func() -> void:
+		inventory = null
+		_touch.show())
+	_hud.add_child(inventory)
+
+
+func drink(slot: int) -> void:
+	var r := GameSession.submit_intent("alchemy.drink", {"slot": slot})
+	if r.ok:
+		var combo: String = r.changes.effect.id
+		toast(r.changes.effect.name + (": " + str(DataRegistry.get_def("combos", combo).name) if DataRegistry.has_def("combos", combo) else ""))
+	elif DRINK_ERRORS.has(r.error):
+		toast(DRINK_ERRORS[r.error])
+
+
+## Aviso curto no alto da tela.
+func toast(text: String) -> void:
+	_toast.text = text
+	_toast_left = 2.0
 
 
 func choose(option: int) -> void:
@@ -155,9 +210,12 @@ func recover() -> void:
 ## Tocar numa criatura faz dela o alvo prioritário; tocar nela de novo desfaz.
 ## Toques no vazio não contam, porque os botões da direita também passam por aqui.
 func _unhandled_input(event: InputEvent) -> void:
+	if inventory != null and event.is_action_pressed("ui_cancel"):
+		inventory.close()
+		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if dialogue != null or defeat_panel != null or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
+	if dialogue != null or defeat_panel != null or inventory != null or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
 		return
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 	var best := ""
@@ -181,7 +239,7 @@ func return_to_lobby() -> void:
 func _send_input() -> void:
 	var dir := Vector2.ZERO
 	var run := false
-	if dialogue == null and defeat_panel == null:
+	if dialogue == null and defeat_panel == null and inventory == null:
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		run = Input.is_key_pressed(KEY_SHIFT)
 		if dir == Vector2.ZERO:
@@ -201,6 +259,9 @@ func _target() -> Dictionary:
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": EXIT_LABELS[exit]}
+	var resource: Dictionary = _alchemy.near_resource(_pid)
+	if not resource.is_empty():
+		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
 	return {}
 
 
@@ -229,7 +290,17 @@ func _draw_player() -> void:
 	if _marker.visible:
 		_marker.position = target.pos + Vector2(0, -24)
 	_player.speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
-	_player.modulate.a = 0.6 if dodging else 1.0
+	_player.modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(_pid, "fantasma") else 1.0)
+	_player.scale = Vector2.ONE * (1.7 if _alchemy.has_visual(_pid, "gigante") else 1.0)
+	var copies: bool = _alchemy.has_visual(_pid, "copias")
+	for i in _copies.size():
+		var copy := _copies[i]
+		copy.visible = copies
+		if copies:
+			copy.position = a.position + Vector2.from_angle(_time * 1.5 + TAU * i / _copies.size()) * 26.0
+			copy.play(_player.animation)
+	for cell: Vector2i in _plants:
+		_plants[cell].visible = _alchemy.is_grown(cell)
 
 
 ## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
@@ -310,6 +381,14 @@ func _build_objects(identity: Dictionary) -> void:
 		portal.position = VillageMap.center_of(cell)
 		_objects.add_child(portal)
 		_portals.append(portal)
+	_plants.clear()
+	for cell: Vector2i in _world.map.resources:
+		var plant := Sprite2D.new()
+		plant.texture = load("res://assets/ingredients/%s.png" % _world.map.resources[cell])
+		plant.position = VillageMap.center_of(cell)
+		plant.offset = Vector2(0, -4)
+		_objects.add_child(plant)
+		_plants[cell] = plant
 	for npc_id: String in _world.map.npcs:
 		var npc := AnimatedSprite2D.new()
 		npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(DataRegistry.get_def("npcs", npc_id)))
@@ -323,6 +402,14 @@ func _build_objects(identity: Dictionary) -> void:
 		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)))
 	_player.offset = Vector2(0, -6)
 	_objects.add_child(_player)
+	_copies.clear()
+	for i in 3:
+		var copy := AnimatedSprite2D.new()
+		copy.sprite_frames = _player.sprite_frames
+		copy.offset = _player.offset
+		copy.modulate.a = 0.6
+		_objects.add_child(copy)
+		_copies.append(copy)
 	_held = Sprite2D.new()
 	_held.texture = load("res://assets/weapons/ataque/espada.png")
 	_held.hframes = WEAPON_FRAMES
@@ -357,6 +444,14 @@ func _build_hud() -> void:
 	_info.position = corner
 	_hp_bar = _bar("vida", corner + Vector2(0, 38))
 	_xp_bar = _bar("xp", corner + Vector2(0, 54))
+	_effects = _label("", _hud)
+	_effects.position = corner + Vector2(0, 70)
+	_effects.add_theme_font_size_override("font_size", 8)
+	_toast = _label("", _hud)
+	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toast.offset_top = margin.y + 60
+	_toast.add_theme_color_override("font_color", Color("ffcb54"))
 	_hint = _label("", _hud)
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -369,6 +464,21 @@ func _build_hud() -> void:
 	_swap_icon = Sprite2D.new()
 	_swap_icon.position = Vector2(12, 12)
 	_swap.add_child(_swap_icon)
+	for i in _alchemy.SLOTS:
+		var b := _touch_button("atalho", "potion_%d" % (i + 1), "")
+		b.scale = Vector2(1.5, 1.5)
+		var icon := Sprite2D.new()
+		icon.position = Vector2(12, 12)
+		b.add_child(icon)
+		b.get_child(0).position = Vector2(-12, 24)  # doses ou espera
+		_potion_buttons.append(b)
+	_bag = _touch_button("atalho", "inventory", "Bolsa")
+	_bag.scale = Vector2(1.5, 1.5)
+	_bag.get_child(0).position = Vector2(-12, 24)
+	var bag_icon := Sprite2D.new()
+	bag_icon.texture = load("res://assets/ui/icone_inventario.png")
+	bag_icon.position = Vector2(12, 12)
+	_bag.add_child(bag_icon)
 
 
 func _bar(art: String, pos: Vector2) -> TextureProgressBar:
@@ -395,6 +505,18 @@ func _draw_hud() -> void:
 	_hp_bar.value = p.get("hp", 1.0) / float(p.get("max_hp", 1))
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_to_next(level)
 	_swap_icon.texture = load("res://assets/weapons/mao/%s.png" % _combat.weapon(_pid).sprite)
+	var potions: Array = _alchemy.potions(_pid)
+	for i in _potion_buttons.size():
+		var potion: Dictionary = potions[i]
+		var wait: float = _alchemy.cooldown_left(_pid, i)
+		var icon: Sprite2D = _potion_buttons[i].get_child(1)
+		icon.texture = FlaskArt.icon(potion.flask, Color(_alchemy.COLORS[int(potion.color)]))
+		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
+		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
+	var lines := PackedStringArray()
+	for effect: Dictionary in _alchemy.effects(_pid):
+		lines.append("%s %ds" % [effect.name, ceili(float(effect.left))])
+	_effects.text = "\n".join(lines)
 
 
 func _show_defeat() -> void:
@@ -452,6 +574,10 @@ func _layout_touch() -> void:
 	(_touch.get_child(0) as Node2D).position = corner - Vector2(76, 88)
 	(_touch.get_child(1) as Node2D).position = corner - Vector2(156, 88)
 	_swap.position = corner - Vector2(69, 168)
+	# Poções no alto à direita, com a bolsa na ponta.
+	for i in _potion_buttons.size():
+		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
+	_bag.position = Vector2(corner.x - 44, margin.y + 8)
 
 
 func _label(text: String, parent: Node) -> Label:
