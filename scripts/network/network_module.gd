@@ -1,18 +1,375 @@
 extends GameModule
 ## Módulo 02 — Multiplayer LAN.
-## Status: STUB (Fase 1). Este arquivo é o ÚNICO ponto de entrada do módulo.
-## Próximo passo (fase do módulo): ENetMultiplayerPeer, lobby, entrada por IP, transporte que implementa send_intent() e chama GameSession.receive_remote_intent() no host. Descoberta automática só depois da conexão direta validada.
+## O host manda em tudo: recebe intenções, simula e devolve o estado. O cliente
+## só envia intenções e desenha o que recebe. Sem servidor externo: um aparelho
+## abre a sala e o outro entra pelo endereço IP dele.
+##
+## Mensagens (dicionários em var_to_bytes, sem objetos):
+##   cliente: hello {game, proto, gen, player_id}, intent {intent}
+##   host: welcome {host}, refuse {reason}, sheet {sheet}, area {area},
+##         result {seq, result}, events {list}, state {...} (20 por segundo)
+
+signal changed
+
+enum State { OFF, CONNECTING, HOSTING, ONLINE }
+
+const PORT := 24690
+const MAX_PLAYERS := 2
+const CONNECT_TIMEOUT := 8.0
+const HELLO_TIMEOUT := 5.0
+const MAX_CLIENT_PACKET := 8192
+const MAX_EVENTS := 64
+const STATE_INTERVAL := 0.05
+const SHEET_INTERVAL := 0.25
+const REASONS := {
+	"full": "A sala já está cheia.",
+	"version": "Os dois aparelhos precisam da mesma versão do jogo.",
+	"already_here": "Este personagem já está na sala.",
+	"save_error": "O anfitrião não conseguiu abrir o seu personagem.",
+}
+
+var state: State = State.OFF
+## Motivo da última desconexão, para a tela mostrar.
+var message := ""
+var host_id := ""
+
+var _peer: ENetMultiplayerPeer = null
+var _players: Dictionary = {}   # host: conexão -> player_id
+var _greeting: Dictionary = {}  # host: conexão -> segundos sem se apresentar
+var _sent: Dictionary = {}      # host: conexão -> {area, sheets: {player_id: ficha}}
+var _events: Array = []         # cliente: fatos do combate ainda não desenhados
+var _wait := 0.0
+var _state_wait := 0.0
+var _sheet_wait := 0.0
 
 
 func _init() -> void:
 	id = "network"
 	agent = 2
 	title = "Multiplayer LAN"
-	version = "0.0.0"
-	status = Status.STUB
+	version = "0.6.0"
+	status = Status.WIP
 	dependencies = ["core"]
 
 
 func setup() -> void:
-	# Registre aqui handlers de intenção ("network.<acao>") e ouvintes do EventBus.
-	pass
+	(Engine.get_main_loop() as SceneTree).process_frame.connect(_on_frame)
+
+
+## Abre a sala com a campanha já carregada.
+func host() -> Error:
+	close()
+	var peer := ENetMultiplayerPeer.new()
+	# Uma vaga a mais para responder "sala cheia" em vez de deixar esperando.
+	var err := peer.create_server(PORT, MAX_PLAYERS)
+	if err != OK:
+		message = "Não foi possível abrir a sala neste aparelho."
+		return err
+	_peer = peer
+	_peer.peer_connected.connect(func(peer_id: int) -> void: _greeting[peer_id] = 0.0)
+	_peer.peer_disconnected.connect(_on_peer_left)
+	host_id = GameSession.local_player_id
+	GameSession.set_mode(GameSession.Mode.HOST)
+	_set_state(State.HOSTING)
+	return OK
+
+
+func join(address: String) -> Error:
+	close()
+	address = address.strip_edges().replace(",", ".")  # o teclado do iPhone só tem vírgula
+	if not address.is_valid_ip_address():
+		message = "Escreva um endereço como 192.168.0.10."
+		return ERR_INVALID_PARAMETER
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(address, PORT)
+	if err != OK:
+		message = "Não foi possível usar a rede deste aparelho."
+		return err
+	_peer = peer
+	_wait = 0.0
+	_peer.peer_connected.connect(func(_peer_id: int) -> void:
+		_send(1, {"t": "hello", "game": Schema.GAME_VERSION, "proto": Schema.PROTOCOL_VERSION,
+			"gen": Schema.GENERATOR_VERSION, "player_id": GameSession.local_player_id}))
+	_set_state(State.CONNECTING)
+	return OK
+
+
+## Encerra a sala ou a conexão e volta ao jogo de um jogador.
+func close(reason := "") -> void:
+	message = reason
+	if state == State.OFF:
+		return
+	var was_client := state in [State.CONNECTING, State.ONLINE]
+	if _peer != null and _peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		if _peer.host != null:
+			_peer.host.flush()
+		_peer.close()
+	_peer = null
+	_players.clear()
+	_greeting.clear()
+	_sent.clear()
+	_events.clear()
+	host_id = ""
+	GameSession.set_transport(null)
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	if was_client:
+		_character().unload_all()
+		_world().apply_area({})
+	_set_state(State.OFF)
+
+
+## Jogador ligado à sala além do host, ou "".
+func friend() -> String:
+	return "" if _players.is_empty() else _players.values()[0]
+
+
+## Endereços deste aparelho na rede local.
+func addresses() -> PackedStringArray:
+	var out := PackedStringArray()
+	for address in IP.get_local_addresses():
+		var parts := address.split(".")
+		if parts.size() == 4 and (address.begins_with("192.168.") or address.begins_with("10.")
+				or (parts[0] == "172" and int(parts[1]) >= 16 and int(parts[1]) <= 31)):
+			out.append(address)
+	return out
+
+
+## Transporte usado por GameSession no cliente.
+func send_intent(intent: Dictionary) -> void:
+	_send(1, {"t": "intent", "intent": intent})
+
+
+## Chamado pela cena depois das simulações do quadro.
+func tick(delta: float) -> void:
+	if state == State.HOSTING:
+		if _players.is_empty() or _world().map == null:
+			return
+		if not _combat().events.is_empty():
+			_broadcast({"t": "events", "list": _combat().events})
+		_state_wait -= delta
+		if _state_wait <= 0.0:
+			_state_wait = STATE_INTERVAL
+			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area,
+				"actors": _world().net_state(), "combat": _combat().net_state(),
+				"alchemy": _alchemy().net_state(), "companions": _companions().net_state()}, false)
+	elif state == State.ONLINE:
+		_combat().events.append_array(_events)
+		_events.clear()
+		_world().net_advance(delta)
+		_combat().net_advance(delta)
+		_companions().net_advance(delta)
+
+
+func _on_frame() -> void:
+	if state != State.OFF:
+		poll((Engine.get_main_loop() as SceneTree).root.get_process_delta_time())
+
+
+## Recebe o que chegou e mantém fichas e mapa em dia.
+func poll(delta: float) -> void:
+	if _peer == null:
+		return
+	_peer.poll()
+	while _peer != null and _peer.get_available_packet_count() > 0:
+		var from := _peer.get_packet_peer()
+		var bytes := _peer.get_packet()
+		if state == State.HOSTING:
+			_host_receive(from, bytes)
+		elif from == 1:
+			_client_receive(bytes)
+	if state == State.HOSTING:
+		for peer_id: int in _greeting.keys():
+			_greeting[peer_id] += delta
+			if _greeting[peer_id] > HELLO_TIMEOUT:
+				_greeting.erase(peer_id)
+				_peer.disconnect_peer(peer_id)
+		_sheet_wait -= delta
+		if _sheet_wait <= 0.0:
+			_sheet_wait = SHEET_INTERVAL
+			for peer_id: int in _players:
+				_sync_sheets(peer_id)
+		for peer_id: int in _players:
+			_sync_area(peer_id)
+	elif _peer != null:
+		_wait += delta
+		if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+			close("A conexão com o anfitrião caiu." if state == State.ONLINE else "Nenhuma sala respondeu nesse endereço.")
+		elif state == State.CONNECTING and _wait > CONNECT_TIMEOUT:
+			close("Nenhuma sala respondeu nesse endereço.")
+
+
+# --- Host
+
+
+func _host_receive(from: int, bytes: PackedByteArray) -> void:
+	if bytes.size() > MAX_CLIENT_PACKET:
+		return
+	var raw: Variant = bytes_to_var(bytes)
+	if typeof(raw) != TYPE_DICTIONARY:
+		return
+	var packet: Dictionary = raw
+	if not _players.has(from):
+		if packet.get("t") is String and packet.t == "hello" and _greeting.has(from):
+			_greet(from, packet)
+		return
+	var intent: Variant = packet.get("intent")
+	if not (packet.get("t") is String) or packet.t != "intent" or typeof(intent) != TYPE_DICTIONARY \
+			or typeof(intent.get("v")) != TYPE_INT or typeof(intent.get("seq")) != TYPE_INT:
+		return
+	# Quem fala é definido pela conexão, nunca pelo pacote.
+	var result := GameSession.receive_remote_intent(intent, _players[from])
+	if intent.get("type") is String and intent.type in ["world.input", "combat.target"]:
+		return  # ninguém espera por estas respostas
+	_sync_sheets(from)
+	_send(from, {"t": "result", "seq": intent.seq, "result": result})
+
+
+func _greet(from: int, hello: Dictionary) -> void:
+	_greeting.erase(from)
+	var pid: Variant = hello.get("player_id")
+	var reason := ""
+	var theirs := "%s/%s/%s" % [hello.get("game"), hello.get("proto"), hello.get("gen")]
+	if theirs != "%s/%s/%s" % [Schema.GAME_VERSION, Schema.PROTOCOL_VERSION, Schema.GENERATOR_VERSION]:
+		reason = "version"
+	elif typeof(pid) != TYPE_STRING or not Ids.is_instance_id(pid, Ids.PREFIX_PLAYER) \
+			or pid == host_id or pid in _players.values():
+		reason = "already_here"
+	elif _players.size() >= MAX_PLAYERS - 1:
+		reason = "full"
+	elif _save().join_player(pid) != OK:
+		reason = "save_error"
+	if reason != "":
+		_send(from, {"t": "refuse", "reason": reason})
+		_greeting[from] = HELLO_TIMEOUT - 1.0  # tempo para a resposta chegar
+		return
+	GameSession.forget_player(pid)
+	_players[from] = pid
+	_sent[from] = {"area": null, "sheets": {}}
+	_sync_sheets(from)
+	_sync_area(from)
+	_send(from, {"t": "welcome", "host": host_id})
+	EventBus.player_joined.emit(pid)
+	EventBus.toast_requested.emit("%s entrou na sala." % _name(pid))
+	changed.emit()
+
+
+## O personagem do amigo fica guardado na campanha do host para ele voltar.
+func _on_peer_left(peer_id: int) -> void:
+	_greeting.erase(peer_id)
+	_sent.erase(peer_id)
+	if not _players.has(peer_id):
+		return
+	var pid: String = _players[peer_id]
+	_players.erase(peer_id)
+	_save().checkpoint()
+	_world().remove_actor(pid)
+	EventBus.player_left.emit(pid)
+	EventBus.toast_requested.emit("%s saiu da sala." % _name(pid))
+	changed.emit()
+
+
+func _name(pid: String) -> String:
+	return str(_character().sheet(pid).get("identity", {}).get("name", "Um amigo"))
+
+
+func _sync_sheets(peer_id: int) -> void:
+	var known: Dictionary = _sent[peer_id].sheets
+	for pid: String in [host_id] + _players.values():
+		if _character().has_character(pid):
+			_alchemy().potions(pid)  # garante o kit inicial e as armas antes de copiar
+			_combat().loadout(pid)
+		var sheet: Dictionary = _character().sheet(pid)
+		if not sheet.is_empty() and sheet != known.get(pid, {}):
+			known[pid] = sheet.duplicate(true)
+			_send(peer_id, {"t": "sheet", "sheet": sheet})
+
+
+func _sync_area(peer_id: int) -> void:
+	var area: Dictionary = _world().net_area()
+	if _sent[peer_id].area != area:
+		_sent[peer_id].area = area
+		_send(peer_id, {"t": "area", "area": area})
+
+
+# --- Cliente
+
+
+func _client_receive(bytes: PackedByteArray) -> void:
+	var raw: Variant = bytes_to_var(bytes)
+	if typeof(raw) != TYPE_DICTIONARY:
+		return
+	var packet: Dictionary = raw
+	match packet.get("t"):
+		"sheet":
+			_character().load_sheet(packet.sheet)
+		"area":
+			if _world().apply_area(packet.area):
+				_combat().net_clear()
+				_companions().followers.clear()
+				_events.clear()
+		"welcome":
+			host_id = packet.host
+			GameSession.set_mode(GameSession.Mode.CLIENT)
+			GameSession.set_transport(self)
+			_set_state(State.ONLINE)
+		"refuse":
+			close(REASONS.get(packet.reason, "O anfitrião recusou a entrada."))
+		"result":
+			GameSession.receive_result(int(packet.seq), packet.result)
+		"events":
+			# Só interessa a quem está vendo o mundo.
+			if not _world().actor(GameSession.local_player_id).is_empty() and _events.size() < MAX_EVENTS:
+				_events.append_array(packet.list)
+		"state":
+			# Um estado do mapa anterior pode chegar depois do mapa novo.
+			var map: VillageMap = _world().map
+			if map != null and packet.area == map.area and packet.seed == _world().map_seed:
+				_world().net_apply(packet.actors)
+				_combat().net_apply(packet.combat)
+				_alchemy().net_apply(packet.alchemy)
+				_companions().net_apply(packet.companions)
+
+
+# --- Envio
+
+
+func _broadcast(packet: Dictionary, reliable := true) -> void:
+	for peer_id: int in _players:
+		_send(peer_id, packet, reliable)
+
+
+func _send(peer_id: int, packet: Dictionary, reliable := true) -> void:
+	if _peer == null or _peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	_peer.set_target_peer(peer_id)
+	_peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if reliable else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
+	_peer.put_packet(var_to_bytes(packet))
+
+
+func _set_state(value: State) -> void:
+	state = value
+	changed.emit()
+
+
+func _character() -> GameModule:
+	return ModuleRegistry.get_module("character")
+
+
+func _world() -> GameModule:
+	return ModuleRegistry.get_module("world")
+
+
+func _combat() -> GameModule:
+	return ModuleRegistry.get_module("combat")
+
+
+func _alchemy() -> GameModule:
+	return ModuleRegistry.get_module("alchemy")
+
+
+func _companions() -> GameModule:
+	return ModuleRegistry.get_module("companions")
+
+
+func _save() -> GameModule:
+	return ModuleRegistry.get_module("save")

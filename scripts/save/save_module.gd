@@ -53,6 +53,21 @@ func checkpoint() -> Error:
 	return CampaignStore.save(campaign, players)
 
 
+## Prepara a ficha de um amigo que entrou na sala. Quem já jogou esta campanha
+## recebe o mesmo personagem de volta.
+func join_player(player_id: String) -> Error:
+	if campaign.is_empty() or not GameSession.is_authority():
+		return ERR_UNCONFIGURED
+	if _character().sheet(player_id).is_empty():
+		var r := CampaignStore.open(campaign.campaign_id, player_id)
+		if not r.ok:
+			return ERR_FILE_CORRUPT
+		_character().load_sheet(r.player)
+	if player_id not in campaign.participants:
+		campaign.participants.append(player_id)
+	return checkpoint()
+
+
 func _activate(result: Dictionary) -> Dictionary:
 	if not result.ok:
 		return result

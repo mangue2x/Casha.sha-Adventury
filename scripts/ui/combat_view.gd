@@ -19,6 +19,8 @@ var _time := 0.0
 
 func refresh(delta: float) -> void:
 	_time += delta
+	for eid: String in _nodes:
+		_nodes[eid].visible = false  # quem saiu do alcance da rede some até voltar
 	for e: Dictionary in _combat.enemies.values():
 		_draw_enemy(e)
 	_draw_shots()

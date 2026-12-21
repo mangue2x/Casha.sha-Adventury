@@ -190,7 +190,10 @@ func preview_text() -> String:
 func edit(changes: Dictionary) -> void:
 	var payload := {"slot": slot}
 	payload.merge(changes)
-	var r := GameSession.submit_intent("alchemy.edit", payload)
+	GameSession.request("alchemy.edit", payload, _on_edited)
+
+
+func _on_edited(r: Dictionary) -> void:
 	message = "" if r.ok else ERRORS.get(r.error, "Não deu certo.")
 	if r.ok:
 		_checkpoint()
@@ -201,8 +204,9 @@ func edit(changes: Dictionary) -> void:
 func _save_name(field: LineEdit, of_slot: int) -> void:
 	if field.text == _alchemy.potions(_pid)[of_slot].name:
 		return
-	if GameSession.submit_intent("alchemy.edit", {"slot": of_slot, "name": field.text}).ok:
-		_checkpoint()
+	GameSession.request("alchemy.edit", {"slot": of_slot, "name": field.text}, func(r: Dictionary) -> void:
+		if r.ok:
+			_checkpoint())
 
 
 func next_flask() -> void:
@@ -215,8 +219,11 @@ func next_color() -> void:
 
 
 func brew() -> void:
-	var r := GameSession.submit_intent("alchemy.brew",
-		{"slot": slot, "primary": primary, "secondary": secondary, "catalyst": catalyst})
+	GameSession.request("alchemy.brew",
+		{"slot": slot, "primary": primary, "secondary": secondary, "catalyst": catalyst}, _on_brewed)
+
+
+func _on_brewed(r: Dictionary) -> void:
 	if not r.ok:
 		message = ERRORS.get(r.error, "Não deu certo.")
 	else:
@@ -289,9 +296,10 @@ func use_recipe(combo_id: String) -> void:
 
 
 func toggle_favorite(combo_id: String) -> void:
-	if GameSession.submit_intent("alchemy.favorite", {"combo": combo_id}).ok:
-		_checkpoint()
-	refresh()
+	GameSession.request("alchemy.favorite", {"combo": combo_id}, func(r: Dictionary) -> void:
+		if r.ok:
+			_checkpoint()
+		refresh())
 
 
 func _checkpoint() -> void:

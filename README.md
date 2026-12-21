@@ -13,7 +13,7 @@ Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
 assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
 nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 
-## Estado atual — v0.5.0 (Ruínas)
+## Estado atual — v0.6.0 (Wi-Fi Local)
 
 | O que existe | Status |
 |---|---|
@@ -29,7 +29,8 @@ nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 | Combate automático, 12 armas, 3 criaturas, experiência | pronto, com testes automatizados |
 | Inventário, cinco poções editáveis, ingredientes, grimório | pronto, com testes automatizados |
 | Masmorra procedural, chefe, missão completa, Primordial Brask | pronto, com testes automatizados |
-| Multiplayer, demais regiões, chefes e Primordiais etc. | **não implementado** (Fases 2–4) |
+| Dois jogadores por Wi-Fi local | pronto, com teste automatizado de dois jogos; falta testar em dois aparelhos |
+| Demais regiões, chefes e Primordiais etc. | **não implementado** (Fases 2–4) |
 | Teste em iPhone/Android | **não realizado** (precisa de aparelho; ver docs/TESTING.md) |
 
 ![Cena de integração](docs/img/integracao-fase1.png)

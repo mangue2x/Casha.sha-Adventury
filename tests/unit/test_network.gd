@@ -1,0 +1,256 @@
+extends TestCase
+## Módulo 02: sala em rede local, com conexões de verdade em 127.0.0.1.
+
+var _host_scene: Node = null
+
+
+func _mod(id: String) -> GameModule:
+	return ModuleRegistry.get_module(id)
+
+
+func _net() -> GameModule:
+	return _mod("network")
+
+
+## Abre a sala com uma campanha nova e o personagem do host pronto.
+func _open_room() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	check(_mod("save").new_campaign().ok, "campanha")
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+	check_eq(_net().host(), OK, "sala")
+	check_eq(GameSession.mode, GameSession.Mode.HOST)
+
+
+func _close_room() -> void:
+	_net().close()
+	_mod("save").close_campaign()
+	check_eq(GameSession.mode, GameSession.Mode.SOLO)
+
+
+## Conexão crua, sem as regras do cliente, para testar o que o host aceita.
+func _connect() -> ENetMultiplayerPeer:
+	var peer := ENetMultiplayerPeer.new()
+	check_eq(peer.create_client("127.0.0.1", _net().PORT), OK)
+	for i in 200:
+		_pump([peer])
+		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+			break
+	check_eq(peer.get_connection_status(), MultiplayerPeer.CONNECTION_CONNECTED, "não conectou")
+	return peer
+
+
+func _pump(peers: Array, times := 1) -> void:
+	for i in times:
+		for peer: ENetMultiplayerPeer in peers:
+			if peer.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+				peer.poll()
+		_net().poll(0.005)
+		OS.delay_msec(5)
+
+
+func _send(peer: ENetMultiplayerPeer, data: Variant) -> void:
+	peer.set_target_peer(1)
+	peer.put_packet(var_to_bytes(data))
+
+
+func _receive(peer: ENetMultiplayerPeer) -> Array:
+	_pump([peer], 20)
+	var out: Array = []
+	while peer.get_available_packet_count() > 0:
+		out.append(bytes_to_var(peer.get_packet()))
+	return out
+
+
+func _of(packets: Array, type: String) -> Array:
+	return packets.filter(func(p: Dictionary) -> bool: return p.t == type)
+
+
+func _hello(pid: String) -> Dictionary:
+	return {"t": "hello", "game": Schema.GAME_VERSION, "proto": Schema.PROTOCOL_VERSION,
+		"gen": Schema.GENERATOR_VERSION, "player_id": pid}
+
+
+func test_room_accepts_one_friend_and_keeps_the_character() -> void:
+	_open_room()
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	var peer := _connect()
+	_send(peer, _hello(pid))
+	var packets := _receive(peer)
+	check_eq(_of(packets, "welcome").size(), 1, "sem boas-vindas")
+	check_eq(_of(packets, "sheet").size(), 2, "faltou ficha")
+	check_eq(_net().friend(), pid)
+	# Tenta agir em nome do host: quem vale é a conexão.
+	_send(peer, {"t": "intent", "intent": Intent.make("character.perform_ritual", GameSession.local_player_id, 1, {"name": "Tonho"})})
+	packets = _receive(peer)
+	check(_of(packets, "result").size() == 1 and _of(packets, "result")[0].result.ok, "ritual do amigo")
+	check_eq(_mod("character").sheet(pid).identity.name, "Tonho")
+	check_eq(_mod("character").sheet(GameSession.local_player_id).identity.name, "Zefa", "host foi alterado")
+
+	var third := _connect()
+	_send(third, _hello(Ids.new_id(Ids.PREFIX_PLAYER)))
+	var refused := _of(_receive(third), "refuse")
+	check(refused.size() == 1 and refused[0].reason == "full", "terceiro jogador entrou")
+	third.close()
+
+	# Cai e volta: mesmo personagem, e a contagem de intenções recomeça.
+	peer.close()
+	_pump([], 40)
+	check_eq(_net().friend(), "", "host não percebeu a saída")
+	_mod("character")._sheets.erase(pid)
+	peer = _connect()
+	_send(peer, _hello(pid))
+	_receive(peer)
+	check_eq(_mod("character").sheet(pid).get("identity", {}).get("name"), "Tonho", "personagem não voltou")
+	_send(peer, {"t": "intent", "intent": Intent.make("combat.swap", pid, 1)})
+	var again := _of(_receive(peer), "result")
+	check(again.size() == 1 and again[0].result.ok, "intenção recusada depois de voltar")
+	peer.close()
+	_close_room()
+
+
+func test_room_refuses_strangers() -> void:
+	_open_room()
+	var mine := GameSession.local_player_id
+	var old := _hello(Ids.new_id(Ids.PREFIX_PLAYER))
+	old.game = "0.0.1"
+	for entry: Array in [[_hello(mine), "already_here"], [_hello("../../x"), "already_here"], [old, "version"]]:
+		var peer := _connect()
+		_send(peer, entry[0])
+		var refused := _of(_receive(peer), "refuse")
+		check(refused.size() == 1 and refused[0].reason == entry[1], "esperado %s: %s" % [entry[1], refused])
+		peer.close()
+		_pump([], 10)
+	# Lixo e intenções sem apresentação não derrubam nem mudam nada.
+	var rude := _connect()
+	for junk: Variant in [7, [], {"t": 3}, {"t": "intent", "intent": Intent.make("combat.swap", mine, 1)}, {"t": "hello", "player_id": 5}]:
+		_send(rude, junk)
+	check(_of(_receive(rude), "result").is_empty(), "aceitou sem apresentação")
+	check_eq(_net().friend(), "")
+	rude.close()
+	_close_room()
+
+
+func test_bad_address_is_refused() -> void:
+	for address: String in ["", "casa", "192.168.0", "999.1.1.1"]:
+		check(_net().join(address) != OK, "aceitou '%s'" % address)
+	check(_net().message != "", "sem aviso")
+	check_eq(_net().state, _net().State.OFF)
+	_net().close()
+
+
+func test_fallen_friend_waits_for_help() -> void:
+	var combat := _mod("combat")
+	var world := _mod("world")
+	var ids: Array[String] = []
+	for name: String in ["Zefa", "Tonho"]:
+		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+		ids.append(pid)
+		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name}), pid)
+	world.enter_village(ids[0], "ardor", 5)
+	world.travel_to("arredores")
+	check(GameSession.receive_remote_intent(Intent.make("world.enter", ids[1], 2), ids[1]).ok, "amigo não entrou")
+	combat.tick(0.05)
+	combat.enemies.clear()
+	combat._hurt_player(ids[0], 1, 1.0e6, "")
+	check_eq(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 2), ids[0]).get("error"), "wait")
+	check(GameSession.receive_remote_intent(Intent.make("combat.help", ids[1], 3), ids[1]).ok, "não ajudou")
+	check(not combat.player(ids[0]).down and combat.player(ids[0]).hp > 1.0, "não levantou")
+	combat.player(ids[0]).grace = 0.0
+	combat._hurt_player(ids[0], 1, 1.0e6, "")
+	for i in 210:
+		combat.tick(0.1)
+	check(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 3), ids[0]).ok, "preso no chão")
+	check_eq(world.map.area, "arredores", "levou o amigo embora")
+	for pid in ids:
+		combat.player(pid).grace = 0.0
+		combat._hurt_player(pid, 1, 1.0e6, "")
+	check(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[1], 4), ids[1]).ok, "grupo preso")
+	combat.tick(0.05)
+	check_eq(world.map.area, "vila")
+	check(not combat.player(ids[0]).down and not combat.player(ids[1]).down, "alguém ficou no chão")
+	world.remove_actor(ids[1])
+	combat.tick(0.05)
+	check(combat.player(ids[1]).is_empty(), "quem saiu continua no combate")
+	world.leave()
+	combat.tick(0.05)
+	_mod("character").unload_all()
+
+
+## Dois jogos ligados de verdade: este é o anfitrião e o outro processo roda
+## tests/lan_client.gd. Só no Linux, onde dá para separar as pastas de save.
+func test_two_games_play_together() -> void:
+	if OS.get_name() != "Linux":
+		print("  (pulado: precisa de Linux)")
+		return
+	_open_room()
+	var pid := GameSession.local_player_id
+	var combat := _mod("combat")
+	var world := _mod("world")
+	_host_scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(_host_scene)
+	var old_home := OS.get_environment("XDG_DATA_HOME")
+	OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join("amigo_%d" % Time.get_ticks_usec()))
+	var game := OS.create_process(OS.get_executable_path(),
+		["--headless", "--path", ProjectSettings.globalize_path("res://"), "res://tests/lan_client.tscn"])
+	if old_home == "":
+		OS.unset_environment("XDG_DATA_HOME")
+	else:
+		OS.set_environment("XDG_DATA_HOME", old_home)
+	check(game > 0, "segundo jogo não abriu")
+
+	check(_play_until(func() -> bool: return world.player_ids().size() == 2), "amigo não entrou no mundo")
+	var friend: String = _net().friend()
+	_play(0.5)
+	check(_host_scene._friends.has(friend), "amigo não aparece na tela do anfitrião")
+	world.travel_to("arredores")
+	combat.tick(0.0)
+	var start: Vector2 = world.actor(friend).get("position", Vector2.ZERO)
+	check(_play_until(func() -> bool: return world.actor(friend).get("position", start).distance_to(start) > 24.0), "amigo não andou")
+	_play(0.5)
+	world.travel_to("masmorra")
+	_play(0.5)
+	for room in (world.map as DungeonMap).rooms:
+		if room.kind == "combate":
+			world.actor(pid).position = VillageMap.center_of(room.rect.get_center())
+			break
+	_play(1.5)
+	combat.player(pid).grace = 0.0
+	if world.player_ids().size() == 2:
+		combat.player(friend).hp = 1.0e6
+		world.place(friend, world.actor(pid).position)
+		combat._hurt_player(pid, 1, 1.0e6, "")
+	check(combat.player(pid).down, "anfitrião não caiu")
+	check(_play_until(func() -> bool:
+		if not combat.player(friend).is_empty():
+			combat.player(friend).hp = 1.0e6
+			combat.player(friend).max_hp = 1.0e6
+		return not combat.player(pid).down), "amigo não ajudou")
+	combat.enemies.clear()
+	_play(0.5)
+	_host_scene.free()
+	_net().close()
+	_mod("save").close_campaign()
+	for i in 200:
+		if not OS.is_process_running(game):
+			break
+		OS.delay_msec(50)
+	check(not OS.is_process_running(game), "segundo jogo não fechou")
+	check_eq(OS.get_process_exit_code(game), 0, "segundo jogo falhou, veja as linhas LAN")
+	if OS.is_process_running(game):
+		OS.kill(game)
+
+
+func _play(seconds: float) -> void:
+	for i in ceili(seconds / 0.02):
+		_net().poll(0.02)
+		_host_scene._process(0.02)
+		OS.delay_msec(20)
+
+
+func _play_until(done: Callable) -> bool:
+	for i in 100:
+		_play(0.1)
+		if done.call():
+			return true
+	return false

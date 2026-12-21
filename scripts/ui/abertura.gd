@@ -1,6 +1,6 @@
 extends Node2D
 ## Título, campanhas, Ritual da Casha e salão.
-## O multiplayer continua desativado até a etapa de rede local.
+## A sala de rede local é criada ou procurada na tela "Wi-Fi Local".
 ## Com --smoke ou --screenshot= abre a cena de integração (ver tools/check).
 
 const BG := preload("res://assets/inicio/piratobas.png")
@@ -61,6 +61,10 @@ var popup: Control
 var hint: Label
 var touch_dir := Vector2.ZERO
 var touch_group: Control
+var room: Label  # aviso da sala no salão
+var _network: GameModule = ModuleRegistry.get_module("network")
+var _note_left := 0.0
+static var last_address := ""
 
 
 func _ready() -> void:
@@ -74,9 +78,13 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_center_screen)
 	_center_screen()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	GameSession.set_mode(GameSession.Mode.SOLO)
+	if GameSession.mode == GameSession.Mode.OFFLINE:
+		GameSession.set_mode(GameSession.Mode.SOLO)
+	_network.changed.connect(_on_network_changed)
 	if _character().has_character(GameSession.local_player_id):
 		enter_lobby()  # voltando da exploração
+	elif _network.message != "":
+		show_network()  # a conexão caiu durante a exploração
 	else:
 		show_title()
 
@@ -110,6 +118,7 @@ func clear_ui() -> void:
 		child.queue_free()
 	popup = null
 	hint = null
+	room = null
 	touch_group = null
 	touch_dir = Vector2.ZERO
 
@@ -161,12 +170,13 @@ func show_title() -> void:
 	if not _save().campaign.is_empty():
 		_save().checkpoint()
 		_save().close_campaign()
+	_network.close()
 	clear_ui()
 	var last := _last_campaign()
 	var resume := art_button("continuar", 145, open_campaign.bind(last))
 	resume.disabled = last.is_empty()
 	var fresh := art_button("nova", 181, create_campaign)
-	art_button("rede", 217, Callable()).disabled = true  # ligado na etapa de rede local
+	art_button("rede", 217, show_network)
 	art_button("opcoes", 253, show_options)
 	for b: TextureButton in root.get_children():
 		_shade(b)
@@ -203,6 +213,78 @@ func _shade(b: TextureButton) -> void:
 		b.modulate = Color(0.8, 0.8, 0.8)
 	else:
 		b.modulate = Color(1.25, 1.25, 1.25) if b.has_focus() else Color.WHITE
+
+
+## Um aparelho cria a sala e o outro entra pelo endereço mostrado no salão.
+func show_network() -> void:
+	open_page("Wi-Fi Local")
+	paragraph("Dois aparelhos no mesmo Wi-Fi. Um cria a sala; o outro escreve o endereço que aparece no salão de quem criou.",
+		Vector2(100, 66), Vector2(440, 60))
+	var last := _last_campaign()
+	var create := button("Criar sala", Vector2(190, 132), Vector2(260, 36), host_room.bind(last))
+	create.disabled = last.is_empty()
+	var field := LineEdit.new()
+	field.position = Vector2(140, 190)
+	field.size = Vector2(230, 36)
+	field.max_length = 15
+	field.text = last_address
+	field.placeholder_text = "192.168.0.10"
+	field.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER_DECIMAL
+	field.add_theme_font_override("font", FONT)
+	field.add_theme_font_size_override("font_size", 16)
+	root.add_child(field)
+	button("Entrar", Vector2(380, 190), Vector2(120, 36), func() -> void: join_room(field.text))
+	var text: String = _network.message
+	if text == "" and last.is_empty():
+		text = "Para criar a sala, comece antes uma campanha."
+	center(caption(text, Vector2(0, 244)))
+	button("Voltar", Vector2(260, 284), Vector2(120, 36), show_title).grab_focus()
+
+
+func host_room(campaign_id: String) -> void:
+	if not _save().open_campaign(campaign_id).ok:
+		show_campaigns("Não foi possível abrir esta campanha.")
+	elif _network.host() == OK:
+		enter_lobby()
+	else:
+		var reason: String = _network.message
+		_save().close_campaign()
+		_network.message = reason
+		show_network()
+
+
+func join_room(address: String) -> void:
+	last_address = address
+	if _network.join(address) != OK:
+		show_network()
+		return
+	open_page("Wi-Fi Local")
+	center(caption("Procurando a sala...", Vector2(0, 150)))
+	button("Cancelar", Vector2(240, 284), Vector2(160, 36), show_title).grab_focus()
+
+
+func _on_network_changed() -> void:
+	if _network.state == _network.State.ONLINE:
+		if _character().has_character(GameSession.local_player_id):
+			enter_lobby()
+		else:
+			show_ritual()
+	elif _network.state == _network.State.OFF and _network.message != "" and is_inside_tree():
+		show_network()
+
+
+## Texto da sala no alto do salão.
+func room_text() -> String:
+	match _network.state:
+		_network.State.HOSTING:
+			var friend: String = _network.friend()
+			if friend != "":
+				return "Sala com " + str(_character().sheet(friend).get("identity", {}).get("name", "um amigo"))
+			var found: PackedStringArray = _network.addresses()
+			return "Sala aberta em " + " ou ".join(found) if not found.is_empty() else "Ligue o Wi-Fi para o amigo entrar."
+		_network.State.ONLINE:
+			return "Na sala de " + str(_character().sheet(_network.host_id).get("identity", {}).get("name", "um amigo"))
+	return ""
 
 
 func show_options() -> void:
@@ -298,11 +380,11 @@ func show_ritual() -> void:
 	var warning := caption("", Vector2(0, 194))
 	center(warning)
 	var perform := func() -> void:
-		var r := GameSession.submit_intent("character.perform_ritual", {"name": field.text})
-		if r.ok:
-			show_origin()
-		else:
-			warning.text = "Use um nome de %d a %d letras." % [Ritual.NAME_MIN, Ritual.NAME_MAX]
+		GameSession.request("character.perform_ritual", {"name": field.text}, func(r: Dictionary) -> void:
+			if r.ok:
+				show_origin()
+			else:
+				warning.text = "Use um nome de %d a %d letras." % [Ritual.NAME_MIN, Ritual.NAME_MAX])
 	field.text_submitted.connect(func(_text: String) -> void: perform.call())
 	button("Voltar", Vector2(100, 284), Vector2(120, 36), show_title)
 	button("Iniciar ritual", Vector2(340, 284), Vector2(200, 36), perform)
@@ -409,15 +491,19 @@ func show_weapons(selected := "") -> void:
 
 
 func equip_weapon(weapon: String, slot: int) -> void:
-	if GameSession.submit_intent("combat.equip", {"weapon": weapon, "slot": slot}).ok:
-		_save().checkpoint()
-		show_weapons(weapon)
+	GameSession.request("combat.equip", {"weapon": weapon, "slot": slot}, func(r: Dictionary) -> void:
+		if r.ok:
+			_save().checkpoint()
+			if popup != null:
+				show_weapons(weapon))
 
 
 func spend_point(attribute: String) -> void:
-	if GameSession.submit_intent("character.spend_points", {"attribute": attribute, "amount": 1}).ok:
-		_save().checkpoint()
-	show_sheet()
+	GameSession.request("character.spend_points", {"attribute": attribute, "amount": 1}, func(r: Dictionary) -> void:
+		if r.ok:
+			_save().checkpoint()
+		if popup != null:
+			show_sheet())
 
 
 func enter_lobby() -> void:
@@ -432,6 +518,8 @@ func enter_lobby() -> void:
 	caption("Salão da Casha", Vector2(12, 8))
 	button("Voltar", Vector2(552, 8), Vector2(80, 28), show_title)
 	hint = caption("", Vector2(12, 336))
+	room = caption("", Vector2(12, 28), 8)
+	room.add_theme_color_override("font_color", Color("ffcb54"))
 	if OS.has_feature("mobile"):
 		touch_group = Control.new()
 		root.add_child(touch_group)
@@ -468,7 +556,9 @@ func _process(delta: float) -> void:
 			if not blocked:
 				player_pos = next
 		var target := nearby()
-		if hint:
+		_note_left -= delta
+		room.text = room_text()
+		if hint and _note_left <= 0.0:
 			hint.text = "E / Usar: " + str(target.get("name", "")) if not target.is_empty() else traveler_line()
 	queue_redraw()
 
@@ -497,7 +587,7 @@ func interact() -> void:
 	if target.is_empty():
 		return
 	if target.id == "portal":
-		get_tree().change_scene_to_file(VILLAGE_SCENE)
+		enter_portal()
 		return
 	popup = ColorRect.new()
 	(popup as ColorRect).color = Color(0.08, 0.05, 0.12, 0.92)
@@ -516,6 +606,19 @@ func interact() -> void:
 		popup.add_child(panel)
 		return
 	show_quests()
+
+
+## O amigo só atravessa depois do anfitrião, que é quem abre o mundo.
+func enter_portal() -> void:
+	if GameSession.is_authority():
+		get_tree().change_scene_to_file(VILLAGE_SCENE)
+		return
+	GameSession.request("world.enter", {}, func(r: Dictionary) -> void:
+		if r.ok:
+			get_tree().change_scene_to_file(VILLAGE_SCENE)
+		else:
+			hint.text = "Espere o anfitrião atravessar o portal."
+			_note_left = 2.0)
 
 
 ## Quadro de missões: etapas, Primordial ativo e Livro de Memórias.

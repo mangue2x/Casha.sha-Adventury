@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.6.0 — Wi-Fi Local
+
+- Dois jogadores no mesmo Wi-Fi: um cria a sala, o outro entra pelo endereço IP. Sem servidor externo.
+- O aparelho de quem cria a sala manda em tudo; o amigo só envia o que quer fazer.
+- O personagem do amigo fica guardado na campanha do anfitrião e volta com ele na próxima vez.
+- Aliado caído pode ser levantado por quem está perto, ou se levanta sozinho depois de 20 segundos. Com o grupo todo no chão, todos acordam na vila.
+- Vida do amigo na tela e nome em cima dele.
+- Teste automático com dois jogos abertos ao mesmo tempo.
+- Limitações: sem busca automática de salas e sem troca de itens entre jogadores.
+
 ## v0.5.0 — Ruínas, chefe e Primordial
 
 - Ruínas no fim da trilha dos arredores: masmorra de 7 a 10 salas, sorteada a cada entrada, com combate, elite, tesouro, descanso e chefe.

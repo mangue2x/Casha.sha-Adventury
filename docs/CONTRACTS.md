@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.5.0" | Cada entrega |
+| `GAME_VERSION` | "0.6.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 1 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -113,3 +113,13 @@ Save de versão **mais nova** que o jogo é recusado (`newer_version`), nunca so
 
 Lista completa e emissor de cada sinal em `scripts/core/event_bus.gd`.
 Sinais novos: PR para `develop` com revisão do Módulo 01.
+
+## Rede local (Módulo 02)
+
+ENet na porta UDP 24690, host autoritativo, até 2 jogadores. As mensagens são dicionários em `var_to_bytes`,
+sem objetos, descritas no topo de `scripts/network/network_module.gd`.
+
+- O cliente se apresenta com `hello` e só depois envia intenções. Versão diferente é recusada.
+- O `player_id` de uma intenção é sempre o da conexão.
+- Telas que usam o resultado de uma ação chamam `GameSession.request(tipo, dados, retorno)`, que funciona nos dois lados.
+- Módulos com estado de mundo têm `net_state()` no host e `net_apply()` e `net_advance()` no cliente.

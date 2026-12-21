@@ -16,9 +16,6 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
 const WALL := preload("res://assets/lobby/parede.png")
-const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
-const WEAPON_FRAMES := 12
-const WEAPON_FPS := 16.0
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
@@ -36,8 +33,10 @@ var _drawn_map: VillageMap
 var _view: CombatView
 var _marker: Sprite2D
 var _objects: Node2D
-var _player: AnimatedSprite2D
-var _held: Sprite2D
+var _player: PlayerView
+var _friends: Dictionary = {}  # player_id -> PlayerView
+var _recover_button: Button
+var _leaving := false
 var _camera := Camera2D.new()
 var _portals: Array[Sprite2D] = []
 var _hud := CanvasLayer.new()
@@ -55,9 +54,9 @@ var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
 var _plants: Dictionary = {}  # célula -> Sprite2D
-var _copies: Array[AnimatedSprite2D] = []
 var _companions: GameModule = ModuleRegistry.get_module("companions")
 var _quests: GameModule = ModuleRegistry.get_module("quests")
+var _network: GameModule = ModuleRegistry.get_module("network")
 var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
 var _features: Dictionary = {}  # célula -> Sprite2D
 var _follower_nodes: Dictionary = {}  # player_id -> Sprite2D
@@ -71,7 +70,9 @@ var _time := 0.0
 func _ready() -> void:
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var campaign: Dictionary = ModuleRegistry.get_module("save").campaign
-	_world.enter_village(_pid, sheet.identity.region, int(campaign.seed))
+	if GameSession.is_authority():  # o amigo já recebeu o mapa do anfitrião
+		_world.enter_village(_pid, sheet.identity.region, int(campaign.seed))
+	EventBus.toast_requested.connect(toast)
 	_camera.zoom = Vector2(2, 2)
 	_camera.limit_left = 0
 	_camera.limit_top = 0
@@ -96,14 +97,16 @@ func _build_stage() -> void:
 	_stage = Node2D.new()
 	add_child(_stage)
 	_build_ground()
-	_build_objects(ModuleRegistry.get_module("character").sheet(_pid).identity)
+	_build_objects()
 	_view = CombatView.new()
 	_view.bodies = _objects
 	_stage.add_child(_view)
 
 
 func _exit_tree() -> void:
-	if _world.map != null:
+	if not GameSession.is_authority():
+		GameSession.request("world.exit")
+	elif _world.map != null:
 		_world.leave()
 
 
@@ -124,7 +127,12 @@ func _process(delta: float) -> void:
 	_alchemy.tick(delta)
 	_combat.tick(delta)
 	_companions.tick(delta)
+	_network.tick(delta)
+	if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
+		return_to_lobby()
+		return
 	if _world.map != _drawn_map or _world.map.exits.size() != _portals.size():
+		_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 		_build_stage()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % 4
@@ -135,7 +143,10 @@ func _process(delta: float) -> void:
 		_hint.text = ""
 		if defeat_panel == null:
 			_show_defeat()
+		_draw_defeat()
 		return
+	if defeat_panel != null:
+		_close_defeat()  # um aliado ajudou
 	if dialogue != null or inventory != null:
 		return
 	var target := _target()
@@ -160,34 +171,40 @@ func interact() -> void:
 	if target.id == "salao":
 		return_to_lobby()
 		return
-	if target.id == "primordial":
-		var bond := GameSession.submit_intent("companions.bond")
-		if bond.ok:
-			toast("%s agora anda com você!" % DataRegistry.get_def("companions", bond.changes.species).name)
+	match target.id:
+		"ajudar":
+			GameSession.request("combat.help")
+		"primordial":
+			GameSession.request("companions.bond", {}, func(r: Dictionary) -> void:
+				if r.ok:
+					toast("%s agora anda com você!" % DataRegistry.get_def("companions", r.changes.species).name))
+		"uso":
+			GameSession.request("combat.use", {}, _on_used)
+		"coleta":
+			GameSession.request("alchemy.gather", {}, func(r: Dictionary) -> void:
+				if r.ok:
+					toast("+%d %s" % [r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])
+				elif r.error == "full":
+					toast("Sua bolsa não cabe mais disso."))
+		_:
+			if target.id in _world.map.exits:
+				GameSession.request("world.travel", {"to": target.id})
+			else:
+				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
+					if r.ok:
+						_show_dialogue(r.changes))
+
+
+func _on_used(r: Dictionary) -> void:
+	if not r.ok:
 		return
-	if target.id == "uso":
-		var used := GameSession.submit_intent("combat.use")
-		if used.ok and used.changes.kind == "fonte":
-			toast("Vida recuperada!")
-		elif used.ok:
-			var names := PackedStringArray()
-			for item: String in used.changes.items:
-				names.append("+%d %s" % [used.changes.items[item], DataRegistry.get_def("ingredients", item).name])
-			toast(", ".join(names))
+	if r.changes.kind == "fonte":
+		toast("Vida recuperada!")
 		return
-	if target.id == "coleta":
-		var found := GameSession.submit_intent("alchemy.gather")
-		if found.ok:
-			toast("+%d %s" % [found.changes.amount, DataRegistry.get_def("ingredients", found.changes.item).name])
-		elif found.error == "full":
-			toast("Sua bolsa não cabe mais disso.")
-		return
-	if target.id in _world.map.exits:
-		GameSession.submit_intent("world.travel", {"to": target.id})
-		return
-	var r := GameSession.submit_intent("quests.talk", {"npc": target.id})
-	if r.ok:
-		_show_dialogue(r.changes)
+	var names := PackedStringArray()
+	for item: String in r.changes.items:
+		names.append("+%d %s" % [r.changes.items[item], DataRegistry.get_def("ingredients", item).name])
+	toast(", ".join(names))
 
 
 func open_inventory() -> void:
@@ -203,12 +220,12 @@ func open_inventory() -> void:
 
 
 func drink(slot: int) -> void:
-	var r := GameSession.submit_intent("alchemy.drink", {"slot": slot})
-	if r.ok:
-		var combo: String = r.changes.effect.id
-		toast(r.changes.effect.name + (": " + str(DataRegistry.get_def("combos", combo).name) if DataRegistry.has_def("combos", combo) else ""))
-	elif DRINK_ERRORS.has(r.error):
-		toast(DRINK_ERRORS[r.error])
+	GameSession.request("alchemy.drink", {"slot": slot}, func(r: Dictionary) -> void:
+		if r.ok:
+			var combo: String = r.changes.effect.id
+			toast(r.changes.effect.name + (": " + str(DataRegistry.get_def("combos", combo).name) if DataRegistry.has_def("combos", combo) else ""))
+		elif DRINK_ERRORS.has(r.error):
+			toast(DRINK_ERRORS[r.error]))
 
 
 ## Aviso curto no alto da tela.
@@ -218,16 +235,22 @@ func toast(text: String) -> void:
 
 
 func choose(option: int) -> void:
-	var r := GameSession.submit_intent("quests.choose", {"option": option})
-	if r.ok and not r.changes.ended:
-		_show_dialogue(r.changes)
-		return
-	_close_dialogue()
-	ModuleRegistry.get_module("save").checkpoint()
+	GameSession.request("quests.choose", {"option": option}, func(r: Dictionary) -> void:
+		if r.ok and not r.changes.ended:
+			_show_dialogue(r.changes)
+			return
+		_close_dialogue()
+		ModuleRegistry.get_module("save").checkpoint())
 
 
 func recover() -> void:
-	if GameSession.submit_intent("combat.recover").ok:
+	GameSession.request("combat.recover", {}, func(r: Dictionary) -> void:
+		if r.ok:
+			_close_defeat())
+
+
+func _close_defeat() -> void:
+	if defeat_panel != null:
 		defeat_panel.queue_free()
 		defeat_panel = null
 		_touch.show()
@@ -257,6 +280,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func return_to_lobby() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	ModuleRegistry.get_module("save").checkpoint()
 	get_tree().change_scene_to_file(LOBBY_SCENE)
 
@@ -279,6 +305,9 @@ func _send_input() -> void:
 
 
 func _target() -> Dictionary:
+	var ally: String = _combat.downed_ally(_pid)
+	if ally != "":
+		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
 	for npc: String in _world.map.npcs:
 		if _world.is_near_npc(_pid, npc):
 			return {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
@@ -304,40 +333,30 @@ func _draw_player() -> void:
 	var a: Dictionary = _world.actor(_pid)
 	if a.is_empty():
 		return
-	_player.position = a.position
 	_camera.position = a.position
-	var dodging: bool = a.dodge_left > 0.0
-	var moving: bool = dodging or a.dir != Vector2.ZERO
-	var p: Dictionary = _combat.player(_pid)
-	var attacking: bool = p.get("attack_left", 0.0) > 0.0
-	var facing: String = a.facing
-	if attacking:
-		facing = CharacterSpriteBuilder.direction_from_vector(p.attack_dir, facing)
-	if p.get("down", false):
-		_player.play("queda_down")
-	elif attacking and not dodging:
-		_player.play("atacar_" + facing)
-	else:
-		_player.play(("walk_" if moving else "idle_") + facing)
-	_draw_weapon(p, facing, dodging)
-	var target: Dictionary = _combat.enemies.get(p.get("target", ""), {})
+	_player.refresh(_time)
+	_draw_friends()
+	var target: Dictionary = _combat.enemies.get(_combat.player(_pid).get("target", ""), {})
 	_marker.visible = not target.is_empty() and target.state != _combat.State.DEFEATED
 	if _marker.visible:
 		_marker.position = target.pos + Vector2(0, -24)
-	_player.speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
-	_player.modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(_pid, "fantasma") else 1.0)
-	_player.scale = Vector2.ONE * (1.7 if _alchemy.has_visual(_pid, "gigante") else 1.0)
-	var copies: bool = _alchemy.has_visual(_pid, "copias")
-	for i in _copies.size():
-		var copy := _copies[i]
-		copy.visible = copies
-		if copies:
-			copy.position = a.position + Vector2.from_angle(_time * 1.5 + TAU * i / _copies.size()) * 26.0
-			copy.play(_player.animation)
 	_draw_features()
 	_draw_followers()
 	for cell: Vector2i in _plants:
 		_plants[cell].visible = _alchemy.is_grown(cell)
+
+
+func _draw_friends() -> void:
+	for pid: String in _friends.keys():
+		if _world.actor(pid).is_empty():
+			_friends[pid].remove()
+			_friends.erase(pid)
+	for pid: String in _world.player_ids():
+		if pid == _pid or not ModuleRegistry.get_module("character").has_character(pid):
+			continue
+		if not _friends.has(pid):
+			_friends[pid] = PlayerView.create(pid, _objects)
+		_friends[pid].refresh(_time)
 
 
 func _draw_features() -> void:
@@ -363,6 +382,8 @@ func _draw_features() -> void:
 
 
 func _draw_followers() -> void:
+	for pid: String in _follower_nodes:
+		_follower_nodes[pid].visible = _companions.followers.has(pid)
 	for pid: String in _companions.followers:
 		var species: String = _companions.active(pid)
 		if species == "":
@@ -379,27 +400,6 @@ func _draw_followers() -> void:
 		node.position = f.pos
 		node.flip_h = f.facing_left
 		node.frame = 4 + int(f.since_attack * 10) if f.since_attack < 0.3 else int(_time * 6) % 4
-
-
-## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
-## porque o dano já foi aplicado pelo host.
-func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
-	_held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false)
-	if not _held.visible:
-		return
-	var weapon: Dictionary = _combat.weapon(_pid)
-	var frame := int(weapon.strike_frame) + int(p.get("since_attack", 10.0) * WEAPON_FPS)
-	var dir: Vector2 = FACING[facing]
-	if frame < WEAPON_FRAMES:
-		dir = p.attack_dir
-	else:
-		frame = 0
-	_held.texture = load("res://assets/weapons/ataque/%s.png" % weapon.sprite)
-	_held.frame = frame
-	_held.rotation = dir.angle()
-	# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
-	_held.flip_v = dir.x < 0.0
-	_held.show_behind_parent = dir.y < -0.5
 
 
 ## Chão de pedra sobre fundo escuro, com parede em volta de tudo que é pisável.
@@ -469,7 +469,7 @@ static func mask_for(cells: Dictionary, cell: Vector2i) -> int:
 	return mask
 
 
-func _build_objects(identity: Dictionary) -> void:
+func _build_objects() -> void:
 	_objects = Node2D.new()
 	_objects.y_sort_enabled = true
 	_stage.add_child(_objects)
@@ -510,27 +510,8 @@ func _build_objects(identity: Dictionary) -> void:
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)
 		npc.play("idle_down")
-	_player = AnimatedSprite2D.new()
-	_player.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
-	CharacterSpriteBuilder.merge(_player.sprite_frames,
-		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)))
-	_player.offset = Vector2(0, -6)
-	_objects.add_child(_player)
-	_copies.clear()
-	for i in 3:
-		var copy := AnimatedSprite2D.new()
-		copy.sprite_frames = _player.sprite_frames
-		copy.offset = _player.offset
-		copy.modulate.a = 0.6
-		_objects.add_child(copy)
-		_copies.append(copy)
-	_held = Sprite2D.new()
-	_held.texture = load("res://assets/weapons/ataque/espada.png")
-	_held.hframes = WEAPON_FRAMES
-	_held.centered = false
-	_held.offset = Vector2(-10, -16)  # o cabo fica na mão
-	_held.position = Vector2(0, -5)
-	_player.add_child(_held)
+	_friends.clear()
+	_player = PlayerView.create(_pid, _objects)
 	_marker = Sprite2D.new()
 	_marker.texture = load("res://assets/ui/seta_direita.png")
 	_marker.rotation = PI / 2.0
@@ -634,6 +615,11 @@ func _draw_hud() -> void:
 		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
 		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
 	var lines := PackedStringArray()
+	for pid: String in _world.player_ids():
+		var ally: Dictionary = _combat.player(pid)
+		if pid != _pid and not ally.is_empty():
+			lines.append("%s: %s" % [ModuleRegistry.get_module("character").sheet(pid).identity.name,
+				"caiu!" if ally.down else "vida %d%%" % ceili(100.0 * ally.hp / ally.max_hp)])
 	var species: String = _companions.active(_pid)
 	if species != "":
 		lines.append("%s Nv %d" % [DataRegistry.get_def("companions", species).name, int(_companions.bonded(_pid, species).level)])
@@ -655,10 +641,22 @@ func _show_defeat() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var note := _label("Nada se perdeu, fora a pose.", column)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_menu_button("Acordar na vila", column, recover).grab_focus()
+	_recover_button = _menu_button("Acordar na vila", column, recover)
+	_recover_button.custom_minimum_size.x = 300
+	_recover_button.grab_focus()
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+## Com um aliado de pé, o caído espera ajuda antes de poder se levantar sozinho.
+func _draw_defeat() -> void:
+	var wait: float = _combat.rise_wait(_pid)
+	_recover_button.disabled = wait > 0.0
+	if wait < 0.0:
+		_recover_button.text = "Acordar na vila"
+	else:
+		_recover_button.text = "Levantar" if wait == 0.0 else "Espere ajuda: %d s" % ceili(wait)
 
 
 func _menu_button(text: String, parent: Node, action: Callable) -> Button:
@@ -670,6 +668,7 @@ func _menu_button(text: String, parent: Node, action: Callable) -> Button:
 	b.add_theme_stylebox_override("normal", load("res://assets/ui/botao.tres"))
 	b.add_theme_stylebox_override("hover", load("res://assets/ui/botao.tres"))
 	b.add_theme_stylebox_override("pressed", load("res://assets/ui/botao_pressionado.tres"))
+	b.add_theme_stylebox_override("disabled", load("res://assets/ui/botao_desativado.tres"))
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

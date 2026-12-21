@@ -19,13 +19,15 @@ const EXIT_AREAS := {"atalho": "arredores"}
 var map: VillageMap = null
 var _actors: Dictionary = {}
 var _seed := 0
+## Semente do mapa atual. Com região e área, basta para refazê-lo igual.
+var map_seed := 0
 
 
 func _init() -> void:
 	id = "world"
 	agent = 4
 	title = "Mundo procedural"
-	version = "0.3.0"
+	version = "0.6.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -34,11 +36,14 @@ func setup() -> void:
 	GameSession.register_handler("world.input", _on_input)
 	GameSession.register_handler("world.dodge", _on_dodge)
 	GameSession.register_handler("world.travel", _on_travel)
+	GameSession.register_handler("world.enter", _on_enter)
+	GameSession.register_handler("world.exit", _on_exit)
 
 
 func enter_village(player_id: String, region_id: String, world_seed: int) -> void:
 	_seed = world_seed
-	map = VillageMap.generate(region_id, world_seed)
+	map_seed = world_seed
+	map = _generate(region_id, "vila", map_seed)
 	_actors.clear()
 	add_actor(player_id)
 	EventBus.region_entered.emit(player_id, region_id)
@@ -50,18 +55,22 @@ func travel_to(area: String) -> void:
 	store_locations()
 	var region := map.region_id
 	var from_dungeon := map.area == "masmorra"
-	match area:
-		"masmorra":
-			map = DungeonMap.generate(region, randi())
-		"arredores":
-			map = WildMap.generate(region, _seed)
-			if from_dungeon:
-				map.spawn = (map as WildMap).beside_ruins(2.0)
-		_:
-			map = VillageMap.generate(region, _seed)
+	map_seed = randi() if area == "masmorra" else _seed
+	map = _generate(region, area, map_seed)
+	if from_dungeon and area == "arredores":
+		map.spawn = (map as WildMap).beside_ruins(2.0)
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
+
+
+static func _generate(region: String, area: String, from_seed: int) -> VillageMap:
+	match area:
+		"masmorra":
+			return DungeonMap.generate(region, from_seed)
+		"arredores":
+			return WildMap.generate(region, from_seed)
+	return VillageMap.generate(region, from_seed)
 
 
 ## Na vila, coloca o jogador no último ponto salvo; fora dela, na entrada.
@@ -80,6 +89,12 @@ func add_actor(player_id: String) -> void:
 		"frozen": false, "boost": 1.0,
 		"speed_factor": 1.0 + mini(agility, 50) / 100.0,
 	}
+
+
+## Tira um jogador do mundo sem mexer nos outros.
+func remove_actor(player_id: String) -> void:
+	store_locations()
+	_actors.erase(player_id)
 
 
 func leave() -> void:
@@ -222,6 +237,93 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 		return Intent.fail("too_far")
 	travel_to(EXIT_AREAS.get(to, to))
 	return Intent.ok({"area": map.area})
+
+
+## Um amigo na sala entra no mapa em que o grupo está.
+func _on_enter(intent: Dictionary) -> Dictionary:
+	if map == null:
+		return Intent.fail("no_world")
+	if not _character().has_character(intent.player_id):
+		return Intent.fail("no_character")
+	if not _actors.has(intent.player_id):
+		add_actor(intent.player_id)
+	return Intent.ok()
+
+
+func _on_exit(intent: Dictionary) -> Dictionary:
+	remove_actor(intent.player_id)
+	return Intent.ok()
+
+
+# --- Rede: o host copia, o cliente aplica
+
+
+## Tudo que o cliente precisa para refazer o mapa. Vazio fora do mundo.
+func net_area() -> Dictionary:
+	if map == null:
+		return {}
+	var rooms: Array = []
+	if map is DungeonMap:
+		for room in (map as DungeonMap).rooms:
+			rooms.append([room.closed, room.cleared])
+	return {"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
+		"features": map.features.duplicate(true), "exits": map.exits.duplicate()}
+
+
+## Retorna true quando o mapa mudou.
+func apply_area(data: Dictionary) -> bool:
+	if data.is_empty():
+		map = null
+		_actors.clear()
+		return true
+	var fresh: bool = map == null or map.region_id != data.region or map.area != data.area or map_seed != data.seed
+	if fresh:
+		map_seed = data.seed
+		map = _generate(data.region, data.area, map_seed)
+		_actors.clear()
+	map.features = data.features
+	map.exits = data.exits
+	for i: int in data.rooms.size():
+		var room: Dictionary = (map as DungeonMap).rooms[i]
+		room.closed = data.rooms[i][0]
+		room.cleared = data.rooms[i][1]
+		for cell: Vector2i in room.doors:
+			if room.closed:
+				map.blocked[cell] = true
+			else:
+				map.blocked.erase(cell)
+	return fresh
+
+
+func net_state() -> Dictionary:
+	var out := {}
+	for pid: String in _actors:
+		var a: Dictionary = _actors[pid]
+		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown]
+	return out
+
+
+func net_apply(state: Dictionary) -> void:
+	for pid: String in _actors.keys():
+		if not state.has(pid):
+			_actors.erase(pid)
+	for pid: String in state:
+		var s: Array = state[pid]
+		if not _actors.has(pid):
+			_actors[pid] = {"position": s[0], "frozen": false}
+		_actors[pid].merge({"net_position": s[0], "dir": s[1], "run": s[2], "facing": s[3],
+			"dodge_left": s[4], "dodge_cooldown": s[5]}, true)
+
+
+## Suaviza o caminho entre dois estados recebidos.
+func net_advance(delta: float) -> void:
+	for a: Dictionary in _actors.values():
+		a.position = net_glide(a.position, a.net_position, delta)
+
+
+## Aproxima um ponto do valor do host. Distâncias grandes são saltos de verdade.
+static func net_glide(from: Vector2, to: Vector2, delta: float) -> Vector2:
+	return to if from.distance_to(to) > 48.0 else from.lerp(to, 1.0 - exp(-20.0 * delta))
 
 
 func _move(a: Dictionary, motion: Vector2) -> void:

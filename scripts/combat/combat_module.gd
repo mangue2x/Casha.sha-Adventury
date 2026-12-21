@@ -5,6 +5,9 @@ extends GameModule
 
 enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEFEATED }
 
+## Criaturas mais longe que isto de todos os jogadores não vão para a rede.
+const NET_DISTANCE := 320.0
+const HELP_RANGE := 30.0
 const MAX_DT := 0.1
 const SHOT_STEP := 6.0          # avanço máximo do projétil por checagem
 const PLAYER_RADIUS := 7.0
@@ -41,6 +44,7 @@ func setup() -> void:
 	GameSession.register_handler("combat.target", _on_target)
 	GameSession.register_handler("combat.recover", _on_recover)
 	GameSession.register_handler("combat.use", _on_use)
+	GameSession.register_handler("combat.help", _on_help)
 	EventBus.player_leveled_up.connect(_on_level_up)
 
 
@@ -79,6 +83,9 @@ func tick(delta: float) -> void:
 	if world.map != _map:
 		_enter_map(world.map)
 	var dt := clampf(delta, 0.0, MAX_DT)
+	for pid: String in _players.keys():
+		if world.actor(pid).is_empty():
+			_players.erase(pid)  # saiu da sala
 	for pid: String in world.player_ids():
 		if not _players.has(pid):
 			_players[pid] = _new_player(pid)
@@ -222,6 +229,7 @@ func _new_player(pid: String) -> Dictionary:
 	return {
 		"hp": float(s.max_hp), "max_hp": int(s.max_hp), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
+		"down_time": 0.0,
 	}
 
 
@@ -283,6 +291,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.calm += dt
 	p.since_attack += dt
 	if p.down:
+		p.down_time += dt
 		return
 	p.max_hp = max_hp(pid)
 	p.hp = minf(p.max_hp, p.hp + p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
@@ -431,6 +440,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	EventBus.entity_damaged.emit(pid, amount, element)
 	if p.hp <= 0.0:
 		p.down = true
+		p.down_time = 0.0
 		_world().set_frozen(pid, true)
 		EventBus.player_defeated.emit(pid)
 
@@ -697,14 +707,127 @@ func _on_target(intent: Dictionary) -> Dictionary:
 	return Intent.ok()
 
 
-## Depois de cair, volta à vila com a vida cheia. Nada permanente se perde.
+## Aliado caído ao alcance do jogador, ou "".
+func downed_ally(pid: String) -> String:
+	if not _players.has(pid) or _players[pid].down:
+		return ""
+	for other: String in _players:
+		if other != pid and _players[other].down \
+				and _world().actor(pid).position.distance_to(_world().actor(other).position) <= HELP_RANGE:
+			return other
+	return ""
+
+
+func _ally_standing(pid: String) -> bool:
+	return _players.keys().any(func(other: String) -> bool: return other != pid and not _players[other].down)
+
+
+## Segundos até poder se levantar sozinho. -1 quando o grupo todo caiu e só
+## resta voltar para a vila.
+func rise_wait(pid: String) -> float:
+	if not _ally_standing(pid):
+		return -1.0
+	return maxf(0.0, float(_rules().rise_alone_s) - float(player(pid).get("down_time", 0.0)))
+
+
+func _rise(pid: String) -> void:
+	var p: Dictionary = _players[pid]
+	p.down = false
+	p.hp = p.max_hp * float(_rules().rise_hp_pct) / 100.0
+	p.grace = float(_rules().rise_grace_s)
+	_world().set_frozen(pid, false)
+	_notice(_world().actor(pid).position, "De pé!")
+
+
+func _on_help(intent: Dictionary) -> Dictionary:
+	var ally := downed_ally(intent.player_id)
+	if ally == "":
+		return Intent.fail("too_far")
+	_rise(ally)
+	return Intent.ok({"player_id": ally})
+
+
+## Com o grupo todo no chão, volta à vila com a vida cheia. Se um aliado ainda
+## luta, o caído espera ajuda ou se levanta sozinho depois de um tempo. Nada
+## permanente se perde.
 func _on_recover(intent: Dictionary) -> Dictionary:
 	if not player(intent.player_id).get("down", false):
 		return Intent.fail("not_down")
-	_world().set_frozen(intent.player_id, false)
-	_players.erase(intent.player_id)
-	_world().travel_to("vila")
+	var wait := rise_wait(intent.player_id)
+	if wait > 0.0:
+		return Intent.fail("wait")
+	if wait == 0.0:
+		_rise(intent.player_id)
+		return Intent.ok({"player_id": intent.player_id})
+	_players.clear()
+	_world().travel_to("vila")  # refaz os jogadores, já de pé
 	return Intent.ok({"player_id": intent.player_id})
+
+
+# --- Rede: o host copia, o cliente aplica
+
+
+func net_state() -> Dictionary:
+	var out := {"players": {}, "enemies": [], "shots": []}
+	for pid: String in _players:
+		var p: Dictionary = _players[pid]
+		out.players[pid] = [p.hp, p.max_hp, p.down, p.attack_left, p.since_attack, p.attack_dir, p.target, p.down_time]
+	for e: Dictionary in enemies.values():
+		if _in_net_range(e.pos):
+			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged])
+	for s: Dictionary in shots:
+		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
+	return out
+
+
+func _in_net_range(pos: Vector2) -> bool:
+	for pid: String in _world().player_ids():
+		if pos.distance_to(_world().actor(pid).position) <= NET_DISTANCE:
+			return true
+	return false
+
+
+func net_apply(data: Dictionary) -> void:
+	_players.clear()
+	for pid: String in data.players:
+		var p: Array = data.players[pid]
+		_players[pid] = {"hp": p[0], "max_hp": p[1], "down": p[2], "attack_left": p[3], "since_attack": p[4],
+			"attack_dir": p[5], "target": p[6], "down_time": p[7]}
+	var seen := {}
+	for n: Array in data.enemies:
+		seen[n[0]] = true
+		if not enemies.has(n[0]):
+			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
+		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
+			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10]}, true)
+	for eid: String in enemies.keys():
+		if not seen.has(eid):
+			enemies.erase(eid)
+	shots.clear()
+	for n: Array in data.shots:
+		shots.append({"pos": n[0], "vel": n[1], "flown": n[2], "owner": n[3],
+			"weapon": DataRegistry.get_def("weapons", n[4]) if n[4] != "" else {}, "element": n[5]})
+
+
+## Entre dois estados do host, só continua os movimentos já conhecidos.
+func net_advance(delta: float) -> void:
+	for p: Dictionary in _players.values():
+		p.attack_left = maxf(0.0, p.attack_left - delta)
+		p.since_attack += delta
+		if p.down:
+			p.down_time += delta
+	for e: Dictionary in enemies.values():
+		e.timer -= delta
+		e.pos = _world().net_glide(e.pos, e.net_pos, delta)
+	for s: Dictionary in shots:
+		s.pos += s.vel * delta
+		s.flown += s.vel.length() * delta
+
+
+func net_clear() -> void:
+	enemies.clear()
+	shots.clear()
+	_players.clear()
 
 
 ## Abre um baú ou bebe da fonte. Vale para o grupo todo, uma vez só.

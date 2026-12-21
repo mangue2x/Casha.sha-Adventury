@@ -283,7 +283,7 @@ func test_scene_inventory_and_potions() -> void:
 		scene._process(0.016)
 		check_eq(scene._player.scale.x > 1.0, visual == "gigante")
 		check_eq(scene._player.modulate.a < 1.0, visual == "fantasma")
-		check_eq(scene._copies[0].visible, visual == "copias")
+		check_eq(scene._player.copies[0].visible, visual == "copias")
 	var cell: Vector2i = _world().map.resources.keys()[0]
 	_world().actor(pid).position = VillageMap.center_of(cell)
 	scene.interact()

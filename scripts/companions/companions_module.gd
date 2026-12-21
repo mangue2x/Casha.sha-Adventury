@@ -43,6 +43,9 @@ func tick(delta: float) -> void:
 		followers.clear()
 		return
 	_place_waiting()
+	for pid: String in followers.keys():
+		if _world().actor(pid).is_empty():
+			followers.erase(pid)  # o dono saiu da sala
 	var dt := clampf(delta, 0.0, 0.1)
 	for pid: String in _world().player_ids():
 		var species := active(pid)
@@ -63,6 +66,31 @@ func tick(delta: float) -> void:
 			f.pos = f.pos.move_toward(goal, minf(FOLLOW_SPEED * dt, distance - FOLLOW_DISTANCE))
 		if f.cooldown <= 0.0:
 			_attack(pid, species, f)
+
+
+func net_state() -> Dictionary:
+	var out := {}
+	for pid: String in followers:
+		var f: Dictionary = followers[pid]
+		out[pid] = [f.pos, f.since_attack, f.facing_left]
+	return out
+
+
+func net_apply(state: Dictionary) -> void:
+	for pid: String in followers.keys():
+		if not state.has(pid):
+			followers.erase(pid)
+	for pid: String in state:
+		var s: Array = state[pid]
+		if not followers.has(pid):
+			followers[pid] = {"pos": s[0]}
+		followers[pid].merge({"net_pos": s[0], "since_attack": s[1], "facing_left": s[2]}, true)
+
+
+func net_advance(delta: float) -> void:
+	for f: Dictionary in followers.values():
+		f.pos = _world().net_glide(f.pos, f.net_pos, delta)
+		f.since_attack += delta
 
 
 func _attack(pid: String, species: String, f: Dictionary) -> void:

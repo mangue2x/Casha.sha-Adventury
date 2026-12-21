@@ -23,6 +23,7 @@ var _last_seq: Dictionary = {}       # player_id -> último seq aplicado
 var _local_seq: int = 0
 ## Objeto do Módulo 02 com método send_intent(intent: Dictionary). Null = sem rede.
 var _transport: Object = null
+var _waiting: Dictionary = {}       # seq -> Callable à espera do resultado do host
 
 
 func _ready() -> void:
@@ -34,6 +35,7 @@ func set_mode(new_mode: Mode) -> void:
 		return
 	mode = new_mode
 	_last_seq.clear()
+	_waiting.clear()
 	GameLog.info("session", "Modo: %s" % Mode.keys()[mode])
 	EventBus.session_mode_changed.emit(mode)
 
@@ -66,6 +68,31 @@ func submit_intent(type: String, payload: Dictionary = {}) -> Dictionary:
 		return _reject(intent, "no_transport")
 	_transport.send_intent(intent)
 	return {"ok": true, "pending": true}
+
+
+## Como submit_intent(), mas chama done(resultado) quando o resultado existir:
+## na hora para a autoridade, depois da resposta do host para o cliente.
+## Telas que usam o resultado devem usar este caminho.
+func request(type: String, payload: Dictionary = {}, done := Callable()) -> void:
+	var result := submit_intent(type, payload)
+	if result.get("pending", false):
+		if done.is_valid():
+			_waiting[_local_seq] = done
+	elif done.is_valid():
+		done.call(result)
+
+
+## Chamado pelo transporte no CLIENTE com a resposta do host.
+func receive_result(seq: int, result: Dictionary) -> void:
+	var done: Callable = _waiting.get(seq, Callable())
+	_waiting.erase(seq)
+	if done.is_valid():  # a tela pode ter fechado nesse meio-tempo
+		done.call(result)
+
+
+## Quem reconecta recomeça a contagem de intenções do zero.
+func forget_player(player_id: String) -> void:
+	_last_seq.erase(player_id)
 
 
 ## Chamado pelo transporte (Módulo 02) no HOST ao receber de um cliente.

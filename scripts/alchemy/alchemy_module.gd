@@ -234,6 +234,15 @@ func cooldown_left(player_id: String, slot: int) -> float:
 	return _cooldowns[player_id][slot] if _cooldowns.has(player_id) else 0.0
 
 
+func net_state() -> Dictionary:
+	return {"cooldowns": _cooldowns, "gathered": _gathered}
+
+
+func net_apply(state: Dictionary) -> void:
+	_cooldowns = state.cooldowns
+	_gathered = state.gathered
+
+
 func tick(delta: float) -> void:
 	if not GameSession.is_authority():
 		return
