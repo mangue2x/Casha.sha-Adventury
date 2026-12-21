@@ -223,7 +223,9 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2) -> void
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
 	e.target = pid
-	e.pos = _world().slide(e.pos, dir * float(w.knockback))
+	# Quem já armou o golpe não é empurrado; só o atordoamento interrompe.
+	if e.state not in [State.PREPARE, State.ATTACK]:
+		e.pos = _world().slide(e.pos, dir * float(w.knockback))
 	events.append({"type": "hit", "pos": e.pos, "amount": amount, "crit": crit, "element": element})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:

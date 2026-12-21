@@ -70,6 +70,7 @@ func test_village_gate_leads_out_and_back() -> void:
 	var pid := _enter()
 	check_eq(_send(pid, "world.travel", {"to": "arredores"}).get("error"), "too_far")
 	check_eq(_send(pid, "world.travel", {"to": "salao"}).get("error"), "too_far")
+	_world().actor(pid).position = VillageMap.center_of(WildMap.ENTRY_CELL + Vector2i.LEFT)
 	check(_send(pid, "world.travel", {"to": "vila"}).ok, "não voltou para a vila")
 	check_eq(_world().map.area, "vila")
 	_leave()
