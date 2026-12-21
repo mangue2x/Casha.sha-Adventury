@@ -160,7 +160,7 @@
     {
       "id": "estouro",
       "name": "Estouro da Horda",
-      "text": "Galopa por 10 s: 50% mais movimento e empurra todo mundo.",
+      "text": "Por 10 s, corre 50% mais, empurra todo mundo e vira Lobisomem, Gorila ou Sapo.",
       "shout": "Estouro!",
       "duration": 10,
       "recharge": 30,
@@ -170,11 +170,77 @@
         "trample_push": 220
       },
       "after": {},
-      "tint": "ffe2b8",
+      "tint": "ffffff",
       "scale": [
-        1.4,
-        0.8
-      ]
+        1,
+        1
+      ],
+      "run": "res://assets/characters/formas/estouro.png",
+      "forms": {
+        "lobisomem": {
+          "name": "Lobisomem",
+          "chance": 30,
+          "mods": {
+            "speed_pct": 40,
+            "damage_pct": 100,
+            "taken_pct": -33
+          },
+          "sheet": "res://assets/characters/formas/lobisomem.png",
+          "assembly_s": 0.8,
+          "body": [
+            9,
+            4
+          ],
+          "hurtbox": [
+            -13,
+            -27,
+            26,
+            29
+          ]
+        },
+        "gorila": {
+          "name": "Gorila",
+          "chance": 50,
+          "mods": {
+            "speed_pct": 20,
+            "damage_pct": 80,
+            "taken_pct": -38
+          },
+          "sheet": "res://assets/characters/formas/gorila.png",
+          "assembly_s": 0.8,
+          "body": [
+            9,
+            4
+          ],
+          "hurtbox": [
+            -13,
+            -27,
+            26,
+            29
+          ]
+        },
+        "sapo": {
+          "name": "Sapo",
+          "chance": 20,
+          "mods": {
+            "speed_pct": -30,
+            "damage_pct": -30,
+            "taken_pct": 43
+          },
+          "sheet": "res://assets/characters/formas/sapo.png",
+          "assembly_s": 0.8,
+          "body": [
+            5,
+            3
+          ],
+          "hurtbox": [
+            -6,
+            -9,
+            12,
+            11
+          ]
+        }
+      }
     },
     {
       "id": "invocacao",

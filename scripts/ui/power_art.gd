@@ -18,10 +18,6 @@ static func icon(power: String) -> Texture2D:
 
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
 	match p.power:
-		"estouro":
-			for i in 6:
-				var t := fposmod(time * 2.0 + i / 6.0, 1.0)
-				on.draw_circle(pos + Vector2(sin(i * 2.0) * 12.0, 3.0 - t * 5.0), 1.0 + t * 2.5, Color(0.8, 0.68, 0.5, 0.7 * (1.0 - t)))
 		"invocacao":
 			_runes(on, p.zone, float(RacePowers.def("invocacao").mods.zone_px) / 2.0, time)
 			_angel(on, pos + Vector2(0, -38 + sin(time * 3.0) * 2.0))

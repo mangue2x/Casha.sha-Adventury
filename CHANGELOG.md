@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.18.0 — Arte própria do Peludinho e formas do Estouro da Horda
+
+- O Peludinho ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda o colete.
+- O Estouro da Horda começa com a corrida de quatro e sorteia uma forma: Lobisomem (30%), Gorila (50%) ou Sapo (20%).
+- Lobisomem: 40% mais movimento, dano dobrado e 33% menos dano recebido.
+- Gorila: 20% mais movimento, 80% mais dano e 38% menos dano recebido.
+- Sapo: 30% menos movimento, dano e resistência.
+- Todas empurram os inimigos e somam os 50% de movimento do poder.
+
 ## v0.17.0 — Arte própria do Taroba e Hexu
 
 - O Taroba ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda o manto.

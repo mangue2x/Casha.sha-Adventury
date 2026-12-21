@@ -106,6 +106,8 @@ static func add_form(frames: SpriteFrames, power: String, form: Dictionary) -> v
 			frames.set_animation_loop(name, action != "atacar")
 			for i in spec[0].size():
 				frames.add_frame(name, _cell(sheet, int(spec[0][i]), row, side), spec[2][i])
+	if not form.has("assembly"):
+		return
 	var total := 0.0
 	for ms: float in form.frames_ms:
 		total += ms
@@ -145,10 +147,23 @@ static func add_skin(frames: SpriteFrames, prefix: String, sheet: Texture2D) -> 
 				frames.add_frame(name, _cell(sheet, column, row, side))
 
 
-static func _cell(sheet: Texture2D, column: int, row: int, side: int) -> AtlasTexture:
+## Corrida de quatro: 6 colunas x 4 linhas de 24x16, parado e andando.
+static func add_run(frames: SpriteFrames, power: String, sheet: Texture2D) -> void:
+	for row in DIRECTIONS.size():
+		for action: String in ANIMATIONS:
+			var name := StringName("%s_corre_%s_%s" % [power, action, DIRECTIONS[row]])
+			frames.add_animation(name)
+			frames.set_animation_speed(name, 12.0 if action == "walk" else 2.0)
+			for column: int in ANIMATIONS[action].columns:
+				frames.add_frame(name, _cell(sheet, column, row, 16, 24))
+
+
+static func _cell(sheet: Texture2D, column: int, row: int, side: int, width := 0) -> AtlasTexture:
+	if width == 0:
+		width = side
 	var atlas := AtlasTexture.new()
 	atlas.atlas = sheet
-	atlas.region = Rect2(column * side, row * side, side, side)
+	atlas.region = Rect2(column * width, row * side, width, side)
 	return atlas
 
 

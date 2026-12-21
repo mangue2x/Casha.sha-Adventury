@@ -204,6 +204,33 @@ func test_stampede_adds_speed_and_pushes() -> void:
 	_leave()
 
 
+func test_stampede_shapes() -> void:
+	var expected := {"lobisomem": [2.05, 2.0, 0.67], "gorila": [1.85, 1.8, 0.62], "sapo": [1.35, 0.7, 1.43]}
+	for shape: String in expected:
+		var pid := _enter("peludinho")
+		_mod("combat").enemies.clear()
+		_send(pid, "combat.power")
+		check(_p(pid).shape in expected, "não sorteou")
+		_p(pid).shape = shape
+		_run(0.9)
+		var a: Dictionary = _mod("world").actor(pid)
+		check(is_equal_approx(a.speed_factor * a.boost, expected[shape][0]), "movimento %s %f" % [shape, a.speed_factor * a.boost])
+		check(is_equal_approx(_mod("combat").damage_mult(pid, false), expected[shape][1]), "dano " + shape)
+		check(is_equal_approx(1.0 + _mod("combat")._powers.mod(_p(pid), "taken_pct") / 100.0, expected[shape][2]), "dano recebido " + shape)
+		_run(9.2)
+		check(is_equal_approx(_mod("combat").damage_mult(pid, false), 1.0), "não voltou ao normal")
+		check_eq(_mod("world").actor(pid).body, Vector2(5, 3), "corpo de antes")
+		_leave()
+
+
+func test_stampede_odds() -> void:
+	var forms: Dictionary = RacePowers.def("estouro").forms
+	var count := {"lobisomem": 0, "gorila": 0, "sapo": 0}
+	for i in 100:
+		count[RacePowers.roll_shape(forms, i + 0.5)] += 1
+	check_eq(count, {"lobisomem": 30, "gorila": 50, "sapo": 20})
+
+
 func test_summon_heals_raises_and_saves_once() -> void:
 	var pid := _enter("mariapolus")
 	var friend := _join("clt", pid)

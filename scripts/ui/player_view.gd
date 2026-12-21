@@ -10,7 +10,6 @@ const WEAPON_FPS := 16.0
 const COPIES := 3
 const OFFSET := Vector2(0, -6)
 const SKIN_OFFSET := Vector2(0, -9)  # quadro de 24, com os pés na linha 23
-const FORM_OFFSET := Vector2(0, -22)  # quadro de 48, com os pés no mesmo ponto
 
 var pid := ""
 var held := Sprite2D.new()
@@ -41,6 +40,10 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	for d in DataRegistry.list_defs("powers"):
 		if d.has("form"):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
+		for shape: String in d.get("forms", {}):
+			CharacterSpriteBuilder.add_form(view.sprite_frames, shape, d.forms[shape])
+		if d.has("run"):
+			CharacterSpriteBuilder.add_run(view.sprite_frames, d.id, load(d.run))
 		for after: bool in [false, true]:
 			var skin := CharacterComposer.power_sheet(identity, d.id, after)
 			if skin != null:
@@ -121,20 +124,23 @@ func refresh(time: float) -> void:
 	var facing: String = a.facing
 	if attacking:
 		facing = CharacterSpriteBuilder.direction_from_vector(p.attack_dir, facing)
-	var formed: bool = RacePowers.def(p.get("power", "")).has("form")
+	var shape := RacePowers.shape(p)
+	var formed := not shape.is_empty()
 	var calling: float = RacePowers.calling(p) if formed or p.get("power", "") != "" else 0.0
 	var skin := _skin(p, calling)
 	var on_phone: bool = calling > 0.0 and own_skins and sprite_frames.has_animation("ligacao") and not moving and not attacking
-	offset = FORM_OFFSET if formed else (SKIN_OFFSET if on_phone or _is_big(skin) else OFFSET)
+	offset = SKIN_OFFSET if on_phone or _is_big(skin) else OFFSET
 	var leaving := _leaving(p)
 	if leaving:
-		offset = FORM_OFFSET
+		offset = _form_offset(RacePowers.def(p.after).form)
 	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
 		if RacePowers.form(p).is_empty():
-			play(p.power + "_montagem")
+			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
 		else:
-			play("%s_%s_%s" % [p.power, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
+			offset = _form_offset(shape)
+			var prefix: String = p.shape if p.get("shape", "") != "" else p.power
+			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif p.get("down", false):
 		offset = SKIN_OFFSET if _is_big(skin) else OFFSET
 		play((skin if _is_big(skin) else "") + "queda_down")
@@ -165,6 +171,21 @@ func refresh(time: float) -> void:
 		if show_copies:
 			copies[i].position = a.position + Vector2.from_angle(time * 1.5 + TAU * i / copies.size()) * 26.0
 			copies[i].play(animation)
+
+
+## Antes da forma: a montagem dela ou, no Estouro da Horda, a corrida de quatro.
+func _play_assembly(power: String, step: String, facing: String, shape: Dictionary) -> void:
+	if shape.has("assembly"):
+		offset = _form_offset(shape)
+		play(power + "_montagem")
+	else:
+		offset = OFFSET
+		play("%s_corre_%s_%s" % [power, step, facing])
+
+
+## Mantém os pés no mesmo ponto em quadros de qualquer tamanho.
+static func _form_offset(form: Dictionary) -> Vector2:
+	return Vector2(0, 2.0 - (load(form.sheet) as Texture2D).get_height() / 8.0)
 
 
 ## Prefixo das animações da folha própria do poder ou do que vem depois dele.
@@ -221,7 +242,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
-		and not RacePowers.def(p.get("power", "")).has("form")
+		and RacePowers.shape(p).is_empty()
 	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
 	if not held.visible:
 		return

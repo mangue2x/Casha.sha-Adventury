@@ -151,7 +151,16 @@
         "speed_pct": 15,
         "magic_pct": -25
       },
-      "power": "estouro"
+      "power": "estouro",
+      "own_cloth": [
+        "#4a2331"
+      ],
+      "portrait_keep": [
+        8,
+        14,
+        16,
+        10
+      ]
     },
     {
       "id": "mariapolus",

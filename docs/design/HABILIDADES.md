@@ -104,7 +104,7 @@ Regras gerais:
 | Mendigo | **Robô de Lixo** | 10 s | vira robô com +300% de vida e +150% de dano | volta com a vida de antes; se o robô zerar a vida, volta com 1 coração | 30 s |
 | CLT | **Hora Extra** | 5 s | recebe uma ligação, pega fogo e duplica visualmente o equipamento e os disparos | fadiga: −20% de movimento e −15% de dano até a recarga acabar | 30 s |
 | Taroba | **Hexu** | 10 s | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
-| Peludinho | **Estouro da Horda** | 10 s | forma quadrúpede, empurra inimigos, +50% de movimento (+65% com o bônus racial) | — | 30 s |
+| Peludinho | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
 | Mariapolus | **Invocação** | 10 s | anjo acima do personagem; runas no chão com animação de vinho escorrendo; área de 5 quadrados de ponta a ponta (≈80 px com tile de 16 px), desenho rúnico não circular; cura 1 coração a cada 2 s e revive aliados caídos na área; no solo, autorressurreição 1x por expedição | — | 60 s |
 | Ratão | **Mão Leve** | a do poder copiado | copia o último poder usado por um aliado; no solo, ou se nenhum aliado usou poder, sorteia um; mantém a duração original com 70% da potência; brega funk toca para o grupo durante a habilidade | ❓ (C4) | 30 s |
 

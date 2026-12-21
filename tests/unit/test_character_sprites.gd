@@ -44,7 +44,7 @@ func test_own_sheets_have_the_right_size() -> void:
 
 
 func test_own_art_is_used_and_dyed() -> void:
-	for id: String in ["crianca", "mendigo", "clt", "taroba"]:
+	for id: String in ["crianca", "mendigo", "clt", "taroba", "peludinho"]:
 		_check_own_art(id)
 	check(PowerArt.icon("choro") != null and PowerArt.icon("robo_lixo") != null, "ícone do poder")
 	check(PowerArt.icon("invocacao") == null, "ícone de quem ainda não tem")
@@ -76,6 +76,8 @@ func test_call_frames_follow_the_clock() -> void:
 func test_forms_have_all_animations() -> void:
 	_check_form("robo_lixo", 4)
 	var hexu := _check_form("hexu", 12)
+	for shape: String in ["lobisomem", "gorila", "sapo"]:
+		_check_form(shape, 0, DataRegistry.get_def("powers", "estouro").forms[shape])
 	check_eq(hexu.get_frame_count("hexu_volta"), 9, "volta do Hexu")
 	var time := 0.0
 	for i in 12:
@@ -86,10 +88,11 @@ func test_forms_have_all_animations() -> void:
 	check_eq(tired.get_frame_count("x_walk_left"), 2, "ressaca andando")
 
 
-func _check_form(power: String, assembly: int) -> SpriteFrames:
+func _check_form(power: String, assembly: int, form := {}) -> SpriteFrames:
 	var frames := SpriteFrames.new()
-	CharacterSpriteBuilder.add_form(frames, power, DataRegistry.get_def("powers", power).form)
-	check_eq(frames.get_frame_count(power + "_montagem"), assembly)
+	CharacterSpriteBuilder.add_form(frames, power, DataRegistry.get_def("powers", power).form if form.is_empty() else form)
+	if assembly > 0:
+		check_eq(frames.get_frame_count(power + "_montagem"), assembly)
 	for d in CharacterSpriteBuilder.DIRECTIONS:
 		for pair: Array in [["idle", 2], ["walk", 4], ["atacar", 3]]:
 			var name := "%s_%s_%s" % [power, pair[0], d]

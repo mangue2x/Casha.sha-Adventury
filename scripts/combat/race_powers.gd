@@ -15,7 +15,8 @@ func _init(combat: GameModule) -> void:
 
 static func blank() -> Dictionary:
 	return {"power": "", "power_left": 0.0, "power_rest": 0.0, "power_scale": 1.0, "copied": false,
-		"after": "", "after_left": 0.0, "zone": Vector2.ZERO, "saved_hp": 0.0, "pulse": 0.0, "risen": false}
+		"after": "", "after_left": 0.0, "zone": Vector2.ZERO, "saved_hp": 0.0, "pulse": 0.0, "risen": false,
+		"shape": ""}
 
 
 static func def(id: String) -> Dictionary:
@@ -29,13 +30,28 @@ static func calling(p: Dictionary) -> float:
 	return maxf(0.0, p.power_left - float(d.duration)) if d.has("call") else 0.0
 
 
-## Forma que troca o corpo do jogador (Robô de Lixo). Vazia sem poder, em
-## poderes sem forma e enquanto a montagem não termina.
-static func form(p: Dictionary) -> Dictionary:
+## Forma do poder ativo, mesmo durante a montagem: a única dele (Robô de Lixo) ou
+## a sorteada (Estouro da Horda). Vazia em poderes sem forma.
+static func shape(p: Dictionary) -> Dictionary:
 	var d := def(p.get("power", ""))
-	if not d.has("form") or float(d.duration) - p.power_left < float(d.form.assembly_s):
+	return d.forms.get(p.get("shape", ""), {}) if d.has("forms") else d.get("form", {})
+
+
+## A mesma forma, mas só depois que a montagem termina.
+static func form(p: Dictionary) -> Dictionary:
+	var f := shape(p)
+	if f.is_empty() or float(def(p.power).duration) - p.power_left < float(f.assembly_s):
 		return {}
-	return d.form
+	return f
+
+
+## Sorteia uma das formas pela chance de cada uma, em porcentagem.
+static func roll_shape(forms: Dictionary, roll: float) -> String:
+	for id: String in forms:
+		roll -= float(forms[id].chance)
+		if roll < 0.0:
+			return id
+	return forms.keys()[-1]
 
 
 func reset() -> void:
@@ -47,6 +63,7 @@ func mod(p: Dictionary, key: String) -> float:
 	var out := 0.0
 	if p.power != "" and calling(p) <= 0.0:
 		out += float(def(p.power).mods.get(key, 0.0)) * p.power_scale
+		out += float(form(p).get("mods", {}).get(key, 0.0)) * p.power_scale
 	if p.after != "":
 		out += float(def(p.after).after.mods.get(key, 0.0))
 	return out
@@ -72,6 +89,7 @@ func use(pid: String) -> Dictionary:
 	var d := def(id)
 	var pos := _pos(pid)
 	p.power = id
+	p.shape = roll_shape(d.forms, _combat.rng.randf() * 100.0) if d.has("forms") else ""
 	p.power_left = float(d.duration) + (float(d.call.seconds) if d.has("call") else 0.0)
 	p.pulse = 0.0
 	p.zone = pos
@@ -110,7 +128,10 @@ func tick(pid: String, dt: float) -> void:
 		_repel(_pos(pid), float(mods.trample_px), float(mods.trample_push) * p.power_scale * dt)
 	if mods.has("zone_px"):
 		_bless(pid, p, mods, dt)
+	var waiting := form(p).is_empty()
 	p.power_left -= dt
+	if waiting and form(p).has("name"):
+		_combat.notice(_pos(pid), form(p).name + "!")
 	if p.power_left <= 0.001:
 		finish(pid)
 

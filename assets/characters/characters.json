@@ -340,6 +340,38 @@
           12
         ]
       }
+    },
+    "peludinho": {
+      "sheet": "assets/characters/peludinho.png",
+      "portrait": "assets/characters/peludinho_retrato.png",
+      "columns": 13,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
     }
   },
   "forms": {
@@ -482,6 +514,101 @@
         "idle": [
           0,
           1
+        ]
+      }
+    },
+    "estouro": {
+      "sheet": "assets/characters/formas/estouro.png",
+      "frame_size": [
+        24,
+        16
+      ],
+      "columns": 6,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "lobisomem": {
+      "sheet": "assets/characters/formas/lobisomem.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "columns": 9,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "gorila": {
+      "sheet": "assets/characters/formas/gorila.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "columns": 9,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "sapo": {
+      "sheet": "assets/characters/formas/sapo.png",
+      "frame_size": [
+        12,
+        12
+      ],
+      "columns": 9,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
         ]
       }
     }
