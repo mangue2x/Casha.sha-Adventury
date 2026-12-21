@@ -90,7 +90,8 @@ static func add_dodge(frames: SpriteFrames, sheet: Texture2D) -> void:
 
 
 ## Acrescenta a forma de um poder: folha de 9 colunas x 4 linhas (parado, andar
-## e atacar) e a montagem, de 4 quadros. As animações levam o nome do poder.
+## e atacar), a montagem e, com leave_s, a volta: a montagem ao contrário, sem o
+## primeiro e os últimos quadros. As animações levam o nome do poder.
 static func add_form(frames: SpriteFrames, power: String, form: Dictionary) -> void:
 	var sheet: Texture2D = load(form.sheet)
 	var side := sheet.get_height() / DIRECTIONS.size()
@@ -105,20 +106,35 @@ static func add_form(frames: SpriteFrames, power: String, form: Dictionary) -> v
 			frames.set_animation_loop(name, action != "atacar")
 			for i in spec[0].size():
 				frames.add_frame(name, _cell(sheet, int(spec[0][i]), row, side), spec[2][i])
-	var assembly := StringName(power + "_montagem")
-	frames.add_animation(assembly)
-	frames.set_animation_speed(assembly, 4.0 / float(form.assembly_s))
-	frames.set_animation_loop(assembly, false)
-	for column in 4:
-		frames.add_frame(assembly, _cell(load(form.assembly), column, 0, side))
+	var total := 0.0
+	for ms: float in form.frames_ms:
+		total += ms
+	_add_strip(frames, power + "_montagem", form, range(form.frames_ms.size()), total / 1000.0 / float(form.assembly_s), side)
+	if form.has("leave_s"):
+		var back := range(form.frames_ms.size() - 3, 0, -1)
+		total = 0.0
+		for i: int in back:
+			total += float(form.frames_ms[i])
+		_add_strip(frames, power + "_volta", form, back, total / 1000.0 / float(form.leave_s), side)
+
+
+static func _add_strip(frames: SpriteFrames, name: String, form: Dictionary, columns: Array, speed: float, side: int) -> void:
+	frames.add_animation(name)
+	frames.set_animation_speed(name, speed)
+	frames.set_animation_loop(name, false)
+	for column: int in columns:
+		frames.add_frame(name, _cell(load(form.assembly), column, 0, side), float(form.frames_ms[column]) / 1000.0)
 
 
 ## Acrescenta outra folha do mesmo personagem, com as 13 colunas de sempre e
-## quadros de qualquer tamanho. As animações levam o prefixo.
+## quadros de qualquer tamanho. Uma folha de 2 colunas só troca o corpo parado,
+## andando e atacando. As animações levam o prefixo.
 static func add_skin(frames: SpriteFrames, prefix: String, sheet: Texture2D) -> void:
 	var side := sheet.get_height() / DIRECTIONS.size()
 	var specs := {"idle": [[0, 1], 2.0], "walk": [[2, 3, 4, 5], 8.0], "atacar": [[6, 7, 8], 10.0],
 		"esquiva": [[9, 10], 5.0], "dano": [[11], 10.0], "queda": [[12], 6.0]}
+	if sheet.get_width() == side * 2:
+		specs = {"idle": [[0, 1], 3.125], "walk": [[0, 1], 3.125], "atacar": [[0, 1], 3.125]}
 	for row in DIRECTIONS.size():
 		for action: String in specs:
 			var name := StringName("%s%s_%s" % [prefix, action, DIRECTIONS[row]])

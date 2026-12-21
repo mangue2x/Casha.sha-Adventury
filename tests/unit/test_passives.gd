@@ -103,6 +103,7 @@ func test_worker() -> void:
 
 func test_taroba() -> void:
 	var pid := _enter("taroba")
+	check(is_equal_approx(_mod("character").stats(pid).speed, 1.2), "20% mais rápido")
 	var p: Dictionary = _mod("combat").player(pid)
 	check(is_equal_approx(_mod("combat").damage_mult(pid, false), 1.0), "vida cheia")
 	p.hp = p.max_hp / 2.0

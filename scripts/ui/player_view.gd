@@ -125,7 +125,10 @@ func refresh(time: float) -> void:
 	var calling: float = RacePowers.calling(p) if formed or p.get("power", "") != "" else 0.0
 	var skin := _skin(p, calling)
 	var on_phone: bool = calling > 0.0 and own_skins and sprite_frames.has_animation("ligacao") and not moving and not attacking
-	offset = FORM_OFFSET if formed else (SKIN_OFFSET if skin != "" or on_phone else OFFSET)
+	offset = FORM_OFFSET if formed else (SKIN_OFFSET if on_phone or _is_big(skin) else OFFSET)
+	var leaving := _leaving(p)
+	if leaving:
+		offset = FORM_OFFSET
 	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
 		if RacePowers.form(p).is_empty():
@@ -133,14 +136,17 @@ func refresh(time: float) -> void:
 		else:
 			play("%s_%s_%s" % [p.power, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif p.get("down", false):
-		play(skin + "queda_down")
+		offset = SKIN_OFFSET if _is_big(skin) else OFFSET
+		play((skin if _is_big(skin) else "") + "queda_down")
+	elif leaving:
+		play(p.after + "_volta")
 	elif on_phone:
 		play("ligacao")
 		frame = _call_frame(RacePowers.def(p.power).call, calling)
 	elif attacking and not dodging:
 		play(skin + "atacar_" + facing)
-	elif dodging and sprite_frames.has_animation(skin + "esquiva_" + facing):
-		play(skin + "esquiva_" + facing)
+	elif dodging and sprite_frames.has_animation("esquiva_" + facing):
+		play((skin if _is_big(skin) else "") + "esquiva_" + facing)
 	else:
 		play(skin + ("walk_" if moving else "idle_") + facing)
 	_draw_weapon(p, facing, dodging)
@@ -169,6 +175,19 @@ func _skin(p: Dictionary, calling: float) -> String:
 	elif p.get("after", "") != "":
 		prefix = p.after + "_depois_"
 	return prefix if own_skins and calling <= 0.0 and sprite_frames.has_animation(prefix + "idle_down") else ""
+
+
+## As folhas de 24x24 têm todas as animações; as de 16x16, só as do corpo cansado.
+func _is_big(skin: String) -> bool:
+	return skin != "" and sprite_frames.get_frame_texture(skin + "idle_down", 0).get_height() == 24
+
+
+## true enquanto a forma do poder que acabou se desfaz.
+func _leaving(p: Dictionary) -> bool:
+	if p.get("power", "") != "" or p.get("after", "") == "" or p.get("down", false):
+		return false
+	var d := RacePowers.def(p.after)
+	return d.has("form") and d.form.has("leave_s") and float(d.after.duration) - p.after_left < float(d.form.leave_s)
 
 
 static func _call_frame(info: Dictionary, calling: float) -> int:
@@ -201,7 +220,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 ## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
-	held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false) \
+	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
 		and not RacePowers.def(p.get("power", "")).has("form")
 	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
 	if not held.visible:

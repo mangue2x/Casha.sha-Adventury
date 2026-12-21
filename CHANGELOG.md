@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.17.0 — Arte própria do Taroba e Hexu
+
+- O Taroba ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda o manto.
+- O Hexu tem corpo próprio de 48x48, com a transformação no começo e a volta no fim. A colisão cresce e volta junto.
+- Na Ressaca, o Taroba fica cinza e tonto.
+- O Taroba anda 20% mais rápido.
+
 ## v0.16.0 — Arte própria do CLT e Hora Extra
 
 - O CLT ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda a camisa.

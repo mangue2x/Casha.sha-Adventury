@@ -53,6 +53,12 @@
           -40,
           36,
           42
+        ],
+        "frames_ms": [
+          125,
+          125,
+          125,
+          125
         ]
       }
     },
@@ -115,11 +121,41 @@
           "speed_pct": -20
         }
       },
-      "tint": "b98cff",
+      "tint": "ffffff",
       "scale": [
         1,
         1
-      ]
+      ],
+      "form": {
+        "sheet": "res://assets/characters/formas/hexu.png",
+        "assembly": "res://assets/effects/transformacao.png",
+        "assembly_s": 1.2,
+        "frames_ms": [
+          550,
+          230,
+          240,
+          170,
+          220,
+          140,
+          140,
+          140,
+          140,
+          150,
+          300,
+          350
+        ],
+        "leave_s": 0.6,
+        "body": [
+          12,
+          5
+        ],
+        "hurtbox": [
+          -13,
+          -40,
+          26,
+          42
+        ]
+      }
     },
     {
       "id": "estouro",

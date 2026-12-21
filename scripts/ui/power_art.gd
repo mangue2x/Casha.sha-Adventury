@@ -18,10 +18,6 @@ static func icon(power: String) -> Texture2D:
 
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
 	match p.power:
-		"hexu":
-			for i in 8:
-				var t := fposmod(time * 0.9 + i / 8.0, 1.0)
-				on.draw_rect(Rect2(pos + Vector2(sin(i * 2.4) * 11.0, 2.0 - t * 26.0), Vector2(2, 2)), Color(0.62, 0.3, 0.95, 1.0 - t))
 		"estouro":
 			for i in 6:
 				var t := fposmod(time * 2.0 + i / 6.0, 1.0)

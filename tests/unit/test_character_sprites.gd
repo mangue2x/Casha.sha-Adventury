@@ -44,10 +44,10 @@ func test_own_sheets_have_the_right_size() -> void:
 
 
 func test_own_art_is_used_and_dyed() -> void:
-	for id: String in ["crianca", "mendigo", "clt"]:
+	for id: String in ["crianca", "mendigo", "clt", "taroba"]:
 		_check_own_art(id)
 	check(PowerArt.icon("choro") != null and PowerArt.icon("robo_lixo") != null, "ícone do poder")
-	check(PowerArt.icon("hexu") == null, "ícone de quem ainda não tem")
+	check(PowerArt.icon("invocacao") == null, "ícone de quem ainda não tem")
 
 
 func test_overtime_skins() -> void:
@@ -73,16 +73,30 @@ func test_call_frames_follow_the_clock() -> void:
 	check_eq(PlayerView._call_frame(info, 0.0), 7, "fim")
 
 
-func test_robot_form_has_all_animations() -> void:
+func test_forms_have_all_animations() -> void:
+	_check_form("robo_lixo", 4)
+	var hexu := _check_form("hexu", 12)
+	check_eq(hexu.get_frame_count("hexu_volta"), 9, "volta do Hexu")
+	var time := 0.0
+	for i in 12:
+		time += hexu.get_frame_duration("hexu_montagem", i) / hexu.get_animation_speed("hexu_montagem")
+	check(is_equal_approx(time, 1.2), "tempo da transformação")
+	var tired := SpriteFrames.new()
+	CharacterSpriteBuilder.add_skin(tired, "x_", load("res://assets/characters/formas/taroba_hexu_depois.png"))
+	check_eq(tired.get_frame_count("x_walk_left"), 2, "ressaca andando")
+
+
+func _check_form(power: String, assembly: int) -> SpriteFrames:
 	var frames := SpriteFrames.new()
-	CharacterSpriteBuilder.add_form(frames, "robo_lixo", DataRegistry.get_def("powers", "robo_lixo").form)
-	check_eq(frames.get_frame_count("robo_lixo_montagem"), 4)
+	CharacterSpriteBuilder.add_form(frames, power, DataRegistry.get_def("powers", power).form)
+	check_eq(frames.get_frame_count(power + "_montagem"), assembly)
 	for d in CharacterSpriteBuilder.DIRECTIONS:
 		for pair: Array in [["idle", 2], ["walk", 4], ["atacar", 3]]:
-			var name := "robo_lixo_%s_%s" % [pair[0], d]
+			var name := "%s_%s_%s" % [power, pair[0], d]
 			check_eq(frames.get_frame_count(name), pair[1], name)
 			for i in frames.get_frame_count(name):
 				check(not frames.get_frame_texture(name, i).get_image().is_invisible(), "quadro vazio " + name)
+	return frames
 
 
 func _check_own_art(id: String) -> void:

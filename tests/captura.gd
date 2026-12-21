@@ -20,7 +20,7 @@ func _ready() -> void:
 	scene._name = "Tonho"
 	scene.show_look()
 	await _shot("aparencia")
-	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "clt"}, func(_r: Dictionary) -> void: pass)
+	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "taroba"}, func(_r: Dictionary) -> void: pass)
 	scene.show_origin()
 	await _shot("origem")
 	scene.enter_lobby()
@@ -70,7 +70,17 @@ func _ready() -> void:
 	for node in get_tree().root.find_children("*", "AnimatedSprite2D", true, false):
 		if node is PlayerView:
 			node.own_skins = true
+	combat.player(pid).power = "hexu"
+	combat.player(pid).power_left = 9.6
+	await _shot("hexu_montagem")
+	combat.player(pid).power_left = 5.0
+	await _shot("hexu")
 	combat.player(pid).power = ""
+	combat.player(pid).after = "hexu"
+	combat.player(pid).after_left = 5.8
+	await _shot("hexu_volta")
+	combat.player(pid).after_left = 4.0
+	await _shot("hexu_ressaca")
 	combat.player(pid).after = "hora_extra"
 	combat.player(pid).after_left = 9.0
 	await _shot("clt_fadiga")

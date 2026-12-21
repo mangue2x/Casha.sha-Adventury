@@ -181,7 +181,10 @@ func test_hexu_is_immune_and_leaves_a_hangover() -> void:
 	_mod("character").sheet(pid).progression.attributes.esp = 0
 	_hit(pid, 1000.0)
 	check_eq(_p(pid).hp, float(_p(pid).max_hp), "levou dano")
-	_run(10.1)
+	_run(1.3)
+	check_eq(_mod("world").actor(pid).body, Vector2(12, 5), "corpo do Hexu")
+	_run(8.8)
+	check_eq(_mod("world").actor(pid).body, Vector2(5, 3), "corpo de antes")
 	check_eq(_mod("combat")._powers.mod(_p(pid), "defense_pct"), -30.0)
 	check_eq(_mod("combat").speed_pct(pid), -20.0)
 	_run(6.1)

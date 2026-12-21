@@ -229,7 +229,7 @@ Aprovado pelo Julio. Itens com ⚖️ ou ❓ continuam pendentes de balanceament
 | Criança | +20% de XP | elixires com −30% de potência e duração |
 | Mendigo | elixires com +30% de potência e duração | +50% de dano de Água; lento em água rasa e chuva |
 | CLT | escudo começa a recarregar após 3 s (em vez de 5 s) | "baixa estamina": esquiva com recarga 50% maior |
-| Taroba | Poder de Raça +20% de potência | cura recebida −25% |
+| Taroba | Poder de Raça +20% de potência; **+20% de movimento base** (pedido do Julio 21/12 19:34) | cura recebida −25% |
 | Peludinho | +15% de movimento (já citado no Estouro da Horda) | armas mágicas (cajado, grimório, catalisador) −25% de dano |
 | Mariapolus | curas e elixires de cura +25% | dano causado −15% |
 | Ratão | +10% de chance de drop de item | "Procurado": elites e chefes miram nele primeiro |

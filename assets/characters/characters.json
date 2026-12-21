@@ -308,6 +308,38 @@
           12
         ]
       }
+    },
+    "taroba": {
+      "sheet": "assets/characters/taroba.png",
+      "portrait": "assets/characters/taroba_retrato.png",
+      "columns": 13,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
     }
   },
   "forms": {
@@ -411,6 +443,45 @@
         ],
         "queda": [
           12
+        ]
+      }
+    },
+    "hexu": {
+      "sheet": "assets/characters/formas/hexu.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "columns": 9,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ]
+      }
+    },
+    "taroba_hexu_depois": {
+      "sheet": "assets/characters/formas/taroba_hexu_depois.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "columns": 2,
+      "animations": {
+        "idle": [
+          0,
+          1
         ]
       }
     }

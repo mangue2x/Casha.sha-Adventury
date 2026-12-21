@@ -113,13 +113,19 @@
         "outfit": "manto"
       },
       "passive": "furia_interior",
-      "strength": "Poder de Raça 20% mais forte",
+      "strength": "Poder de Raça 20% mais forte e movimento 20% mais rápido",
       "weakness": "recebe 25% menos cura",
       "mods": {
         "power_pct": 20,
-        "heal_taken_pct": -25
+        "heal_taken_pct": -25,
+        "speed_pct": 20
       },
-      "power": "hexu"
+      "power": "hexu",
+      "own_cloth": [
+        "#422461",
+        "#2b1a40",
+        "#6e3aae"
+      ]
     },
     {
       "id": "peludinho",
