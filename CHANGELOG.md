@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.16.0 — Arte própria do CLT e Hora Extra
+
+- O CLT ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda a camisa.
+- A Hora Extra começa com a ligação da chefia, de 1,6 s. Os 5 s do poder só contam depois dela, e dá para andar e atacar enquanto toca.
+- Durante o poder o CLT pega fogo, e na Fadiga anda com uma nuvem na cabeça.
+- Quem copia a Hora Extra ganha o telefone e a aura, sem virar o CLT.
+
 ## v0.15.0 — Arte própria do Mendigo e Robô de Lixo
 
 - O Mendigo ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda o gorro.

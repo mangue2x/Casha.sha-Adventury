@@ -747,7 +747,7 @@ func _draw_hud() -> void:
 		(_tech.get_child(0) as Label).text = "%ds" % ceili(tech_rest) if tech_rest > 0.0 else "Técnica"
 		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
 	if active:
-		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(p.power_left)])
+		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(minf(p.power_left, float(RacePowers.def(p.power).duration)))])
 	if p.get("after", "") != "":
 		lines.append("%s %ds" % [RacePowers.def(p.after).after.name, ceili(p.after_left)])
 	for pick: Array in _combat.blessings.picks:

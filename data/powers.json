@@ -59,8 +59,8 @@
     {
       "id": "hora_extra",
       "name": "Hora Extra",
-      "text": "Ataca em dobro por 5 s. Depois, cansa até recarregar.",
-      "shout": "Trim! Trim! Alô, chefe?",
+      "text": "Atende a chefia e ataca em dobro por 5 s. Depois, cansa até recarregar.",
+      "shout": "Trim! Trim!",
       "duration": 5,
       "recharge": 30,
       "mods": {
@@ -78,7 +78,23 @@
       "scale": [
         1,
         1
-      ]
+      ],
+      "call": {
+        "seconds": 1.6,
+        "sheet": "res://assets/effects/ligacao.png",
+        "frames_ms": [
+          230,
+          230,
+          220,
+          850,
+          850,
+          350,
+          200,
+          200
+        ],
+        "line": "Chefia: Hoje você vai fazer hora extra.",
+        "line_from": 3
+      }
     },
     {
       "id": "hexu",

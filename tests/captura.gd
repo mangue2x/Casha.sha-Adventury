@@ -20,7 +20,7 @@ func _ready() -> void:
 	scene._name = "Tonho"
 	scene.show_look()
 	await _shot("aparencia")
-	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "mendigo"}, func(_r: Dictionary) -> void: pass)
+	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "clt"}, func(_r: Dictionary) -> void: pass)
 	scene.show_origin()
 	await _shot("origem")
 	scene.enter_lobby()
@@ -57,7 +57,23 @@ func _ready() -> void:
 	combat.player(pid).power = "invocacao"
 	await _shot("poder_invocacao")
 	combat.player(pid).power = "hora_extra"
-	await _shot("poder_clt")
+	combat.enemies.clear()
+	combat.player(pid).attack_left = 0.0
+	combat.player(pid).power_left = 6.0
+	await _shot("clt_ligacao")
+	combat.player(pid).power_left = 4.0
+	await _shot("clt_hora_extra")
+	for node in get_tree().root.find_children("*", "AnimatedSprite2D", true, false):
+		if node is PlayerView:
+			node.own_skins = false
+	await _shot("clt_aura")
+	for node in get_tree().root.find_children("*", "AnimatedSprite2D", true, false):
+		if node is PlayerView:
+			node.own_skins = true
+	combat.player(pid).power = ""
+	combat.player(pid).after = "hora_extra"
+	combat.player(pid).after_left = 9.0
+	await _shot("clt_fadiga")
 	combat.player(pid).power = "robo_lixo"
 	combat.player(pid).power_left = 5.0
 	combat.player(pid).copied = true

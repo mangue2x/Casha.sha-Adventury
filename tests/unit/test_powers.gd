@@ -147,8 +147,15 @@ func test_overtime_doubles_shots_then_tires() -> void:
 	check(_send(pid, "combat.equip", {"weapon": "besta", "slot": 0}).ok, "besta")
 	_mod("combat").spawn_enemy("slime", _pos(pid) + Vector2(-60, 0))
 	_send(pid, "combat.power")
-	var before: float = _p(pid).alcoholism
+	_p(pid).cooldown = 1.0e6
 	var target: Dictionary = _mod("combat").enemies.values()[0]
+	_mod("combat")._attack(pid, target)
+	check_eq(_mod("combat").shots.size(), 1, "dobrou antes de a ligação acabar")
+	_mod("combat").shots.clear()
+	_p(pid).cooldown = 1.0e6
+	_run(1.7)
+	check(_p(pid).power_left > 4.5, "a ligação gastou o tempo do poder")
+	var before: float = _p(pid).alcoholism
 	_mod("combat")._attack(pid, target)
 	check_eq(_mod("combat").shots.size(), 2, "disparo em dobro")
 	check_eq(before - _p(pid).alcoholism, float(_mod("combat").weapon(pid).cost), "gastou em dobro")
@@ -228,6 +235,7 @@ func test_light_hand_copies_an_ally() -> void:
 	var friend := _join("clt", pid)
 	_send(friend, "combat.power")
 	check_eq(_send(pid, "combat.power").changes.power, "hora_extra")
+	_run(1.7)  # a ligação
 	check(is_equal_approx(_mod("combat")._powers.mod(_p(pid), "twin"), 0.7), "70% da força")
 	_run(5.1)
 	check_eq(_p(pid).after, "hora_extra", "leva o cansaço junto")

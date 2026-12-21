@@ -276,6 +276,38 @@
           12
         ]
       }
+    },
+    "clt": {
+      "sheet": "assets/characters/clt.png",
+      "portrait": "assets/characters/clt_retrato.png",
+      "columns": 13,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
     }
   },
   "forms": {
@@ -301,6 +333,84 @@
           6,
           7,
           8
+        ]
+      }
+    },
+    "clt_hora_extra": {
+      "sheet": "assets/characters/formas/clt_hora_extra.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "columns": 13,
+      "anchor": [
+        12,
+        23
+      ],
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
+    },
+    "clt_hora_extra_depois": {
+      "sheet": "assets/characters/formas/clt_hora_extra_depois.png",
+      "frame_size": [
+        24,
+        24
+      ],
+      "columns": 13,
+      "anchor": [
+        12,
+        23
+      ],
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
         ]
       }
     }

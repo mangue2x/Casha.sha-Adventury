@@ -3,7 +3,6 @@ extends RefCounted
 ## Módulo 09 — desenho provisório dos Poderes de Raça, feito por código até as
 ## artes próprias chegarem.
 
-const FIRE := preload("res://assets/effects/fogo.png")
 const WINE := Color("b3274d")
 const GOLD := Color("ffcb54")
 
@@ -19,11 +18,6 @@ static func icon(power: String) -> Texture2D:
 
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
 	match p.power:
-		"hora_extra":
-			var side := FIRE.get_width() / 4.0
-			for x: float in [-6.0, 6.0]:
-				on.draw_texture_rect_region(FIRE, Rect2(pos + Vector2(x - side / 2.0, 3.0 - side), Vector2(side, side)),
-					Rect2(side * (1 + absi(int(time * 10 + x)) % 2), 0, side, FIRE.get_height()), Color(1, 1, 1, 0.8))
 		"hexu":
 			for i in 8:
 				var t := fposmod(time * 0.9 + i / 8.0, 1.0)

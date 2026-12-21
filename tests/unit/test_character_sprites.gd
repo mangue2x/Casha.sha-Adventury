@@ -44,10 +44,33 @@ func test_own_sheets_have_the_right_size() -> void:
 
 
 func test_own_art_is_used_and_dyed() -> void:
-	for id: String in ["crianca", "mendigo"]:
+	for id: String in ["crianca", "mendigo", "clt"]:
 		_check_own_art(id)
 	check(PowerArt.icon("choro") != null and PowerArt.icon("robo_lixo") != null, "ícone do poder")
 	check(PowerArt.icon("hexu") == null, "ícone de quem ainda não tem")
+
+
+func test_overtime_skins() -> void:
+	var l := DataRegistry.get_def("lineages", "clt")
+	var identity := {"race": l.body, "lineage": "clt", "appearance": (l.appearance as Dictionary).duplicate()}
+	for after: bool in [false, true]:
+		var sheet := CharacterComposer.power_sheet(identity, "hora_extra", after)
+		check(sheet != null, "sem a folha do poder")
+		check_eq(Vector2i(sheet.get_size()), Vector2i(312, 96))
+		var frames := SpriteFrames.new()
+		CharacterSpriteBuilder.add_skin(frames, "x_", sheet)
+		for d in CharacterSpriteBuilder.DIRECTIONS:
+			for pair: Array in [["idle", 2], ["walk", 4], ["atacar", 3], ["esquiva", 2], ["dano", 1], ["queda", 1]]:
+				check_eq(frames.get_frame_count("x_%s_%s" % [pair[0], d]), pair[1], pair[0])
+	identity.lineage = "mendigo"
+	check(CharacterComposer.power_sheet(identity, "hora_extra") == null, "outra linhagem usou a folha do CLT")
+
+
+func test_call_frames_follow_the_clock() -> void:
+	var info: Dictionary = DataRegistry.get_def("powers", "hora_extra").call
+	check_eq(PlayerView._call_frame(info, float(info.seconds)), 0, "começo")
+	check_eq(PlayerView._call_frame(info, float(info.seconds) / 2.0), 4, "meio")
+	check_eq(PlayerView._call_frame(info, 0.0), 7, "fim")
 
 
 func test_robot_form_has_all_animations() -> void:

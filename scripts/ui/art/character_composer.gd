@@ -42,6 +42,20 @@ static func own_sheet(identity: Dictionary) -> Texture2D:
 	return _dyed(sheet, id, identity.appearance.cloth)
 
 
+## Folha própria de um poder ("clt_hora_extra") ou do que vem depois dele
+## ("clt_hora_extra_depois"), com a cor da roupa, ou null.
+static func power_sheet(identity: Dictionary, power: String, after := false) -> Texture2D:
+	var path := OWN_DIR + "formas/%s_%s%s.png" % [identity.get("lineage", ""), power, "_depois" if after else ""]
+	if own_sheet(identity) == null or not ResourceLoader.exists(path):
+		return null
+	return _dyed(load(path), identity.lineage, identity.appearance.cloth)
+
+
+## Quadros da ligação, com a cor da roupa.
+static func call_sheet(identity: Dictionary, path: String) -> Texture2D:
+	return _dyed(load(path), identity.lineage, identity.appearance.cloth)
+
+
 ## Troca a cor da roupa numa arte própria. As cores de roupa da folha, da base
 ## para a sombra, ficam em own_cloth na linhagem; sem isso, valem as do manifesto.
 static func _dyed(art: Texture2D, id: String, to: String) -> Texture2D:

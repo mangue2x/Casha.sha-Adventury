@@ -41,7 +41,7 @@ func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.15.0"
+	version = "0.16.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
