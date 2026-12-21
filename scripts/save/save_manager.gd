@@ -1,7 +1,7 @@
 extends Node
 ## SaveManager (autoload) — persistência local versionada e segura.
-## Contrato e esqueleto: Agente 01. Evolução (slots, checkpoints, backups
-## múltiplos, exportação): Agente 10.
+## Contrato e esqueleto: Módulo 01. Evolução (slots, checkpoints, backups
+## múltiplos, exportação): Módulo 10.
 ##
 ## Envelope gravado em disco (todo save usa este formato):
 ## {

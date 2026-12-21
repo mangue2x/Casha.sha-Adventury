@@ -1,5 +1,5 @@
 extends TestCase
-## Contratos do Agente 01: IDs, intenções e autoridade.
+## Contratos do Módulo 01: IDs, intenções e autoridade.
 
 
 func test_instance_ids_are_unique_and_valid() -> void:

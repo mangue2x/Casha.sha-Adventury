@@ -1,7 +1,7 @@
 extends GameModule
-## Módulo do Agente 06 — Combate e inimigos.
+## Módulo 06 — Combate e inimigos.
 ## Status: STUB (Fase 1). Este arquivo é o ÚNICO ponto de entrada do módulo.
-## Próximo passo (fase do agente): Combate automático validado no host; inimigos com State Machine; arena de testes.
+## Próximo passo (fase do módulo): Combate automático validado no host; inimigos com State Machine; arena de testes.
 
 
 func _init() -> void:

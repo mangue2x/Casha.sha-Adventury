@@ -2,7 +2,7 @@ class_name Intent
 extends RefCounted
 ## Contrato de INTENÇÃO: tudo que um jogador quer fazer e que altera estado
 ## compartilhado (mover, interagir, criar poção, atacar, trocar item...).
-## Dono: Agente 01. Transporte: Agente 02. Handlers: agente dono do tipo.
+## Dono: Módulo 01. Transporte: Módulo 02. Handlers: módulo dono do tipo.
 ##
 ## Formato (Dictionary, serializável por RPC/JSON):
 ## {

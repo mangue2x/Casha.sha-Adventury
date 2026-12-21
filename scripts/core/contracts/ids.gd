@@ -1,6 +1,6 @@
 class_name Ids
 extends RefCounted
-## IDs estáveis. Dono: Agente 01. (GDD §10: "Usar IDs estáveis".)
+## IDs estáveis. Dono: Módulo 01. (GDD §10: "Usar IDs estáveis".)
 ##
 ## Dois tipos:
 ## 1. ID de DEFINIÇÃO (dados de design): snake_case ASCII, ex. "julius",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "classes",
   "owner_agent": 3,
-  "note": "GDD §4. Classe calculada por pares de atributos + talento + afinidade (Agente 03). Desempate determinístico.",
+  "note": "GDD §4. Classe calculada por pares de atributos + talento + afinidade (Módulo 03). Desempate determinístico.",
   "entries": [
     {
       "id": "guerreiro",

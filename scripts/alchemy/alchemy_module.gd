@@ -1,7 +1,7 @@
 extends GameModule
-## Módulo do Agente 05 — Alquimia e inventário.
+## Módulo 05 — Alquimia e inventário.
 ## Status: STUB (Fase 1). Este arquivo é o ÚNICO ponto de entrada do módulo.
-## Próximo passo (fase do agente): Intenções 'alchemy.*' e 'inventory.*' validadas no host; itens como instâncias (Ids.PREFIX_ITEM) separadas das definições em data/.
+## Próximo passo (fase do módulo): Intenções 'alchemy.*' e 'inventory.*' validadas no host; itens como instâncias (Ids.PREFIX_ITEM) separadas das definições em data/.
 
 
 func _init() -> void:

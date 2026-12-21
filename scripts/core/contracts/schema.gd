@@ -1,6 +1,6 @@
 class_name Schema
 extends RefCounted
-## Versões e formatos oficiais dos contratos de dados. Dono: Agente 01.
+## Versões e formatos oficiais dos contratos de dados. Dono: Módulo 01.
 ## Qualquer mudança incompatível em um formato salvo ou trafegado em rede
 ## EXIGE incrementar a versão correspondente e registrar migração
 ## (ver docs/CONTRACTS.md e scripts/save/save_migrations.gd).
@@ -9,10 +9,10 @@ extends RefCounted
 const GAME_VERSION := "0.0.1"
 ## Versão do formato dos saves (envelope + conteúdo).
 const SAVE_SCHEMA_VERSION := 1
-## Versão do gerador procedural (Agente 04). Seeds só reproduzem o mesmo mundo
+## Versão do gerador procedural (Módulo 04). Seeds só reproduzem o mesmo mundo
 ## com a mesma versão do gerador.
 const GENERATOR_VERSION := 1
-## Versão do protocolo de rede (Agente 02). Host recusa clientes divergentes.
+## Versão do protocolo de rede (Módulo 02). Host recusa clientes divergentes.
 const PROTOCOL_VERSION := 1
 ## Versão dos arquivos em data/*.json.
 const DATA_SCHEMA_VERSION := 1
@@ -54,25 +54,25 @@ static func new_profile(player_id: String) -> Dictionary:
 
 
 ## Save INDIVIDUAL do jogador por campanha (GDD §9). Cada seção pertence a um
-## agente; o agente dono preenche e valida os campos da sua seção.
+## módulo; o módulo dono preenche e valida os campos da sua seção.
 static func new_player_save(campaign_id: String, player_id: String) -> Dictionary:
 	return {
 		"campaign_id": campaign_id,
 		"player_id": player_id,
-		# Agente 03 — identidade permanente (gravada uma única vez).
+		# Módulo 03 — identidade permanente (gravada uma única vez).
 		"identity": {},
-		# Agente 03 — XP, nível, atributos, maestria.
+		# Módulo 03 — XP, nível, atributos, maestria.
 		"progression": {"level": 1, "xp": 0, "attributes": {}, "mastery": {}},
-		# Agente 05 — itens como INSTÂNCIAS (instance_id + def_id + estado).
+		# Módulo 05 — itens como INSTÂNCIAS (instance_id + def_id + estado).
 		"inventory": {"items": [], "shortcuts": []},
 		"equipment": {},
 		"grimoire": {"recipes": []},
 		"active_effects": [],
-		# Agente 07 — Primordiais.
+		# Módulo 07 — Primordiais.
 		"companions": {"active": "", "reserve": [], "sanctuary": []},
-		# Agente 08 — diário pessoal / Livro de Memórias.
+		# Módulo 08 — diário pessoal / Livro de Memórias.
 		"journal": {"biography": "", "memories": [], "decisions": []},
-		# Agente 04 / 10 — último ponto seguro.
+		# Módulo 04 / 10 — último ponto seguro.
 		"location": {"region_id": "", "position": [0, 0], "checkpoint_id": ""},
 	}
 
@@ -87,10 +87,10 @@ static func new_campaign_save(campaign_id: String, world_seed: int, host_player_
 		"difficulty": "normal",
 		"host_player_id": host_player_id,
 		"participants": [host_player_id],
-		# Agente 04 — regiões descobertas e alterações persistidas do mundo.
+		# Módulo 04 — regiões descobertas e alterações persistidas do mundo.
 		"regions": {},
 		"world_changes": {},
-		# Agente 08 — quests coletivas, chefes e eventos.
+		# Módulo 08 — quests coletivas, chefes e eventos.
 		"quests": {},
 		"bosses": {},
 		"events": [],

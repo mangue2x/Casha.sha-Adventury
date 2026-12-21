@@ -39,10 +39,10 @@ nova, migração, campos do save coletivo, perfil estável.
 
 - [ ] Abrir no editor Godot 4.8 no **Windows** e rodar com F5.
 - [ ] Rodar `tools\check.bat` no Windows.
-- [ ] Exportar APK e abrir em Android (Agente 10, Fase 2+).
-- [ ] Exportar para iOS no Mac/Xcode e abrir no iPhone 15 (Agente 10).
-- [ ] Testes de rede local em dois aparelhos (Agente 02, Fase 2).
-- [ ] Medir FPS, memória e bateria em aparelho real (Agente 10).
+- [ ] Exportar APK e abrir em Android (Módulo 10, Fase 2+).
+- [ ] Exportar para iOS no Mac/Xcode e abrir no iPhone 15 (Módulo 10).
+- [ ] Testes de rede local em dois aparelhos (Módulo 02, Fase 2).
+- [ ] Medir FPS, memória e bateria em aparelho real (Módulo 10).
 
 ## Checklist obrigatório do GDD §12 (acompanhamento)
 

@@ -1,5 +1,5 @@
 extends TestCase
-## Persistência (contrato do Agente 01, evolução do Agente 10).
+## Persistência (contrato do Módulo 01, evolução do Módulo 10).
 
 const DIR := "user://_tests"
 

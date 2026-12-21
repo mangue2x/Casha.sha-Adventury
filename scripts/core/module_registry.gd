@@ -1,6 +1,6 @@
 extends Node
-## ModuleRegistry (autoload) — carrega os módulos dos 10 agentes.
-## Dono: Agente 01. Para um módulo novo, adicione a linha em MANIFEST via PR.
+## ModuleRegistry (autoload) — carrega os módulos do jogo.
+## Dono: Módulo 01. Para um módulo novo, adicione a linha em MANIFEST via PR.
 
 const MANIFEST := [
 	"res://scripts/core/core_module.gd",

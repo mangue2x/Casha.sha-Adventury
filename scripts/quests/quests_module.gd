@@ -1,7 +1,7 @@
 extends GameModule
-## Módulo do Agente 08 — História e quests.
+## Módulo 08 — História e quests.
 ## Status: STUB (Fase 1). Este arquivo é o ÚNICO ponto de entrada do módulo.
-## Próximo passo (fase do agente): Quests por IDs estáveis, Livro de Memórias (append-only), biografia offline gerada a partir da identidade.
+## Próximo passo (fase do módulo): Quests por IDs estáveis, Livro de Memórias (append-only), biografia offline gerada a partir da identidade.
 
 
 func _init() -> void:

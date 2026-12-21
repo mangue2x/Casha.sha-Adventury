@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "races",
   "owner_agent": 3,
-  "note": "GDD §3. Bônus numéricos a definir pelo Agente 03.",
+  "note": "GDD §3. Bônus numéricos a definir pelo Módulo 03.",
   "entries": [
     {
       "id": "humano",

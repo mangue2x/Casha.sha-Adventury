@@ -1,8 +1,8 @@
 class_name GameModule
 extends RefCounted
-## Interface base de um módulo de agente. Dono: Agente 01.
+## Interface base de um módulo. Dono: Módulo 01.
 ##
-## Cada agente expõe exatamente UM ponto de entrada em
+## Cada módulo expõe exatamente UM ponto de entrada em
 ## scripts/<modulo>/<modulo>_module.gd que estende GameModule.
 ## O ModuleRegistry carrega, ordena por dependência e chama setup().
 ##
@@ -16,7 +16,7 @@ enum Status { STUB, WIP, READY }
 
 ## ID estável do módulo (ex.: "alchemy").
 var id: String = ""
-## Número do agente dono (1..10).
+## Número do módulo dono (1..10).
 var agent: int = 0
 var title: String = ""
 var version: String = "0.0.0"

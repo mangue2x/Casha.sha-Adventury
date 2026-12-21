@@ -1,10 +1,10 @@
 extends GameModule
-## Módulo do Agente 01 — Núcleo (contratos, sessão, dados, registro de módulos).
+## Módulo 01 — Núcleo (contratos, sessão, dados, registro de módulos).
 ##
 ## Também contém o handler de REFERÊNCIA "core.move", usado pela cena de
 ## integração. Ele mostra o padrão que todo handler deve seguir:
 ## validar entrada do cliente -> aplicar no estado autoritativo -> devolver changes.
-## O Agente 02/04 substituirá por movimento sincronizado real.
+## O Módulo 02/04 substituirá por movimento sincronizado real.
 
 const MOVE_SPEED := 64.0      # pixels por segundo
 const MAX_DT := 0.1           # impede "teleporte" enviando dt grande

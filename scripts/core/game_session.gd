@@ -1,6 +1,6 @@
 extends Node
 ## GameSession (autoload) — modo de jogo, identidade local e AUTORIDADE.
-## Dono: Agente 01 (contrato). Transporte de rede: Agente 02 via set_transport().
+## Dono: Módulo 01 (contrato). Transporte de rede: Módulo 02 via set_transport().
 ##
 ## Fluxo de toda ação que altera estado compartilhado:
 ##   UI/input -> GameSession.submit_intent(type, payload)
@@ -21,7 +21,7 @@ var campaign_id: String = ""
 var _handlers: Dictionary = {}       # type -> Callable
 var _last_seq: Dictionary = {}       # player_id -> último seq aplicado
 var _local_seq: int = 0
-## Objeto do Agente 02 com método send_intent(intent: Dictionary). Null = sem rede.
+## Objeto do Módulo 02 com método send_intent(intent: Dictionary). Null = sem rede.
 var _transport: Object = null
 
 
@@ -68,7 +68,7 @@ func submit_intent(type: String, payload: Dictionary = {}) -> Dictionary:
 	return {"ok": true, "pending": true}
 
 
-## Chamado pelo transporte (Agente 02) no HOST ao receber de um cliente.
+## Chamado pelo transporte (Módulo 02) no HOST ao receber de um cliente.
 ## sender_player_id vem da conexão autenticada, NÃO do payload do cliente.
 func receive_remote_intent(intent: Variant, sender_player_id: String) -> Dictionary:
 	if not is_authority():

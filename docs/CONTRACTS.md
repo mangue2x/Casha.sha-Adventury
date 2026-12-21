@@ -1,6 +1,6 @@
 # Contratos de dados
 
-Dono: Agente 01. Código-fonte da verdade: `scripts/core/contracts/`.
+Dono: Módulo 01. Código-fonte da verdade: `scripts/core/contracts/`.
 Mudança incompatível = incrementar versão + migração + teste.
 
 ## Versões (`Schema`)
@@ -42,7 +42,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 ```
 
 `category` = nome do arquivo. Campos obrigatórios por categoria em
-`DataRegistry.REQUIRED_FIELDS`. Só o agente dono (`owner_agent`) altera o arquivo.
+`DataRegistry.REQUIRED_FIELDS`. Só o módulo dono (`owner_agent`) altera o arquivo.
 
 | Arquivo | Dono | Conteúdo (GDD) |
 |---|---|---|
@@ -90,8 +90,8 @@ Envelope de todo arquivo:
 | `user://campaigns/<cmp>/campaign.json` | campaign | `Schema.new_campaign_save()`: seed, generator_version, capítulo, participantes, regiões, mudanças do mundo, quests, chefes, eventos, checkpoint |
 | `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
 
-Cada seção do save do jogador tem um agente dono (comentado em `schema.gd`).
-A seção `identity` é gravada **uma única vez** pelo Agente 03 e nunca reescrita.
+Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
+A seção `identity` é gravada **uma única vez** pelo Módulo 03 e nunca reescrita.
 
 Gravação: `.tmp` → relê e confere checksum → atual vira `.bak` → `.tmp` vira principal.
 Leitura: principal; se inválido (`corrupt_json`, `checksum_mismatch`, `wrong_kind`…), usa `.bak`.
@@ -100,4 +100,4 @@ Save de versão **mais nova** que o jogo é recusado (`newer_version`), nunca so
 ## Sinais (`EventBus`)
 
 Lista completa e emissor de cada sinal em `scripts/core/event_bus.gd`.
-Sinais novos: PR para `develop` com revisão do Agente 01.
+Sinais novos: PR para `develop` com revisão do Módulo 01.

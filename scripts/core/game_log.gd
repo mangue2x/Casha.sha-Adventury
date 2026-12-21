@@ -1,6 +1,6 @@
 extends Node
 ## GameLog (autoload) — log centralizado com níveis e canal por módulo.
-## Dono: Agente 01. Uso: GameLog.info("save", "Checkpoint gravado").
+## Dono: Módulo 01. Uso: GameLog.info("save", "Checkpoint gravado").
 ## Mantém um buffer circular em memória para a tela de diagnóstico.
 
 enum Level { DEBUG, INFO, WARN, ERROR }

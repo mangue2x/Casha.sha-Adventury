@@ -1,6 +1,6 @@
 class_name TestCase
 extends RefCounted
-## Base mínima de testes sem dependências (Fase 1). O Agente 10 pode migrar
+## Base mínima de testes sem dependências (Fase 1). O Módulo 10 pode migrar
 ## para GUT (gratuito, MIT) mantendo os mesmos arquivos test_*.gd.
 ## Cada método que começa com "test_" é executado pelo tests/test_runner.gd.
 

@@ -1,5 +1,5 @@
 extends Node2D
-## Cena de integração mínima (Fase 1). Dono: Agente 01.
+## Cena de integração mínima (Fase 1). Dono: Módulo 01.
 ##
 ## Prova, de ponta a ponta, que a fundação funciona:
 ## - autoloads sobem na ordem certa e os 10 módulos se registram;

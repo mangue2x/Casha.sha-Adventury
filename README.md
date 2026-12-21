@@ -18,7 +18,7 @@ nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 | O que existe | Status |
 |---|---|
 | Projeto Godot 4.8, renderizador Compatibility, paisagem, pixels sem filtro | pronto e testado |
-| Arquitetura modular com os 10 módulos de agente registrados | pronto (módulos 02–09 são *stubs*) |
+| Arquitetura modular com os 10 módulos registrados | pronto (módulos 02–09 são *stubs*) |
 | Autoloads: `GameLog`, `EventBus`, `DataRegistry`, `SaveManager`, `GameSession`, `ModuleRegistry` | pronto e testado |
 | Contratos: IDs estáveis, intenções host-autoritativas, saves versionados | pronto e testado |
 | Save com gravação atômica, backup, checksum e migrações | pronto e testado |
@@ -55,21 +55,21 @@ esperada: `RESULTADO: 20 testes, 0 falhas` e `SMOKE OK — 10 módulos`.
 ## Estrutura
 
 ```
-project.godot          configuração (dono: Agente 01)
-assets/                arte e áudio originais (Agente 09)
+project.godot          configuração (dono: Módulo 01)
+assets/                arte e áudio originais (Módulo 09)
 data/                  definições de design em JSON (dono por arquivo: campo owner_agent)
-scenes/main/           cena principal / integração (Agente 01)
+scenes/main/           cena principal / integração (Módulo 01)
 scenes/<area>/         cenas de cada área (menus, lobby, world, player, inventory, combat)
-scripts/core/          núcleo e contratos (Agente 01)
-scripts/network/       Agente 02 — Multiplayer LAN
-scripts/character/     Agente 03 — Personagem e famílias
-scripts/procedural/    Agente 04 — Mundo procedural
-scripts/alchemy/       Agente 05 — Alquimia e inventário
-scripts/combat/        Agente 06 — Combate e inimigos
-scripts/companions/    Agente 07 — Primordiais
-scripts/quests/        Agente 08 — História e quests
-scripts/ui/            Agente 09 — Interface e áudio
-scripts/save/          Agente 10 — Salvamento e qualidade
+scripts/core/          núcleo e contratos (Módulo 01)
+scripts/network/       Módulo 02 — Multiplayer LAN
+scripts/character/     Módulo 03 — Personagem e famílias
+scripts/procedural/    Módulo 04 — Mundo procedural
+scripts/alchemy/       Módulo 05 — Alquimia e inventário
+scripts/combat/        Módulo 06 — Combate e inimigos
+scripts/companions/    Módulo 07 — Primordiais
+scripts/quests/        Módulo 08 — História e quests
+scripts/ui/            Módulo 09 — Interface e áudio
+scripts/save/          Módulo 10 — Salvamento e qualidade
 tests/                 testes automatizados
 tools/                 scripts de verificação
 docs/                  arquitetura, contratos, branches, testes
@@ -79,7 +79,7 @@ docs/                  arquitetura, contratos, branches, testes
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — como os sistemas se comunicam e padrões de código
 - [docs/CONTRACTS.md](docs/CONTRACTS.md) — formatos de dados, IDs, intenções e saves
-- [docs/BRANCHES.md](docs/BRANCHES.md) — Git, branches por agente, propriedade de pastas e integração
+- [docs/BRANCHES.md](docs/BRANCHES.md) — Git, branches por módulo, propriedade de pastas e integração
 - [docs/TESTING.md](docs/TESTING.md) — testes feitos, como rodar e testes físicos pendentes
 - [CHANGELOG.md](CHANGELOG.md) — histórico por versão
 
@@ -93,7 +93,7 @@ Fase 5 Validação (01, 10). Detalhes no GDD §12.
 
 - Arte é placeholder original desenhado em código; nenhum asset final ainda.
 - Sem multiplayer: `GameSession` já tem o ponto de encaixe (`set_transport`), mas o ENet é da Fase 2.
-- Sem joystick touch (Agente 09, Fase 2). O mouse emula toque no desktop.
-- Exportação Android/iOS não configurada (Agente 10). Ao configurar, incluir
+- Sem joystick touch (Módulo 09, Fase 2). O mouse emula toque no desktop.
+- Exportação Android/iOS não configurada (Módulo 10). Ao configurar, incluir
   `data/*.json` no filtro de recursos não-Godot do preset de exportação.
 - Publicação na App Store exige programa pago da Apple e um Mac: decisão do dono do projeto.

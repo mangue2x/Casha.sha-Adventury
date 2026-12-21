@@ -1,6 +1,6 @@
 # Arquitetura — Casha.sha Adventury
 
-Versão do documento: 0.0.1 (Fase 1). Dono: Agente 01 (arquiteto líder).
+Versão do documento: 0.0.1 (Fase 1). Dono: Módulo 01 (núcleo).
 Base: GDD V1.2 §9 e §10.
 
 ## Princípios
@@ -19,7 +19,7 @@ Base: GDD V1.2 §9 e §10.
 ## Visão geral
 
 ```
-              ┌─────────────── Autoloads (núcleo, Agente 01) ───────────────┐
+              ┌─────────────── Autoloads (núcleo, Módulo 01) ───────────────┐
               │ GameLog  EventBus  DataRegistry  SaveManager  GameSession   │
               │                    ModuleRegistry                           │
               └───────────────▲────────────────▲──────────────▲────────────┘
@@ -43,10 +43,10 @@ Base: GDD V1.2 §9 e §10.
 
 ### Módulos
 
-Cada agente tem **um** ponto de entrada `scripts/<pasta>/<id>_module.gd` que
+Cada módulo tem **um** ponto de entrada `scripts/<pasta>/<id>_module.gd` que
 estende `GameModule` e está listado em `ModuleRegistry.MANIFEST`.
 
-| ID | Agente | Pasta | Depende de |
+| ID | Módulo | Pasta | Depende de |
 |---|---|---|---|
 | core | 01 | scripts/core | — |
 | network | 02 | scripts/network | core |
@@ -81,7 +81,7 @@ outro módulo, ou emitir sinais que pertencem a outro módulo.
 ```
 Toque/teclado → UI → GameSession.submit_intent("alchemy.craft", payload)
    SOLO/HOST:  _apply() → Intent.validate() → dedup por seq → handler do módulo
-   CLIENT:     transporte (Agente 02) envia ao host
+   CLIENT:     transporte (Módulo 02) envia ao host
                host: GameSession.receive_remote_intent(intent, sender_player_id)
 handler → Intent.ok(changes) ou Intent.fail("codigo")
    → EventBus.intent_applied / intent_rejected → (Fase 2) host replica changes aos clientes
@@ -124,6 +124,6 @@ Todo arquivo usa o envelope com `schema_version` e checksum.
 | 1 | Godot 4.8 stable, Compatibility | GDD §10; roda em iOS/Android antigos e GPU integrada |
 | 2 | Solo = host local | Um caminho de código só; facilita multiplayer |
 | 3 | Intenções como `Dictionary` | Serializa direto em RPC e JSON |
-| 4 | Dados em JSON (não `.tres`) | Diff legível no Git, editável fora do Godot. Agentes podem criar Resources em cima, carregando do JSON |
-| 5 | Testes sem dependência na Fase 1 | Zero download; GUT (MIT) pode ser adotado pelo Agente 10 sem mudar os testes |
+| 4 | Dados em JSON (não `.tres`) | Diff legível no Git, editável fora do Godot. Módulos podem criar Resources em cima, carregando do JSON |
+| 5 | Testes sem dependência na Fase 1 | Zero download; GUT (MIT) pode ser adotado pelo Módulo 10 sem mudar os testes |
 | 6 | Checksum SHA-256 no save | Detecta corrupção e edição manual; não é criptografia |

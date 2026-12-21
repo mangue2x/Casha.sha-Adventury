@@ -1,15 +1,15 @@
 # Changelog
 
-Formato: uma seção por versão; cada agente registra mudanças, limitações e testes.
+Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
 ## develop (não lançado)
 
-- [A09] Base de sprites dos personagens v0.1: 8 folhas 16x16 (4 direções x 6 quadros) em `assets/characters/`, `CharacterSpriteBuilder` (SpriteFrames), 5 testes, gerador em `tools/sprites/` (Python + Pillow, opcional). Revisado e integrado pelo A01.
-- [A01] Runner de testes: arquivo de teste com erro de script agora conta como falha em vez de travar.
+- Base de sprites dos personagens v0.1: 8 folhas 16x16 (4 direções x 6 quadros) em `assets/characters/`, `CharacterSpriteBuilder` (SpriteFrames), 5 testes, gerador em `tools/sprites/` (Python + Pillow, opcional). Revisado e integrado pelo módulo 01.
+- Runner de testes: arquivo de teste com erro de script agora conta como falha em vez de travar.
 - Testado: Godot 4.8 Linux headless, 25 testes, 0 falhas; fumaça OK.
 - Limitação: os testes de sprite leem os PNG direto do disco, então rodam a partir do código-fonte, não de um build exportado.
 
-## v0.0.1 — Fase 1: Fundação (Agente 01) — 2026-12-18
+## v0.0.1 — Fase 1: Fundação (Módulo 01) — 2026-12-18
 
 ### Adicionado
 - Projeto Godot 4.8 (Compatibility, 640×360 escalado, paisagem, filtro *nearest*, snap de pixel).

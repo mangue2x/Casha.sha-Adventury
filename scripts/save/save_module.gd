@@ -1,5 +1,5 @@
 extends GameModule
-## Módulo do Agente 10 — Salvamento, qualidade e builds.
+## Módulo 10 — Salvamento, qualidade e builds.
 ## Fase 1: SaveManager (envelope, gravação atômica, backup, migrações) já existe.
 ## Próximo: slots por campanha, checkpoints automáticos, testes GUT/CI, exportação.
 

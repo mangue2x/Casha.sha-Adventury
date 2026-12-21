@@ -1,6 +1,6 @@
 extends Node
 ## DataRegistry (autoload) — carrega DEFINIÇÕES de design de res://data/*.json.
-## Dono: Agente 01 (formato). Conteúdo de cada arquivo: agente dono da categoria.
+## Dono: Módulo 01 (formato). Conteúdo de cada arquivo: módulo dono da categoria.
 ##
 ## Formato de cada arquivo data/<categoria>.json:
 ## {

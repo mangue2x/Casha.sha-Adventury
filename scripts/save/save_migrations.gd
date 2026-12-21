@@ -1,6 +1,6 @@
 class_name SaveMigrations
 extends RefCounted
-## Migrações de schema de save. Dono: Agente 10 (padrão definido pelo Agente 01).
+## Migrações de schema de save. Dono: Módulo 10 (padrão definido pelo Módulo 01).
 ##
 ## Ao incrementar Schema.SAVE_SCHEMA_VERSION de N para N+1:
 ## 1. Crie a função _<kind>_v<N>_to_v<N+1>(data) -> Dictionary abaixo.
