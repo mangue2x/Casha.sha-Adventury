@@ -20,7 +20,7 @@ func _enter() -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	var character := ModuleRegistry.get_module("character")
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	_send(pid, "character.perform_ritual", {"name": "Tonho"})
+	_send(pid, "character.perform_ritual", {"name": "Tonho", "lineage": "crianca"})
 	_world().enter_village(pid, "ardor", 99)
 	return pid
 
@@ -134,7 +134,7 @@ func test_scene_draws_and_talks() -> void:
 	var root := (Engine.get_main_loop() as SceneTree).root
 	for region: String in REGIONS:
 		character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-		check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+		check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 		character.sheet(pid).identity.region = region
 		save.campaign = {"seed": 12, "participants": []}
 		var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()

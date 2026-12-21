@@ -31,10 +31,10 @@ static func derived(attributes: Dictionary, lineage: Dictionary, armor := 0.0) -
 
 ## Dano quebrado vira meio coração inteiro por sorteio: 2,3 dá 2 ou, em 30% das
 ## vezes, 3. Assim os bônus pequenos continuam valendo. `roll` vai de 0 a 1.
-static func round_damage(raw: float, roll: float) -> int:
+static func round_damage(raw: float, roll: float, least := 1) -> int:
 	if raw <= 0.0:
 		return 0
-	return maxi(1, floori(raw) + (1 if roll < raw - floorf(raw) else 0))
+	return maxi(least, floori(raw) + (1 if roll < raw - floorf(raw) else 0))
 
 
 ## Meios corações por extenso: 3 vira "1,5".

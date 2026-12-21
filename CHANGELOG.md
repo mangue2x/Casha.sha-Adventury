@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.9.0 — Passivas, vantagens e fraquezas
+
+- Cada personagem tem uma passiva, uma vantagem e uma fraqueza, mostradas na escolha do personagem e na ficha.
+- Passivas: Pequena Demais, Nada se Perde, Vale-Refeição, Fúria Interior, Instinto Selvagem, Bênção Sagrada e Malandragem.
+- Chefes e criaturas de elite perseguem o Ratão primeiro, se ele estiver à vista.
+- O golpe da Gosma Teimosa agora conta como Água.
+- Limitações: a Bênção Sagrada só terá uso quando houver cura em aliados, na próxima versão. A lentidão do Mendigo em água rasa e chuva espera o mapa ter esses terrenos.
+
 ## v0.8.0 — Corações, escudo e Alcoolismo
 
 - A vida agora é em corações e cada personagem começa com a sua quantidade. A cada 5 de Vitalidade, mais um coração. Ela não volta sozinha: use elixires ou a fonte.

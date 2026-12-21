@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "category": "passives",
+  "owner_agent": 3,
+  "note": "docs/design/HABILIDADES.md §3. mods somam com os da linhagem (CharacterModule.trait).",
+  "entries": [
+    {
+      "id": "pequena_demais",
+      "name": "Pequena Demais",
+      "text": "Recebe 10% menos dano de projéteis.",
+      "mods": {
+        "shot_taken_pct": -10
+      }
+    },
+    {
+      "id": "nada_se_perde",
+      "name": "Nada se Perde",
+      "text": "Criaturas vencidas devolvem 25% mais Alcoolismo.",
+      "mods": {
+        "kill_alcoholism_pct": 25
+      }
+    },
+    {
+      "id": "vale_refeicao",
+      "name": "Vale-Refeição",
+      "text": "Recupera 1 coração a cada 5 criaturas vencidas.",
+      "mods": {
+        "kills_per_heart": 5
+      }
+    },
+    {
+      "id": "furia_interior",
+      "name": "Fúria Interior",
+      "text": "Até 25% mais dano conforme perde vida.",
+      "mods": {
+        "fury_pct": 25
+      }
+    },
+    {
+      "id": "instinto_selvagem",
+      "name": "Instinto Selvagem",
+      "text": "Cada vitória dá 5% de movimento por 4 s, até 3 vezes.",
+      "mods": {
+        "instinct_pct": 5
+      }
+    },
+    {
+      "id": "bencao_sagrada",
+      "name": "Bênção Sagrada",
+      "text": "Recupera 10% da cura que faz nos aliados.",
+      "mods": {
+        "heal_echo_pct": 10
+      }
+    },
+    {
+      "id": "malandragem",
+      "name": "Malandragem",
+      "text": "20% de chance de uma criatura deixar uma moeda.",
+      "mods": {
+        "coin_pct": 20
+      }
+    }
+  ]
+}

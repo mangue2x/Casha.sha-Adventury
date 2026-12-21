@@ -86,7 +86,8 @@
       "weakness": "gelo",
       "radius": 13,
       "push_pct": 20,
-      "stun_pct": 60
+      "stun_pct": 60,
+      "elite": true
     },
     {
       "id": "obelisco",
@@ -114,7 +115,8 @@
       "weakness": "gelo",
       "radius": 15,
       "push_pct": 0,
-      "stun_pct": 30
+      "stun_pct": 30,
+      "elite": true
     }
   ]
 }

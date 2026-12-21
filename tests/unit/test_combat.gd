@@ -25,7 +25,7 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 func _enter(weapon := "espada") -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	ModuleRegistry.get_module("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	_send(pid, "character.perform_ritual", {"name": "Tonho"})
+	_send(pid, "character.perform_ritual", {"name": "Tonho", "lineage": "crianca"})
 	_sheet(pid).progression.level = 10  # libera todas as armas
 	_world().enter_village(pid, "ardor", 99)
 	_world().travel_to("arredores")
@@ -219,7 +219,7 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 	var save := ModuleRegistry.get_module("save")
 	var pid: String = GameSession.local_player_id
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 	character.sheet(pid).progression.level = 10
 	save.campaign = {"seed": 12, "participants": []}
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()

@@ -155,12 +155,15 @@ func recipe_info(player_id: String, potion: Dictionary) -> Dictionary:
 		for key: String in source:
 			var value := float(source[key])
 			total[key] = float(total.get(key, 0.0)) + (value if key in FLAT_MODS else value * power)
+	var healing: float = 1.0 + _character().trait_of(player_id, "heal_given_pct") / 100.0
+	if total.has("regen_pct"):
+		total.regen_pct *= healing
 	var rarity := "comum"
 	if combo_id != "":
 		rarity = "incomum" if combo.elements.is_empty() else ("epica" if affinity else "rara")
 	return {
 		"element": base.element, "combo": combo_id, "power": power, "rarity": rarity, "mods": total,
-		"burst": combo.get("burst", {}), "heal_pct": float(combo.get("heal_pct", 0)) * power,
+		"burst": combo.get("burst", {}), "heal_pct": float(combo.get("heal_pct", 0)) * power * healing,
 		"visual": combo.get("visual", ""),
 		"duration": float(rules.duration_s) * float(catalyst.duration) * stats.elixir_duration,
 		"cooldown": float(rules.cooldown_s) * float(catalyst.cooldown),
@@ -229,7 +232,7 @@ func _end_effect(player_id: String, effect: Dictionary) -> void:
 
 
 func _apply_speed(player_id: String) -> void:
-	_world().set_boost(player_id, 1.0 + float(mods(player_id).get("speed_pct", 0.0)) / 100.0)
+	_world().set_boost(player_id, 1.0 + _combat().speed_pct(player_id) / 100.0)
 
 
 func cooldown_left(player_id: String, slot: int) -> float:
@@ -293,7 +296,8 @@ func near_resource(player_id: String) -> Dictionary:
 
 ## Ingrediente deixado por uma criatura, conforme o elemento dela. "" se nada caiu.
 func drop_from(player_id: String, element: String) -> String:
-	if rng.randf() * 100.0 >= float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct:
+	if rng.randf() * 100.0 >= float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct \
+			+ _character().trait_of(player_id, "drop_pct"):
 		return ""
 	potions(player_id)  # garante o kit inicial antes do primeiro item
 	for ingredient in DataRegistry.list_defs("ingredients"):

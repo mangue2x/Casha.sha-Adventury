@@ -22,7 +22,7 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 func _enter() -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	_send(pid, "character.perform_ritual", {"name": "Zefa"})
+	_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "crianca"})
 	_mod("world").enter_village(pid, "ardor", 5)
 	_run(0.05)
 	return pid
@@ -137,7 +137,7 @@ func test_rooms_lock_fight_and_open() -> void:
 	check(_mod("combat").enemies.is_empty(), "criaturas antes da hora")
 	var second := Ids.new_id(Ids.PREFIX_PLAYER)
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", second))
-	_send(second, "character.perform_ritual", {"name": "Tonho"})
+	_send(second, "character.perform_ritual", {"name": "Tonho", "lineage": "crianca"})
 	_mod("world").add_actor(second)
 	_run(0.05)
 	var room := _room("combate")
@@ -296,7 +296,7 @@ func test_scene_plays_the_dungeon() -> void:
 	var save := _mod("save")
 	var pid: String = GameSession.local_player_id
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 	save.campaign = {"seed": 12, "participants": []}
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)

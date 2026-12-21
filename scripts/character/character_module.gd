@@ -36,8 +36,33 @@ func sheet(player_id: String) -> Dictionary:
 ## Valores de combate da ficha, sem elixires nem arma.
 func stats(player_id: String) -> Dictionary:
 	var s := sheet(player_id)
-	return CharacterRules.derived(s.get("progression", {}).get("attributes", {}),
-		DataRegistry.get_def("lineages", str(s.get("identity", {}).get("lineage", ""))))
+	var out := CharacterRules.derived(s.get("progression", {}).get("attributes", {}), lineage(player_id))
+	out.speed += trait_of(player_id, "speed_pct") / 100.0
+	out.dodge_wait *= 1.0 + trait_of(player_id, "dodge_wait_pct") / 100.0
+	out.heal_mult *= 1.0 + trait_of(player_id, "heal_taken_pct") / 100.0
+	out.elixir_power *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
+	out.elixir_duration *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
+	return out
+
+
+func lineage(player_id: String) -> Dictionary:
+	return DataRegistry.get_def("lineages", str(sheet(player_id).get("identity", {}).get("lineage", "")))
+
+
+func passive(player_id: String) -> Dictionary:
+	return DataRegistry.get_def("passives", str(lineage(player_id).get("passive", "")))
+
+
+## Soma do modificador `key` na vantagem, na fraqueza e na passiva. 0 se não houver.
+func trait_of(player_id: String, key: String) -> float:
+	return float(lineage(player_id).get("mods", {}).get(key, 0.0)) + float(passive(player_id).get("mods", {}).get(key, 0.0))
+
+
+## Só o host chama.
+func add_coins(player_id: String, amount: int) -> void:
+	if GameSession.is_authority() and has_character(player_id):
+		var p: Dictionary = sheet(player_id).progression
+		p["coins"] = int(p.get("coins", 0)) + amount
 
 
 func has_character(player_id: String) -> bool:
@@ -49,7 +74,8 @@ func grant_xp(player_id: String, amount: int) -> int:
 	if not GameSession.is_authority() or not has_character(player_id):
 		return 0
 	var s := sheet(player_id)
-	var gained := CharacterRules.grant_xp(s.progression, amount, int(s.identity.bonus.learning_pct),
+	var gained := CharacterRules.grant_xp(s.progression, amount,
+		int(s.identity.bonus.learning_pct) + int(trait_of(player_id, "xp_pct")),
 		str(s.identity.lineage))
 	if gained > 0:
 		EventBus.player_leveled_up.emit(player_id, int(s.progression.level))
@@ -103,6 +129,8 @@ func self_test() -> PackedStringArray:
 		for a: String in [l.primary, l.secondary]:
 			if not DataRegistry.has_def("attributes", a):
 				errs.append("linhagem %s com atributo inexistente %s" % [l.id, a])
+		if not DataRegistry.has_def("passives", l.passive):
+			errs.append("linhagem %s com passiva inexistente" % l.id)
 		if l.primary == l.secondary:
 			errs.append("linhagem %s com atributos iguais" % l.id)
 	for t in DataRegistry.list_defs("talents"):

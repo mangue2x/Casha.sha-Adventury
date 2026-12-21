@@ -20,6 +20,13 @@
         "hair_color": "castanho",
         "cloth": "azul",
         "outfit": "tunica"
+      },
+      "passive": "pequena_demais",
+      "strength": "20% mais experiência",
+      "weakness": "elixires 30% mais fracos e curtos",
+      "mods": {
+        "xp_pct": 20,
+        "elixir_pct": -30
       }
     },
     {
@@ -38,6 +45,13 @@
         "hair_color": "branco",
         "cloth": "marrom",
         "outfit": "manto"
+      },
+      "passive": "nada_se_perde",
+      "strength": "elixires 30% mais fortes e longos",
+      "weakness": "50% mais dano de Água",
+      "mods": {
+        "elixir_pct": 30,
+        "water_taken_pct": 50
       }
     },
     {
@@ -56,6 +70,13 @@
         "hair_color": "preto",
         "cloth": "cinza",
         "outfit": "colete"
+      },
+      "passive": "vale_refeicao",
+      "strength": "escudo volta 2 s mais cedo",
+      "weakness": "esquiva demora 50% mais",
+      "mods": {
+        "shield_delay_s": -2,
+        "dodge_wait_pct": 50
       }
     },
     {
@@ -74,6 +95,13 @@
         "hair_color": "preto",
         "cloth": "roxo",
         "outfit": "manto"
+      },
+      "passive": "furia_interior",
+      "strength": "Poder de Raça 20% mais forte",
+      "weakness": "recebe 25% menos cura",
+      "mods": {
+        "power_pct": 20,
+        "heal_taken_pct": -25
       }
     },
     {
@@ -92,6 +120,13 @@
         "hair_color": "castanho",
         "cloth": "verde",
         "outfit": "colete"
+      },
+      "passive": "instinto_selvagem",
+      "strength": "15% mais movimento",
+      "weakness": "armas mágicas com 25% menos dano",
+      "mods": {
+        "speed_pct": 15,
+        "magic_pct": -25
       }
     },
     {
@@ -110,6 +145,13 @@
         "hair_color": "loiro",
         "cloth": "teal",
         "outfit": "tunica"
+      },
+      "passive": "bencao_sagrada",
+      "strength": "curas 25% mais fortes",
+      "weakness": "causa 15% menos dano",
+      "mods": {
+        "heal_given_pct": 25,
+        "damage_pct": -15
       }
     },
     {
@@ -128,6 +170,13 @@
         "hair_color": "preto",
         "cloth": "vermelho",
         "outfit": "colete"
+      },
+      "passive": "malandragem",
+      "strength": "10% mais chance de achar itens",
+      "weakness": "chefes e elites o perseguem",
+      "mods": {
+        "drop_pct": 10,
+        "hunted": 1
       }
     }
   ]

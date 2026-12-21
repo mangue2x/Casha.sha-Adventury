@@ -29,7 +29,7 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 func _enter() -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	ModuleRegistry.get_module("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	_send(pid, "character.perform_ritual", {"name": "Zefa"})
+	_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "crianca"})
 	_sheet(pid).identity.affinity = "caos"
 	_sheet(pid).identity.bonus.affinity_pct = 0
 	_world().enter_village(pid, "ardor", 5)
@@ -242,7 +242,7 @@ func test_scene_inventory_and_potions() -> void:
 	var mode := GameSession.mode
 	GameSession.set_mode(GameSession.Mode.SOLO)
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 	save.campaign = {"seed": 12, "participants": []}
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)

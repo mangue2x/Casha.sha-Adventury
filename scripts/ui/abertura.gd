@@ -390,7 +390,7 @@ func show_ritual() -> void:
 		card.pressed.connect(func() -> void: _mark_lineage(l.id, cards, details, numbers))
 	_mark_lineage(_lineage if cards.has(_lineage) else str(lineages[0].id), cards, details, numbers)
 	var field := LineEdit.new()
-	field.position = Vector2(180, 230)
+	field.position = Vector2(180, 236)
 	field.size = Vector2(280, 32)
 	field.max_length = Ritual.NAME_MAX
 	field.placeholder_text = "Nome"
@@ -398,7 +398,7 @@ func show_ritual() -> void:
 	field.add_theme_font_override("font", FONT)
 	field.add_theme_font_size_override("font_size", 16)
 	root.add_child(field)
-	var warning := caption("", Vector2(0, 264))
+	var warning := caption("", Vector2(0, 268))
 	center(warning)
 	var perform := func() -> void:
 		GameSession.request("character.perform_ritual", {"name": field.text, "lineage": _lineage}, func(r: Dictionary) -> void:
@@ -419,7 +419,12 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 	var l := DataRegistry.get_def("lineages", id)
 	details.text = l.text
 	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
-		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)]
+		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + _traits_text(l)
+
+
+func _traits_text(lineage: Dictionary) -> String:
+	var passive := DataRegistry.get_def("passives", lineage.passive)
+	return "%s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text, lineage.strength, lineage.weakness]
 
 
 func show_origin() -> void:
@@ -481,6 +486,8 @@ func show_sheet() -> void:
 		if int(p.points) > 0:
 			button("+", pos + Vector2(142, 0), Vector2(36, 36), spend_point.bind(a.id), popup)
 		i += 1
+	var traits := paragraph(_traits_text(_character().lineage(GameSession.local_player_id)), Vector2(230, 256), Vector2(370, 40), popup)
+	traits.add_theme_font_size_override("font_size", 8)
 	var stats: Dictionary = _character().stats(GameSession.local_player_id)
 	paragraph("Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
 		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)],

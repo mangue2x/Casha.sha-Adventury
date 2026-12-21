@@ -16,6 +16,8 @@ const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são proces
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
 const ATTACK_ANIM := 0.3
+const INSTINCT_TIME := 4.0
+const INSTINCT_MAX := 3
 ## Sem Alcoolismo para atirar, a arma vira porrete: fraca, mas ninguém trava.
 const BUTT := {"kind": "corpo", "damage": 1, "cost": 0, "strength": 0, "range": 26, "interval": 0.8,
 	"arc": 90, "knockback": 6, "crit_stun": 0, "element": ""}
@@ -35,7 +37,7 @@ func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.8.0"
+	version = "0.9.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
@@ -240,8 +242,24 @@ func _new_player(pid: String) -> Dictionary:
 		"shield": float(s.max_shield), "max_shield": int(s.max_shield),
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
-		"down_time": 0.0,
+		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0,
 	}
+
+
+## Bônus temporário de movimento, em %: elixires e Instinto Selvagem.
+func speed_pct(pid: String) -> float:
+	return float(_alchemy().mods(pid).get("speed_pct", 0.0)) \
+		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct")
+
+
+## Multiplicador do dano causado: linhagem, tipo de arma e Fúria Interior.
+func damage_mult(pid: String, magic: bool) -> float:
+	var p: Dictionary = _players[pid]
+	var lost := 1.0 - clampf(p.hp / p.max_hp, 0.0, 1.0)
+	var out: float = 1.0 + (_character().trait_of(pid, "damage_pct") + _character().trait_of(pid, "fury_pct") * lost) / 100.0
+	if magic:
+		out *= 1.0 + _character().trait_of(pid, "magic_pct") / 100.0
+	return out
 
 
 func _stats(pid: String) -> Dictionary:
@@ -289,7 +307,7 @@ func _resolve_impact(impact: Dictionary) -> void:
 		"radius": float(burst.get("radius", 0))})
 	if burst.is_empty():
 		return
-	var raw := float(burst.power) * float(info.power)
+	var raw := float(burst.power) * float(info.power) * damage_mult(pid, false)
 	for e: Dictionary in enemies.values():
 		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(burst.radius) or not _map.has_sight(pos, e.pos):
 			continue
@@ -308,13 +326,16 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.attack_left = maxf(0.0, p.attack_left - dt)
 	p.calm += dt
 	p.since_attack += dt
+	p.instinct_left -= dt
+	if p.instinct_left <= 0.0:
+		p.instinct = 0
 	if p.down:
 		p.down_time += dt
 		return
 	p.max_hp = max_hp(pid)
 	heal(pid, p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
 	# A vida não volta sozinha; o escudo, sim, depois de um tempo sem apanhar.
-	if p.calm >= float(_rules().shield_delay_s):
+	if p.calm >= float(_rules().shield_delay_s) + _character().trait_of(pid, "shield_delay_s"):
 		p.shield = minf(p.max_shield, p.shield + 2.0 * float(_rules().shield_per_s) * dt)
 	if p.cooldown > 0.0 or _world().is_dodging(pid):
 		return
@@ -395,7 +416,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2) -> void
 	if sheet.identity.weapon_specialty in w.specialties:
 		bonus += int(rules.specialty_pct)
 	var mods: Dictionary = _alchemy().mods(pid)
-	raw *= (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
+	raw *= damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
 	var crit := rng.randf() * 100.0 < float(stats.crit_pct)
 	if crit:
 		raw *= float(rules.crit_mult)
@@ -437,12 +458,30 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	mastery[category] = int(mastery.get(category, 0)) + 1
 	for hitter: String in e.hitters:
 		if _players.has(hitter):
-			gain_alcoholism(hitter, float(_rules().kill_alcoholism))
+			gain_alcoholism(hitter, float(_rules().kill_alcoholism) * (1.0 + _character().trait_of(hitter, "kill_alcoholism_pct") / 100.0))
 		_character().grant_xp(hitter, int(e.def.xp) * int(e.level))
 		var item: String = _alchemy().drop_from(hitter, e.def.element)
 		if item != "":
 			events.append({"type": "loot", "pos": e.pos, "player": hitter, "item": item, "amount": 1, "crit": false, "element": ""})
+	if _players.has(pid):
+		_reward_kill(pid, e.pos)
 	EventBus.entity_defeated.emit(e.id, pid)
+
+
+## Passivas que contam vitórias: Vale-Refeição, Instinto Selvagem e Malandragem.
+func _reward_kill(pid: String, pos: Vector2) -> void:
+	var p: Dictionary = _players[pid]
+	var meal := int(_character().trait_of(pid, "kills_per_heart"))
+	p.kills += 1
+	if meal > 0 and p.kills % meal == 0 and not p.down:
+		p.hp = minf(p.max_hp, p.hp + 2.0)
+		_notice(_world().actor(pid).position, "Vale-Refeição!")
+	if _character().trait_of(pid, "instinct_pct") > 0.0:
+		p.instinct = mini(INSTINCT_MAX, p.instinct + 1)
+		p.instinct_left = INSTINCT_TIME
+	if rng.randf() * 100.0 < _character().trait_of(pid, "coin_pct"):
+		_character().add_coins(pid, 1)
+		_notice(pos, "+1 moeda")
 
 
 func _hurt_player(pid: String, e_level: int, base_damage: float, element: String) -> void:
@@ -461,7 +500,14 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var raw := base_damage * (100 + int(_rules().level_damage_pct) * (e_level - 1)) / 100.0
 	if element != "":
 		raw *= (100 - int(_character().sheet(pid).identity.bonus.resistance_pct)) / 100.0
-	var amount := CharacterRules.round_damage(raw, rng.randf())
+	if element == "agua":
+		raw *= 1.0 + _character().trait_of(pid, "water_taken_pct") / 100.0
+	# Uma redução pode zerar um golpe de meio coração.
+	var amount := CharacterRules.round_damage(raw, rng.randf(), 0)
+	if amount == 0:
+		p.grace = float(_rules().hurt_grace_s)
+		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
+		return
 	var left: float = _alchemy().absorb(pid, amount)
 	var blocked := minf(p.shield, left)
 	p.shield -= blocked
@@ -497,11 +543,25 @@ func _nearest_player(pos: Vector2) -> Dictionary:
 	return best
 
 
+## Quem a criatura persegue: o mais próximo ou, para chefes e elites, quem for
+## "Procurado" e estiver à vista.
+func _foe_of(e: Dictionary) -> Dictionary:
+	var best := _nearest_player(e.pos)
+	if not e.def.get("elite", false):
+		return best
+	for pid: String in _players:
+		var pos: Vector2 = _world().actor(pid).get("position", Vector2.INF)
+		if not _players[pid].down and _character().trait_of(pid, "hunted") > 0.0 \
+				and e.pos.distance_to(pos) <= _sight(e, pid) and _map.has_sight(e.pos, pos):
+			return {"id": pid, "pos": pos, "distance": e.pos.distance_to(pos)}
+	return best
+
+
 func _tick_enemy(e: Dictionary, dt: float) -> void:
 	e.timer -= dt
 	e.cooldown = maxf(0.0, e.cooldown - dt)
 	e.slow = maxf(0.0, e.slow - dt)
-	var foe := _nearest_player(e.pos)
+	var foe := _foe_of(e)
 	var distance: float = foe.get("distance", INF)
 	if e.state == State.DEFEATED:
 		if _map is DungeonMap:
@@ -647,7 +707,7 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 	match e.def.behavior:
 		"perseguidor":
 			if foe.distance <= float(e.def.reach) + 6.0:
-				_hurt_player(foe.id, e.level, float(e.def.damage), "")
+				_hurt_player(foe.id, e.level, float(e.def.damage), e.def.element)
 		"atirador":
 			_enemy_shot(e, e.dir)
 		"chefe":
@@ -680,7 +740,7 @@ func _shot_landed(s: Dictionary) -> bool:
 		var foe := _nearest_player(s.pos)
 		if foe.get("distance", INF) > PLAYER_RADIUS:
 			return false
-		_hurt_player(foe.id, s.level, s.damage, s.element)
+		_hurt_player(foe.id, s.level, s.damage * (1.0 + _character().trait_of(foe.id, "shot_taken_pct") / 100.0), s.element)
 		return not _world().is_dodging(foe.id)
 	for e: Dictionary in enemies.values():
 		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > _radius(e) + 2.0:

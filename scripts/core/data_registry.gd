@@ -17,7 +17,9 @@ const DATA_DIR := "res://data"
 const REQUIRED_FIELDS := {
 	"attributes": ["name"],
 	"elements": ["name"],
-	"lineages": ["name", "text", "body", "hearts", "shield", "alcoholism", "primary", "secondary", "appearance"],
+	"lineages": ["name", "text", "body", "hearts", "shield", "alcoholism", "primary", "secondary", "appearance",
+		"passive", "strength", "weakness", "mods"],
+	"passives": ["name", "text", "mods"],
 	"talents": ["name", "attribute", "text"],
 	"quirks": ["name", "text"],
 	"balance": [],
