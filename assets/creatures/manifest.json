@@ -1,0 +1,172 @@
+{
+  "sprites": {
+    "slime": {
+      "file": "slime.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "rato": {
+      "file": "rato.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "morcego": {
+      "file": "morcego.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "lobo": {
+      "file": "lobo.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "golem_pedra": {
+      "file": "golem_pedra.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "chefe_obelisco": {
+      "file": "chefe_obelisco.png",
+      "frame_size": [
+        32,
+        32
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    }
+  }
+}
