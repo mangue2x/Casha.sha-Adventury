@@ -1,16 +1,70 @@
 extends GameModule
 ## Módulo 10 — Salvamento, qualidade e builds.
-## Fase 1: SaveManager (envelope, gravação atômica, backup, migrações) já existe.
-## Próximo: slots por campanha, checkpoints automáticos, testes GUT/CI, exportação.
+## Mantém a campanha aberta e grava checkpoints. A criação do personagem é
+## salva na hora, para que o ritual não possa ser repetido reabrindo o jogo.
+
+## Campanha aberta (vazia = nenhuma).
+var campaign: Dictionary = {}
 
 
 func _init() -> void:
 	id = "save"
 	agent = 10
 	title = "Salvamento, qualidade e builds"
-	version = "0.0.1"
+	version = "0.1.0"
 	status = Status.WIP
-	dependencies = ["core"]
+	dependencies = ["core", "character"]
+
+
+func setup() -> void:
+	EventBus.character_created.connect(_on_character_created)
+
+
+func new_campaign() -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return _activate(CampaignStore.create(GameSession.local_player_id, rng.randi()))
+
+
+func open_campaign(campaign_id: String) -> Dictionary:
+	return _activate(CampaignStore.open(campaign_id, GameSession.local_player_id))
+
+
+func close_campaign() -> void:
+	campaign = {}
+	GameSession.campaign_id = ""
+	_character().unload_all()
+
+
+## Grava a campanha e as fichas dos participantes carregados.
+func checkpoint() -> Error:
+	if campaign.is_empty() or not GameSession.is_authority():
+		return ERR_UNCONFIGURED
+	var players: Array = []
+	for pid: String in campaign.participants:
+		var s: Dictionary = _character().sheet(pid)
+		if not s.is_empty():
+			players.append(s)
+	return CampaignStore.save(campaign, players)
+
+
+func _activate(result: Dictionary) -> Dictionary:
+	if not result.ok:
+		return result
+	_character().unload_all()
+	campaign = result.campaign
+	GameSession.campaign_id = campaign.campaign_id
+	_character().load_sheet(result.player)
+	return result
+
+
+func _on_character_created(player_id: String) -> void:
+	if not campaign.is_empty() and player_id in campaign.participants:
+		checkpoint()
+
+
+func _character() -> GameModule:
+	return ModuleRegistry.get_module("character")
 
 
 func self_test() -> PackedStringArray:

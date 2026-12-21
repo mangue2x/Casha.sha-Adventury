@@ -1,0 +1,54 @@
+extends TestCase
+## Módulo 09: percorre as telas do menu, do título até a ficha no salão.
+
+
+func test_title_to_character_sheet() -> void:
+	var pid := GameSession.local_player_id
+	var character := ModuleRegistry.get_module("character")
+	var save := ModuleRegistry.get_module("save")
+	var mode := GameSession.mode
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var scene: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
+	root.get_child(-1).add_child(scene)
+	check(scene.is_node_ready(), "abertura não iniciou")
+	check(not scene.lobby, "deveria abrir no título")
+	scene.show_options()
+	scene.show_campaigns()
+	scene.create_campaign()
+	var cid: String = save.campaign.get("campaign_id", "")
+	check(cid != "", "campanha não foi criada")
+	var field: LineEdit = null
+	for child in scene.root.get_children():
+		if child is LineEdit:
+			field = child
+	check(field != null, "ritual sem campo de nome")
+	if field != null:
+		field.text = "A"
+		field.text_submitted.emit(field.text)
+		check(not character.has_character(pid), "aceitou nome curto")
+		field.text = "Arnaldo"
+		field.text_submitted.emit(field.text)
+	check(character.has_character(pid), "ritual não criou o personagem")
+	if character.has_character(pid):
+		check(scene.framed, "deveria mostrar a origem")
+		scene.enter_lobby()
+		check(scene.hero != null, "salão sem o sprite do personagem")
+		scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
+		character.sheet(pid).progression.points = 1
+		scene.interact()
+		check(scene.popup != null, "ficha não abriu")
+		var before := int(character.sheet(pid).progression.attributes.vit)
+		scene.spend_point("vit")
+		check_eq(int(character.sheet(pid).progression.attributes.vit), before + 1)
+		scene.close_popup()
+		scene.show_title()
+		check_eq(GameSession.campaign_id, "", "voltar ao título deveria fechar a campanha")
+		check_eq(scene._last_campaign(), cid, "Continuar deveria achar a campanha")
+	scene.free()
+	save.close_campaign()
+	GameSession.set_mode(mode)
+	if cid != "":
+		for dir in [Schema.campaign_dir(cid) + "/players", Schema.campaign_dir(cid)]:
+			for f in DirAccess.get_files_at(dir):
+				DirAccess.remove_absolute(dir + "/" + f)
+			DirAccess.remove_absolute(dir)

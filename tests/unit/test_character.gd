@@ -1,0 +1,90 @@
+extends TestCase
+## Módulo 03: Ritual da Casha, atributos e experiência.
+
+
+func _module() -> GameModule:
+	return ModuleRegistry.get_module("character")
+
+
+func _new_player() -> String:
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	_module().load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	return pid
+
+
+func _send(pid: String, seq: int, type: String, payload: Dictionary) -> Dictionary:
+	return GameSession.receive_remote_intent(Intent.make(type, pid, seq, payload), pid)
+
+
+func test_ritual_is_deterministic() -> void:
+	check_eq(Ritual.perform("Zefinha", 42), Ritual.perform("Zefinha", 42))
+
+
+func test_ritual_references_valid_data() -> void:
+	for i in 300:
+		var r := Ritual.perform("Teste", i)
+		var d: Dictionary = r.identity
+		for pair in [["races", d.race], ["families", d.family], ["family_rarities", d.rarity],
+				["regions", d.region], ["talents", d.talent], ["quirks", d.quirk],
+				["elements", d.affinity], ["classes", d["class"]]]:
+			check(DataRegistry.has_def(pair[0], pair[1]), "%s inexistente: %s" % pair)
+		check_eq(DataRegistry.get_def("families", d.family).rarity, d.rarity)
+		check(DataRegistry.get_def("regions", d.region).is_origin, "região não é de origem")
+		var total := 0
+		for a: String in r.attributes:
+			total += int(r.attributes[a])
+		check_eq(total, 47, "todos começam com a mesma soma de atributos")
+
+
+func test_rarity_distribution() -> void:
+	var count := {"lendaria": 0, "epica": 0, "rara": 0, "comum": 0}
+	for i in 10000:
+		count[Ritual.perform("Teste", i).identity.rarity] += 1
+	check(absi(count.lendaria - 100) < 50, "lendária %d" % count.lendaria)
+	check(absi(count.epica - 900) < 150, "épica %d" % count.epica)
+	check(absi(count.rara - 2000) < 200, "rara %d" % count.rara)
+	check(absi(count.comum - 7000) < 230, "comum %d" % count.comum)
+
+
+func test_ritual_happens_only_once() -> void:
+	var pid := _new_player()
+	var first := _send(pid, 1, "character.perform_ritual", {"name": "  Tonho "})
+	check(first.ok, str(first))
+	check_eq(_module().sheet(pid).identity.name, "Tonho")
+	var before: Dictionary = _module().sheet(pid).identity.duplicate(true)
+	check_eq(_send(pid, 2, "character.perform_ritual", {"name": "Outro"}).get("error"), "ritual_already_done")
+	check_eq(_module().sheet(pid).identity, before)
+
+
+func test_ritual_rejects_bad_names() -> void:
+	var pid := _new_player()
+	var seq := 0
+	for bad in ["", " ", "A", "NomeGrandeDemaisParaCaber", 7]:
+		seq += 1
+		check_eq(_send(pid, seq, "character.perform_ritual", {"name": bad}).get("error"), "bad_name", str(bad))
+
+
+func test_formulas() -> void:
+	var d := CharacterRules.derived({"vit": 10, "int": 4, "for": 3, "des": 10, "sor": 5}, 12.0)
+	check_eq(int(d.max_hp), 200)
+	check_eq(int(d.max_energy), 70)
+	check_eq(float(d.physical_attack), 18.0)
+	check_eq(float(d.defense), 15.0)
+	check(is_equal_approx(d.crit_pct, 11.0), str(d.crit_pct))
+	check_eq(float(CharacterRules.derived({"des": 100, "sor": 100}).crit_pct), 40.0)
+	check_eq(CharacterRules.damage_taken(100.0, 100.0), 50)
+	check_eq(CharacterRules.xp_to_next(1), 100)
+	check_eq(CharacterRules.xp_to_next(4), 800)
+
+
+func test_experience_levels_up_and_grants_points() -> void:
+	var p := {"level": 1, "xp": 0, "points": 0, "attributes": {"for": 5}}
+	check_eq(CharacterRules.grant_xp(p, 99), 0)
+	check_eq(CharacterRules.grant_xp(p, 1), 1)
+	check_eq([p.level, p.xp, p.points], [2, 0, 3])
+	check_eq(CharacterRules.grant_xp(p, 100, 15), 0)
+	check_eq(p.xp, 115, "bônus de aprendizado")
+	check_eq(CharacterRules.spend_points(p, "for", 2), "")
+	check_eq([p.attributes["for"], p.points], [7, 1])
+	check_eq(CharacterRules.spend_points(p, "for", 2), "not_enough_points")
+	check_eq(CharacterRules.spend_points(p, "for", -1), "not_enough_points")

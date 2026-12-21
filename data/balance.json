@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "category": "balance",
+  "owner_agent": 3,
+  "note": "Fórmulas configuráveis. Percentuais em pontos (5 = 5%).",
+  "entries": [
+    {
+      "id": "personagem",
+      "hp_base": 100,
+      "hp_per_vit": 10,
+      "energy_base": 50,
+      "energy_per_int": 5,
+      "physical_per_for": 2,
+      "magic_per_int": 2,
+      "defense_per_vit": 1.5,
+      "crit_base": 5,
+      "crit_per_des": 0.5,
+      "crit_per_sor": 0.2,
+      "crit_max": 40,
+      "xp_base": 100,
+      "xp_exponent": 1.5,
+      "max_level": 100,
+      "points_per_level": 3,
+      "attribute_cap": 100,
+      "level_up_heal_pct": 50,
+      "origin_base": 4,
+      "origin_points": 14,
+      "origin_max_roll": 5,
+      "talent_bonus": 2
+    }
+  ]
+}

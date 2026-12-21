@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.0.1" | Cada entrega |
+| `GAME_VERSION` | "0.1.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 1 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 1 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -50,6 +50,8 @@ Mudança incompatível = incrementar versão + migração + teste.
 | races.json | 03 | 6 raças (§3) |
 | family_rarities.json | 03 | 4 raridades, chances e bônus (§15) |
 | families.json | 03 | 20 famílias (§15) |
+| talents.json, quirks.json | 03 | Talentos e peculiaridades do ritual |
+| balance.json | 03 | Fórmulas de atributos, experiência e origem |
 | classes.json | 03 | 9 classes por par de atributos (§4) |
 | regions.json | 04 | 10 regiões, elemento, desafio, origem, chefe (§7, §16) |
 | elements.json | 05 | Elementos base |
@@ -91,6 +93,7 @@ Envelope de todo arquivo:
 | `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
 
 Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
+A seção `progression` guarda também `points`, os pontos de atributo livres.
 A seção `identity` é gravada **uma única vez** pelo Módulo 03 e nunca reescrita.
 
 Gravação: `.tmp` → relê e confere checksum → atual vira `.bak` → `.tmp` vira principal.

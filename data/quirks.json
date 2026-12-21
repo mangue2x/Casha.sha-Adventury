@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "category": "quirks",
+  "owner_agent": 3,
+  "note": "Peculiaridade de origem. Só narrativa, sem efeito numérico.",
+  "entries": [
+    {
+      "id": "fala_com_galinha",
+      "name": "Fala com galinha",
+      "text": "conversa com galinhas, e elas quase nunca concordam"
+    },
+    {
+      "id": "sonha_com_cuscuz",
+      "name": "Sonha com cuscuz",
+      "text": "sonha com cuscuz sempre que o perigo se aproxima"
+    },
+    {
+      "id": "medo_de_estagiario",
+      "name": "Medo de estagiário",
+      "text": "guarda um medo antigo de estagiários com cajado"
+    },
+    {
+      "id": "ri_na_hora_errada",
+      "name": "Ri na hora errada",
+      "text": "ri na hora errada, principalmente em velório de monstro"
+    },
+    {
+      "id": "nunca_pega_chuva",
+      "name": "Nunca pega chuva",
+      "text": "nunca se molha na chuva, mas sempre pisa na poça"
+    },
+    {
+      "id": "coleciona_chinelos",
+      "name": "Coleciona chinelos",
+      "text": "coleciona chinelos sem par e jura que um dia vão servir"
+    }
+  ]
+}

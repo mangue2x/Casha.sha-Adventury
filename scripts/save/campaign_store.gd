@@ -1,0 +1,65 @@
+class_name CampaignStore
+extends RefCounted
+## Módulo 10 — campanhas em disco: criar, listar, abrir e gravar.
+## Só lida com arquivos; quem guarda o estado da sessão é o SaveModule.
+
+
+## Grava uma campanha nova. Retorna { ok, campaign, player, error }.
+static func create(player_id: String, world_seed: int) -> Dictionary:
+	var cid := Ids.new_id(Ids.PREFIX_CAMPAIGN)
+	var campaign := Schema.new_campaign_save(cid, world_seed, player_id)
+	var player := Schema.new_player_save(cid, player_id)
+	if save(campaign, [player]) != OK:
+		return {"ok": false, "error": "write_failed"}
+	return {"ok": true, "campaign": campaign, "player": player, "error": ""}
+
+
+## O jogador é gravado antes da campanha: se algo falhar no meio, a campanha
+## antiga continua válida.
+static func save(campaign: Dictionary, players: Array) -> Error:
+	for p: Dictionary in players:
+		var err := SaveManager.write(
+			Schema.player_path(campaign.campaign_id, p.player_id), Schema.KIND_PLAYER, p)
+		if err != OK:
+			return err
+	campaign.checkpoint.at_unix = int(Time.get_unix_time_from_system())
+	return SaveManager.write(Schema.campaign_path(campaign.campaign_id), Schema.KIND_CAMPAIGN, campaign)
+
+
+## Abre a campanha e a ficha do jogador. Uma ficha ilegível é erro: nunca é
+## trocada por uma nova, para não apagar o personagem.
+static func open(campaign_id: String, player_id: String) -> Dictionary:
+	if not Ids.is_instance_id(campaign_id, Ids.PREFIX_CAMPAIGN):
+		return {"ok": false, "error": "bad_campaign_id"}
+	var c := SaveManager.read(Schema.campaign_path(campaign_id), Schema.KIND_CAMPAIGN)
+	if not c.ok:
+		return {"ok": false, "error": c.error}
+	var path := Schema.player_path(campaign_id, player_id)
+	var player: Dictionary
+	if SaveManager.exists(path):
+		var p := SaveManager.read(path, Schema.KIND_PLAYER)
+		if not p.ok:
+			return {"ok": false, "error": p.error}
+		player = p.data
+	else:
+		player = Schema.new_player_save(campaign_id, player_id)
+	return {"ok": true, "campaign": c.data, "player": player, "error": ""}
+
+
+## Resumo das campanhas do jogador, da mais recente para a mais antiga.
+static func list(player_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for cid in DirAccess.get_directories_at(Schema.CAMPAIGNS_DIR):
+		if not SaveManager.exists(Schema.campaign_path(cid)):
+			continue
+		var r := open(cid, player_id)
+		var item := {"campaign_id": cid, "ok": r.ok, "error": r.error, "name": "",
+			"level": 1, "region_id": "", "at_unix": 0}
+		if r.ok:
+			item.name = str(r.player.identity.get("name", ""))
+			item.level = int(r.player.progression.level)
+			item.region_id = str(r.player.location.region_id)
+			item.at_unix = int(r.campaign.checkpoint.at_unix)
+		out.append(item)
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at_unix > b.at_unix)
+	return out

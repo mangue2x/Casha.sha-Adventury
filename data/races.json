@@ -2,37 +2,63 @@
   "schema_version": 1,
   "category": "races",
   "owner_agent": 3,
-  "note": "GDD §3. Bônus numéricos a definir pelo Módulo 03.",
+  "note": "GDD §3. attribute_bonus soma 3 pontos em toda raça.",
   "entries": [
     {
       "id": "humano",
       "name": "Humano",
-      "identity": "Equilíbrio e adaptação."
+      "identity": "Equilíbrio e adaptação.",
+      "attribute_bonus": {
+        "for": 1,
+        "int": 1,
+        "sor": 1
+      }
     },
     {
       "id": "sylvan",
       "name": "Sylvan",
-      "identity": "Agilidade e vínculo natural."
+      "identity": "Agilidade e vínculo natural.",
+      "attribute_bonus": {
+        "agi": 2,
+        "esp": 1
+      }
     },
     {
       "id": "terrano",
       "name": "Terrano",
-      "identity": "Força, defesa e terra."
+      "identity": "Força, defesa e terra.",
+      "attribute_bonus": {
+        "for": 1,
+        "vit": 2
+      }
     },
     {
       "id": "umbrano",
       "name": "Umbrano",
-      "identity": "Espírito, inteligência e sombra."
+      "identity": "Espírito, inteligência e sombra.",
+      "attribute_bonus": {
+        "int": 1,
+        "esp": 2
+      }
     },
     {
       "id": "feral",
       "name": "Feral",
-      "identity": "Percepção e velocidade."
+      "identity": "Percepção e velocidade.",
+      "attribute_bonus": {
+        "agi": 1,
+        "des": 2
+      }
     },
     {
       "id": "aquaris",
       "name": "Aquaris",
-      "identity": "Suporte, resistência aquática."
+      "identity": "Suporte, resistência aquática.",
+      "attribute_bonus": {
+        "vit": 1,
+        "esp": 1,
+        "int": 1
+      }
     }
   ]
 }

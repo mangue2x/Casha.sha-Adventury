@@ -17,7 +17,10 @@ const DATA_DIR := "res://data"
 const REQUIRED_FIELDS := {
 	"attributes": ["name"],
 	"elements": ["name"],
-	"races": ["name"],
+	"races": ["name", "attribute_bonus"],
+	"talents": ["name", "attribute", "text"],
+	"quirks": ["name", "text"],
+	"balance": [],
 	"families": ["name", "rarity"],
 	"family_rarities": ["name", "chance_bp", "resistance_pct", "learning_pct", "affinity_pct", "origin_difficulty"],
 	"classes": ["name", "primary", "secondary"],

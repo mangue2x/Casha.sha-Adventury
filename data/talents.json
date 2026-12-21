@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "category": "talents",
+  "owner_agent": 3,
+  "note": "Talento natural. attribute recebe +2 na origem.",
+  "entries": [
+    {
+      "id": "braco_firme",
+      "name": "Braço firme",
+      "attribute": "for",
+      "text": "levanta saco de cimento como quem pega um pão"
+    },
+    {
+      "id": "casca_grossa",
+      "name": "Casca grossa",
+      "attribute": "vit",
+      "text": "caiu da mangueira sete vezes e só a mangueira reclamou"
+    },
+    {
+      "id": "pe_ligeiro",
+      "name": "Pé ligeiro",
+      "attribute": "agi",
+      "text": "chega antes do próprio recado"
+    },
+    {
+      "id": "nariz_de_alquimista",
+      "name": "Nariz de alquimista",
+      "attribute": "int",
+      "text": "reconhece uma essência pelo cheiro, até de olhos fechados"
+    },
+    {
+      "id": "ouvido_de_espirito",
+      "name": "Ouvido de espírito",
+      "attribute": "esp",
+      "text": "escuta conselhos do vento e discute com ele"
+    },
+    {
+      "id": "mao_certeira",
+      "name": "Mão certeira",
+      "attribute": "des",
+      "text": "acerta uma manga a trinta passos sem derrubar o ninho"
+    },
+    {
+      "id": "estrela_na_testa",
+      "name": "Estrela na testa",
+      "attribute": "sor",
+      "text": "acha moeda até em rua alagada"
+    }
+  ]
+}

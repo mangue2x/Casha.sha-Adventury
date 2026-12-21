@@ -1,12 +1,22 @@
 extends Node2D
-## Protótipo visual do título e lobby. Multiplayer permanece indisponível.
+## Título, campanhas, Ritual da Casha e salão.
+## O multiplayer continua desativado até a etapa de rede local.
+## Com --smoke ou --screenshot= abre a cena de integração (ver tools/check).
 
-const BG := preload("res://assets/ui/abertura/fundo.png")
+const BG := preload("res://assets/inicio/piratobas.png")
+const LOGO := preload("res://assets/inicio/logo.png")
+const SCREEN := Vector2(640, 360)
+## Primordiais no cais do título, nas posições de assets/inicio/manifest.json.
+const TITLE_SPIRITS := [
+	[preload("res://assets/primordiais/brask.png"), Vector2(255, 288)],
+	[preload("res://assets/primordiais/mossu.png"), Vector2(304, 291)],
+	[preload("res://assets/primordiais/bluum.png"), Vector2(352, 287)],
+]
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
 const WALL := preload("res://assets/lobby/parede.png")
 const BANNER := preload("res://assets/lobby/estandarte.png")
-const HERO := preload("res://assets/characters/modular/exemplos/humano.png")
+const MAIN_SCENE := "res://scenes/main/main.tscn"
 const FLOORS := [
 	preload("res://assets/lobby/piso_0.png"), preload("res://assets/lobby/piso_1.png"),
 	preload("res://assets/lobby/piso_2.png")
@@ -22,7 +32,8 @@ const PORTAL_POS := Vector2(320, 75)
 const ART := "res://assets/ui/abertura/"
 var lobby := false
 var player_pos := Vector2(320, 280)
-var hero: Texture2D = HERO
+var hero: Texture2D
+var framed := false  # título e telas de texto desenham a moldura larga
 var elapsed := 0.0
 var facing := 0
 var moving := false
@@ -35,11 +46,44 @@ var touch_group: Control
 
 
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--smoke" or arg.begins_with("--screenshot="):
+			get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+			return
 	add_child(ui)
 	ui.add_child(root)
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.size = SCREEN
+	get_viewport().size_changed.connect(_center_screen)
+	_center_screen()
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	show_title()
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	if _character().has_character(GameSession.local_player_id):
+		enter_lobby()  # voltando da exploração
+	else:
+		show_title()
+
+
+## A arte tem 640x360; em telas mais largas ela fica no centro.
+func _center_screen() -> void:
+	position = ((get_viewport_rect().size - SCREEN) / 2.0).floor()
+	root.position = position
+	queue_redraw()
+
+
+func _character() -> GameModule:
+	return ModuleRegistry.get_module("character")
+
+
+func _save() -> GameModule:
+	return ModuleRegistry.get_module("save")
+
+
+func _sheet() -> Dictionary:
+	return _character().sheet(GameSession.local_player_id)
+
+
+func _name_of(category: String, id: String) -> String:
+	return str(DataRegistry.get_def(category, id).get("name", id))
 
 
 func clear_ui() -> void:
@@ -95,19 +139,217 @@ func button(text: String, pos: Vector2, extent: Vector2, action: Callable, paren
 
 func show_title() -> void:
 	lobby = false
+	framed = false
+	if not _save().campaign.is_empty():
+		_save().checkpoint()
+		_save().close_campaign()
 	clear_ui()
-	caption("Casha.sha", Vector2(32, 70), 24)
-	caption("Adventury", Vector2(32, 98), 24)
-	var solo := button("Singleplayer", Vector2(32, 148), Vector2(220, 36), enter_lobby)
-	var multi := button("Multiplayer - off", Vector2(32, 190), Vector2(220, 36), Callable())
-	multi.disabled = true
-	caption("v0.0.1", Vector2(12, 338), 8)
-	solo.grab_focus()
+	var last := _last_campaign()
+	var resume := art_button("continuar", 145, open_campaign.bind(last))
+	resume.disabled = last.is_empty()
+	var fresh := art_button("nova", 181, create_campaign)
+	art_button("rede", 217, Callable()).disabled = true  # ligado na etapa de rede local
+	art_button("opcoes", 253, show_options)
+	for b: TextureButton in root.get_children():
+		_shade(b)
+	caption("v" + Schema.GAME_VERSION, Vector2(12, 344), 8)
+	(fresh if resume.disabled else resume).grab_focus()
 	queue_redraw()
+
+
+## Campanha mais recente com personagem criado, ou "" se não houver.
+func _last_campaign() -> String:
+	for item in CampaignStore.list(GameSession.local_player_id):
+		if item.ok and item.name != "":
+			return item.campaign_id
+	return ""
+
+
+## Botão do título: o texto já faz parte da imagem.
+func art_button(id: String, y: float, action: Callable) -> TextureButton:
+	var b := TextureButton.new()
+	b.texture_normal = load("res://assets/inicio/%s.png" % id)
+	b.position = Vector2(232, y)
+	if action.is_valid():
+		b.pressed.connect(action)
+	for changed: Signal in [b.focus_entered, b.focus_exited, b.button_down, b.button_up]:
+		changed.connect(_shade.bind(b))
+	root.add_child(b)
+	return b
+
+
+func _shade(b: TextureButton) -> void:
+	if b.disabled:
+		b.modulate = Color(0.55, 0.55, 0.6)
+	elif b.button_pressed:
+		b.modulate = Color(0.8, 0.8, 0.8)
+	else:
+		b.modulate = Color(1.25, 1.25, 1.25) if b.has_focus() else Color.WHITE
+
+
+func show_options() -> void:
+	open_page("Opções")
+	button("Escolher campanha", Vector2(190, 110), Vector2(260, 36), show_campaigns)
+	if not OS.has_feature("mobile"):
+		button("Tela cheia", Vector2(190, 156), Vector2(260, 36), toggle_fullscreen)
+	button("Voltar", Vector2(260, 284), Vector2(120, 36), show_title).grab_focus()
+
+
+func toggle_fullscreen() -> void:
+	var w := get_window()
+	w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+
+
+## Tela de texto: limpa tudo e escreve o título no topo.
+func open_page(title: String) -> void:
+	lobby = false
+	framed = true
+	clear_ui()
+	center(caption(title, Vector2(0, 28), 24))
+	queue_redraw()
+
+
+func paragraph(text: String, pos: Vector2, extent: Vector2, parent: Control = root) -> Label:
+	var l := caption(text, pos)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.size = extent
+	if parent != root:
+		l.reparent(parent)
+	return l
+
+
+func show_campaigns(message: String = "") -> void:
+	open_page("Campanhas")
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(100, 70)
+	scroll.size = Vector2(440, 176)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	var items := CampaignStore.list(GameSession.local_player_id)
+	for item in items:
+		var text := "Personagem ainda sem ritual"
+		if not item.ok:
+			text = "Campanha ilegível"
+		elif item.name != "":
+			text = "%s, nível %d, %s" % [item.name, item.level, _name_of("regions", item.region_id)]
+		var b := button(text, Vector2.ZERO, Vector2(420, 36), open_campaign.bind(item.campaign_id), list)
+		b.custom_minimum_size = Vector2(420, 36)
+		b.mouse_filter = Control.MOUSE_FILTER_PASS  # deixa arrastar a lista por cima do botão
+		b.disabled = not item.ok
+	if items.is_empty():
+		paragraph("Nenhuma campanha ainda. Crie a primeira!", Vector2(100, 120), Vector2(440, 40))
+	center(caption(message, Vector2(0, 252)))
+	button("Voltar", Vector2(100, 284), Vector2(120, 36), show_title)
+	button("Nova campanha", Vector2(340, 284), Vector2(200, 36), create_campaign)
+
+
+func create_campaign() -> void:
+	var r: Dictionary = _save().new_campaign()
+	if r.ok:
+		show_ritual()
+	else:
+		show_campaigns("Não foi possível criar a campanha.")
+
+
+func open_campaign(campaign_id: String) -> void:
+	var r: Dictionary = _save().open_campaign(campaign_id)
+	if not r.ok:
+		show_campaigns("Não foi possível abrir esta campanha.")
+	elif _character().has_character(GameSession.local_player_id):
+		enter_lobby()
+	else:
+		show_ritual()
+
+
+func show_ritual() -> void:
+	open_page("Ritual da Casha")
+	paragraph("Escolha só o nome. A casha sorteia o resto: raça, família, terra natal e destino. O ritual acontece uma única vez.",
+		Vector2(100, 72), Vector2(440, 70))
+	var field := LineEdit.new()
+	field.position = Vector2(180, 152)
+	field.size = Vector2(280, 32)
+	field.max_length = Ritual.NAME_MAX
+	field.placeholder_text = "Nome"
+	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	field.add_theme_font_override("font", FONT)
+	field.add_theme_font_size_override("font_size", 16)
+	root.add_child(field)
+	var warning := caption("", Vector2(0, 194))
+	center(warning)
+	var perform := func() -> void:
+		var r := GameSession.submit_intent("character.perform_ritual", {"name": field.text})
+		if r.ok:
+			show_origin()
+		else:
+			warning.text = "Use um nome de %d a %d letras." % [Ritual.NAME_MIN, Ritual.NAME_MAX]
+	field.text_submitted.connect(func(_text: String) -> void: perform.call())
+	button("Voltar", Vector2(100, 284), Vector2(120, 36), show_title)
+	button("Iniciar ritual", Vector2(340, 284), Vector2(200, 36), perform)
+	field.grab_focus()
+
+
+func show_origin() -> void:
+	var d: Dictionary = _sheet().identity
+	open_page(d.name)
+	_portrait(Vector2(60, 76), root)
+	paragraph(_origin_text(d), Vector2(180, 72), Vector2(410, 90))
+	paragraph(_sheet().journal.biography, Vector2(60, 176), Vector2(530, 104))
+	button("Entrar no salão", Vector2(210, 288), Vector2(220, 36), enter_lobby).grab_focus()
+
+
+func _origin_text(d: Dictionary) -> String:
+	return "Família %s (%s)\nRaça %s, classe %s\nTerra natal: %s\nTalento: %s\nAfinidade: %s" % [
+		_name_of("families", d.family), _name_of("family_rarities", d.rarity),
+		_name_of("races", d.race), _name_of("classes", d["class"]), _name_of("regions", d.region),
+		_name_of("talents", d.talent), _name_of("elements", d.affinity)]
+
+
+func _portrait(pos: Vector2, parent: Control) -> void:
+	var frame := AtlasTexture.new()
+	frame.atlas = CharacterComposer.base_sheet(_sheet().identity)
+	frame.region = Rect2(0, 0, 16, 16)
+	var picture := TextureRect.new()
+	picture.texture = frame
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.position = pos
+	picture.size = Vector2(96, 96)
+	parent.add_child(picture)
+
+
+## Ficha com os atributos. A origem é só leitura; os pontos vêm dos níveis.
+func show_sheet() -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var s := _sheet()
+	var p: Dictionary = s.progression
+	_portrait(Vector2(40, 24), popup)
+	paragraph(s.identity.name, Vector2(150, 20), Vector2(200, 20), popup)
+	paragraph(_origin_text(s.identity), Vector2(150, 44), Vector2(450, 90), popup)
+	paragraph("Nível %d   Experiência %d/%d   Pontos %d" % [int(p.level), int(p.xp),
+		CharacterRules.xp_to_next(int(p.level)), int(p.points)], Vector2(40, 142), Vector2(560, 20), popup)
+	var i := 0
+	for a in DataRegistry.list_defs("attributes"):
+		var pos := Vector2(40 + i % 3 * 190, 168 + int(i / 3.0) * 42)
+		paragraph("%s %d" % [a.name, int(p.attributes[a.id])], pos + Vector2(0, 10), Vector2(150, 20), popup)
+		if int(p.points) > 0:
+			button("+", pos + Vector2(142, 0), Vector2(36, 36), spend_point.bind(a.id), popup)
+		i += 1
+	button("Fechar", Vector2(488, 308), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+func spend_point(attribute: String) -> void:
+	if GameSession.submit_intent("character.spend_points", {"attribute": attribute, "amount": 1}).ok:
+		_save().checkpoint()
+	show_sheet()
 
 
 func enter_lobby() -> void:
 	lobby = true
+	framed = false
+	hero = CharacterComposer.base_sheet(_sheet().identity)
 	player_pos = Vector2(320, 280)
 	clear_ui()
 	caption("Salão da Casha", Vector2(12, 8))
@@ -127,9 +369,10 @@ func enter_lobby() -> void:
 
 
 func _process(delta: float) -> void:
-	if not lobby:
-		return
 	elapsed += delta
+	if not lobby:
+		queue_redraw()
+		return
 	if popup == null:
 		var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if dir == Vector2.ZERO:
@@ -149,7 +392,7 @@ func _process(delta: float) -> void:
 				player_pos = next
 		var target := nearby()
 		if hint:
-			hint.text = "E / Usar — " + str(target.get("name", "")) if not target.is_empty() else "Ande até uma estação ou ao portal."
+			hint.text = "E / Usar: " + str(target.get("name", "")) if not target.is_empty() else "Ande até uma estação ou ao portal."
 	queue_redraw()
 
 
@@ -169,31 +412,22 @@ func interact() -> void:
 	if target.is_empty():
 		return
 	if target.id == "portal":
-		get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+		get_tree().change_scene_to_file(MAIN_SCENE)
 		return
 	popup = ColorRect.new()
 	(popup as ColorRect).color = Color(0.08, 0.05, 0.12, 0.92)
 	popup.size = Vector2(640, 360)
 	root.add_child(popup)
+	if target.id == "personagem":
+		show_sheet()
+		return
 	var title := caption(str(target.name), Vector2(0, 60), 24)
 	center(title)
 	title.reparent(popup)
-	if target.id == "personagem":
-		for i in 6:
-			var race: String = ["humano","sylvan","terrano","umbrano","feral","aquaris"][i]
-			button(race.capitalize(), Vector2(144 + i%3*120, 112 + int(i/3)*42), Vector2(112, 36),
-				func(): select_hero(race), popup)
-	else:
-		var note := caption("Estação reservada para a próxima etapa.", Vector2(0, 140))
-		center(note)
-		note.reparent(popup)
-	var close := button("Fechar", Vector2(264, 258), Vector2(112, 36), close_popup, popup)
-	close.grab_focus()
-
-
-func select_hero(race: String) -> void:
-	hero = load("res://assets/characters/modular/exemplos/" + race + ".png")
-	close_popup()
+	var note := caption("Estação reservada para a próxima etapa.", Vector2(0, 140))
+	center(note)
+	note.reparent(popup)
+	button("Fechar", Vector2(264, 258), Vector2(112, 36), close_popup, popup).grab_focus()
 
 
 func close_popup() -> void:
@@ -207,7 +441,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_ESCAPE:
 			if popup:
 				close_popup()
-			elif lobby:
+			elif lobby or framed:
 				show_title()
 		elif event.keycode == KEY_E and lobby:
 			interact()
@@ -215,8 +449,20 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	if not lobby:
+		# Cópias espelhadas cobrem as laterais em telas mais largas.
+		for x in [0.0, 1280.0]:
+			draw_set_transform(Vector2(x, 0), 0.0, Vector2(-1, 1))
+			draw_texture(BG, Vector2.ZERO)
+		draw_set_transform(Vector2.ZERO)
 		draw_texture(BG, Vector2.ZERO)
-		draw_rect(Rect2(16, 58, 252, 178), Color(0.12, 0.08, 0.16, 0.86))
+		if framed:
+			draw_rect(Rect2(40, 16, 560, 328), Color(0.12, 0.08, 0.16, 0.92))
+			return
+		draw_texture(LOGO, Vector2(154, 27))
+		for i in TITLE_SPIRITS.size():
+			var frame := (int(elapsed * 6) + i) % 4
+			draw_texture_rect_region(TITLE_SPIRITS[i][0], Rect2(TITLE_SPIRITS[i][1], Vector2(32, 32)),
+				Rect2(frame * 16, 0, 16, 16))
 		return
 	for y in 23:
 		for x in 40:

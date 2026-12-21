@@ -2,7 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## develop (não lançado)
+## v0.1.0 — Origem do personagem
+
+- Menu principal com a arte de Piratobas: Continuar, Nova Aventura e Opções. Wi-Fi Local fica desativado até a etapa de rede.
+- Campanhas: criar, listar e abrir. Uma ficha ilegível nunca é trocada por uma nova.
+- Ritual da Casha: o jogador escolhe o nome e o host sorteia raça, família, terra natal, talento, afinidade, peculiaridade, atributos, classe, aparência e história. É único por personagem e salvo na hora.
+- Atributos derivados, experiência, níveis e pontos de atributo, com fórmulas em `data/balance.json`.
+- Sprite do personagem montado com as camadas modulares e as cores sorteadas.
+- Salão: a estação de personagem mostra a ficha e gasta pontos. Ela substitui a troca livre de raça.
+- Arte dos 9 Primordiais em `assets/primordiais/`, ainda sem uso no jogo além do menu.
+- `tools/check.sh` falha se houver erro de script durante a execução. As branches de trabalho são testadas pelo workflow `testes.yml`.
+- Limitações: o portal ainda abre a cena de integração; vila, combate, poções, masmorra e rede local são as próximas versões.
+
+## Base visual e celular
 
 - Base de sprites dos personagens v0.1: 8 folhas 16x16 (4 direções x 6 quadros) em `assets/characters/`, `CharacterSpriteBuilder` (SpriteFrames), 5 testes, gerador em `tools/sprites/` (Python + Pillow, opcional). Revisado e integrado pelo módulo 01.
 - Runner de testes: arquivo de teste com erro de script agora conta como falha em vez de travar.

@@ -10,7 +10,7 @@ tools\check.bat                         # Windows (defina GODOT antes)
 Isso executa:
 1. `--import` do projeto (detecta erro de script);
 2. `res://tests/test_runner.tscn` — testes em `tests/unit/test_*.gd`;
-3. `-- --smoke` na cena principal — caminho completo autoload → módulos → intenção → save → load.
+3. `-- --smoke` — a abertura passa para a cena de integração e percorre o caminho completo autoload → módulos → intenção → save → load.
 
 Para criar testes: arquivo `tests/unit/test_<algo>.gd` que `extends TestCase`,
 com métodos `test_*` usando `check()` / `check_eq()`.
