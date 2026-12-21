@@ -3,6 +3,7 @@ name: Jogo no celular
 # Testa o projeto e gera os instaladores de teste:
 #   casha-iphone.ipa  sem assinatura; assine com Sideloadly ou AltStore
 #   casha-android.apk versão de debug
+#   casha-windows.exe para jogar no PC, sem instalar
 on:
   workflow_dispatch:
   push:
@@ -89,6 +90,42 @@ jobs:
             build/android/casha-android.apk
             build/demo.png
 
+  windows:
+    name: Windows
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache do Godot
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-ci
+          key: godot-4.8-stable-windows-1
+      - name: Baixar Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-ci && cd ~/godot-ci
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
+          curl -fsSL --retry 3 "$GODOT_URL/SHA512-SUMS.txt" | grep -E '_linux.x86_64.zip$|stable_export_templates.tpz$' | grep -v mono | sha512sum -c -
+          unzip -q Godot_v4.8-stable_linux.x86_64.zip && mv Godot_v4.8-stable_linux.x86_64 godot
+          unzip -q Godot_v4.8-stable_export_templates.tpz templates/windows_release_x86_64.exe templates/version.txt
+          rm ./*.zip ./*.tpz
+      - name: Gerar EXE
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates build/windows
+          ln -s ~/godot-ci/templates ~/.local/share/godot/export_templates/$TEMPLATES
+          ~/godot-ci/godot --headless --path . --import >/dev/null 2>&1 || true
+          ~/godot-ci/godot --headless --path . --export-release Windows build/windows/casha-windows.exe
+          ls -la build/windows
+          test "$(stat -c %s build/windows/casha-windows.exe)" -gt 30000000
+          head -c 2 build/windows/casha-windows.exe | grep -q MZ
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: build/windows/casha-windows.exe
+
   iphone:
     name: iPhone
     # Intel: a fila das máquinas Mac arm64 grátis estava sem vaga.
@@ -145,7 +182,7 @@ jobs:
 
   publicar:
     name: Publicar
-    needs: [android, iphone]
+    needs: [android, iphone, windows]
     # Publica o Android mesmo que o iPhone falhe.
     if: ${{ !cancelled() && needs.android.result == 'success' }}
     runs-on: ubuntu-latest
@@ -162,8 +199,8 @@ jobs:
       - name: Atualizar a versão de teste
         run: |
           find saida -type f
-          NOTAS="Versão de teste gerada automaticamente do commit ${GITHUB_SHA::7}. O IPA não é assinado: instale com Sideloadly ou AltStore. Guia: docs/CELULAR.md"
+          NOTAS="Versão de teste gerada automaticamente do commit ${GITHUB_SHA::7}. O IPA não é assinado: instale com Sideloadly ou AltStore. No PC, baixe casha-windows.exe e abra; se o Windows avisar, use Mais informações e Executar assim mesmo. Guia: docs/CELULAR.md"
           gh release view teste-celular >/dev/null 2>&1 || \
             gh release create teste-celular --prerelease --target "$GITHUB_SHA" --title "Teste no celular" --notes "$NOTAS"
           gh release edit teste-celular --prerelease --notes "$NOTAS"
-          find saida \( -name '*.ipa' -o -name '*.apk' \) -print0 | xargs -0 gh release upload teste-celular --clobber
+          find saida \( -name '*.ipa' -o -name '*.apk' -o -name '*.exe' \) -print0 | xargs -0 gh release upload teste-celular --clobber
