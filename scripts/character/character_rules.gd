@@ -8,24 +8,38 @@ static func balance() -> Dictionary:
 	return DataRegistry.get_def("balance", "personagem")
 
 
-## Atributos derivados. weapon_damage, elixir_power e armor vêm do equipamento.
-static func derived(attributes: Dictionary, weapon_damage := 0.0, elixir_power := 0.0, armor := 0.0) -> Dictionary:
+## Valores de combate de um personagem. Vida, escudo e dano são contados em
+## meios corações: 2 = 1 coração. `armor` vem do equipamento.
+static func derived(attributes: Dictionary, lineage: Dictionary, armor := 0.0) -> Dictionary:
 	var b := balance()
+	var step := int(b.points_per_step)
 	return {
-		"max_hp": int(b.hp_base) + _attr(attributes, "vit") * int(b.hp_per_vit),
-		"max_energy": int(b.energy_base) + _attr(attributes, "int") * int(b.energy_per_int),
-		"physical_attack": weapon_damage + _attr(attributes, "for") * float(b.physical_per_for),
-		"magic_attack": elixir_power + _attr(attributes, "int") * float(b.magic_per_int),
-		"defense": armor + _attr(attributes, "vit") * float(b.defense_per_vit),
-		"crit_pct": minf(float(b.crit_max), float(b.crit_base)
-			+ _attr(attributes, "des") * float(b.crit_per_des) + _attr(attributes, "sor") * float(b.crit_per_sor)),
+		"max_hp": 2 * (int(lineage.get("hearts", 3)) + floori(_attr(attributes, "vit") / float(step))),
+		"max_shield": 2 * int(lineage.get("shield", 3)),
+		"max_alcoholism": int(lineage.get("alcoholism", 100)),
+		"damage_bonus": 2 * floori(_attr(attributes, "for") / float(step)),
+		"defense": armor,
+		"crit_pct": minf(float(b.crit_max), float(b.crit_base) + _attr(attributes, "des") * float(b.crit_per_des)),
+		"luck_pct": floori(_attr(attributes, "sor") / float(step)),
+		"heal_mult": 1.0 + _attr(attributes, "esp") * float(b.heal_pct_per_esp) / 100.0,
+		"elixir_power": 1.0 + _attr(attributes, "int") * float(b.elixir_power_pct_per_int) / 100.0,
+		"elixir_duration": 1.0 + _attr(attributes, "int") * float(b.elixir_duration_pct_per_int) / 100.0,
+		"speed": 1.0 + _attr(attributes, "agi") * float(b.speed_pct_per_agi) / 100.0,
+		"dodge_wait": maxf(0.3, 1.0 - _attr(attributes, "agi") * float(b.dodge_pct_per_agi) / 100.0),
 	}
 
 
-static func damage_taken(raw: float, defense: float) -> int:
+## Dano quebrado vira meio coração inteiro por sorteio: 2,3 dá 2 ou, em 30% das
+## vezes, 3. Assim os bônus pequenos continuam valendo. `roll` vai de 0 a 1.
+static func round_damage(raw: float, roll: float) -> int:
 	if raw <= 0.0:
 		return 0
-	return maxi(1, roundi(raw * 100.0 / (100.0 + maxf(defense, 0.0))))
+	return maxi(1, floori(raw) + (1 if roll < raw - floorf(raw) else 0))
+
+
+## Meios corações por extenso: 3 vira "1,5".
+static func hearts_text(points: int) -> String:
+	return "%d,5" % floori(points / 2.0) if points % 2 == 1 else str(floori(points / 2.0))
 
 
 static func xp_to_next(level: int) -> int:

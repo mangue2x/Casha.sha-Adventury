@@ -44,7 +44,10 @@ var _stick := TouchStick.new()
 var _touch := Node2D.new()
 var _hint: Label
 var _info: Label
-var _hp_bar: TextureProgressBar
+var _hearts: HeartsBar
+var _shields: HeartsBar
+var _alcoholism_bar: TextureProgressBar
+var _alcoholism: Label
 var _xp_bar: TextureProgressBar
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
@@ -537,12 +540,21 @@ func _build_hud() -> void:
 	var corner := Vector2(margin.x + 8, margin.y + 8)
 	_info = _label("", _hud)
 	_info.position = corner
-	_hp_bar = _bar("vida", corner + Vector2(0, 38))
-	_xp_bar = _bar("xp", corner + Vector2(0, 54))
+	_hearts = HeartsBar.new().setup(HeartsBar.HEART, Color("e2405a"))
+	_hearts.position = corner + Vector2(4, 42)
+	_hud.add_child(_hearts)
+	_shields = HeartsBar.new().setup(HeartsBar.SHIELD, Color("6fb7ee"))
+	_shields.position = corner + Vector2(4, 56)
+	_hud.add_child(_shields)
+	_alcoholism_bar = _bar("energia", corner + Vector2(0, 70))
+	_alcoholism = _label("", _hud)
+	_alcoholism.position = corner + Vector2(100, 70)
+	_alcoholism.add_theme_font_size_override("font_size", 8)
+	_xp_bar = _bar("xp", corner + Vector2(0, 84))
 	_effects = _label("", _hud)
-	_effects.position = corner + Vector2(0, 92)
+	_effects.position = corner + Vector2(0, 122)
 	_objective = _label("", _hud)
-	_objective.position = corner + Vector2(0, 70)
+	_objective.position = corner + Vector2(0, 100)
 	_objective.size = Vector2(250, 20)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.add_theme_font_size_override("font_size", 8)
@@ -603,7 +615,10 @@ func _draw_hud() -> void:
 	_objective.text = _quests.objective(_pid)
 	_info.text = "%s  Nv %d\n%s" % [sheet.identity.name, level, place]
 	var p: Dictionary = _combat.player(_pid)
-	_hp_bar.value = p.get("hp", 1.0) / float(p.get("max_hp", 1))
+	_hearts.show_points(p.get("hp", 0.0), int(p.get("max_hp", 0)))
+	_shields.show_points(p.get("shield", 0.0), int(p.get("max_shield", 0)))
+	_alcoholism_bar.value = p.get("alcoholism", 0.0) / float(p.get("max_alcoholism", 1))
+	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
 	_swap_icon.texture = load("res://assets/weapons/mao/%s.png" % _combat.weapon(_pid).sprite)
 	var potions: Array = _alchemy.potions(_pid)
@@ -619,7 +634,7 @@ func _draw_hud() -> void:
 		var ally: Dictionary = _combat.player(pid)
 		if pid != _pid and not ally.is_empty():
 			lines.append("%s: %s" % [ModuleRegistry.get_module("character").sheet(pid).identity.name,
-				"caiu!" if ally.down else "vida %d%%" % ceili(100.0 * ally.hp / ally.max_hp)])
+				"caiu!" if ally.down else "vida %s de %s" % [CharacterRules.hearts_text(ceili(ally.hp)), CharacterRules.hearts_text(ally.max_hp)]])
 	var species: String = _companions.active(_pid)
 	if species != "":
 		lines.append("%s Nv %d" % [DataRegistry.get_def("companions", species).name, int(_companions.bonded(_pid, species).level)])

@@ -130,7 +130,7 @@ func test_drink_applies_then_expires() -> void:
 	check_eq(_alchemy().infusion(pid), "fogo")
 	check_eq(_send(pid, "alchemy.drink", {"slot": 1}).get("error"), "too_many_effects")
 	check_eq(int(_alchemy().potions(pid)[1].doses), 3, "recusa gastou dose")
-	_run(21.0)
+	_run(30.0)
 	check(_alchemy().effects(pid).is_empty(), "efeito não acabou")
 	check_eq(actor.boost, 1.0, "velocidade ficou presa")
 	check_eq(_alchemy().infusion(pid), "")
@@ -143,16 +143,18 @@ func test_mods_reach_combat() -> void:
 	var pid := _enter()
 	var base: Dictionary = _combat()._stats(pid)
 	_sheet(pid).active_effects = [{"id": "x", "slot": 0, "name": "x", "element": "metal", "visual": "", "shield": 40.0,
-		"left": 9.0, "mods": {"defense": 30.0, "crit_pct": 12.0, "regen_pct": 5.0, "sight_pct": -50.0}}]
+		"left": 9.0, "mods": {"defense": 0.0, "crit_pct": 12.0, "regen_pct": 5.0, "sight_pct": -50.0}}]
+	_sheet(pid).active_effects[0].mods.defense = 30.0
 	check_eq(_combat()._stats(pid).defense, base.defense + 30.0)
+	_sheet(pid).active_effects[0].mods.defense = 0.0
 	check_eq(_combat()._stats(pid).crit_pct, base.crit_pct + 12.0)
 	var p: Dictionary = _combat().player(pid)
 	_combat()._hurt_player(pid, 1, 10.0, "")
 	check_eq(p.hp, float(p.max_hp), "o escudo deveria segurar o golpe")
 	check(_alchemy().effects(pid)[0].shield < 40.0, "escudo não gastou")
-	p.hp = 10.0
+	p.hp = 1.0
 	_run(1.0)
-	check(p.hp > 12.0, "não regenerou")
+	check(p.hp > 1.2, "não regenerou")
 	p.cooldown = 1000.0  # a arma inicial é sorteada e as de longe acertariam a criatura
 	var eid: String = _combat().spawn_enemy("slime", _world().actor(pid).position + Vector2(-70, 0))
 	_run(0.3)

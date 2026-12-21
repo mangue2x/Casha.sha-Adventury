@@ -21,9 +21,21 @@ func _ready() -> void:
 	scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
 	scene.interact()
 	await _shot("ficha")
+	scene.close_popup()
+	scene.player_pos = scene.STATIONS[3].pos + Vector2(0, 24)
+	scene.interact()
+	await _shot("forja")
 	scene.free()
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
 	await _shot("vila")
+	var combat := ModuleRegistry.get_module("combat")
+	var world := ModuleRegistry.get_module("world")
+	var pid := GameSession.local_player_id
+	world.travel_to("arredores")
+	await _shot("arredores")
+	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))
+	combat._hurt_player(pid, 1, combat.player(pid).max_shield + 1.0, "")
+	await _shot("combate")
 	get_tree().quit()
 
 

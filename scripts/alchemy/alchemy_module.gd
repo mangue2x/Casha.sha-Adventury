@@ -148,6 +148,8 @@ func recipe_info(player_id: String, potion: Dictionary) -> Dictionary:
 	var power := float(catalyst.power) * (100 + bonus) / 100.0
 	if combo_id == "":
 		power *= float(rules.pure_mult)
+	var stats: Dictionary = _character().stats(player_id)
+	power *= stats.elixir_power
 	var total := {}
 	for source: Dictionary in [base.mods, combo.get("mods", {})]:
 		for key: String in source:
@@ -160,7 +162,7 @@ func recipe_info(player_id: String, potion: Dictionary) -> Dictionary:
 		"element": base.element, "combo": combo_id, "power": power, "rarity": rarity, "mods": total,
 		"burst": combo.get("burst", {}), "heal_pct": float(combo.get("heal_pct", 0)) * power,
 		"visual": combo.get("visual", ""),
-		"duration": float(rules.duration_s) * float(catalyst.duration),
+		"duration": float(rules.duration_s) * float(catalyst.duration) * stats.elixir_duration,
 		"cooldown": float(rules.cooldown_s) * float(catalyst.cooldown),
 	}
 
@@ -291,7 +293,7 @@ func near_resource(player_id: String) -> Dictionary:
 
 ## Ingrediente deixado por uma criatura, conforme o elemento dela. "" se nada caiu.
 func drop_from(player_id: String, element: String) -> String:
-	if rng.randf() * 100.0 >= float(_rules().drop_chance_pct):
+	if rng.randf() * 100.0 >= float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct:
 		return ""
 	potions(player_id)  # garante o kit inicial antes do primeiro item
 	for ingredient in DataRegistry.list_defs("ingredients"):

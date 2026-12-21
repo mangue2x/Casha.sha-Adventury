@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "combos",
   "owner_agent": 5,
-  "note": "elements: par que forma a combinação; vazio é mistura caótica, sorteada pelo par. burst: explosão ao beber (push negativo puxa). heal_pct: cura na hora. visual: gigante, fantasma ou copias.",
+  "note": "elements: par que forma a combinação; vazio é mistura caótica, sorteada pelo par. burst: explosão ao beber (push negativo puxa). heal_pct: cura na hora. visual: gigante, fantasma ou copias. burst.power em meios corações.",
   "entries": [
     {
       "id": "plasma",
@@ -30,7 +30,7 @@
       "text": "Explode ao redor de quem bebe.",
       "mods": {},
       "burst": {
-        "power": 40,
+        "power": 6,
         "radius": 60,
         "push": 8,
         "stun": 0,
@@ -49,7 +49,7 @@
       "text": "Explode e atordoa.",
       "mods": {},
       "burst": {
-        "power": 25,
+        "power": 4,
         "radius": 70,
         "push": 8,
         "stun": 1.5,
@@ -68,7 +68,7 @@
       "text": "Raios numa área grande.",
       "mods": {},
       "burst": {
-        "power": 32,
+        "power": 5,
         "radius": 95,
         "push": 8,
         "stun": 0,
@@ -114,7 +114,7 @@
         "terra",
         "natureza"
       ],
-      "text": "Casca grossa e escudo extra.",
+      "text": "Bloqueia golpes e ganha escudo extra.",
       "mods": {
         "defense": 30,
         "shield_pct": 20
@@ -133,7 +133,7 @@
       "text": "Queima e empurra todo mundo.",
       "mods": {},
       "burst": {
-        "power": 28,
+        "power": 4,
         "radius": 80,
         "push": 45,
         "stun": 0,
@@ -152,7 +152,7 @@
       "text": "Deixa as criaturas lentas.",
       "mods": {},
       "burst": {
-        "power": 15,
+        "power": 2,
         "radius": 105,
         "push": 8,
         "stun": 0,
@@ -173,7 +173,7 @@
         "defense": 20
       },
       "burst": {
-        "power": 15,
+        "power": 2,
         "radius": 110,
         "push": -40,
         "stun": 0,

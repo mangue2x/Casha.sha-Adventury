@@ -17,7 +17,7 @@ const ERRORS := {
 	"bad_name": "Escreva um nome.",
 }
 const MOD_TEXT := {
-	"damage_pct": "Ataque %+d%%", "defense": "Defesa %+d", "crit_pct": "Crítico %+d%%", "haste_pct": "Cadência %+d%%",
+	"damage_pct": "Ataque %+d%%", "defense": "Bloqueio %+d%%", "crit_pct": "Crítico %+d%%", "haste_pct": "Cadência %+d%%",
 	"speed_pct": "Velocidade %+d%%", "regen_pct": "Vida %+.1f%%/s", "shield_pct": "Escudo %d%% da vida",
 	"sight_pct": "Visão das criaturas %+d%%",
 }

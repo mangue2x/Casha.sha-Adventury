@@ -82,12 +82,12 @@ func add_actor(player_id: String) -> void:
 		var point := Vector2(float(saved.position[0]), float(saved.position[1]))
 		if point.is_finite() and _fits(point):
 			pos = point
-	var agility := int(sheet.get("progression", {}).get("attributes", {}).get("agi", 0))
+	var stats: Dictionary = _character().stats(player_id)
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
 		"frozen": false, "boost": 1.0,
-		"speed_factor": 1.0 + mini(agility, 50) / 100.0,
+		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
 
 
@@ -123,9 +123,19 @@ func set_frozen(player_id: String, frozen: bool) -> void:
 
 
 ## Multiplicador temporário de velocidade, vindo dos elixires. Só o host chama.
+## O total, com a Agilidade, para no teto de balance.json.
 func set_boost(player_id: String, factor: float) -> void:
 	if _actors.has(player_id):
-		_actors[player_id].boost = maxf(0.1, factor)
+		var a: Dictionary = _actors[player_id]
+		a.boost = clampf(factor, 0.1, (1.0 + float(CharacterRules.balance().speed_bonus_max) / 100.0) / a.speed_factor)
+
+
+## Refaz os valores que dependem dos atributos. Só o host chama.
+func refresh_stats(player_id: String) -> void:
+	if _actors.has(player_id):
+		var stats: Dictionary = _character().stats(player_id)
+		_actors[player_id].speed_factor = stats.speed
+		_actors[player_id].dodge_wait = stats.dodge_wait
 
 
 ## Copia a posição atual para as fichas antes de salvar. Só a vila é ponto
@@ -223,7 +233,7 @@ func _on_dodge(intent: Dictionary) -> Dictionary:
 	var ahead: Vector2 = {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}[a.facing]
 	a.dodge_dir = a.dir.normalized() if a.dir != Vector2.ZERO else ahead
 	a.dodge_left = DODGE_TIME
-	a.dodge_cooldown = DODGE_COOLDOWN
+	a.dodge_cooldown = DODGE_COOLDOWN * a.dodge_wait
 	return Intent.ok()
 
 

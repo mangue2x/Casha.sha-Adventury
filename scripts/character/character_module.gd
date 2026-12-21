@@ -33,6 +33,13 @@ func sheet(player_id: String) -> Dictionary:
 	return _sheets.get(player_id, {})
 
 
+## Valores de combate da ficha, sem elixires nem arma.
+func stats(player_id: String) -> Dictionary:
+	var s := sheet(player_id)
+	return CharacterRules.derived(s.get("progression", {}).get("attributes", {}),
+		DataRegistry.get_def("lineages", str(s.get("identity", {}).get("lineage", ""))))
+
+
 func has_character(player_id: String) -> bool:
 	return not (sheet(player_id).get("identity", {}) as Dictionary).is_empty()
 

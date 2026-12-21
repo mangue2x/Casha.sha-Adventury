@@ -119,10 +119,10 @@ func _show_fact(fact: Dictionary) -> void:
 	match fact.type:
 		"hit":
 			_effect(effect_texture(fact.element), fact.pos)
-			_text(str(fact.amount) + ("!" if fact.crit else ""), fact.pos, Color("ffcb54") if fact.crit else Color.WHITE)
+			_text(CharacterRules.hearts_text(fact.amount) + ("!" if fact.crit else ""), fact.pos, Color("ffcb54") if fact.crit else Color.WHITE)
 		"hurt":
 			_effect(effect_texture(fact.element), fact.pos)
-			_text("-%d" % fact.amount, fact.pos, Color("ff6b6b"))
+			_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos, Color("ff6b6b"))
 		"drink":
 			_effect(effect_texture(fact.element), fact.pos)
 			_ring(fact.pos, fact.radius)
@@ -134,6 +134,8 @@ func _show_fact(fact: Dictionary) -> void:
 		"loot":
 			_text("+%d %s" % [fact.amount, DataRegistry.get_def("ingredients", fact.item).name],
 				fact.pos + Vector2(0, -10), Color("9ce6d1"))
+		"block":
+			_text("Bloqueou!", fact.pos, Color("6fb7ee"))
 		"dodge":
 			_text("Esquivou!", fact.pos, Color("9ce6d1"))
 		"alert":

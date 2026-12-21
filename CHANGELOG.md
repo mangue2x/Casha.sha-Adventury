@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.8.0 — Corações, escudo e Alcoolismo
+
+- A vida agora é em corações e cada personagem começa com a sua quantidade. A cada 5 de Vitalidade, mais um coração. Ela não volta sozinha: use elixires ou a fonte.
+- Escudo: recebe o dano primeiro e volta 1 por segundo depois de 5 segundos sem apanhar.
+- Alcoolismo: armas de distância e mágicas gastam um pouco por disparo. Criaturas vencidas, elixires e a fonte recuperam. Sem ele, a arma dá coronhada, fraca e de perto.
+- Atributos com efeitos novos: Força dá 1 coração de dano a cada 5; Destreza, 1% de crítico; Agilidade, movimento e esquiva mais rápida; Inteligência, elixires mais fortes e longos; Espírito, mais cura; Sorte, mais itens.
+- Crítico causa o dobro, com limite de 50%. Defesa vira chance de bloquear o golpe inteiro, também até 50%.
+- Armas, criaturas, explosões e Primordial refeitos em corações.
+- Limitações: números provisórios, que precisam de jogo de verdade para acertar o equilíbrio.
+
 ## v0.7.0 — Personagens
 
 - Sete personagens para escolher antes do Ritual da Casha: Criança, Mendigo, CLT, Taroba, Peludinho, Mariapolus e Ratão. Cada um tem aparência própria.

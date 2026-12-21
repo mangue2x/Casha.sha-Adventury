@@ -77,14 +77,17 @@ func test_ritual_rejects_bad_names() -> void:
 
 
 func test_formulas() -> void:
-	var d := CharacterRules.derived({"vit": 10, "int": 4, "for": 3, "des": 10, "sor": 5}, 12.0)
-	check_eq(int(d.max_hp), 200)
-	check_eq(int(d.max_energy), 70)
-	check_eq(float(d.physical_attack), 18.0)
-	check_eq(float(d.defense), 15.0)
-	check(is_equal_approx(d.crit_pct, 11.0), str(d.crit_pct))
-	check_eq(float(CharacterRules.derived({"des": 100, "sor": 100}).crit_pct), 40.0)
-	check_eq(CharacterRules.damage_taken(100.0, 100.0), 50)
+	var clt := DataRegistry.get_def("lineages", "clt")
+	var d := CharacterRules.derived({"vit": 14, "int": 10, "for": 9, "des": 10, "sor": 5, "agi": 20, "esp": 10}, clt)
+	check_eq([d.max_hp, d.max_shield, d.max_alcoholism], [10, 10, 140], "3 corações + 2 de VIT")
+	check_eq([d.damage_bonus, d.luck_pct], [2, 1])
+	check(is_equal_approx(d.crit_pct, 15.0), str(d.crit_pct))
+	check(is_equal_approx(d.speed, 1.4) and is_equal_approx(d.dodge_wait, 0.8), "agilidade")
+	check(is_equal_approx(d.elixir_power, 1.2) and is_equal_approx(d.elixir_duration, 1.1), "inteligência")
+	check(is_equal_approx(d.heal_mult, 1.2), "espírito")
+	check_eq(float(CharacterRules.derived({"des": 100}, clt).crit_pct), 50.0)
+	check_eq([CharacterRules.round_damage(2.3, 0.2), CharacterRules.round_damage(2.3, 0.4), CharacterRules.round_damage(0.2, 0.9)], [3, 2, 1])
+	check_eq([CharacterRules.hearts_text(3), CharacterRules.hearts_text(4), CharacterRules.hearts_text(1)], ["1,5", "2", "0,5"])
 	check_eq(CharacterRules.xp_to_next(1), 100)
 	check_eq(CharacterRules.xp_to_next(4), 800)
 

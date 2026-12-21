@@ -167,7 +167,7 @@ func test_chest_and_fountain_work_once() -> void:
 		check_eq(_mod("alchemy").count(pid, item), 4, item)
 	check_eq(_send(pid, "combat.use").get("error"), "too_far", "baú aberto duas vezes")
 	_mod("world").map.features[VillageMap.cell_of(_mod("world").actor(pid).position)] = {"kind": "fonte", "used": false}
-	_mod("combat").player(pid).hp = 5.0
+	_mod("combat").player(pid).hp = 1.0
 	check(_send(pid, "combat.use").ok, "fonte não funcionou")
 	check_eq(int(_mod("combat").player(pid).hp), _mod("combat").player(pid).max_hp)
 	_leave()

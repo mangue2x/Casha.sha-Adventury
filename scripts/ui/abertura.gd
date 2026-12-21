@@ -373,6 +373,9 @@ func show_ritual() -> void:
 		Vector2(60, 58), Vector2(520, 40))
 	var details := paragraph("", Vector2(60, 184), Vector2(520, 40))
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var numbers := paragraph("", Vector2(60, 204), Vector2(520, 26))
+	numbers.add_theme_font_size_override("font_size", 8)
+	numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var cards := {}
 	var lineages := DataRegistry.list_defs("lineages")
 	for i in lineages.size():
@@ -384,8 +387,8 @@ func show_ritual() -> void:
 		tag.add_theme_font_size_override("font_size", 8)
 		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cards[l.id] = card
-		card.pressed.connect(func() -> void: _mark_lineage(l.id, cards, details))
-	_mark_lineage(_lineage if cards.has(_lineage) else str(lineages[0].id), cards, details)
+		card.pressed.connect(func() -> void: _mark_lineage(l.id, cards, details, numbers))
+	_mark_lineage(_lineage if cards.has(_lineage) else str(lineages[0].id), cards, details, numbers)
 	var field := LineEdit.new()
 	field.position = Vector2(180, 230)
 	field.size = Vector2(280, 32)
@@ -409,19 +412,21 @@ func show_ritual() -> void:
 	field.grab_focus()
 
 
-func _mark_lineage(id: String, cards: Dictionary, details: Label) -> void:
+func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label) -> void:
 	_lineage = id
 	for other: String in cards:
 		(cards[other] as Button).add_theme_stylebox_override("normal", box("foco" if other == id else "normal"))
 	var l := DataRegistry.get_def("lineages", id)
-	details.text = "%s\nCresce mais em %s e %s." % [l.text, _name_of("attributes", l.primary), _name_of("attributes", l.secondary)]
+	details.text = l.text
+	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
+		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)]
 
 
 func show_origin() -> void:
 	var d: Dictionary = _sheet().identity
 	open_page(d.name)
 	_portrait(Vector2(60, 76), root, d)
-	_crest(Vector2(524, 76), root)
+	_crest(Vector2(532, 76), root)
 	paragraph(_origin_text(d), Vector2(180, 72), Vector2(410, 90))
 	paragraph(_sheet().journal.biography, Vector2(60, 168), Vector2(530, 134))
 	button("Entrar no salão", Vector2(210, 304), Vector2(220, 36), enter_lobby).grab_focus()
@@ -471,10 +476,15 @@ func show_sheet() -> void:
 	var i := 0
 	for a in DataRegistry.list_defs("attributes"):
 		var pos := Vector2(40 + i % 3 * 190, 168 + int(i / 3.0) * 42)
-		paragraph("%s %d" % [a.name, int(p.attributes[a.id])], pos + Vector2(0, 10), Vector2(150, 20), popup)
+		var label: String = a.abbr if int(p.points) > 0 else a.name
+		paragraph("%s %d" % [label, int(p.attributes[a.id])], pos + Vector2(0, 10), Vector2(140 if int(p.points) > 0 else 188, 20), popup)
 		if int(p.points) > 0:
 			button("+", pos + Vector2(142, 0), Vector2(36, 36), spend_point.bind(a.id), popup)
 		i += 1
+	var stats: Dictionary = _character().stats(GameSession.local_player_id)
+	paragraph("Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
+		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)],
+		Vector2(40, 300), Vector2(430, 40), popup)
 	button("Fechar", Vector2(488, 308), Vector2(112, 36), close_popup, popup).grab_focus()
 
 
@@ -486,7 +496,7 @@ func show_weapons(selected := "") -> void:
 	if selected == "":
 		selected = equipped[0]
 	var level := int(_sheet().progression.level)
-	paragraph("Forja: toque numa arma e escolha o espaço dela.", Vector2(40, 16), Vector2(560, 20), popup)
+	paragraph("Forja: toque na arma e escolha o espaço.", Vector2(40, 16), Vector2(560, 20), popup)
 	var i := 0
 	for w in DataRegistry.list_defs("weapons"):
 		var b := button("", Vector2(40 + i % 6 * 94, 44 + int(i / 6.0) * 72), Vector2(88, 66), show_weapons.bind(w.id), popup)
@@ -504,13 +514,14 @@ func show_weapons(selected := "") -> void:
 		i += 1
 	var w := DataRegistry.get_def("weapons", selected)
 	var locked := int(w.min_level) > level
-	paragraph("%s%s\n%s\nDano %d   Alcance %d   Intervalo %.1f s" % [w.name,
+	var damage := CharacterRules.hearts_text(int(w.damage)) + (" x%d" % int(w.pellets) if int(w.pellets) > 1 else "")
+	paragraph("%s%s\n%s\nDano %s  Alcance %d  Intervalo %.1f s  Alcoolismo %d" % [w.name,
 		"   (nível %d)" % int(w.min_level) if locked else "", w.description,
-		roundi(float(w.damage) * float(w.mult) * int(w.pellets)), int(w.range), float(w.interval)],
+		damage, int(w.range), float(w.interval), int(w.cost)],
 		Vector2(40, 196), Vector2(560, 70), popup)
 	for slot in 2:
 		var here: bool = equipped[slot] == selected
-		var b := button("Arma %d%s" % [slot + 1, " (em uso)" if here else ""], Vector2(40 + slot * 170, 304),
+		var b := button("Em uso" if here else "Arma %d" % (slot + 1), Vector2(40 + slot * 170, 304),
 			Vector2(160, 36), equip_weapon.bind(selected, slot), popup)
 		b.disabled = here or locked
 	button("Fechar", Vector2(488, 304), Vector2(112, 36), close_popup, popup).grab_focus()

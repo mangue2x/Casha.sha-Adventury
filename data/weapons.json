@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "weapons",
   "owner_agent": 6,
-  "note": "kind: corpo ou projetil. stat: fisico ou magico. mult multiplica o ataque total. element 'afinidade' usa a afinidade do personagem. specialties: especialidades de origem que dão bônus. sprite: assets/weapons/mao, virado para a direita. Ataque: assets/weapons/ataque, 12 quadros de 32x32 com o cabo em (10,16); strike_frame é o quadro do golpe e muzzle, a distância do cabo à ponta.",
+  "note": "kind: corpo ou projetil. stat: fisico ou magico. damage em meios corações por acerto. cost é o Alcoolismo gasto por disparo. strength diz quanto da Força entra no dano. element 'afinidade' usa a afinidade do personagem. specialties: especialidades de origem que dão bônus. sprite: assets/weapons/mao, virado para a direita. Ataque: assets/weapons/ataque, 12 quadros de 32x32 com o cabo em (10,16); strike_frame é o quadro do golpe e muzzle, a distância do cabo à ponta.",
   "entries": [
     {
       "id": "espada",
@@ -13,8 +13,7 @@
       "min_level": 1,
       "kind": "corpo",
       "stat": "fisico",
-      "damage": 12,
-      "mult": 1,
+      "damage": 2,
       "range": 26,
       "interval": 0.6,
       "arc": 130,
@@ -32,7 +31,9 @@
       ],
       "sprite": "espada",
       "muzzle": 13,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 0,
+      "strength": 1
     },
     {
       "id": "martelo",
@@ -43,8 +44,7 @@
       "min_level": 1,
       "kind": "corpo",
       "stat": "fisico",
-      "damage": 18,
-      "mult": 1.4,
+      "damage": 4,
       "range": 24,
       "interval": 1.1,
       "arc": 160,
@@ -60,7 +60,9 @@
       ],
       "sprite": "martelo",
       "muzzle": 12,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 0,
+      "strength": 1
     },
     {
       "id": "besta",
@@ -71,8 +73,7 @@
       "min_level": 1,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 10,
-      "mult": 1,
+      "damage": 2,
       "range": 115,
       "interval": 0.8,
       "arc": 0,
@@ -88,7 +89,9 @@
       ],
       "sprite": "besta",
       "muzzle": 11,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 2,
+      "strength": 1
     },
     {
       "id": "varinha",
@@ -99,8 +102,7 @@
       "min_level": 1,
       "kind": "projetil",
       "stat": "magico",
-      "damage": 8,
-      "mult": 1,
+      "damage": 3,
       "range": 90,
       "interval": 1,
       "arc": 0,
@@ -116,7 +118,9 @@
       ],
       "sprite": "varinha",
       "muzzle": 11,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 5,
+      "strength": 1
     },
     {
       "id": "pistola",
@@ -127,8 +131,7 @@
       "min_level": 1,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 8,
-      "mult": 0.7,
+      "damage": 1,
       "range": 85,
       "interval": 0.5,
       "arc": 0,
@@ -142,7 +145,9 @@
       "specialties": [],
       "sprite": "pistola",
       "muzzle": 9,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 1,
+      "strength": 1
     },
     {
       "id": "machadinha",
@@ -153,8 +158,7 @@
       "min_level": 2,
       "kind": "corpo",
       "stat": "fisico",
-      "damage": 10,
-      "mult": 0.75,
+      "damage": 1,
       "range": 22,
       "interval": 0.42,
       "arc": 110,
@@ -168,7 +172,9 @@
       "specialties": [],
       "sprite": "machadinha",
       "muzzle": 10,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 0,
+      "strength": 1
     },
     {
       "id": "tridente",
@@ -179,8 +185,7 @@
       "min_level": 2,
       "kind": "corpo",
       "stat": "fisico",
-      "damage": 13,
-      "mult": 1,
+      "damage": 2,
       "range": 38,
       "interval": 0.7,
       "arc": 50,
@@ -194,7 +199,9 @@
       "specialties": [],
       "sprite": "tridente",
       "muzzle": 12,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 0,
+      "strength": 1
     },
     {
       "id": "revolver",
@@ -205,8 +212,7 @@
       "min_level": 2,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 14,
-      "mult": 1.1,
+      "damage": 3,
       "range": 100,
       "interval": 1,
       "arc": 0,
@@ -220,7 +226,9 @@
       "specialties": [],
       "sprite": "revolver",
       "muzzle": 10,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 2,
+      "strength": 1
     },
     {
       "id": "escopeta",
@@ -231,8 +239,7 @@
       "min_level": 3,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 14,
-      "mult": 0.3,
+      "damage": 1,
       "range": 65,
       "interval": 1.1,
       "arc": 0,
@@ -246,7 +253,9 @@
       "specialties": [],
       "sprite": "escopeta",
       "muzzle": 13,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 4,
+      "strength": 0
     },
     {
       "id": "submetralhadora",
@@ -257,8 +266,7 @@
       "min_level": 3,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 10,
-      "mult": 0.28,
+      "damage": 1,
       "range": 85,
       "interval": 0.2,
       "arc": 0,
@@ -272,7 +280,9 @@
       "specialties": [],
       "sprite": "submetralhadora",
       "muzzle": 11,
-      "strike_frame": 3
+      "strike_frame": 3,
+      "cost": 1,
+      "strength": 0
     },
     {
       "id": "rifle",
@@ -283,8 +293,7 @@
       "min_level": 4,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 18,
-      "mult": 1.4,
+      "damage": 4,
       "range": 160,
       "interval": 1.4,
       "arc": 0,
@@ -298,7 +307,9 @@
       "specialties": [],
       "sprite": "rifle",
       "muzzle": 12,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 4,
+      "strength": 1
     },
     {
       "id": "lancador",
@@ -309,8 +320,7 @@
       "min_level": 5,
       "kind": "projetil",
       "stat": "fisico",
-      "damage": 16,
-      "mult": 1.1,
+      "damage": 4,
       "range": 100,
       "interval": 1.6,
       "arc": 0,
@@ -324,7 +334,9 @@
       "specialties": [],
       "sprite": "lancador",
       "muzzle": 10,
-      "strike_frame": 4
+      "strike_frame": 4,
+      "cost": 6,
+      "strength": 1
     }
   ]
 }

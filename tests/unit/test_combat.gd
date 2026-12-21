@@ -126,8 +126,8 @@ func test_every_enemy_can_hurt() -> void:
 		var lowest := 1.0e9
 		for i in 160:
 			_run(0.05)
-			lowest = minf(lowest, _combat().player(pid).hp)
-		check(lowest < _combat().player(pid).max_hp, type + " não causou dano")
+			lowest = minf(lowest, _combat().player(pid).hp + _combat().player(pid).shield)
+		check(lowest < _combat().player(pid).max_hp + _combat().player(pid).max_shield, type + " não causou dano")
 		_leave()
 
 
@@ -136,10 +136,51 @@ func test_dodge_avoids_damage() -> void:
 	var full: float = _combat().player(pid).hp
 	_send(pid, "world.dodge")
 	_combat()._hurt_player(pid, 1, 50.0, "")
+	check_eq(_combat().player(pid).shield, float(_combat().player(pid).max_shield), "esquiva não poupou o escudo")
 	check_eq(_combat().player(pid).hp, full, "esquiva não evitou o dano")
 	_run(1.0)
 	_combat()._hurt_player(pid, 1, 50.0, "")
 	check(_combat().player(pid).hp < full, "dano não aplicado")
+	_leave()
+
+
+func test_shield_takes_damage_first_and_comes_back() -> void:
+	var pid := _enter()
+	var p: Dictionary = _combat().player(pid)
+	var full: float = p.max_shield
+	_sheet(pid).identity.bonus.resistance_pct = 0
+	_combat()._hurt_player(pid, 1, full - 1.0, "")
+	check_eq([p.shield, p.hp], [1.0, float(p.max_hp)], "o escudo vem antes da vida")
+	p.grace = 0.0
+	_combat()._hurt_player(pid, 1, 3.0, "")
+	check_eq([p.shield, p.hp], [0.0, p.max_hp - 2.0], "o resto do golpe passa para a vida")
+	_run(4.5)
+	check_eq(p.shield, 0.0, "recarregou cedo demais")
+	_run(1.6)
+	check(p.shield > 1.0 and p.shield < 3.0, "recarga de 1 escudo por segundo: %s" % p.shield)
+	_run(6.0)
+	check_eq([p.shield, p.hp], [full, p.max_hp - 2.0], "a vida não volta sozinha")
+	_leave()
+
+
+func test_shots_spend_alcoholism() -> void:
+	var pid := _enter("besta")
+	var p: Dictionary = _combat().player(pid)
+	var eid: String = _combat().spawn_enemy("golem", _pos(pid) + Vector2(-70, 0))
+	_combat().enemies[eid].hp = 100000
+	_combat().tick(0.05)
+	check_eq([_combat().shots.size(), p.alcoholism], [1, p.max_alcoholism - 2.0], "o tiro custa 2")
+	_combat().shots.clear()
+	p.alcoholism = 1.0
+	p.cooldown = 0.0
+	_combat().enemies[eid].pos = _pos(pid) + Vector2(-20, 0)
+	_combat().tick(0.05)
+	check(_combat().shots.is_empty() and _combat().enemies[eid].hp < 100000, "sem Alcoolismo deveria dar coronhada")
+	check_eq(p.alcoholism, 1.0)
+	_combat().enemies[eid].hp = 1
+	p.cooldown = 0.0
+	_combat().tick(0.05)
+	check_eq(p.alcoholism, 16.0, "a criatura vencida devolve Alcoolismo")
 	_leave()
 
 
