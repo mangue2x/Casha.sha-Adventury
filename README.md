@@ -13,7 +13,7 @@ Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
 assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
 nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 
-## Estado atual — v0.18.0 (Estouro da Horda)
+## Estado atual — v0.19.0 (Invocação)
 
 | O que existe | Status |
 |---|---|

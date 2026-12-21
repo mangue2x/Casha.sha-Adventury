@@ -2,6 +2,11 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.19.0 — Arte própria da Mariapolus e Invocação
+
+- A Mariapolus ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda os detalhes azuis da roupa.
+- Na Invocação ela ergue o cálice, as runas abrem no chão, por baixo de todos, e o anjo sobe do centro. No fim, o anjo desce e as runas se apagam.
+
 ## v0.18.0 — Arte própria do Peludinho e formas do Estouro da Horda
 
 - O Peludinho ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda o colete.

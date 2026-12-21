@@ -1,9 +1,10 @@
 class_name PowerArt
 extends RefCounted
-## Módulo 09 — desenho provisório dos Poderes de Raça, feito por código até as
-## artes próprias chegarem.
+## Módulo 09 — efeitos dos Poderes de Raça que ficam fora do corpo do jogador.
 
-const WINE := Color("b3274d")
+const RUNES := preload("res://assets/effects/runas.png")
+const ANGEL := preload("res://assets/effects/anjo.png")
+const RUNE_STEP := 0.14
 const GOLD := Color("ffcb54")
 
 
@@ -19,8 +20,7 @@ static func icon(power: String) -> Texture2D:
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
 	match p.power:
 		"invocacao":
-			_runes(on, p.zone, float(RacePowers.def("invocacao").mods.zone_px) / 2.0, time)
-			_angel(on, pos + Vector2(0, -38 + sin(time * 3.0) * 2.0))
+			_angel(on, p, time)
 	if p.copied:
 		for i in 3:
 			var t := fposmod(time * 0.8 + i / 3.0, 1.0)
@@ -30,32 +30,27 @@ static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> vo
 			on.draw_rect(Rect2(note + Vector2(2, -5), Vector2(1, 6)), color)
 
 
-## Quadrado de runas com vinho escorrendo das linhas.
-static func _runes(on: CanvasItem, center: Vector2, half: float, time: float) -> void:
-	on.draw_rect(Rect2(center - Vector2(half, half), Vector2(half, half) * 2.0), Color(WINE, 0.16))
-	var inner := half * 0.62
-	for reach: float in [half, inner]:
-		on.draw_rect(Rect2(center - Vector2(reach, reach), Vector2(reach, reach) * 2.0), WINE, false, 2.0)
-	var tips: Array[Vector2] = [Vector2(0, -inner), Vector2(inner, 0), Vector2(0, inner), Vector2(-inner, 0)]
-	for i in 4:
-		on.draw_line(center + tips[i], center + tips[(i + 1) % 4], WINE, 1.0)
-		var corner := center + Vector2(-1 if i % 2 == 0 else 1, -1 if i < 2 else 1) * (half + inner) / 2.0
-		on.draw_line(corner + Vector2(0, -5), corner + Vector2(0, 5), GOLD, 1.0)
-		on.draw_line(corner + Vector2(0, -5), corner + Vector2(4, -1), GOLD, 1.0)
-		on.draw_line(corner + Vector2(0, 1), corner + Vector2(-4, 4), GOLD, 1.0)
-	for i in 14:
-		var t := fposmod(time * 0.5 + i * 0.37, 1.0)
-		var top := center + Vector2(-half + (i % 7 + 0.5) * half * 2.0 / 7.0, -half if i < 7 else inner)
-		on.draw_rect(Rect2(top, Vector2(2, 3.0 + t * 11.0)), Color(WINE, 1.0 - t * 0.7))
+## Camada do chão, por baixo dos personagens: as runas da Invocação abrem, pulsam
+## e se apagam na ordem inversa.
+static func draw_floor(on: CanvasItem, p: Dictionary) -> void:
+	if p.power != "invocacao":
+		return
+	var passed: float = float(RacePowers.def("invocacao").duration) - p.power_left
+	var step := int(passed / RUNE_STEP)
+	if step > 5:
+		step = 4 + int(passed / 0.4) % 2
+	step = clampi(mini(step, int(p.power_left / RUNE_STEP)), 0, 5)
+	on.draw_texture_rect_region(RUNES, Rect2((p.zone - Vector2(40, 40)).round(), Vector2(80, 80)), Rect2(80 * step, 0, 80, 80))
 
 
-static func _angel(on: CanvasItem, pos: Vector2) -> void:
-	for side: float in [-1.0, 1.0]:
-		on.draw_colored_polygon(PackedVector2Array([pos + Vector2(side * 2, 0), pos + Vector2(side * 14, -7),
-			pos + Vector2(side * 12, 1), pos + Vector2(side * 8, 5)]), Color(1, 1, 1, 0.85))
-	on.draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -3), pos + Vector2(5, 9), pos + Vector2(-5, 9)]), Color("f4e7c9"))
-	on.draw_circle(pos + Vector2(0, -4), 3.0, Color("e8b98f"))
-	on.draw_arc(pos + Vector2(0, -9), 3.5, 0.0, TAU, 12, GOLD, 1.0)
+## O anjo sobe do centro quando as runas acendem e desce antes de elas se apagarem.
+static func _angel(on: CanvasItem, p: Dictionary, time: float) -> void:
+	var lit := RUNE_STEP * 6.0
+	var passed: float = float(RacePowers.def("invocacao").duration) - p.power_left
+	var up := clampf(minf(passed - lit, p.power_left - lit) / 0.6, 0.0, 1.0)
+	if up > 0.0:
+		var at: Vector2 = p.zone + Vector2(-16, -16 - up * 34.0 + sin(time * 3.0) * 2.0 * up)
+		on.draw_texture_rect_region(ANGEL, Rect2(at.round(), Vector2(32, 32)), Rect2(32 * (int(time / 0.14) % 4), 0, 32, 32), Color(1, 1, 1, up))
 
 
 ## Bigorna Viva, que pula ao bater, e Drone de Sucata.

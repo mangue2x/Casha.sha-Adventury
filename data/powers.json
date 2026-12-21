@@ -260,7 +260,11 @@
       "scale": [
         1,
         1
-      ]
+      ],
+      "pose": {
+        "sheet": "res://assets/effects/invocacao.png",
+        "frame_ms": 160
+      }
     },
     {
       "id": "mao_leve",

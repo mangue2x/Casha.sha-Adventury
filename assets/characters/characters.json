@@ -372,6 +372,38 @@
           12
         ]
       }
+    },
+    "mariapolus": {
+      "sheet": "assets/characters/mariapolus.png",
+      "portrait": "assets/characters/mariapolus_retrato.png",
+      "columns": 13,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
     }
   },
   "forms": {

@@ -44,10 +44,10 @@ func test_own_sheets_have_the_right_size() -> void:
 
 
 func test_own_art_is_used_and_dyed() -> void:
-	for id: String in ["crianca", "mendigo", "clt", "taroba", "peludinho"]:
+	for id: String in ["crianca", "mendigo", "clt", "taroba", "peludinho", "mariapolus"]:
 		_check_own_art(id)
 	check(PowerArt.icon("choro") != null and PowerArt.icon("robo_lixo") != null, "ícone do poder")
-	check(PowerArt.icon("invocacao") == null, "ícone de quem ainda não tem")
+	check(PowerArt.icon("mao_leve") == null, "ícone de quem ainda não tem")
 
 
 func test_overtime_skins() -> void:

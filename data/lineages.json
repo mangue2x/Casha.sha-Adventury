@@ -186,7 +186,10 @@
         "heal_given_pct": 25,
         "damage_pct": -15
       },
-      "power": "invocacao"
+      "power": "invocacao",
+      "own_cloth": [
+        "#5198e0"
+      ]
     },
     {
       "id": "ratao",

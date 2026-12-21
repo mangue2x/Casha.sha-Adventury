@@ -108,8 +108,11 @@ func _build_stage() -> void:
 	_stage = Node2D.new()
 	add_child(_stage)
 	_build_ground()
+	var ground := Node2D.new()
+	_stage.add_child(ground)
 	_build_objects()
 	_view = CombatView.new()
+	_view.ground = ground
 	_view.bodies = _objects
 	_stage.add_child(_view)
 

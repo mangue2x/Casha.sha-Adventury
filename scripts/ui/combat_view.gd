@@ -10,6 +10,11 @@ const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impa
 
 ## Nó com ordenação por profundidade onde ficam os corpos das criaturas.
 var bodies: Node2D
+## Nó entre o chão e os corpos, onde ficam as runas.
+var ground: Node2D:
+	set(value):
+		ground = value
+		ground.draw.connect(_draw_ground)
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -26,8 +31,16 @@ func refresh(delta: float) -> void:
 		_draw_enemy(e)
 	_draw_shots()
 	queue_redraw()
+	ground.queue_redraw()
 	for fact: Dictionary in _combat.events:
 		_show_fact(fact)
+
+
+func _draw_ground() -> void:
+	for pid: String in _world.player_ids():
+		var p: Dictionary = _combat.player(pid)
+		if p.get("power", "") != "":
+			PowerArt.draw_floor(ground, p)
 
 
 ## Poderes ativos e o círculo de aviso da pancada do chefe, que enche até o golpe.

@@ -51,7 +51,7 @@ static func power_sheet(identity: Dictionary, power: String, after := false) -> 
 	return _dyed(load(path), identity.lineage, identity.appearance.cloth)
 
 
-## Quadros da ligação, com a cor da roupa.
+## Quadros da ligação e da invocação, com a cor da roupa.
 static func call_sheet(identity: Dictionary, path: String) -> Texture2D:
 	return _dyed(load(path), identity.lineage, identity.appearance.cloth)
 

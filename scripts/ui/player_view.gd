@@ -53,6 +53,11 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 			view.sprite_frames.set_animation_speed("ligacao", 0.0)
 			for i in d.call.frames_ms.size():
 				view.sprite_frames.add_frame("ligacao", CharacterSpriteBuilder._cell(CharacterComposer.call_sheet(identity, d.call.sheet), i, 0, 24))
+		if d.has("pose") and own != null and DataRegistry.get_def("lineages", identity.lineage).power == d.id:
+			view.sprite_frames.add_animation("pose")
+			view.sprite_frames.set_animation_speed("pose", 0.0)
+			for i in 4:
+				view.sprite_frames.add_frame("pose", CharacterSpriteBuilder._cell(CharacterComposer.call_sheet(identity, d.pose.sheet), i, 0, 16))
 	view.offset = OFFSET
 	parent.add_child(view)
 	for i in COPIES:
@@ -146,6 +151,9 @@ func refresh(time: float) -> void:
 		play((skin if _is_big(skin) else "") + "queda_down")
 	elif leaving:
 		play(p.after + "_volta")
+	elif _posing(p) and not moving and not attacking:
+		play("pose")
+		frame = mini(3, int((float(RacePowers.def(p.power).duration) - p.power_left) * 1000.0 / float(RacePowers.def(p.power).pose.frame_ms)))
 	elif on_phone:
 		play("ligacao")
 		frame = _call_frame(RacePowers.def(p.power).call, calling)
@@ -171,6 +179,11 @@ func refresh(time: float) -> void:
 		if show_copies:
 			copies[i].position = a.position + Vector2.from_angle(time * 1.5 + TAU * i / copies.size()) * 26.0
 			copies[i].play(animation)
+
+
+## Mariapolus ergue o cálice durante a Invocação, enquanto está parada.
+func _posing(p: Dictionary) -> bool:
+	return sprite_frames.has_animation("pose") and RacePowers.def(p.get("power", "")).has("pose")
 
 
 ## Antes da forma: a montagem dela ou, no Estouro da Horda, a corrida de quatro.
@@ -243,6 +256,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
 		and RacePowers.shape(p).is_empty()
+	held.visible = held.visible and animation != "pose"
 	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
 	if not held.visible:
 		return
