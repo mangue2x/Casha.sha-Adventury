@@ -40,7 +40,7 @@ nova, migração, campos do save coletivo, perfil estável.
 - [ ] Abrir no editor Godot 4.8 no **Windows** e rodar com F5.
 - [ ] Rodar `tools\check.bat` no Windows.
 - [ ] Exportar APK e abrir em Android (Módulo 10, Fase 2+).
-- [ ] Exportar para iOS no Mac/Xcode e abrir no iPhone 15 (Módulo 10).
+- [x] Exportar para iOS e abrir em um iPhone com iOS 18.1 (2026-12-21, IPA do GitHub Actions instalado pelo Sideloadly).
 - [ ] Testes de rede local em dois aparelhos (Módulo 02, Fase 2).
 - [ ] Medir FPS, memória e bateria em aparelho real (Módulo 10).
 
