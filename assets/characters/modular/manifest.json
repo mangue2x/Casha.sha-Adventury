@@ -1,0 +1,550 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "directions": [
+    "down",
+    "up",
+    "right",
+    "left"
+  ],
+  "base_columns": [
+    "idle_0",
+    "idle_1",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+  ],
+  "action_columns": [
+    "atacar_0",
+    "atacar_1",
+    "atacar_2",
+    "dano_0",
+    "queda_0",
+    "queda_1",
+    "pocao_0",
+    "pocao_1",
+    "item_0",
+    "item_1"
+  ],
+  "layer_order": [
+    "acessorio_tras",
+    "corpo",
+    "roupa",
+    "rosto",
+    "cabelo",
+    "chapeu",
+    "raca",
+    "acessorio_frente",
+    "gesto"
+  ],
+  "options": {
+    "corpo": {
+      "humano": {
+        "corpo": {
+          "base": "assets/characters/modular/corpo/humano_corpo.png",
+          "actions": "assets/characters/modular/corpo/humano_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/corpo/humano_raca.png",
+          "actions": "assets/characters/modular/corpo/humano_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/corpo/humano_rosto.png",
+          "actions": "assets/characters/modular/corpo/humano_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/corpo/humano_gesto_acoes.png"
+        }
+      },
+      "sylvan": {
+        "corpo": {
+          "base": "assets/characters/modular/corpo/sylvan_corpo.png",
+          "actions": "assets/characters/modular/corpo/sylvan_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/corpo/sylvan_raca.png",
+          "actions": "assets/characters/modular/corpo/sylvan_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/corpo/sylvan_rosto.png",
+          "actions": "assets/characters/modular/corpo/sylvan_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/corpo/sylvan_gesto_acoes.png"
+        }
+      },
+      "feral": {
+        "corpo": {
+          "base": "assets/characters/modular/corpo/feral_corpo.png",
+          "actions": "assets/characters/modular/corpo/feral_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/corpo/feral_raca.png",
+          "actions": "assets/characters/modular/corpo/feral_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/corpo/feral_rosto.png",
+          "actions": "assets/characters/modular/corpo/feral_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/corpo/feral_gesto_acoes.png"
+        }
+      },
+      "aquaris": {
+        "corpo": {
+          "base": "assets/characters/modular/corpo/aquaris_corpo.png",
+          "actions": "assets/characters/modular/corpo/aquaris_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/corpo/aquaris_raca.png",
+          "actions": "assets/characters/modular/corpo/aquaris_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/corpo/aquaris_rosto.png",
+          "actions": "assets/characters/modular/corpo/aquaris_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/corpo/aquaris_gesto_acoes.png"
+        }
+      },
+      "terrano": {
+        "corpo": {
+          "base": "assets/characters/modular/corpo/terrano_corpo.png",
+          "actions": "assets/characters/modular/corpo/terrano_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/corpo/terrano_raca.png",
+          "actions": "assets/characters/modular/corpo/terrano_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/corpo/terrano_rosto.png",
+          "actions": "assets/characters/modular/corpo/terrano_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/corpo/terrano_gesto_acoes.png"
+        }
+      },
+      "umbrano": {
+        "corpo": {
+          "base": "assets/characters/modular/corpo/umbrano_corpo.png",
+          "actions": "assets/characters/modular/corpo/umbrano_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/corpo/umbrano_raca.png",
+          "actions": "assets/characters/modular/corpo/umbrano_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/corpo/umbrano_rosto.png",
+          "actions": "assets/characters/modular/corpo/umbrano_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/corpo/umbrano_gesto_acoes.png"
+        }
+      }
+    },
+    "pele": {
+      "humano_claro": {
+        "corpo": {
+          "base": "assets/characters/modular/pele/humano_claro_corpo.png",
+          "actions": "assets/characters/modular/pele/humano_claro_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/pele/humano_claro_raca.png",
+          "actions": "assets/characters/modular/pele/humano_claro_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/pele/humano_claro_rosto.png",
+          "actions": "assets/characters/modular/pele/humano_claro_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/pele/humano_claro_gesto_acoes.png"
+        }
+      },
+      "humano_medio": {
+        "corpo": {
+          "base": "assets/characters/modular/pele/humano_medio_corpo.png",
+          "actions": "assets/characters/modular/pele/humano_medio_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/pele/humano_medio_raca.png",
+          "actions": "assets/characters/modular/pele/humano_medio_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/pele/humano_medio_rosto.png",
+          "actions": "assets/characters/modular/pele/humano_medio_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/pele/humano_medio_gesto_acoes.png"
+        }
+      },
+      "humano_escuro": {
+        "corpo": {
+          "base": "assets/characters/modular/pele/humano_escuro_corpo.png",
+          "actions": "assets/characters/modular/pele/humano_escuro_corpo_acoes.png"
+        },
+        "raca": {
+          "base": "assets/characters/modular/pele/humano_escuro_raca.png",
+          "actions": "assets/characters/modular/pele/humano_escuro_raca_acoes.png"
+        },
+        "rosto": {
+          "base": "assets/characters/modular/pele/humano_escuro_rosto.png",
+          "actions": "assets/characters/modular/pele/humano_escuro_rosto_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/pele/humano_escuro_gesto_acoes.png"
+        }
+      }
+    },
+    "cabelo": {
+      "curto": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/curto_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/curto_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/curto_gesto_acoes.png"
+        }
+      },
+      "longo": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/longo_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/longo_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/longo_gesto_acoes.png"
+        }
+      },
+      "espetado": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/espetado_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/espetado_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/espetado_gesto_acoes.png"
+        }
+      },
+      "careca": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/careca_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/careca_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/careca_gesto_acoes.png"
+        }
+      },
+      "ondulado": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/ondulado_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/ondulado_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/ondulado_gesto_acoes.png"
+        }
+      },
+      "tranca": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/tranca_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/tranca_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/tranca_gesto_acoes.png"
+        }
+      },
+      "coque": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/coque_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/coque_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/coque_gesto_acoes.png"
+        }
+      },
+      "moicano": {
+        "cabelo": {
+          "base": "assets/characters/modular/cabelo/moicano_cabelo.png",
+          "actions": "assets/characters/modular/cabelo/moicano_cabelo_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/cabelo/moicano_gesto_acoes.png"
+        }
+      }
+    },
+    "roupa": {
+      "tunica": {
+        "roupa": {
+          "base": "assets/characters/modular/roupa/tunica_roupa.png",
+          "actions": "assets/characters/modular/roupa/tunica_roupa_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/roupa/tunica_gesto_acoes.png"
+        }
+      },
+      "manto": {
+        "roupa": {
+          "base": "assets/characters/modular/roupa/manto_roupa.png",
+          "actions": "assets/characters/modular/roupa/manto_roupa_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/roupa/manto_gesto_acoes.png"
+        }
+      },
+      "armadura": {
+        "roupa": {
+          "base": "assets/characters/modular/roupa/armadura_roupa.png",
+          "actions": "assets/characters/modular/roupa/armadura_roupa_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/roupa/armadura_gesto_acoes.png"
+        }
+      },
+      "colete": {
+        "roupa": {
+          "base": "assets/characters/modular/roupa/colete_roupa.png",
+          "actions": "assets/characters/modular/roupa/colete_roupa_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/roupa/colete_gesto_acoes.png"
+        }
+      }
+    },
+    "chapeu": {
+      "capuz": {
+        "chapeu": {
+          "base": "assets/characters/modular/chapeu/capuz_chapeu.png",
+          "actions": "assets/characters/modular/chapeu/capuz_chapeu_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/chapeu/capuz_gesto_acoes.png"
+        }
+      },
+      "elmo": {
+        "chapeu": {
+          "base": "assets/characters/modular/chapeu/elmo_chapeu.png",
+          "actions": "assets/characters/modular/chapeu/elmo_chapeu_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/chapeu/elmo_gesto_acoes.png"
+        }
+      },
+      "chapeu": {
+        "chapeu": {
+          "base": "assets/characters/modular/chapeu/chapeu_chapeu.png",
+          "actions": "assets/characters/modular/chapeu/chapeu_chapeu_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/chapeu/chapeu_gesto_acoes.png"
+        }
+      },
+      "chapeu_mago": {
+        "chapeu": {
+          "base": "assets/characters/modular/chapeu/chapeu_mago_chapeu.png",
+          "actions": "assets/characters/modular/chapeu/chapeu_mago_chapeu_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/chapeu/chapeu_mago_gesto_acoes.png"
+        }
+      }
+    },
+    "acessorio": {
+      "cachecol": {
+        "acessorio_tras": {
+          "base": "assets/characters/modular/acessorio/cachecol_acessorio_tras.png",
+          "actions": "assets/characters/modular/acessorio/cachecol_acessorio_tras_acoes.png"
+        },
+        "acessorio_frente": {
+          "base": "assets/characters/modular/acessorio/cachecol_acessorio_frente.png",
+          "actions": "assets/characters/modular/acessorio/cachecol_acessorio_frente_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/acessorio/cachecol_gesto_acoes.png"
+        }
+      },
+      "capa": {
+        "acessorio_tras": {
+          "base": "assets/characters/modular/acessorio/capa_acessorio_tras.png",
+          "actions": "assets/characters/modular/acessorio/capa_acessorio_tras_acoes.png"
+        },
+        "acessorio_frente": {
+          "base": "assets/characters/modular/acessorio/capa_acessorio_frente.png",
+          "actions": "assets/characters/modular/acessorio/capa_acessorio_frente_acoes.png"
+        },
+        "gesto": {
+          "actions": "assets/characters/modular/acessorio/capa_gesto_acoes.png"
+        }
+      }
+    }
+  },
+  "palettes": {
+    "skin": {
+      "humano_claro": [
+        "#f2c08f",
+        "#d08f5f"
+      ],
+      "humano_medio": [
+        "#d99560",
+        "#a8683c"
+      ],
+      "humano_escuro": [
+        "#8f5634",
+        "#6a3a22"
+      ],
+      "sylvan": [
+        "#e8d59a",
+        "#b9a462"
+      ],
+      "terrano": [
+        "#b88a64",
+        "#8a6244"
+      ],
+      "umbrano": [
+        "#9b88c9",
+        "#6f5c9e"
+      ],
+      "feral": [
+        "#e0a872",
+        "#b07644"
+      ],
+      "aquaris": [
+        "#8fd0d8",
+        "#5c9fb0"
+      ]
+    },
+    "hair": {
+      "preto": [
+        "#3a3148",
+        "#241d30",
+        "#5a4e6e"
+      ],
+      "castanho": [
+        "#7a4a2a",
+        "#55311b",
+        "#a06a3e"
+      ],
+      "ruivo": [
+        "#d2553a",
+        "#9c3426",
+        "#f08a5a"
+      ],
+      "loiro": [
+        "#f0c850",
+        "#c0922c",
+        "#fff09a"
+      ],
+      "branco": [
+        "#e6e2ee",
+        "#b4aec8",
+        "#ffffff"
+      ],
+      "verde": [
+        "#5aa84a",
+        "#3a7a34",
+        "#8ad46a"
+      ],
+      "azul": [
+        "#3e6fd0",
+        "#2a4a96",
+        "#6a9ef0"
+      ],
+      "rosa": [
+        "#e0609a",
+        "#a83a70",
+        "#ff9ac4"
+      ]
+    },
+    "cloth": {
+      "vermelho": [
+        "#d63a3a",
+        "#9c2430",
+        "#f06a5a",
+        "#f2d04a"
+      ],
+      "azul": [
+        "#3a64c8",
+        "#263f8a",
+        "#5e8ae8",
+        "#e8b84a"
+      ],
+      "verde": [
+        "#4a9a48",
+        "#2f6a34",
+        "#74c25e",
+        "#d8b04a"
+      ],
+      "roxo": [
+        "#7a4ab0",
+        "#4f2e7c",
+        "#a272d6",
+        "#e0c060"
+      ],
+      "marrom": [
+        "#8a6a3a",
+        "#5e4526",
+        "#b08c52",
+        "#d8c06a"
+      ],
+      "cinza": [
+        "#8a90a6",
+        "#5c6178",
+        "#c0c6d8",
+        "#e8c24a"
+      ],
+      "teal": [
+        "#2e9a9a",
+        "#1e6a70",
+        "#5ac8c0",
+        "#f2a24a"
+      ]
+    },
+    "gear": {
+      "ferro": [
+        "#9aa2b8",
+        "#646a82",
+        "#d8deec"
+      ],
+      "couro": [
+        "#9a6a3a",
+        "#6a4424",
+        "#c4925a"
+      ],
+      "vermelho": [
+        "#d24a4a",
+        "#962a34",
+        "#f27a6a"
+      ],
+      "palha": [
+        "#c8a050",
+        "#94702e",
+        "#ecd28a"
+      ],
+      "roxo": [
+        "#6a4ab0",
+        "#45307c",
+        "#9a7ad8"
+      ],
+      "verde": [
+        "#4a8a4a",
+        "#2e5e34",
+        "#7ab86a"
+      ]
+    },
+    "outline": "#1b1424",
+    "blush": "#f08aa8"
+  },
+  "palette_roles": {
+    "S": "skin base",
+    "s": "skin shadow",
+    "H": "hair base",
+    "h": "hair shadow",
+    "L": "hair light",
+    "C": "cloth base",
+    "c": "cloth shadow",
+    "K": "cloth light",
+    "A": "cloth accent",
+    "G": "gear base",
+    "g": "gear shadow",
+    "Y": "gear light"
+  }
+}

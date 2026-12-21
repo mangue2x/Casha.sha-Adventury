@@ -1,0 +1,136 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "directions": [
+    "down",
+    "up",
+    "right",
+    "left"
+  ],
+  "base_columns": [
+    "idle_0",
+    "idle_1",
+    "walk_0",
+    "walk_1",
+    "walk_2",
+    "walk_3"
+  ],
+  "action_columns": [
+    "atacar_0",
+    "atacar_1",
+    "atacar_2",
+    "dano_0",
+    "queda_0",
+    "queda_1",
+    "pocao_0",
+    "pocao_1",
+    "item_0",
+    "item_1"
+  ],
+  "sprites": {
+    "humano": {
+      "base": "humano.png",
+      "actions": "humano_acoes.png",
+      "config": {
+        "id": "aprendiz_ardor",
+        "race": "humano",
+        "skin": "humano_medio",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "headwear": "nenhum",
+        "outfit": "tunica",
+        "cloth": "vermelho",
+        "gear": "ferro",
+        "accessory": "nenhum",
+        "eye": "preto"
+      }
+    },
+    "sylvan": {
+      "base": "sylvan.png",
+      "actions": "sylvan_acoes.png",
+      "config": {
+        "id": "aprendiz_ardor",
+        "race": "sylvan",
+        "skin": "sylvan",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "headwear": "nenhum",
+        "outfit": "tunica",
+        "cloth": "vermelho",
+        "gear": "ferro",
+        "accessory": "nenhum",
+        "eye": "preto"
+      }
+    },
+    "feral": {
+      "base": "feral.png",
+      "actions": "feral_acoes.png",
+      "config": {
+        "id": "aprendiz_ardor",
+        "race": "feral",
+        "skin": "feral",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "headwear": "nenhum",
+        "outfit": "tunica",
+        "cloth": "vermelho",
+        "gear": "ferro",
+        "accessory": "nenhum",
+        "eye": "preto"
+      }
+    },
+    "aquaris": {
+      "base": "aquaris.png",
+      "actions": "aquaris_acoes.png",
+      "config": {
+        "id": "aprendiz_ardor",
+        "race": "aquaris",
+        "skin": "aquaris",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "headwear": "nenhum",
+        "outfit": "tunica",
+        "cloth": "vermelho",
+        "gear": "ferro",
+        "accessory": "nenhum",
+        "eye": "preto"
+      }
+    },
+    "terrano": {
+      "base": "terrano.png",
+      "actions": "terrano_acoes.png",
+      "config": {
+        "id": "aprendiz_ardor",
+        "race": "terrano",
+        "skin": "terrano",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "headwear": "nenhum",
+        "outfit": "tunica",
+        "cloth": "vermelho",
+        "gear": "ferro",
+        "accessory": "nenhum",
+        "eye": "preto"
+      }
+    },
+    "umbrano": {
+      "base": "umbrano.png",
+      "actions": "umbrano_acoes.png",
+      "config": {
+        "id": "aprendiz_ardor",
+        "race": "umbrano",
+        "skin": "umbrano",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "headwear": "nenhum",
+        "outfit": "tunica",
+        "cloth": "vermelho",
+        "gear": "ferro",
+        "accessory": "nenhum",
+        "eye": "brilho"
+      }
+    }
+  }
+}

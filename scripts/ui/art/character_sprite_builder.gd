@@ -48,3 +48,29 @@ static func direction_from_vector(v: Vector2, fallback: String = "down") -> Stri
 	if absf(v.x) > absf(v.y):
 		return "right" if v.x > 0.0 else "left"
 	return "down" if v.y > 0.0 else "up"
+
+
+## Folha de ações de 160×64. As animações não repetem.
+static func build_actions(sheet: Texture2D) -> SpriteFrames:
+	if sheet == null or Vector2i(sheet.get_size()) != Vector2i(160, 64):
+		push_error("CharacterSpriteBuilder: folha de ações inválida")
+		return null
+	var specs := {
+		"atacar": [0, 3, 10.0], "dano": [3, 1, 10.0],
+		"queda": [4, 2, 6.0], "pocao": [6, 2, 6.0], "item": [8, 2, 6.0],
+	}
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	for row in DIRECTIONS.size():
+		for action in specs:
+			var spec: Array = specs[action]
+			var name := StringName("%s_%s" % [action, DIRECTIONS[row]])
+			frames.add_animation(name)
+			frames.set_animation_speed(name, spec[2])
+			frames.set_animation_loop(name, false)
+			for offset in int(spec[1]):
+				var atlas := AtlasTexture.new()
+				atlas.atlas = sheet
+				atlas.region = Rect2((int(spec[0]) + offset) * 16, row * 16, 16, 16)
+				frames.add_frame(name, atlas)
+	return frames

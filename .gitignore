@@ -16,3 +16,6 @@ export_presets.cfg.local
 Thumbs.db
 *.swp
 /previews/
+
+__pycache__/
+*.pyc
