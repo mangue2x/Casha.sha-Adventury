@@ -1,0 +1,108 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "sprites": {
+    "pocao_fogo": {
+      "file": "assets/potions/pocao_fogo.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_agua": {
+      "file": "assets/potions/pocao_agua.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_natureza": {
+      "file": "assets/potions/pocao_natureza.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_sombra": {
+      "file": "assets/potions/pocao_sombra.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_terra": {
+      "file": "assets/potions/pocao_terra.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_ar": {
+      "file": "assets/potions/pocao_ar.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_luz": {
+      "file": "assets/potions/pocao_luz.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_gelo": {
+      "file": "assets/potions/pocao_gelo.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_eletricidade": {
+      "file": "assets/potions/pocao_eletricidade.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "pocao_metal": {
+      "file": "assets/potions/pocao_metal.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    }
+  }
+}

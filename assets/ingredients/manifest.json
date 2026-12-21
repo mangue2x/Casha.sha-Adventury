@@ -1,0 +1,108 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "sprites": {
+    "folha_lunar": {
+      "file": "assets/ingredients/folha_lunar.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "cogumelo_ambar": {
+      "file": "assets/ingredients/cogumelo_ambar.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "cristal_violeta": {
+      "file": "assets/ingredients/cristal_violeta.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "semente_faisca": {
+      "file": "assets/ingredients/semente_faisca.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "concha_azul": {
+      "file": "assets/ingredients/concha_azul.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "raiz_carmim": {
+      "file": "assets/ingredients/raiz_carmim.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "flor_dourada": {
+      "file": "assets/ingredients/flor_dourada.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "mineral_cinza": {
+      "file": "assets/ingredients/mineral_cinza.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "baga_noturna": {
+      "file": "assets/ingredients/baga_noturna.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "sal_de_vento": {
+      "file": "assets/ingredients/sal_de_vento.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    }
+  }
+}

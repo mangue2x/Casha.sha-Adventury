@@ -1,0 +1,88 @@
+{
+  "frame_size": [
+    16,
+    16
+  ],
+  "sprites": {
+    "espada": {
+      "file": "assets/weapons/espada.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "lanca": {
+      "file": "assets/weapons/lanca.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "arco": {
+      "file": "assets/weapons/arco.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "cajado": {
+      "file": "assets/weapons/cajado.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "adaga": {
+      "file": "assets/weapons/adaga.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "machado": {
+      "file": "assets/weapons/machado.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "martelo": {
+      "file": "assets/weapons/martelo.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    },
+    "cimitarra": {
+      "file": "assets/weapons/cimitarra.png",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "layers": []
+    }
+  }
+}
