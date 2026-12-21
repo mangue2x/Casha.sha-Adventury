@@ -78,3 +78,20 @@ func test_metadata_matches_lineages() -> void:
 		var identity := {"race": l.body, "appearance": l.appearance}
 		check(CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity)) != null, l.id)
 		check(CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)) != null, l.id)
+
+
+func test_every_look_option_changes_the_sprite() -> void:
+	var look := {}
+	for part: String in Ritual.LOOK:
+		look[part] = Ritual.LOOK[part][0]
+	look.hat = "chapeu"
+	look.outfit = "armadura"
+	for part: String in Ritual.LOOK:
+		var seen := {}
+		for option: String in Ritual.LOOK[part]:
+			var identity := {"race": "humano", "appearance": look.merged({part: option}, true)}
+			if part == "skin" and not option.begins_with("humano"):
+				identity.race = option
+			seen[hash(CharacterComposer.base_sheet(identity).get_image().get_data())] = true
+			check(CharacterComposer.action_sheet(identity) != null, option)
+		check_eq(seen.size(), Ritual.LOOK[part].size(), part)

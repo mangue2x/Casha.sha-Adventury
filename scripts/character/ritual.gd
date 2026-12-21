@@ -9,6 +9,18 @@ const HAIRS: Array[String] = ["curto", "longo", "espetado", "careca", "ondulado"
 	"franja", "disfarce"]
 const HAIR_COLORS: Array[String] = ["preto", "castanho", "ruivo", "loiro", "branco", "verde", "azul", "rosa"]
 const CLOTHS: Array[String] = ["vermelho", "azul", "verde", "roxo", "marrom", "cinza", "teal"]
+## Aparência do Personalizável: tudo o que as camadas de sprite oferecem.
+const LOOK := {
+	"skin": ["humano_claro", "humano_medio", "humano_escuro", "sylvan", "terrano", "umbrano", "feral", "aquaris"],
+	"hair": HAIRS,
+	"hair_color": HAIR_COLORS,
+	"eye": ["preto", "brilho", "azul"],
+	"hat": ["nenhum", "capuz", "elmo", "chapeu", "chapeu_mago"],
+	"outfit": ["tunica", "manto", "armadura", "colete"],
+	"cloth": CLOTHS,
+	"accessory": ["nenhum", "cachecol", "capa"],
+	"gear": ["ferro", "couro", "vermelho", "palha", "roxo", "verde"],
+}
 const CLASS_OUTFIT := {
 	"guerreiro": "armadura", "guardiao": "armadura", "alquimista": "manto",
 	"espiritualista": "manto", "arcanista": "manto", "curandeiro": "tunica",
@@ -42,9 +54,16 @@ static func clean_name(raw: String) -> String:
 	return name
 
 
-## Retorna { identity, attributes, biography }. Sem `lineage_id`, a linhagem
+## Aparência completa e só com opções que existem?
+static func is_look(look: Variant) -> bool:
+	return typeof(look) == TYPE_DICTIONARY and look.size() == LOOK.size() \
+		and LOOK.keys().all(func(part: String) -> bool: return look.get(part) is String and look[part] in LOOK[part])
+
+
+## Retorna { identity, attributes, biography }. Com `look`, cria um
+## Personalizável: a aparência é a escolhida e a linhagem é sorteada. Sem `lineage_id`, a linhagem
 ## também é sorteada.
-static func perform(name: String, ritual_seed: int, lineage_id := "") -> Dictionary:
+static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%s" % [ritual_seed, name])
 	var rarity := _weighted(rng, DataRegistry.list_defs("family_rarities"), "chance_bp")
@@ -80,6 +99,10 @@ static func perform(name: String, ritual_seed: int, lineage_id := "") -> Diction
 		},
 		"appearance": (lineage.appearance as Dictionary).duplicate(),
 	}
+	if not look.is_empty():
+		var skin := str(look.skin)
+		identity.merge({"custom": true, "appearance": look.duplicate(), "passive": lineage.passive, "power": lineage.power,
+			"race": "humano" if skin.begins_with("humano") else skin}, true)
 	var biography := " ".join(PackedStringArray([
 		OPENINGS[rng.randi_range(0, OPENINGS.size() - 1)] % [name, region.name],
 		"%s." % (str(talent.text).left(1).to_upper() + str(talent.text).substr(1)),

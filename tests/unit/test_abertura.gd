@@ -27,7 +27,7 @@ func test_title_to_character_sheet() -> void:
 		field.text_submitted.emit(field.text)
 		check(not character.has_character(pid), "aceitou nome curto")
 		var cards: Array = scene.root.get_children().filter(func(c: Node) -> bool: return c is Button and c.text == "")
-		check_eq(cards.size(), DataRegistry.list_ids("lineages").size(), "cartões de personagem")
+		check_eq(cards.size(), DataRegistry.list_ids("lineages").size() + 1, "cartões de personagem")
 		(cards[6] as Button).pressed.emit()
 		field.text = "Arnaldo"
 		field.text_submitted.emit(field.text)
@@ -47,6 +47,8 @@ func test_title_to_character_sheet() -> void:
 		character.sheet(pid).progression.points = 1
 		scene.interact()
 		check(scene.popup != null, "ficha não abriu")
+		scene.next_cloth()
+		check(character.sheet(pid).identity.appearance.cloth != DataRegistry.get_def("lineages", "ratao").appearance.cloth, "não trocou a cor")
 		var before := int(character.sheet(pid).progression.attributes.vit)
 		scene.spend_point("vit")
 		check_eq(int(character.sheet(pid).progression.attributes.vit), before + 1)
@@ -74,3 +76,42 @@ func test_title_to_character_sheet() -> void:
 			for f in DirAccess.get_files_at(dir):
 				DirAccess.remove_absolute(dir + "/" + f)
 			DirAccess.remove_absolute(dir)
+
+
+func test_custom_character_from_look_to_build() -> void:
+	var pid := GameSession.local_player_id
+	var character := ModuleRegistry.get_module("character")
+	var save := ModuleRegistry.get_module("save")
+	var scene: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
+	scene.create_campaign()
+	var cid: String = save.campaign.get("campaign_id", "")
+	scene._name = "Tonho"
+	scene.show_look()
+	for part: String in Ritual.LOOK:
+		for i in Ritual.LOOK[part].size():
+			scene._turn_look(part, 1)
+	var look: Dictionary = scene._look.duplicate()
+	for child in scene.root.get_children():
+		if child is Button and child.text == "Iniciar ritual":
+			child.pressed.emit()
+			break
+	check(character.has_character(pid), "não criou")
+	if character.has_character(pid):
+		check_eq(character.sheet(pid).identity.appearance, look)
+		scene.enter_lobby()
+		scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
+		scene.interact()
+		var other := "hexu" if character.power(pid) != "hexu" else "choro"
+		scene.show_build("malandragem", other)
+		for child in scene.popup.get_children():
+			if child is Button and child.text == "Confirmar":
+				child.pressed.emit()
+		check_eq(character.power(pid), other)
+		check(character.is_mixed(pid), "sem Mistura de Deuses")
+	scene.free()
+	save.close_campaign()
+	for dir in [Schema.campaign_dir(cid) + "/players", Schema.campaign_dir(cid)]:
+		for f in DirAccess.get_files_at(dir):
+			DirAccess.remove_absolute(dir + "/" + f)
+		DirAccess.remove_absolute(dir)

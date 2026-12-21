@@ -120,3 +120,47 @@ func test_experience_and_old_points() -> void:
 	check_eq([p.attributes["for"], p.points], [7, 1])
 	check_eq(CharacterRules.spend_points(p, "for", 2), "not_enough_points")
 	check_eq(CharacterRules.spend_points(p, "for", -1), "not_enough_points")
+
+
+func _look() -> Dictionary:
+	return {"skin": "feral", "hair": "tranca", "hair_color": "rosa", "eye": "azul", "hat": "chapeu", "outfit": "manto",
+		"cloth": "teal", "accessory": "capa", "gear": "palha"}
+
+
+func test_custom_character_mixes_gods_only_in_the_city() -> void:
+	var pid := _new_player()
+	var seq := 0
+	for bad: Variant in ["x", {"skin": "feral"}, _look().merged({"hat": "coroa"}, true), _look().merged({"x": "y"})]:
+		seq += 1
+		check_eq(_send(pid, seq, "character.perform_ritual", {"name": "Zefa", "look": bad}).get("error"), "bad_look", str(bad))
+	check(_send(pid, 20, "character.perform_ritual", {"name": "Zefa", "look": _look()}).ok, "não criou")
+	var identity: Dictionary = _module().sheet(pid).identity
+	check_eq([identity.appearance, identity.race], [_look(), "feral"])
+	var lineage := DataRegistry.get_def("lineages", identity.lineage)
+	check_eq([_module().power(pid), _module().passive(pid).id], [lineage.power, lineage.passive])
+	var full: int = _module().stats(pid).max_hp
+	var shield: int = _module().stats(pid).max_shield
+	var passive := "malandragem" if lineage.passive != "malandragem" else "furia_interior"
+	check(_send(pid, 21, "character.set_build", {"passive": passive, "power": lineage.power}).ok, "passiva")
+	check_eq(_module().stats(pid).max_hp, full, "misturar passivas não custa nada")
+	var power := "hexu" if lineage.power != "hexu" else "choro"
+	check(_send(pid, 22, "character.set_build", {"passive": passive, "power": power}).ok, "poder")
+	check_eq([_module().stats(pid).max_hp, _module().stats(pid).max_shield], [2, shield], "1 coração, escudo normal")
+	check_eq(_send(pid, 23, "character.set_build", {"passive": "x", "power": power}).get("error"), "unknown_build")
+	var world := ModuleRegistry.get_module("world")
+	world.enter_village(pid, "ardor", 5)
+	world.travel_to("arredores")
+	check_eq(_send(pid, 24, "character.set_build", {"passive": passive, "power": lineage.power}).get("error"), "not_in_city")
+	world.travel_to("vila")
+	check(_send(pid, 25, "character.set_build", {"passive": passive, "power": lineage.power}).ok, "na vila pode desfazer")
+	check_eq(_module().stats(pid).max_hp, full, "penalidade desfeita")
+	world.leave()
+
+
+func test_fixed_characters_change_only_the_cloth() -> void:
+	var pid := _new_player()
+	check(_send(pid, 1, "character.perform_ritual", {"name": "Zefa", "lineage": "clt"}).ok, "ritual")
+	check_eq(_send(pid, 2, "character.set_build", {"passive": "malandragem", "power": "hexu"}).get("error"), "not_custom")
+	check_eq(_send(pid, 3, "character.set_cloth", {"cloth": "dourado"}).get("error"), "unknown_cloth")
+	check(_send(pid, 4, "character.set_cloth", {"cloth": "roxo"}).ok, "cor")
+	check_eq(_module().sheet(pid).identity.appearance.cloth, "roxo")

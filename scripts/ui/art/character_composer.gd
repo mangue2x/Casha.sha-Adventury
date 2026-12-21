@@ -7,6 +7,8 @@ extends RefCounted
 const MANIFEST_PATH := "res://assets/characters/modular/manifest.json"
 const BASE_HAIR := "castanho"
 const BASE_CLOTH := "vermelho"
+const BASE_GEAR := "ferro"
+const EYES := {"preto": "#1b1424", "brilho": "#f2e24a", "azul": "#2a6ad0"}
 
 static var _manifest: Dictionary = {}
 
@@ -28,21 +30,35 @@ const OWN_COLUMNS := {
 static func own_sheet(identity: Dictionary) -> Texture2D:
 	var id := str(identity.get("lineage", ""))
 	var path := OWN_DIR + id + ".png"
-	if id == "" or identity.appearance != DataRegistry.get_def("lineages", id).get("appearance") \
-			or not ResourceLoader.exists(path):
+	if id == "" or not ResourceLoader.exists(path):
+		return null
+	var original: Dictionary = DataRegistry.get_def("lineages", id).appearance
+	if (identity.appearance as Dictionary).merged({"cloth": original.cloth}, true) != original:
 		return null
 	var sheet: Texture2D = load(path)
 	if Vector2i(sheet.get_size()) != OWN_SIZE:
 		push_error("%s: tamanho %s, esperado %s" % [path, sheet.get_size(), OWN_SIZE])
 		return null
-	return sheet
+	return _dyed(sheet, original.cloth, identity.appearance.cloth)
+
+
+## Troca a cor da roupa numa arte própria que use a paleta do manifesto.
+static func _dyed(art: Texture2D, from: String, to: String) -> Texture2D:
+	if from == to:
+		return art
+	var img := art.get_image()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	_recolor(img, _swap("cloth", from, to))
+	return ImageTexture.create_from_image(img)
 
 
 ## Rosto para telas e cartões: o retrato próprio ou o primeiro quadro da folha.
 static func portrait(identity: Dictionary) -> Texture2D:
 	var path := OWN_DIR + str(identity.get("lineage", "")) + "_retrato.png"
 	if own_sheet(identity) != null and ResourceLoader.exists(path):
-		return load(path)
+		return _dyed(load(path), DataRegistry.get_def("lineages", identity.lineage).appearance.cloth, identity.appearance.cloth)
 	var frame := AtlasTexture.new()
 	frame.atlas = base_sheet(identity)
 	frame.region = Rect2(0, 0, 16, 16)
@@ -75,19 +91,25 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> Ima
 	var own := own_sheet(identity)
 	if own != null:
 		return pick_columns(own, OWN_COLUMNS[sheet])
-	if _manifest.is_empty():
-		_manifest = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
+	_load_manifest()
 	var look: Dictionary = identity.appearance
 	var options: Dictionary = _manifest.options
 	var body: Dictionary = options.pele[look.skin] if identity.race == "humano" else options.corpo[identity.race]
 	var hair: Dictionary = options.cabelo[look.hair]
 	var outfit: Dictionary = options.roupa[look.outfit]
+	var hat: Dictionary = options.chapeu.get(look.get("hat", ""), {})
+	var extra: Dictionary = options.acessorio.get(look.get("accessory", ""), {})
+	var covered: bool = look.get("hat", "") in ["capuz", "elmo"]  # escondem cabelo e orelhas
+	var dye := _swap("cloth", BASE_CLOTH, look.cloth).merged(_swap("gear", BASE_GEAR, look.get("gear", BASE_GEAR)))
 	var layers := [
+		[extra.get("acessorio_tras", {}), dye],
 		[body.corpo, {}],
-		[outfit.roupa, _swap("cloth", BASE_CLOTH, look.cloth)],
-		[body.rosto, {}],
-		[hair.cabelo, _swap("hair", BASE_HAIR, look.hair_color)],
-		[body.raca, {}],
+		[outfit.roupa, dye],
+		[body.rosto, _eye_swap(look.get("eye", ""), identity.race)],
+		[{} if covered else hair.cabelo, _swap("hair", BASE_HAIR, look.hair_color)],
+		[{} if covered else body.raca, {}],
+		[hat.get("chapeu", {}), dye],
+		[extra.get("acessorio_frente", {}), dye],
 		[body.gesto, {}],
 	]
 	var out := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
@@ -103,7 +125,20 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> Ima
 	return ImageTexture.create_from_image(out)
 
 
+static func _load_manifest() -> void:
+	if _manifest.is_empty():
+		_manifest = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST_PATH))
+
+
+## Sem escolha, cada corpo fica com os olhos dele.
+static func _eye_swap(eye: String, race: String) -> Dictionary:
+	if not EYES.has(eye):
+		return {}
+	return {Color(EYES["brilho" if race == "umbrano" else "preto"]).to_rgba32(): Color(EYES[eye])}
+
+
 static func _swap(group: String, from: String, to: String) -> Dictionary:
+	_load_manifest()
 	var swap := {}
 	if from != to:
 		var a: Array = _manifest.palettes[group][from]

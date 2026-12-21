@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.11.0 — Personalizável e Mistura de Deuses
+
+- Oitava opção no ritual: "Criar". Você monta pele, cabelo, olhos, chapéu, roupa, cores e acessório; a casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.
+- No salão, a ficha do Personalizável tem o botão Poderes, com qualquer passiva e qualquer Poder de Raça.
+- Mistura de Deuses: usar o poder de outra linhagem baixa a vida máxima para 1 coração. O jogo avisa antes, e dá para desfazer no salão. Misturar passivas não custa nada.
+- Os sete personagens fixos podem trocar a cor da roupa na ficha.
+
 ## v0.10.0 — Poderes de Raça
 
 - Cada personagem tem um poder: botão Poder no celular, Q no teclado ou X no controle.

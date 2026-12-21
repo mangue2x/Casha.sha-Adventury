@@ -10,7 +10,7 @@ func _init() -> void:
 	id = "character"
 	agent = 3
 	title = "Personagem e famílias"
-	version = "0.7.0"
+	version = "0.11.0"
 	status = Status.WIP
 	dependencies = ["core"]
 
@@ -18,6 +18,8 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("character.perform_ritual", _on_perform_ritual)
 	GameSession.register_handler("character.spend_points", _on_spend_points)
+	GameSession.register_handler("character.set_build", _on_set_build)
+	GameSession.register_handler("character.set_cloth", _on_set_cloth)
 
 
 ## Entrega ao módulo a ficha carregada do save (ou nova, sem identidade).
@@ -43,7 +45,14 @@ func stats(player_id: String) -> Dictionary:
 	out.power_mult += trait_of(player_id, "power_pct") / 100.0
 	out.elixir_power *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
 	out.elixir_duration *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
+	if is_mixed(player_id):
+		out.max_hp = 2
 	return out
+
+
+## Mistura de Deuses: poder de outra linhagem, ao preço de viver com 1 coração.
+func is_mixed(player_id: String) -> bool:
+	return has_character(player_id) and power(player_id) != str(lineage(player_id).get("power", ""))
 
 
 func lineage(player_id: String) -> Dictionary:
@@ -51,12 +60,17 @@ func lineage(player_id: String) -> Dictionary:
 
 
 func passive(player_id: String) -> Dictionary:
-	return DataRegistry.get_def("passives", str(lineage(player_id).get("passive", "")))
+	return DataRegistry.get_def("passives", str(_choice(player_id, "passive")))
 
 
 ## Id do Poder de Raça.
 func power(player_id: String) -> String:
-	return str(lineage(player_id).get("power", ""))
+	return str(_choice(player_id, "power"))
+
+
+## Só o Personalizável guarda escolhas próprias; os outros usam as da linhagem.
+func _choice(player_id: String, key: String) -> String:
+	return str((sheet(player_id).get("identity", {}) as Dictionary).get(key, lineage(player_id).get(key, "")))
 
 
 ## Soma do modificador `key` na vantagem, na fraqueza e na passiva. 0 se não houver.
@@ -102,10 +116,15 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 	var lineage: Variant = intent.payload.get("lineage", "")
 	if typeof(lineage) != TYPE_STRING or (lineage != "" and not DataRegistry.has_def("lineages", lineage)):
 		return Intent.fail("bad_lineage")
+	var look: Variant = intent.payload.get("look", {})
+	if look is Dictionary and look.is_empty():
+		look = {}
+	elif not Ritual.is_look(look):
+		return Intent.fail("bad_look")
 	# A seed é sorteada pelo host e nunca vem do jogador.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var result := Ritual.perform(name, rng.randi(), lineage)
+	var result := Ritual.perform(name, rng.randi(), lineage if look.is_empty() else "", look)
 	var s := sheet(pid)
 	s.identity = result.identity
 	s.progression = {"level": 1, "xp": 0, "points": 0, "coins": 0, "attributes": result.attributes, "mastery": {}}
@@ -127,6 +146,46 @@ func _on_spend_points(intent: Dictionary) -> Dictionary:
 	if err != "":
 		return Intent.fail(err)
 	return Intent.ok({"player_id": pid, "progression": sheet(pid).progression.duplicate(true)})
+
+
+## Passiva e poder do Personalizável. Só muda na cidade: no salão ou na vila.
+func _on_set_build(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	var identity: Dictionary = sheet(pid).identity
+	if not identity.get("custom", false):
+		return Intent.fail("not_custom")
+	if not _in_city(pid):
+		return Intent.fail("not_in_city")
+	var passive_id: Variant = intent.payload.get("passive")
+	var power_id: Variant = intent.payload.get("power")
+	if not (passive_id is String and DataRegistry.has_def("passives", passive_id)) \
+			or not (power_id is String and DataRegistry.has_def("powers", power_id)):
+		return Intent.fail("unknown_build")
+	identity.passive = passive_id
+	identity.power = power_id
+	ModuleRegistry.get_module("world").refresh_stats(pid)
+	return Intent.ok({"player_id": pid, "identity": identity.duplicate(true)})
+
+
+## Os personagens fixos só trocam a cor da roupa.
+func _on_set_cloth(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if not _in_city(pid):
+		return Intent.fail("not_in_city")
+	var cloth: Variant = intent.payload.get("cloth")
+	if not (cloth is String and cloth in Ritual.CLOTHS):
+		return Intent.fail("unknown_cloth")
+	sheet(pid).identity.appearance.cloth = cloth
+	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
+
+
+func _in_city(player_id: String) -> bool:
+	var world := ModuleRegistry.get_module("world")
+	return world.actor(player_id).is_empty() or world.map.area == "vila"
 
 
 func self_test() -> PackedStringArray:

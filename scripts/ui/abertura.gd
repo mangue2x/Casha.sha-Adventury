@@ -45,6 +45,13 @@ const TRAVELERS := [
 	{"id":"coral", "pos":Vector2(180, 300), "line":"Coral: A flor é cheirosa. E morde."},
 	{"id":"nevoa", "pos":Vector2(460, 300), "line":"Névoa: Você me viu? Que pena."},
 ]
+const CUSTOM := "personalizavel"
+const LOOK_PARTS := {"skin": "Pele", "hair": "Cabelo", "hair_color": "Cor do cabelo", "eye": "Olhos", "hat": "Chapéu",
+	"outfit": "Roupa", "cloth": "Cor da roupa", "accessory": "Acessório", "gear": "Detalhe"}
+## Nomes que não são só o id com a primeira letra maiúscula.
+const LOOK_NAMES := {"humano_claro": "Clara", "humano_medio": "Média", "humano_escuro": "Escura", "feral": "Felpuda",
+	"terrano": "Terrana", "umbrano": "Umbrana", "tranca": "Trança", "teal": "Turquesa", "chapeu": "Chapéu", "chapeu_mago": "De mago",
+	"tunica": "Túnica"}
 const PORTAL_POS := Vector2(320, 75)
 const ART := "res://assets/ui/abertura/"
 var lobby := false
@@ -66,6 +73,8 @@ var room: Label  # aviso da sala no salão
 var _note_left := 0.0
 static var last_address := ""
 var _lineage := ""  # personagem marcado na tela do ritual
+var _look := {}  # aparência em montagem do Personalizável
+var _name := ""  # nome digitado antes de montar a aparência
 
 
 func _ready() -> void:
@@ -379,14 +388,18 @@ func show_ritual() -> void:
 	var lineages := DataRegistry.list_defs("lineages")
 	for i in lineages.size():
 		var l: Dictionary = lineages[i]
-		var card := button("", Vector2(62 + i * 74, 82), Vector2(70, 78), Callable())
-		_portrait(Vector2(11, 6), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
-		var tag := paragraph(l.name, Vector2(0, 60), Vector2(70, 12), card)
-		tag.position = Vector2(0, 60)  # paragraph() mantém a posição na tela
-		tag.add_theme_font_size_override("font_size", 8)
-		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var card := _card(i, l.name)
+		_portrait(Vector2(8, 6), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
 		cards[l.id] = card
 		card.pressed.connect(func() -> void: _mark_lineage(l.id, cards, details, numbers))
+	var own := _card(lineages.size(), "Criar")
+	var mystery := caption("?", Vector2.ZERO, 32)
+	mystery.reparent(own)
+	mystery.position = Vector2(0, 14)
+	mystery.size.x = 64
+	mystery.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cards[CUSTOM] = own
+	own.pressed.connect(func() -> void: _mark_lineage(CUSTOM, cards, details, numbers))
 	_mark_lineage(_lineage if cards.has(_lineage) else str(lineages[0].id), cards, details, numbers)
 	var field := LineEdit.new()
 	field.position = Vector2(180, 236)
@@ -399,9 +412,15 @@ func show_ritual() -> void:
 	root.add_child(field)
 	var warning := caption("", Vector2(0, 268))
 	center(warning)
+	field.text = _name
 	var perform := func() -> void:
-		GameSession.request("character.perform_ritual", {"name": field.text, "lineage": _lineage}, func(r: Dictionary) -> void:
+		if _lineage == CUSTOM and Ritual.clean_name(field.text) != "":
+			_name = field.text
+			show_look()
+			return
+		GameSession.request("character.perform_ritual", {"name": field.text, "lineage": "" if _lineage == CUSTOM else _lineage}, func(r: Dictionary) -> void:
 			if r.ok:
+				_name = ""
 				show_origin()
 			else:
 				warning.text = "Use um nome de %d a %d letras." % [Ritual.NAME_MIN, Ritual.NAME_MAX])
@@ -411,19 +430,78 @@ func show_ritual() -> void:
 	field.grab_focus()
 
 
+func _card(i: int, text: String) -> Button:
+	var card := button("", Vector2(54 + i * 67, 82), Vector2(64, 78), Callable())
+	var tag := paragraph(text, Vector2.ZERO, Vector2(64, 12), card)
+	tag.position = Vector2(0, 60)  # paragraph() mantém a posição na tela
+	tag.add_theme_font_size_override("font_size", 8)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return card
+
+
+## Aparência do Personalizável: uma linha com setas para cada parte.
+func show_look() -> void:
+	if _look.is_empty():
+		_random_look()
+	open_page("Sua aparência")
+	_portrait(Vector2(64, 92), root, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin}, 144)
+	var y := 60
+	for part: String in LOOK_PARTS:
+		var value: String = _look[part]
+		caption(LOOK_PARTS[part], Vector2(224, y))
+		var tag := caption(LOOK_NAMES.get(value, value.capitalize()), Vector2(424, y))
+		tag.size.x = 116
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_arrow("esquerda", Vector2(396, y), part, -1)
+		_arrow("direita", Vector2(540, y), part, 1)
+		y += 25
+	button("Voltar", Vector2(64, 292), Vector2(120, 36), show_ritual)
+	button("Sortear", Vector2(212, 292), Vector2(130, 36), func() -> void:
+		_random_look()
+		show_look())
+	button("Iniciar ritual", Vector2(370, 292), Vector2(200, 36), func() -> void:
+		GameSession.request("character.perform_ritual", {"name": _name, "look": _look}, func(r: Dictionary) -> void:
+			if r.ok:
+				_name = ""
+				_look = {}
+				show_origin()))
+
+
+## A fonte do jogo não tem os sinais de menor e maior: a seta é um ícone.
+func _arrow(side: String, at: Vector2, part: String, step: int) -> void:
+	var b := button("", at, Vector2(28, 22), _turn_look.bind(part, step))
+	b.icon = load("res://assets/ui/seta_%s.png" % side)
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _random_look() -> void:
+	for part: String in Ritual.LOOK:
+		_look[part] = (Ritual.LOOK[part] as Array).pick_random()
+
+
+func _turn_look(part: String, step: int) -> void:
+	var options: Array = Ritual.LOOK[part]
+	_look[part] = options[posmod(options.find(_look[part]) + step, options.size())]
+	show_look()
+
+
 func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label) -> void:
 	_lineage = id
 	for other: String in cards:
 		(cards[other] as Button).add_theme_stylebox_override("normal", box("foco" if other == id else "normal"))
+	if id == CUSTOM:
+		details.text = "Personalizável: do seu jeito."
+		numbers.text = "Você monta a aparência. A casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.\nNo salão, escolha qualquer passiva e qualquer poder antes de cada aventura.\nPoder de outra linhagem é Mistura de Deuses: a vida máxima cai para 1 coração."
+		return
 	var l := DataRegistry.get_def("lineages", id)
 	details.text = l.text
 	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
-		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + _traits_text(l)
+		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + _traits_text(l, l.passive, l.power)
 
 
-func _traits_text(lineage: Dictionary) -> String:
-	var passive := DataRegistry.get_def("passives", lineage.passive)
-	var power := DataRegistry.get_def("powers", lineage.power)
+func _traits_text(lineage: Dictionary, passive_id: String, power_id: String) -> String:
+	var passive := DataRegistry.get_def("passives", passive_id)
+	var power := DataRegistry.get_def("powers", power_id)
 	return "Passiva %s: %s\nPoder %s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text,
 		power.name, power.text, lineage.strength, lineage.weakness]
 
@@ -487,13 +565,62 @@ func show_sheet() -> void:
 		if int(p.points) > 0:
 			button("+", pos + Vector2(142, 0), Vector2(36, 36), spend_point.bind(a.id), popup)
 		i += 1
-	var traits := paragraph(_traits_text(_character().lineage(GameSession.local_player_id)), Vector2(160, 246), Vector2(446, 50), popup)
+	if s.identity.get("custom", false):
+		button("Poderes", Vector2(488, 92), Vector2(112, 32), func() -> void: show_build(s.identity.passive, s.identity.power), popup)
+	else:
+		button("Cor", Vector2(520, 92), Vector2(80, 32), next_cloth, popup)
+	var pid := GameSession.local_player_id
+	var traits := paragraph(_traits_text(_character().lineage(pid), _character().passive(pid).id, _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
 	traits.add_theme_font_size_override("font_size", 8)
 	var stats: Dictionary = _character().stats(GameSession.local_player_id)
 	paragraph("Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
 		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)],
 		Vector2(40, 300), Vector2(430, 40), popup)
 	button("Fechar", Vector2(488, 308), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+## Personalizável: qualquer passiva e qualquer poder, com o aviso da Mistura de
+## Deuses antes de confirmar.
+func show_build(passive: String, power: String) -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var lineage: Dictionary = _character().lineage(GameSession.local_player_id)
+	paragraph("Passiva", Vector2(40, 12), Vector2(270, 20), popup)
+	paragraph("Poder", Vector2(330, 12), Vector2(270, 20), popup)
+	for column in 2:
+		var y := 36
+		for d in DataRegistry.list_defs(["passives", "powers"][column]):
+			var pick := show_build.bind(d.id, power) if column == 0 else show_build.bind(passive, d.id)
+			var b := button(d.name, Vector2(40 + column * 290, y), Vector2(270, 26), pick, popup)
+			if d.id == [passive, power][column]:
+				b.add_theme_stylebox_override("normal", box("foco"))
+			y += 28
+	var text := paragraph("%s\n%s" % [DataRegistry.get_def("passives", passive).text, DataRegistry.get_def("powers", power).text],
+		Vector2(40, 238), Vector2(560, 24), popup)
+	text.add_theme_font_size_override("font_size", 8)
+	if power != lineage.power:
+		var warning := paragraph("Mistura de Deuses! Poder de outra linhagem: sua vida máxima será de 1 coração.", Vector2(40, 262),
+			Vector2(560, 40), popup)
+		warning.add_theme_color_override("font_color", Color("ffcb54"))
+	button("Voltar", Vector2(40, 308), Vector2(112, 36), show_sheet, popup)
+	button("Confirmar", Vector2(448, 308), Vector2(152, 36), func() -> void:
+		GameSession.request("character.set_build", {"passive": passive, "power": power}, func(r: Dictionary) -> void:
+			if r.ok:
+				_save().checkpoint()
+			if popup != null:
+				show_sheet()), popup).grab_focus()
+
+
+## Passa para a próxima cor de roupa.
+func next_cloth() -> void:
+	var at := Ritual.CLOTHS.find(str(_sheet().identity.appearance.cloth))
+	GameSession.request("character.set_cloth", {"cloth": Ritual.CLOTHS[(at + 1) % Ritual.CLOTHS.size()]}, func(r: Dictionary) -> void:
+		if r.ok:
+			_save().checkpoint()
+			hero = CharacterComposer.base_sheet(r.changes.identity)
+			queue_redraw()
+			if popup != null:
+				show_sheet())
 
 
 ## Forja: escolhe as duas armas que vão para a aventura.
