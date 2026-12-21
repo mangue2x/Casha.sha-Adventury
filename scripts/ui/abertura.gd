@@ -634,12 +634,12 @@ func show_weapons(selected := "") -> void:
 	paragraph("Forja: toque na arma e escolha o espaço.", Vector2(40, 16), Vector2(560, 20), popup)
 	var i := 0
 	for w in DataRegistry.list_defs("weapons"):
-		var b := button("", Vector2(40 + i % 6 * 94, 44 + int(i / 6.0) * 72), Vector2(88, 66), show_weapons.bind(w.id), popup)
+		var b := button("", Vector2(40 + i % 9 * 62, 42 + int(i / 9.0) * 50), Vector2(58, 46), show_weapons.bind(w.id), popup)
 		var icon := TextureRect.new()
 		icon.texture = load("res://assets/weapons/mao/%s.png" % w.sprite)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.position = Vector2(20, 9)
-		icon.size = Vector2(48, 48)
+		icon.position = Vector2(13, 7)
+		icon.size = Vector2(32, 32)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if int(w.min_level) > level:
 			icon.modulate = Color(0.3, 0.3, 0.35)
@@ -650,10 +650,14 @@ func show_weapons(selected := "") -> void:
 	var w := DataRegistry.get_def("weapons", selected)
 	var locked := int(w.min_level) > level
 	var damage := CharacterRules.hearts_text(int(w.damage)) + (" x%d" % int(w.pellets) if int(w.pellets) > 1 else "")
-	paragraph("%s%s\n%s\nDano %s  Alcance %d  Intervalo %.1f s  Alcoolismo %d" % [w.name,
+	var mastery: int = ModuleRegistry.get_module("combat").mastery_level(GameSession.local_player_id, w.category)
+	var skill := DataRegistry.get_def("balance", "maestria")
+	paragraph("%s%s\n%s\nDano %s  Alcance %d  Tempo %.1f s%s\nMaestria em %s: %d de %d (+%d%%)" % [w.name,
 		"   (nível %d)" % int(w.min_level) if locked else "", w.description,
-		damage, int(w.range), float(w.interval), int(w.cost)],
-		Vector2(40, 196), Vector2(560, 70), popup)
+		damage, int(w.range), float(w.interval),
+		"  Alcoolismo %d" % int(w.cost) if int(w.cost) > 0 else "",
+		skill.names[w.category], mastery, skill.wins.size(), mastery * int(skill.pct)],
+		Vector2(40, 196), Vector2(560, 100), popup)
 	for slot in 2:
 		var here: bool = equipped[slot] == selected
 		var b := button("Em uso" if here else "Arma %d" % (slot + 1), Vector2(40 + slot * 170, 304),

@@ -118,11 +118,11 @@ func test_special_gifts() -> void:
 	_mod("combat").companion_hit(pid, _mod("combat").spawn_enemy("morcego", spot), 1.0e6, "")
 	check_eq(p.hp, 2.0, "meio coração por vitória")
 	var e: Dictionary = _mod("combat").enemies[_mod("combat").spawn_enemy("golem", spot)]
-	_mod("combat").ignite(e, pid)
+	_mod("combat").wound(e, pid, "queimadura", "fogo")
 	for i in 70:
 		p.grace = 1.0
 		_mod("combat").tick(0.05)
-	check(e.hp <= e.max_hp - 2 and e.burn_left <= 0.0, "queimadura: %d de %d" % [e.hp, e.max_hp])
+	check(e.hp <= e.max_hp - 2 and e.wounds.is_empty(), "queimadura: %d de %d" % [e.hp, e.max_hp])
 	_leave()
 
 

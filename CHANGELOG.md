@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.13.0 — Armas e maestria
+
+- 15 armas novas na Forja: adaga, machado, lança, manopla, cimitarra, arco, cajado, grimório e catalisador, cada uma com o seu jeito.
+- Seis delas são daquelas: Chinelo da Disciplina, Colher Suprema, Peixe de Combate, Panela do Destino, Vassoura Injustiçada e Cajado do Estagiário.
+- Maestria por tipo de arma, com 5 níveis. Cada nível dá +5% de dano e +5% de cadência, e só conta vencer criatura que dá experiência.
+- Limitações: a arte das armas novas é provisória, e os números ainda vão ser ajustados.
+
 ## v0.12.0 — Bênçãos da masmorra e reanimação
 
 - A cada duas salas de luta vencidas aparecem três bênçãos. Sozinho, você escolhe; em grupo, todos votam e o anfitrião desempata. Elas valem para o grupo até o fim da expedição.

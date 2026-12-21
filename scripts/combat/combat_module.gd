@@ -9,6 +9,7 @@ enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEF
 const NET_DISTANCE := 320.0
 const HELP_RANGE := 30.0
 const MAX_DT := 0.1
+const COMBO_TIME := 1.2
 const SHOT_STEP := 6.0          # avanço máximo do projétil por checagem
 const PLAYER_RADIUS := 7.0
 const ENEMY_RADIUS := 8.0
@@ -39,7 +40,7 @@ func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.12.0"
+	version = "0.13.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
@@ -70,10 +71,10 @@ func loadout(player_id: String) -> Dictionary:
 		return {}
 	var equipment: Dictionary = sheet.equipment
 	if not equipment.has("weapons"):
-		var first := "espada"
-		for w in DataRegistry.list_defs("weapons"):
-			if sheet.identity.get("weapon_specialty", "") in w.specialties:
-				first = w.id
+		# As especialidades de origem têm o nome de uma arma de nível 1.
+		var first := str(sheet.identity.get("weapon_specialty", ""))
+		if not DataRegistry.has_def("weapons", first):
+			first = "espada"
 		equipment["weapons"] = [first, "espada" if first != "espada" else "pistola"]
 		equipment["active"] = 0
 	return equipment
@@ -139,7 +140,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 		"id": eid, "type": type, "def": def, "level": level, "home": pos, "pos": pos,
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
 		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
-		"attack": "", "raged": false, "burn_left": 0.0, "burn": 0.0, "burn_by": "",
+		"attack": "", "raged": false, "wounds": {},
 	}
 	return eid
 
@@ -252,6 +253,7 @@ func _new_player(pid: String) -> Dictionary:
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
+		"combo": 0, "parry_left": 0.0,
 	}.merged(RacePowers.blank())
 
 
@@ -376,6 +378,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.calm += dt
 	p.since_attack += dt
 	p.instinct_left -= dt
+	p.parry_left = maxf(0.0, p.parry_left - dt)
 	if p.instinct_left <= 0.0:
 		p.instinct = 0
 	_powers.tick(pid, dt)
@@ -427,14 +430,26 @@ func _attack(pid: String, target: Dictionary) -> void:
 		notice(_world().actor(pid).position, "Sem Alcoolismo!")
 	var pos: Vector2 = _world().actor(pid).position
 	var dir := pos.direction_to(target.pos)
-	p.cooldown = float(w.interval) / (1.0 + float(_alchemy().mods(pid).get("haste_pct", 0.0)) / 100.0)
+	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category)
+	p.cooldown = float(w.interval) / (1.0 + haste / 100.0)
+	# A sequência se perde ao parar de bater ou trocar de arma.
+	p.combo = 0 if not w.has("combo") else (p.combo + 1 if p.since_attack < COMBO_TIME else 1)
+	var luck := 1.0
+	if w.get("wild", false):
+		var roll := rng.randf()
+		if roll < 0.01:
+			luck = 10.0
+			notice(pos, "FUNCIONOU?!")
+		elif roll < 0.11:
+			dir = dir.rotated(rng.randf_range(1.0, TAU - 1.0))
+			notice(pos, "Errou feio!")
 	p.attack_left = ATTACK_ANIM
 	p.since_attack = 0.0
 	p.attack_dir = dir
-	_land_attack(pid, target, w, pos, dir, 1.0)
+	_land_attack(pid, target, w, pos, dir, luck)
 	var twin := _powers.mod(p, "twin")  # Hora Extra: tudo em dobro
 	if twin > 0.0:
-		_land_attack(pid, target, w, pos + dir.orthogonal() * 5.0, dir, twin)
+		_land_attack(pid, target, w, pos + dir.orthogonal() * 5.0, dir, twin * luck)
 
 
 func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, dir: Vector2, strength: float) -> void:
@@ -448,12 +463,32 @@ func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, 
 			shots.append({"pos": pos, "vel": dir.rotated(angle) * float(w.speed), "left": float(w.range) + 20.0, "flown": 0.0,
 				"owner": pid, "weapon": w, "damage": 0.0, "element": element, "strength": strength})
 		return
-	for e: Dictionary in enemies.values():
+	var struck: Array = enemies.values().filter(func(e: Dictionary) -> bool:
 		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(w.range) + _radius(e):
-			continue
+			return false
 		var angle := absf(dir.angle_to(pos.direction_to(e.pos)))
-		if e.id == target.id or (rad_to_deg(angle) <= float(w.arc) / 2.0 and _map.has_sight(pos, e.pos)):
-			_hit_enemy(e, pid, w, dir, strength)
+		return e.id == target.id or (rad_to_deg(angle) <= float(w.arc) / 2.0 and _map.has_sight(pos, e.pos)))
+	if w.has("pierce"):
+		# O alvo vem primeiro; depois, os mais próximos.
+		struck.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return a.id == target.id or (b.id != target.id and pos.distance_to(a.pos) < pos.distance_to(b.pos)))
+		struck.resize(mini(struck.size(), int(w.pierce)))
+	for e: Dictionary in struck:
+		_hit_enemy(e, pid, w, dir, strength)
+
+
+## Nível de maestria (0 a 5) de uma categoria de arma.
+func mastery_level(pid: String, category: String) -> int:
+	return _mastery_for(int(_character().sheet(pid).progression.mastery.get(category, 0)))
+
+
+static func _mastery_for(victories: int) -> int:
+	return DataRegistry.get_def("balance", "maestria").wins.filter(func(n: float) -> bool: return victories >= int(n)).size()
+
+
+## Bônus de dano e de cadência da maestria, em %.
+func mastery_pct(pid: String, category: String) -> float:
+	return mastery_level(pid, category) * float(DataRegistry.get_def("balance", "maestria").pct)
 
 
 func _weapon_element(pid: String, w: Dictionary) -> String:
@@ -470,37 +505,53 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	var stats := _stats(pid)
 	var sheet: Dictionary = _character().sheet(pid)
 	var raw: float = float(w.damage) + stats.damage_bonus * float(w.strength)
-	var bonus := mini(int(rules.mastery_max_pct),
-		int(int(sheet.progression.mastery.get(w.category, 0)) / float(rules.mastery_kills_per_pct)))
+	var p: Dictionary = _players[pid]
+	if w.has("combo") and p.combo > 0 and p.combo % int(w.combo) == 0:
+		raw += 2.0
+	raw *= 1.0 + _alchemy().effects(pid).size() * float(w.get("elixir_pct", 0)) / 100.0
+	var bonus := mastery_pct(pid, w.category)
 	if sheet.identity.weapon_specialty in w.specialties:
-		bonus += int(rules.specialty_pct)
+		bonus += float(rules.specialty_pct)
 	var mods: Dictionary = _alchemy().mods(pid)
 	raw *= strength * damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
-	var crit := rng.randf() * 100.0 < float(stats.crit_pct)
+	var crit := rng.randf() * 100.0 < float(stats.crit_pct) + float(w.get("crit_pct", 0))
 	if crit:
 		raw *= float(rules.crit_mult)
 	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))
 	if crit and blessings.mods().has("burn"):
-		ignite(e, pid)
+		wound(e, pid, "queimadura", "fogo")
+	if w.get("bleed", false):
+		wound(e, pid, w.category)
+	var stun := float(w.crit_stun) if crit else 0.0
+	if rng.randf() * 100.0 < float(w.get("stun_chance", 0)):
+		stun = maxf(stun, float(w.stun_s))
+		notice(e.pos, w.stun_text)
 	_strike(e, pid, {"raw": raw, "crit": crit, "element": _weapon_element(pid, w), "push": dir * float(w.knockback),
-		"stun": float(w.crit_stun) if crit else 0.0, "category": w.category})
+		"stun": stun, "category": w.category})
+	if e.state == State.DEFEATED and not p.down:
+		p.hp = minf(p.max_hp, p.hp + float(w.get("kill_heal", 0)))
 
 
-## Queimadura: o dano sai aos poucos, em nome de quem acendeu.
-func ignite(e: Dictionary, pid: String) -> void:
-	e.burn_left = float(DataRegistry.get_def("balance", "bencaos").burn_s)
-	e.burn_by = pid
+## Queimadura ou sangramento: o dano sai aos poucos, em nome de quem feriu.
+## A vitória conta para a categoria; ferir de novo só renova o tempo.
+func wound(e: Dictionary, pid: String, category: String, element := "") -> void:
+	var sum: float = e.wounds.get(category, {}).get("sum", 0.0)
+	e.wounds[category] = {"left": float(DataRegistry.get_def("balance", "bencaos").burn_s), "sum": sum, "by": pid, "element": element}
 
 
-func _tick_burn(e: Dictionary, dt: float) -> void:
-	if e.burn_left <= 0.0 or e.state == State.DEFEATED:
-		return
+func _tick_wounds(e: Dictionary, dt: float) -> void:
 	var rules := DataRegistry.get_def("balance", "bencaos")
-	e.burn_left -= dt
-	e.burn += dt * float(rules.burn_points) / float(rules.burn_s)
-	if e.burn >= 0.999:
-		e.burn -= 1.0
-		_strike(e, e.burn_by, {"raw": 1.0, "crit": false, "element": "fogo", "push": Vector2.ZERO, "stun": 0.0, "category": "queimadura"})
+	for category: String in e.wounds.keys():
+		if e.state == State.DEFEATED:
+			return
+		var cut: Dictionary = e.wounds[category]
+		cut.left -= dt
+		cut.sum += dt * float(rules.burn_points) / float(rules.burn_s)
+		if cut.sum >= 0.999:
+			cut.sum -= 1.0
+			_strike(e, cut.by, {"raw": 1.0, "crit": false, "element": cut.element, "push": Vector2.ZERO, "stun": 0.0, "category": category})
+		if cut.left <= 0.0:
+			e.wounds.erase(category)
 
 
 ## Aplica um golpe já calculado: {raw, crit, element, push, stun, category}.
@@ -532,8 +583,7 @@ func _strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	_set_state(e, State.DEFEATED, float(_rules().respawn_s))
 	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
-	var mastery: Dictionary = _character().sheet(pid).progression.mastery
-	mastery[category] = int(mastery.get(category, 0)) + 1
+	_learn_weapon(pid, category, e)
 	for hitter: String in e.hitters:
 		if _players.has(hitter):
 			gain_alcoholism(hitter, float(_rules().kill_alcoholism) * (1.0 + _character().trait_of(hitter, "kill_alcoholism_pct") / 100.0))
@@ -544,6 +594,18 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	if _players.has(pid):
 		_reward_kill(pid, e.pos)
 	EventBus.entity_defeated.emit(e.id, pid)
+
+
+## Só vitória com arma, contra quem dá experiência, conta para a maestria.
+func _learn_weapon(pid: String, category: String, e: Dictionary) -> void:
+	var names: Dictionary = DataRegistry.get_def("balance", "maestria").names
+	if not names.has(category) or int(e.def.xp) <= 0:
+		return
+	var mastery: Dictionary = _character().sheet(pid).progression.mastery
+	var before := mastery_level(pid, category)
+	mastery[category] = int(mastery.get(category, 0)) + 1
+	if mastery_level(pid, category) > before and _players.has(pid):
+		notice(_world().actor(pid).position, "Maestria: %s %d" % [names[category], before + 1])
 
 
 ## Passivas que contam vitórias: Vale-Refeição, Instinto Selvagem e Malandragem.
@@ -645,7 +707,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	e.timer -= dt
 	e.cooldown = maxf(0.0, e.cooldown - dt)
 	e.slow = maxf(0.0, e.slow - dt)
-	_tick_burn(e, dt)
+	_tick_wounds(e, dt)
 	var foe := _foe_of(e)
 	var distance: float = foe.get("distance", INF)
 	if e.state == State.DEFEATED:
@@ -656,7 +718,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			e.hp = e.max_hp
 			e.hitters = {}
 			e.slow = 0.0
-			e.burn_left = 0.0
+			e.wounds.clear()
 			e.target = ""
 			_set_state(e, State.IDLE, 1.0)
 		return
@@ -826,6 +888,12 @@ func _shot_landed(s: Dictionary) -> bool:
 		var foe := _nearest_player(s.pos)
 		if foe.get("distance", INF) > PLAYER_RADIUS:
 			return false
+		var guard: Dictionary = _players[foe.id]
+		var pan := weapon(foe.id)
+		if pan.has("parry_s") and guard.parry_left <= 0.0 and not _world().is_dodging(foe.id):
+			guard.parry_left = float(pan.parry_s)
+			events.append({"type": "block", "pos": s.pos, "amount": 0, "crit": false, "element": ""})
+			return true
 		_hurt_player(foe.id, s.level, s.damage * (1.0 + _character().trait_of(foe.id, "shot_taken_pct") / 100.0), s.element)
 		return not _world().is_dodging(foe.id)
 	for e: Dictionary in enemies.values():
@@ -1111,6 +1179,6 @@ func self_test() -> PackedStringArray:
 			if not DataRegistry.has_def("elements", element):
 				errs.append("criatura %s com elemento inexistente %s" % [e.id, element])
 	for s: String in Ritual.CLASS_WEAPON.values():
-		if not DataRegistry.list_defs("weapons").any(func(w: Dictionary) -> bool: return s in w.specialties):
-			errs.append("especialidade %s sem arma" % s)
+		if int(DataRegistry.get_def("weapons", s).get("min_level", 99)) > 1:
+			errs.append("especialidade %s sem arma de nível 1" % s)
 	return errs

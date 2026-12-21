@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.12.0" | Cada entrega |
+| `GAME_VERSION` | "0.13.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 2 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -103,7 +103,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `active_effects` são os elixires em uso `{id, slot, name, element, mods, visual, shield, left}`.
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
-`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma.
+`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`).
 `journal.reputation` (opcional) guarda a reputação por região.
 A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
 `identity.lineage` é o personagem escolhido e `identity.race`, o corpo usado no sprite.

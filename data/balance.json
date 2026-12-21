@@ -39,8 +39,6 @@
       "weakness_mult": 1.5,
       "resist_mult": 0.5,
       "specialty_pct": 10,
-      "mastery_kills_per_pct": 5,
-      "mastery_max_pct": 20,
       "hurt_grace_s": 0.5,
       "respawn_s": 25,
       "level_hp_pct": 25,
@@ -98,6 +96,32 @@
         "raro": 3,
         "epico": 4,
         "lendario": 6
+      }
+    },
+    {
+      "id": "maestria",
+      "wins": [
+        10,
+        30,
+        70,
+        150,
+        300
+      ],
+      "pct": 5,
+      "names": {
+        "espadas": "Espadas",
+        "adagas": "Adagas",
+        "machados": "Machados",
+        "martelos": "Martelos",
+        "lancas": "Lanças",
+        "manoplas": "Manoplas",
+        "cimitarras": "Cimitarras",
+        "arcos": "Arcos",
+        "bestas": "Bestas",
+        "disparadores": "Disparadores",
+        "cajados": "Cajados",
+        "grimorios": "Grimórios",
+        "catalisadores": "Catalisadores"
       }
     }
   ]

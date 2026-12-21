@@ -1,0 +1,117 @@
+// Arte provisória das armas novas (v0.13), desenhada em texto.
+// Uso, na raiz do projeto: node tools/armas/gerar.cjs
+// Gera mao/ (16x16), ataque/ (12 quadros de 32x32, cabo em 10,16) e projeteis/.
+const zlib = require("zlib"), fs = require("fs");
+const DIR = "assets/weapons/";
+const COLORS = {
+  O: "191523", G: "ffd064", o: "db8141", b: "7a4a2c", W: "effaff", S: "aebed5", s: "747f9f", d: "41445f",
+  c: "1ab8c7", C: "8ffdf2", r: "d63a3a", R: "962a34", p: "6a3fb0", P: "c79aff", g: "4a8a4a", y: "e8c98a", k: "f27a9a",
+};
+// O desenho aponta para a direita; o contorno sai sozinho. `mid` é a linha da mão.
+const WEAPONS = {
+  adaga: { mid: 2, move: "corte", art: ["..G", "..GWWWW", "bbGSSSSS", "..Gssss", "..G"] },
+  machado: { mid: 3, move: "corte", art: ["........WWS", ".......WWSS", ".......WSS", "bbobbobbSb", ".......WSS", ".......WWSS", "........WWS"] },
+  lanca: { mid: 1, move: "estocada", art: ["..........WWS", "bobbobbobGSSWW", "..........ssS"] },
+  manopla: { mid: 3, move: "estocada", art: ["...rrrr", "..rkkrrr", "oorrrrrGW", "oGrrrrrGW", "ooRRRRRGW", "..RRRRR"] },
+  cimitarra: { mid: 3, move: "corte", art: ["..........W", "........WWS", "..G..WWWSS", "bbGWWSSSs", "..Gssss"] },
+  arco: { mid: 5, move: "tiro", art: ["..Soo", "..S.oo", "..S..oo", "..S...o", "..S...ob", "SbbbbbbbbbW", "..S...ob", "..S...o", "..S..oo", "..S.oo", "..Soo"] },
+  cajado: { mid: 2, move: "magia", art: [".........CC", "........GCWc", "bobbobbbGCCc", "........Gccc", ".........cc"] },
+  grimorio: { mid: 4, move: "magia", art: ["..pppppp", ".pPppppGy", ".ppGGppyy", ".pGppGpyy", ".pGppGpyy", ".ppGGppyy", ".pPppppGy", "..pppppp"] },
+  catalisador: { mid: 3, move: "magia", art: ["......GG", ".....kCCk", "....GkCWkG", "ooooGkkkkG", "....GkrkkG", ".....krrk", "......GG"] },
+  chinelo: { mid: 2, move: "corte", art: ["..ccccccccc", ".cCrrCCCCCCc", ".cCCrrCCCCCc", ".cCrrCCCCCCc", "..ccccccccc"] },
+  colher: { mid: 2, move: "corte", art: [".........SSS", "........SWWSS", "SsSsSsSsSWSSS", "........SSSss", ".........sss"] },
+  peixe: { mid: 3, move: "corte", art: ["c....cccc", "cc..cCCCCc", ".cccCCCCOCc", "..ccCCCCCCk", ".cccWWWWWc", "cc..cWWWc", "c....ccc"] },
+  panela: { mid: 4, move: "corte", art: ["......dddd", ".....dssssd", "....dssssssd", "....dsSssssd", "bbbbdsSssssd", "....dssssssd", "....dssssssd", ".....dssssd", "......dddd"] },
+  vassoura: { mid: 3, move: "estocada", art: [".........yyyy", "........yGyGy", "........ryyyyy", "bobbobbbrGyGyG", "........ryyyyy", "........yGyGy", ".........yyyy"] },
+  cajado_estagiario: { mid: 2, move: "magia", art: [".........rr", "......yyyrWr", "gGgGgGgGyrrr", "......yyyRRr", ".........RR"] },
+};
+// Tiros reaproveitados, com os canais de cor trocados: [origem, ordem].
+const SHOTS = { arco: ["besta", [0, 1, 2]], cajado: ["varinha", [1, 0, 2]], grimorio: ["varinha", [0, 1, 2]],
+  catalisador: ["varinha", [2, 1, 0]], cajado_estagiario: ["varinha", [2, 0, 1]] };
+const ANGLES = [0, -30, -70, -95, -50, 0, 42, 60, 52, 32, 12, 0];
+const THRUST = [0, -1, -2, -2, 1, 5, 4, 2, 1, 0, 0, 0];
+
+function image(w, h) { return { w, h, px: Buffer.alloc(w * h * 4) }; }
+function get(im, x, y) {
+  return x < 0 || y < 0 || x >= im.w || y >= im.h || !im.px[(y * im.w + x) * 4 + 3] ? null : im.px.subarray((y * im.w + x) * 4, (y * im.w + x) * 4 + 4);
+}
+function put(im, x, y, rgba) { if (x >= 0 && y >= 0 && x < im.w && y < im.h) im.px.set(rgba, (y * im.w + x) * 4); }
+function rgba(hex, a = 255) { return [...Buffer.from(hex, "hex"), a]; }
+
+function held(def) {
+  const im = image(16, 16);
+  def.art.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== ".") put(im, x + 1, y + 7 - def.mid, rgba(COLORS[ch])); }));
+  const edge = [];
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
+    if (!get(im, x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => get(im, x + dx, y + dy))) edge.push([x, y]);
+  edge.forEach(([x, y]) => put(im, x, y, rgba(COLORS.O)));
+  return im;
+}
+
+function attack(def, base) {
+  const out = image(384, 32);
+  let tip = 0;
+  for (let i = 0; i < base.px.length; i += 4) if (base.px[i + 3]) tip = Math.max(tip, (i / 4) % 16);
+  for (let f = 0; f < 12; f++) {
+    const turn = def.move === "corte" ? ANGLES[f] * Math.PI / 180 : 0;
+    const shift = def.move === "estocada" ? THRUST[f] : def.move !== "corte" && f === 5 ? -1 : 0;
+    const set = (x, y, color) => { if (x >= 0 && x < 32) put(out, f * 32 + x, y, color); };
+    if (def.move === "corte" && f >= 4 && f <= 8) {
+      const to = turn, from = f === 4 ? -1.9 : ANGLES[Math.max(3, f - 2)] * Math.PI / 180;
+      for (let a = from; a <= to; a += 0.04) for (let r = tip - 1; r <= tip + 1; r++)
+        set(Math.round(10 + Math.cos(a) * r), Math.round(16 + Math.sin(a) * r), rgba(a > to - 0.6 && f < 8 ? COLORS.W : COLORS.s));
+    }
+    // Rotação ao contrário: cada ponto do quadro busca a cor no desenho parado.
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const dx = x - 10 - shift, dy = y - 16;
+      const sx = Math.round(dx * Math.cos(turn) + dy * Math.sin(turn)) + 2, sy = Math.round(-dx * Math.sin(turn) + dy * Math.cos(turn)) + 7;
+      const c = get(base, sx, sy);
+      if (c) set(x, y, c);
+    }
+    if (def.move === "estocada" && (f === 5 || f === 6)) for (const y of [13, 19]) for (let x = 12; x < 24; x++) set(x, y, rgba(COLORS.C));
+    if ((def.move === "tiro" || def.move === "magia") && f >= 4 && f <= 6) {
+      const glow = rgba(def.move === "tiro" ? COLORS.S : COLORS.P), reach = f - 3;
+      for (let r = 1; r <= reach * 2; r++) for (const [dx, dy] of [[1, 0], [0, 1], [0, -1], [0.7, 0.7], [0.7, -0.7]])
+        set(Math.round(10 + tip + dx * r), Math.round(16 + dy * r), r < reach ? rgba(COLORS.W) : glow);
+    }
+  }
+  return out;
+}
+
+const TABLE = [...Array(256)].map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function crc(b) { let c = ~0; for (const v of b) c = TABLE[(c ^ v) & 255] ^ (c >>> 8); return (~c) >>> 0; }
+function chunk(type, data) {
+  const size = Buffer.alloc(4), sum = Buffer.alloc(4), body = Buffer.concat([Buffer.from(type, "latin1"), data]);
+  size.writeUInt32BE(data.length); sum.writeUInt32BE(crc(body));
+  return Buffer.concat([size, body, sum]);
+}
+function save(file, im) {
+  const raw = Buffer.alloc(im.h * (im.w * 4 + 1)), head = Buffer.alloc(13);
+  for (let y = 0; y < im.h; y++) im.px.copy(raw, y * (im.w * 4 + 1) + 1, y * im.w * 4, (y + 1) * im.w * 4);
+  head.writeUInt32BE(im.w); head.writeUInt32BE(im.h, 4); head[8] = 8; head[9] = 6;
+  fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", head), chunk("IDAT", zlib.deflateSync(raw)), chunk("IEND", Buffer.alloc(0))]));
+}
+// Só lê PNG RGBA de 8 bits, como os que já estão no projeto.
+function load(file) {
+  const b = fs.readFileSync(file), im = image(b.readUInt32BE(16), b.readUInt32BE(20)), parts = [];
+  if (b[24] !== 8 || b[25] !== 6) throw new Error(file + " não é RGBA de 8 bits");
+  for (let p = 8; p < b.length; p += 12 + b.readUInt32BE(p)) if (b.toString("latin1", p + 4, p + 8) === "IDAT") parts.push(b.subarray(p + 8, p + 8 + b.readUInt32BE(p)));
+  const raw = zlib.inflateSync(Buffer.concat(parts)), line = im.w * 4;
+  for (let y = 0; y < im.h; y++) for (let x = 0; x < line; x++) {
+    const left = x > 3 ? im.px[y * line + x - 4] : 0, up = y ? im.px[(y - 1) * line + x] : 0, corner = x > 3 && y ? im.px[(y - 1) * line + x - 4] : 0;
+    const guess = left + up - corner, near = [left, up, corner].sort((m, n) => Math.abs(guess - m) - Math.abs(guess - n))[0];
+    im.px[y * line + x] = raw[y * (line + 1) + 1 + x] + [0, left, up, (left + up) >> 1, near][raw[y * (line + 1)]];
+  }
+  return im;
+}
+
+for (const [id, def] of Object.entries(WEAPONS)) {
+  const base = held(def);
+  save(DIR + "mao/" + id + ".png", base);
+  save(DIR + "ataque/" + id + ".png", attack(def, base));
+}
+for (const [id, [source, order]] of Object.entries(SHOTS)) {
+  const im = load(DIR + "projeteis/" + source + ".png"), from = Buffer.from(im.px);
+  for (let i = 0; i < from.length; i += 4) order.forEach((channel, k) => { im.px[i + k] = from[i + channel]; });
+  save(DIR + "projeteis/" + id + ".png", im);
+}
