@@ -1,0 +1,45 @@
+{
+  "background": "fundo.png",
+  "size": [
+    640,
+    360
+  ],
+  "buttons": {
+    "normal": {
+      "file": "botao_normal.png",
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "foco": {
+      "file": "botao_foco.png",
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "pressionado": {
+      "file": "botao_pressionado.png",
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "desativado": {
+      "file": "botao_desativado.png",
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "tile_size": [
+    16,
+    16
+  ],
+  "floor": [
+    "piso_0.png",
+    "piso_1.png",
+    "piso_2.png"
+  ],
+  "wall": "parede.png",
+  "banner": "estandarte.png",
+  "portal": {
+    "file": "portal.png",
+    "frame_size": [
+      48,
+      48
+    ],
+    "frames": 4,
+    "fps": 6
+  },
+  "stations": {
+    "personagem": {
+      "file": "personagem.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "bau": {
+      "file": "bau.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "alquimia": {
+      "file": "alquimia.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "forja": {
+      "file": "forja.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "missoes": {
+      "file": "missoes.png",
+      "size": [
+        32,
+        32
+      ]
+    }
+  }
+}
