@@ -21,6 +21,7 @@ const REQUIRED_FIELDS := {
 	"talents": ["name", "attribute", "text"],
 	"quirks": ["name", "text"],
 	"balance": [],
+	"npcs": ["name", "race", "appearance", "start", "return", "nodes"],
 	"families": ["name", "rarity"],
 	"family_rarities": ["name", "chance_bp", "resistance_pct", "learning_pct", "affinity_pct", "origin_difficulty"],
 	"classes": ["name", "primary", "secondary"],

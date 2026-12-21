@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "category": "npcs",
+  "owner_agent": 8,
+  "note": "NPCs e diálogos. Marcadores: {nome}, {familia}, {regiao}, {afinidade}. goto vazio encerra. reputation vale uma vez por conversa.",
+  "entries": [
+    {
+      "id": "seu_tonho",
+      "name": "Seu Tonho",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Oxente, {nome}! Já de pé? {regiao} anda tão quieta que até o galo pediu licença para cantar.",
+          "options": [
+            {
+              "text": "O que aconteceu aqui?",
+              "goto": "esvaziamento"
+            },
+            {
+              "text": "Posso ajudar em alguma coisa?",
+              "goto": "ajuda"
+            }
+          ]
+        },
+        "esvaziamento": {
+          "text": "Foi o Grande Esvaziamento. Um dia a magia estava no ar, no outro só sobrou cheiro de panela queimada. Agora poder, só dentro de frasco.",
+          "options": [
+            {
+              "text": "Vou trazer a magia de volta.",
+              "goto": "promessa",
+              "reputation": 2
+            },
+            {
+              "text": "E isso dá algum lucro?",
+              "goto": "lucro",
+              "reputation": -1
+            }
+          ]
+        },
+        "ajuda": {
+          "text": "Pode começar dando bom dia ao povo. Parece pouco, mas a última visita só sabia reclamar do cuscuz.",
+          "options": [
+            {
+              "text": "Pode deixar comigo.",
+              "goto": "promessa",
+              "reputation": 1
+            },
+            {
+              "text": "E o cuscuz estava ruim mesmo?",
+              "goto": "cuscuz",
+              "reputation": -1
+            }
+          ]
+        },
+        "promessa": {
+          "text": "Gostei de ver! Só não prometa isso perto do Mestre Aperreio, que ele anota.",
+          "options": [
+            {
+              "text": "Até mais, Seu Tonho.",
+              "goto": ""
+            }
+          ]
+        },
+        "lucro": {
+          "text": "Lucro? Rapaz, eu vendo guarda-chuva em vila que não chove. Não me pergunte de lucro.",
+          "options": [
+            {
+              "text": "Justo.",
+              "goto": ""
+            }
+          ]
+        },
+        "cuscuz": {
+          "text": "Fale baixo! Dona Zefinha tem ouvido de morcego e mão de cozinheira.",
+          "options": [
+            {
+              "text": "Não está mais aqui quem falou.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "{nome}! Continue andando por {regiao}. Quem fica parado aqui vira ponto de referência.",
+          "options": [
+            {
+              "text": "Me conte de novo do Grande Esvaziamento.",
+              "goto": "resumo"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "resumo": {
+          "text": "A magia foi embora, os elixires ficaram, e a gente se vira. Essa é a história inteira, sem os palavrões.",
+          "options": [
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dona_zefinha",
+      "name": "Dona Zefinha",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "coque",
+        "hair_color": "branco",
+        "cloth": "roxo",
+        "outfit": "tunica"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Tu é da família {familia}, não é? Conheço pela testa. Já comeu hoje?",
+          "options": [
+            {
+              "text": "Ainda não, Dona Zefinha.",
+              "goto": "comida",
+              "reputation": 1
+            },
+            {
+              "text": "Vim aprender sobre elixires.",
+              "goto": "elixir"
+            }
+          ]
+        },
+        "comida": {
+          "text": "Pois sente. Quem enfrenta monstro de barriga vazia vira o almoço dele.",
+          "options": [
+            {
+              "text": "E os elixires?",
+              "goto": "elixir"
+            },
+            {
+              "text": "Obrigado pela dica!",
+              "goto": ""
+            }
+          ]
+        },
+        "elixir": {
+          "text": "Elixir é igual tempero: pouco não resolve, muito derruba o telhado. O teu lado puxa para {afinidade}, então comece por aí.",
+          "options": [
+            {
+              "text": "Vou lembrar disso.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "volta": {
+          "text": "Voltou inteiro, já é um bom começo. Lembre: {afinidade} é o teu forte.",
+          "options": [
+            {
+              "text": "Obrigado, Dona Zefinha.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

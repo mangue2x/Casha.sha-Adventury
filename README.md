@@ -13,7 +13,7 @@ Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
 assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
 nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 
-## Estado atual — v0.1.0 (Origem do personagem)
+## Estado atual — v0.2.0 (Vila)
 
 | O que existe | Status |
 |---|---|
@@ -25,7 +25,8 @@ nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 | Dados do GDD: 20 famílias, 6 raças, 7 atributos, 9 classes, 10 regiões, 9 Primordiais, elementos | cadastrado e validado |
 | Cena de integração (andar, salvar F5, carregar F9, painel de módulos) | pronto, testado no desktop |
 | Menu, campanhas, Ritual da Casha, atributos, experiência e ficha | pronto, com testes automatizados |
-| Multiplayer, mundo, alquimia, combate etc. | **não implementado** (Fases 2–4) |
+| Vila inicial, movimento, esquiva e diálogos | pronto, com testes automatizados |
+| Multiplayer, demais regiões, alquimia, combate etc. | **não implementado** (Fases 2–4) |
 | Teste em iPhone/Android | **não realizado** (precisa de aparelho; ver docs/TESTING.md) |
 
 ![Cena de integração](docs/img/integracao-fase1.png)

@@ -51,13 +51,13 @@ estende `GameModule` e está listado em `ModuleRegistry.MANIFEST`.
 | core | 01 | scripts/core | — |
 | network | 02 | scripts/network | core |
 | character | 03 | scripts/character | core |
-| world | 04 | scripts/procedural | core |
+| world | 04 | scripts/procedural | core, character |
 | alchemy | 05 | scripts/alchemy | core, character |
 | combat | 06 | scripts/combat | core, character, alchemy |
-| quests | 08 | scripts/quests | core, character |
+| quests | 08 | scripts/quests | core, character, world |
 | companions | 07 | scripts/companions | core, combat, quests |
 | ui | 09 | scripts/ui | core |
-| save | 10 | scripts/save | core |
+| save | 10 | scripts/save | core, character, world |
 
 Ciclo de vida: `_init()` declara id/dependências → `setup()` registra handlers
 de intenção e ouvintes do EventBus → `self_test()` checa o básico (roda no boot

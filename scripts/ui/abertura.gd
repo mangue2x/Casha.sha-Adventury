@@ -17,6 +17,7 @@ const PORTAL := preload("res://assets/lobby/portal.png")
 const WALL := preload("res://assets/lobby/parede.png")
 const BANNER := preload("res://assets/lobby/estandarte.png")
 const MAIN_SCENE := "res://scenes/main/main.tscn"
+const VILLAGE_SCENE := "res://scenes/world/vila.tscn"
 const FLOORS := [
 	preload("res://assets/lobby/piso_0.png"), preload("res://assets/lobby/piso_1.png"),
 	preload("res://assets/lobby/piso_2.png")
@@ -398,7 +399,7 @@ func _process(delta: float) -> void:
 
 func nearby() -> Dictionary:
 	if player_pos.distance_to(PORTAL_POS) < 42:
-		return {"id":"portal", "name":"Portal"}
+		return {"id":"portal", "name":"Portal para a vila"}
 	for s in STATIONS:
 		if player_pos.distance_to(s.pos) < 38:
 			return s
@@ -412,7 +413,7 @@ func interact() -> void:
 	if target.is_empty():
 		return
 	if target.id == "portal":
-		get_tree().change_scene_to_file(MAIN_SCENE)
+		get_tree().change_scene_to_file(VILLAGE_SCENE)
 		return
 	popup = ColorRect.new()
 	(popup as ColorRect).color = Color(0.08, 0.05, 0.12, 0.92)

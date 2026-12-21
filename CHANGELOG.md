@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.2.0 — Vila
+
+- Vila explorável nas três regiões de origem, gerada pela seed da campanha: praça, portal e moradores fixos; casas, lago e árvores variam.
+- Movimento em oito direções com colisão, corrida (analógico até o fim ou Shift) e esquiva com recarga. O host simula; o jogador só envia a direção.
+- Seu Tonho e Dona Zefinha com diálogos, escolhas e reputação regional.
+- Controles de toque com dois dedos: analógico à esquerda, Esquiva e Usar à direita.
+- A posição na vila é salva. O portal do salão agora leva à vila.
+- Limitações: sem combate, missão ou masmorra ainda. A cena antiga de integração segue só para os testes.
+
 ## v0.1.0 — Origem do personagem
 
 - Menu principal com a arte de Piratobas: Continuar, Nova Aventura e Opções. Wi-Fi Local fica desativado até a etapa de rede.

@@ -13,11 +13,12 @@ func _init() -> void:
 	title = "Salvamento, qualidade e builds"
 	version = "0.1.0"
 	status = Status.WIP
-	dependencies = ["core", "character"]
+	dependencies = ["core", "character", "world"]
 
 
 func setup() -> void:
-	EventBus.character_created.connect(_on_character_created)
+	EventBus.character_created.connect(_checkpoint_for)
+	EventBus.region_entered.connect(func(pid: String, _region: String) -> void: _checkpoint_for(pid))
 
 
 func new_campaign() -> Dictionary:
@@ -40,6 +41,7 @@ func close_campaign() -> void:
 func checkpoint() -> Error:
 	if campaign.is_empty() or not GameSession.is_authority():
 		return ERR_UNCONFIGURED
+	ModuleRegistry.get_module("world").store_locations()
 	var players: Array = []
 	for pid: String in campaign.participants:
 		var s: Dictionary = _character().sheet(pid)
@@ -58,7 +60,7 @@ func _activate(result: Dictionary) -> Dictionary:
 	return result
 
 
-func _on_character_created(player_id: String) -> void:
+func _checkpoint_for(player_id: String) -> void:
 	if not campaign.is_empty() and player_id in campaign.participants:
 		checkpoint()
 

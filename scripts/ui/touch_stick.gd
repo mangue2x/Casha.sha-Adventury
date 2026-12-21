@@ -10,6 +10,9 @@ const DEADZONE := 0.2
 ## Direção atual, com comprimento entre 0 e 1.
 var direction := Vector2.ZERO
 
+## Fração da largura da tela, a partir da esquerda, que aceita o toque inicial.
+var width_ratio := 1.0
+
 var _finger := -1
 var _origin := Vector2.ZERO
 var _current := Vector2.ZERO
@@ -22,7 +25,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and not event.canceled and _finger == -1:
+		if event.pressed and not event.canceled and _finger == -1 and _accepts(event.position):
 			_finger = event.index
 			_origin = event.position
 			_current = event.position
@@ -50,6 +53,10 @@ func _draw() -> void:
 		return
 	draw_circle(_origin, RADIUS, Color(1, 1, 1, 0.15))
 	draw_circle(_origin + (_current - _origin).limit_length(RADIUS), 14.0, Color(1, 1, 1, 0.45))
+
+
+func _accepts(point: Vector2) -> bool:
+	return width_ratio >= 1.0 or point.x <= get_viewport_rect().size.x * width_ratio
 
 
 func _release() -> void:
