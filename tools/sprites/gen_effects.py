@@ -13,6 +13,8 @@ def effect(name,colors,frame):
     rng=random.Random(197+list(EFFECTS).index(name))
     def star(x,y,r,col):
         if r<=0: d.point((x,y),fill=col); return
+        if r==1:
+            d.line((x-1,y,x+1,y),fill=col); d.line((x,y-1,x,y+1),fill=col); return
         d.polygon([(x,y-r),(x+1,y-1),(x+r,y),(x+1,y+1),(x,y+r),
                    (x-1,y+1),(x-r,y),(x-1,y-1)],fill=col)
     if name=="impacto":
@@ -32,7 +34,9 @@ def effect(name,colors,frame):
             d.point((x-1,y-1),fill=b)
     elif name=="brilho_item":
         star(8,7,[2,5,4,1][frame],b); star(8,7,[1,3,2,0][frame],l)
-        star(3,11,1,l); star(13,3,1,l)
+        # Faíscas menores piscam alternadas.
+        star(3,11,[0,1,1,0][frame],l)
+        star(13,3,[1,0,0,1][frame],l)
     elif name=="fogo":
         for i in range(4):
             x=3+i*3; top=3+((frame+i*2)%5)

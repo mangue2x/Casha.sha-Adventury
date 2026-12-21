@@ -1,5 +1,5 @@
 """Criaturas originais com caminhada e ataque em sete quadros."""
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw
 from sprite_utils import ROOT, OUTLINE, save_png, write_json, preview, sheet
 
 PALETTES={
@@ -12,7 +12,56 @@ PALETTES={
 }
 
 
+# Rato e lobo são desenhados pixel a pixel, de perfil, olhando para a direita.
+# b base, s sombra, l luz, p rosado, o contorno/olho.
+BEASTS={
+ "rato":{"body":["................","................","................","................",
+   ".........pp.....","........bppb....","....bbb.bbbbb...","...bllbbbbbobb..",
+   "...blbbbbbbbbbp.","...bbbbbbbbbss..","...sbbbbbbss....","....ssssss......"],
+   "tail":[[(2,10),(1,9),(1,8),(1,7)],[(2,10),(1,10),(0,9),(0,8)]],
+   "legs":[(4,"p"),(9,"p")],"leg_top":12,"leg_h":1,"mouth":(12,9)},
+ "lobo":{"body":["................","................","..........b.b...","..........bsbb..",
+   "..........bbbb..",".........bbbobb.",".........bbbbbbo","....bbbbbbbbll..",
+   "...bllbbbbbll...","...bbbbbbbbl....","...bbsssbbbs...."],
+   "tail":[[(2,8),(1,8),(2,9),(1,9),(1,10),(1,7)],[(2,8),(1,8),(2,7),(1,7),(1,6),(1,9)]],
+   "legs":[(3,"b"),(9,"b")],"leg_top":11,"leg_h":3,"mouth":(13,7)},
+}
+
+
+def beast(kind,frame):
+    b,s,l=PALETTES[kind]; spec=BEASTS[kind]
+    col={"b":b,"s":s,"l":l,"p":"#d79a9c","o":OUTLINE}
+    attack=frame>=4; phase=frame-4 if attack else frame
+    fill=Image.new("RGBA",(16,16)); px=fill.load()
+    def put(x,y,color):
+        if 0<=x<16 and 0<=y<16: px[x,y]=ImageColor.getrgb(color)+(255,)
+    dx=[-1,0,0][phase] if attack else 0
+    bob=1 if (not attack and phase%2) else 0
+    top,height=spec["leg_top"],spec["leg_h"]
+    # Pernas de trás em sombra, pernas da frente na cor base.
+    stride=[1,0,-1,0][phase] if not attack else [0,1,0][phase]
+    for x,c in spec["legs"]:
+        for y in range(top,top+height):
+            reach=stride if y>=top+height-2 else 0
+            put(x+2+dx-reach,y,s)
+            put(x+dx+reach,y,col[c])
+    for x,y in spec["tail"][phase%2]: put(x,y+bob,"#d79a9c" if kind=="rato" else s)
+    for y,row in enumerate(spec["body"]):
+        for x,c in enumerate(row):
+            if c!=".": put(x+dx,y+bob,col[c])
+    if attack and phase==1:
+        x,y=spec["mouth"]; put(x,y,"#cf4965"); put(x-1,y,"#cf4965"); put(x,y+1,l); put(x-1,y+1,b)
+    out=Image.new("RGBA",(16,16)); po=out.load(); edge=ImageColor.getrgb(OUTLINE)+(255,)
+    for y in range(16):
+        for x in range(16):
+            if px[x,y][3]: po[x,y]=px[x,y]
+            elif any(0<=x+i<16 and 0<=y+j<16 and px[x+i,y+j][3] for i,j in ((1,0),(-1,0),(0,1),(0,-1))):
+                po[x,y]=edge
+    return out
+
+
 def creature(kind,frame):
+    if kind in BEASTS: return beast(kind,frame)
     big=kind in ("golem_pedra","chefe_obelisco"); size=32 if big else 16
     im=Image.new("RGBA",(size,size)); d=ImageDraw.Draw(im); m=2 if big else 1
     b,s,l=PALETTES[kind]; attack=frame>=4; phase=frame-4 if attack else frame
@@ -32,13 +81,6 @@ def creature(kind,frame):
         line([(5,top+3),(7,top+1),(9,top+1)])
         dot(8,9,OUTLINE); dot(11,9,OUTLINE)
         if attack and phase==1: ellipse((8,10,12,13),s)
-    elif kind=="rato":
-        line([(1,10),(0,8),(1,7),(3,9)],s)
-        ellipse((2,7,12,13)); ellipse((8+lunge,6,14,11))
-        ellipse((8,4,11,8),l); dot(13,8,OUTLINE)
-        poly([(4,12),(6,12),(6+step,14),(3+step,14)],s)
-        poly([(9,12),(11,12),(12-step,14),(9-step,14)],s)
-        line([(4,9),(7,8)])
     elif kind=="morcego":
         wing=step if not attack else lunge*2
         poly([(7,7),(3,3+wing),(1,4+wing),(0,10),(3,9),(5,12),(8,10)],s)
@@ -46,14 +88,6 @@ def creature(kind,frame):
         line([(2,7),(4,6),(6,9)]); line([(10,9),(12,6),(14,7)])
         poly([(5,7),(5,4),(7,6),(9,6),(11,4),(11,9),(9,13),(6,12)])
         dot(7,8,"#f2d46e"); dot(9,8,"#f2d46e")
-    elif kind=="lobo":
-        poly([(1,8),(3,9),(5,7),(10,7),(12,5),(12,2),(14,5),(15,8),(15,10),
-              (12,11),(11,13),(9,13),(8,11),(5,12),(3,11)],s)
-        poly([(4,9),(6,7),(10,8),(12,5),(13,6),(14,8),(12,10),(9,10),(7,11)])
-        for x,offset in [(4,step),(10,-step)]:
-            poly([(x,11),(x+2,11),(x+2+offset,14),(x+offset,14)],s)
-        dot(13,7,OUTLINE); line([(6,8),(8,8)])
-        if attack: line([(13,10),(15,10)],OUTLINE)
     else:
         boss=kind=="chefe_obelisco"
         lift=[0,-4,1][phase] if attack else step

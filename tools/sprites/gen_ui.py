@@ -1,4 +1,5 @@
 """HUD, controles, painéis, ícones e fonte bitmap."""
+import unicodedata
 from PIL import Image, ImageDraw
 from sprite_utils import ROOT, OUTLINE, save_png, write_json, preview
 from pixel_motifs import icon, ELEMENTS, GOLD, STEEL, WOOD
@@ -89,6 +90,13 @@ GLYPHS = {
 "-":"00000 00000 00000 11111 00000 00000 00000",
 "/":"00001 00001 00010 00100 01000 10000 10000",
 "+":"00000 00100 00100 11111 00100 00100 00000",
+"—":"00000 00000 00000 11111 00000 00000 00000",
+"(":"00010 00100 01000 01000 01000 00100 00010",
+")":"01000 00100 00010 00010 00010 00100 01000",
+"'":"00100 00100 00000 00000 00000 00000 00000",
+"%":"11001 11001 00010 00100 01000 10011 10011",
+";":"00000 00100 00100 00000 00100 00100 01000",
+"=":"00000 00000 11111 00000 11111 00000 00000",
 " ":"00000 "*6+"00000",
 }
 LOWER = {
@@ -121,29 +129,43 @@ LOWER = {
 }
 
 
+# Acentos em duas linhas. O y é relativo ao topo da letra; valores negativos
+# ficam acima da linha e os da cedilha ficam abaixo da base.
+ACCENTS={"\u0301":[(3,0),(2,1)],"\u0300":[(1,0),(2,1)],"\u0302":[(2,0),(1,1),(3,1)],
+         "\u0303":[(1,0),(2,0),(4,0),(0,1),(2,1),(3,1)],"\u0308":[(1,1),(3,1)]}
+CEDILLA=[(2,8),(1,9),(2,9)]
+
+
+def glyph_points(ch):
+    """Pixels da letra em uma célula de 8 px, já com o acento."""
+    dec=unicodedata.normalize("NFD",ch)
+    pattern=(GLYPHS|LOWER).get(dec[0],GLYPHS["?"]).split()
+    above=len(dec)>1 and dec[1]!="\u0327"
+    # O pingo do "i" dá lugar ao acento.
+    pts=[(xx+1,yy+1) for yy,row in enumerate(pattern) for xx,v in enumerate(row)
+         if v=="1" and not (above and dec[0]=="i" and yy==0)]
+    if above:
+        lift=-2 if dec[0].isupper() else 0
+        pts+=[(xx+1,yy+lift) for xx,yy in ACCENTS.get(dec[1],[])]
+    elif len(dec)>1:
+        pts+=[(xx+1,yy) for xx,yy in CEDILLA]
+    return pts
+
+
 def font(out):
-    import unicodedata
     chars=list(GLYPHS)+list(LOWER)+list("ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúçüÜ")
-    atlas=Image.new("RGBA",(128,((len(chars)+15)//16)*8)); d=ImageDraw.Draw(atlas)
+    # Células de 12 px: 2 acima para acento de maiúscula e 2 abaixo para cedilha.
+    cell=12; top=2
+    atlas=Image.new("RGBA",(128,((len(chars)+15)//16)*cell)); d=ImageDraw.Draw(atlas)
     lines=['info face="Casha Pixel" size=8 bold=0 italic=0 charset="" unicode=1 stretchH=100 smooth=0 aa=1 padding=0,0,0,0 spacing=0,0',
            f'common lineHeight=8 base=7 scaleW=128 scaleH={atlas.height} pages=1 packed=0',
            'page id=0 file="fonte_pixel.png"', f'chars count={len(chars)}']
-    accents={"\u0301":[(3,0),(4,0)],"\u0300":[(1,0),(2,0)],"\u0302":[(1,0),(2,0),(3,0)],
-             "\u0303":[(1,0),(2,0),(3,0)],"\u0308":[(1,0),(3,0)],"\u0327":[(2,7),(1,7)]}
     for i,ch in enumerate(chars):
-        x=(i%16)*8; y=(i//16)*8
-        dec=unicodedata.normalize("NFD",ch); base=dec[0]
-        pattern=(GLYPHS|LOWER)[base].split()
-        accented=len(dec)>1
-        for yy,row in enumerate(pattern):
-            for xx,v in enumerate(row):
-                if v=="1" and not (accented and yy==0):
-                    d.point((x+xx+1,y+yy+1),fill="#f4e7c9")
-        if accented:
-            for xx,yy in accents.get(dec[1],[]): d.point((x+xx+1,y+yy),fill="#f4e7c9")
-        lines.append(f"char id={ord(ch)} x={x} y={y} width=8 height=8 xoffset=0 yoffset=0 xadvance=6 page=0 chnl=15")
+        x=(i%16)*8; y=(i//16)*cell
+        for xx,yy in glyph_points(ch): d.point((x+xx,y+top+yy),fill="#f4e7c9")
+        lines.append(f"char id={ord(ch)} x={x} y={y} width=8 height={cell} xoffset=0 yoffset=-{top} xadvance=6 page=0 chnl=15")
     save_png(atlas,out/"fonte_pixel.png")
-    (out/"fonte_pixel.fnt").write_text("\n".join(lines)+"\n",encoding="utf8")
+    (out/"fonte_pixel.fnt").write_text("\n".join(lines)+"\n",encoding="utf8",newline="\n")
 
 
 def main():

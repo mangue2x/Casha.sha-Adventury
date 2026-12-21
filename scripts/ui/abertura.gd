@@ -64,6 +64,11 @@ func caption(text: String, pos: Vector2, size: int = 16) -> Label:
 	return l
 
 
+func center(l: Label) -> void:
+	l.size.x = 640
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
 func box(state: String) -> StyleBoxTexture:
 	var b := StyleBoxTexture.new()
 	b.texture = load(ART + "botao_" + state + ".png")
@@ -93,8 +98,8 @@ func show_title() -> void:
 	clear_ui()
 	caption("Casha.sha", Vector2(32, 70), 24)
 	caption("Adventury", Vector2(32, 98), 24)
-	var solo := button("Singleplayer", Vector2(32, 148), Vector2(168, 36), enter_lobby)
-	var multi := button("Multiplayer - off", Vector2(32, 190), Vector2(168, 36), Callable())
+	var solo := button("Singleplayer", Vector2(32, 148), Vector2(220, 36), enter_lobby)
+	var multi := button("Multiplayer - off", Vector2(32, 190), Vector2(220, 36), Callable())
 	multi.disabled = true
 	caption("v0.0.1", Vector2(12, 338), 8)
 	solo.grab_focus()
@@ -170,15 +175,17 @@ func interact() -> void:
 	(popup as ColorRect).color = Color(0.08, 0.05, 0.12, 0.92)
 	popup.size = Vector2(640, 360)
 	root.add_child(popup)
-	var title := caption(str(target.name), Vector2(240, 60), 24)
+	var title := caption(str(target.name), Vector2(0, 60), 24)
+	center(title)
 	title.reparent(popup)
 	if target.id == "personagem":
 		for i in 6:
 			var race: String = ["humano","sylvan","terrano","umbrano","feral","aquaris"][i]
-			button(race.capitalize(), Vector2(170 + i%3*104, 112 + int(i/3)*42), Vector2(96, 36),
+			button(race.capitalize(), Vector2(144 + i%3*120, 112 + int(i/3)*42), Vector2(112, 36),
 				func(): select_hero(race), popup)
 	else:
-		var note := caption("Estação reservada para a próxima etapa.", Vector2(150, 140))
+		var note := caption("Estação reservada para a próxima etapa.", Vector2(0, 140))
+		center(note)
 		note.reparent(popup)
 	var close := button("Fechar", Vector2(264, 258), Vector2(112, 36), close_popup, popup)
 	close.grab_focus()
@@ -209,7 +216,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	if not lobby:
 		draw_texture(BG, Vector2.ZERO)
-		draw_rect(Rect2(16, 58, 200, 178), Color(0.12, 0.08, 0.16, 0.86))
+		draw_rect(Rect2(16, 58, 252, 178), Color(0.12, 0.08, 0.16, 0.86))
 		return
 	for y in 23:
 		for x in 40:
@@ -220,7 +227,7 @@ func _draw() -> void:
 	for x in 40:
 		for y in 3:
 			draw_texture(WALL, Vector2(x * 16, y * 16))
-	for x in [64, 560]:
+	for x in [216, 408]:
 		draw_texture(BANNER, Vector2(x, 8))
 	draw_line(Vector2(0, 48), Vector2(640, 48), Color("d5a451"), 2)
 	var pf := int(elapsed * 6) % 4

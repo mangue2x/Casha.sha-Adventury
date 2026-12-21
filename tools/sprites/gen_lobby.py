@@ -116,6 +116,15 @@ def button(state):
     return im
 
 
+def stretch(im, size, m=8):
+    """Amplia em nove partes, como o StyleBoxTexture do jogo."""
+    w,h=im.size; W,H=size; out=Image.new("RGBA",size)
+    for x0,x1,X0,X1 in ((0,m,0,m),(m,w-m,m,W-m),(w-m,w,W-m,W)):
+        for y0,y1,Y0,Y1 in ((0,m,0,m),(m,h-m,m,H-m),(h-m,h,H-m,H)):
+            out.paste(im.crop((x0,y0,x1,y1)).resize((X1-X0,Y1-Y0),Image.Resampling.NEAREST),(X0,Y0))
+    return out
+
+
 def wall():
     im=Image.new("RGBA",(16,16),STONE[1]); d=ImageDraw.Draw(im)
     for x,y,w in [(0,1,8),(9,1,7),(-4,9,8),(5,9,10)]:
@@ -153,12 +162,12 @@ def main():
     from gen_creation import label
     mock=title()
     overlay=Image.new("RGBA",mock.size)
-    ImageDraw.Draw(overlay).rectangle((16,58,216,236),fill=(31,20,41,220))
+    ImageDraw.Draw(overlay).rectangle((16,58,268,236),fill=(31,20,41,220))
     mock=Image.alpha_composite(mock,overlay)
     label(mock,(32,70),"Casha.sha",scale=3); label(mock,(32,98),"Adventury",scale=3)
     for state,text,y in [("foco","Singleplayer",148),("desativado","Multiplayer - off",190)]:
-        mock.alpha_composite(button(state).resize((168,36),Image.Resampling.NEAREST),(32,y))
-        label(mock,(32+(168-len(text)*12)//2,y+10),text,scale=2)
+        mock.alpha_composite(stretch(button(state),(220,36)),(32,y))
+        label(mock,(32+(220-len(text)*12)//2,y+10),text,scale=2)
     label(mock,(12,338),"v0.0.1")
     save_png(mock,ROOT/"docs/img/abertura_640.png")
     write_json(out/"manifest.json",{"background":"fundo.png","size":[640,360],

@@ -1,24 +1,17 @@
 """Elementos e composição de referência da tela de criação."""
-import json, unicodedata
+import json
 from PIL import Image, ImageDraw
 import gen_modular as mod
 import gen_characters as base
-from gen_ui import panel, GLYPHS, LOWER
+from gen_ui import panel, glyph_points
 from pixel_motifs import icon, ELEMENTS, GOLD
 from sprite_utils import ROOT, save_png, write_json, preview, OUTLINE
 
 
 def label(im, pos, text, color="#f4e7c9", scale=1):
     d=ImageDraw.Draw(im); x,y=pos
-    accents={"\u0301":[(3,0),(4,0)],"\u0300":[(1,0),(2,0)],"\u0302":[(1,0),(2,0),(3,0)],
-             "\u0303":[(1,0),(2,0),(3,0)],"\u0327":[(2,7),(1,7)]}
     for ch in text:
-        dec=unicodedata.normalize("NFD",ch)
-        pattern=(GLYPHS|LOWER).get(dec[0],GLYPHS["?"]).split()
-        pts=[(xx+1,yy+1) for yy,row in enumerate(pattern) for xx,v in enumerate(row)
-             if v=="1" and not (len(dec)>1 and yy==0)]
-        if len(dec)>1: pts+=accents.get(dec[1],[])
-        for px,py in pts:
+        for px,py in glyph_points(ch):
             d.rectangle((x+px*scale,y+py*scale,x+(px+1)*scale-1,y+(py+1)*scale-1),fill=color)
         x+=6*scale
 
@@ -41,9 +34,9 @@ def main():
         save_png(im,out/(name+".png")); records[name]={"file":name+".png","size":list(im.size)}
         previews.append((name,im))
     for i,f in enumerate(families):
-        im=Image.new("RGBA",(64,42)); im.alpha_composite(panel(im.size))
+        im=Image.new("RGBA",(96,64)); im.alpha_composite(panel(im.size))
         ic=icon(icons[i],list(ELEMENTS.values())[i%7])
-        im.alpha_composite(ic,(24,6)); label(im,((64-len(f["name"])*6)//2,29),f["name"])
+        im.alpha_composite(ic.resize((32,32),Image.Resampling.NEAREST),(32,8)); label(im,((96-len(f["name"])*6)//2,45),f["name"])
         emit("familia_"+f["id"],im)
         save_png(ic,out/("icone_"+f["id"]+".png"))
     classes=json.loads((ROOT/"data/classes.json").read_text(encoding="utf8"))["entries"][:8]
@@ -86,10 +79,10 @@ def main():
     for i,f in enumerate(families):
         x=202+(i%4)*102; y=72+(i//4)*92
         card=Image.open(out/("familia_"+f["id"]+".png")).convert("RGBA")
-        screen.alpha_composite(card.resize((96,64),Image.Resampling.NEAREST),(x,y))
+        screen.alpha_composite(card,(x,y))
         positions[f["id"]]=[x,y,96,64]
     screen.alpha_composite(panel((120,28)),(488,300))
-    label(screen,(506,308),"Confirmar")
+    label(screen,(521,310),"Confirmar")
     emit("tela_640x360",screen)
     write_json(out/"manifest.json",{"screen_size":[640,360],"preview_scale":4,
         "families":positions,"sprites":records,"note":"Composição de referência; posições em pixels."})

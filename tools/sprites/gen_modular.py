@@ -86,12 +86,15 @@ def action_layer_set(cfg, direction, n):
                 moved = Image.new("RGBA",(16,16)); moved.paste(im,(dx,dy)); result[key] = moved
     if n in (4,5):
         for key, im in result.items():
-            # Queda em duas etapas, preservando pixels com vizinho mais próximo.
+            # Queda em duas etapas, sem redimensionar nem girar em ângulo quebrado.
+            tmp = Image.new("RGBA",(16,16))
             if n == 4:
-                im = im.rotate(35 if direction != "left" else -35, resample=Image.Resampling.NEAREST)
+                # Joelhos dobram: some parte do tronco e a cabeça desce inclinada.
+                tmp.paste(im.crop((0,12,16,16)),(0,12))
+                tmp.paste(im.crop((0,0,16,10)),(-1 if direction == "left" else 1,2))
             else:
-                im = im.transpose(Image.Transpose.ROTATE_90).resize((16,12),Image.Resampling.NEAREST)
-                tmp = Image.new("RGBA",(16,16)); tmp.paste(im,(0,4)); im = tmp
+                tmp.paste(im.transpose(Image.Transpose.ROTATE_90),(0,2))
+            im = tmp
             result[key] = im
     if n in (0,1,2):
         if direction in ("right","left"):
