@@ -41,7 +41,7 @@ nova, migração, campos do save coletivo, perfil estável.
 - [ ] Rodar `tools\check.bat` no Windows.
 - [ ] Exportar APK e abrir em Android (Módulo 10, Fase 2+).
 - [x] Exportar para iOS e abrir em um iPhone com iOS 18.1 (2026-12-21, IPA do GitHub Actions instalado pelo Sideloadly).
-- [ ] Testes de rede local em dois aparelhos (Módulo 02, Fase 2).
+- [ ] Testes de rede local em dois aparelhos (dois jogos no mesmo computador já passam em `test_network.gd`).
 - [ ] Medir FPS, memória e bateria em aparelho real (Módulo 10).
 
 ## Checklist obrigatório do GDD §12 (acompanhamento)
@@ -52,6 +52,6 @@ nova, migração, campos do save coletivo, perfil estável.
 | Personagem reaberto sem mudar identidade; acesso universal; bônus | 2 | contrato pronto (seção `identity`), lógica pendente |
 | Criar/editar/consumir/expirar poção sem recurso negativo ou duplicação | 3 | `tests/unit/test_alchemy.gd` |
 | Ataque automático, companheiro, raridades, compatibilidade de arma | 3 | pendente |
-| Salvar, fechar, reabrir, reconectar amigo sem perda | 2–5 | save base pronto; rede pendente |
+| Salvar, fechar, reabrir, reconectar amigo sem perda | 2–5 | save base pronto; rede em `tests/unit/test_network.gd` |
 | iPhone↔iPhone, Android↔Android, iPhone↔Android; permissões; perda de host | 2, 5 | pendente |
 | Controles, áreas seguras, legibilidade, FPS, bateria, memória | 2, 5 | pendente |

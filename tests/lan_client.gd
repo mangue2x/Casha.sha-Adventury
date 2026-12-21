@@ -16,7 +16,11 @@ var _busy := false
 
 
 func _ready() -> void:
-	if _network.join("127.0.0.1") != OK:
+	_scene = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
+	add_child(_scene)
+	_scene.show_network()
+	_scene.join_room("127.0.0.1")
+	if _network.state != _network.State.CONNECTING:
 		_finish("não abriu a conexão")
 
 
@@ -31,7 +35,10 @@ func _process(_delta: float) -> void:
 				_busy = true
 				GameSession.request("character.perform_ritual", {"name": "Tonha"}, func(r: Dictionary) -> void:
 					if r.ok and character.has_character(_pid):
-						_next("ritual"))
+						_scene.show_origin()
+						_scene.enter_lobby()
+						if _scene.room_text() == "Na sala de Zefa":
+							_next("salao"))
 		1:
 			if _world.map != null and not _busy:
 				_busy = true
@@ -40,6 +47,7 @@ func _process(_delta: float) -> void:
 						_next("entrou"))
 		2:
 			if not _world.actor(_pid).is_empty():
+				_scene.free()
 				_scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 				add_child(_scene)
 				_start = _world.actor(_pid).position

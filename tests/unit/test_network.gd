@@ -226,7 +226,6 @@ func test_two_games_play_together() -> void:
 			combat.player(friend).hp = 1.0e6
 			combat.player(friend).max_hp = 1.0e6
 		return not combat.player(pid).down), "amigo não ajudou")
-	combat.enemies.clear()
 	_play(0.5)
 	_host_scene.free()
 	_net().close()

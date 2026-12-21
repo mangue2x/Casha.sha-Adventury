@@ -22,4 +22,6 @@ echo "== Testes unitários"
 run res://tests/test_runner.tscn
 echo "== Teste de fumaça da cena de integração"
 run -- --smoke
+echo "== Abertura do jogo"
+run --quit-after 60
 echo "== TUDO OK"
