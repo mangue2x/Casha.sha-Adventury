@@ -68,10 +68,11 @@ func _process(_delta: float) -> void:
 		6:
 			# O anfitrião cai ao lado; o amigo ajuda.
 			if _combat.downed_ally(_pid) != "":
-				_scene.interact()
+				Input.action_press("interact")  # segura até levantar
 				_next("ajudou")
 		7:
 			if _combat.player(_network.host_id).get("down", true) == false:
+				Input.action_release("interact")
 				_next("levantou")
 		8:
 			if _network.state == _network.State.OFF:

@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "category": "blessings",
+  "owner_agent": 6,
+  "note": "docs/design/HABILIDADES.md §8. Uma entrada por tipo; cada raridade é uma bênção diferente. hearts, shield e damage em corações; kill_heal em meios corações.",
+  "entries": [
+    {
+      "id": "vida",
+      "name": "Coração de Mãe",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "hearts": 1
+          },
+          "text": "+1 de vida"
+        },
+        "raro": {
+          "mods": {
+            "hearts": 2
+          },
+          "text": "+2 de vida"
+        },
+        "epico": {
+          "mods": {
+            "hearts": 3
+          },
+          "text": "+3 de vida"
+        },
+        "lendario": {
+          "mods": {
+            "hearts": 5
+          },
+          "text": "+5 de vida"
+        }
+      }
+    },
+    {
+      "id": "escudo",
+      "name": "Casca Grossa",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "shield": 1
+          },
+          "text": "+1 de escudo"
+        },
+        "raro": {
+          "mods": {
+            "shield": 2
+          },
+          "text": "+2 de escudo"
+        },
+        "epico": {
+          "mods": {
+            "shield": 3
+          },
+          "text": "+3 de escudo"
+        },
+        "lendario": {
+          "mods": {
+            "shield": 5
+          },
+          "text": "+5 de escudo"
+        }
+      }
+    },
+    {
+      "id": "alcoolismo",
+      "name": "Barril sem Fundo",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "alcoholism": 100
+          },
+          "text": "+100 de Alcoolismo"
+        },
+        "raro": {
+          "mods": {
+            "alcoholism": 150
+          },
+          "text": "+150 de Alcoolismo"
+        },
+        "epico": {
+          "mods": {
+            "alcoholism": 200
+          },
+          "text": "+200 de Alcoolismo"
+        },
+        "lendario": {
+          "mods": {
+            "alcoholism": 300
+          },
+          "text": "+300 de Alcoolismo"
+        }
+      }
+    },
+    {
+      "id": "dano",
+      "name": "Mão Pesada",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "damage": 1
+          },
+          "text": "+1 de dano"
+        },
+        "raro": {
+          "mods": {
+            "damage": 1,
+            "crit_pct": 5
+          },
+          "text": "+1 de dano e +5% de crítico"
+        },
+        "epico": {
+          "mods": {
+            "damage": 2
+          },
+          "text": "+2 de dano"
+        },
+        "lendario": {
+          "mods": {
+            "damage": 3
+          },
+          "text": "+3 de dano"
+        }
+      }
+    },
+    {
+      "id": "movimento",
+      "name": "Pé na Estrada",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "speed_pct": 10
+          },
+          "text": "+10% de movimento"
+        },
+        "raro": {
+          "mods": {
+            "speed_pct": 20
+          },
+          "text": "+20% de movimento"
+        },
+        "epico": {
+          "mods": {
+            "speed_pct": 30
+          },
+          "text": "+30% de movimento"
+        },
+        "lendario": {
+          "mods": {
+            "speed_pct": 50
+          },
+          "text": "+50% de movimento"
+        }
+      }
+    },
+    {
+      "id": "critico",
+      "name": "Olho Gordo",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "crit_pct": 2
+          },
+          "text": "+2% de crítico"
+        },
+        "raro": {
+          "mods": {
+            "crit_pct": 5
+          },
+          "text": "+5% de crítico"
+        },
+        "epico": {
+          "mods": {
+            "crit_pct": 10
+          },
+          "text": "+10% de crítico"
+        },
+        "lendario": {
+          "mods": {
+            "crit_pct": 15
+          },
+          "text": "+15% de crítico"
+        }
+      }
+    },
+    {
+      "id": "atributos",
+      "name": "Bênção da Avó",
+      "tiers": {
+        "comum": {
+          "mods": {
+            "attributes": 1
+          },
+          "text": "+1 em cada atributo"
+        },
+        "raro": {
+          "mods": {
+            "attributes": 2
+          },
+          "text": "+2 em cada atributo"
+        },
+        "epico": {
+          "mods": {
+            "attributes": 3
+          },
+          "text": "+3 em cada atributo"
+        },
+        "lendario": {
+          "mods": {
+            "attributes": 5
+          },
+          "text": "+5 em cada atributo"
+        }
+      }
+    },
+    {
+      "id": "sede",
+      "name": "Sede de Briga",
+      "tiers": {
+        "epico": {
+          "mods": {
+            "kill_heal": 1
+          },
+          "text": "Vencer cura meio coração"
+        }
+      }
+    },
+    {
+      "id": "brasa",
+      "name": "Crítico em Brasa",
+      "tiers": {
+        "raro": {
+          "mods": {
+            "burn": 1
+          },
+          "text": "Críticos queimam: 1 coração em 3 s"
+        }
+      }
+    }
+  ]
+}

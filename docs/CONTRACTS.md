@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.11.0" | Cada entrega |
+| `GAME_VERSION` | "0.12.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 2 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -50,6 +50,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | passives.json | 03 | Passivas dos personagens |
 | powers.json | 06 | Poderes de Raça |
+| blessings.json | 06 | Bênçãos da masmorra |
 | family_rarities.json | 03 | 4 raridades, chances e bônus (§15) |
 | families.json | 03 | 20 famílias (§15) |
 | talents.json, quirks.json | 03 | Talentos e peculiaridades do ritual |

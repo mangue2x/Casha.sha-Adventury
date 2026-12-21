@@ -163,8 +163,9 @@ func test_chest_and_fountain_work_once() -> void:
 	_put(pid, _room("tesouro").rect.get_center())
 	var r := _send(pid, "combat.use")
 	check(r.ok and r.changes.items.size() == 3, "baú vazio")
-	for item: String in r.get("changes", {}).get("items", {}):
-		check_eq(_mod("alchemy").count(pid, item), 4, item)
+	var amount := int(DataRegistry.get_def("balance", "bencaos").chest_amount[r.changes.rarity])
+	for item: String in r.changes.items:
+		check_eq(_mod("alchemy").count(pid, item), 2 + amount, item)
 	check_eq(_send(pid, "combat.use").get("error"), "too_far", "baú aberto duas vezes")
 	_mod("world").map.features[VillageMap.cell_of(_mod("world").actor(pid).position)] = {"kind": "fonte", "used": false}
 	_mod("combat").player(pid).hp = 1.0
@@ -311,7 +312,7 @@ func test_scene_plays_the_dungeon() -> void:
 	check(_mod("world").map is DungeonMap, "não entrou nas ruínas")
 	_put(pid, _room("tesouro").rect.get_center())
 	scene.interact()
-	check("+2" in scene._toast.text, "baú sem aviso: " + scene._toast.text)
+	check("+" in scene._toast.text, "baú sem aviso: " + scene._toast.text)
 	var room := _room("chefe")
 	_put(pid, room.rect.position + Vector2i(2, 4))
 	scene._process(0.016)

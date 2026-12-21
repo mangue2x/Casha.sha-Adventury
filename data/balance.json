@@ -51,7 +51,8 @@
       "shield_delay_s": 5,
       "shield_per_s": 1,
       "kill_alcoholism": 15,
-      "drink_alcoholism": 30
+      "drink_alcoholism": 30,
+      "help_s": 3
     },
     {
       "id": "alquimia",
@@ -79,6 +80,25 @@
       "power_per_esp": 0.1,
       "synergy_mult": 1.5,
       "max_level": 100
+    },
+    {
+      "id": "bencaos",
+      "rooms": 2,
+      "vote_s": 30,
+      "chances": {
+        "comum": 40,
+        "raro": 35,
+        "epico": 20,
+        "lendario": 5
+      },
+      "burn_s": 3,
+      "burn_points": 2,
+      "chest_amount": {
+        "comum": 2,
+        "raro": 3,
+        "epico": 4,
+        "lendario": 6
+      }
     }
   ]
 }

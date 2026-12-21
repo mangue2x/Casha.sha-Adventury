@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.12.0 — Bênçãos da masmorra e reanimação
+
+- A cada duas salas de luta vencidas aparecem três bênçãos. Sozinho, você escolhe; em grupo, todos votam e o anfitrião desempata. Elas valem para o grupo até o fim da expedição.
+- Sete tipos (vida, escudo, Alcoolismo, dano, movimento, crítico e atributos) em quatro raridades, e duas especiais: Sede de Briga e Crítico em Brasa.
+- Vida e escudo extras chegam cheios; o Alcoolismo extra chega vazio. Uma bênção já escolhida não volta.
+- Levantar um aliado agora é segurando Usar por 3 segundos, perto dele.
+- Baús têm raridade, e a maior Sorte do grupo ajuda no sorteio.
+- Movimento acima de +150% vira crítico.
+- Limitações: na sala com amigo, a escolha espera 30 segundos depois do primeiro voto.
+
 ## v0.11.0 — Personalizável e Mistura de Deuses
 
 - Oitava opção no ritual: "Criar". Você monta pele, cabelo, olhos, chapéu, roupa, cores e acessório; a casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.

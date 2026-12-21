@@ -18,11 +18,14 @@ const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://asset
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
+const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
+const RARITY_COLORS := {"comum": Color("f4e7c9"), "raro": Color("6fb7ee"), "epico": Color("b98cff"), "lendario": Color("ffcb54")}
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: InventoryPanel = null
+var offer_panel: Control = null
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
@@ -70,6 +73,8 @@ var _masks: Dictionary = {}
 var _sent_dir := Vector2.ZERO
 var _sent_run := false
 var _time := 0.0
+var _sent_help := false
+var _offer_note: Label
 
 
 func _ready() -> void:
@@ -127,6 +132,10 @@ func _process(delta: float) -> void:
 	_toast.visible = _toast_left > 0.0
 	if inventory != null and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o inventário pausa o jogo
+	_draw_offer()
+	if offer_panel != null and GameSession.mode == GameSession.Mode.SOLO:
+		_draw_hud()
+		return  # sozinho, a escolha também pausa
 	_send_input()
 	_world.tick(delta)
 	_alchemy.tick(delta)
@@ -152,10 +161,11 @@ func _process(delta: float) -> void:
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
-	if dialogue != null or inventory != null:
+	if dialogue != null or inventory != null or offer_panel != null:
 		return
 	var target := _target()
 	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
+	_hold_help(target)
 	if Input.is_action_just_pressed("dodge") and _world.actor(_pid).dodge_cooldown <= 0.0:
 		GameSession.submit_intent("world.dodge")
 	if Input.is_action_just_pressed("swap_weapon"):
@@ -180,7 +190,7 @@ func interact() -> void:
 		return
 	match target.id:
 		"ajudar":
-			GameSession.request("combat.help")
+			pass  # é segurando: ver _hold_help()
 		"primordial":
 			GameSession.request("companions.bond", {}, func(r: Dictionary) -> void:
 				if r.ok:
@@ -202,6 +212,70 @@ func interact() -> void:
 						_show_dialogue(r.changes))
 
 
+## Levantar um aliado: vale enquanto o botão ficar apertado.
+func _hold_help(target: Dictionary) -> void:
+	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
+	var p: Dictionary = _combat.player(_pid)
+	if p.get("helping", false):
+		_hint.text = "Segure... %d s" % ceili(float(DataRegistry.get_def("balance", "combate").help_s) - p.help_time)
+	elif not target.is_empty() and target.id == "ajudar":
+		_hint.text = "Segure " + _hint.text
+	if holding != _sent_help:
+		_sent_help = holding
+		GameSession.request("combat.help", {"hold": holding})
+
+
+## Escolha da bênção: abre com a oferta e fecha quando o grupo decide.
+func _draw_offer() -> void:
+	var offer: Dictionary = _combat.blessings.offer
+	if offer.is_empty():
+		if offer_panel != null:
+			offer_panel.queue_free()
+			offer_panel = null
+			_touch.show()
+		return
+	if offer_panel == null:
+		_show_offer(offer)
+	var voted: bool = offer.votes.has(_pid)
+	var others := maxi(0, _world.player_ids().size() - offer.votes.size())
+	_offer_note.text = "Esperando o grupo... %d s" % ceili(offer.left) if voted and others > 0 else "Vale até o fim da expedição."
+
+
+func _show_offer(offer: Dictionary) -> void:
+	_close_dialogue()
+	_touch.hide()
+	_hint.text = ""
+	offer_panel = ColorRect.new()
+	(offer_panel as ColorRect).color = Color(0.08, 0.05, 0.12, 0.8)
+	_hud.add_child(offer_panel)
+	offer_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 8)
+	offer_panel.add_child(column)
+	_label("Escolha uma bênção", column).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i: int in offer.options.size():
+		var pick: Array = offer.options[i]
+		var b := _menu_button("%s (%s)\n%s" % [DataRegistry.get_def("blessings", pick[0]).name, RARITY_NAMES[pick[1]],
+			Blessings.tier(pick).text], column, choose_blessing.bind(i))
+		b.custom_minimum_size = Vector2(460, 56)
+		for state: String in ["font_color", "font_focus_color", "font_hover_color"]:
+			b.add_theme_color_override(state, RARITY_COLORS[pick[1]])
+		if i == 0:
+			b.grab_focus()
+	_offer_note = _label("", column)
+	_offer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+func choose_blessing(option: int) -> void:
+	GameSession.request("combat.choose", {"option": option})
+	if GameSession.mode == GameSession.Mode.SOLO:
+		_combat.blessings.tick(0.0)  # o jogo está pausado
+		_draw_offer()
+
+
 func _on_used(r: Dictionary) -> void:
 	if not r.ok:
 		return
@@ -211,11 +285,12 @@ func _on_used(r: Dictionary) -> void:
 	var names := PackedStringArray()
 	for item: String in r.changes.items:
 		names.append("+%d %s" % [r.changes.items[item], DataRegistry.get_def("ingredients", item).name])
-	toast(", ".join(names))
+	var rarity: String = r.changes.rarity
+	toast(("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()) + ", ".join(names))
 
 
 func open_inventory() -> void:
-	if inventory != null or dialogue != null or defeat_panel != null:
+	if inventory != null or dialogue != null or defeat_panel != null or offer_panel != null:
 		return
 	_hint.text = ""
 	_touch.hide()
@@ -271,7 +346,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if dialogue != null or defeat_panel != null or inventory != null or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
+	if dialogue != null or defeat_panel != null or inventory != null or offer_panel != null or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
 		return
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 	var best := ""
@@ -298,7 +373,7 @@ func return_to_lobby() -> void:
 func _send_input() -> void:
 	var dir := Vector2.ZERO
 	var run := false
-	if dialogue == null and defeat_panel == null and inventory == null:
+	if dialogue == null and defeat_panel == null and inventory == null and offer_panel == null:
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		run = Input.is_key_pressed(KEY_SHIFT)
 		if dir == Vector2.ZERO:
@@ -652,6 +727,8 @@ func _draw_hud() -> void:
 		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(p.power_left)])
 	if p.get("after", "") != "":
 		lines.append("%s %ds" % [RacePowers.def(p.after).after.name, ceili(p.after_left)])
+	for pick: Array in _combat.blessings.picks:
+		lines.append(Blessings.tier(pick).text)
 	_brega.refresh(_world.player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("copied", false)))
 	for effect: Dictionary in _alchemy.effects(_pid):
 		lines.append("%s %ds" % [effect.name, ceili(float(effect.left))])

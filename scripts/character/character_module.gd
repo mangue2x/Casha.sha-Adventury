@@ -4,6 +4,7 @@ extends GameModule
 ## o Ritual da Casha e o gasto de pontos de atributo.
 
 var _sheets: Dictionary = {}
+var _blessing: Dictionary = {}  # bônus da expedição, iguais para o grupo
 
 
 func _init() -> void:
@@ -38,7 +39,19 @@ func sheet(player_id: String) -> Dictionary:
 ## Valores de combate da ficha, sem elixires nem arma.
 func stats(player_id: String) -> Dictionary:
 	var s := sheet(player_id)
-	var out := CharacterRules.derived(s.get("progression", {}).get("attributes", {}), lineage(player_id))
+	var attributes: Dictionary = s.get("progression", {}).get("attributes", {})
+	var gift: Dictionary = {} if ModuleRegistry.get_module("world").actor(player_id).is_empty() else _blessing
+	if gift.has("attributes"):
+		attributes = attributes.duplicate()
+		for a: String in attributes:
+			attributes[a] = int(attributes[a]) + int(gift.attributes)
+	var out := CharacterRules.derived(attributes, lineage(player_id))
+	out.max_hp += 2 * int(gift.get("hearts", 0))
+	out.max_shield += 2 * int(gift.get("shield", 0))
+	out.max_alcoholism += int(gift.get("alcoholism", 0))
+	out.damage_bonus += 2 * int(gift.get("damage", 0))
+	out.crit_pct = minf(float(CharacterRules.balance().crit_max), out.crit_pct + float(gift.get("crit_pct", 0.0)))
+	out.speed += float(gift.get("speed_pct", 0.0)) / 100.0
 	out.speed += trait_of(player_id, "speed_pct") / 100.0
 	out.dodge_wait *= 1.0 + trait_of(player_id, "dodge_wait_pct") / 100.0
 	out.heal_mult *= 1.0 + trait_of(player_id, "heal_taken_pct") / 100.0
@@ -53,6 +66,11 @@ func stats(player_id: String) -> Dictionary:
 ## Mistura de Deuses: poder de outra linhagem, ao preço de viver com 1 coração.
 func is_mixed(player_id: String) -> bool:
 	return has_character(player_id) and power(player_id) != str(lineage(player_id).get("power", ""))
+
+
+## Bônus das bênçãos da masmorra. Só o host chama.
+func set_blessing(mods: Dictionary) -> void:
+	_blessing = mods
 
 
 func lineage(player_id: String) -> Dictionary:

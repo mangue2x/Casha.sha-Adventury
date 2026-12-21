@@ -154,7 +154,12 @@ func test_fallen_friend_waits_for_help() -> void:
 	combat.enemies.clear()
 	combat._hurt_player(ids[0], 1, 1.0e6, "")
 	check_eq(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 2), ids[0]).get("error"), "wait")
-	check(GameSession.receive_remote_intent(Intent.make("combat.help", ids[1], 3), ids[1]).ok, "não ajudou")
+	check(GameSession.receive_remote_intent(Intent.make("combat.help", ids[1], 3, {"hold": true}), ids[1]).ok, "não ajudou")
+	for i in 28:
+		combat.tick(0.1)
+	check(combat.player(ids[0]).down, "levantou antes de 3 s")
+	for i in 3:
+		combat.tick(0.1)
 	check(not combat.player(ids[0]).down and combat.player(ids[0]).hp > 1.0, "não levantou")
 	combat.player(ids[0]).grace = 0.0
 	combat._hurt_player(ids[0], 1, 1.0e6, "")

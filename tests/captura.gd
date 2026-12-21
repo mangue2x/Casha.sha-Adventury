@@ -51,6 +51,12 @@ func _ready() -> void:
 	combat.player(pid).power = "robo_lixo"
 	combat.player(pid).copied = true
 	await _shot("poder_robo")
+	world.travel_to("masmorra")
+	combat.tick(0.0)
+	for i in 2:
+		combat.blessings.room_cleared()
+	combat.blessings.tick(0.0)
+	await _shot("bencao")
 	get_tree().quit()
 
 
