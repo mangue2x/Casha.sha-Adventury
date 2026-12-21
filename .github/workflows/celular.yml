@@ -1,0 +1,167 @@
+name: Jogo no celular
+
+# Testa o projeto e gera os instaladores de teste:
+#   casha-iphone.ipa  sem assinatura; assine com Sideloadly ou AltStore
+#   casha-android.apk versão de debug
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, celular]
+    paths-ignore: ["docs/**", "*.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: celular
+  cancel-in-progress: true
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  TEMPLATES: 4.8.stable
+
+jobs:
+  android:
+    name: Testes e Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache do Godot
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-ci
+          key: godot-4.8-stable-android-1
+      - name: Baixar Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-ci && cd ~/godot-ci
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
+          curl -fsSL --retry 3 "$GODOT_URL/SHA512-SUMS.txt" | grep -E '_linux.x86_64.zip$|stable_export_templates.tpz$' | grep -v mono | sha512sum -c -
+          unzip -q Godot_v4.8-stable_linux.x86_64.zip && mv Godot_v4.8-stable_linux.x86_64 godot
+          unzip -q Godot_v4.8-stable_export_templates.tpz 'templates/android_*.apk' templates/version.txt
+          rm ./*.zip ./*.tpz
+      - name: Testes
+        run: GODOT=~/godot-ci/godot tools/check.sh
+      - name: Captura da demo
+        run: |
+          mkdir -p build
+          xvfb-run -a ~/godot-ci/godot --path . --rendering-driver opengl3 -- --screenshot="$PWD/build/demo.png"
+      - name: Cache da chave de debug
+        uses: actions/cache@v6
+        with:
+          path: ~/debug.keystore
+          key: chave-debug-1
+      - name: Preparar Android
+        run: |
+          [ -f ~/debug.keystore ] || keytool -genkeypair -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias androiddebugkey -keystore ~/debug.keystore -storepass android -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US"
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
+          ln -s ~/godot-ci/templates ~/.local/share/godot/export_templates/$TEMPLATES
+          cat > ~/.config/godot/editor_settings-4.8.tres <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+      - name: Gerar APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: /home/runner/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
+          mkdir -p build/android
+          ~/godot-ci/godot --headless --path . --export-debug Android build/android/casha-android.apk
+          test -s build/android/casha-android.apk
+      - name: Conferir o pacote exportado
+        run: |
+          ~/godot-ci/godot --headless --path . --export-pack Android build/demo.pck
+          mkdir -p /tmp/vazio && cd /tmp/vazio
+          ~/godot-ci/godot --headless --main-pack "$GITHUB_WORKSPACE/build/demo.pck" -- --smoke
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: |
+            build/android/casha-android.apk
+            build/demo.png
+
+  iphone:
+    name: iPhone
+    needs: android
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache do Godot
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-ci
+          key: godot-4.8-stable-iphone-1
+      - name: Baixar Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-ci && cd ~/godot-ci
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_macos.arm64.zip"
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
+          curl -fsSL --retry 3 "$GODOT_URL/SHA512-SUMS.txt" | grep -E '_macos.arm64.zip$|stable_export_templates.tpz$' | grep -v mono | shasum -a 512 -c -
+          mkdir app && unzip -q Godot_v4.8-stable_macos.arm64.zip -d app
+          unzip -q Godot_v4.8-stable_export_templates.tpz templates/ios.zip templates/version.txt
+          rm ./*.zip ./*.tpz
+      - name: Gerar projeto do Xcode
+        run: |
+          GODOT="$(ls -d ~/godot-ci/app/*.app/Contents/MacOS/* | head -1)"
+          mkdir -p ~/Library/Application\ Support/Godot/export_templates build/ios
+          ln -s ~/godot-ci/templates ~/Library/Application\ Support/Godot/export_templates/$TEMPLATES
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --export-release iOS build/ios/casha.ipa
+          ls build/ios
+      - name: Compilar sem assinatura
+        run: |
+          xcodebuild -version
+          xcodebuild -project build/ios/casha.xcodeproj -scheme casha -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          exit "${PIPESTATUS[0]}"
+      - name: Montar IPA
+        run: |
+          APP="$(ls -d build/dd/Build/Products/Release-iphoneos/*.app | head -1)"
+          test -d "$APP"
+          mkdir -p build/ipa/Payload && cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../casha-iphone.ipa Payload)
+          BIN="$APP/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
+          lipo -info "$BIN"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' -c 'Print MinimumOSVersion' "$APP/Info.plist"
+          ls -la "$APP" build/casha-iphone.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iphone
+          path: build/casha-iphone.ipa
+
+  publicar:
+    name: Publicar
+    needs: [android, iphone]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: saida
+          merge-multiple: true
+      - name: Atualizar a versão de teste
+        run: |
+          find saida -type f
+          NOTAS="Versão de teste gerada automaticamente do commit ${GITHUB_SHA::7}. O IPA não é assinado: instale com Sideloadly ou AltStore. Guia: docs/CELULAR.md"
+          gh release view teste-celular >/dev/null 2>&1 || \
+            gh release create teste-celular --prerelease --target "$GITHUB_SHA" --title "Teste no celular" --notes "$NOTAS"
+          gh release edit teste-celular --prerelease --notes "$NOTAS"
+          gh release upload teste-celular --clobber \
+            "$(find saida -name '*.ipa')" "$(find saida -name '*.apk')"

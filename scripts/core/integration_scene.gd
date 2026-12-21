@@ -19,6 +19,7 @@ const CAMPAIGN_ID := "cmp_00000000000000f1"  # campanha fixa de teste da Fase 1
 var _player_pos := Vector2(MAP_W * TILE / 2.0, MAP_H * TILE / 2.0)
 var _camera: Camera2D
 var _hud: Label
+var _stick: TouchStick
 var _status_lines: PackedStringArray = []
 
 
@@ -40,6 +41,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir == Vector2.ZERO:
+		dir = _stick.direction
 	if dir != Vector2.ZERO:
 		var r := GameSession.submit_intent("core.move", {"dir": [dir.x, dir.y], "dt": delta})
 		if r.ok:
@@ -86,8 +89,11 @@ func _build_scene() -> void:
 	_camera.make_current()
 	var layer := CanvasLayer.new()
 	add_child(layer)
+	_stick = TouchStick.new()
+	layer.add_child(_stick)
+	var margin := _safe_margin()
 	_hud = Label.new()
-	_hud.position = Vector2(6, 4)
+	_hud.position = Vector2(margin.x + 6, margin.y + 4)
 	_hud.add_theme_font_size_override("font_size", 8)
 	_hud.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hud.add_theme_constant_override("outline_size", 2)
@@ -96,7 +102,42 @@ func _build_scene() -> void:
 	bg.set_content_margin_all(3)
 	_hud.add_theme_stylebox_override("normal", bg)
 	layer.add_child(_hud)
+	var buttons := HBoxContainer.new()
+	buttons.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	buttons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	buttons.offset_right = -margin.z - 8
+	buttons.offset_top = margin.y + 8
+	buttons.add_theme_constant_override("separation", 8)
+	layer.add_child(buttons)
+	_add_button(buttons, "Salvar", _save_checkpoint)
+	_add_button(buttons, "Carregar", _load_checkpoint)
 	queue_redraw()
+
+
+func _add_button(parent: Control, text: String, action: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(72, 36)
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 12)
+	b.pressed.connect(func() -> void: action.call())
+	parent.add_child(b)
+
+
+## Margens (esquerda, topo, direita, base) para fugir do recorte da câmera no celular.
+func _safe_margin() -> Vector4:
+	if not OS.has_feature("mobile"):
+		return Vector4.ZERO
+	var screen := Vector2(DisplayServer.window_get_size())
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	if screen.x <= 0.0 or screen.y <= 0.0 or not safe.has_area():
+		return Vector4.ZERO
+	var k := get_viewport_rect().size / screen
+	var left := maxf(safe.position.x, 0.0) * k.x
+	var top := maxf(safe.position.y, 0.0) * k.y
+	var right := maxf(screen.x - safe.end.x, 0.0) * k.x
+	var bottom := maxf(screen.y - safe.end.y, 0.0) * k.y
+	return Vector4(left, top, right, bottom)
 
 
 func _collect_status() -> void:
@@ -107,7 +148,7 @@ func _collect_status() -> void:
 	for m in ModuleRegistry.report():
 		var errs: PackedStringArray = tests.get(m.id, PackedStringArray())
 		_status_lines.append("A%02d %-10s %-5s %s" % [m.agent, m.id, m.status, "ok" if errs.is_empty() else "ERRO: " + "; ".join(errs)])
-	_status_lines.append("Setas/WASD mover | F5 salvar | F9 carregar")
+	_status_lines.append("Arraste o dedo ou use WASD para andar")
 	_refresh_hud()
 
 
