@@ -2,6 +2,10 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.3.2 — Logo nova
+
+- A logo do menu agora traz a lata Aratu Alquimix no lugar do frasco.
+
 ## v0.3.1 — Animações de combate
 
 - As 12 armas aparecem na mão fora da vila e têm animação de ataque própria.

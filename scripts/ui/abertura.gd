@@ -6,6 +6,8 @@ extends Node2D
 const BG := preload("res://assets/inicio/piratobas.png")
 const LOGO := preload("res://assets/inicio/logo.png")
 const SCREEN := Vector2(640, 360)
+## O arquivo tem 4x esse tamanho, para a lata continuar nítida no celular.
+const LOGO_RECT := Rect2(154, 27, 332, 102)
 ## Primordiais no cais do título, nas posições de assets/inicio/manifest.json.
 const TITLE_SPIRITS := [
 	[preload("res://assets/primordiais/brask.png"), Vector2(255, 288)],
@@ -544,7 +546,7 @@ func _draw() -> void:
 		if framed:
 			draw_rect(Rect2(40, 16, 560, 328), Color(0.12, 0.08, 0.16, 0.92))
 			return
-		draw_texture(LOGO, Vector2(154, 27))
+		draw_texture_rect(LOGO, LOGO_RECT, false)
 		for i in TITLE_SPIRITS.size():
 			var frame := (int(elapsed * 6) + i) % 4
 			draw_texture_rect_region(TITLE_SPIRITS[i][0], Rect2(TITLE_SPIRITS[i][1], Vector2(32, 32)),

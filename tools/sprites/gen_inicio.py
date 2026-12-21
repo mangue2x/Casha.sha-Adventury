@@ -1,12 +1,11 @@
 """Marca e conceito visual do menu de Piratobas, em resolução nativa."""
 from gen_primordiais import ROOT,INK,spirit
-from PIL import Image,ImageDraw,ImageFilter
+from PIL import Image,ImageDraw
 import json,random
 P=ROOT/'assets/inicio'
 P.mkdir(exist_ok=True)
 D=ROOT/'docs/img'
 rng=random.Random(36)
-letters=dict(C='01111/11001/11000/11000/11000/11001/01111',A='01110/11011/11011/11111/11011/11011/11011',S='01111/11000/11000/01110/00011/00011/11110',H='11011/11011/11011/11111/11011/11011/11011',D='11110/11011/11011/11011/11011/11011/11110',V='11011/11011/11011/11011/11011/01010/00100',E='11111/11000/11000/11110/11000/11000/11111',N='10001/11001/11101/11111/10111/10011/10001',T='11111/00100/00100/00100/00100/00100/00100',U='11011/11011/11011/11011/11011/11011/01110',R='11110/11011/11011/11110/11100/11010/11011',Y='11011/11011/01010/00100/00100/00100/00100')
 def star(d,x,y,r,c):
     d.line((x-r,y,x+r,y),c);d.line((x,y-r,x,y+r),c)
     if r>=3:d.rectangle((x-1,y-1,x+1,y+1),c)
@@ -18,33 +17,6 @@ def flask():
     d.rectangle((13,7,22,14),'#d37c3c',INK);d.rectangle((12,13,23,16),'#fff2bd',INK)
     d.line((9,26,14,22),'white',2);star(d,18,30,3,'#ffffb4')
     d.rectangle((15,2,17,4),'#67fff0');d.point((22,0),'#ffffff')
-    return im
-def title():
-    im=Image.new('RGBA',(332,102))
-    for word,z,y,gap in [('CASHA.SHA',6,12,4),('ADVENTURY',3,68,5)]:
-        mask=Image.new('L',im.size);d=ImageDraw.Draw(mask)
-        x=(332-(len(word)*(5*z+gap)-gap))//2
-        for i,ch in enumerate(word):
-            if ch=='.':pos=x-3;x+=5*z+gap;continue
-            top=y+int((i-4)**2/3) if z==6 else y
-            for j,row in enumerate(letters[ch].split('/')):
-                for k,v in enumerate(row):
-                    if v=='1':
-                        X=x+k*z;Y=top+j*z;d.rectangle((X,Y,X+z-1,Y+z-1),255)
-            x+=5*z+gap
-        edge=mask.filter(ImageFilter.MaxFilter(7 if z==6 else 5))
-        for offset in range(6 if z==6 else 4,-1,-1):im.paste(INK,(0,offset,332,102+offset),edge)
-        for offset in range(4 if z==6 else 2,0,-1):im.paste('#993958' if z==6 else '#27658e',(0,offset,332,102+offset),mask)
-        for x in range(332):
-            for r in range(100):
-                if mask.getpixel((x,r)):
-                    col=('#fffac8' if r<y+20 else '#ffcb54') if z==6 else '#79f6df'
-                    if not mask.getpixel((x,r-1)):col='#ffffff'
-                    im.putpixel((x,r),tuple(bytes.fromhex(col[1:]))+(255,))
-    im.alpha_composite(flask(),(pos,15));d=ImageDraw.Draw(im)
-    for x in (55,277):
-        d.line((x-11,78,x+11,78),'#ffbe51');star(d,x,78,4,'#fff2bd')
-    star(d,26,15,4,'#fffce7');star(d,307,54,3,'#fffce7')
     return im
 def scenery():
     a=Image.new('RGB',(640,360));d=ImageDraw.Draw(a)
@@ -108,11 +80,15 @@ def button(label,active):
         for x in (11,163):star(d,x,15,3,'#ffe586')
     return im
 if __name__=='__main__':
-    bg=scenery();logo=title();layers=[]
+    bg=scenery();layers=[]
+    # Logo desenhada à parte, em 4x; no jogo ela ocupa 332x102.
+    logo=Image.open(P/'logo.png').convert('RGBA').resize((332,102),0)
     def put(name,img,xy):
         img.save(P/(name+'.png'));bg.alpha_composite(img,xy)
         layers.append(dict(file=name+'.png',position=xy,size=img.size,frame=0))
-    put('piratobas',bg.copy(),(0,0));put('logo',logo,(154,27))
+    put('piratobas',bg.copy(),(0,0))
+    bg.alpha_composite(logo,(154,27))
+    layers.append(dict(file='logo.png',position=(154,27),size=(332,102),scale=0.25,frame=0))
     for i,(id,label) in enumerate([('continuar','CONTINUAR'),('nova','NOVA AVENTURA'),('rede','WI-FI LOCAL'),('opcoes','OPÇÕES')]):
         put(id,button(label,i==0),(232,145+36*i))
     for k,xy in [(0,(255,288)),(2,(304,291)),(5,(352,287))]:
@@ -120,6 +96,5 @@ if __name__=='__main__':
         layers.append(dict(file='../primordiais/'+['brask','','mossu','','','bluum'][k]+'.png',frame=0,frame_size=[16,16],scale=2,position=xy))
     flask().save(P/'simbolo.png')
     (P/'manifest.json').write_text(json.dumps(dict(viewport=[640,360],layers=layers,icon='simbolo.png',filter='Nearest'),indent=2))
-    for name,img in [('inicio',bg),('logo',logo)]:
-        img.resize((img.width*4,img.height*4),0).save(D/(name+'_x4.png'))
+    Image.open(P/'logo.png').save(D/'logo_x4.png')
     bg.save(D/'inicio.png')
