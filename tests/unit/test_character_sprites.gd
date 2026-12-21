@@ -43,18 +43,36 @@ func test_own_sheets_have_the_right_size() -> void:
 				check_eq(Vector2i((load(path) as Texture2D).get_size()), pair[1], path)
 
 
-func test_child_uses_her_own_art() -> void:
-	var l := DataRegistry.get_def("lineages", "crianca")
-	var identity := {"race": l.body, "lineage": "crianca", "appearance": (l.appearance as Dictionary).duplicate()}
+func test_own_art_is_used_and_dyed() -> void:
+	for id: String in ["crianca", "mendigo"]:
+		_check_own_art(id)
+	check(PowerArt.icon("choro") != null and PowerArt.icon("robo_lixo") != null, "ícone do poder")
+	check(PowerArt.icon("hexu") == null, "ícone de quem ainda não tem")
+
+
+func test_robot_form_has_all_animations() -> void:
+	var frames := SpriteFrames.new()
+	CharacterSpriteBuilder.add_form(frames, "robo_lixo", DataRegistry.get_def("powers", "robo_lixo").form)
+	check_eq(frames.get_frame_count("robo_lixo_montagem"), 4)
+	for d in CharacterSpriteBuilder.DIRECTIONS:
+		for pair: Array in [["idle", 2], ["walk", 4], ["atacar", 3]]:
+			var name := "robo_lixo_%s_%s" % [pair[0], d]
+			check_eq(frames.get_frame_count(name), pair[1], name)
+			for i in frames.get_frame_count(name):
+				check(not frames.get_frame_texture(name, i).get_image().is_invisible(), "quadro vazio " + name)
+
+
+func _check_own_art(id: String) -> void:
+	var l := DataRegistry.get_def("lineages", id)
+	var identity := {"race": l.body, "lineage": id, "appearance": (l.appearance as Dictionary).duplicate()}
 	var original := CharacterComposer.own_sheet(identity)
-	check(original != null, "a folha própria não entrou")
+	check(original != null, "a folha própria não entrou: " + id)
 	check_eq(Vector2i(CharacterComposer.portrait(identity).get_size()), Vector2i(32, 32), "retrato")
-	check(PowerArt.icon("choro") != null and PowerArt.icon("hexu") == null, "ícone do poder")
 	var seen := {}
 	for cloth: String in Ritual.CLOTHS:
 		identity.appearance.cloth = cloth
 		seen[hash(CharacterComposer.own_sheet(identity).get_image().get_data())] = true
-	check_eq(seen.size(), Ritual.CLOTHS.size(), "a cor da roupa não muda a folha")
+	check_eq(seen.size(), Ritual.CLOTHS.size(), "a cor da roupa não muda a folha: " + id)
 
 
 func test_own_sheet_columns() -> void:

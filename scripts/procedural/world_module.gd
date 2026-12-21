@@ -27,7 +27,7 @@ func _init() -> void:
 	id = "world"
 	agent = 4
 	title = "Mundo procedural"
-	version = "0.6.0"
+	version = "0.15.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -86,7 +86,7 @@ func add_actor(player_id: String) -> void:
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
-		"frozen": false, "boost": 1.0,
+		"frozen": false, "boost": 1.0, "body": BODY,
 		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
 
@@ -120,6 +120,14 @@ func is_dodging(player_id: String) -> bool:
 func set_frozen(player_id: String, frozen: bool) -> void:
 	if _actors.has(player_id):
 		_actors[player_id].frozen = frozen
+
+
+## Metade da caixa de colisão de uma forma maior; zero volta ao normal. Sem
+## espaço, o corpo segue pequeno até caber, e ninguém fica preso. Só o host chama.
+func set_body(player_id: String, half: Vector2) -> void:
+	if _actors.has(player_id):
+		var a: Dictionary = _actors[player_id]
+		a.body = half if half != Vector2.ZERO and _fits(a.position, half) else BODY
 
 
 ## Multiplicador temporário de velocidade, vindo dos elixires. Só o host chama.
@@ -337,26 +345,27 @@ static func net_glide(from: Vector2, to: Vector2, delta: float) -> Vector2:
 
 
 func _move(a: Dictionary, motion: Vector2) -> void:
-	a.position = slide(a.position, motion)
+	a.position = slide(a.position, motion, a.body)
 
 
 ## Anda um eixo por vez, para deslizar ao longo das paredes. Retorna onde parou.
-func slide(from: Vector2, motion: Vector2) -> Vector2:
+func slide(from: Vector2, motion: Vector2, body := BODY) -> Vector2:
 	var steps := maxi(1, ceili(motion.length() / MAX_STEP))
 	var part := motion / steps
 	for i in steps:
 		var x := from + Vector2(part.x, 0)
-		if _fits(x):
+		if _fits(x, body):
 			from = x
 		var y := from + Vector2(0, part.y)
-		if _fits(y):
+		if _fits(y, body):
 			from = y
 	return from
 
 
-func _fits(point: Vector2) -> bool:
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		if not map.is_free(VillageMap.cell_of(point + corner * BODY)):
+## Os pontos do meio evitam que uma forma larga passe por cima de uma célula.
+func _fits(point: Vector2, body := BODY) -> bool:
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(0, 1), Vector2(1, 1)]:
+		if not map.is_free(VillageMap.cell_of(point + corner * body)):
 			return false
 	return true
 

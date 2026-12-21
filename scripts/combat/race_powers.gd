@@ -22,6 +22,15 @@ static func def(id: String) -> Dictionary:
 	return {} if id == "" else DataRegistry.get_def("powers", id)
 
 
+## Forma que troca o corpo do jogador (Robô de Lixo). Vazia sem poder, em
+## poderes sem forma e enquanto a montagem não termina.
+static func form(p: Dictionary) -> Dictionary:
+	var d := def(p.get("power", ""))
+	if not d.has("form") or float(d.duration) - p.power_left < float(d.form.assembly_s):
+		return {}
+	return d.form
+
+
 func reset() -> void:
 	_log.clear()
 

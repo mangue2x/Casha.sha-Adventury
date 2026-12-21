@@ -244,6 +244,65 @@
           12
         ]
       }
+    },
+    "mendigo": {
+      "sheet": "assets/characters/mendigo.png",
+      "portrait": "assets/characters/mendigo_retrato.png",
+      "columns": 13,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
+    }
+  },
+  "forms": {
+    "robo_lixo": {
+      "sheet": "assets/characters/formas/robo_lixo.png",
+      "frame_size": [
+        48,
+        48
+      ],
+      "columns": 9,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ]
+      }
     }
   }
 }

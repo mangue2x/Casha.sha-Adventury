@@ -41,7 +41,7 @@ func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.14.0"
+	version = "0.15.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
@@ -394,6 +394,8 @@ func _tick_player(pid: String, dt: float) -> void:
 	if p.instinct_left <= 0.0:
 		p.instinct = 0
 	_powers.tick(pid, dt)
+	var form := RacePowers.form(p)
+	_world().set_body(pid, Vector2.ZERO if form.is_empty() else Vector2(form.body[0], form.body[1]))
 	specs.tick(pid, p, dt)
 	if p.down:
 		p.down_time += dt
@@ -706,6 +708,16 @@ func _nearest_player(pos: Vector2) -> Dictionary:
 	return best
 
 
+## true se um golpe em `point`, com alcance `reach`, encosta no corpo do jogador.
+func touches(pid: String, point: Vector2, reach: float) -> bool:
+	var local: Vector2 = point - _world().actor(pid).get("position", Vector2.INF)
+	var form := RacePowers.form(_players[pid])
+	if form.is_empty():
+		return local.length() <= reach + PLAYER_RADIUS
+	var box := Rect2(form.hurtbox[0], form.hurtbox[1], form.hurtbox[2], form.hurtbox[3])
+	return local.distance_to(local.clamp(box.position, box.end)) <= reach
+
+
 ## Quem a criatura persegue: o mais próximo ou, para chefes e elites, quem for
 ## "Procurado" e estiver à vista.
 func _foe_of(e: Dictionary) -> Dictionary:
@@ -770,7 +782,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		State.ATTACK:
 			if e.def.behavior == "investida":
 				e.pos = _world().slide(e.pos, e.dir * float(e.def.dash_speed) * dt)
-				if not e.landed and distance <= _radius(e) + PLAYER_RADIUS:
+				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, _radius(e)):
 					e.landed = true
 					_hurt_player(foe.id, e.level, float(e.def.damage), "")
 			if e.timer <= 0.0:
@@ -903,7 +915,13 @@ func _tick_shots(dt: float) -> void:
 func _shot_landed(s: Dictionary) -> bool:
 	if s.owner == "":
 		var foe := _nearest_player(s.pos)
-		if foe.get("distance", INF) > PLAYER_RADIUS:
+		# Uma forma grande pode ser atingida mesmo com outro jogador mais perto.
+		if foe.is_empty() or not touches(foe.id, s.pos, 0.0):
+			foe = {}
+			for pid: String in _players:
+				if not _players[pid].down and _players[pid].mist_left <= 0.0 and touches(pid, s.pos, 0.0):
+					foe = {"id": pid}
+		if foe.is_empty():
 			return false
 		var guard: Dictionary = _players[foe.id]
 		var pan := weapon(foe.id)

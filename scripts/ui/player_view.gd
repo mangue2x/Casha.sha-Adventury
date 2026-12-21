@@ -8,6 +8,8 @@ const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
+const OFFSET := Vector2(0, -6)
+const FORM_OFFSET := Vector2(0, -22)  # quadro de 48, com os pés no mesmo ponto
 
 var pid := ""
 var held := Sprite2D.new()
@@ -31,7 +33,11 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	var own := CharacterComposer.own_sheet(identity)
 	if own != null:
 		CharacterSpriteBuilder.add_dodge(view.sprite_frames, CharacterComposer.pick_columns(own, CharacterComposer.OWN_DODGE))
-	view.offset = Vector2(0, -6)
+	# Todos levam as formas: a Mão Leve copia o poder dos outros.
+	for d in DataRegistry.list_defs("powers"):
+		if d.has("form"):
+			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
+	view.offset = OFFSET
 	parent.add_child(view)
 	for i in COPIES:
 		var copy := AnimatedSprite2D.new()
@@ -91,7 +97,14 @@ func refresh(time: float) -> void:
 	var facing: String = a.facing
 	if attacking:
 		facing = CharacterSpriteBuilder.direction_from_vector(p.attack_dir, facing)
-	if p.get("down", false):
+	var formed: bool = RacePowers.def(p.get("power", "")).has("form")
+	offset = FORM_OFFSET if formed else OFFSET
+	if formed:
+		if RacePowers.form(p).is_empty():
+			play(p.power + "_montagem")
+		else:
+			play("%s_%s_%s" % [p.power, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
+	elif p.get("down", false):
 		play("queda_down")
 	elif attacking and not dodging:
 		play("atacar_" + facing)
@@ -111,6 +124,7 @@ func refresh(time: float) -> void:
 	var show_copies: bool = _alchemy.has_visual(pid, "copias")
 	for i in copies.size():
 		copies[i].visible = show_copies
+		copies[i].offset = offset
 		if show_copies:
 			copies[i].position = a.position + Vector2.from_angle(time * 1.5 + TAU * i / copies.size()) * 26.0
 			copies[i].play(animation)
@@ -119,7 +133,8 @@ func refresh(time: float) -> void:
 ## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
-	held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false)
+	held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false) \
+		and not RacePowers.def(p.get("power", "")).has("form")
 	twin.visible = held.visible and p.get("power", "") == "hora_extra"
 	if not held.visible:
 		return

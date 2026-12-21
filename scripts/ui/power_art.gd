@@ -19,10 +19,6 @@ static func icon(power: String) -> Texture2D:
 
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
 	match p.power:
-		"robo_lixo":
-			var top := pos + Vector2(0, -28)
-			on.draw_line(top, top + Vector2(0, -5), Color("5b6170"), 1.0)
-			on.draw_rect(Rect2(top + Vector2(-1.5, -8), Vector2(3, 3)), Color("ff5a4d") if int(time * 6) % 2 == 0 else Color("7a2b2b"))
 		"hora_extra":
 			var side := FIRE.get_width() / 4.0
 			for x: float in [-6.0, 6.0]:

@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.15.0 — Arte própria do Mendigo e Robô de Lixo
+
+- O Mendigo ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda o gorro.
+- O Robô de Lixo tem corpo próprio de 48x48, com montagem, andar e ataque.
+- Transformado, ele ocupa mais espaço e é mais fácil de acertar. Ao voltar, o corpo volta ao tamanho de antes.
+- Sem espaço para crescer, a colisão com as paredes continua pequena até caber.
+
 ## v0.14.1 — Arte própria da Criança
 
 - A Criança ganhou o seu sprite, com ataque, esquiva, dano e queda, além de retrato, ícone de poder e efeito do Choro.

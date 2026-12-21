@@ -58,7 +58,12 @@
         "elixir_pct": 30,
         "water_taken_pct": 50
       },
-      "power": "robo_lixo"
+      "power": "robo_lixo",
+      "own_cloth": [
+        "#53b49c",
+        "#297273",
+        "#9be3bb"
+      ]
     },
     {
       "id": "clt",

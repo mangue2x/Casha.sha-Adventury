@@ -89,6 +89,37 @@ static func add_dodge(frames: SpriteFrames, sheet: Texture2D) -> void:
 			frames.add_frame(name, atlas)
 
 
+## Acrescenta a forma de um poder: folha de 9 colunas x 4 linhas (parado, andar
+## e atacar) e a montagem, de 4 quadros. As animações levam o nome do poder.
+static func add_form(frames: SpriteFrames, power: String, form: Dictionary) -> void:
+	var sheet: Texture2D = load(form.sheet)
+	var side := sheet.get_height() / DIRECTIONS.size()
+	# No ataque, o segundo quadro é o do golpe e fica mais tempo na tela.
+	var specs := {"idle": [[0, 1], 2.0, [1, 1]], "walk": [[2, 3, 4, 5], 8.0, [1, 1, 1, 1]], "atacar": [[6, 7, 8], 20.0, [1, 3, 2]]}
+	for row in DIRECTIONS.size():
+		for action: String in specs:
+			var spec: Array = specs[action]
+			var name := StringName("%s_%s_%s" % [power, action, DIRECTIONS[row]])
+			frames.add_animation(name)
+			frames.set_animation_speed(name, spec[1])
+			frames.set_animation_loop(name, action != "atacar")
+			for i in spec[0].size():
+				frames.add_frame(name, _cell(sheet, int(spec[0][i]), row, side), spec[2][i])
+	var assembly := StringName(power + "_montagem")
+	frames.add_animation(assembly)
+	frames.set_animation_speed(assembly, 4.0 / float(form.assembly_s))
+	frames.set_animation_loop(assembly, false)
+	for column in 4:
+		frames.add_frame(assembly, _cell(load(form.assembly), column, 0, side))
+
+
+static func _cell(sheet: Texture2D, column: int, row: int, side: int) -> AtlasTexture:
+	var atlas := AtlasTexture.new()
+	atlas.atlas = sheet
+	atlas.region = Rect2(column * side, row * side, side, side)
+	return atlas
+
+
 ## Copia as animações de `extra` para `frames`.
 static func merge(frames: SpriteFrames, extra: SpriteFrames) -> void:
 	for anim in extra.get_animation_names():

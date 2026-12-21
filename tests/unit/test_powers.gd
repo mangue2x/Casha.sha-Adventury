@@ -109,6 +109,39 @@ func test_robot_has_its_own_life() -> void:
 	_leave()
 
 
+func test_robot_body_grows_and_goes_back() -> void:
+	var pid := _enter("mendigo")
+	var world := _mod("world")
+	var combat := _mod("combat")
+	var small: Vector2 = world.actor(pid).body
+	var head := _pos(pid) + Vector2(0, -30)
+	_send(pid, "combat.power")
+	_run(0.1)
+	check_eq(world.actor(pid).body, small, "cresceu antes da montagem")
+	check(not combat.touches(pid, head, 0.0), "golpe no alto acertou o Mendigo")
+	_run(0.6)
+	check_eq(world.actor(pid).body, Vector2(12, 5), "corpo do robô")
+	check(combat.touches(pid, head, 0.0), "golpe no alto não acertou o robô")
+	check(not combat.touches(pid, _pos(pid) + Vector2(-30, 0), 0.0), "acertou longe do robô")
+	# Entre duas paredes o robô não cabe: o corpo fica pequeno e ele ainda anda.
+	var cell := VillageMap.cell_of(_pos(pid))
+	var added: Array[Vector2i] = []
+	for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT]:
+		if not world.map.blocked.has(cell + side):
+			world.map.blocked[cell + side] = true
+			added.append(cell + side)
+	world.actor(pid).position = VillageMap.center_of(cell)
+	_run(0.1)
+	check_eq(world.actor(pid).body, small, "cresceu sem espaço")
+	for side in added:
+		world.map.blocked.erase(side)
+	_run(0.1)
+	check_eq(world.actor(pid).body, Vector2(12, 5), "não cresceu ao caber")
+	_run(10.0)
+	check_eq(world.actor(pid).body, small, "não voltou ao tamanho de antes")
+	_leave()
+
+
 func test_overtime_doubles_shots_then_tires() -> void:
 	var pid := _enter("clt")
 	check(_send(pid, "combat.equip", {"weapon": "besta", "slot": 0}).ok, "besta")

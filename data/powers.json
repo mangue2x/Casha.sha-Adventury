@@ -35,11 +35,26 @@
         "damage_pct": 150
       },
       "after": {},
-      "tint": "b9c4d6",
+      "tint": "ffffff",
       "scale": [
-        1.3,
-        1.3
-      ]
+        1,
+        1
+      ],
+      "form": {
+        "sheet": "res://assets/characters/formas/robo_lixo.png",
+        "assembly": "res://assets/effects/montagem.png",
+        "assembly_s": 0.5,
+        "body": [
+          12,
+          5
+        ],
+        "hurtbox": [
+          -18,
+          -40,
+          36,
+          42
+        ]
+      }
     },
     {
       "id": "hora_extra",
