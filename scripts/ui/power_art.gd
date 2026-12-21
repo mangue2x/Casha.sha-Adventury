@@ -5,6 +5,7 @@ extends RefCounted
 const RUNES := preload("res://assets/effects/runas.png")
 const ANGEL := preload("res://assets/effects/anjo.png")
 const HAND := preload("res://assets/effects/mao_leve.png")
+const PASSIVES := preload("res://assets/ui/passivas.png")
 const RUNE_STEP := 0.14
 const HAND_TIME := 0.9
 const GOLD := Color("ffcb54")
@@ -17,6 +18,14 @@ static func icon(power: String) -> Texture2D:
 		if l.power == power and ResourceLoader.exists(path):
 			return load(path)
 	return null
+
+
+## Ícone de uma passiva: coluna `icon` da folha de 16x16.
+static func passive_icon(passive: String) -> Texture2D:
+	var art := AtlasTexture.new()
+	art.atlas = PASSIVES
+	art.region = Rect2(16 * int(DataRegistry.get_def("passives", passive).icon), 0, 16, 16)
+	return art
 
 
 ## Poder copiado fica dourado. Vale para o corpo e para os efeitos.

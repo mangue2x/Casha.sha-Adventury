@@ -2,6 +2,10 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.21.0 — Ícones das passivas
+
+- As sete passivas têm ícone próprio, na ficha e na escolha do Personalizável. Os poderes também mostram o ícone nessa escolha.
+
 ## v0.20.0 — Arte própria do Ratão e Mão Leve
 
 - O Ratão ganhou o seu sprite, retrato, ícone de poder e um desenho grande na ficha. O botão Cor muda o gorro.

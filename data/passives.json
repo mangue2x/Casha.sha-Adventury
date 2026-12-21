@@ -10,7 +10,8 @@
       "text": "Recebe 10% menos dano de projéteis.",
       "mods": {
         "shot_taken_pct": -10
-      }
+      },
+      "icon": 0
     },
     {
       "id": "nada_se_perde",
@@ -18,7 +19,8 @@
       "text": "Criaturas vencidas devolvem 25% mais Alcoolismo.",
       "mods": {
         "kill_alcoholism_pct": 25
-      }
+      },
+      "icon": 1
     },
     {
       "id": "vale_refeicao",
@@ -26,7 +28,8 @@
       "text": "Recupera 1 coração a cada 5 criaturas vencidas.",
       "mods": {
         "kills_per_heart": 5
-      }
+      },
+      "icon": 2
     },
     {
       "id": "furia_interior",
@@ -34,7 +37,8 @@
       "text": "Até 25% mais dano conforme perde vida.",
       "mods": {
         "fury_pct": 25
-      }
+      },
+      "icon": 3
     },
     {
       "id": "instinto_selvagem",
@@ -42,7 +46,8 @@
       "text": "Cada vitória dá 5% de movimento por 4 s, até 3 vezes.",
       "mods": {
         "instinct_pct": 5
-      }
+      },
+      "icon": 4
     },
     {
       "id": "bencao_sagrada",
@@ -50,7 +55,8 @@
       "text": "Recupera 10% da cura que faz nos aliados.",
       "mods": {
         "heal_echo_pct": 10
-      }
+      },
+      "icon": 5
     },
     {
       "id": "malandragem",
@@ -58,7 +64,8 @@
       "text": "20% de chance de uma criatura deixar uma moeda.",
       "mods": {
         "coin_pct": 20
-      }
+      },
+      "icon": 6
     }
   ]
 }

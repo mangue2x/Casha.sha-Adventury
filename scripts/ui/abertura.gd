@@ -572,6 +572,10 @@ func show_sheet() -> void:
 	var pid := GameSession.local_player_id
 	var traits := paragraph(_traits_text(_character().lineage(pid), _character().passive(pid).id, _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
 	traits.add_theme_font_size_override("font_size", 8)
+	var badge := TextureRect.new()
+	badge.texture = PowerArt.passive_icon(_character().passive(pid).id)
+	badge.position = Vector2(140, 246)
+	popup.add_child(badge)
 	var stats: Dictionary = _character().stats(GameSession.local_player_id)
 	paragraph("Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
 		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)],
@@ -592,6 +596,7 @@ func show_build(passive: String, power: String) -> void:
 		for d in DataRegistry.list_defs(["passives", "powers"][column]):
 			var pick := show_build.bind(d.id, power) if column == 0 else show_build.bind(passive, d.id)
 			var b := button(d.name, Vector2(40 + column * 290, y), Vector2(270, 26), pick, popup)
+			b.icon = PowerArt.passive_icon(d.id) if column == 0 else PowerArt.icon(d.id)
 			if d.id == [passive, power][column]:
 				b.add_theme_stylebox_override("normal", box("foco"))
 			y += 28
