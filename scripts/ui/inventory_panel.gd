@@ -163,7 +163,7 @@ func pick_catalyst(id: String) -> void:
 
 ## O que a receita em edição faz. Combinação desconhecida não revela o segredo.
 func preview_text() -> String:
-	var info: Dictionary = _alchemy.describe(_pid, {"primary": primary, "secondary": secondary, "catalyst": catalyst})
+	var info: Dictionary = _alchemy.recipe_info(_pid, {"primary": primary, "secondary": secondary, "catalyst": catalyst})
 	var catalyst_text: String = DataRegistry.get_def("catalysts", catalyst).text
 	if not _alchemy.knows(_pid, info.combo):
 		return "Combinação desconhecida: prepare para descobrir.\n%s" % catalyst_text
@@ -268,7 +268,7 @@ func _draw_grimoire() -> void:
 			Rect2(8, 24, 190, 14), b, 8)
 		_button("Favorita" if c.id in book.favorites else "Marcar", Rect2(pos + Vector2(208, 0), Vector2(92, 42)),
 			toggle_favorite.bind(c.id), c.id in book.favorites)
-	var chaos := book.recipes.filter(func(id: String) -> bool: return DataRegistry.get_def("combos", id).elements.is_empty())
+	var chaos: Array = book.recipes.filter(func(id: String) -> bool: return DataRegistry.get_def("combos", id).elements.is_empty())
 	var last := PackedStringArray()
 	for entry: Array in book.history.slice(-3):
 		last.append(DataRegistry.get_def("combos", entry[2]).get("name", "Essência pura"))

@@ -73,7 +73,7 @@ func test_every_recipe_is_valid() -> void:
 				continue
 			check_eq(_alchemy().combo_for(a, b), _alchemy().combo_for(b, a) if b != "" else "", "ordem muda a receita")
 			for c in DataRegistry.list_ids("catalysts"):
-				var info: Dictionary = _alchemy().describe(pid, {"primary": a, "secondary": b, "catalyst": c})
+				var info: Dictionary = _alchemy().recipe_info(pid, {"primary": a, "secondary": b, "catalyst": c})
 				check(info.duration > 0.0 and info.cooldown > 0.0 and info.power > 0.0, "%s+%s" % [a, b])
 				found[info.combo] = true
 	for combo in DataRegistry.list_ids("combos"):

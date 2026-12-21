@@ -127,7 +127,7 @@ func cost(primary: String, secondary: String) -> Dictionary:
 
 
 ## Tudo que a poção faz nas mãos deste jogador.
-func describe(player_id: String, potion: Dictionary) -> Dictionary:
+func recipe_info(player_id: String, potion: Dictionary) -> Dictionary:
 	var rules := _rules()
 	var base := DataRegistry.get_def("ingredients", potion.primary)
 	var catalyst := DataRegistry.get_def("catalysts", potion.catalyst)
@@ -385,7 +385,7 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 		return Intent.fail("too_many_effects")
 	for old: Dictionary in running:
 		_end_effect(pid, old)
-	var info := describe(pid, potion)
+	var info := recipe_info(pid, potion)
 	potion.doses = int(potion.doses) - 1
 	if not _cooldowns.has(pid):
 		var fresh: Array[float] = []

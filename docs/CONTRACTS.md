@@ -61,7 +61,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 
-Próximos (a criar pelos donos): `quests.json` (08), `npcs.json` (08).
+Próximos (a criar pelos donos): `quests.json` (08).
 
 ## Intenção (`Intent`)
 
