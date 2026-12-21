@@ -238,6 +238,7 @@ func test_quest_from_start_to_companion() -> void:
 	# Quem sai antes encontra Brask perto da entrada.
 	_mod("world").travel_to("arredores")
 	_run(0.05)
+	_put(pid, _mod("world").map.exits.vila)  # a chegada das ruínas já é ao lado de Brask
 	check_eq(_send(pid, "companions.bond").get("error"), "too_far")
 	_put(pid, (_mod("world").map as WildMap).beside_ruins(3.0))
 	check(_send(pid, "companions.bond").ok, "não vinculou")
