@@ -9,12 +9,18 @@ const SIZE := Vector2i(48, 32)
 const PLAZA := Rect2i(20, 13, 8, 6)
 const PORTAL_CELL := Vector2i(24, 4)
 const SPAWN_CELL := Vector2i(24, 8)
+const GATE_CELL := Vector2i(2, 15)  # saída para os arredores
 const NPC_CELLS := {"seu_tonho": Vector2i(21, 12), "dona_zefinha": Vector2i(28, 17)}
 const HOUSE_SLOTS: Array[Vector2i] = [
 	Vector2i(8, 6), Vector2i(36, 6), Vector2i(8, 21), Vector2i(21, 23), Vector2i(14, 11)]
 const TREES := 46
 
 var region_id := ""
+var area := "vila"
+var spawn := SPAWN_CELL
+var exits := {"salao": PORTAL_CELL, "arredores": GATE_CELL}
+var npcs := NPC_CELLS
+var enemy_cells: Array[Vector2i] = []
 var paths := {}  # Vector2i -> true
 var plaza := {}
 var water := {}
@@ -31,12 +37,14 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	rng.seed = hash("vila|%s|%d|%d" % [region, world_seed, Schema.GENERATOR_VERSION])
 	m._fill(m.plaza, PLAZA)
 	m._path(PORTAL_CELL + Vector2i(0, 1), Vector2i(24, 13))
+	m._path(GATE_CELL, Vector2i(PLAZA.position.x, GATE_CELL.y))
 	m._place_houses(rng)
-	m._place_lake(rng)
+	m._add_lake(Vector2(38 + rng.randi_range(-1, 1), 24 + rng.randi_range(-1, 1)),
+		Vector2(rng.randf_range(4.0, 6.0), rng.randf_range(2.6, 4.0)))
 	m._block(Rect2i(PORTAL_CELL - Vector2i(1, 1), Vector2i(3, 1)))
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
-	m._place_trees(rng)
+	m._place_trees(rng, TREES)
 	return m
 
 
@@ -50,6 +58,16 @@ static func center_of(cell: Vector2i) -> Vector2:
 
 func is_free(cell: Vector2i) -> bool:
 	return Rect2i(Vector2i.ZERO, SIZE).has_point(cell) and not blocked.has(cell)
+
+
+## Linha reta sem árvore ou parede no caminho. A água não atrapalha a visão.
+func has_sight(from: Vector2, to: Vector2) -> bool:
+	var steps := maxi(1, ceili(from.distance_to(to) / 4.0))
+	for i in steps + 1:
+		var cell := cell_of(from.lerp(to, float(i) / steps))
+		if not is_free(cell) and not water.has(cell):
+			return false
+	return true
 
 
 ## Células alcançáveis a pé a partir de uma célula.
@@ -99,9 +117,7 @@ func _place_houses(rng: RandomNumberGenerator) -> void:
 		_path(turn, Vector2i(PLAZA.position.x if corner.x < 24 else PLAZA.end.x - 1, 15))
 
 
-func _place_lake(rng: RandomNumberGenerator) -> void:
-	var center := Vector2(38 + rng.randi_range(-1, 1), 24 + rng.randi_range(-1, 1))
-	var radius := Vector2(rng.randf_range(4.0, 6.0), rng.randf_range(2.6, 4.0))
+func _add_lake(center: Vector2, radius: Vector2) -> void:
 	for y in SIZE.y:
 		for x in SIZE.x:
 			var cell := Vector2i(x, y)
@@ -113,9 +129,9 @@ func _place_lake(rng: RandomNumberGenerator) -> void:
 				shore[cell] = true
 
 
-func _place_trees(rng: RandomNumberGenerator) -> void:
+func _place_trees(rng: RandomNumberGenerator, amount: int) -> void:
 	var tries := 0
-	while trees.size() < TREES and tries < 1500:
+	while trees.size() < amount and tries < 1500:
 		tries += 1
 		var corner := Vector2i(rng.randi_range(0, SIZE.x - 2), rng.randi_range(0, SIZE.y - 2))
 		if _tree_fits(corner):

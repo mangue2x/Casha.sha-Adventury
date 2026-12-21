@@ -7,9 +7,9 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.2.1" | Cada entrega |
+| `GAME_VERSION` | "0.3.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 1 | Formato de save muda (exige migração em `save_migrations.gd`) |
-| `GENERATOR_VERSION` | 1 | Gerador procedural muda resultado para a mesma seed |
+| `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
@@ -55,11 +55,13 @@ Mudança incompatível = incrementar versão + migração + teste.
 | classes.json | 03 | 9 classes por par de atributos (§4) |
 | regions.json | 04 | 10 regiões, elemento, desafio, origem, chefe (§7, §16) |
 | npcs.json | 08 | Moradores, aparência e diálogos |
+| weapons.json | 06 | Armas, números e requisitos |
+| enemies.json | 06 | Criaturas e comportamentos |
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 
-Próximos (a criar pelos donos): `weapons.json` (05/06), `recipes.json` (05),
-`items.json` (05), `enemies.json` (06), `quests.json` (08), `npcs.json` (08).
+Próximos (a criar pelos donos): `recipes.json` (05),
+`items.json` (05), `quests.json` (08), `npcs.json` (08).
 
 ## Intenção (`Intent`)
 
@@ -94,6 +96,7 @@ Envelope de todo arquivo:
 | `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
 
 Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
+`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma.
 `journal.reputation` (opcional) guarda a reputação por região.
 A seção `progression` guarda também `points`, os pontos de atributo livres.
 A seção `identity` é gravada **uma única vez** pelo Módulo 03 e nunca reescrita.

@@ -16,13 +16,14 @@ const SAFE_CHECKPOINT := "vila"
 
 var map: VillageMap = null
 var _actors: Dictionary = {}
+var _seed := 0
 
 
 func _init() -> void:
 	id = "world"
 	agent = 4
 	title = "Mundo procedural"
-	version = "0.2.0"
+	version = "0.3.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -30,21 +31,32 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("world.input", _on_input)
 	GameSession.register_handler("world.dodge", _on_dodge)
+	GameSession.register_handler("world.travel", _on_travel)
 
 
 func enter_village(player_id: String, region_id: String, world_seed: int) -> void:
+	_seed = world_seed
 	map = VillageMap.generate(region_id, world_seed)
 	_actors.clear()
 	add_actor(player_id)
 	EventBus.region_entered.emit(player_id, region_id)
 
 
-## Coloca o jogador no último ponto salvo da vila, ou na entrada.
+## Leva todos os jogadores da sessão para a vila ou para os arredores.
+func travel_to(area: String) -> void:
+	store_locations()
+	map = WildMap.generate(map.region_id, _seed) if area == "arredores" else VillageMap.generate(map.region_id, _seed)
+	for pid: String in _actors.keys():
+		add_actor(pid)
+		EventBus.region_entered.emit(pid, map.region_id)
+
+
+## Na vila, coloca o jogador no último ponto salvo; fora dela, na entrada.
 func add_actor(player_id: String) -> void:
 	var sheet: Dictionary = _character().sheet(player_id)
-	var pos := VillageMap.center_of(VillageMap.SPAWN_CELL)
+	var pos := VillageMap.center_of(map.spawn)
 	var saved: Dictionary = sheet.get("location", {})
-	if saved.get("region_id", "") == map.region_id and saved.get("checkpoint_id", "") == SAFE_CHECKPOINT:
+	if map.area == SAFE_CHECKPOINT and saved.get("region_id", "") == map.region_id and saved.get("checkpoint_id", "") == SAFE_CHECKPOINT:
 		var point := Vector2(float(saved.position[0]), float(saved.position[1]))
 		if point.is_finite() and _fits(point):
 			pos = point
@@ -52,6 +64,7 @@ func add_actor(player_id: String) -> void:
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
+		"frozen": false,
 		"speed_factor": 1.0 + mini(agility, 50) / 100.0,
 	}
 
@@ -67,9 +80,24 @@ func actor(player_id: String) -> Dictionary:
 	return _actors.get(player_id, {})
 
 
-## Copia a posição atual para as fichas antes de salvar.
+func player_ids() -> Array:
+	return _actors.keys()
+
+
+func is_dodging(player_id: String) -> bool:
+	return actor(player_id).get("dodge_left", 0.0) > 0.0
+
+
+## Um jogador caído não anda nem esquiva. Só o host chama.
+func set_frozen(player_id: String, frozen: bool) -> void:
+	if _actors.has(player_id):
+		_actors[player_id].frozen = frozen
+
+
+## Copia a posição atual para as fichas antes de salvar. Só a vila é ponto
+## seguro: quem fecha o jogo nos arredores volta para a vila.
 func store_locations() -> void:
-	if map == null:
+	if map == null or map.area != SAFE_CHECKPOINT:
 		return
 	for pid: String in _actors:
 		var sheet: Dictionary = _character().sheet(pid)
@@ -84,6 +112,8 @@ func tick(delta: float) -> void:
 	var dt := clampf(delta, 0.0, MAX_DT)
 	for a: Dictionary in _actors.values():
 		a.dodge_cooldown = maxf(0.0, a.dodge_cooldown - dt)
+		if a.frozen:
+			continue
 		var walk := dt
 		if a.dodge_left > 0.0:
 			var dodge := minf(dt, a.dodge_left)
@@ -96,11 +126,16 @@ func tick(delta: float) -> void:
 
 
 func is_near_npc(player_id: String, npc_id: String) -> bool:
-	return VillageMap.NPC_CELLS.has(npc_id) and _is_near(player_id, VillageMap.NPC_CELLS[npc_id])
+	return map != null and map.npcs.has(npc_id) and _is_near(player_id, map.npcs[npc_id])
 
 
-func is_near_portal(player_id: String) -> bool:
-	return _is_near(player_id, VillageMap.PORTAL_CELL)
+## Saída ao alcance do jogador ("salao", "arredores", "vila") ou "".
+func near_exit(player_id: String) -> String:
+	if map != null:
+		for id: String in map.exits:
+			if _is_near(player_id, map.exits[id]):
+				return id
+	return ""
 
 
 func _is_near(player_id: String, cell: Vector2i) -> bool:
@@ -132,6 +167,8 @@ func _on_dodge(intent: Dictionary) -> Dictionary:
 	if not _actors.has(intent.player_id):
 		return Intent.fail("not_in_world")
 	var a: Dictionary = _actors[intent.player_id]
+	if a.frozen:
+		return Intent.fail("down")
 	if a.dodge_cooldown > 0.0:
 		return Intent.fail("cooldown")
 	var ahead: Vector2 = {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}[a.facing]
@@ -141,17 +178,34 @@ func _on_dodge(intent: Dictionary) -> Dictionary:
 	return Intent.ok()
 
 
-## Anda um eixo por vez, para deslizar ao longo das paredes.
+func _on_travel(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if _actors[intent.player_id].frozen:
+		return Intent.fail("down")
+	var to := str(intent.payload.get("to", ""))
+	if to not in ["vila", "arredores"] or near_exit(intent.player_id) != to:
+		return Intent.fail("too_far")
+	travel_to(to)
+	return Intent.ok({"area": to})
+
+
 func _move(a: Dictionary, motion: Vector2) -> void:
+	a.position = slide(a.position, motion)
+
+
+## Anda um eixo por vez, para deslizar ao longo das paredes. Retorna onde parou.
+func slide(from: Vector2, motion: Vector2) -> Vector2:
 	var steps := maxi(1, ceili(motion.length() / MAX_STEP))
 	var part := motion / steps
 	for i in steps:
-		var x: Vector2 = a.position + Vector2(part.x, 0)
+		var x := from + Vector2(part.x, 0)
 		if _fits(x):
-			a.position = x
-		var y: Vector2 = a.position + Vector2(0, part.y)
+			from = x
+		var y := from + Vector2(0, part.y)
 		if _fits(y):
-			a.position = y
+			from = y
+	return from
 
 
 func _fits(point: Vector2) -> bool:

@@ -368,6 +368,50 @@ func show_sheet() -> void:
 	button("Fechar", Vector2(488, 308), Vector2(112, 36), close_popup, popup).grab_focus()
 
 
+## Forja: escolhe as duas armas que vão para a aventura.
+func show_weapons(selected := "") -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var equipped: Array = ModuleRegistry.get_module("combat").loadout(GameSession.local_player_id).weapons
+	if selected == "":
+		selected = equipped[0]
+	var level := int(_sheet().progression.level)
+	paragraph("Forja: toque numa arma e escolha o espaço dela.", Vector2(40, 16), Vector2(560, 20), popup)
+	var i := 0
+	for w in DataRegistry.list_defs("weapons"):
+		var b := button("", Vector2(40 + i % 6 * 94, 44 + int(i / 6.0) * 72), Vector2(88, 66), show_weapons.bind(w.id), popup)
+		var icon := TextureRect.new()
+		icon.texture = load("res://assets/weapons/mao/%s.png" % w.sprite)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.position = Vector2(20, 9)
+		icon.size = Vector2(48, 48)
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if int(w.min_level) > level:
+			icon.modulate = Color(0.3, 0.3, 0.35)
+		b.add_child(icon)
+		if w.id == selected:
+			b.add_theme_stylebox_override("normal", box("foco"))
+		i += 1
+	var w := DataRegistry.get_def("weapons", selected)
+	var locked := int(w.min_level) > level
+	paragraph("%s%s\n%s\nDano %d   Alcance %d   Intervalo %.1f s" % [w.name,
+		"   (nível %d)" % int(w.min_level) if locked else "", w.description,
+		roundi(float(w.damage) * float(w.mult) * int(w.pellets)), int(w.range), float(w.interval)],
+		Vector2(40, 196), Vector2(560, 70), popup)
+	for slot in 2:
+		var here: bool = equipped[slot] == selected
+		var b := button("Arma %d%s" % [slot + 1, " (em uso)" if here else ""], Vector2(40 + slot * 170, 304),
+			Vector2(160, 36), equip_weapon.bind(selected, slot), popup)
+		b.disabled = here or locked
+	button("Fechar", Vector2(488, 304), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+func equip_weapon(weapon: String, slot: int) -> void:
+	if GameSession.submit_intent("combat.equip", {"weapon": weapon, "slot": slot}).ok:
+		_save().checkpoint()
+		show_weapons(weapon)
+
+
 func spend_point(attribute: String) -> void:
 	if GameSession.submit_intent("character.spend_points", {"attribute": attribute, "amount": 1}).ok:
 		_save().checkpoint()
@@ -459,6 +503,9 @@ func interact() -> void:
 	root.add_child(popup)
 	if target.id == "personagem":
 		show_sheet()
+		return
+	if target.id == "forja":
+		show_weapons()
 		return
 	var title := caption(str(target.name), Vector2(0, 60), 24)
 	center(title)

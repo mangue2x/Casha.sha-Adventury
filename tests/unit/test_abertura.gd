@@ -47,6 +47,13 @@ func test_title_to_character_sheet() -> void:
 		scene.spend_point("vit")
 		check_eq(int(character.sheet(pid).progression.attributes.vit), before + 1)
 		scene.close_popup()
+		scene.player_pos = scene.STATIONS[3].pos + Vector2(0, 24)
+		scene.interact()
+		for w in DataRegistry.list_ids("weapons"):
+			scene.show_weapons(w)
+		scene.equip_weapon("varinha", 0)
+		check_eq(character.sheet(pid).equipment.weapons[0], "varinha", "a forja não trocou a arma")
+		scene.close_popup()
 		scene.show_title()
 		check_eq(GameSession.campaign_id, "", "voltar ao título deveria fechar a campanha")
 		check_eq(scene._last_campaign(), cid, "Continuar deveria achar a campanha")

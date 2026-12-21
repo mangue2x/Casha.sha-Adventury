@@ -1,0 +1,136 @@
+class_name CombatView
+extends Node2D
+## Módulo 09 — desenha criaturas, projéteis, números de dano e efeitos.
+## Só lê o módulo de combate; não decide nada.
+
+const FONT := preload("res://assets/ui/fonte_pixel.fnt")
+const EFFECTS := "res://assets/effects/%s.png"
+## Elementos sem efeito próprio usam o mais parecido.
+const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impacto", "luz_primordial": "luz"}
+
+## Nó com ordenação por profundidade onde ficam os corpos das criaturas.
+var bodies: Node2D
+
+var _combat: GameModule = ModuleRegistry.get_module("combat")
+var _nodes: Dictionary = {}
+var _shot_nodes: Array[Sprite2D] = []
+var _time := 0.0
+
+
+func refresh(delta: float) -> void:
+	_time += delta
+	for e: Dictionary in _combat.enemies.values():
+		_draw_enemy(e)
+	_draw_shots()
+	for fact: Dictionary in _combat.events:
+		_show_fact(fact)
+
+
+func _draw_enemy(e: Dictionary) -> void:
+	if not _nodes.has(e.id):
+		_nodes[e.id] = _new_enemy(e)
+	var body: Sprite2D = _nodes[e.id]
+	var state: int = e.state
+	body.visible = state != _combat.State.DEFEATED
+	body.position = e.pos
+	if absf(e.dir.x) > 0.1:
+		body.flip_h = e.dir.x < 0.0
+	var attacking: bool = state == _combat.State.ATTACK
+	var still: bool = state in [_combat.State.IDLE, _combat.State.STUNNED]
+	body.frame = 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+	# O aviso de ataque pisca em laranja antes do golpe.
+	body.modulate = Color.WHITE
+	if state == _combat.State.PREPARE and int(_time * 12) % 2 == 0:
+		body.modulate = Color(1.8, 0.9, 0.5)
+	elif state == _combat.State.STUNNED:
+		body.modulate = Color(0.7, 0.7, 1.0)
+	var bar: ColorRect = body.get_child(0)
+	bar.visible = e.hp < e.max_hp
+	(bar.get_child(0) as ColorRect).size.x = 14.0 * e.hp / e.max_hp
+
+
+func _new_enemy(e: Dictionary) -> Sprite2D:
+	var body := Sprite2D.new()
+	body.texture = load("res://assets/creatures/%s.png" % e.def.sprite)
+	body.hframes = 7
+	body.offset = Vector2(0, -5)
+	var back := ColorRect.new()
+	back.color = Color("1b1424")
+	back.size = Vector2(16, 3)
+	back.position = Vector2(-8, -18)
+	var fill := ColorRect.new()
+	fill.color = Color("d54d58")
+	fill.size = Vector2(14, 1)
+	fill.position = Vector2(1, 1)
+	back.add_child(fill)
+	body.add_child(back)
+	bodies.add_child(body)
+	return body
+
+
+func _draw_shots() -> void:
+	while _shot_nodes.size() < _combat.shots.size():
+		var s := Sprite2D.new()
+		add_child(s)
+		_shot_nodes.append(s)
+	for i in _shot_nodes.size():
+		var node := _shot_nodes[i]
+		node.visible = i < _combat.shots.size()
+		if not node.visible:
+			continue
+		var shot: Dictionary = _combat.shots[i]
+		node.position = shot.pos + Vector2(0, -6)
+		node.texture = effect_texture(shot.element)
+		node.hframes = 4
+		node.frame = 1 if shot.element == "" else 1 + int(_time * 10) % 2
+		node.scale = Vector2(0.6, 0.6) if shot.element == "" else Vector2.ONE
+
+
+static func effect_texture(element: String) -> Texture2D:
+	return load(EFFECTS % EFFECT_ALIAS.get(element, element))
+
+
+func _show_fact(fact: Dictionary) -> void:
+	match fact.type:
+		"hit":
+			_effect(effect_texture(fact.element), fact.pos)
+			_text(str(fact.amount) + ("!" if fact.crit else ""), fact.pos, Color("ffcb54") if fact.crit else Color.WHITE)
+		"hurt":
+			_effect(effect_texture(fact.element), fact.pos)
+			_text("-%d" % fact.amount, fact.pos, Color("ff6b6b"))
+		"dodge":
+			_text("Esquivou!", fact.pos, Color("9ce6d1"))
+		"alert":
+			_text("!", fact.pos, Color("ffcb54"))
+		"defeat":
+			_effect(load(EFFECTS % "fumaca"), fact.pos)
+		"level":
+			_effect(load(EFFECTS % "brilho_item"), fact.pos)
+			_text("Subiu de nível!", fact.pos + Vector2(0, -10), Color("ffcb54"))
+
+
+func _effect(texture: Texture2D, pos: Vector2) -> void:
+	var s := Sprite2D.new()
+	s.texture = texture
+	s.hframes = 4
+	s.position = pos + Vector2(0, -6)
+	add_child(s)
+	var t := s.create_tween()
+	t.tween_property(s, "frame", 3, 0.3)
+	t.tween_callback(s.queue_free)
+
+
+func _text(text: String, pos: Vector2, color: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_shadow_color", Color("1b1424"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size.x = 80
+	l.position = pos + Vector2(-40, -28)
+	add_child(l)
+	var t := l.create_tween()
+	t.tween_property(l, "position:y", l.position.y - 12.0, 0.7)
+	t.tween_callback(l.queue_free)

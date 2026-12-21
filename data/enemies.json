@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "category": "enemies",
+  "owner_agent": 6,
+  "note": "behavior: perseguidor, atirador ou investida. Distâncias em pixels, tempos em segundos.",
+  "entries": [
+    {
+      "id": "slime",
+      "name": "Gosma Teimosa",
+      "sprite": "slime",
+      "behavior": "perseguidor",
+      "hp": 60,
+      "damage": 16,
+      "defense": 0,
+      "speed": 34,
+      "sight": 100,
+      "reach": 16,
+      "windup": 0.5,
+      "cooldown": 1.1,
+      "xp": 20,
+      "element": "agua",
+      "weakness": "eletricidade"
+    },
+    {
+      "id": "morcego",
+      "name": "Morcego Fofoqueiro",
+      "sprite": "morcego",
+      "behavior": "atirador",
+      "hp": 40,
+      "damage": 12,
+      "defense": 0,
+      "speed": 48,
+      "sight": 130,
+      "reach": 95,
+      "keep": 60,
+      "shot_speed": 95,
+      "windup": 0.6,
+      "cooldown": 1.6,
+      "xp": 25,
+      "element": "sombra",
+      "weakness": "luz"
+    },
+    {
+      "id": "lobo",
+      "name": "Lobo Avexado",
+      "sprite": "lobo",
+      "behavior": "investida",
+      "hp": 75,
+      "damage": 22,
+      "defense": 8,
+      "speed": 52,
+      "sight": 120,
+      "reach": 62,
+      "dash_speed": 210,
+      "dash_time": 0.35,
+      "windup": 0.65,
+      "cooldown": 1.8,
+      "xp": 35,
+      "element": "vento",
+      "weakness": "fogo"
+    }
+  ]
+}

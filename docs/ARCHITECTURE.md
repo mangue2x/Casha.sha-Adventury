@@ -53,7 +53,7 @@ estende `GameModule` e está listado em `ModuleRegistry.MANIFEST`.
 | character | 03 | scripts/character | core |
 | world | 04 | scripts/procedural | core, character |
 | alchemy | 05 | scripts/alchemy | core, character |
-| combat | 06 | scripts/combat | core, character, alchemy |
+| combat | 06 | scripts/combat | core, character, alchemy, world |
 | quests | 08 | scripts/quests | core, character, world |
 | companions | 07 | scripts/companions | core, combat, quests |
 | ui | 09 | scripts/ui | core |

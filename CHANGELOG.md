@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.3.0 — Combate
+
+- Arredores da vila: área de exploração gerada pela seed, com saída a oeste da praça.
+- Ataque automático com prioridade de alvo (escolhido, ameaça, mais próximo), linha de visão, crítico, atordoamento, empurrão e fraqueza elemental.
+- Doze armas com os sprites novos, escolhidas na Forja do salão: duas por aventura, trocadas pelo botão Arma. Algumas pedem nível. Usar uma categoria aumenta a maestria.
+- Três criaturas com comportamentos próprios: Gosma Teimosa persegue, Morcego Fofoqueiro atira e Lobo Avexado investe. Todo golpe tem aviso.
+- Experiência, níveis, barras de vida e experiência, números de dano e efeitos.
+- Quem cai acorda na vila sem perder nada permanente.
+- `GENERATOR_VERSION` passou a 2: casas e árvores da vila mudam de lugar em campanhas antigas. Personagem e progresso continuam iguais.
+- Limitações: sem som, sem habilidade especial e sem itens deixados pelas criaturas.
+
 ## v0.2.1 — Sprites novos
 
 - Oito viajantes no salão (Brasa, Maré, Caju, Lua, Duna, Raio, Coral e Névoa), animados e com uma fala cada.

@@ -27,6 +27,21 @@
       "origin_points": 14,
       "origin_max_roll": 5,
       "talent_bonus": 2
+    },
+    {
+      "id": "combate",
+      "crit_mult": 1.6,
+      "weakness_mult": 1.5,
+      "resist_mult": 0.5,
+      "specialty_pct": 10,
+      "mastery_kills_per_pct": 5,
+      "mastery_max_pct": 20,
+      "hurt_grace_s": 0.4,
+      "regen_delay_s": 5,
+      "regen_pct_per_s": 4,
+      "respawn_s": 25,
+      "level_hp_pct": 35,
+      "level_damage_pct": 20
     }
   ]
 }

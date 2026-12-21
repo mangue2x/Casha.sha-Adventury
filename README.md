@@ -13,7 +13,7 @@ Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
 assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
 nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 
-## Estado atual — v0.2.1 (Vila)
+## Estado atual — v0.3.0 (Combate)
 
 | O que existe | Status |
 |---|---|
@@ -26,6 +26,7 @@ nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 | Cena de integração (andar, salvar F5, carregar F9, painel de módulos) | pronto, testado no desktop |
 | Menu, campanhas, Ritual da Casha, atributos, experiência e ficha | pronto, com testes automatizados |
 | Vila inicial, movimento, esquiva e diálogos | pronto, com testes automatizados |
+| Combate automático, 12 armas, 3 criaturas, experiência | pronto, com testes automatizados |
 | Multiplayer, demais regiões, alquimia, combate etc. | **não implementado** (Fases 2–4) |
 | Teste em iPhone/Android | **não realizado** (precisa de aparelho; ver docs/TESTING.md) |
 

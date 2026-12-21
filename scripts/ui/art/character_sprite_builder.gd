@@ -74,3 +74,13 @@ static func build_actions(sheet: Texture2D) -> SpriteFrames:
 				atlas.region = Rect2((int(spec[0]) + offset) * 16, row * 16, 16, 16)
 				frames.add_frame(name, atlas)
 	return frames
+
+
+## Copia as animações de `extra` para `frames`.
+static func merge(frames: SpriteFrames, extra: SpriteFrames) -> void:
+	for anim in extra.get_animation_names():
+		frames.add_animation(anim)
+		frames.set_animation_speed(anim, extra.get_animation_speed(anim))
+		frames.set_animation_loop(anim, extra.get_animation_loop(anim))
+		for i in extra.get_frame_count(anim):
+			frames.add_frame(anim, extra.get_frame_texture(anim, i))
