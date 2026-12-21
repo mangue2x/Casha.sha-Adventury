@@ -1,0 +1,263 @@
+{
+  "screen_size": [
+    640,
+    360
+  ],
+  "preview_scale": 4,
+  "families": {
+    "julius": [
+      202,
+      72,
+      96,
+      64
+    ],
+    "romulus": [
+      304,
+      72,
+      96,
+      64
+    ],
+    "liras": [
+      406,
+      72,
+      96,
+      64
+    ],
+    "nerysters": [
+      508,
+      72,
+      96,
+      64
+    ],
+    "henbraicos": [
+      202,
+      164,
+      96,
+      64
+    ],
+    "rodrigues": [
+      304,
+      164,
+      96,
+      64
+    ],
+    "valkyrios": [
+      406,
+      164,
+      96,
+      64
+    ],
+    "tururures": [
+      508,
+      164,
+      96,
+      64
+    ]
+  },
+  "sprites": {
+    "familia_julius": {
+      "file": "familia_julius.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_romulus": {
+      "file": "familia_romulus.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_liras": {
+      "file": "familia_liras.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_nerysters": {
+      "file": "familia_nerysters.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_henbraicos": {
+      "file": "familia_henbraicos.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_rodrigues": {
+      "file": "familia_rodrigues.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_valkyrios": {
+      "file": "familia_valkyrios.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "familia_tururures": {
+      "file": "familia_tururures.png",
+      "size": [
+        64,
+        42
+      ]
+    },
+    "classe_guerreiro": {
+      "file": "classe_guerreiro.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_guardiao": {
+      "file": "classe_guardiao.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_alquimista": {
+      "file": "classe_alquimista.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_espiritualista": {
+      "file": "classe_espiritualista.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_cacador": {
+      "file": "classe_cacador.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_explorador": {
+      "file": "classe_explorador.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_curandeiro": {
+      "file": "classe_curandeiro.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "classe_arcanista": {
+      "file": "classe_arcanista.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "seta_esquerda": {
+      "file": "seta_esquerda.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "seta_direita": {
+      "file": "seta_direita.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_preto": {
+      "file": "cor_preto.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_castanho": {
+      "file": "cor_castanho.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_ruivo": {
+      "file": "cor_ruivo.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_loiro": {
+      "file": "cor_loiro.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_branco": {
+      "file": "cor_branco.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_verde": {
+      "file": "cor_verde.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_azul": {
+      "file": "cor_azul.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "cor_rosa": {
+      "file": "cor_rosa.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "moldura_preview": {
+      "file": "moldura_preview.png",
+      "size": [
+        144,
+        144
+      ]
+    },
+    "retrato_24": {
+      "file": "retrato_24.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "tela_640x360": {
+      "file": "tela_640x360.png",
+      "size": [
+        640,
+        360
+      ]
+    }
+  },
+  "note": "Composição de referência; posições em pixels."
+}
