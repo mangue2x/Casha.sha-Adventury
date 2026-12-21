@@ -89,7 +89,11 @@
         "shield_delay_s": -2,
         "dodge_wait_pct": 50
       },
-      "power": "hora_extra"
+      "power": "hora_extra",
+      "own_cloth": [
+        "#6fb9ed",
+        "#3272a3"
+      ]
     },
     {
       "id": "taroba",

@@ -22,6 +22,13 @@ static func def(id: String) -> Dictionary:
 	return {} if id == "" else DataRegistry.get_def("powers", id)
 
 
+## Segundos de ligação que ainda faltam. Até ela acabar, o poder não vale e a
+## duração dele não corre.
+static func calling(p: Dictionary) -> float:
+	var d := def(p.get("power", ""))
+	return maxf(0.0, p.power_left - float(d.duration)) if d.has("call") else 0.0
+
+
 ## Forma que troca o corpo do jogador (Robô de Lixo). Vazia sem poder, em
 ## poderes sem forma e enquanto a montagem não termina.
 static func form(p: Dictionary) -> Dictionary:
@@ -38,7 +45,7 @@ func reset() -> void:
 ## Soma do modificador no poder ativo, com a potência dele, e no que vem depois.
 func mod(p: Dictionary, key: String) -> float:
 	var out := 0.0
-	if p.power != "":
+	if p.power != "" and calling(p) <= 0.0:
 		out += float(def(p.power).mods.get(key, 0.0)) * p.power_scale
 	if p.after != "":
 		out += float(def(p.after).after.mods.get(key, 0.0))
@@ -65,7 +72,7 @@ func use(pid: String) -> Dictionary:
 	var d := def(id)
 	var pos := _pos(pid)
 	p.power = id
-	p.power_left = float(d.duration)
+	p.power_left = float(d.duration) + (float(d.call.seconds) if d.has("call") else 0.0)
 	p.pulse = 0.0
 	p.zone = pos
 	if d.mods.has("hp_pct"):

@@ -113,6 +113,22 @@ static func add_form(frames: SpriteFrames, power: String, form: Dictionary) -> v
 		frames.add_frame(assembly, _cell(load(form.assembly), column, 0, side))
 
 
+## Acrescenta outra folha do mesmo personagem, com as 13 colunas de sempre e
+## quadros de qualquer tamanho. As animações levam o prefixo.
+static func add_skin(frames: SpriteFrames, prefix: String, sheet: Texture2D) -> void:
+	var side := sheet.get_height() / DIRECTIONS.size()
+	var specs := {"idle": [[0, 1], 2.0], "walk": [[2, 3, 4, 5], 8.0], "atacar": [[6, 7, 8], 10.0],
+		"esquiva": [[9, 10], 5.0], "dano": [[11], 10.0], "queda": [[12], 6.0]}
+	for row in DIRECTIONS.size():
+		for action: String in specs:
+			var name := StringName("%s%s_%s" % [prefix, action, DIRECTIONS[row]])
+			frames.add_animation(name)
+			frames.set_animation_speed(name, specs[action][1])
+			frames.set_animation_loop(name, action in ["idle", "walk", "esquiva"])
+			for column: int in specs[action][0]:
+				frames.add_frame(name, _cell(sheet, column, row, side))
+
+
 static func _cell(sheet: Texture2D, column: int, row: int, side: int) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
 	atlas.atlas = sheet

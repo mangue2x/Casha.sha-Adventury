@@ -9,12 +9,16 @@ const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
 const OFFSET := Vector2(0, -6)
+const SKIN_OFFSET := Vector2(0, -9)  # quadro de 24, com os pés na linha 23
 const FORM_OFFSET := Vector2(0, -22)  # quadro de 48, com os pés no mesmo ponto
 
 var pid := ""
 var held := Sprite2D.new()
 var twin: Sprite2D  # a segunda arma da Hora Extra
 var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
+var fire := Sprite2D.new()  # telefone e fogo da Hora Extra de quem não tem folha própria
+var speech := Label.new()  # fala da chefia
+var own_skins := true
 var copies: Array[AnimatedSprite2D] = []
 
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -37,6 +41,15 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	for d in DataRegistry.list_defs("powers"):
 		if d.has("form"):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
+		for after: bool in [false, true]:
+			var skin := CharacterComposer.power_sheet(identity, d.id, after)
+			if skin != null:
+				CharacterSpriteBuilder.add_skin(view.sprite_frames, d.id + ("_depois_" if after else "_"), skin)
+		if d.has("call") and CharacterComposer.power_sheet(identity, d.id) != null:
+			view.sprite_frames.add_animation("ligacao")
+			view.sprite_frames.set_animation_speed("ligacao", 0.0)
+			for i in d.call.frames_ms.size():
+				view.sprite_frames.add_frame("ligacao", CharacterSpriteBuilder._cell(CharacterComposer.call_sheet(identity, d.call.sheet), i, 0, 24))
 	view.offset = OFFSET
 	parent.add_child(view)
 	for i in COPIES:
@@ -52,6 +65,13 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.cry.position = Vector2(0, -10)
 	view.cry.show_behind_parent = true
 	view.add_child(view.cry)
+	view.fire.hframes = 4
+	view.add_child(view.fire)
+	view._style(view.speech, "ffcb54")
+	view.speech.size.x = 240
+	view.speech.position = Vector2(-120, -52)
+	view.speech.z_index = 1
+	view.add_child(view.speech)
 	view.held.texture = load("res://assets/weapons/ataque/espada.png")
 	view.held.hframes = WEAPON_FRAMES
 	view.held.centered = false
@@ -68,14 +88,18 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 func _add_name(text: String) -> void:
 	var l := Label.new()
 	l.text = text
-	l.add_theme_font_override("font", FONT)
-	l.add_theme_font_size_override("font_size", 8)
-	l.add_theme_color_override("font_color", Color("9ce6d1"))
-	l.add_theme_color_override("font_shadow_color", Color("1b1424"))
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style(l, "9ce6d1")
 	l.size.x = 100
 	l.position = Vector2(-50, -28)
 	add_child(l)
+
+
+func _style(l: Label, color: String) -> void:
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", Color(color))
+	l.add_theme_color_override("font_shadow_color", Color("1b1424"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Tira do mapa o jogador e as cópias dele.
@@ -98,20 +122,27 @@ func refresh(time: float) -> void:
 	if attacking:
 		facing = CharacterSpriteBuilder.direction_from_vector(p.attack_dir, facing)
 	var formed: bool = RacePowers.def(p.get("power", "")).has("form")
-	offset = FORM_OFFSET if formed else OFFSET
+	var calling: float = RacePowers.calling(p) if formed or p.get("power", "") != "" else 0.0
+	var skin := _skin(p, calling)
+	var on_phone: bool = calling > 0.0 and own_skins and sprite_frames.has_animation("ligacao") and not moving and not attacking
+	offset = FORM_OFFSET if formed else (SKIN_OFFSET if skin != "" or on_phone else OFFSET)
+	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
 		if RacePowers.form(p).is_empty():
 			play(p.power + "_montagem")
 		else:
 			play("%s_%s_%s" % [p.power, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif p.get("down", false):
-		play("queda_down")
+		play(skin + "queda_down")
+	elif on_phone:
+		play("ligacao")
+		frame = _call_frame(RacePowers.def(p.power).call, calling)
 	elif attacking and not dodging:
-		play("atacar_" + facing)
-	elif dodging and sprite_frames.has_animation("esquiva_" + facing):
-		play("esquiva_" + facing)
+		play(skin + "atacar_" + facing)
+	elif dodging and sprite_frames.has_animation(skin + "esquiva_" + facing):
+		play(skin + "esquiva_" + facing)
 	else:
-		play(("walk_" if moving else "idle_") + facing)
+		play(skin + ("walk_" if moving else "idle_") + facing)
 	_draw_weapon(p, facing, dodging)
 	speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
 	cry.visible = p.get("power", "") == "choro"
@@ -130,12 +161,49 @@ func refresh(time: float) -> void:
 			copies[i].play(animation)
 
 
+## Prefixo das animações da folha própria do poder ou do que vem depois dele.
+func _skin(p: Dictionary, calling: float) -> String:
+	var prefix := ""
+	if p.get("power", "") != "":
+		prefix = p.power + "_"
+	elif p.get("after", "") != "":
+		prefix = p.after + "_depois_"
+	return prefix if own_skins and calling <= 0.0 and sprite_frames.has_animation(prefix + "idle_down") else ""
+
+
+static func _call_frame(info: Dictionary, calling: float) -> int:
+	var total := 0.0
+	for ms: float in info.frames_ms:
+		total += ms
+	var passed := (1.0 - calling / float(info.seconds)) * total
+	for i in info.frames_ms.size():
+		passed -= float(info.frames_ms[i])
+		if passed < 0.0:
+			return i
+	return info.frames_ms.size() - 1
+
+
+## Ligação e fogo da Hora Extra. A fala segue na tela no começo do poder, para dar tempo de ler.
+func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, time: float) -> void:
+	var d := RacePowers.def(p.get("power", ""))
+	speech.visible = false
+	fire.visible = d.has("call") and skin == "" and not on_phone
+	if not d.has("call"):
+		return
+	speech.text = d.call.line
+	speech.visible = _call_frame(d.call, calling) >= int(d.call.line_from) and p.power_left > float(d.duration) - 0.6
+	fire.show_behind_parent = calling <= 0.0
+	fire.texture = load("res://assets/effects/%s.png" % ("hora_extra" if calling > 0.0 else "aura"))
+	fire.position = Vector2(0, -22) if calling > 0.0 else SKIN_OFFSET
+	fire.frame = int(time * 8.0) % (2 if calling > 0.0 else 4)
+
+
 ## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 	held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false) \
 		and not RacePowers.def(p.get("power", "")).has("form")
-	twin.visible = held.visible and p.get("power", "") == "hora_extra"
+	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
 	if not held.visible:
 		return
 	var weapon: Dictionary = _combat.weapon(pid)
