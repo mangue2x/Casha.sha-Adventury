@@ -525,7 +525,7 @@ func _origin_text(d: Dictionary) -> String:
 
 func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96) -> void:
 	var picture := TextureRect.new()
-	picture.texture = CharacterComposer.portrait(identity)
+	picture.texture = CharacterComposer.detail(identity) if side >= 96 else CharacterComposer.portrait(identity)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.position = pos
 	picture.size = Vector2(side, side)

@@ -88,6 +88,14 @@ static func portrait(identity: Dictionary) -> Texture2D:
 	return frame
 
 
+## Desenho grande para a ficha, quando o personagem tem um; senão, o retrato.
+static func detail(identity: Dictionary) -> Texture2D:
+	var path := "res://assets/ui/%s_detalhe.png" % identity.get("lineage", "")
+	if own_sheet(identity) != null and ResourceLoader.exists(path):
+		return _dyed(load(path), identity.lineage, identity.appearance.cloth)
+	return portrait(identity)
+
+
 ## A boca do Peludinho tem a cor do colete: portrait_keep guarda essa parte.
 static func _dyed_portrait(art: Texture2D, identity: Dictionary) -> Texture2D:
 	var keep: Array = DataRegistry.get_def("lineages", identity.lineage).get("portrait_keep", [])

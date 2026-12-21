@@ -48,7 +48,7 @@ func _draw() -> void:
 	for pid: String in _world.player_ids():
 		var p: Dictionary = _combat.player(pid)
 		if p.get("power", "") != "":
-			PowerArt.draw(self, p, _world.actor(pid).position, _time)
+			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 	for t: Dictionary in _combat.specs.turrets:
 		PowerArt.turret(self, t.kind, t.pos, _time)
 	for e: Dictionary in _combat.enemies.values():

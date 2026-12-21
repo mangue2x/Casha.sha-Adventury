@@ -41,7 +41,7 @@ func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.18.0"
+	version = "0.20.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
@@ -1073,7 +1073,7 @@ func net_state() -> Dictionary:
 		out.players[pid] = [p.hp, p.max_hp, p.down, p.attack_left, p.since_attack, p.attack_dir, p.target, p.down_time,
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
-			p.tech_rest, p.mist_left, p.shape]
+			p.tech_rest, p.mist_left, p.shape, p.copied_from]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged])
@@ -1097,7 +1097,7 @@ func net_apply(data: Dictionary) -> void:
 			"attack_dir": p[5], "target": p[6], "down_time": p[7], "shield": p[8], "max_shield": p[9],
 			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
-			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23]}
+			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24]}
 	blessings.offer = data.offer
 	blessings.picks = data.picks
 	specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})

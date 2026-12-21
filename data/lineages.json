@@ -215,7 +215,12 @@
         "drop_pct": 10,
         "hunted": 1
       },
-      "power": "mao_leve"
+      "power": "mao_leve",
+      "own_cloth": [
+        "#e42132",
+        "#991934",
+        "#ff7860"
+      ]
     }
   ]
 }

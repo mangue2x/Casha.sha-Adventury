@@ -106,7 +106,7 @@ Regras gerais:
 | Taroba | **Hexu** | 10 s | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
 | Peludinho | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
 | Mariapolus | **Invocação** | 10 s | anjo acima do personagem; runas no chão com animação de vinho escorrendo; área de 5 quadrados de ponta a ponta (≈80 px com tile de 16 px), desenho rúnico não circular; cura 1 coração a cada 2 s e revive aliados caídos na área; no solo, autorressurreição 1x por expedição | — | 60 s |
-| Ratão | **Mão Leve** | a do poder copiado | copia o último poder usado por um aliado; no solo, ou se nenhum aliado usou poder, sorteia um; mantém a duração original com 70% da potência; brega funk toca para o grupo durante a habilidade | ❓ (C4) | 30 s |
+| Ratão | **Mão Leve** | a do poder copiado | copia o último poder usado por um aliado; no solo, ou se nenhum aliado usou poder, sorteia um; mantém a duração original com 70% da potência; brega funk toca para o grupo durante a habilidade. Sorteio sempre entre os **6 poderes dos outros personagens** (nunca o próprio). Visual: reaproveita as folhas/efeitos do poder copiado (Robô, Hexu, formas do Peludinho, anjo e runas etc.) com um tom dourado para mostrar que é cópia. | ❓ (C4) | 30 s |
 
 ---
 

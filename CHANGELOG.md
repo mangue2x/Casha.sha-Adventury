@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.20.0 — Arte própria do Ratão e Mão Leve
+
+- O Ratão ganhou o seu sprite, retrato, ícone de poder e um desenho grande na ficha. O botão Cor muda o gorro.
+- Na Mão Leve, a mão alcança o aliado, pega a faísca e volta. O poder copiado aparece em tom dourado.
+- Os sete personagens agora têm arte própria. As camadas antigas seguem no Personalizável e nos moradores.
+
 ## v0.19.0 — Arte própria da Mariapolus e Invocação
 
 - A Mariapolus ganhou o seu sprite, retrato e ícone de poder. O botão Cor muda os detalhes azuis da roupa.

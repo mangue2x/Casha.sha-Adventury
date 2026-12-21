@@ -4,7 +4,9 @@ extends RefCounted
 
 const RUNES := preload("res://assets/effects/runas.png")
 const ANGEL := preload("res://assets/effects/anjo.png")
+const HAND := preload("res://assets/effects/mao_leve.png")
 const RUNE_STEP := 0.14
+const HAND_TIME := 0.9
 const GOLD := Color("ffcb54")
 
 
@@ -17,17 +19,38 @@ static func icon(power: String) -> Texture2D:
 	return null
 
 
-static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
+## Poder copiado fica dourado. Vale para o corpo e para os efeitos.
+static func tint(p: Dictionary) -> Color:
+	return Color(str(RacePowers.def(RacePowers.COPY).tint)) if p.get("copied", false) else Color.WHITE
+
+
+## `ally` é onde está o dono do poder copiado; INF quando o poder foi sorteado.
+static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally := Vector2.INF) -> void:
 	match p.power:
 		"invocacao":
 			_angel(on, p, time)
 	if p.copied:
+		_hand(on, p, pos, ally if ally.is_finite() else pos + Vector2(30, 0))
 		for i in 3:
 			var t := fposmod(time * 0.8 + i / 3.0, 1.0)
 			var note := pos + Vector2(sin(i * 2.1 + time) * 14.0, -14.0 - t * 18.0)
 			var color := Color(GOLD, 1.0 - t)
 			on.draw_rect(Rect2(note, Vector2(3, 2)), color)
 			on.draw_rect(Rect2(note + Vector2(2, -5), Vector2(1, 6)), color)
+
+
+## A mão sai do Ratão, fecha na faísca do aliado e volta com ela.
+static func _hand(on: CanvasItem, p: Dictionary, pos: Vector2, target: Vector2) -> void:
+	var d := RacePowers.def(p.power)
+	var passed: float = float(d.duration) + float(d.get("call", {}).get("seconds", 0.0)) - p.power_left
+	if passed < 0.0 or passed >= HAND_TIME:
+		return
+	var t := passed / HAND_TIME
+	var reach := 1.0 - absf(t * 2.0 - 1.0)
+	var column := 3 if t > 0.6 else (2 if t > 0.45 else (1 if t > 0.25 else 0))
+	on.draw_set_transform((pos.lerp(target, reach) + Vector2(0, -8)).round(), 0.0, Vector2(-1 if target.x < pos.x else 1, 1))
+	on.draw_texture_rect_region(HAND, Rect2(-8, -8, 16, 16), Rect2(16 * column, 0, 16, 16))
+	on.draw_set_transform(Vector2.ZERO)
 
 
 ## Camada do chão, por baixo dos personagens: as runas da Invocação abrem, pulsam
@@ -40,7 +63,7 @@ static func draw_floor(on: CanvasItem, p: Dictionary) -> void:
 	if step > 5:
 		step = 4 + int(passed / 0.4) % 2
 	step = clampi(mini(step, int(p.power_left / RUNE_STEP)), 0, 5)
-	on.draw_texture_rect_region(RUNES, Rect2((p.zone - Vector2(40, 40)).round(), Vector2(80, 80)), Rect2(80 * step, 0, 80, 80))
+	on.draw_texture_rect_region(RUNES, Rect2((p.zone - Vector2(40, 40)).round(), Vector2(80, 80)), Rect2(80 * step, 0, 80, 80), tint(p))
 
 
 ## O anjo sobe do centro quando as runas acendem e desce antes de elas se apagarem.
@@ -50,7 +73,7 @@ static func _angel(on: CanvasItem, p: Dictionary, time: float) -> void:
 	var up := clampf(minf(passed - lit, p.power_left - lit) / 0.6, 0.0, 1.0)
 	if up > 0.0:
 		var at: Vector2 = p.zone + Vector2(-16, -16 - up * 34.0 + sin(time * 3.0) * 2.0 * up)
-		on.draw_texture_rect_region(ANGEL, Rect2(at.round(), Vector2(32, 32)), Rect2(32 * (int(time / 0.14) % 4), 0, 32, 32), Color(1, 1, 1, up))
+		on.draw_texture_rect_region(ANGEL, Rect2(at.round(), Vector2(32, 32)), Rect2(32 * (int(time / 0.14) % 4), 0, 32, 32), Color(tint(p), up))
 
 
 ## Bigorna Viva, que pula ao bater, e Drone de Sucata.

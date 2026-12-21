@@ -16,7 +16,7 @@ func _init(combat: GameModule) -> void:
 static func blank() -> Dictionary:
 	return {"power": "", "power_left": 0.0, "power_rest": 0.0, "power_scale": 1.0, "copied": false,
 		"after": "", "after_left": 0.0, "zone": Vector2.ZERO, "saved_hp": 0.0, "pulse": 0.0, "risen": false,
-		"shape": ""}
+		"shape": "", "copied_from": ""}
 
 
 static func def(id: String) -> Dictionary:
@@ -82,9 +82,12 @@ func use(pid: String) -> Dictionary:
 	var id: String = _character().power(pid)
 	p.power_scale = _character().stats(pid).power_mult
 	p.copied = id == COPY
+	p.copied_from = ""
 	if p.copied:
 		p.power_scale *= float(def(COPY).mods.copy_pct) / 100.0
-		id = _last_of_allies(pid)
+		var source := _last_of_allies(pid)
+		p.copied_from = source[0]
+		id = source[1]
 	_log.append([pid, id])
 	var d := def(id)
 	var pos := _pos(pid)
@@ -105,14 +108,15 @@ func use(pid: String) -> Dictionary:
 	return Intent.ok({"player_id": pid, "power": id})
 
 
-## Último poder usado por um aliado neste mapa. Sem nenhum, sorteia.
-func _last_of_allies(pid: String) -> String:
+## [aliado, poder] do último poder usado por um aliado neste mapa. Sem nenhum,
+## sorteia entre os seis poderes dos outros personagens, e o aliado fica vazio.
+func _last_of_allies(pid: String) -> Array:
 	for i in range(_log.size() - 1, -1, -1):
 		if _log[i][0] != pid:
-			return _log[i][1]
+			return _log[i]
 	var ids := Array(DataRegistry.list_ids("powers"))
 	ids.erase(COPY)
-	return ids[_combat.rng.randi_range(0, ids.size() - 1)]
+	return ["", ids[_combat.rng.randi_range(0, ids.size() - 1)]]
 
 
 func tick(pid: String, dt: float) -> void:

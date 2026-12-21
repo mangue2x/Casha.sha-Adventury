@@ -260,11 +260,14 @@ func test_light_hand_copies_an_ally() -> void:
 	_send(pid, "combat.power")
 	check(_p(pid).power not in ["", "mao_leve"], "sozinho, sorteia um poder")
 	check(_p(pid).copied, "marca de copiado")
+	for i in 200:
+		check(_mod("combat")._powers._last_of_allies(pid)[1] != "mao_leve", "sorteou o próprio poder")
 	_leave()
 	pid = _enter("ratao")
 	var friend := _join("clt", pid)
 	_send(friend, "combat.power")
 	check_eq(_send(pid, "combat.power").changes.power, "hora_extra")
+	check_eq(_p(pid).copied_from, friend, "de quem copiou")
 	_run(1.7)  # a ligação
 	check(is_equal_approx(_mod("combat")._powers.mod(_p(pid), "twin"), 0.7), "70% da força")
 	_run(5.1)
