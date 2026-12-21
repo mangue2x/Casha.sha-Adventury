@@ -663,7 +663,59 @@ func show_weapons(selected := "") -> void:
 		var b := button("Em uso" if here else "Arma %d" % (slot + 1), Vector2(40 + slot * 170, 304),
 			Vector2(160, 36), equip_weapon.bind(selected, slot), popup)
 		b.disabled = here or locked
+	button("Técnicas", Vector2(376, 304), Vector2(106, 36), show_specs, popup)
 	button("Fechar", Vector2(488, 304), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+## Especializações: a principal dá a técnica; as duas dão a passiva.
+func show_specs(selected := "") -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var pid := GameSession.local_player_id
+	var specs: Specs = ModuleRegistry.get_module("combat").specs
+	var equipped := specs.equipped(pid)
+	if selected == "":
+		selected = equipped[0] if equipped[0] != "" else "brasa"
+	paragraph("Escolha duas especializações.", Vector2(40, 12), Vector2(560, 20), popup)
+	var i := 0
+	for d in DataRegistry.list_defs("specs"):
+		var slot := equipped.find(d.id)
+		var b := button(("" if slot < 0 else "%d. " % (slot + 1)) + d.name, Vector2(40 + i % 2 * 284, 36 + int(i / 2.0) * 28),
+			Vector2(276, 26), show_specs.bind(d.id), popup)
+		if specs.level(pid, d.id) == 0:
+			b.modulate = Color(0.6, 0.6, 0.65)
+		if d.id == selected:
+			b.add_theme_stylebox_override("normal", box("foco"))
+		i += 1
+	var s := Specs.def(selected)
+	var t: Dictionary = s.technique
+	var level := specs.level(pid, selected)
+	var need := int(DataRegistry.get_def("balance", "especializacoes").wins)
+	var progress := specs.trial(pid, selected)
+	var status := "Desafio de %s (%d/%d): %s" % [s.instructor, progress[0], progress[1], s.trial.text]
+	if level == 1:
+		status = "Nível 1. A técnica chega com %d vitórias (%d/%d)." % [need, specs.wins(pid, selected), need]
+	elif level == 2:
+		status = "Nível 2: técnica liberada."
+	var text := paragraph("%s\nPassiva: %s\nTécnica %s: %s.\nGasta %d de Alcoolismo e recarrega em %d s." % [status, s.passive,
+		t.name, t.text, int(t.cost), int(t.recharge)], Vector2(40, 184), Vector2(560, 110), popup)
+	text.add_theme_font_size_override("font_size", 8)
+	if level == 0:
+		button("Aprender", Vector2(40, 304), Vector2(160, 36), _change_spec.bind("combat.learn_spec", selected, 0),
+			popup).disabled = progress[0] < progress[1]
+	else:
+		for slot in 2:
+			button(["Principal", "Secundária"][slot], Vector2(40 + slot * 170, 304), Vector2(160, 36),
+				_change_spec.bind("combat.equip_spec", selected, slot), popup).disabled = equipped[slot] == selected
+	button("Voltar", Vector2(488, 304), Vector2(112, 36), show_weapons, popup).grab_focus()
+
+
+func _change_spec(intent: String, id: String, slot: int) -> void:
+	GameSession.request(intent, {"id": id, "slot": slot}, func(r: Dictionary) -> void:
+		if r.ok:
+			_save().checkpoint()
+		if popup != null:
+			show_specs(id))
 
 
 func equip_weapon(weapon: String, slot: int) -> void:

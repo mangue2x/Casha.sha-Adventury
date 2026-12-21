@@ -36,6 +36,8 @@ func _draw() -> void:
 		var p: Dictionary = _combat.player(pid)
 		if p.get("power", "") != "":
 			PowerArt.draw(self, p, _world.actor(pid).position, _time)
+	for t: Dictionary in _combat.specs.turrets:
+		PowerArt.turret(self, t.kind, t.pos, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)

@@ -174,7 +174,7 @@ func _on_set_build(intent: Dictionary) -> Dictionary:
 	var identity: Dictionary = sheet(pid).identity
 	if not identity.get("custom", false):
 		return Intent.fail("not_custom")
-	if not _in_city(pid):
+	if not in_city(pid):
 		return Intent.fail("not_in_city")
 	var passive_id: Variant = intent.payload.get("passive")
 	var power_id: Variant = intent.payload.get("power")
@@ -192,7 +192,7 @@ func _on_set_cloth(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	if not has_character(pid):
 		return Intent.fail("no_character")
-	if not _in_city(pid):
+	if not in_city(pid):
 		return Intent.fail("not_in_city")
 	var cloth: Variant = intent.payload.get("cloth")
 	if not (cloth is String and cloth in Ritual.CLOTHS):
@@ -201,7 +201,7 @@ func _on_set_cloth(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
 
 
-func _in_city(player_id: String) -> bool:
+func in_city(player_id: String) -> bool:
 	var world := ModuleRegistry.get_module("world")
 	return world.actor(player_id).is_empty() or world.map.area == "vila"
 

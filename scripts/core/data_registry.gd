@@ -19,6 +19,7 @@ const REQUIRED_FIELDS := {
 	"elements": ["name"],
 	"lineages": ["name", "text", "body", "hearts", "shield", "alcoholism", "primary", "secondary", "appearance",
 		"passive", "strength", "weakness", "mods", "power"],
+	"specs": ["name", "element", "instructor", "passive", "mods", "technique", "trial"],
 	"blessings": ["name", "tiers"],
 	"powers": ["name", "text", "shout", "duration", "recharge", "mods", "after", "tint", "scale"],
 	"passives": ["name", "text", "mods"],

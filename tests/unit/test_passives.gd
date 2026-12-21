@@ -38,7 +38,7 @@ func _leave() -> void:
 
 func _kill(pid: String, type := "slime") -> void:
 	var eid: String = _mod("combat").spawn_enemy(type, _mod("world").actor(pid).position + Vector2(-40, 0))
-	_mod("combat")._strike(_mod("combat").enemies[eid], pid, {"raw": 1.0e6, "crit": false, "element": "",
+	_mod("combat").strike(_mod("combat").enemies[eid], pid, {"raw": 1.0e6, "crit": false, "element": "",
 		"push": Vector2.ZERO, "stun": 0.0, "category": "espadas"})
 
 

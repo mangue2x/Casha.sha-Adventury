@@ -96,7 +96,7 @@ func refresh(time: float) -> void:
 	speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
 	var power := RacePowers.def(p.get("power", ""))
 	modulate = Color(str(power.get("tint", "ffffff")))
-	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") else 1.0)
+	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
 	var size: Array = power.get("scale", [1, 1])
 	scale = Vector2(size[0], size[1]) * (1.7 if _alchemy.has_visual(pid, "gigante") else 1.0)
 	var show_copies: bool = _alchemy.has_visual(pid, "copias")

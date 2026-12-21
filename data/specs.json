@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "category": "specs",
+  "owner_agent": 6,
+  "note": "docs/design/HABILIDADES.md §12.4, níveis 1 e 2. damage e shield da técnica em meios corações; mods.shield em corações. trial.kind: criatura, categoria, abrir, esquivar, missao ou primordial; targets vazio aceita qualquer um.",
+  "entries": [
+    {
+      "id": "brasa",
+      "name": "Sangue de Brasa",
+      "element": "fogo",
+      "instructor": "Seu Tonho",
+      "passive": "Críticos queimam: 1 coração em 3 s.",
+      "mods": {
+        "burn": 1
+      },
+      "technique": {
+        "name": "Explosão de Brasa",
+        "text": "fogo em volta, que queima",
+        "cost": 40,
+        "recharge": 10,
+        "radius": 60,
+        "damage": 4,
+        "push": 8
+      },
+      "trial": {
+        "kind": "criatura",
+        "targets": [],
+        "amount": 15,
+        "text": "Junte lenha para a fornalha da vila: vença 15 criaturas."
+      }
+    },
+    {
+      "id": "mangue",
+      "name": "Guardião do Mangue",
+      "element": "natureza",
+      "instructor": "Caranguejo Arnaldo",
+      "passive": "+1 de escudo.",
+      "mods": {
+        "shield": 1
+      },
+      "technique": {
+        "name": "Raízes do Mangue",
+        "text": "prende quem está perto e recupera 2 de escudo",
+        "cost": 40,
+        "recharge": 12,
+        "radius": 70,
+        "damage": 1,
+        "stun": 2.5,
+        "shield": 4
+      },
+      "trial": {
+        "kind": "criatura",
+        "targets": [
+          "slime"
+        ],
+        "amount": 10,
+        "text": "Proteja o mangue da enchente: vença 10 Gosmas Teimosas."
+      }
+    },
+    {
+      "id": "frascos",
+      "name": "Mestre dos Frascos",
+      "element": "",
+      "instructor": "Dona Zefinha",
+      "passive": "Elixires devolvem 20% mais Alcoolismo.",
+      "mods": {
+        "drink_pct": 20
+      },
+      "technique": {
+        "name": "Frasco Arremessado",
+        "text": "lança o primeiro elixir equipado, sem gastar dose",
+        "cost": 30,
+        "recharge": 8,
+        "radius": 46,
+        "damage": 4,
+        "push": 6
+      },
+      "trial": {
+        "kind": "missao",
+        "targets": [
+          "ultimo_cuscuz"
+        ],
+        "amount": 1,
+        "text": "Termine a missão O Último Cuscuz."
+      }
+    },
+    {
+      "id": "ferreiro",
+      "name": "Ferreiro Arcano",
+      "element": "metal",
+      "instructor": "Seu Tonho",
+      "passive": "20% de chance de a vitória contar em dobro para a maestria.",
+      "mods": {
+        "mastery_pct": 20
+      },
+      "technique": {
+        "name": "Bigorna Viva",
+        "text": "uma bigorna bate em volta por 8 s",
+        "cost": 50,
+        "recharge": 15,
+        "radius": 46,
+        "damage": 2,
+        "push": 10,
+        "duration": 8,
+        "every": 1
+      },
+      "trial": {
+        "kind": "criatura",
+        "targets": [
+          "golem"
+        ],
+        "amount": 2,
+        "text": "Traga pedra para a bigorna: vença 2 Golens de Calçada."
+      }
+    },
+    {
+      "id": "navegante",
+      "name": "Navegante Abissal",
+      "element": "agua",
+      "instructor": "Capitã Marola",
+      "passive": "+10% de dano perto da água.",
+      "mods": {
+        "water_damage_pct": 10
+      },
+      "technique": {
+        "name": "Maré Alta",
+        "text": "onda em linha que empurra",
+        "cost": 35,
+        "recharge": 9,
+        "radius": 120,
+        "width": 44,
+        "damage": 3,
+        "push": 44
+      },
+      "trial": {
+        "kind": "abrir",
+        "targets": [],
+        "amount": 2,
+        "text": "Resgate a carga do barco perdido: abra 2 baús nas ruínas."
+      }
+    },
+    {
+      "id": "domador",
+      "name": "Domador Espiritual",
+      "element": "luz",
+      "instructor": "Mestre Aperreio",
+      "passive": "Seu Primordial causa 20% mais dano.",
+      "mods": {
+        "companion_pct": 20
+      },
+      "technique": {
+        "name": "Comando",
+        "text": "o Primordial solta um ataque especial em área",
+        "cost": 40,
+        "recharge": 10,
+        "radius": 44,
+        "damage": 6,
+        "push": 8
+      },
+      "trial": {
+        "kind": "primordial",
+        "targets": [],
+        "amount": 1,
+        "text": "Crie o vínculo com um Primordial."
+      }
+    },
+    {
+      "id": "tecnomante",
+      "name": "Tecnomante",
+      "element": "eletricidade",
+      "instructor": "Estagiário Supremo",
+      "passive": "Armas de distância alcançam 20% mais.",
+      "mods": {
+        "range_pct": 20
+      },
+      "technique": {
+        "name": "Drone de Sucata",
+        "text": "uma torreta voa com você por 10 s",
+        "cost": 50,
+        "recharge": 15,
+        "radius": 110,
+        "damage": 1,
+        "duration": 10,
+        "every": 0.6
+      },
+      "trial": {
+        "kind": "categoria",
+        "targets": [
+          "arcos",
+          "bestas",
+          "disparadores",
+          "cajados",
+          "grimorios",
+          "catalisadores"
+        ],
+        "amount": 15,
+        "text": "Quebre A Maldição do Estagiário: vença 15 criaturas com arma de distância."
+      }
+    },
+    {
+      "id": "capoeirista",
+      "name": "Capoeirista Arcano",
+      "element": "vento",
+      "instructor": "Mestre Gingado",
+      "passive": "Depois de esquivar, o próximo golpe é crítico.",
+      "mods": {
+        "dodge_crit": 1
+      },
+      "technique": {
+        "name": "Meia-Lua Arcana",
+        "text": "giro que empurra e esquiva junto",
+        "cost": 30,
+        "recharge": 8,
+        "radius": 48,
+        "damage": 3,
+        "push": 32,
+        "grace": 0.7
+      },
+      "trial": {
+        "kind": "esquivar",
+        "targets": [],
+        "amount": 10,
+        "text": "Vença a roda de capoeira: esquive de 10 golpes na hora certa."
+      }
+    },
+    {
+      "id": "frevo",
+      "name": "Arauto do Frevo",
+      "element": "som",
+      "instructor": "Dona Passista",
+      "passive": "Você e os aliados próximos andam 10% mais rápido.",
+      "mods": {
+        "ally_speed_pct": 10
+      },
+      "technique": {
+        "name": "Sombrinha do Frevo",
+        "text": "por 6 s o grupo anda 20% mais rápido e recupera 1 de escudo",
+        "cost": 40,
+        "recharge": 14,
+        "radius": 90,
+        "duration": 6,
+        "speed_pct": 20,
+        "shield": 2
+      },
+      "trial": {
+        "kind": "criatura",
+        "targets": [
+          "obelisco"
+        ],
+        "amount": 1,
+        "text": "Salve o festival: vença o Obelisco Rabugento."
+      }
+    },
+    {
+      "id": "ceifador",
+      "name": "Ceifador da Névoa",
+      "element": "sombra",
+      "instructor": "O Sem-Nome",
+      "passive": "20% mais dano em quem tem menos de 30% da vida.",
+      "mods": {
+        "execute_pct": 20
+      },
+      "technique": {
+        "name": "Passo da Névoa",
+        "text": "avança, some por 2 s e o próximo golpe causa o dobro",
+        "cost": 35,
+        "recharge": 10,
+        "radius": 56,
+        "duration": 2
+      },
+      "trial": {
+        "kind": "criatura",
+        "targets": [
+          "morcego"
+        ],
+        "amount": 10,
+        "text": "Encontre quem some na névoa: vença 10 Morcegos Fofoqueiros."
+      }
+    }
+  ]
+}

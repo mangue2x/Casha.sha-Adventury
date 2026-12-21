@@ -123,6 +123,10 @@
         "grimorios": "Grimórios",
         "catalisadores": "Catalisadores"
       }
+    },
+    {
+      "id": "especializacoes",
+      "wins": 15
     }
   ]
 }

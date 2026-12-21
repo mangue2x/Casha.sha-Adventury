@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.14.0 — Especializações
+
+- Dez especializações, na Forja, em Técnicas. Cada uma pede um desafio do instrutor antes de aprender.
+- Leve duas: a principal e a secundária dão a passiva, e a principal também dá a técnica.
+- A técnica chega depois de 15 vitórias com a especialização equipada. Botão Técnica, tecla F ou o botão superior direito do controle. Gasta Alcoolismo e recarrega.
+- Limitações: só os níveis 1 e 2 existem. Os instrutores ainda não aparecem na vila, e os desafios são versões simples das missões do projeto. A passiva do Ferreiro ajuda na maestria até existir aprimoramento de armas.
+
 ## v0.13.0 — Armas e maestria
 
 - 15 armas novas na Forja: adaga, machado, lança, manopla, cimitarra, arco, cajado, grimório e catalisador, cada uma com o seu jeito.

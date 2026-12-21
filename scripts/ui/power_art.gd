@@ -70,3 +70,25 @@ static func _angel(on: CanvasItem, pos: Vector2) -> void:
 	on.draw_colored_polygon(PackedVector2Array([pos + Vector2(0, -3), pos + Vector2(5, 9), pos + Vector2(-5, 9)]), Color("f4e7c9"))
 	on.draw_circle(pos + Vector2(0, -4), 3.0, Color("e8b98f"))
 	on.draw_arc(pos + Vector2(0, -9), 3.5, 0.0, TAU, 12, GOLD, 1.0)
+
+
+## Bigorna Viva, que pula ao bater, e Drone de Sucata.
+static func turret(on: CanvasItem, kind: String, pos: Vector2, time: float) -> void:
+	var dark := Color("2b2438")
+	var steel := Color("8d97a8")
+	on.draw_circle(pos, 6.0, Color(0, 0, 0, 0.25))
+	if kind == "ferreiro":
+		var base := pos + Vector2(0, -absf(sin(time * PI)) * 7.0)
+		on.draw_rect(Rect2(base + Vector2(-10, -15), Vector2(20, 8)), dark)
+		on.draw_rect(Rect2(base + Vector2(-9, -14), Vector2(18, 5)), steel)
+		on.draw_rect(Rect2(base + Vector2(-4, -8), Vector2(8, 5)), dark)
+		on.draw_rect(Rect2(base + Vector2(-7, -4), Vector2(14, 4)), Color("5b6170"))
+		for x: float in [-4.0, 3.0]:
+			on.draw_rect(Rect2(base + Vector2(x, -13), Vector2(2, 2)), GOLD)
+		return
+	var body := pos + Vector2(0, -20 + sin(time * 5.0) * 2.0)
+	var blade := 5.0 + absf(sin(time * 30.0)) * 4.0
+	on.draw_line(body + Vector2(-blade, -5), body + Vector2(blade, -5), Color(steel, 0.8), 1.0)
+	on.draw_rect(Rect2(body + Vector2(-5, -4), Vector2(10, 8)), dark)
+	on.draw_rect(Rect2(body + Vector2(-4, -3), Vector2(8, 6)), Color("b0703c"))
+	on.draw_rect(Rect2(body + Vector2(-1, -1), Vector2(3, 3)), Color("8ffdf2") if int(time * 6.0) % 2 == 0 else GOLD)

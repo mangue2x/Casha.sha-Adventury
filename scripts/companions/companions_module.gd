@@ -107,6 +107,7 @@ func _attack(pid: String, species: String, f: Dictionary) -> void:
 	# Elixir do mesmo elemento fortalece o companheiro.
 	if _alchemy().effects(pid).any(func(e: Dictionary) -> bool: return e.element == element):
 		power *= float(rules.synergy_mult)
+	power *= 1.0 + _combat().specs.mod(pid, "companion_pct") / 100.0
 	f.cooldown = float(rules.interval)
 	f.since_attack = 0.0
 	f.facing_left = _combat().enemies[target].pos.x < f.pos.x

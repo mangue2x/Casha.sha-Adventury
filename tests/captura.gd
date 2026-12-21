@@ -33,6 +33,14 @@ func _ready() -> void:
 	scene.player_pos = scene.STATIONS[3].pos + Vector2(0, 24)
 	scene.interact()
 	await _shot("forja")
+	var specs: Specs = ModuleRegistry.get_module("combat").specs
+	scene.show_specs()
+	await _shot("especializacoes")
+	for id: String in ["ferreiro", "tecnomante"]:
+		specs._store(GameSession.local_player_id).wins[id] = 15
+		specs.equip(GameSession.local_player_id, id, 0)
+	scene.show_specs()
+	await _shot("especializacoes_ok")
 	scene.free()
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
 	await _shot("vila")
@@ -51,6 +59,11 @@ func _ready() -> void:
 	combat.player(pid).power = "robo_lixo"
 	combat.player(pid).copied = true
 	await _shot("poder_robo")
+	combat.player(pid).power = ""
+	GameSession.submit_intent("combat.technique")
+	combat.specs._deploy("ferreiro", pid, Specs.def("ferreiro").technique)
+	combat.specs.turrets[-1].pos += Vector2(40, 10)
+	await _shot("tecnica")
 	world.travel_to("masmorra")
 	combat.tick(0.0)
 	for i in 2:

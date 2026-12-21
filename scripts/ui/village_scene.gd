@@ -57,6 +57,7 @@ var _swap_icon: Sprite2D
 var _potion_buttons: Array[TouchScreenButton] = []
 var _bag: TouchScreenButton
 var _power: TouchScreenButton
+var _tech: TouchScreenButton
 var _brega := BregaFunk.new()
 var _effects: Label
 var _toast: Label
@@ -172,6 +173,12 @@ func _process(delta: float) -> void:
 		GameSession.submit_intent("combat.swap")
 	if Input.is_action_just_pressed("special"):
 		GameSession.submit_intent("combat.power")
+	if Input.is_action_just_pressed("technique"):
+		GameSession.request("combat.technique", {}, func(r: Dictionary) -> void:
+			if r.get("error") == "no_alcoholism":
+				toast("Falta Alcoolismo para a técnica.")
+			elif r.get("error") == "no_companion":
+				toast("Nenhum Primordial está com você."))
 	for i in _potion_buttons.size():
 		if Input.is_action_just_pressed("potion_%d" % (i + 1)):
 			drink(i)
@@ -653,6 +660,7 @@ func _build_hud() -> void:
 	_touch_button("toque_habilidade", "dodge", "Esquiva")
 	_touch_button("toque_interagir", "interact", "Usar")
 	_power = _touch_button("toque_ataque", "special", "Poder")
+	_tech = _touch_button("toque_habilidade", "technique", "Técnica")
 	_swap = _touch_button("toque_ataque", "swap_weapon", "Arma")
 	_swap.texture_normal = load("res://assets/ui/atalho.png")
 	_swap_icon = Sprite2D.new()
@@ -723,6 +731,13 @@ func _draw_hud() -> void:
 	var rest: float = p.get("power_rest", 0.0)
 	(_power.get_child(0) as Label).text = "%ds" % ceili(rest) if rest > 0.0 else "Poder"
 	_power.self_modulate = Color("ffcb54") if active else (Color(0.4, 0.4, 0.45) if rest > 0.0 else Color.WHITE)
+	var spec: String = _combat.specs.equipped(_pid)[0]
+	_tech.visible = spec != "" and _combat.specs.level(_pid, spec) >= 2
+	if _tech.visible:
+		var tech_rest: float = p.get("tech_rest", 0.0)
+		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(Specs.def(spec).technique.cost)
+		(_tech.get_child(0) as Label).text = "%ds" % ceili(tech_rest) if tech_rest > 0.0 else "Técnica"
+		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
 	if active:
 		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(p.power_left)])
 	if p.get("after", "") != "":
@@ -804,6 +819,7 @@ func _layout_touch() -> void:
 	(_touch.get_child(1) as Node2D).position = corner - Vector2(156, 88)
 	_swap.position = corner - Vector2(69, 168)
 	_power.position = corner - Vector2(156, 172)
+	_tech.position = corner - Vector2(236, 88)
 	# Poções no alto à direita, com a bolsa na ponta.
 	for i in _potion_buttons.size():
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
