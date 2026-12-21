@@ -65,6 +65,7 @@ var room: Label  # aviso da sala no salão
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
 var _note_left := 0.0
 static var last_address := ""
+var _lineage := ""  # personagem marcado na tela do ritual
 
 
 func _ready() -> void:
@@ -310,9 +311,11 @@ func open_page(title: String) -> void:
 
 
 func paragraph(text: String, pos: Vector2, extent: Vector2, parent: Control = root) -> Label:
-	var l := caption(text, pos)
+	# O texto entra depois da largura; ao contrário, a linha inteira alarga o Label.
+	var l := caption("", pos)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.size = extent
+	l.text = text
 	if parent != root:
 		l.reparent(parent)
 	return l
@@ -366,10 +369,25 @@ func open_campaign(campaign_id: String) -> void:
 
 func show_ritual() -> void:
 	open_page("Ritual da Casha")
-	paragraph("Escolha só o nome. A casha sorteia o resto: raça, família, terra natal e destino. O ritual acontece uma única vez.",
-		Vector2(100, 72), Vector2(440, 70))
+	paragraph("Escolha o personagem e o nome. A casha sorteia o resto, uma única vez.",
+		Vector2(60, 58), Vector2(520, 40))
+	var details := paragraph("", Vector2(60, 184), Vector2(520, 40))
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var cards := {}
+	var lineages := DataRegistry.list_defs("lineages")
+	for i in lineages.size():
+		var l: Dictionary = lineages[i]
+		var card := button("", Vector2(62 + i * 74, 102), Vector2(70, 78), Callable())
+		_portrait(Vector2(11, 6), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
+		var tag := paragraph(l.name, Vector2(0, 60), Vector2(70, 12), card)
+		tag.position = Vector2(0, 60)  # paragraph() mantém a posição na tela
+		tag.add_theme_font_size_override("font_size", 8)
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cards[l.id] = card
+		card.pressed.connect(func() -> void: _mark_lineage(l.id, cards, details))
+	_mark_lineage(_lineage if cards.has(_lineage) else str(lineages[0].id), cards, details)
 	var field := LineEdit.new()
-	field.position = Vector2(180, 152)
+	field.position = Vector2(180, 230)
 	field.size = Vector2(280, 32)
 	field.max_length = Ritual.NAME_MAX
 	field.placeholder_text = "Nome"
@@ -377,10 +395,10 @@ func show_ritual() -> void:
 	field.add_theme_font_override("font", FONT)
 	field.add_theme_font_size_override("font_size", 16)
 	root.add_child(field)
-	var warning := caption("", Vector2(0, 194))
+	var warning := caption("", Vector2(0, 264))
 	center(warning)
 	var perform := func() -> void:
-		GameSession.request("character.perform_ritual", {"name": field.text}, func(r: Dictionary) -> void:
+		GameSession.request("character.perform_ritual", {"name": field.text, "lineage": _lineage}, func(r: Dictionary) -> void:
 			if r.ok:
 				show_origin()
 			else:
@@ -391,32 +409,38 @@ func show_ritual() -> void:
 	field.grab_focus()
 
 
+func _mark_lineage(id: String, cards: Dictionary, details: Label) -> void:
+	_lineage = id
+	for other: String in cards:
+		(cards[other] as Button).add_theme_stylebox_override("normal", box("foco" if other == id else "normal"))
+	var l := DataRegistry.get_def("lineages", id)
+	details.text = "%s\nCresce mais em %s e %s." % [l.text, _name_of("attributes", l.primary), _name_of("attributes", l.secondary)]
+
+
 func show_origin() -> void:
 	var d: Dictionary = _sheet().identity
 	open_page(d.name)
-	_portrait(Vector2(60, 76), root)
+	_portrait(Vector2(60, 76), root, d)
 	_crest(Vector2(524, 76), root)
 	paragraph(_origin_text(d), Vector2(180, 72), Vector2(410, 90))
-	paragraph(_sheet().journal.biography, Vector2(60, 176), Vector2(530, 104))
-	button("Entrar no salão", Vector2(210, 288), Vector2(220, 36), enter_lobby).grab_focus()
+	paragraph(_sheet().journal.biography, Vector2(60, 168), Vector2(530, 134))
+	button("Entrar no salão", Vector2(210, 304), Vector2(220, 36), enter_lobby).grab_focus()
 
 
 func _origin_text(d: Dictionary) -> String:
-	return "Família %s (%s)\nRaça %s, classe %s\nTerra natal: %s\nTalento: %s\nAfinidade: %s" % [
+	return "Família %s (%s)\n%s, classe %s\nTerra natal: %s\nTalento: %s\nAfinidade: %s" % [
 		_name_of("families", d.family), _name_of("family_rarities", d.rarity),
-		_name_of("races", d.race), _name_of("classes", d["class"]), _name_of("regions", d.region),
+		_name_of("lineages", d.lineage), _name_of("classes", d["class"]), _name_of("regions", d.region),
 		_name_of("talents", d.talent), _name_of("elements", d.affinity)]
 
 
-func _portrait(pos: Vector2, parent: Control) -> void:
-	var frame := AtlasTexture.new()
-	frame.atlas = CharacterComposer.base_sheet(_sheet().identity)
-	frame.region = Rect2(0, 0, 16, 16)
+func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96) -> void:
 	var picture := TextureRect.new()
-	picture.texture = frame
+	picture.texture = CharacterComposer.portrait(identity)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.position = pos
-	picture.size = Vector2(96, 96)
+	picture.size = Vector2(side, side)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(picture)
 
 
@@ -430,18 +454,20 @@ func _crest(pos: Vector2, parent: Control) -> void:
 	parent.add_child(picture)
 
 
-## Ficha com os atributos. A origem é só leitura; os pontos vêm dos níveis.
+## Ficha com os atributos, que crescem sozinhos a cada nível. O botão + só
+## aparece em personagens antigos que ainda têm pontos guardados.
 func show_sheet() -> void:
 	for child in popup.get_children():
 		child.queue_free()
 	var s := _sheet()
 	var p: Dictionary = s.progression
-	_portrait(Vector2(40, 24), popup)
+	_portrait(Vector2(40, 24), popup, s.identity)
 	_crest(Vector2(536, 24), popup)
 	paragraph(s.identity.name, Vector2(150, 20), Vector2(200, 20), popup)
 	paragraph(_origin_text(s.identity), Vector2(150, 44), Vector2(450, 90), popup)
-	paragraph("Nível %d   Experiência %d/%d   Pontos %d" % [int(p.level), int(p.xp),
-		CharacterRules.xp_to_next(int(p.level)), int(p.points)], Vector2(40, 142), Vector2(560, 20), popup)
+	var extra := "   Pontos %d" % int(p.points) if int(p.points) > 0 else ""
+	paragraph("Nível %d   Experiência %d/%d   Moedas %d%s" % [int(p.level), int(p.xp),
+		CharacterRules.xp_goal(int(p.level)), int(p.get("coins", 0)), extra], Vector2(40, 142), Vector2(560, 20), popup)
 	var i := 0
 	for a in DataRegistry.list_defs("attributes"):
 		var pos := Vector2(40 + i % 3 * 190, 168 + int(i / 3.0) * 42)

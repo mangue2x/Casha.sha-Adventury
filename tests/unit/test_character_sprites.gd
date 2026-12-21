@@ -6,7 +6,8 @@ const SHEET_DIR := "res://assets/characters"
 
 func _sheet_files() -> Array:
 	return Array(DirAccess.get_files_at(SHEET_DIR)).filter(
-		func(f: String) -> bool: return f.ends_with(".png"))
+		func(f: String) -> bool: return f.ends_with(".png") and not DataRegistry.has_def("lineages",
+			f.get_basename().trim_suffix("_retrato")))
 
 
 func test_sheets_exist_and_ids_are_valid() -> void:
@@ -33,6 +34,30 @@ func test_builder_creates_all_animations() -> void:
 					check(not img.get_region(Rect2i(r)).is_invisible(), "quadro vazio %s %s %d" % [f, a, i])
 
 
+## As folhas próprias chegam aos poucos: confere o tamanho das que existirem.
+func test_own_sheets_have_the_right_size() -> void:
+	for l in DataRegistry.list_defs("lineages"):
+		for pair in [[l.id, Vector2i(208, 64)], [l.id + "_retrato", Vector2i(32, 32)]]:
+			var path: String = CharacterComposer.OWN_DIR + str(pair[0]) + ".png"
+			if ResourceLoader.exists(path):
+				check_eq(Vector2i((load(path) as Texture2D).get_size()), pair[1], path)
+
+
+func test_own_sheet_columns() -> void:
+	var img := Image.create(208, 64, false, Image.FORMAT_RGBA8)
+	for column in 13:
+		img.fill_rect(Rect2i(column * 16, 0, 16, 64), Color8(column + 1, 0, 0))
+	var sheet := ImageTexture.create_from_image(img)
+	var actions := CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_COLUMNS.actions)
+	check(CharacterSpriteBuilder.build(CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_COLUMNS.base)) != null, "base")
+	var frames := CharacterSpriteBuilder.build_actions(actions)
+	check(frames != null, "ações")
+	check_eq(actions.get_image().get_pixel(3 * 16, 20).r8, 12, "dano")
+	check_eq(actions.get_image().get_pixel(4 * 16, 20).r8, 13, "caído")
+	CharacterSpriteBuilder.add_dodge(frames, CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_DODGE))
+	check_eq(frames.get_frame_count("esquiva_left"), 2)
+
+
 func test_builder_rejects_wrong_size() -> void:
 	var bad := ImageTexture.create_from_image(Image.create(16, 16, false, Image.FORMAT_RGBA8))
 	check(CharacterSpriteBuilder.build(bad) == null, "aceitou folha de tamanho errado")
@@ -46,11 +71,10 @@ func test_direction_from_vector() -> void:
 	check_eq(CharacterSpriteBuilder.direction_from_vector(Vector2.ZERO, "right"), "right")
 
 
-func test_metadata_matches_game_races() -> void:
+func test_metadata_matches_lineages() -> void:
 	var meta: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SHEET_DIR + "/characters.json"))
-	var races: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/races.json"))
-	var ids: Array = races.entries.map(func(e: Dictionary) -> String: return e.id)
-	for r in meta.options.race:
-		check(r in ids, "raça de arte fora de data/races.json: " + r)
-	for r in ids:
-		check(r in meta.options.race, "raça sem traço visual: " + r)
+	for l in DataRegistry.list_defs("lineages"):
+		check(l.body in meta.options.race, "linhagem sem corpo: " + l.id)
+		var identity := {"race": l.body, "appearance": l.appearance}
+		check(CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity)) != null, l.id)
+		check(CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)) != null, l.id)

@@ -604,7 +604,7 @@ func _draw_hud() -> void:
 	_info.text = "%s  Nv %d\n%s" % [sheet.identity.name, level, place]
 	var p: Dictionary = _combat.player(_pid)
 	_hp_bar.value = p.get("hp", 1.0) / float(p.get("max_hp", 1))
-	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_to_next(level)
+	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
 	_swap_icon.texture = load("res://assets/weapons/mao/%s.png" % _combat.weapon(_pid).sprite)
 	var potions: Array = _alchemy.potions(_pid)
 	for i in _potion_buttons.size():

@@ -26,10 +26,14 @@ func test_title_to_character_sheet() -> void:
 		field.text = "A"
 		field.text_submitted.emit(field.text)
 		check(not character.has_character(pid), "aceitou nome curto")
+		var cards: Array = scene.root.get_children().filter(func(c: Node) -> bool: return c is Button and c.text == "")
+		check_eq(cards.size(), DataRegistry.list_ids("lineages").size(), "cartões de personagem")
+		(cards[6] as Button).pressed.emit()
 		field.text = "Arnaldo"
 		field.text_submitted.emit(field.text)
 	check(character.has_character(pid), "ritual não criou o personagem")
 	if character.has_character(pid):
+		check_eq(character.sheet(pid).identity.lineage, "ratao", "não usou o personagem escolhido")
 		check(scene.framed, "deveria mostrar a origem")
 		scene.enter_lobby()
 		check(scene.hero != null, "salão sem o sprite do personagem")

@@ -26,6 +26,9 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
 	CharacterSpriteBuilder.merge(view.sprite_frames,
 		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)))
+	var own := CharacterComposer.own_sheet(identity)
+	if own != null:
+		CharacterSpriteBuilder.add_dodge(view.sprite_frames, CharacterComposer.pick_columns(own, CharacterComposer.OWN_DODGE))
 	view.offset = Vector2(0, -6)
 	parent.add_child(view)
 	for i in COPIES:
@@ -82,6 +85,8 @@ func refresh(time: float) -> void:
 		play("queda_down")
 	elif attacking and not dodging:
 		play("atacar_" + facing)
+	elif dodging and sprite_frames.has_animation("esquiva_" + facing):
+		play("esquiva_" + facing)
 	else:
 		play(("walk_" if moving else "idle_") + facing)
 	_draw_weapon(p, facing, dodging)

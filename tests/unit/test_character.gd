@@ -24,7 +24,7 @@ func test_ritual_references_valid_data() -> void:
 	for i in 300:
 		var r := Ritual.perform("Teste", i)
 		var d: Dictionary = r.identity
-		for pair in [["races", d.race], ["families", d.family], ["family_rarities", d.rarity],
+		for pair in [["lineages", d.lineage], ["families", d.family], ["family_rarities", d.rarity],
 				["regions", d.region], ["talents", d.talent], ["quirks", d.quirk],
 				["elements", d.affinity], ["classes", d["class"]]]:
 			check(DataRegistry.has_def(pair[0], pair[1]), "%s inexistente: %s" % pair)
@@ -34,6 +34,18 @@ func test_ritual_references_valid_data() -> void:
 		for a: String in r.attributes:
 			total += int(r.attributes[a])
 		check_eq(total, 47, "todos começam com a mesma soma de atributos")
+
+
+func test_chosen_lineage_is_kept() -> void:
+	for l in DataRegistry.list_defs("lineages"):
+		var pid := _new_player()
+		check(_send(pid, 1, "character.perform_ritual", {"name": "Tonho", "lineage": l.id}).ok, l.id)
+		var identity: Dictionary = _module().sheet(pid).identity
+		check_eq([identity.lineage, identity.race], [l.id, l.body])
+		check_eq(identity.appearance, l.appearance)
+	for bad in ["dragao", 7]:
+		check_eq(_send(_new_player(), 1, "character.perform_ritual", {"name": "Tonho", "lineage": bad}).get("error"),
+			"bad_lineage", str(bad))
 
 
 func test_rarity_distribution() -> void:
@@ -77,8 +89,25 @@ func test_formulas() -> void:
 	check_eq(CharacterRules.xp_to_next(4), 800)
 
 
-func test_experience_levels_up_and_grants_points() -> void:
-	var p := {"level": 1, "xp": 0, "points": 0, "attributes": {"for": 5}}
+func test_attributes_grow_with_the_lineage() -> void:
+	var p := {"level": 1, "xp": 0, "attributes": {}}
+	for level in range(1, 10):
+		CharacterRules.grant_xp(p, CharacterRules.xp_to_next(level), 0, "peludinho")
+	check_eq(int(p.level), 10)
+	check_eq([p.attributes["for"], p.attributes.agi, p.attributes.vit, p.attributes.sor], [9, 5, 2, 2])
+
+
+func test_max_level_turns_experience_into_coins() -> void:
+	var p := {"level": 49, "xp": 0, "attributes": {}}
+	check_eq(CharacterRules.grant_xp(p, CharacterRules.xp_to_next(49) + 250, 0, "ratao"), 1)
+	check_eq([p.level, p.xp, p.coins], [50, 50, 2])
+	check_eq(CharacterRules.grant_xp(p, 60, 0, "ratao"), 0)
+	check_eq([p.level, p.xp, p.coins], [50, 10, 3])
+	check_eq(CharacterRules.xp_goal(50), 100)
+
+
+func test_experience_and_old_points() -> void:
+	var p := {"level": 1, "xp": 0, "points": 3, "attributes": {"for": 5}}
 	check_eq(CharacterRules.grant_xp(p, 99), 0)
 	check_eq(CharacterRules.grant_xp(p, 1), 1)
 	check_eq([p.level, p.xp, p.points], [2, 0, 3])

@@ -34,12 +34,13 @@ static func xp_to_next(level: int) -> int:
 
 
 ## Aplica experiência em `progression` (altera o dicionário). `learning_pct` é o
-## bônus hereditário de aprendizado. Retorna quantos níveis subiram.
-static func grant_xp(progression: Dictionary, amount: int, learning_pct := 0) -> int:
+## bônus hereditário de aprendizado. Os atributos crescem conforme a linhagem e,
+## no nível máximo, a experiência vira moedas. Retorna quantos níveis subiram.
+static func grant_xp(progression: Dictionary, amount: int, learning_pct := 0, lineage := "") -> int:
 	var b := balance()
 	var max_level := int(b.max_level)
 	var level := int(progression.get("level", 1))
-	if amount <= 0 or level >= max_level:
+	if amount <= 0:
 		return 0
 	var xp := int(progression.get("xp", 0)) + roundi(amount * (100 + learning_pct) / 100.0)
 	var gained := 0
@@ -47,13 +48,36 @@ static func grant_xp(progression: Dictionary, amount: int, learning_pct := 0) ->
 		xp -= xp_to_next(level)
 		level += 1
 		gained += 1
+		_grow(progression.attributes, DataRegistry.get_def("lineages", lineage), level)
+	if level >= max_level:
+		progression["coins"] = int(progression.get("coins", 0)) + floori(float(xp) / int(b.xp_per_coin))
+		xp %= int(b.xp_per_coin)
 	progression["level"] = level
-	progression["xp"] = 0 if level >= max_level else xp
-	progression["points"] = int(progression.get("points", 0)) + gained * int(b.points_per_level)
+	progression["xp"] = xp
 	return gained
 
 
-## Gasta pontos livres em um atributo. Retorna "" ou um código de erro.
+## Experiência que falta juntar: o próximo nível ou, no nível máximo, a próxima moeda.
+static func xp_goal(level: int) -> int:
+	return int(balance().xp_per_coin) if level >= int(balance().max_level) else xp_to_next(level)
+
+
+## Crescimento automático ao chegar a `level`.
+static func _grow(attributes: Dictionary, lineage: Dictionary, level: int) -> void:
+	if lineage.is_empty():
+		return
+	var b := balance()
+	for id in DataRegistry.list_ids("attributes"):
+		var every := int(b.others_every)
+		if id == lineage.primary:
+			every = 1
+		elif id == lineage.secondary:
+			every = int(b.secondary_every)
+		if level % every == 0:
+			attributes[id] = mini(int(b.attribute_cap), _attr(attributes, id) + 1)
+
+
+## Gasta pontos livres, que só existem em personagens de antes da v0.7. Retorna "" ou um código de erro.
 static func spend_points(progression: Dictionary, attribute: String, amount: int) -> String:
 	if not DataRegistry.has_def("attributes", attribute):
 		return "unknown_attribute"

@@ -10,7 +10,7 @@ func _init() -> void:
 	id = "character"
 	agent = 3
 	title = "Personagem e famílias"
-	version = "0.1.0"
+	version = "0.7.0"
 	status = Status.WIP
 	dependencies = ["core"]
 
@@ -42,7 +42,8 @@ func grant_xp(player_id: String, amount: int) -> int:
 	if not GameSession.is_authority() or not has_character(player_id):
 		return 0
 	var s := sheet(player_id)
-	var gained := CharacterRules.grant_xp(s.progression, amount, int(s.identity.bonus.learning_pct))
+	var gained := CharacterRules.grant_xp(s.progression, amount, int(s.identity.bonus.learning_pct),
+		str(s.identity.lineage))
 	if gained > 0:
 		EventBus.player_leveled_up.emit(player_id, int(s.progression.level))
 	return gained
@@ -59,13 +60,16 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 	var name := Ritual.clean_name(intent.payload.name)
 	if name.is_empty():
 		return Intent.fail("bad_name")
+	var lineage: Variant = intent.payload.get("lineage", "")
+	if typeof(lineage) != TYPE_STRING or (lineage != "" and not DataRegistry.has_def("lineages", lineage)):
+		return Intent.fail("bad_lineage")
 	# A seed é sorteada pelo host e nunca vem do jogador.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
-	var result := Ritual.perform(name, rng.randi())
+	var result := Ritual.perform(name, rng.randi(), lineage)
 	var s := sheet(pid)
 	s.identity = result.identity
-	s.progression = {"level": 1, "xp": 0, "points": 0, "attributes": result.attributes, "mastery": {}}
+	s.progression = {"level": 1, "xp": 0, "points": 0, "coins": 0, "attributes": result.attributes, "mastery": {}}
 	s.journal.biography = result.biography
 	s.location.region_id = result.identity.region
 	EventBus.character_created.emit(pid)
@@ -88,14 +92,12 @@ func _on_spend_points(intent: Dictionary) -> Dictionary:
 
 func self_test() -> PackedStringArray:
 	var errs := PackedStringArray()
-	for r in DataRegistry.list_defs("races"):
-		var total := 0
-		for a: String in r.attribute_bonus:
-			total += int(r.attribute_bonus[a])
+	for l in DataRegistry.list_defs("lineages"):
+		for a: String in [l.primary, l.secondary]:
 			if not DataRegistry.has_def("attributes", a):
-				errs.append("raça %s com atributo inexistente %s" % [r.id, a])
-		if total != 3:
-			errs.append("raça %s soma %d pontos (esperado 3)" % [r.id, total])
+				errs.append("linhagem %s com atributo inexistente %s" % [l.id, a])
+		if l.primary == l.secondary:
+			errs.append("linhagem %s com atributos iguais" % l.id)
 	for t in DataRegistry.list_defs("talents"):
 		if not DataRegistry.has_def("attributes", t.attribute):
 			errs.append("talento %s com atributo inexistente" % t.id)

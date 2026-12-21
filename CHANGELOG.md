@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.7.0 — Personagens
+
+- Sete personagens para escolher antes do Ritual da Casha: Criança, Mendigo, CLT, Taroba, Peludinho, Mariapolus e Ratão. Cada um tem aparência própria.
+- O ritual continua sorteando família, terra natal, classe, talento e afinidade.
+- Os atributos crescem sozinhos a cada nível, do jeito de cada personagem. Personagens antigos podem gastar os pontos que já tinham.
+- Nível máximo 50. Depois dele, cada 100 de experiência vira uma moeda.
+- Campanhas antigas continuam abrindo: a raça vira o personagem correspondente, sem mudar a aparência.
+- Sprites próprios entram sozinhos: basta colocar `assets/characters/<id>.png` (208x64) e `<id>_retrato.png` (32x32).
+- Corrigido: textos longos das telas saíam da moldura em vez de quebrar a linha.
+- Limitações: a aparência dos sete é provisória, e o Ratão usa o corpo do Peludinho até ganhar sprite próprio, e as moedas ainda não compram nada. Corações, escudo, Alcoolismo, passivas e poderes chegam nas próximas versões.
+
 ## v0.6.0 — Wi-Fi Local
 
 - Dois jogadores no mesmo Wi-Fi: um cria a sala, o outro entra pelo endereço IP. Sem servidor externo.

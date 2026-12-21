@@ -83,6 +83,22 @@ func test_migration_contract() -> void:
 	check(not SaveMigrations.migrate(Schema.KIND_PLAYER, 0, {}).ok, "versão 0 não existe")
 
 
+func test_old_characters_receive_a_lineage() -> void:
+	var old := Schema.new_player_save("cmp_0000000000000001", "plr_0000000000000001")
+	old.identity = {"name": "Tonho", "race": "terrano", "family": "julius"}
+	old.progression = {"level": 73, "xp": 40, "points": 6, "attributes": {"for": 30}, "mastery": {}}
+	var r := SaveMigrations.migrate(Schema.KIND_PLAYER, 1, old)
+	check(r.ok, str(r))
+	check_eq([r.data.identity.lineage, r.data.identity.name, r.data.identity.family], ["clt", "Tonho", "julius"])
+	check_eq([r.data.progression.level, r.data.progression.points, r.data.progression.attributes["for"]], [50, 6, 30])
+	for race in ["humano", "sylvan", "terrano", "umbrano", "feral", "aquaris"]:
+		check(DataRegistry.has_def("lineages", SaveMigrations.LINEAGE_OF_RACE[race]), race)
+	var blank := SaveMigrations.migrate(Schema.KIND_PLAYER, 1, Schema.new_player_save("cmp_0000000000000001", "plr_0000000000000001"))
+	check(blank.data.identity.is_empty(), "ficha sem ritual ganhou identidade")
+	check(SaveMigrations.migrate(Schema.KIND_CAMPAIGN, 1, {"seed": 7}).ok, "campanha antiga não abriu")
+	check(SaveMigrations.migrate(Schema.KIND_PROFILE, 1, {}).ok, "perfil antigo não abriu")
+
+
 func test_campaign_save_has_required_fields() -> void:
 	var c := Schema.new_campaign_save("cmp_0000000000000001", 12345, "plr_0000000000000001")
 	for k in ["campaign_id", "seed", "generator_version", "chapter", "participants", "regions", "world_changes", "quests", "bosses", "checkpoint"]:

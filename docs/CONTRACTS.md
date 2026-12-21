@@ -7,8 +7,8 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.6.0" | Cada entrega |
-| `SAVE_SCHEMA_VERSION` | 1 | Formato de save muda (exige migração em `save_migrations.gd`) |
+| `GAME_VERSION` | "0.7.0" | Cada entrega |
+| `SAVE_SCHEMA_VERSION` | 2 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
@@ -47,7 +47,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | Arquivo | Dono | Conteúdo (GDD) |
 |---|---|---|
 | attributes.json | 03 | 7 atributos (§4) |
-| races.json | 03 | 6 raças (§3) |
+| lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | family_rarities.json | 03 | 4 raridades, chances e bônus (§15) |
 | families.json | 03 | 20 famílias (§15) |
 | talents.json, quirks.json | 03 | Talentos e peculiaridades do ritual |
@@ -102,7 +102,8 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma.
 `journal.reputation` (opcional) guarda a reputação por região.
-A seção `progression` guarda também `points`, os pontos de atributo livres.
+A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
+`identity.lineage` é o personagem escolhido e `identity.race`, o corpo usado no sprite.
 A seção `identity` é gravada **uma única vez** pelo Módulo 03 e nunca reescrita.
 
 Gravação: `.tmp` → relê e confere checksum → atual vira `.bak` → `.tmp` vira principal.

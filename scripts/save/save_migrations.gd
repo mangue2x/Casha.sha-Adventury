@@ -10,6 +10,12 @@ extends RefCounted
 ## Migrações NUNCA rerrolam identidade nem apagam itens: só reorganizam/defaultam.
 
 
+const LINEAGE_OF_RACE := {
+	"humano": "crianca", "sylvan": "mendigo", "terrano": "clt",
+	"umbrano": "taroba", "feral": "peludinho", "aquaris": "mariapolus",
+}
+
+
 ## Leva data da versão `from_version` até Schema.SAVE_SCHEMA_VERSION.
 static func migrate(kind: String, from_version: int, data: Dictionary) -> Dictionary:
 	if from_version < 1:
@@ -27,8 +33,22 @@ static func migrate(kind: String, from_version: int, data: Dictionary) -> Dictio
 
 static func _step(kind: String, version: int, data: Dictionary) -> Dictionary:
 	match [kind, version]:
-		# Exemplo para a primeira mudança futura:
-		# [Schema.KIND_PLAYER, 1]:
-		# 	return {"ok": true, "data": _player_v1_to_v2(data)}
+		[Schema.KIND_PLAYER, 1]:
+			return {"ok": true, "data": _player_v1_to_v2(data)}
+		[_, 1]:
+			return {"ok": true, "data": data}  # só a ficha do jogador mudou
 		_:
 			return {"ok": false, "error": "no_migration_%s_v%d" % [kind, version]}
+
+
+## v0.7: as raças viraram linhagens e o nível máximo caiu de 100 para 50. O
+## personagem continua com a aparência, os atributos e os pontos que já tinha.
+static func _player_v1_to_v2(data: Dictionary) -> Dictionary:
+	var identity: Dictionary = data.get("identity", {})
+	if not identity.is_empty() and not identity.has("lineage"):
+		identity["lineage"] = LINEAGE_OF_RACE.get(identity.get("race", ""), "crianca")
+	var progression: Dictionary = data.get("progression", {})
+	if int(progression.get("level", 1)) >= 50:
+		progression["level"] = 50
+		progression["xp"] = 0
+	return data

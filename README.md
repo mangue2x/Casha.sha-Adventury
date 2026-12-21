@@ -13,7 +13,7 @@ Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
 assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
 nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 
-## Estado atual — v0.6.0 (Wi-Fi Local)
+## Estado atual — v0.7.0 (Personagens)
 
 | O que existe | Status |
 |---|---|
@@ -22,7 +22,7 @@ nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
 | Autoloads: `GameLog`, `EventBus`, `DataRegistry`, `SaveManager`, `GameSession`, `ModuleRegistry` | pronto e testado |
 | Contratos: IDs estáveis, intenções host-autoritativas, saves versionados | pronto e testado |
 | Save com gravação atômica, backup, checksum e migrações | pronto e testado |
-| Dados do GDD: 20 famílias, 6 raças, 7 atributos, 9 classes, 10 regiões, 9 Primordiais, elementos | cadastrado e validado |
+| Dados do GDD: 20 famílias, 7 personagens, 7 atributos, 9 classes, 10 regiões, 9 Primordiais, elementos | cadastrado e validado |
 | Cena de integração (andar, salvar F5, carregar F9, painel de módulos) | pronto, testado no desktop |
 | Menu, campanhas, Ritual da Casha, atributos, experiência e ficha | pronto, com testes automatizados |
 | Vila inicial, movimento, esquiva e diálogos | pronto, com testes automatizados |

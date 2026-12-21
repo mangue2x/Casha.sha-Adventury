@@ -76,6 +76,19 @@ static func build_actions(sheet: Texture2D) -> SpriteFrames:
 	return frames
 
 
+## Acrescenta a esquiva de uma folha própria (2 colunas x 4 linhas).
+static func add_dodge(frames: SpriteFrames, sheet: Texture2D) -> void:
+	for row in DIRECTIONS.size():
+		var name := StringName("esquiva_" + DIRECTIONS[row])
+		frames.add_animation(name)
+		frames.set_animation_speed(name, 5.0)
+		for column in 2:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(column * 16, row * 16, 16, 16)
+			frames.add_frame(name, atlas)
+
+
 ## Copia as animações de `extra` para `frames`.
 static func merge(frames: SpriteFrames, extra: SpriteFrames) -> void:
 	for anim in extra.get_animation_names():

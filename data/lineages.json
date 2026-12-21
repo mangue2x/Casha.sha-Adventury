@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "category": "lineages",
+  "owner_agent": 3,
+  "note": "docs/design/HABILIDADES.md §2 e §12.3. body: corpo usado no sprite. hearts, shield e alcoholism são os valores base. primary cresce todo nível, secondary a cada 2 e os outros a cada 5.",
+  "entries": [
+    {
+      "id": "crianca",
+      "name": "Criança",
+      "text": "Pequena, esperta e boa de berreiro.",
+      "body": "humano",
+      "hearts": 3,
+      "shield": 4,
+      "alcoholism": 120,
+      "primary": "des",
+      "secondary": "sor",
+      "appearance": {
+        "skin": "humano_claro",
+        "hair": "franja",
+        "hair_color": "castanho",
+        "cloth": "azul",
+        "outfit": "tunica"
+      }
+    },
+    {
+      "id": "mendigo",
+      "name": "Mendigo",
+      "text": "Conhece cada beco e o gosto de cada elixir.",
+      "body": "sylvan",
+      "hearts": 4,
+      "shield": 3,
+      "alcoholism": 220,
+      "primary": "int",
+      "secondary": "vit",
+      "appearance": {
+        "skin": "sylvan",
+        "hair": "ondulado",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "manto"
+      }
+    },
+    {
+      "id": "clt",
+      "name": "CLT",
+      "text": "Bate ponto na masmorra e faz hora extra.",
+      "body": "terrano",
+      "hearts": 3,
+      "shield": 5,
+      "alcoholism": 140,
+      "primary": "vit",
+      "secondary": "for",
+      "appearance": {
+        "skin": "terrano",
+        "hair": "disfarce",
+        "hair_color": "preto",
+        "cloth": "cinza",
+        "outfit": "colete"
+      }
+    },
+    {
+      "id": "taroba",
+      "name": "Taroba",
+      "text": "Fala com o além. O além às vezes responde.",
+      "body": "umbrano",
+      "hearts": 4,
+      "shield": 4,
+      "alcoholism": 160,
+      "primary": "esp",
+      "secondary": "int",
+      "appearance": {
+        "skin": "umbrano",
+        "hair": "tranca",
+        "hair_color": "preto",
+        "cloth": "roxo",
+        "outfit": "manto"
+      }
+    },
+    {
+      "id": "peludinho",
+      "name": "Peludinho",
+      "text": "Muito pelo, muita força e pouca conversa.",
+      "body": "feral",
+      "hearts": 6,
+      "shield": 3,
+      "alcoholism": 100,
+      "primary": "for",
+      "secondary": "agi",
+      "appearance": {
+        "skin": "feral",
+        "hair": "espetado",
+        "hair_color": "castanho",
+        "cloth": "verde",
+        "outfit": "colete"
+      }
+    },
+    {
+      "id": "mariapolus",
+      "name": "Mariapolus",
+      "text": "Reza forte e cuida de todo mundo.",
+      "body": "aquaris",
+      "hearts": 3,
+      "shield": 5,
+      "alcoholism": 200,
+      "primary": "esp",
+      "secondary": "vit",
+      "appearance": {
+        "skin": "aquaris",
+        "hair": "longo",
+        "hair_color": "loiro",
+        "cloth": "teal",
+        "outfit": "tunica"
+      }
+    },
+    {
+      "id": "ratao",
+      "name": "Ratão",
+      "text": "Some com a sua carteira e ajuda a procurar.",
+      "body": "feral",
+      "hearts": 5,
+      "shield": 4,
+      "alcoholism": 160,
+      "primary": "sor",
+      "secondary": "agi",
+      "appearance": {
+        "skin": "feral",
+        "hair": "careca",
+        "hair_color": "preto",
+        "cloth": "vermelho",
+        "outfit": "colete"
+      }
+    }
+  ]
+}

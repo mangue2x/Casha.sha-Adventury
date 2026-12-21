@@ -27,7 +27,7 @@ aprovação do Módulo 01.
 |---|---|
 | 01 | `project.godot`, `scripts/core/`, `scenes/main/`, `docs/`, `tools/`, `tests/test_runner.*`, `tests/test_case.gd` |
 | 02 | `scripts/network/`, `scenes/lobby/` |
-| 03 | `scripts/character/`, `data/attributes.json`, `races.json`, `family_rarities.json`, `families.json`, `classes.json` |
+| 03 | `scripts/character/`, `data/attributes.json`, `lineages.json`, `family_rarities.json`, `families.json`, `classes.json` |
 | 04 | `scripts/procedural/`, `scenes/world/`, `data/regions.json` |
 | 05 | `scripts/alchemy/`, `scenes/inventory/`, `data/elements.json`, `recipes.json`, `items.json`, `weapons.json` |
 | 06 | `scripts/combat/`, `scenes/combat/`, `data/enemies.json` |

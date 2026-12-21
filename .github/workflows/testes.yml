@@ -50,3 +50,10 @@ jobs:
             echo "::error title=Falhas::${ERROS//$'\n'/%0A}"
           fi
           exit "$code"
+      - name: Fotos das telas
+        run: xvfb-run -a ~/godot-testes/godot --path . --rendering-driver opengl3 res://tests/captura.tscn -- --pasta="$PWD/build/telas"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: telas
+          path: build/telas
+          retention-days: 7

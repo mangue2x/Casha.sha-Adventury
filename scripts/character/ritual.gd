@@ -5,7 +5,6 @@ extends RefCounted
 
 const NAME_MIN := 2
 const NAME_MAX := 16
-const HUMAN_SKINS: Array[String] = ["humano_claro", "humano_medio", "humano_escuro"]
 const HAIRS: Array[String] = ["curto", "longo", "espetado", "careca", "ondulado", "tranca", "coque", "moicano",
 	"franja", "disfarce"]
 const HAIR_COLORS: Array[String] = ["preto", "castanho", "ruivo", "loiro", "branco", "verde", "azul", "rosa"]
@@ -43,26 +42,29 @@ static func clean_name(raw: String) -> String:
 	return name
 
 
-## Retorna { identity, attributes, biography }.
-static func perform(name: String, ritual_seed: int) -> Dictionary:
+## Retorna { identity, attributes, biography }. Sem `lineage_id`, a linhagem
+## também é sorteada.
+static func perform(name: String, ritual_seed: int, lineage_id := "") -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%s" % [ritual_seed, name])
 	var rarity := _weighted(rng, DataRegistry.list_defs("family_rarities"), "chance_bp")
 	var family := _pick(rng, DataRegistry.list_defs("families").filter(
 		func(f: Dictionary) -> bool: return f.rarity == rarity.id))
-	var race := _pick(rng, DataRegistry.list_defs("races"))
+	var drawn := _pick(rng, DataRegistry.list_defs("lineages"))
+	var lineage := drawn if lineage_id == "" else DataRegistry.get_def("lineages", lineage_id)
 	var region := _weighted(rng, DataRegistry.list_defs("regions").filter(
 		func(r: Dictionary) -> bool: return r.is_origin), "origin_chance_bp")
 	var talent := _pick(rng, DataRegistry.list_defs("talents"))
 	var quirk := _pick(rng, DataRegistry.list_defs("quirks"))
 	var element := _pick(rng, DataRegistry.list_defs("elements").filter(
 		func(e: Dictionary) -> bool: return e.id != "luz_primordial"))
-	var attributes := _roll_attributes(rng, race, talent)
+	var attributes := _roll_attributes(rng, lineage, talent)
 	var origin_class := class_for(attributes)
 	var identity := {
 		"name": name,
 		"ritual_seed": str(ritual_seed),
-		"race": race.id,
+		"lineage": lineage.id,
+		"race": lineage.body,
 		"family": family.id,
 		"rarity": rarity.id,
 		"region": region.id,
@@ -76,17 +78,11 @@ static func perform(name: String, ritual_seed: int) -> Dictionary:
 			"learning_pct": int(rarity.learning_pct),
 			"affinity_pct": int(rarity.affinity_pct),
 		},
-		"appearance": {
-			"skin": HUMAN_SKINS[rng.randi_range(0, 2)] if race.id == "humano" else str(race.id),
-			"hair": HAIRS[rng.randi_range(0, HAIRS.size() - 1)],
-			"hair_color": HAIR_COLORS[rng.randi_range(0, HAIR_COLORS.size() - 1)],
-			"cloth": CLOTHS[rng.randi_range(0, CLOTHS.size() - 1)],
-			"outfit": CLASS_OUTFIT[origin_class],
-		},
+		"appearance": (lineage.appearance as Dictionary).duplicate(),
 	}
 	var biography := " ".join(PackedStringArray([
 		OPENINGS[rng.randi_range(0, OPENINGS.size() - 1)] % [name, region.name],
-		"Da família %s, povo %s, %s." % [family.name, race.name, talent.text],
+		"%s." % (str(talent.text).left(1).to_upper() + str(talent.text).substr(1)),
 		"Também %s." % quirk.text,
 		ENDINGS[rng.randi_range(0, ENDINGS.size() - 1)],
 	]))
@@ -105,7 +101,7 @@ static func class_for(attributes: Dictionary) -> String:
 	return best
 
 
-static func _roll_attributes(rng: RandomNumberGenerator, race: Dictionary, talent: Dictionary) -> Dictionary:
+static func _roll_attributes(rng: RandomNumberGenerator, lineage: Dictionary, talent: Dictionary) -> Dictionary:
 	var b := CharacterRules.balance()
 	var ids := DataRegistry.list_ids("attributes")
 	var out := {}
@@ -121,8 +117,8 @@ static func _roll_attributes(rng: RandomNumberGenerator, race: Dictionary, talen
 		rolled[id] = int(rolled[id]) + 1
 		out[id] = int(out[id]) + 1
 		points -= 1
-	for id: String in race.attribute_bonus:
-		out[id] = int(out[id]) + int(race.attribute_bonus[id])
+	out[lineage.primary] = int(out[lineage.primary]) + int(b.primary_bonus)
+	out[lineage.secondary] = int(out[lineage.secondary]) + int(b.secondary_bonus)
 	out[talent.attribute] = int(out[talent.attribute]) + int(b.talent_bonus)
 	return out
 
