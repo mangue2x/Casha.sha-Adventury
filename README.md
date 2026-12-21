@@ -2,48 +2,122 @@
 
 > *O destino escolhe sua origem. A alquimia faz o resto da bagunça.*
 
-RPG mobile original em pixel art 8-bit, top-down, com mundo procedural, combate
-automático, alquimia de elixires fictícios, famílias hereditárias, Primordiais
-(criaturas elementais) e cooperação **somente por Wi-Fi local**.
-Prioridade iOS, suporte Android. Feito em **Godot 4 + GDScript**.
+![Tela inicial do Casha.sha Adventury](docs/img/inicio.png)
 
-Projeto da **Manguex Development**. Fonte de referência: GDD V1.2 (18/12/2026).
+RPG em pixel art 8-bit, visto de cima, com combate automático, elixires fictícios,
+masmorra sorteada a cada entrada e cooperação para dois jogadores no mesmo Wi-Fi.
+Feito para celular, com iOS como prioridade, e também roda no Windows.
+
+Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
+
+**Versão atual: v0.21.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
-assinaturas, sorteios pagos ou pay-to-win. Orçamento de desenvolvimento R$ 0:
-nenhuma dependência paga, servidor, banco remoto ou internet obrigatória.
+assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
 
-## Estado atual — v0.21.0 (ícones das passivas)
+## Baixar e jogar
 
-| O que existe | Status |
-|---|---|
-| Projeto Godot 4.8, renderizador Compatibility, paisagem, pixels sem filtro | pronto e testado |
-| Arquitetura modular com os 10 módulos registrados | pronto (personagem e salvamento em andamento; os demais são *stubs*) |
-| Autoloads: `GameLog`, `EventBus`, `DataRegistry`, `SaveManager`, `GameSession`, `ModuleRegistry` | pronto e testado |
-| Contratos: IDs estáveis, intenções host-autoritativas, saves versionados | pronto e testado |
-| Save com gravação atômica, backup, checksum e migrações | pronto e testado |
-| Dados do GDD: 20 famílias, 7 personagens, 7 atributos, 9 classes, 10 regiões, 9 Primordiais, elementos | cadastrado e validado |
-| Cena de integração (andar, salvar F5, carregar F9, painel de módulos) | pronto, testado no desktop |
-| Menu, campanhas, Ritual da Casha, atributos, experiência e ficha | pronto, com testes automatizados |
-| Vila inicial, movimento, esquiva e diálogos | pronto, com testes automatizados |
-| Combate automático, 12 armas, 3 criaturas, experiência | pronto, com testes automatizados |
-| Inventário, cinco poções editáveis, ingredientes, grimório | pronto, com testes automatizados |
-| Masmorra procedural, chefe, missão completa, Primordial Brask | pronto, com testes automatizados |
-| Dois jogadores por Wi-Fi local | pronto, com teste automatizado de dois jogos; falta testar em dois aparelhos |
-| Demais regiões, chefes e Primordiais etc. | **não implementado** (Fases 2–4) |
-| Teste em iPhone/Android | **não realizado** (precisa de aparelho; ver docs/TESTING.md) |
+Os instaladores de teste ficam em
+[Teste no celular](https://github.com/mangue2x/Casha.sha-Adventury/releases/tag/teste-celular)
+e são refeitos a cada mudança do jogo na `main`.
 
-![Cena de integração](docs/img/integracao-fase1.png)
+| Aparelho | Arquivo | Como instalar |
+|---|---|---|
+| Windows | `casha-windows.exe` | Baixe e abra. Não precisa instalar. |
+| Android | `casha-android.apk` | Abra no celular e permita a instalação de fontes desconhecidas. |
+| iPhone | `casha-iphone.ipa` | Instale pelo PC com o Sideloadly. |
 
-## Como rodar
+O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.md).
 
-1. Baixe o **Godot 4.8 estável** (versão padrão, não a .NET) em
-   <https://godotengine.org/download>. É gratuito (licença MIT).
-2. Abra o Godot → **Importar** → selecione o `project.godot` desta pasta.
-3. Aperte **F5** (Executar projeto).
-   - Setas/WASD: mover · F5 (no jogo): salvar checkpoint · F9: carregar.
+## Como se joga
 
-### Verificação automática (sem abrir o editor)
+1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
+   sorteia família, terra natal, classe, talento e afinidade.
+2. No salão, prepare elixires na **Alquimia**, escolha duas armas na **Forja** e veja
+   a ficha, o baú e as missões.
+3. Entre no portal para a vila, converse com os moradores e saia pelo oeste para os
+   arredores.
+4. No fim da trilha ficam as **Ruínas**, com salas de luta, tesouros e o chefe.
+
+### Controles
+
+| Ação | Celular | Teclado | Controle |
+|---|---|---|---|
+| Andar | Analógico à esquerda | WASD ou setas | |
+| Correr | Analógico até o fim | Shift | |
+| Esquivar | Esquiva | Espaço | B |
+| Usar e conversar | Usar | E | A |
+| Poder de Raça | Poder | Q | X |
+| Técnica | Técnica | F | Botão superior direito |
+| Trocar de arma | Arma | R | Y |
+| Elixires | Botões das poções | 1 a 5 | |
+| Inventário | Bolsa | I | |
+
+O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
+3 segundos. Os botões do controle seguem o padrão Xbox.
+
+## Personagens e poderes
+
+Cada personagem tem corações, escudo, Alcoolismo, uma passiva, uma vantagem, uma
+fraqueza e um Poder de Raça.
+
+| Personagem | Poder | O que faz |
+|---|---|---|
+| Criança | Choro | 40% mais crítico por 5 s e empurra quem estiver perto. |
+| Mendigo | Robô de Lixo | Vira robô por 10 s, com quatro vezes a vida e 150% mais dano. |
+| CLT | Hora Extra | Atende a chefia e ataca em dobro por 5 s. Depois, cansa. |
+| Taroba | Hexu | 10 s sem levar dano e com 150% mais dano. Depois, ressaca. |
+| Peludinho | Estouro da Horda | Por 10 s, corre mais, empurra todos e vira Lobisomem, Gorila ou Sapo. |
+| Mariapolus | Invocação | Runas curam por 10 s e levantam aliados. |
+| Ratão | Mão Leve | Copia o último poder de um aliado, com 70% da força. |
+
+A oitava opção é o **Personalizável**: você monta a aparência e escolhe a passiva e o
+poder. Usar o poder de outra linhagem é **Mistura de Deuses**, que baixa a vida máxima
+para 1 coração.
+
+## O que já existe
+
+- **Combate:** 27 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
+  e dez especializações com passiva e técnica. Armas de distância e mágicas gastam
+  Alcoolismo. O nível máximo é 50.
+- **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
+  para descobrir, misturas caóticas e um grimório de receitas.
+- **Masmorra:** Ruínas de 7 a 10 salas, com elite, baús, descanso, bênçãos a cada duas
+  salas de luta vencidas e o chefe Obelisco Rabugento.
+- **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
+  Brask, que segue e luta ao seu lado.
+- **Cooperação:** dois jogadores no mesmo Wi-Fi.
+- **Campanhas:** salvas no aparelho, com cópia de segurança contra arquivo corrompido.
+
+### Jogar com um amigo
+
+Os dois aparelhos precisam estar no mesmo Wi-Fi e com a mesma versão do jogo. Um cria a
+sala em **Wi-Fi Local**, e o outro escreve o endereço que aparece no salão de quem criou.
+O personagem do amigo fica guardado na campanha do anfitrião.
+
+## O que ainda falta
+
+- As outras regiões, chefes, missões e Primordiais. Por enquanto há só um chefe, uma
+  missão e um Primordial para conquistar.
+- Sons (hoje só a Mão Leve toca música), compra e venda e troca de itens entre jogadores.
+- Busca automática de salas no Wi-Fi.
+- Os níveis das especializações acima do 2 e os instrutores na vila.
+- Testar a cooperação em dois aparelhos. Ela já passa no teste automático com dois jogos
+  no mesmo computador.
+- Ajustar o equilíbrio e trocar a arte provisória das armas mais novas.
+
+## Rodar pelo código
+
+1. Baixe o [Godot 4.8 estável](https://godotengine.org/download), na versão padrão, sem
+   .NET. É gratuito.
+2. Baixe o projeto:
+   ```bash
+   git clone https://github.com/mangue2x/Casha.sha-Adventury
+   ```
+3. No Godot, clique em **Importar** e escolha o `project.godot`.
+4. Aperte **F5** para jogar.
+
+### Testes
 
 ```bash
 # Linux/macOS
@@ -55,51 +129,36 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Roda 20 testes unitários + o teste de fumaça da cena de integração. Saída
-esperada: `RESULTADO: 20 testes, 0 falhas` e `SMOKE OK — 10 módulos`.
+Na v0.21.0 são 147 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
 
 ```
-project.godot          configuração (dono: Módulo 01)
-assets/                arte e áudio originais (Módulo 09)
-data/                  definições de design em JSON (dono por arquivo: campo owner_agent)
-scenes/main/           cena principal / integração (Módulo 01)
-scenes/<area>/         cenas de cada área (menus, lobby, world, player, inventory, combat)
-scripts/core/          núcleo e contratos (Módulo 01)
-scripts/network/       Módulo 02 — Multiplayer LAN
-scripts/character/     Módulo 03 — Personagem e famílias
-scripts/procedural/    Módulo 04 — Mundo procedural
-scripts/alchemy/       Módulo 05 — Alquimia e inventário
-scripts/combat/        Módulo 06 — Combate e inimigos
-scripts/companions/    Módulo 07 — Primordiais
-scripts/quests/        Módulo 08 — História e quests
-scripts/ui/            Módulo 09 — Interface e áudio
-scripts/save/          Módulo 10 — Salvamento e qualidade
+project.godot          configuração do projeto
+assets/                arte original
+data/                  personagens, poderes, armas e outras definições em JSON
+scenes/                cenas do Godot
+scripts/core/          núcleo e contratos entre os módulos
+scripts/network/       cooperação no Wi-Fi
+scripts/character/     personagens, ritual e atributos
+scripts/procedural/    vila, arredores e masmorra
+scripts/alchemy/       alquimia e inventário
+scripts/combat/        combate, poderes, bênçãos e especializações
+scripts/companions/    Primordiais
+scripts/quests/        missões e diálogos
+scripts/ui/            telas, controles e desenho dos personagens
+scripts/save/          campanhas e salvamento
 tests/                 testes automatizados
-tools/                 scripts de verificação
-docs/                  arquitetura, contratos, branches, testes
+tools/                 verificação e geradores de arte
+docs/                  documentação
 ```
 
 ## Documentação
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — como os sistemas se comunicam e padrões de código
-- [docs/CONTRACTS.md](docs/CONTRACTS.md) — formatos de dados, IDs, intenções e saves
-- [docs/BRANCHES.md](docs/BRANCHES.md) — Git, branches por módulo, propriedade de pastas e integração
-- [docs/CELULAR.md](docs/CELULAR.md) — como instalar e testar no iPhone e no Android
-- [docs/TESTING.md](docs/TESTING.md) — testes feitos, como rodar e testes físicos pendentes
-- [CHANGELOG.md](CHANGELOG.md) — histórico por versão
-
-## Roadmap
-
-Fase 1 Fundação (**esta**) → Fase 2 Protótipo (02 LAN, 03 personagem, 04 primeiro
-mapa, 09 controles) → Fase 3 Gameplay (05, 06, 07) → Fase 4 Campanha (08) →
-Fase 5 Validação (01, 10). Detalhes no GDD §12.
-
-## Limitações conhecidas
-
-- Arte é placeholder original desenhado em código; nenhum asset final ainda.
-- Sem multiplayer: `GameSession` já tem o ponto de encaixe (`set_transport`), mas o ENet é da Fase 2.
-- O direcional de toque é provisório; o joystick final é da Fase 2 (Módulo 09). O mouse emula toque no desktop.
-- Exportação Android/iOS só para teste: APK de debug e IPA sem assinatura (ver docs/CELULAR.md).
-- Publicação na App Store exige programa pago da Apple e um Mac: decisão do dono do projeto.
+- [docs/design/HABILIDADES.md](docs/design/HABILIDADES.md): personagens, poderes e especializações
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): como os sistemas se comunicam
+- [docs/CONTRACTS.md](docs/CONTRACTS.md): formatos de dados, IDs e saves
+- [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração
+- [docs/CELULAR.md](docs/CELULAR.md): instalação no iPhone e no Android
+- [docs/TESTING.md](docs/TESTING.md): testes feitos e pendentes
