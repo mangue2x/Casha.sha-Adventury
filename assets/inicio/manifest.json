@@ -1,0 +1,121 @@
+{
+  "viewport": [
+    640,
+    360
+  ],
+  "layers": [
+    {
+      "file": "piratobas.png",
+      "position": [
+        0,
+        0
+      ],
+      "size": [
+        640,
+        360
+      ],
+      "frame": 0
+    },
+    {
+      "file": "logo.png",
+      "position": [
+        154,
+        27
+      ],
+      "size": [
+        332,
+        102
+      ],
+      "frame": 0
+    },
+    {
+      "file": "continuar.png",
+      "position": [
+        232,
+        145
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "frame": 0
+    },
+    {
+      "file": "nova.png",
+      "position": [
+        232,
+        181
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "frame": 0
+    },
+    {
+      "file": "rede.png",
+      "position": [
+        232,
+        217
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "frame": 0
+    },
+    {
+      "file": "opcoes.png",
+      "position": [
+        232,
+        253
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "frame": 0
+    },
+    {
+      "file": "../primordiais/brask.png",
+      "frame": 0,
+      "frame_size": [
+        16,
+        16
+      ],
+      "scale": 2,
+      "position": [
+        255,
+        288
+      ]
+    },
+    {
+      "file": "../primordiais/mossu.png",
+      "frame": 0,
+      "frame_size": [
+        16,
+        16
+      ],
+      "scale": 2,
+      "position": [
+        304,
+        291
+      ]
+    },
+    {
+      "file": "../primordiais/bluum.png",
+      "frame": 0,
+      "frame_size": [
+        16,
+        16
+      ],
+      "scale": 2,
+      "position": [
+        352,
+        287
+      ]
+    }
+  ],
+  "icon": "simbolo.png",
+  "filter": "Nearest"
+}

@@ -1,0 +1,337 @@
+{
+  "sprites": {
+    "brask": {
+      "file": "brask.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "ff7843",
+        "b93545",
+        "ffdf66"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "glacim": {
+      "file": "glacim.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "71cfff",
+        "4165b5",
+        "dbffff"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "mossu": {
+      "file": "mossu.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "e95755",
+        "9f3057",
+        "fff3ba"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "noxu": {
+      "file": "noxu.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "7358ad",
+        "493570",
+        "c9abff"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "zipp": {
+      "file": "zipp.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "fcca43",
+        "b87020",
+        "fff6bc"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "bluum": {
+      "file": "bluum.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "38c6cc",
+        "2071ac",
+        "9ffff1"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "rokk": {
+      "file": "rokk.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "b78b70",
+        "715259",
+        "f4cea0"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "lumii": {
+      "file": "lumii.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "ffe05d",
+        "d98133",
+        "fffff0"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    },
+    "voryx": {
+      "file": "voryx.png",
+      "frame_size": [
+        16,
+        16
+      ],
+      "layers": [
+        "corpo",
+        "brilho"
+      ],
+      "palette": [
+        "ca60bb",
+        "73388b",
+        "ffbbdb"
+      ],
+      "animations": {
+        "andar": {
+          "columns": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "fps": 8,
+          "loop": true
+        },
+        "atacar": {
+          "columns": [
+            4,
+            5,
+            6
+          ],
+          "fps": 8,
+          "loop": false
+        }
+      }
+    }
+  }
+}
