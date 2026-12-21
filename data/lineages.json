@@ -27,7 +27,8 @@
       "mods": {
         "xp_pct": 20,
         "elixir_pct": -30
-      }
+      },
+      "power": "choro"
     },
     {
       "id": "mendigo",
@@ -52,7 +53,8 @@
       "mods": {
         "elixir_pct": 30,
         "water_taken_pct": 50
-      }
+      },
+      "power": "robo_lixo"
     },
     {
       "id": "clt",
@@ -77,7 +79,8 @@
       "mods": {
         "shield_delay_s": -2,
         "dodge_wait_pct": 50
-      }
+      },
+      "power": "hora_extra"
     },
     {
       "id": "taroba",
@@ -102,7 +105,8 @@
       "mods": {
         "power_pct": 20,
         "heal_taken_pct": -25
-      }
+      },
+      "power": "hexu"
     },
     {
       "id": "peludinho",
@@ -127,7 +131,8 @@
       "mods": {
         "speed_pct": 15,
         "magic_pct": -25
-      }
+      },
+      "power": "estouro"
     },
     {
       "id": "mariapolus",
@@ -152,7 +157,8 @@
       "mods": {
         "heal_given_pct": 25,
         "damage_pct": -15
-      }
+      },
+      "power": "invocacao"
     },
     {
       "id": "ratao",
@@ -177,7 +183,8 @@
       "mods": {
         "drop_pct": 10,
         "hunted": 1
-      }
+      },
+      "power": "mao_leve"
     }
   ]
 }

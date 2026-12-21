@@ -369,18 +369,17 @@ func open_campaign(campaign_id: String) -> void:
 
 func show_ritual() -> void:
 	open_page("Ritual da Casha")
-	paragraph("Escolha o personagem e o nome. A casha sorteia o resto, uma única vez.",
-		Vector2(60, 58), Vector2(520, 40))
-	var details := paragraph("", Vector2(60, 184), Vector2(520, 40))
+	center(caption("Escolha quem você é. A casha sorteia o resto.", Vector2(0, 58)))
+	var details := paragraph("", Vector2(60, 164), Vector2(520, 20))
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var numbers := paragraph("", Vector2(60, 204), Vector2(520, 26))
+	var numbers := paragraph("", Vector2(60, 184), Vector2(520, 46))
 	numbers.add_theme_font_size_override("font_size", 8)
 	numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var cards := {}
 	var lineages := DataRegistry.list_defs("lineages")
 	for i in lineages.size():
 		var l: Dictionary = lineages[i]
-		var card := button("", Vector2(62 + i * 74, 102), Vector2(70, 78), Callable())
+		var card := button("", Vector2(62 + i * 74, 82), Vector2(70, 78), Callable())
 		_portrait(Vector2(11, 6), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
 		var tag := paragraph(l.name, Vector2(0, 60), Vector2(70, 12), card)
 		tag.position = Vector2(0, 60)  # paragraph() mantém a posição na tela
@@ -424,7 +423,9 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 
 func _traits_text(lineage: Dictionary) -> String:
 	var passive := DataRegistry.get_def("passives", lineage.passive)
-	return "%s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text, lineage.strength, lineage.weakness]
+	var power := DataRegistry.get_def("powers", lineage.power)
+	return "Passiva %s: %s\nPoder %s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text,
+		power.name, power.text, lineage.strength, lineage.weakness]
 
 
 func show_origin() -> void:
@@ -486,7 +487,7 @@ func show_sheet() -> void:
 		if int(p.points) > 0:
 			button("+", pos + Vector2(142, 0), Vector2(36, 36), spend_point.bind(a.id), popup)
 		i += 1
-	var traits := paragraph(_traits_text(_character().lineage(GameSession.local_player_id)), Vector2(230, 256), Vector2(370, 40), popup)
+	var traits := paragraph(_traits_text(_character().lineage(GameSession.local_player_id)), Vector2(160, 246), Vector2(446, 50), popup)
 	traits.add_theme_font_size_override("font_size", 8)
 	var stats: Dictionary = _character().stats(GameSession.local_player_id)
 	paragraph("Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),

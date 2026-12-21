@@ -231,8 +231,9 @@ func _end_effect(player_id: String, effect: Dictionary) -> void:
 	EventBus.effect_expired.emit(player_id, effect.id)
 
 
+## Os bônus temporários somam com o do personagem, em vez de multiplicar.
 func _apply_speed(player_id: String) -> void:
-	_world().set_boost(player_id, 1.0 + _combat().speed_pct(player_id) / 100.0)
+	_world().set_boost(player_id, 1.0 + _combat().speed_pct(player_id) / 100.0 / _character().stats(player_id).speed)
 
 
 func cooldown_left(player_id: String, slot: int) -> float:

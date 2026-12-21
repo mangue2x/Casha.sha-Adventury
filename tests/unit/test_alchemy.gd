@@ -123,7 +123,7 @@ func test_drink_applies_then_expires() -> void:
 	var pid := _enter()
 	var actor: Dictionary = _world().actor(pid)
 	check(_send(pid, "alchemy.drink", {"slot": 2}).ok, "não bebeu")
-	check(actor.boost > 1.2, "sem velocidade")
+	check(actor.boost > 1.1, "sem velocidade")
 	check_eq(int(_alchemy().potions(pid)[2].doses), 2)
 	check_eq(_send(pid, "alchemy.drink", {"slot": 2}).get("error"), "cooldown")
 	check(_send(pid, "alchemy.drink", {"slot": 0}).ok, "não bebeu a segunda")

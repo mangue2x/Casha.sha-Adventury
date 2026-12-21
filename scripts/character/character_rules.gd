@@ -22,6 +22,7 @@ static func derived(attributes: Dictionary, lineage: Dictionary, armor := 0.0) -
 		"crit_pct": minf(float(b.crit_max), float(b.crit_base) + _attr(attributes, "des") * float(b.crit_per_des)),
 		"luck_pct": floori(_attr(attributes, "sor") / float(step)),
 		"heal_mult": 1.0 + _attr(attributes, "esp") * float(b.heal_pct_per_esp) / 100.0,
+		"power_mult": 1.0 + _attr(attributes, "esp") * float(b.power_pct_per_esp) / 100.0,
 		"elixir_power": 1.0 + _attr(attributes, "int") * float(b.elixir_power_pct_per_int) / 100.0,
 		"elixir_duration": 1.0 + _attr(attributes, "int") * float(b.elixir_duration_pct_per_int) / 100.0,
 		"speed": 1.0 + _attr(attributes, "agi") * float(b.speed_pct_per_agi) / 100.0,

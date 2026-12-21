@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "category": "powers",
+  "owner_agent": 6,
+  "note": "docs/design/HABILIDADES.md §4. duration e recharge em segundos; a recarga começa quando o poder acaba. after: o que vem depois, junto com a recarga (duration 0 = até recarregar). mods crescem com a potência; distâncias em pixels e vida em meios corações. tint e scale: visual provisório.",
+  "entries": [
+    {
+      "id": "choro",
+      "name": "Choro",
+      "text": "40% mais crítico por 5 s e empurra quem estiver perto.",
+      "shout": "Buááá!",
+      "duration": 5,
+      "recharge": 30,
+      "mods": {
+        "crit_pct": 40,
+        "burst_px": 80,
+        "burst_push": 45
+      },
+      "after": {},
+      "tint": "ffffff",
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "robo_lixo",
+      "name": "Robô de Lixo",
+      "text": "Vira robô por 10 s: quatro vezes a vida e 150% mais dano.",
+      "shout": "Reciclando!",
+      "duration": 10,
+      "recharge": 30,
+      "mods": {
+        "hp_pct": 300,
+        "damage_pct": 150
+      },
+      "after": {},
+      "tint": "b9c4d6",
+      "scale": [
+        1.3,
+        1.3
+      ]
+    },
+    {
+      "id": "hora_extra",
+      "name": "Hora Extra",
+      "text": "Ataca em dobro por 5 s. Depois, cansa até recarregar.",
+      "shout": "Trim! Trim! Alô, chefe?",
+      "duration": 5,
+      "recharge": 30,
+      "mods": {
+        "twin": 1
+      },
+      "after": {
+        "name": "Fadiga",
+        "duration": 0,
+        "mods": {
+          "speed_pct": -20,
+          "damage_pct": -15
+        }
+      },
+      "tint": "ffffff",
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "hexu",
+      "name": "Hexu",
+      "text": "10 s sem levar dano e com 150% mais dano. Depois, ressaca.",
+      "shout": "Hexu!",
+      "duration": 10,
+      "recharge": 30,
+      "mods": {
+        "damage_pct": 150,
+        "immune": 1
+      },
+      "after": {
+        "name": "Ressaca",
+        "duration": 6,
+        "mods": {
+          "defense_pct": -30,
+          "speed_pct": -20
+        }
+      },
+      "tint": "b98cff",
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "estouro",
+      "name": "Estouro da Horda",
+      "text": "Galopa por 10 s: 50% mais movimento e empurra todo mundo.",
+      "shout": "Estouro!",
+      "duration": 10,
+      "recharge": 30,
+      "mods": {
+        "speed_pct": 50,
+        "trample_px": 26,
+        "trample_push": 220
+      },
+      "after": {},
+      "tint": "ffe2b8",
+      "scale": [
+        1.4,
+        0.8
+      ]
+    },
+    {
+      "id": "invocacao",
+      "name": "Invocação",
+      "text": "Por 10 s, runas curam 1 coração a cada 2 s e levantam aliados.",
+      "shout": "Desce, anjo!",
+      "duration": 10,
+      "recharge": 60,
+      "mods": {
+        "zone_px": 80,
+        "heal_points": 2,
+        "heal_every_s": 2,
+        "rise_points": 4
+      },
+      "after": {},
+      "tint": "ffffff",
+      "scale": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "mao_leve",
+      "name": "Mão Leve",
+      "text": "Copia o último poder de um aliado, com 70% da força.",
+      "shout": "Peguei!",
+      "duration": 0,
+      "recharge": 30,
+      "mods": {
+        "copy_pct": 70
+      },
+      "after": {},
+      "tint": "ffffff",
+      "scale": [
+        1,
+        1
+      ]
+    }
+  ]
+}

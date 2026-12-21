@@ -36,6 +36,13 @@ func _ready() -> void:
 	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))
 	combat._hurt_player(pid, 1, combat.player(pid).max_shield + 1.0, "")
 	await _shot("combate")
+	GameSession.submit_intent("combat.power")
+	await _shot("poder")
+	combat.player(pid).power = "hora_extra"
+	await _shot("poder_clt")
+	combat.player(pid).power = "robo_lixo"
+	combat.player(pid).copied = true
+	await _shot("poder_robo")
 	get_tree().quit()
 
 

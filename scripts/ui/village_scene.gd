@@ -53,6 +53,8 @@ var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
 var _potion_buttons: Array[TouchScreenButton] = []
 var _bag: TouchScreenButton
+var _power: TouchScreenButton
+var _brega := BregaFunk.new()
 var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
@@ -158,6 +160,8 @@ func _process(delta: float) -> void:
 		GameSession.submit_intent("world.dodge")
 	if Input.is_action_just_pressed("swap_weapon"):
 		GameSession.submit_intent("combat.swap")
+	if Input.is_action_just_pressed("special"):
+		GameSession.submit_intent("combat.power")
 	for i in _potion_buttons.size():
 		if Input.is_action_just_pressed("potion_%d" % (i + 1)):
 			drink(i)
@@ -534,6 +538,7 @@ func _add_prop(texture: Texture2D, corner: Vector2i, cells: int) -> void:
 
 func _build_hud() -> void:
 	add_child(_hud)
+	add_child(_brega)
 	_stick.width_ratio = 0.5
 	_hud.add_child(_stick)
 	var margin := SafeArea.margins(get_viewport_rect().size)
@@ -572,6 +577,7 @@ func _build_hud() -> void:
 	_hud.add_child(_touch)
 	_touch_button("toque_habilidade", "dodge", "Esquiva")
 	_touch_button("toque_interagir", "interact", "Usar")
+	_power = _touch_button("toque_ataque", "special", "Poder")
 	_swap = _touch_button("toque_ataque", "swap_weapon", "Arma")
 	_swap.texture_normal = load("res://assets/ui/atalho.png")
 	_swap_icon = Sprite2D.new()
@@ -638,6 +644,15 @@ func _draw_hud() -> void:
 	var species: String = _companions.active(_pid)
 	if species != "":
 		lines.append("%s Nv %d" % [DataRegistry.get_def("companions", species).name, int(_companions.bonded(_pid, species).level)])
+	var active: bool = p.get("power", "") != ""
+	var rest: float = p.get("power_rest", 0.0)
+	(_power.get_child(0) as Label).text = "%ds" % ceili(rest) if rest > 0.0 else "Poder"
+	_power.self_modulate = Color("ffcb54") if active else (Color(0.4, 0.4, 0.45) if rest > 0.0 else Color.WHITE)
+	if active:
+		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(p.power_left)])
+	if p.get("after", "") != "":
+		lines.append("%s %ds" % [RacePowers.def(p.after).after.name, ceili(p.after_left)])
+	_brega.refresh(_world.player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("copied", false)))
 	for effect: Dictionary in _alchemy.effects(_pid):
 		lines.append("%s %ds" % [effect.name, ceili(float(effect.left))])
 	_effects.text = "\n".join(lines)
@@ -711,6 +726,7 @@ func _layout_touch() -> void:
 	(_touch.get_child(0) as Node2D).position = corner - Vector2(76, 88)
 	(_touch.get_child(1) as Node2D).position = corner - Vector2(156, 88)
 	_swap.position = corner - Vector2(69, 168)
+	_power.position = corner - Vector2(156, 172)
 	# Poções no alto à direita, com a bolsa na ponta.
 	for i in _potion_buttons.size():
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)

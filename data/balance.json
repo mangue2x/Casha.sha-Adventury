@@ -30,7 +30,8 @@
       "elixir_power_pct_per_int": 2,
       "elixir_duration_pct_per_int": 1,
       "heal_pct_per_esp": 2,
-      "speed_bonus_max": 150
+      "speed_bonus_max": 150,
+      "power_pct_per_esp": 2
     },
     {
       "id": "combate",

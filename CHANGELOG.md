@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.10.0 — Poderes de Raça
+
+- Cada personagem tem um poder: botão Poder no celular, Q no teclado ou X no controle.
+- Choro, Robô de Lixo, Hora Extra, Hexu, Estouro da Horda, Invocação e Mão Leve, com a duração, a recarga e o cansaço do documento de design.
+- A recarga começa quando o poder acaba. Fadiga e ressaca correm junto com ela.
+- Hora Extra: cada ataque sai duas vezes, e o segundo não gasta Alcoolismo.
+- Mão Leve toca uma batida de brega funk própria para o grupo todo.
+- Bônus de movimento agora somam em vez de multiplicar.
+- Limitações: os visuais dos poderes são provisórios, desenhados por código. Hexu não protege de empurrão nem de atordoamento, mas nenhuma criatura faz isso ainda. Mudar de área zera a recarga.
+
 ## v0.9.0 — Passivas, vantagens e fraquezas
 
 - Cada personagem tem uma passiva, uma vantagem e uma fraqueza, mostradas na escolha do personagem e na ficha.

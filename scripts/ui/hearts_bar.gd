@@ -7,6 +7,7 @@ const HEART := ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"
 const SHIELD := ["1111111", "1111111", "1111111", "0111110", "0111110", "0011100"]
 const PIXEL := 1.5
 const PITCH := 13.0
+const MAX_WIDTH := 220.0  # com muita vida, os símbolos se sobrepõem
 const EMPTY := Color("3a2f49")
 const OUTLINE := Color("1b1424")
 
@@ -33,8 +34,9 @@ func show_points(points: float, limit: int) -> void:
 
 
 func _draw() -> void:
-	for i in ceili(maximum / 2.0):
-		var corner := Vector2(i * PITCH, 0)
+	var count := ceili(maximum / 2.0)
+	for i in count:
+		var corner := Vector2(i * minf(PITCH, MAX_WIDTH / count), 0)
 		_stamp(corner, OUTLINE, 7, true)
 		_stamp(corner, EMPTY, 7)
 		_stamp(corner, fill, 7 if value >= i * 2 + 2 else (4 if value == i * 2 + 1 else 0))

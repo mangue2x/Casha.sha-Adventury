@@ -31,13 +31,14 @@ var rng := RandomNumberGenerator.new()
 var _players: Dictionary = {}
 var _impacts: Array = []  # explosões de poção à espera do próximo tick
 var _map: VillageMap = null
+var _powers := RacePowers.new(self)
 
 
 func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.9.0"
+	version = "0.10.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
@@ -50,6 +51,7 @@ func setup() -> void:
 	GameSession.register_handler("combat.recover", _on_recover)
 	GameSession.register_handler("combat.use", _on_use)
 	GameSession.register_handler("combat.help", _on_help)
+	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary: return _powers.use(intent.player_id))
 	EventBus.player_leveled_up.connect(_on_level_up)
 
 
@@ -116,6 +118,7 @@ func _enter_map(map: VillageMap) -> void:
 	shots.clear()
 	_impacts.clear()
 	_players.clear()
+	_powers.reset()
 	var types := _types_for(map.area)
 	for i in map.enemy_cells.size():
 		var cell: Vector2i = map.enemy_cells[i]
@@ -162,7 +165,7 @@ func companion_hit(pid: String, enemy_id: String, raw: float, element: String) -
 		"stun": 0.0, "category": "vinculo"})
 
 
-func _notice(pos: Vector2, text: String) -> void:
+func notice(pos: Vector2, text: String) -> void:
 	events.append({"type": "notice", "pos": pos, "amount": 0, "crit": false, "element": "", "text": text})
 
 
@@ -184,7 +187,7 @@ func _tick_rooms() -> void:
 					break
 		elif room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
 			dungeon.open_room(room)
-			_notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
+			notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
 
 
 ## Fecha a sala com o grupo inteiro dentro e solta as criaturas.
@@ -199,7 +202,7 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	match room.kind:
 		"chefe":
 			room.enemies.append(spawn_enemy("obelisco", center, 1 + int(_party_level() / 5.0)))
-			_notice(center, DataRegistry.get_def("enemies", "obelisco").name)
+			notice(center, DataRegistry.get_def("enemies", "obelisco").name)
 		"elite":
 			room.enemies.append(spawn_enemy("golem", _spot_in(room), level))
 			_fill_room(room, 1, level)
@@ -243,12 +246,14 @@ func _new_player(pid: String) -> Dictionary:
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0,
-	}
+	}.merged(RacePowers.blank())
 
 
-## Bônus temporário de movimento, em %: elixires e Instinto Selvagem.
+## Bônus temporário de movimento, em %: elixires, Instinto Selvagem e poder.
 func speed_pct(pid: String) -> float:
-	return float(_alchemy().mods(pid).get("speed_pct", 0.0)) \
+	if not _players.has(pid):
+		return 0.0
+	return float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
 		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct")
 
 
@@ -257,6 +262,7 @@ func damage_mult(pid: String, magic: bool) -> float:
 	var p: Dictionary = _players[pid]
 	var lost := 1.0 - clampf(p.hp / p.max_hp, 0.0, 1.0)
 	var out: float = 1.0 + (_character().trait_of(pid, "damage_pct") + _character().trait_of(pid, "fury_pct") * lost) / 100.0
+	out *= 1.0 + _powers.mod(p, "damage_pct") / 100.0
 	if magic:
 		out *= 1.0 + _character().trait_of(pid, "magic_pct") / 100.0
 	return out
@@ -265,13 +271,23 @@ func damage_mult(pid: String, magic: bool) -> float:
 func _stats(pid: String) -> Dictionary:
 	var stats: Dictionary = _character().stats(pid)
 	var mods: Dictionary = _alchemy().mods(pid)
+	var p: Dictionary = player(pid)
+	if not p.is_empty():
+		stats.defense *= 1.0 + _powers.mod(p, "defense_pct") / 100.0
 	stats.defense += float(mods.get("defense", 0.0))
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + float(mods.get("crit_pct", 0.0)))
+	if not p.is_empty():
+		stats.crit_pct += _powers.mod(p, "crit_pct")  # o poder passa do limite
 	return stats
 
 
 func max_hp(pid: String) -> int:
 	return int(_stats(pid).max_hp)
+
+
+## Vida máxima agora, com o corpo de robô se for o caso.
+func full_hp(pid: String) -> int:
+	return roundi(max_hp(pid) * (1.0 + _powers.mod(_players[pid], "hp_pct") / 100.0))
 
 
 ## Cura em meios corações. O Espírito de quem recebe aumenta o valor.
@@ -329,10 +345,11 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.instinct_left -= dt
 	if p.instinct_left <= 0.0:
 		p.instinct = 0
+	_powers.tick(pid, dt)
 	if p.down:
 		p.down_time += dt
 		return
-	p.max_hp = max_hp(pid)
+	p.max_hp = full_hp(pid)
 	heal(pid, p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
 	# A vida não volta sozinha; o escudo, sim, depois de um tempo sem apanhar.
 	if p.calm >= float(_rules().shield_delay_s) + _character().trait_of(pid, "shield_delay_s"):
@@ -372,13 +389,20 @@ func _attack(pid: String, target: Dictionary) -> void:
 	var w := _striking_weapon(pid)
 	p.alcoholism -= float(w.cost)
 	if w.cost == 0 and float(weapon(pid).cost) > 0.0:
-		_notice(_world().actor(pid).position, "Sem Alcoolismo!")
+		notice(_world().actor(pid).position, "Sem Alcoolismo!")
 	var pos: Vector2 = _world().actor(pid).position
 	var dir := pos.direction_to(target.pos)
 	p.cooldown = float(w.interval) / (1.0 + float(_alchemy().mods(pid).get("haste_pct", 0.0)) / 100.0)
 	p.attack_left = ATTACK_ANIM
 	p.since_attack = 0.0
 	p.attack_dir = dir
+	_land_attack(pid, target, w, pos, dir, 1.0)
+	var twin := _powers.mod(p, "twin")  # Hora Extra: tudo em dobro
+	if twin > 0.0:
+		_land_attack(pid, target, w, pos + dir.orthogonal() * 5.0, dir, twin)
+
+
+func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, dir: Vector2, strength: float) -> void:
 	if w.kind == "projetil":
 		var element := _weapon_element(pid, w)
 		var pellets := int(w.pellets)
@@ -387,14 +411,14 @@ func _attack(pid: String, target: Dictionary) -> void:
 			# Um disparo só oscila dentro da abertura; vários formam um leque.
 			var angle := rng.randf_range(-0.5, 0.5) * spread if pellets == 1 else (float(i) / (pellets - 1) - 0.5) * spread
 			shots.append({"pos": pos, "vel": dir.rotated(angle) * float(w.speed), "left": float(w.range) + 20.0, "flown": 0.0,
-				"owner": pid, "weapon": w, "damage": 0.0, "element": element})
+				"owner": pid, "weapon": w, "damage": 0.0, "element": element, "strength": strength})
 		return
 	for e: Dictionary in enemies.values():
 		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(w.range) + _radius(e):
 			continue
 		var angle := absf(dir.angle_to(pos.direction_to(e.pos)))
 		if e.id == target.id or (rad_to_deg(angle) <= float(w.arc) / 2.0 and _map.has_sight(pos, e.pos)):
-			_hit_enemy(e, pid, w, dir)
+			_hit_enemy(e, pid, w, dir, strength)
 
 
 func _weapon_element(pid: String, w: Dictionary) -> String:
@@ -406,7 +430,7 @@ func _weapon_element(pid: String, w: Dictionary) -> String:
 	return w.element
 
 
-func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2) -> void:
+func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strength := 1.0) -> void:
 	var rules := _rules()
 	var stats := _stats(pid)
 	var sheet: Dictionary = _character().sheet(pid)
@@ -416,7 +440,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2) -> void
 	if sheet.identity.weapon_specialty in w.specialties:
 		bonus += int(rules.specialty_pct)
 	var mods: Dictionary = _alchemy().mods(pid)
-	raw *= damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
+	raw *= strength * damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
 	var crit := rng.randf() * 100.0 < float(stats.crit_pct)
 	if crit:
 		raw *= float(rules.crit_mult)
@@ -475,13 +499,13 @@ func _reward_kill(pid: String, pos: Vector2) -> void:
 	p.kills += 1
 	if meal > 0 and p.kills % meal == 0 and not p.down:
 		p.hp = minf(p.max_hp, p.hp + 2.0)
-		_notice(_world().actor(pid).position, "Vale-Refeição!")
+		notice(_world().actor(pid).position, "Vale-Refeição!")
 	if _character().trait_of(pid, "instinct_pct") > 0.0:
 		p.instinct = mini(INSTINCT_MAX, p.instinct + 1)
 		p.instinct_left = INSTINCT_TIME
 	if rng.randf() * 100.0 < _character().trait_of(pid, "coin_pct"):
 		_character().add_coins(pid, 1)
-		_notice(pos, "+1 moeda")
+		notice(pos, "+1 moeda")
 
 
 func _hurt_player(pid: String, e_level: int, base_damage: float, element: String) -> void:
@@ -491,6 +515,10 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var pos: Vector2 = _world().actor(pid).position
 	if _world().is_dodging(pid):
 		events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
+		return
+	if _powers.mod(p, "immune") > 0.0:
+		p.grace = float(_rules().hurt_grace_s)
+		events.append({"type": "immune", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	p.calm = 0.0
 	if rng.randf() * 100.0 < minf(float(CharacterRules.balance().block_max), _stats(pid).defense):
@@ -515,7 +543,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	p.grace = float(_rules().hurt_grace_s)
 	events.append({"type": "hurt", "pos": pos, "amount": amount, "crit": false, "element": element})
 	EventBus.entity_damaged.emit(pid, amount, element)
-	if p.hp <= 0.0:
+	if p.hp <= 0.0 and not _powers.survives(pid):
 		p.down = true
 		p.down_time = 0.0
 		_world().set_frozen(pid, true)
@@ -653,7 +681,7 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 ## Segunda fase do chefe: chama ajuda, ataca mais rápido e atira em círculo.
 func _enrage(e: Dictionary) -> void:
 	e.raged = true
-	_notice(e.pos, "Agora ele se zangou!")
+	notice(e.pos, "Agora ele se zangou!")
 	for i in int(e.def.summon_count):
 		var side := Vector2(28.0 if i % 2 == 0 else -28.0, 0)
 		var eid := spawn_enemy(e.def.summon, _world().slide(e.pos, side), e.level)
@@ -748,11 +776,11 @@ func _shot_landed(s: Dictionary) -> bool:
 		var dir: Vector2 = s.vel.normalized()
 		var area := float(s.weapon.area)
 		var center: Vector2 = e.pos
-		_hit_enemy(e, s.owner, s.weapon, dir)
+		_hit_enemy(e, s.owner, s.weapon, dir, s.strength)
 		if area > 0.0:
 			for other: Dictionary in enemies.values():
 				if other.id != e.id and other.state != State.DEFEATED and center.distance_to(other.pos) <= area:
-					_hit_enemy(other, s.owner, s.weapon, dir)
+					_hit_enemy(other, s.owner, s.weapon, dir, s.strength)
 		return true
 	return false
 
@@ -821,20 +849,20 @@ func rise_wait(pid: String) -> float:
 	return maxf(0.0, float(_rules().rise_alone_s) - float(player(pid).get("down_time", 0.0)))
 
 
-func _rise(pid: String) -> void:
+func rise(pid: String) -> void:
 	var p: Dictionary = _players[pid]
 	p.down = false
 	p.hp = ceilf(p.max_hp * float(_rules().rise_hp_pct) / 100.0)
 	p.grace = float(_rules().rise_grace_s)
 	_world().set_frozen(pid, false)
-	_notice(_world().actor(pid).position, "De pé!")
+	notice(_world().actor(pid).position, "De pé!")
 
 
 func _on_help(intent: Dictionary) -> Dictionary:
 	var ally := downed_ally(intent.player_id)
 	if ally == "":
 		return Intent.fail("too_far")
-	_rise(ally)
+	rise(ally)
 	return Intent.ok({"player_id": ally})
 
 
@@ -848,7 +876,7 @@ func _on_recover(intent: Dictionary) -> Dictionary:
 	if wait > 0.0:
 		return Intent.fail("wait")
 	if wait == 0.0:
-		_rise(intent.player_id)
+		rise(intent.player_id)
 		return Intent.ok({"player_id": intent.player_id})
 	_players.clear()
 	_world().travel_to("vila")  # refaz os jogadores, já de pé
@@ -863,7 +891,8 @@ func net_state() -> Dictionary:
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
 		out.players[pid] = [p.hp, p.max_hp, p.down, p.attack_left, p.since_attack, p.attack_dir, p.target, p.down_time,
-			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism]
+			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
+			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged])
@@ -885,7 +914,8 @@ func net_apply(data: Dictionary) -> void:
 		var p: Array = data.players[pid]
 		_players[pid] = {"hp": p[0], "max_hp": p[1], "down": p[2], "attack_left": p[3], "since_attack": p[4],
 			"attack_dir": p[5], "target": p[6], "down_time": p[7], "shield": p[8], "max_shield": p[9],
-			"alcoholism": p[10], "max_alcoholism": p[11]}
+			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
+			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18]}
 	var seen := {}
 	for n: Array in data.enemies:
 		seen[n[0]] = true
@@ -907,6 +937,8 @@ func net_advance(delta: float) -> void:
 	for p: Dictionary in _players.values():
 		p.attack_left = maxf(0.0, p.attack_left - delta)
 		p.since_attack += delta
+		for key: String in ["power_left", "power_rest", "after_left"]:
+			p[key] = maxf(0.0, p[key] - delta)
 		if p.down:
 			p.down_time += delta
 	for e: Dictionary in enemies.values():

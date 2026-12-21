@@ -12,6 +12,7 @@ const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impa
 var bodies: Node2D
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
+var _world: GameModule = ModuleRegistry.get_module("world")
 var _nodes: Dictionary = {}
 var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
@@ -29,8 +30,12 @@ func refresh(delta: float) -> void:
 		_show_fact(fact)
 
 
-## Círculo de aviso da pancada do chefe: enche até a hora do golpe.
+## Poderes ativos e o círculo de aviso da pancada do chefe, que enche até o golpe.
 func _draw() -> void:
+	for pid: String in _world.player_ids():
+		var p: Dictionary = _combat.player(pid)
+		if p.get("power", "") != "":
+			PowerArt.draw(self, p, _world.actor(pid).position, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
@@ -136,6 +141,8 @@ func _show_fact(fact: Dictionary) -> void:
 				fact.pos + Vector2(0, -10), Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))
+		"immune":
+			_text("Nem doeu!", fact.pos, Color("b98cff"))
 		"dodge":
 			_text("Esquivou!", fact.pos, Color("9ce6d1"))
 		"alert":

@@ -40,6 +40,7 @@ func stats(player_id: String) -> Dictionary:
 	out.speed += trait_of(player_id, "speed_pct") / 100.0
 	out.dodge_wait *= 1.0 + trait_of(player_id, "dodge_wait_pct") / 100.0
 	out.heal_mult *= 1.0 + trait_of(player_id, "heal_taken_pct") / 100.0
+	out.power_mult += trait_of(player_id, "power_pct") / 100.0
 	out.elixir_power *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
 	out.elixir_duration *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
 	return out
@@ -51,6 +52,11 @@ func lineage(player_id: String) -> Dictionary:
 
 func passive(player_id: String) -> Dictionary:
 	return DataRegistry.get_def("passives", str(lineage(player_id).get("passive", "")))
+
+
+## Id do Poder de Raça.
+func power(player_id: String) -> String:
+	return str(lineage(player_id).get("power", ""))
 
 
 ## Soma do modificador `key` na vantagem, na fraqueza e na passiva. 0 se não houver.
@@ -131,6 +137,8 @@ func self_test() -> PackedStringArray:
 				errs.append("linhagem %s com atributo inexistente %s" % [l.id, a])
 		if not DataRegistry.has_def("passives", l.passive):
 			errs.append("linhagem %s com passiva inexistente" % l.id)
+		if not DataRegistry.has_def("powers", l.power):
+			errs.append("linhagem %s com poder inexistente" % l.id)
 		if l.primary == l.secondary:
 			errs.append("linhagem %s com atributos iguais" % l.id)
 	for t in DataRegistry.list_defs("talents"):

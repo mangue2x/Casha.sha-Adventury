@@ -11,6 +11,7 @@ const COPIES := 3
 
 var pid := ""
 var held := Sprite2D.new()
+var twin: Sprite2D  # a segunda arma da Hora Extra
 var copies: Array[AnimatedSprite2D] = []
 
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -44,6 +45,8 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.held.offset = Vector2(-10, -16)  # o cabo fica na mão
 	view.held.position = Vector2(0, -5)
 	view.add_child(view.held)
+	view.twin = view.held.duplicate()
+	view.add_child(view.twin)
 	if player_id != GameSession.local_player_id:
 		view._add_name(str(identity.name))
 	return view
@@ -91,8 +94,11 @@ func refresh(time: float) -> void:
 		play(("walk_" if moving else "idle_") + facing)
 	_draw_weapon(p, facing, dodging)
 	speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
+	var power := RacePowers.def(p.get("power", ""))
+	modulate = Color(str(power.get("tint", "ffffff")))
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") else 1.0)
-	scale = Vector2.ONE * (1.7 if _alchemy.has_visual(pid, "gigante") else 1.0)
+	var size: Array = power.get("scale", [1, 1])
+	scale = Vector2(size[0], size[1]) * (1.7 if _alchemy.has_visual(pid, "gigante") else 1.0)
 	var show_copies: bool = _alchemy.has_visual(pid, "copias")
 	for i in copies.size():
 		copies[i].visible = show_copies
@@ -105,6 +111,7 @@ func refresh(time: float) -> void:
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 	held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false)
+	twin.visible = held.visible and p.get("power", "") == "hora_extra"
 	if not held.visible:
 		return
 	var weapon: Dictionary = _combat.weapon(pid)
@@ -120,3 +127,10 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 	# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
 	held.flip_v = dir.x < 0.0
 	held.show_behind_parent = dir.y < -0.5
+	if twin.visible:
+		twin.texture = held.texture
+		twin.frame = held.frame
+		twin.rotation = held.rotation
+		twin.flip_v = held.flip_v
+		twin.show_behind_parent = held.show_behind_parent
+		twin.position = held.position + dir.orthogonal() * 7.0
