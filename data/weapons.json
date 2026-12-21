@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "weapons",
   "owner_agent": 6,
-  "note": "kind: corpo ou projetil. stat: fisico ou magico. mult multiplica o ataque total. element 'afinidade' usa a afinidade do personagem. specialties: especialidades de origem que dão bônus. sprite: assets/weapons/mao, virado para a direita.",
+  "note": "kind: corpo ou projetil. stat: fisico ou magico. mult multiplica o ataque total. element 'afinidade' usa a afinidade do personagem. specialties: especialidades de origem que dão bônus. sprite: assets/weapons/mao, virado para a direita. Ataque: assets/weapons/ataque, 12 quadros de 32x32 com o cabo em (10,16); strike_frame é o quadro do golpe e muzzle, a distância do cabo à ponta.",
   "entries": [
     {
       "id": "espada",
@@ -30,7 +30,9 @@
         "cimitarra",
         "adaga"
       ],
-      "sprite": "espada"
+      "sprite": "espada",
+      "muzzle": 13,
+      "strike_frame": 4
     },
     {
       "id": "martelo",
@@ -56,7 +58,9 @@
       "specialties": [
         "martelo"
       ],
-      "sprite": "martelo"
+      "sprite": "martelo",
+      "muzzle": 12,
+      "strike_frame": 4
     },
     {
       "id": "besta",
@@ -82,7 +86,9 @@
       "specialties": [
         "arco"
       ],
-      "sprite": "besta"
+      "sprite": "besta",
+      "muzzle": 11,
+      "strike_frame": 4
     },
     {
       "id": "varinha",
@@ -108,7 +114,9 @@
       "specialties": [
         "cajado"
       ],
-      "sprite": "varinha"
+      "sprite": "varinha",
+      "muzzle": 11,
+      "strike_frame": 4
     },
     {
       "id": "pistola",
@@ -132,7 +140,9 @@
       "spread": 0,
       "element": "",
       "specialties": [],
-      "sprite": "pistola"
+      "sprite": "pistola",
+      "muzzle": 9,
+      "strike_frame": 4
     },
     {
       "id": "machadinha",
@@ -156,7 +166,9 @@
       "spread": 0,
       "element": "",
       "specialties": [],
-      "sprite": "machadinha"
+      "sprite": "machadinha",
+      "muzzle": 10,
+      "strike_frame": 4
     },
     {
       "id": "tridente",
@@ -180,7 +192,9 @@
       "spread": 0,
       "element": "",
       "specialties": [],
-      "sprite": "tridente"
+      "sprite": "tridente",
+      "muzzle": 12,
+      "strike_frame": 4
     },
     {
       "id": "revolver",
@@ -204,7 +218,9 @@
       "spread": 0,
       "element": "",
       "specialties": [],
-      "sprite": "revolver"
+      "sprite": "revolver",
+      "muzzle": 10,
+      "strike_frame": 4
     },
     {
       "id": "escopeta",
@@ -228,7 +244,9 @@
       "spread": 40,
       "element": "",
       "specialties": [],
-      "sprite": "escopeta"
+      "sprite": "escopeta",
+      "muzzle": 13,
+      "strike_frame": 4
     },
     {
       "id": "submetralhadora",
@@ -252,7 +270,9 @@
       "spread": 14,
       "element": "",
       "specialties": [],
-      "sprite": "submetralhadora"
+      "sprite": "submetralhadora",
+      "muzzle": 11,
+      "strike_frame": 3
     },
     {
       "id": "rifle",
@@ -276,7 +296,9 @@
       "spread": 0,
       "element": "",
       "specialties": [],
-      "sprite": "rifle"
+      "sprite": "rifle",
+      "muzzle": 12,
+      "strike_frame": 4
     },
     {
       "id": "lancador",
@@ -300,7 +322,9 @@
       "spread": 0,
       "element": "",
       "specialties": [],
-      "sprite": "lancador"
+      "sprite": "lancador",
+      "muzzle": 10,
+      "strike_frame": 4
     }
   ]
 }

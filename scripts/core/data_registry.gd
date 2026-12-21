@@ -21,7 +21,7 @@ const REQUIRED_FIELDS := {
 	"talents": ["name", "attribute", "text"],
 	"quirks": ["name", "text"],
 	"balance": [],
-	"weapons": ["name", "description", "category", "rarity", "min_level", "kind", "stat", "damage", "mult", "range", "interval", "element", "specialties", "sprite"],
+	"weapons": ["name", "description", "category", "rarity", "min_level", "kind", "stat", "damage", "mult", "range", "interval", "element", "specialties", "sprite", "muzzle", "strike_frame"],
 	"enemies": ["name", "sprite", "behavior", "hp", "damage", "defense", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
 	"npcs": ["name", "race", "appearance", "start", "return", "nodes"],
 	"families": ["name", "rarity"],

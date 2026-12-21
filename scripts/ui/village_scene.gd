@@ -12,6 +12,9 @@ const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1)]
 
 const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os arredores", "vila": "Voltar para a vila"}
+const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
+const WEAPON_FRAMES := 12
+const WEAPON_FPS := 16.0
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
@@ -220,20 +223,34 @@ func _draw_player() -> void:
 		_player.play("atacar_" + facing)
 	else:
 		_player.play(("walk_" if moving else "idle_") + facing)
-	_held.visible = attacking and not dodging
-	if attacking:
-		var weapon: Dictionary = _combat.weapon(_pid)
-		_held.texture = load("res://assets/weapons/mao/%s.png" % weapon.sprite)
-		_held.position = a.position + Vector2(0, -6) + p.attack_dir * 11.0
-		# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
-		_held.rotation = p.attack_dir.angle()
-		_held.flip_v = p.attack_dir.x < 0.0
+	_draw_weapon(p, facing, dodging)
 	var target: Dictionary = _combat.enemies.get(p.get("target", ""), {})
 	_marker.visible = not target.is_empty() and target.state != _combat.State.DEFEATED
 	if _marker.visible:
 		_marker.position = target.pos + Vector2(0, -24)
 	_player.speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
 	_player.modulate.a = 0.6 if dodging else 1.0
+
+
+## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
+## porque o dano já foi aplicado pelo host.
+func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
+	_held.visible = _world.map.area != "vila" and not dodging and not p.get("down", false)
+	if not _held.visible:
+		return
+	var weapon: Dictionary = _combat.weapon(_pid)
+	var frame := int(weapon.strike_frame) + int(p.get("since_attack", 10.0) * WEAPON_FPS)
+	var dir: Vector2 = FACING[facing]
+	if frame < WEAPON_FRAMES:
+		dir = p.attack_dir
+	else:
+		frame = 0
+	_held.texture = load("res://assets/weapons/ataque/%s.png" % weapon.sprite)
+	_held.frame = frame
+	_held.rotation = dir.angle()
+	# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
+	_held.flip_v = dir.x < 0.0
+	_held.show_behind_parent = dir.y < -0.5
 
 
 func _build_ground() -> void:
@@ -307,7 +324,12 @@ func _build_objects(identity: Dictionary) -> void:
 	_player.offset = Vector2(0, -6)
 	_objects.add_child(_player)
 	_held = Sprite2D.new()
-	_stage.add_child(_held)
+	_held.texture = load("res://assets/weapons/ataque/espada.png")
+	_held.hframes = WEAPON_FRAMES
+	_held.centered = false
+	_held.offset = Vector2(-10, -16)  # o cabo fica na mão
+	_held.position = Vector2(0, -5)
+	_player.add_child(_held)
 	_marker = Sprite2D.new()
 	_marker.texture = load("res://assets/ui/seta_direita.png")
 	_marker.rotation = PI / 2.0

@@ -194,6 +194,9 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 		_combat().spawn_enemy("morcego", _world().actor(pid).position + Vector2(-20, 0))
 		for i in 60:
 			scene._process(0.05)
+			if _combat().player(pid).since_attack == 0.0:
+				check(scene._held.visible, "arma invisível no ataque")
+				check_eq(scene._held.frame, int(_combat().weapon(pid).strike_frame), w)
 	_combat().player(pid).grace = 0.0
 	_combat()._hurt_player(pid, 1, 100000.0, "")
 	scene._process(0.016)

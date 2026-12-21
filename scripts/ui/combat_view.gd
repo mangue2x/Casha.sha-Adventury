@@ -80,10 +80,19 @@ func _draw_shots() -> void:
 			continue
 		var shot: Dictionary = _combat.shots[i]
 		node.position = shot.pos + Vector2(0, -6)
-		node.texture = effect_texture(shot.element)
-		node.hframes = 4
-		node.frame = 1 if shot.element == "" else 1 + int(_time * 10) % 2
-		node.scale = Vector2(0.6, 0.6) if shot.element == "" else Vector2.ONE
+		node.rotation = shot.vel.angle()
+		node.frame = 0  # antes de mudar hframes, para o quadro nunca passar do fim
+		if shot.owner == "":
+			node.texture = effect_texture(shot.element)
+			node.hframes = 4
+			node.rotation = 0.0
+			node.frame = 1 + int(_time * 10) % 2
+		else:
+			node.texture = load("res://assets/weapons/projeteis/%s.png" % shot.weapon.sprite)
+			node.hframes = 6
+			node.frame = int(_time * 16) % 6
+			# O tiro nasce no jogador, mas só aparece depois da ponta da arma.
+			node.visible = shot.flown >= float(shot.weapon.muzzle)
 
 
 static func effect_texture(element: String) -> Texture2D:

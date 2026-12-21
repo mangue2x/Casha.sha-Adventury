@@ -70,3 +70,7 @@ Estes arquivos não saem dos geradores: `assets/lobby/elenco` (viajantes do sal�
 frontal, 12 quadros de 0,12 s, camadas corpo, traje, cabelo e extra), `assets/ui/brasoes`
 (um por família) e gelo, eletricidade e caos em `assets/effects`, `assets/ui` e
 `assets/potions`. Os geradores apenas incluem os três elementos nos manifestos.
+
+Também são desenhados à parte `assets/weapons/mao` (ícones das 12 armas), `assets/weapons/ataque`
+(12 quadros de 32x32 a 16 fps, cabo em (10,16), virados para a direita) e
+`assets/weapons/projeteis` (6 quadros de 16x16 a 16 fps).

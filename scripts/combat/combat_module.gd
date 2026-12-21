@@ -117,7 +117,7 @@ func _new_player(pid: String) -> Dictionary:
 	var s := _stats(pid)
 	return {
 		"hp": float(s.max_hp), "max_hp": int(s.max_hp), "down": false, "cooldown": 0.0,
-		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "attack_dir": Vector2.DOWN, "target": "",
+		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 	}
 
 
@@ -134,6 +134,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.grace = maxf(0.0, p.grace - dt)
 	p.attack_left = maxf(0.0, p.attack_left - dt)
 	p.calm += dt
+	p.since_attack += dt
 	if p.down:
 		return
 	p.max_hp = int(_stats(pid).max_hp)
@@ -176,6 +177,7 @@ func _attack(pid: String, target: Dictionary) -> void:
 	var dir := pos.direction_to(target.pos)
 	p.cooldown = float(w.interval)
 	p.attack_left = ATTACK_ANIM
+	p.since_attack = 0.0
 	p.attack_dir = dir
 	if w.kind == "projetil":
 		var element := _weapon_element(pid, w)
@@ -184,7 +186,7 @@ func _attack(pid: String, target: Dictionary) -> void:
 		for i in pellets:
 			# Um disparo só oscila dentro da abertura; vários formam um leque.
 			var angle := rng.randf_range(-0.5, 0.5) * spread if pellets == 1 else (float(i) / (pellets - 1) - 0.5) * spread
-			shots.append({"pos": pos, "vel": dir.rotated(angle) * float(w.speed), "left": float(w.range) + 20.0,
+			shots.append({"pos": pos, "vel": dir.rotated(angle) * float(w.speed), "left": float(w.range) + 20.0, "flown": 0.0,
 				"owner": pid, "weapon": w, "damage": 0.0, "element": element})
 		return
 	for e: Dictionary in enemies.values():
@@ -388,7 +390,7 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 			if foe.distance <= float(e.def.reach) + 6.0:
 				_hurt_player(foe.id, e.level, float(e.def.damage), "")
 		"atirador":
-			shots.append({"pos": e.pos, "vel": e.dir * float(e.def.shot_speed), "left": 170.0,
+			shots.append({"pos": e.pos, "vel": e.dir * float(e.def.shot_speed), "left": 170.0, "flown": 0.0,
 				"owner": "", "weapon": {}, "damage": float(e.def.damage), "element": e.def.element,
 				"level": e.level})
 
@@ -405,6 +407,7 @@ func _tick_shots(dt: float) -> void:
 		for i in steps:
 			s.pos += motion / steps
 			s.left -= motion.length() / steps
+			s.flown += motion.length() / steps
 			if s.left <= 0.0 or not _map.has_sight(s.pos, s.pos) or _shot_landed(s):
 				flying = false
 				break
@@ -510,6 +513,10 @@ func self_test() -> PackedStringArray:
 	for w in DataRegistry.list_defs("weapons"):
 		if not ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite):
 			errs.append("arma %s sem sprite" % w.id)
+		if not ResourceLoader.exists("res://assets/weapons/ataque/%s.png" % w.sprite):
+			errs.append("arma %s sem animação de ataque" % w.id)
+		if w.kind == "projetil" and not ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite):
+			errs.append("arma %s sem projétil" % w.id)
 	for e in DataRegistry.list_defs("enemies"):
 		if not ResourceLoader.exists("res://assets/creatures/%s.png" % e.sprite):
 			errs.append("criatura %s sem sprite" % e.id)

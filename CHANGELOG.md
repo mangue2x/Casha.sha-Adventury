@@ -2,6 +2,11 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.3.1 — Animações de combate
+
+- As 12 armas aparecem na mão fora da vila e têm animação de ataque própria.
+- Cada arma de disparo tem o seu projétil animado, que gira na direção do tiro.
+
 ## v0.3.0 — Combate
 
 - Arredores da vila: área de exploração gerada pela seed, com saída a oeste da praça.
