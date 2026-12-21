@@ -660,6 +660,14 @@ func _build_hud() -> void:
 	_touch_button("toque_habilidade", "dodge", "Esquiva")
 	_touch_button("toque_interagir", "interact", "Usar")
 	_power = _touch_button("toque_ataque", "special", "Poder")
+	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
+	if power_icon != null:
+		_power.texture_normal = load("res://assets/ui/atalho.png")
+		_power.get_child(0).position = Vector2(-12, 24)
+		var face := Sprite2D.new()
+		face.texture = power_icon
+		face.position = Vector2(12, 12)
+		_power.add_child(face)
 	_tech = _touch_button("toque_habilidade", "technique", "Técnica")
 	_swap = _touch_button("toque_ataque", "swap_weapon", "Arma")
 	_swap.texture_normal = load("res://assets/ui/atalho.png")

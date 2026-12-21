@@ -43,6 +43,20 @@ func test_own_sheets_have_the_right_size() -> void:
 				check_eq(Vector2i((load(path) as Texture2D).get_size()), pair[1], path)
 
 
+func test_child_uses_her_own_art() -> void:
+	var l := DataRegistry.get_def("lineages", "crianca")
+	var identity := {"race": l.body, "lineage": "crianca", "appearance": (l.appearance as Dictionary).duplicate()}
+	var original := CharacterComposer.own_sheet(identity)
+	check(original != null, "a folha própria não entrou")
+	check_eq(Vector2i(CharacterComposer.portrait(identity).get_size()), Vector2i(32, 32), "retrato")
+	check(PowerArt.icon("choro") != null and PowerArt.icon("hexu") == null, "ícone do poder")
+	var seen := {}
+	for cloth: String in Ritual.CLOTHS:
+		identity.appearance.cloth = cloth
+		seen[hash(CharacterComposer.own_sheet(identity).get_image().get_data())] = true
+	check_eq(seen.size(), Ritual.CLOTHS.size(), "a cor da roupa não muda a folha")
+
+
 func test_own_sheet_columns() -> void:
 	var img := Image.create(208, 64, false, Image.FORMAT_RGBA8)
 	for column in 13:

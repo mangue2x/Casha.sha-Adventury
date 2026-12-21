@@ -28,7 +28,11 @@
         "xp_pct": 20,
         "elixir_pct": -30
       },
-      "power": "choro"
+      "power": "choro",
+      "own_cloth": [
+        "#2361ad",
+        "#243254"
+      ]
     },
     {
       "id": "mendigo",

@@ -39,18 +39,27 @@ static func own_sheet(identity: Dictionary) -> Texture2D:
 	if Vector2i(sheet.get_size()) != OWN_SIZE:
 		push_error("%s: tamanho %s, esperado %s" % [path, sheet.get_size(), OWN_SIZE])
 		return null
-	return _dyed(sheet, original.cloth, identity.appearance.cloth)
+	return _dyed(sheet, id, identity.appearance.cloth)
 
 
-## Troca a cor da roupa numa arte própria que use a paleta do manifesto.
-static func _dyed(art: Texture2D, from: String, to: String) -> Texture2D:
+## Troca a cor da roupa numa arte própria. As cores de roupa da folha, da base
+## para a sombra, ficam em own_cloth na linhagem; sem isso, valem as do manifesto.
+static func _dyed(art: Texture2D, id: String, to: String) -> Texture2D:
+	var lineage := DataRegistry.get_def("lineages", id)
+	var from: String = lineage.appearance.cloth
 	if from == to:
 		return art
-	var img := art.get_image()
+	# Uma cópia: a imagem devolvida pode ser a do cache da textura.
+	var img: Image = art.get_image().duplicate()
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
-	_recolor(img, _swap("cloth", from, to))
+	var swap := _swap("cloth", from, to)
+	if lineage.has("own_cloth"):
+		swap = {}
+		for i in lineage.own_cloth.size():
+			swap[Color(str(lineage.own_cloth[i])).to_rgba32()] = Color(str(_manifest.palettes.cloth[to][i]))
+	_recolor(img, swap)
 	return ImageTexture.create_from_image(img)
 
 
@@ -58,7 +67,7 @@ static func _dyed(art: Texture2D, from: String, to: String) -> Texture2D:
 static func portrait(identity: Dictionary) -> Texture2D:
 	var path := OWN_DIR + str(identity.get("lineage", "")) + "_retrato.png"
 	if own_sheet(identity) != null and ResourceLoader.exists(path):
-		return _dyed(load(path), DataRegistry.get_def("lineages", identity.lineage).appearance.cloth, identity.appearance.cloth)
+		return _dyed(load(path), identity.lineage, identity.appearance.cloth)
 	var frame := AtlasTexture.new()
 	frame.atlas = base_sheet(identity)
 	frame.region = Rect2(0, 0, 16, 16)

@@ -8,13 +8,17 @@ const WINE := Color("b3274d")
 const GOLD := Color("ffcb54")
 
 
+## Ícone próprio de um poder, com o nome da linhagem dona dele, ou null.
+static func icon(power: String) -> Texture2D:
+	for l in DataRegistry.list_defs("lineages"):
+		var path := "res://assets/ui/poder_%s.png" % l.id
+		if l.power == power and ResourceLoader.exists(path):
+			return load(path)
+	return null
+
+
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
 	match p.power:
-		"choro":
-			for i in 6:
-				var t := fposmod(time * 1.6 + i / 6.0, 1.0)
-				var side := 1.0 if i % 2 == 0 else -1.0
-				on.draw_rect(Rect2(pos + Vector2(side * (3.0 + t * 10.0) - 1.0, -13.0 + t * t * 14.0), Vector2(2, 3)), Color("6fb7ee"))
 		"robo_lixo":
 			var top := pos + Vector2(0, -28)
 			on.draw_line(top, top + Vector2(0, -5), Color("5b6170"), 1.0)

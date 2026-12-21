@@ -211,5 +211,39 @@
       "gear": "couro",
       "accessory": "nenhum"
     }
-  ]
+  ],
+  "own": {
+    "crianca": {
+      "sheet": "assets/characters/crianca.png",
+      "portrait": "assets/characters/crianca_retrato.png",
+      "columns": 13,
+      "animations": {
+        "idle": [
+          0,
+          1
+        ],
+        "walk": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "atacar": [
+          6,
+          7,
+          8
+        ],
+        "esquiva": [
+          9,
+          10
+        ],
+        "dano": [
+          11
+        ],
+        "queda": [
+          12
+        ]
+      }
+    }
+  }
 }

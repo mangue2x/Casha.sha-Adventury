@@ -2,6 +2,11 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.14.1 — Arte própria da Criança
+
+- A Criança ganhou o seu sprite, com ataque, esquiva, dano e queda, além de retrato, ícone de poder e efeito do Choro.
+- O botão Cor muda os detalhes azuis da roupa dela.
+
 ## v0.14.0 — Especializações
 
 - Dez especializações, na Forja, em Técnicas. Cada uma pede um desafio do instrutor antes de aprender.

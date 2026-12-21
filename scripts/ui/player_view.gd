@@ -12,6 +12,7 @@ const COPIES := 3
 var pid := ""
 var held := Sprite2D.new()
 var twin: Sprite2D  # a segunda arma da Hora Extra
+var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
 var copies: Array[AnimatedSprite2D] = []
 
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -39,6 +40,12 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 		copy.modulate.a = 0.6
 		parent.add_child(copy)
 		view.copies.append(copy)
+	view.cry.texture = load("res://assets/effects/choro.png")
+	view.cry.hframes = 4
+	view.cry.scale = Vector2(2, 2)
+	view.cry.position = Vector2(0, -10)
+	view.cry.show_behind_parent = true
+	view.add_child(view.cry)
 	view.held.texture = load("res://assets/weapons/ataque/espada.png")
 	view.held.hframes = WEAPON_FRAMES
 	view.held.centered = false
@@ -94,6 +101,8 @@ func refresh(time: float) -> void:
 		play(("walk_" if moving else "idle_") + facing)
 	_draw_weapon(p, facing, dodging)
 	speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
+	cry.visible = p.get("power", "") == "choro"
+	cry.frame = int(time * 7.0) % 4
 	var power := RacePowers.def(p.get("power", ""))
 	modulate = Color(str(power.get("tint", "ffffff")))
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)

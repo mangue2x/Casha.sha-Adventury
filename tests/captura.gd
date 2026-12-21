@@ -20,7 +20,7 @@ func _ready() -> void:
 	scene._name = "Tonho"
 	scene.show_look()
 	await _shot("aparencia")
-	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "mariapolus"}, func(_r: Dictionary) -> void: pass)
+	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "crianca"}, func(_r: Dictionary) -> void: pass)
 	scene.show_origin()
 	await _shot("origem")
 	scene.enter_lobby()
@@ -54,6 +54,8 @@ func _ready() -> void:
 	await _shot("combate")
 	GameSession.submit_intent("combat.power")
 	await _shot("poder")
+	combat.player(pid).power = "invocacao"
+	await _shot("poder_invocacao")
 	combat.player(pid).power = "hora_extra"
 	await _shot("poder_clt")
 	combat.player(pid).power = "robo_lixo"
