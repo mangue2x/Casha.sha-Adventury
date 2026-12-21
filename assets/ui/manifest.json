@@ -1,0 +1,341 @@
+{
+  "sprites": {
+    "janela": {
+      "file": "janela.png",
+      "size": [
+        32,
+        32
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "botao": {
+      "file": "botao.png",
+      "size": [
+        32,
+        24
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "botao_pressionado": {
+      "file": "botao_pressionado.png",
+      "size": [
+        32,
+        24
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "botao_desativado": {
+      "file": "botao_desativado.png",
+      "size": [
+        32,
+        24
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "aba": {
+      "file": "aba.png",
+      "size": [
+        32,
+        20
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "dialogo": {
+      "file": "dialogo.png",
+      "size": [
+        40,
+        28
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "tooltip": {
+      "file": "tooltip.png",
+      "size": [
+        24,
+        20
+      ],
+      "slice_margins": [
+        8,
+        8,
+        8,
+        8
+      ]
+    },
+    "barra_vida": {
+      "file": "barra_vida.png",
+      "size": [
+        96,
+        10
+      ],
+      "fill_rect": [
+        4,
+        3,
+        88,
+        4
+      ]
+    },
+    "preenchimento_vida": {
+      "file": "preenchimento_vida.png",
+      "size": [
+        88,
+        4
+      ]
+    },
+    "barra_energia": {
+      "file": "barra_energia.png",
+      "size": [
+        96,
+        10
+      ],
+      "fill_rect": [
+        4,
+        3,
+        88,
+        4
+      ]
+    },
+    "preenchimento_energia": {
+      "file": "preenchimento_energia.png",
+      "size": [
+        88,
+        4
+      ]
+    },
+    "barra_xp": {
+      "file": "barra_xp.png",
+      "size": [
+        96,
+        10
+      ],
+      "fill_rect": [
+        4,
+        3,
+        88,
+        4
+      ]
+    },
+    "preenchimento_xp": {
+      "file": "preenchimento_xp.png",
+      "size": [
+        88,
+        4
+      ]
+    },
+    "moldura_retrato_24": {
+      "file": "moldura_retrato_24.png",
+      "size": [
+        24,
+        24
+      ],
+      "portrait_rect": [
+        4,
+        4,
+        16,
+        16
+      ]
+    },
+    "retrato_24": {
+      "file": "retrato_24.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "atalho": {
+      "file": "atalho.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "analogico_base": {
+      "file": "analogico_base.png",
+      "size": [
+        64,
+        64
+      ]
+    },
+    "analogico_bola": {
+      "file": "analogico_bola.png",
+      "size": [
+        24,
+        24
+      ]
+    },
+    "toque_ataque": {
+      "file": "toque_ataque.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "toque_habilidade": {
+      "file": "toque_habilidade.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "toque_interagir": {
+      "file": "toque_interagir.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "toque_menu": {
+      "file": "toque_menu.png",
+      "size": [
+        32,
+        32
+      ]
+    },
+    "icone_inventario": {
+      "file": "icone_inventario.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "icone_mapa": {
+      "file": "icone_mapa.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "icone_alquimia": {
+      "file": "icone_alquimia.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "icone_missoes": {
+      "file": "icone_missoes.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "icone_configuracoes": {
+      "file": "icone_configuracoes.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "icone_salvar": {
+      "file": "icone_salvar.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "icone_moedas": {
+      "file": "icone_moedas.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_fogo": {
+      "file": "elemento_fogo.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_agua": {
+      "file": "elemento_agua.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_natureza": {
+      "file": "elemento_natureza.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_sombra": {
+      "file": "elemento_sombra.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_terra": {
+      "file": "elemento_terra.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_ar": {
+      "file": "elemento_ar.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "elemento_luz": {
+      "file": "elemento_luz.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "seta_esquerda": {
+      "file": "seta_esquerda.png",
+      "size": [
+        16,
+        16
+      ]
+    },
+    "seta_direita": {
+      "file": "seta_direita.png",
+      "size": [
+        16,
+        16
+      ]
+    }
+  },
+  "font": {
+    "file": "fonte_pixel.fnt",
+    "height": 8
+  },
+  "nine_slice": "slice_margins na ordem esquerda, topo, direita, base"
+}
