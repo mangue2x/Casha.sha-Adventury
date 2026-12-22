@@ -104,6 +104,7 @@ var _alcoholism: Label
 var _xp_bar: TextureProgressBar
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
+var _swap_held := -1.0   # há quanto tempo o botão Arma está apertado; -1 solto
 var _potion_buttons: Array[TouchScreenButton] = []
 var _bag: TouchScreenButton
 var _menu_pad: TouchScreenButton
@@ -438,8 +439,7 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("dodge") and _world.actor(_pid).dodge_cooldown <= 0.0:
 		GameSession.submit_intent("world.dodge")
-	if Input.is_action_just_pressed("swap_weapon"):
-		GameSession.submit_intent("combat.swap")
+	_swap_or_choose(delta)
 	if Input.is_action_just_pressed("special"):
 		GameSession.submit_intent("combat.power")
 	if Input.is_action_just_pressed("technique"):
@@ -526,6 +526,34 @@ func interact() -> void:
 				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
 					if r.ok:
 						_show_dialogue(r.changes))
+
+
+## Um toque no botão Arma troca entre as duas equipadas; segurar abre as outras.
+func _swap_or_choose(delta: float) -> void:
+	if Input.is_action_just_pressed("swap_weapon"):
+		_swap_held = 0.0
+	if _swap_held < 0.0:
+		return
+	_swap_held += delta
+	if _swap_held >= WeaponSwap.HOLD:
+		_swap_held = -1.0
+		open_weapon_swap()
+	elif not Input.is_action_pressed("swap_weapon"):
+		_swap_held = -1.0
+		var slots: Array = _combat.loadout(_pid).weapons
+		if slots[0] == slots[1]:
+			open_weapon_swap()  # nada para alternar
+		else:
+			GameSession.submit_intent("combat.swap")
+
+
+func open_weapon_swap() -> void:
+	if WeaponSwap.choices(_pid).size() < 2:
+		toast(WeaponSwap.ONLY_FISTS)
+		return
+	var panel := WeaponSwap.new()
+	panel.said.connect(toast)
+	_open_page(panel)
 
 
 func open_pet_commands() -> void:

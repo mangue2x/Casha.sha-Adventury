@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.115.0 — Trocar de arma na luta
+
+- Segurar o botão Arma (ou a tecla dele) abre uma faixa com as armas que o personagem já consegue usar. Um toque põe a escolhida na mão. Sozinho, o jogo pausa enquanto a faixa está aberta, como na bolsa; em dupla, a luta continua.
+- Um toque rápido continua alternando entre as duas armas equipadas. Se as duas forem a mesma, ele abre a faixa.
+- Personagem novo continua começando só com os punhos, agora com um teste que cobre todas as linhagens.
+- `PROTOCOL_VERSION` continua 34. Ainda não foi testado em celular.
+
 ## v0.114.0 — Chicletinho, aura vermelha e armadilhas
 
 - A dificuldade intermediária agora se chama Chicletinho, também no cartão.

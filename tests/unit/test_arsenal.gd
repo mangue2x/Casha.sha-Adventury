@@ -322,6 +322,44 @@ func test_weapons_panel_equips_during_the_adventure() -> void:
 	_leave()
 
 
+## Aventura nova: só os punhos, em qualquer classe de origem.
+func test_new_hero_starts_with_fists_only() -> void:
+	for lineage: String in DataRegistry.list_ids("lineages"):
+		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+		_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": lineage})
+		_mod("world").enter_village(pid, "ardor", 5)
+		_combat().tick(0.0)
+		check_eq(_mod("forge").weapons(pid).map(func(w: Dictionary) -> String: return w.def_id), ["punhos"], lineage)
+		check_eq(_combat().held(pid).def_id, "punhos", lineage)
+		check_eq(WeaponSwap.choices(pid).size(), 1, lineage)
+		_leave()
+
+
+## No meio da luta, o menu rápido põe na mão qualquer arma que o jogador já usa.
+func test_quick_swap_during_the_fight() -> void:
+	var pid := _enter("espada")
+	var forge := _mod("forge")
+	forge.add_weapon(pid, "adaga", "bau")
+	forge.add_weapon(pid, "martelo", "bau")
+	_mod("character").sheet(pid).progression.level = 1
+	var before: String = GameSession.local_player_id
+	GameSession.local_player_id = pid
+	GameSession._local_seq = maxi(GameSession._local_seq, _seq)
+	_foe(pid, Vector2(40, 0))
+	check_eq(WeaponSwap.choices(pid).size(), 4)
+	for id: String in ["adaga", "martelo", "punhos", "adaga"]:
+		var panel := WeaponSwap.new()
+		Engine.get_main_loop().root.add_child(panel)
+		panel.pick(forge.find(pid, id).instance_id)
+		panel.free()
+		check_eq(_combat().held(pid).def_id, id)
+	_mod("character").sheet(pid).progression.level = 0
+	check_eq(WeaponSwap.choices(pid).filter(func(w: Dictionary) -> bool: return int(forge.stats(w).min_level) > 0).size(), 0, "mostrou arma de nível maior")
+	GameSession.local_player_id = before
+	_leave()
+
+
 func test_allies_travel_to_the_friend() -> void:
 	var pid := _enter("torreta_de_bolso")
 	_combat()._attack(pid, {})
