@@ -67,6 +67,19 @@ func _ready() -> void:
 	_world.actor(_friend).position = VillageMap.center_of(altar + Vector2i(-1, 0))
 	await _wait(0.8)
 	await _shot("9_altar")
+	_combat.player(_me).out = false
+	_combat.downed.rise(_me, _friend)
+	var tally: PartyTally = _combat.downed.tally
+	tally.time = 512.0
+	for i in 37:
+		tally.killed(_me if i % 3 == 0 else _friend)
+	tally.hit(_me, 214.0)
+	tally.hit(_friend, 388.0)
+	tally.healed(_me, 17.0)
+	_drop(_me)
+	_drop(_friend)
+	await _wait(3.5)
+	await _shot("10_derrota")
 	get_tree().quit()
 
 

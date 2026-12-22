@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.133.0 — Derrota coletiva
+
+- Quando todos estão no chão ao mesmo tempo e nenhum pet pode reanimar, a expedição acaba depois de 2 s e o grupo volta para a vila. Vale também nos Arredores.
+- A tela "O grupo caiu" mostra o andar alcançado, o tempo de sobrevivência, os inimigos derrotados, o dano, a cura, as reanimações e as quedas, com a nota do grupo e a de cada jogador. Itens, moedas e experiência ficam.
+- No cooperativo a tela fecha sozinha depois de um tempo, para ninguém prender o outro.
+- Corrigido: sinais e a volta pelo altar às vezes não apareciam na tela.
+
 ## v0.132.0 — Altares, espectador e pets de guarda
 
 - Cada andar de masmorra tem um altar da ressurreição, na sala de descanso ou na do tesouro. No cooperativo, quem está de pé usa o altar para trazer de volta um aliado caído ou eliminado. Vale uma vez por andar e aparece no minimapa.

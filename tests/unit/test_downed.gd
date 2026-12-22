@@ -285,6 +285,13 @@ func test_everyone_down_ends_the_expedition() -> void:
 	var defeat: Dictionary = _mod("world").interrupted.get("defeat", {})
 	check_eq([defeat.get("total", {}).get("damage"), defeat.get("total", {}).get("falls")], [40.0, 2])
 	check_eq(defeat.get("players", []).size(), 2)
+	var panel := DefeatPanel.open(_mod("world").interrupted)
+	var texts := panel.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text)
+	for wanted: String in ["O grupo caiu", "Tempo de sobrevivência", "Inimigos derrotados", "Dano causado", "40", "Cura em corações", "Reanimações"]:
+		check(wanted in texts, "a tela de derrota não mostra " + wanted)
+	check(texts.any(func(t: String) -> bool: return t.contains("andar 1 de 3")), "sem o andar alcançado")
+	check_eq(panel.find_children("*", "TextureRect", true, false).size(), 3, "nota do grupo e de cada um")
+	panel.free()
 	check(not _p(ids[0]).down and not _p(ids[1]).down, "alguém ficou no chão")
 	_leave()
 
@@ -399,6 +406,8 @@ func test_altar_brings_a_spectator_back_once() -> void:
 	check_eq(world.near_feature(ids[0]).get("kind", ""), "altar")
 	check_eq(MapMarkers.FEATURES.has("altar"), true)
 	check(_send(ids[0], "combat.use").ok, "altar não funcionou")
+	_mod("combat").tick(0.02)
+	check(_mod("combat").events.any(func(f: Dictionary) -> bool: return f.type == "revived"), "altar sem a animação da volta")
 	var p := _p(ids[1])
 	check_eq([p.down, p.out, p.hp], [false, false, DownedSystem.hp_after(p.max_hp, 30)])
 	check(not world.actor(ids[1]).frozen, "voltou preso")
@@ -450,5 +459,7 @@ func test_spectator_panel_and_signals() -> void:
 	for kind: String in DownedHud.SIGNALS:
 		_run(1.6)
 		check(_send(ids[1], "combat.signal", {"kind": kind}).ok, kind)
+		_mod("combat").tick(0.02)
+		check(_mod("combat").events.any(func(f: Dictionary) -> bool: return f.type == "signal" and f.kind == kind), "sinal perdido: " + kind)
 	hud.free()
 	_leave()

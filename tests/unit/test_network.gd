@@ -233,7 +233,7 @@ func test_fallen_friend_waits_for_help() -> void:
 		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 		ids.append(pid)
 		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name}), pid)
+		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name, "lineage": "clt"}), pid)
 	world.enter_village(ids[0], "ardor", 5)
 	world.travel_to("arredores")
 	check(GameSession.receive_remote_intent(Intent.make("world.enter", ids[1], 2), ids[1]).ok, "amigo não entrou")

@@ -8,6 +8,8 @@ extends RefCounted
 ## Sozinho não há resgate: vale a tela de derrota de sempre.
 
 var tally := PartyTally.new()
+## Fatos de pedidos, que chegam entre dois quadros: o combate limpa a lista ao começar.
+var _later: Array = []
 
 var _combat: GameModule
 var _gone: Dictionary = {}  # quem saiu da sala caído volta caído
@@ -33,6 +35,7 @@ static func hp_after(max_hp: float, pct: float) -> float:
 
 
 func reset() -> void:
+	_later.clear()
 	tally.reset()
 	_gone.clear()
 	_lost_for = 0.0
@@ -137,7 +140,10 @@ func use_altar(pid: String) -> bool:
 	if fallen.is_empty():
 		return false
 	_world().place(fallen[0], _pos(pid))
-	return rise(fallen[0])
+	rise(fallen[0])
+	_combat.events.pop_back()
+	_later.append(["revived", fallen[0], {}])
+	return true
 
 
 ## Quem sai da sala caído não volta de pé só por reconectar.
@@ -199,6 +205,9 @@ func _tick_help(pid: String, p: Dictionary, dt: float) -> void:
 
 
 func tick(dt: float) -> void:
+	for fact: Array in _later:
+		_fact(fact[0], fact[1], fact[2])
+	_later.clear()
 	tally.time += dt
 	var players: Dictionary = _combat._players
 	for pid: String in players:
@@ -285,7 +294,7 @@ func send_signal(pid: String, kind: String) -> Dictionary:
 	p.signal_rest = float(rules().signal_rest_s)
 	if kind == "socorro" and p.down and not p.out:
 		p.call_left = float(rules().call_s)
-	_fact("signal", pid, {"kind": kind})
+	_later.append(["signal", pid, {"kind": kind}])
 	return Intent.ok({"kind": kind})
 
 

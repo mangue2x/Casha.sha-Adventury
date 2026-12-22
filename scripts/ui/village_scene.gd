@@ -298,7 +298,7 @@ func _on_hold(delta: float) -> bool:
 		if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
 			return_to_lobby()
 		elif _world.map != _drawn_map and results_panel == null:
-			if _drawn_map is DungeonMap and not _world.interrupted.is_empty():
+			if (_drawn_map is DungeonMap or _world.interrupted.has("defeat")) and not _world.interrupted.is_empty():
 				_show_results()
 			else:
 				_change_area()
@@ -311,7 +311,7 @@ func _on_hold(delta: float) -> bool:
 	return true
 
 
-## A expedição foi abandonada pelo menu. O mundo espera o jogador ler o resultado
+## A expedição foi abandonada pelo menu, ou o grupo todo caiu. O mundo espera o jogador ler o resultado
 ## antes da viagem para a vila.
 func _show_results() -> void:
 	_close_dialogue()
@@ -319,7 +319,9 @@ func _show_results() -> void:
 	_close_menu()
 	_hint.text = ""
 	_combat.tick(0.0)  # o combate já sai da masmorra, e as perks se vão
-	results_panel = InterruptedPanel.create(_world.interrupted, 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME)
+	var limit := 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME
+	results_panel = DefeatPanel.open(_world.interrupted, limit * 2.0) if _world.interrupted.has("defeat") \
+		else InterruptedPanel.create(_world.interrupted, limit)
 	results_panel.closed.connect(func() -> void:
 		results_panel.queue_free()
 		results_panel = null
