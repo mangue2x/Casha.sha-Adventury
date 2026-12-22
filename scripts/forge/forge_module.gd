@@ -1,0 +1,365 @@
+extends GameModule
+## Módulo 11 — Ferraria e Fusão Arcana.
+## Dono das armas de cada jogador. Cada arma é uma instância em
+## inventory.weapons ({instance_id, def_id, origin, ...}) e os dois espaços de
+## equipment.weapons guardam instance_id. A profissão fica em progression.smith.
+## Tudo aqui é conferido e aplicado pelo host.
+
+const PLACE := "ferraria"
+## Origens que não rendem nada na venda nem na desmontagem: vieram de graça.
+const FREE_ORIGINS := ["inicial", "herdada"]
+
+var rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	id = "forge"
+	agent = 11
+	title = "Ferraria e Fusão Arcana"
+	version = "0.1.0"
+	status = Status.WIP
+	dependencies = ["core", "character", "world", "alchemy"]
+
+
+func setup() -> void:
+	rng.randomize()
+	GameSession.register_handler("forge.buy", _on_buy)
+	GameSession.register_handler("forge.craft", _on_craft)
+	GameSession.register_handler("forge.refine", _on_refine)
+	EventBus.entity_defeated.connect(_on_entity_defeated)
+	EventBus.expedition_completed.connect(_on_expedition_completed)
+	EventBus.expedition_ranked.connect(_on_expedition_ranked)
+
+
+static func rules() -> Dictionary:
+	return DataRegistry.get_def("balance", "ferraria")
+
+
+# --- Armas do jogador
+
+
+## Armas do jogador, na ordem em que chegaram.
+func weapons(player_id: String) -> Array:
+	var sheet: Dictionary = _character().sheet(player_id)
+	if sheet.is_empty():
+		return []
+	if _character().has_character(player_id):
+		prepare(sheet)
+	return sheet.inventory.get_or_add("weapons", [])
+
+
+## Arma por instance_id. Aceita também o id do catálogo: vale a primeira que
+## o jogador tiver daquele modelo.
+func find(player_id: String, weapon_id: String) -> Dictionary:
+	var model := {}
+	for w: Dictionary in weapons(player_id):
+		if w.instance_id == weapon_id:
+			return w
+		if model.is_empty() and w.def_id == weapon_id:
+			model = w
+	return model
+
+
+## Garante duas armas equipadas que existem mesmo na bolsa.
+func prepare(sheet: Dictionary) -> void:
+	var owned: Array = sheet.inventory.get_or_add("weapons", [])
+	var equipment: Dictionary = sheet.equipment
+	if not equipment.has("weapons"):
+		# As especialidades de origem têm o nome de uma arma de nível 1.
+		var first := str(sheet.identity.get("weapon_specialty", ""))
+		if not DataRegistry.has_def("weapons", first):
+			first = "espada"
+		equipment["weapons"] = [first, "espada" if first != "espada" else "pistola"].map(func(def_id: String) -> String:
+			for w: Dictionary in owned:
+				if w.def_id == def_id:
+					return w.instance_id
+			owned.append(_new_weapon(def_id, "inicial"))
+			return owned[-1].instance_id)
+		equipment["active"] = 0
+	for slot in 2:
+		if owned.any(func(w: Dictionary) -> bool: return w.instance_id == equipment.weapons[slot]):
+			continue
+		var spare := owned.filter(func(w: Dictionary) -> bool: return w.instance_id != equipment.weapons[1 - slot])
+		if spare.is_empty():
+			owned.append(_new_weapon("espada", "inicial"))
+			spare = [owned[-1]]
+		equipment.weapons[slot] = spare[0].instance_id
+
+
+func _new_weapon(def_id: String, origin: String) -> Dictionary:
+	return {"instance_id": Ids.new_id(Ids.PREFIX_ITEM), "def_id": def_id, "origin": origin}
+
+
+## Só o host chama. Entrega uma arma nova e retorna a instância.
+func add_weapon(player_id: String, def_id: String, origin: String, extra := {}) -> Dictionary:
+	var w := _new_weapon(def_id, origin)
+	w.merge(extra)
+	weapons(player_id).append(w)
+	return w
+
+
+func has_room(player_id: String) -> bool:
+	return weapons(player_id).size() < int(rules().max_weapons)
+
+
+func is_equipped(player_id: String, instance_id: String) -> bool:
+	return instance_id in _character().sheet(player_id).equipment.get("weapons", [])
+
+
+## Valores de combate: o modelo do catálogo com o que é próprio desta arma.
+func stats(w: Dictionary) -> Dictionary:
+	return DataRegistry.get_def("weapons", w.def_id)
+
+
+# --- Profissão
+
+
+## Ofício de ferreiro: {level, xp, rarities, recipes, made}. Não depende do
+## nível de aventura.
+func smith(player_id: String) -> Dictionary:
+	var progression: Dictionary = _character().sheet(player_id).get("progression", {})
+	return progression.get_or_add("smith", {"level": 1, "xp": 0, "rarities": ["comum"], "recipes": [], "made": 0})
+
+
+func smith_level(player_id: String) -> int:
+	return int(smith(player_id).level)
+
+
+## Experiência que falta juntar neste nível, ou 0 no nível máximo.
+static func smith_goal(level: int) -> int:
+	return 0 if level >= int(rules().max_level) else int(rules().xp_base) + int(rules().xp_step) * level
+
+
+## Só o host chama. Retorna quantos níveis subiu.
+func grant_smith_xp(player_id: String, amount: int) -> int:
+	var s := smith(player_id)
+	var before := int(s.level)
+	s.xp = int(s.xp) + maxi(0, amount)
+	while smith_goal(int(s.level)) > 0 and int(s.xp) >= smith_goal(int(s.level)):
+		s.xp = int(s.xp) - smith_goal(int(s.level))
+		s.level = int(s.level) + 1
+	if smith_goal(int(s.level)) == 0:
+		s.xp = 0
+	return int(s.level) - before
+
+
+## A maior raridade liberada: é sempre a que o ferreiro usa.
+func best_rarity(player_id: String) -> Dictionary:
+	var best := DataRegistry.get_def("forge_rarities", "comum")
+	for r in DataRegistry.list_defs("forge_rarities"):
+		if r.id in smith(player_id).rarities and int(r.order) > int(best.order):
+			best = r
+	return best
+
+
+## Receita aprendida por pergaminho ou missão, ou pelo nível do ofício.
+func knows(player_id: String, recipe: Dictionary) -> bool:
+	return recipe.id in smith(player_id).recipes \
+		or (recipe.source == "nivel" and smith_level(player_id) >= int(recipe.smith_level))
+
+
+func learn(player_id: String, recipe_id: String) -> bool:
+	if not DataRegistry.has_def("recipes", recipe_id) or recipe_id in smith(player_id).recipes:
+		return false
+	smith(player_id).recipes.append(recipe_id)
+	return true
+
+
+## Parte de ferreiro da recompensa de uma missão.
+func reward(player_id: String, rewards: Dictionary) -> void:
+	_character().add_coins(player_id, int(rewards.get("coins", 0)))
+	grant_smith_xp(player_id, int(rewards.get("smith_xp", 0)))
+	for recipe_id: String in rewards.get("recipes", []):
+		learn(player_id, recipe_id)
+	var rarity := str(rewards.get("rarity", ""))
+	if rarity != "" and rarity not in smith(player_id).rarities:
+		smith(player_id).rarities.append(rarity)
+
+
+# --- Balcão
+
+
+## "" se o jogador está no balcão da ferraria, ou o código do erro.
+func _counter_error(player_id: String) -> String:
+	if not _character().has_character(player_id):
+		return "no_character"
+	return "" if _world().near_place(player_id) == PLACE else "too_far"
+
+
+func _on_buy(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var err := _counter_error(pid)
+	if err != "":
+		return Intent.fail(err)
+	var def_id := str(intent.payload.get("id", ""))
+	var weapon := DataRegistry.get_def("weapons", def_id)
+	var price := int(weapon.get("price", DataRegistry.get_def("materials", def_id).get("buy", 0)))
+	if price < 1:
+		return Intent.fail("not_for_sale")
+	if weapon.is_empty():
+		if _alchemy().count(pid, def_id) >= int(DataRegistry.get_def("balance", "alquimia").max_stack):
+			return Intent.fail("full")
+	elif int(_character().sheet(pid).progression.level) < int(weapon.min_level):
+		return Intent.fail("level_too_low")
+	elif not has_room(pid):
+		return Intent.fail("no_room")
+	if not _character().spend_coins(pid, price):
+		return Intent.fail("not_enough_coins")
+	if weapon.is_empty():
+		_alchemy().add_item(pid, def_id, 1)
+	else:
+		add_weapon(pid, def_id, "compra")
+	EventBus.forge_used.emit(pid)
+	return Intent.ok({"player_id": pid, "id": def_id, "coins": price})
+
+
+func _on_craft(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var err := _counter_error(pid)
+	if err != "":
+		return Intent.fail(err)
+	var recipe := DataRegistry.get_def("recipes", str(intent.payload.get("recipe", "")))
+	if recipe.is_empty() or not knows(pid, recipe):
+		return Intent.fail("unknown_recipe")
+	if smith_level(pid) < int(recipe.smith_level):
+		return Intent.fail("smith_level_too_low")
+	if not has_room(pid):
+		return Intent.fail("no_room")
+	err = _pay(pid, recipe.materials, int(recipe.coins))
+	if err != "":
+		return Intent.fail(err)
+	var w := add_weapon(pid, recipe.weapon, "fabrica", {"maker": _character().sheet(pid).identity.name,
+		"made_at": int(Time.get_unix_time_from_system())})
+	smith(pid).made = int(smith(pid).made) + 1
+	var levels := grant_smith_xp(pid, int(recipe.xp))
+	EventBus.weapon_forged.emit(pid, w)
+	EventBus.forge_used.emit(pid)
+	return Intent.ok({"player_id": pid, "weapon": w.duplicate(true), "xp": int(recipe.xp), "levels": levels})
+
+
+func _on_refine(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var err := _counter_error(pid)
+	if err != "":
+		return Intent.fail(err)
+	var item := str(intent.payload.get("item", ""))
+	var refine: Dictionary = DataRegistry.get_def("materials", item).get("refine", {})
+	if refine.is_empty():
+		return Intent.fail("unknown_recipe")
+	if smith_level(pid) < int(refine.smith_level):
+		return Intent.fail("smith_level_too_low")
+	if _alchemy().count(pid, item) >= int(DataRegistry.get_def("balance", "alquimia").max_stack):
+		return Intent.fail("full")
+	err = _pay(pid, {refine.from: refine.amount}, int(refine.coins))
+	if err != "":
+		return Intent.fail(err)
+	_alchemy().add_item(pid, item, 1)
+	EventBus.forge_used.emit(pid)
+	return Intent.ok({"player_id": pid, "item": item})
+
+
+## Cobra materiais e moedas de uma vez. Se faltar algo, não gasta nada.
+func _pay(player_id: String, materials: Dictionary, coins: int) -> String:
+	if not _alchemy().can_pay(player_id, materials):
+		return "not_enough_items"
+	if not _character().spend_coins(player_id, coins):
+		return "not_enough_coins"
+	_alchemy().pay(player_id, materials)
+	return ""
+
+
+# --- O que as criaturas deixam
+
+
+func _on_entity_defeated(target_id: String, _by: String) -> void:
+	var enemy: Dictionary = _combat().enemies.get(target_id, {})
+	if enemy.is_empty() or int(enemy.def.xp) <= 0 or _world().map == null:
+		return
+	var purse := DataRegistry.get_def("balance", "moedas")
+	var elite: bool = enemy.def.get("elite", false)
+	for pid: String in enemy.hitters:
+		if not _character().has_character(pid):
+			continue
+		var coins := float(enemy.def.xp) * int(enemy.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0)
+		var amount := int(coins) + int(rng.randf() < fmod(coins, 1.0))
+		if amount > 0:
+			_character().add_coins(pid, amount)
+			_show_loot(pid, enemy.pos + Vector2(0, 8), "moedas", amount)
+		for m in DataRegistry.list_defs("materials"):
+			if not m.available or not m.has("drop_pct") or m.region not in ["", _world().map.region_id]:
+				continue
+			if (elite or rng.randf() * 100.0 < float(m.drop_pct)) and _alchemy().add_item(pid, m.id, 2 if elite else 1) > 0:
+				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, 2 if elite else 1)
+
+
+func _show_loot(player_id: String, pos: Vector2, item: String, amount: int) -> void:
+	_combat().events.append({"type": "loot", "pos": pos, "player": player_id, "item": item, "amount": amount,
+		"crit": false, "element": ""})
+
+
+## Cada expedição vencida ensina uma receita de pergaminho que ainda falte.
+func _on_expedition_completed(player_id: String, _expedition_id: String) -> void:
+	var missing := DataRegistry.list_defs("recipes").filter(func(r: Dictionary) -> bool:
+		return r.source == "pergaminho" and not knows(player_id, r))
+	if missing.is_empty() or not _character().has_character(player_id):
+		return
+	var recipe: Dictionary = missing[rng.randi_range(0, missing.size() - 1)]
+	learn(player_id, recipe.id)
+	_combat().notice(_world().actor(player_id).get("position", Vector2.ZERO) + Vector2(0, -14),
+		"Pergaminho: %s!" % DataRegistry.get_def("weapons", recipe.weapon).name)
+
+
+## Entrada para a nota da expedição: quem calcula o rank emite
+## EventBus.expedition_ranked e cada chefe vencido deixa o material daquele rank.
+func _on_expedition_ranked(player_id: String, expedition_id: String, rank: String) -> void:
+	boss_reward(player_id, str(DataRegistry.get_def("expeditions", expedition_id).get("boss", "")), rank)
+
+
+## Entrega o material do chefe para o rank. Retorna o id, ou "" se não houver.
+func boss_reward(player_id: String, boss: String, rank: String) -> String:
+	for m in DataRegistry.list_defs("materials"):
+		if m.get("boss", "") == boss and rank in m.get("ranks", []) and _alchemy().add_item(player_id, m.id, 1) > 0:
+			EventBus.forge_used.emit(player_id)
+			return m.id
+	return ""
+
+
+func _character() -> GameModule:
+	return ModuleRegistry.get_module("character")
+
+
+func _alchemy() -> GameModule:
+	return ModuleRegistry.get_module("alchemy")
+
+
+func _world() -> GameModule:
+	return ModuleRegistry.get_module("world")
+
+
+## Sem dependência declarada: é o combate que depende daqui.
+func _combat() -> GameModule:
+	return ModuleRegistry.get_module("combat")
+
+
+func self_test() -> PackedStringArray:
+	var errs := PackedStringArray()
+	for m in DataRegistry.list_defs("materials"):
+		if not ResourceLoader.exists("res://assets/materials/%s.png" % m.id):
+			errs.append("material %s sem ícone" % m.id)
+		if m.has("refine") and not DataRegistry.has_def("materials", m.refine.from):
+			errs.append("material %s refina algo que não existe" % m.id)
+		if m.has("boss") and not DataRegistry.has_def("enemies", m.boss):
+			errs.append("material %s de um chefe que não existe" % m.id)
+		if m.region != "" and not DataRegistry.has_def("regions", m.region):
+			errs.append("material %s de uma região que não existe" % m.id)
+	for r in DataRegistry.list_defs("recipes"):
+		if not DataRegistry.has_def("weapons", r.weapon):
+			errs.append("receita %s de uma arma que não existe" % r.id)
+		for item: String in r.materials:
+			if not DataRegistry.has_def("materials", item):
+				errs.append("receita %s pede %s, que não existe" % [r.id, item])
+	for s in DataRegistry.list_defs("weapon_skills"):
+		for element: String in s.elements:
+			if not DataRegistry.has_def("elements", element):
+				errs.append("habilidade %s com elemento inexistente" % s.id)
+	return errs

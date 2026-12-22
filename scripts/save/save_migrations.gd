@@ -16,6 +16,11 @@ const LINEAGE_OF_RACE := {
 }
 
 
+const WEAPONS_V2 := ["espada", "martelo", "besta", "varinha", "pistola", "machadinha", "tridente", "revolver", "escopeta",
+	"submetralhadora", "rifle", "lancador", "adaga", "machado", "lanca", "manopla", "cimitarra", "arco", "cajado", "grimorio",
+	"catalisador", "chinelo", "colher", "peixe", "panela", "vassoura", "cajado_estagiario"]
+
+
 ## Leva data da versão `from_version` até Schema.SAVE_SCHEMA_VERSION.
 static func migrate(kind: String, from_version: int, data: Dictionary) -> Dictionary:
 	if from_version < 1:
@@ -35,10 +40,30 @@ static func _step(kind: String, version: int, data: Dictionary) -> Dictionary:
 	match [kind, version]:
 		[Schema.KIND_PLAYER, 1]:
 			return {"ok": true, "data": _player_v1_to_v2(data)}
-		[_, 1]:
+		[Schema.KIND_PLAYER, 2]:
+			return {"ok": true, "data": _player_v2_to_v3(data)}
+		[_, 1], [_, 2]:
 			return {"ok": true, "data": data}  # só a ficha do jogador mudou
 		_:
 			return {"ok": false, "error": "no_migration_%s_v%d" % [kind, version]}
+
+
+## v0.80: cada arma virou uma instância com dono. Antes todas eram livres, então
+## quem já tinha personagem fica com uma de cada modelo da época.
+static func _player_v2_to_v3(data: Dictionary) -> Dictionary:
+	if (data.get("identity", {}) as Dictionary).is_empty():
+		return data
+	var by_model := {}
+	for def_id: String in WEAPONS_V2:
+		by_model[def_id] = {"instance_id": Ids.new_id(Ids.PREFIX_ITEM), "def_id": def_id, "origin": "herdada"}
+	if not data.get("inventory") is Dictionary:
+		data["inventory"] = {"items": [], "shortcuts": []}
+	data.inventory["weapons"] = by_model.values()
+	var equipment: Dictionary = data.get("equipment", {})
+	if equipment.has("weapons"):
+		equipment.weapons = equipment.weapons.map(func(def_id: String) -> String:
+			return by_model.get(def_id, by_model.espada).instance_id)
+	return data
 
 
 ## v0.7: as raças viraram linhagens e o nível máximo caiu de 100 para 50. O

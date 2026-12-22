@@ -167,7 +167,8 @@ func test_other_passives() -> void:
 	check_eq(_combat().speed_pct(pid), 10.0, "frevo")
 	_combat().player(pid).frevo_left = 1.0
 	check_eq(_combat().speed_pct(pid), 30.0, "sombrinha")
-	_mod("character").sheet(pid).equipment["weapons"] = ["arco", "espada"]
+	_mod("character").sheet(pid).equipment["weapons"] = ["arco", "espada"].map(func(w: String) -> String:
+		return _mod("forge").add_weapon(pid, w, "compra").instance_id)
 	_mod("character").sheet(pid).equipment["active"] = 0
 	check(is_equal_approx(_combat()._striking_weapon(pid).range, 180.0), "alcance da arma de distância")
 	_mod("character").sheet(pid).equipment["active"] = 1

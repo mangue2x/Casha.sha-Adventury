@@ -103,6 +103,17 @@ func add_coins(player_id: String, amount: int) -> void:
 		p["coins"] = int(p.get("coins", 0)) + amount
 
 
+## Só o host chama. Sem saldo, não gasta nada e retorna false.
+func spend_coins(player_id: String, amount: int) -> bool:
+	if amount < 0 or not GameSession.is_authority() or not has_character(player_id):
+		return false
+	var p: Dictionary = sheet(player_id).progression
+	if int(p.get("coins", 0)) < amount:
+		return false
+	p["coins"] = int(p.get("coins", 0)) - amount
+	return true
+
+
 func has_character(player_id: String) -> bool:
 	return not (sheet(player_id).get("identity", {}) as Dictionary).is_empty()
 

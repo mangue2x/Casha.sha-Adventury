@@ -22,6 +22,8 @@ func setup() -> void:
 	EventBus.quest_updated.connect(func(_quest: String, _state: String) -> void: checkpoint())
 	# Adiado: a conclusão precisa estar na ficha antes de gravar.
 	EventBus.expedition_completed.connect(func(pid: String, _id: String) -> void: _checkpoint_for(pid), CONNECT_DEFERRED)
+	EventBus.expedition_ranked.connect(func(pid: String, _id: String, _rank: String) -> void: _checkpoint_for(pid), CONNECT_DEFERRED)
+	EventBus.forge_used.connect(_checkpoint_for, CONNECT_DEFERRED)
 	EventBus.companion_bonded.connect(func(pid: String, _species: String) -> void: _checkpoint_for(pid))
 	EventBus.region_entered.connect(func(pid: String, _region: String) -> void: _checkpoint_for(pid))
 

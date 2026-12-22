@@ -1,0 +1,479 @@
+{
+  "schema_version": 1,
+  "category": "weapon_skills",
+  "owner_agent": 6,
+  "note": "Habilidades das armas fundidas. slots: espaços que ocupa. active: usada pelo botão da arma; no máximo uma por arma. elements: essências exigidas. rarity: raridade mínima. params.power multiplica o dano da arma; distâncias em pixels e tempos em segundos. pending: valores ainda sem aprovação.",
+  "entries": [
+    {
+      "id": "tornado_flamejante",
+      "name": "Tornado Flamejante",
+      "text": "Tornado de fogo em área.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "fogo",
+        "vento"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 46,
+        "duration": 4,
+        "tick": 0.5,
+        "power": 0.6,
+        "pull": 10,
+        "follow": true
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "vapor_escaldante",
+      "name": "Vapor Escaldante",
+      "text": "Nuvem de vapor que atrapalha a visão dos inimigos.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "fogo",
+        "agua"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 52,
+        "duration": 5,
+        "tick": 1,
+        "power": 0.4,
+        "blind": true
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "tempestade",
+      "name": "Tempestade",
+      "text": "Molha os inimigos e solta descargas entre eles.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "agua",
+        "eletricidade"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "cadeia",
+        "radius": 90,
+        "jumps": 5,
+        "power": 1.4,
+        "stun": 0.5
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "raizes_vivas",
+      "name": "Raízes Vivas",
+      "text": "Raízes que prendem os inimigos.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "natureza",
+        "agua"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 48,
+        "duration": 3,
+        "tick": 1,
+        "power": 0.4,
+        "hold": true
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "nevasca",
+      "name": "Nevasca",
+      "text": "Tempestade congelante em volta de você.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "gelo",
+        "vento"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 60,
+        "duration": 5,
+        "tick": 0.8,
+        "power": 0.4,
+        "slow": 1.5,
+        "follow": true
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "eclipse",
+      "name": "Eclipse",
+      "text": "Golpes alternados de luz e sombra.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "sombra",
+        "luz"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 50,
+        "duration": 3.2,
+        "tick": 0.4,
+        "power": 0.6,
+        "alternate": true
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "magma",
+      "name": "Magma",
+      "text": "Poças flamejantes no chão.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "fogo",
+        "terra"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 34,
+        "duration": 6,
+        "tick": 0.6,
+        "power": 0.5,
+        "pools": 3
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "magnetismo",
+      "name": "Magnetismo",
+      "text": "Atrai os inimigos para o impacto.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "metal",
+        "eletricidade"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "explosao",
+        "radius": 80,
+        "power": 2.2,
+        "pull": 60,
+        "stun": 0.6
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "floresta_corrompida",
+      "name": "Floresta Corrompida",
+      "text": "Plantas sombrias que atacam os inimigos.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "natureza",
+        "sombra"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "aliados",
+        "amount": 3,
+        "radius": 60,
+        "duration": 6,
+        "tick": 0.9,
+        "power": 0.7
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "raio_celestial",
+      "name": "Raio Celestial",
+      "text": "Raio de energia celestial em linha.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "luz",
+        "eletricidade"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "linha",
+        "length": 150,
+        "width": 14,
+        "power": 3
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "cristalizacao",
+      "name": "Cristalização",
+      "text": "Espinhos cristalinos temporários.",
+      "group": "combinacao",
+      "active": true,
+      "slots": 2,
+      "elements": [
+        "gelo",
+        "terra"
+      ],
+      "rarity": "epica",
+      "params": {
+        "shape": "zona",
+        "radius": 42,
+        "duration": 4,
+        "tick": 0.7,
+        "power": 0.7,
+        "slow": 1
+      },
+      "recharge": 24,
+      "pending": true
+    },
+    {
+      "id": "corte_fantasma",
+      "name": "Corte Fantasma",
+      "text": "Lâmina de energia que atravessa os inimigos.",
+      "group": "ofensiva",
+      "active": true,
+      "slots": 1,
+      "elements": [],
+      "rarity": "rara",
+      "params": {
+        "shape": "linha",
+        "length": 120,
+        "width": 12,
+        "power": 2
+      },
+      "recharge": 14,
+      "pending": true
+    },
+    {
+      "id": "impacto_brutal",
+      "name": "Impacto Brutal",
+      "text": "Uma onda de impacto a cada cinco ataques.",
+      "group": "ofensiva",
+      "active": false,
+      "slots": 1,
+      "elements": [],
+      "rarity": "rara",
+      "params": {
+        "every": 5,
+        "radius": 38,
+        "power": 0.8
+      },
+      "recharge": 0,
+      "pending": true
+    },
+    {
+      "id": "execucao_arcana",
+      "name": "Execução Arcana",
+      "text": "25% mais dano contra inimigos abaixo de 20% da vida.",
+      "group": "ofensiva",
+      "active": false,
+      "slots": 1,
+      "elements": [],
+      "rarity": "rara",
+      "params": {
+        "damage_pct": 25,
+        "below_pct": 20
+      },
+      "recharge": 0,
+      "pending": false
+    },
+    {
+      "id": "barreira_espiritual",
+      "name": "Barreira Espiritual",
+      "text": "Absorve um ataque inimigo a cada 30 segundos.",
+      "group": "defensiva",
+      "active": false,
+      "slots": 1,
+      "elements": [],
+      "rarity": "rara",
+      "params": {
+        "every_s": 30
+      },
+      "recharge": 0,
+      "pending": false
+    },
+    {
+      "id": "lamina_guardia",
+      "name": "Lâmina Guardiã",
+      "text": "Pode desviar projéteis durante o ataque.",
+      "group": "defensiva",
+      "active": false,
+      "slots": 1,
+      "elements": [],
+      "rarity": "rara",
+      "params": {
+        "chance": 35
+      },
+      "recharge": 0,
+      "pending": true
+    },
+    {
+      "id": "absorcao",
+      "name": "Absorção",
+      "text": "Recupera 1 ponto de escudo a cada dez eliminações com a arma.",
+      "group": "defensiva",
+      "active": false,
+      "slots": 1,
+      "elements": [],
+      "rarity": "rara",
+      "params": {
+        "kills": 10,
+        "shield": 2
+      },
+      "recharge": 0,
+      "pending": false
+    },
+    {
+      "id": "marca_flamejante",
+      "name": "Marca Flamejante",
+      "text": "Explosão de fogo após três ataques no alvo marcado.",
+      "group": "elemental",
+      "active": false,
+      "slots": 1,
+      "elements": [
+        "fogo"
+      ],
+      "rarity": "rara",
+      "params": {
+        "hits": 3,
+        "radius": 32,
+        "power": 1
+      },
+      "recharge": 0,
+      "pending": true
+    },
+    {
+      "id": "prisao_glacial",
+      "name": "Prisão Glacial",
+      "text": "Cristais que prendem os inimigos por um tempo.",
+      "group": "elemental",
+      "active": true,
+      "slots": 1,
+      "elements": [
+        "gelo"
+      ],
+      "rarity": "rara",
+      "params": {
+        "shape": "zona",
+        "radius": 40,
+        "duration": 2.5,
+        "tick": 1.2,
+        "power": 0.3,
+        "hold": true
+      },
+      "recharge": 18,
+      "pending": true
+    },
+    {
+      "id": "raio_encadeado",
+      "name": "Raio Encadeado",
+      "text": "A cada quatro ataques, um raio salta entre inimigos próximos.",
+      "group": "elemental",
+      "active": false,
+      "slots": 1,
+      "elements": [
+        "eletricidade"
+      ],
+      "rarity": "rara",
+      "params": {
+        "every": 4,
+        "radius": 55,
+        "jumps": 3,
+        "power": 0.6
+      },
+      "recharge": 0,
+      "pending": true
+    },
+    {
+      "id": "ruptura_dimensional",
+      "name": "Ruptura Dimensional",
+      "text": "Fenda que causa dano contínuo em área.",
+      "group": "lendaria",
+      "active": true,
+      "slots": 1,
+      "elements": [],
+      "rarity": "lendaria",
+      "params": {
+        "shape": "zona",
+        "radius": 50,
+        "duration": 6,
+        "tick": 0.4,
+        "power": 0.7,
+        "pull": 14
+      },
+      "recharge": 40,
+      "pending": true
+    },
+    {
+      "id": "exercito_espectral",
+      "name": "Exército Espectral",
+      "text": "Invoca três armas espectrais aliadas.",
+      "group": "lendaria",
+      "active": true,
+      "slots": 1,
+      "elements": [],
+      "rarity": "lendaria",
+      "params": {
+        "shape": "aliados",
+        "amount": 3,
+        "radius": 110,
+        "duration": 10,
+        "tick": 0.8,
+        "power": 1
+      },
+      "recharge": 45,
+      "pending": true
+    },
+    {
+      "id": "eclipse_total",
+      "name": "Eclipse Total",
+      "text": "Zona que fortalece você e enfraquece os inimigos.",
+      "group": "lendaria",
+      "active": true,
+      "slots": 1,
+      "elements": [],
+      "rarity": "lendaria",
+      "params": {
+        "shape": "zona",
+        "radius": 70,
+        "duration": 8,
+        "tick": 1,
+        "power": 0.5,
+        "alternate": true,
+        "ally_damage_pct": 25,
+        "weaken_pct": 25
+      },
+      "recharge": 50,
+      "pending": true
+    }
+  ]
+}

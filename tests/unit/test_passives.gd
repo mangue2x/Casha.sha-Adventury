@@ -141,8 +141,12 @@ func test_mariapolus() -> void:
 
 func test_rat() -> void:
 	var pid := _enter("ratao")
+	var purse := DataRegistry.get_def("balance", "moedas")
+	var usual: float = purse.per_xp
+	purse.per_xp = 0.0  # só as moedas da Malandragem
 	for i in 200:
 		_kill(pid)
+	purse.per_xp = usual
 	var coins := int(_mod("character").sheet(pid).progression.coins)
 	check(coins > 20 and coins < 60, "%d moedas em 200" % coins)
 	var friend := Ids.new_id(Ids.PREFIX_PLAYER)

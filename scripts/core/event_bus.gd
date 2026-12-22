@@ -45,6 +45,14 @@ signal entity_defeated(target_id: String, by_player_id: String)
 signal player_defeated(player_id: String)
 signal expedition_completed(player_id: String, expedition_id: String)
 
+## Nota da expedição, de "D" a "S". Quem calcula a nota emite, no host, uma vez
+## por jogador; a ferraria entrega o material do chefe e as missões contam.
+signal expedition_ranked(player_id: String, expedition_id: String, rank: String)
+
+# --- Ferraria (emissor: Módulo 11)
+signal weapon_forged(player_id: String, weapon: Dictionary)
+signal forge_used(player_id: String)
+
 # --- Primordiais (emissor: Módulo 07)
 signal companion_bonded(player_id: String, species_id: String)
 

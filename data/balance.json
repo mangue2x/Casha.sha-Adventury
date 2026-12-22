@@ -127,6 +127,59 @@
     {
       "id": "especializacoes",
       "wins": 15
+    },
+    {
+      "id": "ferraria",
+      "max_level": 20,
+      "xp_base": 20,
+      "xp_step": 10,
+      "ranks": [
+        {
+          "id": "D",
+          "score": 0,
+          "quality": -5,
+          "pending": false
+        },
+        {
+          "id": "C",
+          "score": 45,
+          "quality": 5,
+          "pending": false
+        },
+        {
+          "id": "B",
+          "score": 65,
+          "quality": 10,
+          "pending": true
+        },
+        {
+          "id": "A",
+          "score": 80,
+          "quality": 15,
+          "pending": true
+        },
+        {
+          "id": "S",
+          "score": 92,
+          "quality": 20,
+          "quality_max": 25,
+          "pending": false
+        }
+      ],
+      "restyle_coins": 100,
+      "wear": 1,
+      "low_pct": 20,
+      "broken_mult": 0.25,
+      "weapon_sell_pct": 30,
+      "dismantle_pct": 40,
+      "dismantle_xp_pct": 20,
+      "max_weapons": 80,
+      "mastery_skill_pct": 8
+    },
+    {
+      "id": "moedas",
+      "per_xp": 0.08,
+      "elite_mult": 2
     }
   ]
 }

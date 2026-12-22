@@ -12,6 +12,10 @@ func _combat() -> GameModule:
 	return ModuleRegistry.get_module("combat")
 
 
+func _forge() -> GameModule:
+	return ModuleRegistry.get_module("forge")
+
+
 func _sheet(pid: String) -> Dictionary:
 	return ModuleRegistry.get_module("character").sheet(pid)
 
@@ -32,6 +36,7 @@ func _enter(weapon := "espada") -> String:
 	_combat().rng.seed = 7
 	_combat().tick(0.0)
 	_combat().enemies.clear()
+	_forge().add_weapon(pid, weapon, "compra")
 	check(_send(pid, "combat.equip", {"weapon": weapon, "slot": 0}).ok, "não equipou " + weapon)
 	return pid
 
@@ -204,9 +209,12 @@ func test_swap_and_equip() -> void:
 	check_eq(_combat().weapon(pid).id, "varinha")
 	var second: String = _combat().loadout(pid).weapons[1]
 	check(_send(pid, "combat.swap").ok, "não trocou")
-	check_eq(_combat().weapon(pid).id, second)
+	check_eq(_combat().held(pid).instance_id, second)
 	_send(pid, "combat.equip", {"weapon": "varinha", "slot": 1})
-	check_eq(_combat().loadout(pid).weapons, [second, "varinha"], "repetir a arma deveria inverter os espaços")
+	check_eq(_combat().loadout(pid).weapons, [second, _forge().find(pid, "varinha").instance_id], "repetir a arma deveria inverter os espaços")
+	check_eq(_send(pid, "combat.equip", {"weapon": "rifle", "slot": 0}).get("error"), "not_owned")
+	_forge().add_weapon(pid, "lancador", "compra")
+	_forge().add_weapon(pid, "besta", "compra")
 	_sheet(pid).progression.level = 1
 	check_eq(_send(pid, "combat.equip", {"weapon": "lancador", "slot": 0}).get("error"), "level_too_low")
 	check_eq(_send(pid, "combat.equip", {"weapon": "bazuca", "slot": 0}).get("error"), "unknown_weapon")
@@ -231,6 +239,7 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 	check_eq(_world().map.area, "arredores")
 	check(_combat().enemies.size() == WildMap.ENEMIES, "arredores sem criaturas")
 	for w in DataRegistry.list_ids("weapons"):
+		_forge().add_weapon(pid, w, "compra")
 		GameSession.submit_intent("combat.equip", {"weapon": w, "slot": 0})
 		_combat().spawn_enemy("morcego", _world().actor(pid).position + Vector2(-20, 0))
 		for i in 60:

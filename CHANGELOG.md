@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.80.0 — Ferraria: catálogo e ofício
+
+- A ferraria abriu. O balcão tem as abas Comprar, Fabricar e Receitas, com preço, comparação com a arma da mão, aviso de moedas insuficientes e confirmação antes de gastar.
+- 34 armas novas: 6 medievais, 6 mágicas, 6 tecnológicas, 12 cômicas e 4 de chefe. As 27 antigas não mudaram.
+- 25 materiais: 8 de região, 8 refinados e 9 de chefe. Por enquanto só o Ferro Bruto aparece no mundo; os outros esperam as regiões abrirem e a nota das expedições.
+- Ofício de ferreiro até o nível 20, separado do nível de aventura, com quatro missões do Ferreiro que liberam as raridades.
+- Cada arma agora tem dono. Personagem novo começa com duas; quem já jogava fica com uma de cada modelo antigo.
+- Criaturas deixam moedas e minério. Cada expedição vencida ensina uma receita de pergaminho.
+- A bolsa ganhou a aba Materiais, e a Forja do salão mostra só as armas que você tem.
+- `SAVE_SCHEMA_VERSION` 3, com migração das campanhas antigas. `PROTOCOL_VERSION` 6: os dois aparelhos precisam da v0.80.0.
+- O teste de fumaça conta 13 módulos.
+- Limitações: a arte das armas novas e dos materiais é provisória; fundir, vender, reparar e desmontar chegam nas próximas versões; a nota das expedições ainda não existe, então a missão Obra-Prima não termina.
+
 ## v0.42.0 — Cenário novo
 
 - Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.

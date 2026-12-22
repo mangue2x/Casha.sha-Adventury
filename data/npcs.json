@@ -627,10 +627,10 @@
           ]
         },
         "volta": {
-          "text": "Voltou! E com as duas canelas. A fornalha ainda está pegando temperatura.",
+          "text": "Voltou! E com as duas canelas. A fornalha está no ponto e o balcão, aberto.",
           "options": [
             {
-              "text": "O que vai dar para fazer aqui?",
+              "text": "O que dá para fazer aqui?",
               "goto": "oficio"
             },
             {
@@ -640,10 +640,212 @@
           ]
         },
         "oficio": {
-          "text": "Arma nova, arma melhorada e arma velha virando material. Assim que a fornalha esquentar, abro o balcão.",
+          "text": "Arma pronta para comprar, minério para levar e bigorna para quem quer aprender. Quanto mais você fabrica, mais o ofício ensina.",
           "options": [
             {
-              "text": "Vou esperar.",
+              "text": "E as armas raras?",
+              "goto": "raras"
+            },
+            {
+              "text": "Vou dar uma olhada.",
+              "goto": ""
+            }
+          ]
+        },
+        "raras": {
+          "text": "Rara, épica, lendária... Isso não se compra. Suba no ofício e fale comigo de novo, que eu digo o que falta.",
+          "options": [
+            {
+              "text": "Combinado.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_primeira_forja": {
+          "text": "Essas mãos já seguraram um martelo, {nome}? Traga 3 Ferros Brutos e eu ensino o começo.",
+          "options": [
+            {
+              "text": "Eu topo.",
+              "goto": "missao_minerio_aceita",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_minerio_aceita": {
+          "text": "As criaturas de fora da vila deixam minério quando caem. Se faltar paciência, eu vendo no balcão.",
+          "options": [
+            {
+              "text": "Volto já.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_minerio": {
+          "text": "Ainda faltam os 3 Ferros Brutos. Lá fora tem, e no balcão também.",
+          "options": [
+            {
+              "text": "Vou atrás.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_minerio_pronto": {
+          "text": "Bom peso! Passe para cá, que eu devolvo com troco.",
+          "options": [
+            {
+              "text": "Entregar 3 Ferros Brutos.",
+              "goto": "missao_forja_1",
+              "quest": "entregar"
+            },
+            {
+              "text": "Depois.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_forja_1": {
+          "text": "O balcão é seu. Escolha uma receita em Fabricar e bata até parecer com uma arma.",
+          "options": [
+            {
+              "text": "Mãos à obra.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_mostrar_forja": {
+          "text": "Deixe eu ver... Torta, mas tem personalidade. Está contratado, sem salário.",
+          "options": [
+            {
+              "text": "Obrigado, eu acho.",
+              "goto": "volta",
+              "quest": "concluir"
+            },
+            {
+              "text": "Já volto.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_metal_e_essencia": {
+          "text": "Seu martelo já canta no tom. Quer aprender a prender magia no metal? Primeiro, prática.",
+          "options": [
+            {
+              "text": "Quero aprender.",
+              "goto": "missao_forja_3",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_forja_3": {
+          "text": "Fabrique 3 armas, quaisquer. A mão decora o que a cabeça esquece.",
+          "options": [
+            {
+              "text": "Certo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_aco": {
+          "text": "Agora aço de verdade: refine 2 Aços da Vila no balcão e me traga.",
+          "options": [
+            {
+              "text": "Vou refinar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_aco_pronto": {
+          "text": "Isso é aço! Dê aqui, que a lição é esta: metal quente, essência fria, e corra.",
+          "options": [
+            {
+              "text": "Entregar 2 Aços da Vila.",
+              "goto": "volta",
+              "quest": "entregar"
+            },
+            {
+              "text": "Depois.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_duas_almas": {
+          "text": "Uma essência você já domina. Duas juntas brigam feito vizinho. Quer tentar?",
+          "options": [
+            {
+              "text": "Quero.",
+              "goto": "missao_fusao_rara",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_fusao_rara": {
+          "text": "Funda 2 armas raras e preste atenção no barulho. Depois a gente mistura.",
+          "options": [
+            {
+              "text": "Entendido.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_contar_fusao": {
+          "text": "Nenhuma explodiu? Então você está pronto para o nível épico.",
+          "options": [
+            {
+              "text": "Quase nenhuma.",
+              "goto": "volta",
+              "quest": "concluir"
+            },
+            {
+              "text": "Já volto.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_obra_prima": {
+          "text": "Só falta uma lição, e ela não cabe na bigorna. Traga a prova de uma expedição perfeita.",
+          "options": [
+            {
+              "text": "Eu trago.",
+              "goto": "missao_rank_s",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_rank_s": {
+          "text": "Vença o chefe de uma expedição com Rank S. Metal lendário só respeita quem não tropeça.",
+          "options": [
+            {
+              "text": "Deixa comigo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_ultima_licao": {
+          "text": "Rank S! Este martelo era do meu avô. Agora é seu, {nome}. Não use para quebrar castanha.",
+          "options": [
+            {
+              "text": "É uma honra.",
+              "goto": "volta",
+              "quest": "concluir"
+            },
+            {
+              "text": "Já volto.",
               "goto": ""
             }
           ]

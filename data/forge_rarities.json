@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "category": "forge_rarities",
+  "owner_agent": 5,
+  "note": "Raridades da Fusão Arcana. slots e coins foram aprovados. Os campos em pending são provisórios e esperam balanceamento. materials: gasto da fusão; essence: essências por elemento; boss_material: materiais de chefe exigidos; repair: moedas por ponto de durabilidade.",
+  "entries": [
+    {
+      "id": "comum",
+      "name": "Comum",
+      "order": 0,
+      "slots": 0,
+      "coins": 200,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "essence": 0,
+      "boss_material": 0,
+      "damage_pct": 5,
+      "durability": 300,
+      "sell": 60,
+      "repair": 0.1,
+      "xp": 25,
+      "color": "f4e7c9",
+      "pending": [
+        "materials",
+        "essence",
+        "damage_pct",
+        "durability",
+        "sell",
+        "repair",
+        "xp"
+      ]
+    },
+    {
+      "id": "rara",
+      "name": "Rara",
+      "order": 1,
+      "slots": 1,
+      "coins": 500,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "essence": 2,
+      "boss_material": 0,
+      "damage_pct": 10,
+      "durability": 400,
+      "sell": 150,
+      "repair": 0.2,
+      "xp": 45,
+      "color": "6fb7ee",
+      "pending": [
+        "materials",
+        "essence",
+        "damage_pct",
+        "durability",
+        "sell",
+        "repair",
+        "xp"
+      ]
+    },
+    {
+      "id": "epica",
+      "name": "Épica",
+      "order": 2,
+      "slots": 2,
+      "coins": 1000,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "essence": 3,
+      "boss_material": 0,
+      "damage_pct": 20,
+      "durability": 500,
+      "sell": 300,
+      "repair": 0.3,
+      "xp": 80,
+      "color": "b98cff",
+      "pending": [
+        "materials",
+        "essence",
+        "damage_pct",
+        "durability",
+        "sell",
+        "repair",
+        "xp"
+      ]
+    },
+    {
+      "id": "lendaria",
+      "name": "Lendária",
+      "order": 3,
+      "slots": 3,
+      "coins": 3000,
+      "materials": {
+        "aco_da_vila": 5
+      },
+      "essence": 5,
+      "boss_material": 1,
+      "damage_pct": 30,
+      "durability": 650,
+      "sell": 900,
+      "repair": 0.5,
+      "xp": 150,
+      "color": "ffcb54",
+      "pending": [
+        "materials",
+        "essence",
+        "damage_pct",
+        "durability",
+        "sell",
+        "repair",
+        "xp"
+      ]
+    }
+  ]
+}

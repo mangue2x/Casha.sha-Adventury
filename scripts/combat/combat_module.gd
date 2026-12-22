@@ -44,7 +44,7 @@ func _init() -> void:
 	title = "Combate e inimigos"
 	version = "0.30.0"
 	status = Status.WIP
-	dependencies = ["core", "character", "alchemy", "world"]
+	dependencies = ["core", "character", "alchemy", "world", "forge"]
 
 
 func setup() -> void:
@@ -71,25 +71,25 @@ func player(player_id: String) -> Dictionary:
 	return _players.get(player_id, {})
 
 
-## As duas armas equipadas e qual está na mão: {weapons: [a, b], active: 0}.
+## As duas armas equipadas, por instance_id, e qual está na mão:
+## {weapons: [a, b], active: 0}.
 func loadout(player_id: String) -> Dictionary:
 	var sheet: Dictionary = _character().sheet(player_id)
 	if sheet.is_empty():
 		return {}
-	var equipment: Dictionary = sheet.equipment
-	if not equipment.has("weapons"):
-		# As especialidades de origem têm o nome de uma arma de nível 1.
-		var first := str(sheet.identity.get("weapon_specialty", ""))
-		if not DataRegistry.has_def("weapons", first):
-			first = "espada"
-		equipment["weapons"] = [first, "espada" if first != "espada" else "pistola"]
-		equipment["active"] = 0
-	return equipment
+	_forge().prepare(sheet)
+	return sheet.equipment
+
+
+## Instância da arma na mão, como está guardada na ficha.
+func held(player_id: String) -> Dictionary:
+	var l := loadout(player_id)
+	return {} if l.is_empty() else _forge().find(player_id, l.weapons[int(l.active)])
 
 
 func weapon(player_id: String) -> Dictionary:
-	var l := loadout(player_id)
-	return {} if l.is_empty() else DataRegistry.get_def("weapons", l.weapons[int(l.active)])
+	var w := held(player_id)
+	return {} if w.is_empty() else _forge().stats(w)
 
 
 ## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
@@ -994,15 +994,18 @@ func _on_swap(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"player_id": intent.player_id, "equipment": l.duplicate(true)})
 
 
-## Coloca uma arma em um dos dois espaços. Se ela já estiver no outro, troca.
+## Coloca uma arma do jogador em um dos dois espaços. Se ela já estiver no
+## outro, troca. `weapon` é o instance_id ou o id do modelo.
 func _on_equip(intent: Dictionary) -> Dictionary:
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
-	var weapon_id := str(intent.payload.get("weapon", ""))
-	if not DataRegistry.has_def("weapons", weapon_id):
-		return Intent.fail("unknown_weapon")
-	if int(_character().sheet(intent.player_id).progression.level) < int(DataRegistry.get_def("weapons", weapon_id).min_level):
+	var asked := str(intent.payload.get("weapon", ""))
+	var owned: Dictionary = _forge().find(intent.player_id, asked)
+	if owned.is_empty():
+		return Intent.fail("not_owned" if DataRegistry.has_def("weapons", asked) else "unknown_weapon")
+	if int(_character().sheet(intent.player_id).progression.level) < int(_forge().stats(owned).min_level):
 		return Intent.fail("level_too_low")
+	var weapon_id: String = owned.instance_id
 	var raw: Variant = intent.payload.get("slot")
 	if typeof(raw) not in [TYPE_INT, TYPE_FLOAT] or int(raw) not in [0, 1]:
 		return Intent.fail("bad_slot")
@@ -1230,6 +1233,10 @@ func _alchemy_rules() -> Dictionary:
 
 func _alchemy() -> GameModule:
 	return ModuleRegistry.get_module("alchemy")
+
+
+func _forge() -> GameModule:
+	return ModuleRegistry.get_module("forge")
 
 
 func _world() -> GameModule:

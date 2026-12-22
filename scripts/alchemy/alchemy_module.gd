@@ -7,7 +7,7 @@ const SLOTS := 5
 ## Vaga do efeito da comida, que não conta como elixir.
 const FOOD_SLOT := SLOTS
 ## Categorias de data/ que cabem na bolsa. Os ids não se repetem entre elas.
-const ITEM_KINDS := ["ingredients", "fish", "foods", "tools"]
+const ITEM_KINDS := ["ingredients", "fish", "foods", "tools", "materials"]
 const NAME_MAX := 18
 const GATHER_RANGE := 26.0
 const FLASKS := ["redondo", "alto", "quadrado"]
@@ -87,6 +87,8 @@ static func item_icon(def_id: String) -> Texture2D:
 			path = "vila/pesca/" + def_id
 		"foods":
 			path = "foods/" + def_id
+		"materials":
+			path = "materials/" + def_id
 		"tools":
 			path = item_def(def_id).icon
 	return load("res://assets/%s.png" % path)

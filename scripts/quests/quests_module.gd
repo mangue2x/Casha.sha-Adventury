@@ -17,7 +17,7 @@ func _init() -> void:
 	title = "História e quests"
 	version = "0.6.0"
 	status = Status.WIP
-	dependencies = ["core", "character", "world"]
+	dependencies = ["core", "character", "world", "forge"]
 
 
 func setup() -> void:
@@ -28,6 +28,8 @@ func setup() -> void:
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
 	EventBus.expedition_completed.connect(_on_expedition_completed)
+	EventBus.expedition_ranked.connect(_on_expedition_ranked)
+	EventBus.weapon_forged.connect(_on_weapon_forged)
 
 
 func reputation(player_id: String, region_id: String) -> int:
@@ -69,9 +71,11 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 	return DataRegistry.get_def("quests", quest_id).steps[int(progress.step)]
 
 
-## Ainda não terminou e a missão anterior, se houver, já terminou.
+## Ainda não terminou, a missão anterior, se houver, já terminou, e o ofício de
+## ferreiro chegou ao nível pedido.
 func is_open(player_id: String, quest: Dictionary) -> bool:
-	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires))
+	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
+		and _forge().smith_level(player_id) >= int(quest.get("smith_level", 1))
 
 
 ## Missões por fazer: primeiro as que estão em andamento, depois as que esperam
@@ -96,7 +100,7 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"visitar", "conversar":
 			made = progress.get("seen", []).size()
 			total = step.targets.size()
-		"derrotar", "pescar":
+		"derrotar", "pescar", "forjar":
 			made = int(progress.get("count", 0))
 	return str(step.text) + (" (%d/%d)" % [made, total] if total > 1 else "")
 
@@ -158,6 +162,25 @@ func _on_fish_caught(player_id: String, fish_id: String) -> void:
 			_add_count(player_id, quest_id, step)
 
 
+## `rarity`, opcional, pede uma arma fundida dessa raridade ou melhor.
+func _on_weapon_forged(player_id: String, weapon: Dictionary) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "forjar" and _rarity_order(weapon.get("rarity", "")) >= _rarity_order(step.get("rarity", "")):
+			_add_count(player_id, quest_id, step)
+
+
+func _rarity_order(rarity: String) -> int:
+	return int(DataRegistry.get_def("forge_rarities", rarity).get("order", -1))
+
+
+func _on_expedition_ranked(player_id: String, _expedition_id: String, rank: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "ranque" and step.rank == rank:
+			_add_count(player_id, quest_id, step)
+
+
 func _add_count(player_id: String, quest_id: String, step: Dictionary) -> void:
 	var progress: Dictionary = _quests_of(player_id)[quest_id]
 	progress["count"] = int(progress.get("count", 0)) + 1
@@ -205,6 +228,7 @@ func _reward(player_id: String, quest: Dictionary) -> void:
 	for item: String in quest.rewards.items:
 		_alchemy().add_item(player_id, item, int(quest.rewards.items[item]))
 	_add_reputation(player_id, int(quest.rewards.reputation))
+	_forge().reward(player_id, quest.rewards)
 	var memory := {"id": quest.id, "text": quest.memory}
 	_character().sheet(player_id).journal.memories.append(memory)
 	EventBus.memory_recorded.emit(quest.id)
@@ -362,6 +386,10 @@ func _world() -> GameModule:
 	return ModuleRegistry.get_module("world")
 
 
+func _forge() -> GameModule:
+	return ModuleRegistry.get_module("forge")
+
+
 func self_test() -> PackedStringArray:
 	var errs := PackedStringArray()
 	for npc in DataRegistry.list_defs("npcs"):
@@ -378,6 +406,9 @@ func self_test() -> PackedStringArray:
 		var nodes: Dictionary = DataRegistry.get_def("npcs", quest.giver).get("nodes", {})
 		if quest.has("requires") and not DataRegistry.has_def("quests", quest.requires):
 			errs.append("missão %s depende de uma que não existe" % quest.id)
+		for recipe: String in quest.rewards.get("recipes", []):
+			if not DataRegistry.has_def("recipes", recipe):
+				errs.append("missão %s ensina %s, que não existe" % [quest.id, recipe])
 		if not nodes.has(_invite_node(quest)):
 			errs.append("missão %s sem conversa inicial" % quest.id)
 		for step: Dictionary in quest.steps:
@@ -394,6 +425,8 @@ func self_test() -> PackedStringArray:
 						errs.append("missão %s com alvo inexistente: %s" % [quest.id, target])
 			if step.kind == "derrotar" and not DataRegistry.has_def("enemies", step.target):
 				errs.append("missão %s com alvo inexistente" % quest.id)
+			if step.has("rarity") and not DataRegistry.has_def("forge_rarities", step.rarity):
+				errs.append("missão %s com raridade inexistente" % quest.id)
 			if step.kind == "vincular" and not DataRegistry.has_def("companions", step.species):
 				errs.append("missão %s com Primordial inexistente" % quest.id)
 	return errs

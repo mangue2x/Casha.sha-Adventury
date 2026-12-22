@@ -665,34 +665,45 @@ func next_cloth() -> void:
 				show_sheet())
 
 
-## Forja: escolhe as duas armas que vão para a aventura.
-func show_weapons(selected := "") -> void:
+## Forja: escolhe as duas armas que vão para a aventura. `selected` é uma arma
+## do jogador: instance_id ou id do modelo.
+func show_weapons(selected := "", page := -1) -> void:
 	for child in popup.get_children():
 		child.queue_free()
-	var equipped: Array = ModuleRegistry.get_module("combat").loadout(GameSession.local_player_id).weapons
-	if selected == "":
-		selected = equipped[0]
+	var pid := GameSession.local_player_id
+	var combat := ModuleRegistry.get_module("combat")
+	var forge := ModuleRegistry.get_module("forge")
+	var equipped: Array = combat.loadout(pid).weapons
+	var owned: Array = forge.weapons(pid)
+	var chosen: Dictionary = forge.find(pid, selected)
+	if chosen.is_empty():
+		chosen = forge.find(pid, equipped[0])
+	var pages := ceili(owned.size() / 27.0)
+	page = clampi(page if page >= 0 else int(owned.find(chosen) / 27.0), 0, pages - 1)
 	var level := int(_sheet().progression.level)
-	paragraph("Forja: toque na arma e escolha o espaço.", Vector2(40, 16), Vector2(560, 20), popup)
+	paragraph("Forja: toque na arma e escolha o espaço.", Vector2(40, 16), Vector2(460, 20), popup)
+	if pages > 1:
+		button("Mais %d/%d" % [page + 1, pages], Vector2(510, 8), Vector2(90, 30), show_weapons.bind(chosen.instance_id, (page + 1) % pages), popup)
 	var i := 0
-	for w in DataRegistry.list_defs("weapons"):
-		var b := button("", Vector2(40 + i % 9 * 62, 42 + int(i / 9.0) * 50), Vector2(58, 46), show_weapons.bind(w.id), popup)
+	for owned_weapon: Dictionary in owned.slice(page * 27, (page + 1) * 27):
+		var look: Dictionary = forge.stats(owned_weapon)
+		var b := button("", Vector2(40 + i % 9 * 62, 42 + int(i / 9.0) * 50), Vector2(58, 46), show_weapons.bind(owned_weapon.instance_id, page), popup)
 		var icon := TextureRect.new()
-		icon.texture = load("res://assets/weapons/mao/%s.png" % w.sprite)
+		icon.texture = ForgePanel.weapon_icon(look)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.position = Vector2(13, 7)
 		icon.size = Vector2(32, 32)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if int(w.min_level) > level:
+		if int(look.min_level) > level:
 			icon.modulate = Color(0.3, 0.3, 0.35)
 		b.add_child(icon)
-		if w.id == selected:
+		if owned_weapon.instance_id == chosen.instance_id:
 			b.add_theme_stylebox_override("normal", box("foco"))
 		i += 1
-	var w := DataRegistry.get_def("weapons", selected)
+	var w: Dictionary = forge.stats(chosen)
 	var locked := int(w.min_level) > level
 	var damage := CharacterRules.hearts_text(int(w.damage)) + (" x%d" % int(w.pellets) if int(w.pellets) > 1 else "")
-	var mastery: int = ModuleRegistry.get_module("combat").mastery_level(GameSession.local_player_id, w.category)
+	var mastery: int = combat.mastery_level(pid, w.category)
 	var skill := DataRegistry.get_def("balance", "maestria")
 	paragraph("%s%s\n%s\nDano %s  Alcance %d  Tempo %.1f s%s\nMaestria em %s: %d de %d (+%d%%)" % [w.name,
 		"   (nível %d)" % int(w.min_level) if locked else "", w.description,
@@ -701,9 +712,9 @@ func show_weapons(selected := "") -> void:
 		skill.names[w.category], mastery, skill.wins.size(), mastery * int(skill.pct)],
 		Vector2(40, 196), Vector2(560, 100), popup)
 	for slot in 2:
-		var here: bool = equipped[slot] == selected
+		var here: bool = equipped[slot] == chosen.instance_id
 		var b := button("Em uso" if here else "Arma %d" % (slot + 1), Vector2(40 + slot * 170, 304),
-			Vector2(160, 36), equip_weapon.bind(selected, slot), popup)
+			Vector2(160, 36), equip_weapon.bind(chosen.instance_id, slot), popup)
 		b.disabled = here or locked
 	button("Técnicas", Vector2(376, 304), Vector2(106, 36), show_specs, popup)
 	button("Fechar", Vector2(488, 304), Vector2(112, 36), close_popup, popup).grab_focus()

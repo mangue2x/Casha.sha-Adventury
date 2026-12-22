@@ -6,7 +6,7 @@ extends PagePanel
 ## módulo de alquimia.
 
 const TABS := {"pocoes": "Poções", "ingredientes": "Ingredientes", "grimorio": "Grimório", "peixes": "Peixes",
-	"comidas": "Comidas"}
+	"comidas": "Comidas", "materiais": "Materiais"}
 const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const ERRORS := {
 	"not_enough_ingredients": "Faltam ingredientes.",
@@ -61,8 +61,9 @@ func refresh() -> void:
 	super()
 	var x := 16
 	for id: String in TABS:
-		_button(TABS[id], Rect2(x, 8, 100, 32), show_tab.bind(id), id == tab)
-		x += 102
+		var width := 104 if id == "ingredientes" else 79
+		_button(TABS[id], Rect2(x, 8, width, 32), show_tab.bind(id), id == tab)
+		x += width + 2
 	_button("Fechar", Rect2(530, 8, 94, 32), close)
 	match tab:
 		"pocoes":
@@ -75,6 +76,8 @@ func refresh() -> void:
 			_draw_fish()
 		"comidas":
 			_draw_foods()
+		"materiais":
+			_draw_materials()
 
 
 # --- Poções
@@ -322,6 +325,22 @@ func _draw_foods() -> void:
 		y += 52
 	_text(message if message != "" else "Cozinhe no fogareiro da cabana do pescador. Uma comida faz efeito por vez.",
 		Rect2(20, 324, 600, 16), _page, 8, GOLD)
+
+
+## Só os materiais que o jogador tem.
+func _draw_materials() -> void:
+	var i := 0
+	for m in DataRegistry.list_defs("materials"):
+		var amount: int = _alchemy.count(_pid, m.id)
+		if amount == 0:
+			continue
+		var pos := Vector2(20 + i % 2 * 304, 50 + int(i / 2.0) * 34)
+		_icon(_alchemy.item_icon(m.id), Rect2(pos, Vector2(24, 24)))
+		_text("%s x%d" % [m.name, amount], Rect2(pos + Vector2(32, 0), Vector2(266, 12)), _page, 8, GOLD)
+		_text(m.text, Rect2(pos + Vector2(32, 13), Vector2(266, 12)), _page, 8)
+		i += 1
+	_text("Materiais viram armas na ferraria da vila." if i > 0 else "Nenhum material ainda. Criaturas deixam minério, e a ferraria vende.",
+		Rect2(20, 334, 600, 16), _page, 8, GOLD)
 
 
 static func food_text(food: Dictionary) -> String:

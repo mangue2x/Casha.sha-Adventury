@@ -6,14 +6,14 @@ extends RefCounted
 ## (ver docs/CONTRACTS.md e scripts/save/save_migrations.gd).
 
 ## Versão do jogo exibida ao jogador e checada no lobby.
-const GAME_VERSION := "0.42.0"
+const GAME_VERSION := "0.80.0"
 ## Versão do formato dos saves (envelope + conteúdo).
-const SAVE_SCHEMA_VERSION := 2
+const SAVE_SCHEMA_VERSION := 3
 ## Versão do gerador procedural (Módulo 04). Seeds só reproduzem o mesmo mundo
 ## com a mesma versão do gerador.
 const GENERATOR_VERSION := 3
 ## Versão do protocolo de rede (Módulo 02). Host recusa clientes divergentes.
-const PROTOCOL_VERSION := 4
+const PROTOCOL_VERSION := 6
 ## Versão dos arquivos em data/*.json.
 const DATA_SCHEMA_VERSION := 1
 
@@ -64,7 +64,8 @@ static func new_player_save(campaign_id: String, player_id: String) -> Dictionar
 		# Módulo 03 — XP, nível, atributos, maestria.
 		"progression": {"level": 1, "xp": 0, "attributes": {}, "mastery": {}},
 		# Módulo 05 — itens como INSTÂNCIAS (instance_id + def_id + estado).
-		"inventory": {"items": [], "shortcuts": []},
+		# Módulo 11 — weapons: uma instância por arma; equipment.weapons aponta para elas.
+		"inventory": {"items": [], "shortcuts": [], "weapons": []},
 		"equipment": {},
 		"grimoire": {"recipes": []},
 		"active_effects": [],

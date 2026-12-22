@@ -144,6 +144,7 @@ func test_robot_body_grows_and_goes_back() -> void:
 
 func test_overtime_doubles_shots_then_tires() -> void:
 	var pid := _enter("clt")
+	ModuleRegistry.get_module("forge").add_weapon(pid, "besta", "compra")
 	check(_send(pid, "combat.equip", {"weapon": "besta", "slot": 0}).ok, "besta")
 	_mod("combat").spawn_enemy("slime", _pos(pid) + Vector2(-60, 0))
 	_send(pid, "combat.power")

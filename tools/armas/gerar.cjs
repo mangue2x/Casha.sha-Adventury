@@ -115,3 +115,67 @@ for (const [id, [source, order]] of Object.entries(SHOTS)) {
   for (let i = 0; i < from.length; i += 4) order.forEach((channel, k) => { im.px[i + k] = from[i + channel]; });
   save(DIR + "projeteis/" + id + ".png", im);
 }
+
+// Ids que já têm arte própria: o gerador não os sobrescreve.
+const FINAL = [];
+// Armas da Ferraria (v0.80): provisórias, com o desenho de uma arma antiga em
+// outra cor, até a arte própria chegar. [arma de origem, giro da cor em graus].
+const PROVISIONAL = {
+  espadao_artur: ["espada", 200], foice_sombria: ["machado", 260], maca_real: ["martelo", 40], laminas_gemeas: ["adaga", 150],
+  maca_giratoria: ["martelo", 330], katana_vento: ["cimitarra", 150], orbe_solar: ["catalisador", 60], cajado_glacial: ["cajado", 20],
+  harpa_celestial: ["grimorio", 130], cartas_destino: ["grimorio", 80], lanterna_espiritos: ["catalisador", 230], violino_caos: ["grimorio", 290],
+  disparador_plasma: ["pistola", 170], sabre_eletrico: ["espada", 60], punho_mecanico: ["manopla", 200], congelador_portatil: ["escopeta", 190],
+  drone_sentinela: ["submetralhadora", 90], canhao_gravitacional: ["lancador", 260], alpercata_sertao: ["chinelo", 200],
+  som_automotivo: ["lancador", 330], cuscuzeira_suprema: ["panela", 40], sombrinha_frevo: ["vassoura", 280], bacalhau_encantado: ["peixe", 330],
+  pandeiro_aperreio: ["manopla", 40], pau_selfie: ["lanca", 300], controle_remoto: ["pistola", 280], caranguejo_briga: ["manopla", 15],
+  ventilador_sertao: ["submetralhadora", 190], celular_chefia: ["grimorio", 200], banana_bumerangue: ["besta", 50],
+  orbe_pai_sombras: ["catalisador", 270], chicote_fios_negros: ["lanca", 250], cetro_rainha_macaca: ["cajado", 290], martelo_obelisco: ["martelo", 120],
+};
+// Gira a cor (matriz de matiz) e dá um banho leve nos cinzas, para o metal também mudar.
+function tint(im, degrees) {
+  const a = degrees * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), out = image(im.w, im.h);
+  const wash = [0, 1, 2].map((k) => 128 + 127 * Math.cos(a - k * 2 * Math.PI / 3));
+  for (let i = 0; i < im.px.length; i += 4) {
+    const [r, g, b] = im.px.subarray(i, i + 3);
+    if (!im.px[i + 3]) continue;
+    const turned = [
+      (0.299 + 0.701 * c + 0.168 * s) * r + (0.587 - 0.587 * c + 0.33 * s) * g + (0.114 - 0.114 * c - 0.497 * s) * b,
+      (0.299 - 0.299 * c - 0.328 * s) * r + (0.587 + 0.413 * c + 0.035 * s) * g + (0.114 - 0.114 * c + 0.292 * s) * b,
+      (0.299 - 0.3 * c + 1.25 * s) * r + (0.587 - 0.588 * c - 1.05 * s) * g + (0.114 + 0.886 * c - 0.203 * s) * b];
+    const light = (r + g + b) / 765, mix = r + g + b < 130 ? 0 : 0.35;
+    turned.forEach((v, k) => { out.px[i + k] = Math.max(0, Math.min(255, Math.round(v * (1 - mix) + wash[k] * light * 1.3 * mix))); });
+    out.px[i + 3] = im.px[i + 3];
+  }
+  return out;
+}
+for (const [id, [source, hue]] of Object.entries(PROVISIONAL)) for (const folder of ["mao/", "ataque/", "projeteis/"])
+  if (!FINAL.includes(id) && fs.existsSync(DIR + folder + source + ".png")) save(DIR + folder + id + ".png", tint(load(DIR + folder + source + ".png"), hue));
+
+// Materiais (16x16): minério, barra e troféu de chefe. 1 a 4 vão do claro ao escuro.
+const SHAPES = {
+  minerio: ["......33", "....332233", "...32112234", "..3211222334", ".32122332234", ".32223112334", ".33232122344", "..3332223344", "...444433444"],
+  barra: ["....22222222", "...2111111123", "..21111111233", ".222222222333", ".233333332334", ".23333333234", ".2333333324", ".444444444"],
+  trofeu: ["......11", ".....1221", "....122223", "...12211223", "..1221122233", "...22222233", "....222333", ".....2333", "......34"],
+};
+const MATERIALS = {
+  ferro_bruto: ["minerio", "aebed5"], aco_da_vila: ["barra", "c4d4ea"], cristal_sombrio: ["minerio", "8a5bb8"], cristal_da_meia_noite: ["barra", "6a3fb0"],
+  madeira_ancestral: ["minerio", "a9744a"], cerne_ancestral: ["barra", "c98a4a"], perola_abissal: ["minerio", "3f8fd6"], perola_das_mares: ["barra", "8fd6ee"],
+  pedra_ressonancia: ["minerio", "ee7fae"], diapasao_vivo: ["barra", "ff9ac4"], nucleo_eletrico: ["minerio", "f0c341"], nucleo_estavel: ["barra", "ffe27a"],
+  metal_corrompido: ["minerio", "6b5a78"], metal_domado: ["barra", "8f7aa6"], fragmento_primordial: ["minerio", "f4f0c9"], luz_primordial_pura: ["barra", "fffbe0"],
+  essencia_nevoa: ["trofeu", "b9b6d8"], fragmento_manto: ["trofeu", "5a4a8a"], nucleo_nebuloso: ["trofeu", "8f6aff"], mecha_encantada: ["trofeu", "7a4a5c"],
+  cristal_furia: ["trofeu", "e2405a"], tranca_ancestral: ["trofeu", "c9557a"], gosma_real: ["trofeu", "7ac94a"], banana_dourada: ["trofeu", "ffcb54"],
+  coroa_macaca: ["trofeu", "ff9a3a"],
+};
+const SHADE = { 1: 1.3, 2: 1, 3: 0.72, 4: 0.5 };
+fs.mkdirSync("assets/materials", { recursive: true });
+for (const [id, [shape, hex]] of Object.entries(MATERIALS)) {
+  if (FINAL.includes(id)) continue;
+  const im = image(16, 16), base = [...Buffer.from(hex, "hex")], edge = [];
+  SHAPES[shape].forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== ".") put(im, x + 1, y + 3, [...base.map((v) => Math.min(255, Math.round(v * SHADE[ch]))), 255]);
+  }));
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++)
+    if (!get(im, x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => get(im, x + dx, y + dy))) edge.push([x, y]);
+  edge.forEach(([x, y]) => put(im, x, y, rgba(COLORS.O)));
+  save("assets/materials/" + id + ".png", im);
+}

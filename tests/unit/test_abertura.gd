@@ -56,9 +56,10 @@ func test_title_to_character_sheet() -> void:
 		scene.player_pos = scene.STATIONS[3].pos + Vector2(0, 24)
 		scene.interact()
 		for w in DataRegistry.list_ids("weapons"):
+			ModuleRegistry.get_module("forge").add_weapon(pid, w, "compra")
 			scene.show_weapons(w)
 		scene.equip_weapon("varinha", 0)
-		check_eq(character.sheet(pid).equipment.weapons[0], "varinha", "a forja não trocou a arma")
+		check_eq(ModuleRegistry.get_module("combat").weapon(pid).id, "varinha", "a forja não trocou a arma")
 		scene.close_popup()
 		for i: int in [1, 2, 4]:  # baú, alquimia e missões
 			scene.player_pos = scene.STATIONS[i].pos + Vector2(0, 24)

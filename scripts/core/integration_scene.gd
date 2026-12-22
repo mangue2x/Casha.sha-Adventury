@@ -179,8 +179,8 @@ func _run_smoke() -> void:
 	var fails := PackedStringArray()
 	if not ModuleRegistry.errors().is_empty():
 		fails.append("registry: %s" % ModuleRegistry.errors())
-	if ModuleRegistry.report().size() != 12:
-		fails.append("esperados 12 módulos")
+	if ModuleRegistry.report().size() != 13:
+		fails.append("esperados 13 módulos")
 	var t := ModuleRegistry.run_self_tests()
 	for id in t:
 		if not t[id].is_empty():

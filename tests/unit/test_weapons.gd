@@ -16,6 +16,7 @@ func _combat() -> GameModule:
 func _enter(weapon: String) -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	_mod("forge").add_weapon(pid, weapon, "compra")
 	for intent: Array in [["character.perform_ritual", {"name": "Zefa", "lineage": "clt"}], ["combat.equip", {"weapon": weapon, "slot": 0}]]:
 		_seq += 1
 		check(GameSession.receive_remote_intent(Intent.make(intent[0], pid, _seq, intent[1]), pid).ok, intent[0])
@@ -58,7 +59,7 @@ func test_first_weapon_matches_the_class_and_level() -> void:
 		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 		_mod("character").sheet(pid).identity = {"weapon_specialty": specialty}
-		var weapons: Array = _combat().loadout(pid).weapons
+		var weapons: Array = _combat().loadout(pid).weapons.map(func(i: String) -> String: return _mod("forge").find(pid, i).def_id)
 		check_eq(weapons[0], specialty if specialty != "" else "espada")
 		check(weapons[0] != weapons[1], "duas armas iguais")
 		for w: String in weapons:

@@ -10,6 +10,7 @@ const MANIFEST := [
 	"res://scripts/alchemy/alchemy_module.gd",
 	"res://scripts/fishing/fishing_module.gd",
 	"res://scripts/shops/shops_module.gd",
+	"res://scripts/forge/forge_module.gd",
 	"res://scripts/combat/combat_module.gd",
 	"res://scripts/companions/companions_module.gd",
 	"res://scripts/quests/quests_module.gd",

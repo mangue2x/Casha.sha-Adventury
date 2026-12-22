@@ -18,6 +18,7 @@ var ground: Node2D:
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _world: GameModule = ModuleRegistry.get_module("world")
+var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _nodes: Dictionary = {}
 var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
@@ -152,7 +153,7 @@ func _show_fact(fact: Dictionary) -> void:
 		"notice":
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
-			_text("+%d %s" % [fact.amount, DataRegistry.get_def("ingredients", fact.item).name],
+			_text("+%d %s" % [fact.amount, _alchemy.item_def(fact.item).get("name", fact.item)],
 				fact.pos + Vector2(0, -10), Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))

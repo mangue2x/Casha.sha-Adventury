@@ -410,6 +410,9 @@ func enter_place(id: String) -> void:
 	if place.kind == "alquimia":
 		open_inventory()
 		return
+	if place.kind == "ferraria":
+		_open_page(ForgePanel.new())
+		return
 	if place.kind == "pesca":
 		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
 		return

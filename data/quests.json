@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "quests",
   "owner_agent": 8,
-  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova.",
+  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. rewards aceita também coins, smith_xp, recipes e rarity.",
   "entries": [
     {
       "id": "boas_vindas",
@@ -211,6 +211,142 @@
         "reputation": 3
       },
       "memory": "A peixada deu para a rua inteira. Seu Toin repetiu três vezes."
+    },
+    {
+      "id": "primeira_forja",
+      "name": "Primeira Forja",
+      "type": "secundaria",
+      "giver": "ferreiro",
+      "steps": [
+        {
+          "id": "minerio",
+          "kind": "entregar",
+          "item": "ferro_bruto",
+          "amount": 3,
+          "gives": {
+            "ferro_bruto": 6
+          },
+          "text": "Leve 3 Ferros Brutos ao Ferreiro. Criaturas deixam, e ele também vende."
+        },
+        {
+          "id": "forja_1",
+          "kind": "forjar",
+          "amount": 1,
+          "text": "Fabrique uma arma no balcão da ferraria."
+        },
+        {
+          "id": "mostrar_forja",
+          "kind": "falar",
+          "text": "Mostre sua primeira arma ao Ferreiro."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "ferro_bruto": 4
+        },
+        "reputation": 2,
+        "coins": 80,
+        "smith_xp": 30
+      },
+      "memory": "A primeira arma saiu torta. O Ferreiro disse que é estilo."
+    },
+    {
+      "id": "metal_e_essencia",
+      "name": "Metal e Essência",
+      "type": "secundaria",
+      "giver": "ferreiro",
+      "requires": "primeira_forja",
+      "smith_level": 5,
+      "steps": [
+        {
+          "id": "forja_3",
+          "kind": "forjar",
+          "amount": 3,
+          "text": "Fabrique 3 armas na ferraria."
+        },
+        {
+          "id": "aco",
+          "kind": "entregar",
+          "item": "aco_da_vila",
+          "amount": 2,
+          "text": "Leve 2 Aços da Vila ao Ferreiro. Refine no balcão."
+        }
+      ],
+      "rewards": {
+        "xp": 200,
+        "items": {},
+        "reputation": 3,
+        "coins": 200,
+        "smith_xp": 40,
+        "rarity": "rara"
+      },
+      "memory": "O Ferreiro ensinou a prender uma essência no metal. Só queimou uma sobrancelha."
+    },
+    {
+      "id": "duas_almas",
+      "name": "Duas Almas",
+      "type": "secundaria",
+      "giver": "ferreiro",
+      "requires": "metal_e_essencia",
+      "smith_level": 12,
+      "steps": [
+        {
+          "id": "fusao_rara",
+          "kind": "forjar",
+          "amount": 2,
+          "rarity": "rara",
+          "text": "Funda 2 armas raras."
+        },
+        {
+          "id": "contar_fusao",
+          "kind": "falar",
+          "text": "Conte ao Ferreiro como foi."
+        }
+      ],
+      "rewards": {
+        "xp": 500,
+        "items": {},
+        "reputation": 4,
+        "coins": 400,
+        "smith_xp": 80,
+        "rarity": "epica",
+        "recipes": [
+          "receita_martelo_obelisco"
+        ]
+      },
+      "memory": "Duas essências na mesma lâmina, e nenhuma pediu divórcio."
+    },
+    {
+      "id": "obra_prima",
+      "name": "Obra-Prima",
+      "type": "secundaria",
+      "giver": "ferreiro",
+      "requires": "duas_almas",
+      "smith_level": 20,
+      "steps": [
+        {
+          "id": "rank_s",
+          "kind": "ranque",
+          "rank": "S",
+          "amount": 1,
+          "text": "Vença o chefe de uma expedição com Rank S."
+        },
+        {
+          "id": "ultima_licao",
+          "kind": "falar",
+          "text": "Volte ao Ferreiro para a última lição."
+        }
+      ],
+      "rewards": {
+        "xp": 1500,
+        "items": {},
+        "reputation": 6,
+        "coins": 1000,
+        "smith_xp": 0,
+        "rarity": "lendaria"
+      },
+      "memory": "O Ferreiro entregou o martelo do avô. Ele nunca tinha emprestado nem a régua."
     }
   ]
 }

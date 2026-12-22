@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "category": "materials",
+  "owner_agent": 5,
+  "note": "Materiais de fabricação. kind: regiao, refinado ou chefe. region vazia vale em qualquer região. price: venda; buy: compra (0 não se compra). available: false enquanto a região não existe no jogo. drop_pct: chance por criatura vencida. refine: de que material sai, quanto gasta e o nível de ferreiro. ranks: rank da expedição que entrega o material do chefe. Preços e chances pendentes de balanceamento. Arte em assets/materials.",
+  "entries": [
+    {
+      "id": "ferro_bruto",
+      "name": "Ferro Bruto",
+      "text": "Pesado e honesto.",
+      "kind": "regiao",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 8,
+      "buy": 30,
+      "available": true,
+      "drop_pct": 45
+    },
+    {
+      "id": "aco_da_vila",
+      "name": "Aço da Vila",
+      "text": "Ferro que levou bronca até endireitar.",
+      "kind": "refinado",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 24,
+      "buy": 0,
+      "available": true,
+      "refine": {
+        "from": "ferro_bruto",
+        "amount": 3,
+        "coins": 16,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "cristal_sombrio",
+      "name": "Cristal Sombrio",
+      "text": "Guarda um pouco da noite de Tarabajira.",
+      "kind": "regiao",
+      "region": "tarabajira",
+      "element": [
+        "sombra"
+      ],
+      "price": 14,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 35
+    },
+    {
+      "id": "cristal_da_meia_noite",
+      "name": "Cristal da Meia-Noite",
+      "text": "Tão escuro que a luz pede licença.",
+      "kind": "refinado",
+      "region": "tarabajira",
+      "element": [
+        "sombra"
+      ],
+      "price": 42,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "cristal_sombrio",
+        "amount": 3,
+        "coins": 28,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "madeira_ancestral",
+      "name": "Madeira Ancestral",
+      "text": "Conta histórias se você souber ouvir.",
+      "kind": "regiao",
+      "region": "ingaratus",
+      "element": [
+        "natureza"
+      ],
+      "price": 16,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 35
+    },
+    {
+      "id": "cerne_ancestral",
+      "name": "Cerne Ancestral",
+      "text": "O coração da árvore mais velha.",
+      "kind": "refinado",
+      "region": "ingaratus",
+      "element": [
+        "natureza"
+      ],
+      "price": 48,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "madeira_ancestral",
+        "amount": 3,
+        "coins": 32,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "perola_abissal",
+      "name": "Pérola Abissal",
+      "text": "Veio de onde nem peixe vai.",
+      "kind": "regiao",
+      "region": "consetion",
+      "element": [
+        "agua"
+      ],
+      "price": 18,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 30
+    },
+    {
+      "id": "perola_das_mares",
+      "name": "Pérola das Marés",
+      "text": "Sobe e desce junto com o mar.",
+      "kind": "refinado",
+      "region": "consetion",
+      "element": [
+        "agua"
+      ],
+      "price": 54,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "perola_abissal",
+        "amount": 3,
+        "coins": 36,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "pedra_ressonancia",
+      "name": "Pedra da Ressonância",
+      "text": "Zumbe no ritmo da festa.",
+      "kind": "regiao",
+      "region": "ohbela_city",
+      "element": [
+        "som"
+      ],
+      "price": 18,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 30
+    },
+    {
+      "id": "diapasao_vivo",
+      "name": "Diapasão Vivo",
+      "text": "Responde quando você assobia.",
+      "kind": "refinado",
+      "region": "ohbela_city",
+      "element": [
+        "som"
+      ],
+      "price": 54,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "pedra_ressonancia",
+        "amount": 3,
+        "coins": 36,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "nucleo_eletrico",
+      "name": "Núcleo Elétrico",
+      "text": "Não lamba.",
+      "kind": "regiao",
+      "region": "hellcity",
+      "element": [
+        "eletricidade"
+      ],
+      "price": 22,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 28
+    },
+    {
+      "id": "nucleo_estavel",
+      "name": "Núcleo Estável",
+      "text": "Só dá choque em quem merece.",
+      "kind": "refinado",
+      "region": "hellcity",
+      "element": [
+        "eletricidade"
+      ],
+      "price": 66,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "nucleo_eletrico",
+        "amount": 3,
+        "coins": 44,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "metal_corrompido",
+      "name": "Metal Corrompido",
+      "text": "Enferruja de propósito.",
+      "kind": "regiao",
+      "region": "jangateros",
+      "element": [
+        "sombra",
+        "metal"
+      ],
+      "price": 26,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 25
+    },
+    {
+      "id": "metal_domado",
+      "name": "Metal Domado",
+      "text": "Ainda resmunga, mas obedece.",
+      "kind": "refinado",
+      "region": "jangateros",
+      "element": [
+        "sombra",
+        "metal"
+      ],
+      "price": 78,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "metal_corrompido",
+        "amount": 3,
+        "coins": 52,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "fragmento_primordial",
+      "name": "Fragmento Primordial",
+      "text": "Um pedaço da primeira manhã.",
+      "kind": "regiao",
+      "region": "itaseaca",
+      "element": [
+        "luz_primordial"
+      ],
+      "price": 32,
+      "buy": 0,
+      "available": false,
+      "drop_pct": 20
+    },
+    {
+      "id": "luz_primordial_pura",
+      "name": "Luz Primordial Pura",
+      "text": "Aquece sem queimar.",
+      "kind": "refinado",
+      "region": "itaseaca",
+      "element": [
+        "luz_primordial"
+      ],
+      "price": 96,
+      "buy": 0,
+      "available": false,
+      "refine": {
+        "from": "fragmento_primordial",
+        "amount": 3,
+        "coins": 64,
+        "smith_level": 3
+      }
+    },
+    {
+      "id": "essencia_nevoa",
+      "name": "Essência de Névoa",
+      "text": "Escapa do vidro quando ninguém olha.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 25,
+      "buy": 0,
+      "available": true,
+      "boss": "renato",
+      "ranks": [
+        "D",
+        "C"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "fragmento_manto",
+      "name": "Fragmento do Manto",
+      "text": "Frio nas bordas, quente no meio.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 60,
+      "buy": 0,
+      "available": true,
+      "boss": "renato",
+      "ranks": [
+        "B",
+        "A"
+      ],
+      "tier": 2
+    },
+    {
+      "id": "nucleo_nebuloso",
+      "name": "Núcleo Nebuloso",
+      "text": "O que sobra quando a névoa admite a derrota.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 150,
+      "buy": 0,
+      "available": true,
+      "boss": "renato",
+      "ranks": [
+        "S"
+      ],
+      "tier": 3
+    },
+    {
+      "id": "mecha_encantada",
+      "name": "Mecha Encantada",
+      "text": "Continua crescendo no bolso.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 25,
+      "buy": 0,
+      "available": true,
+      "boss": "rita",
+      "ranks": [
+        "D",
+        "C"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "cristal_furia",
+      "name": "Cristal da Fúria",
+      "text": "Treme quando alguém fala alto.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 60,
+      "buy": 0,
+      "available": true,
+      "boss": "rita",
+      "ranks": [
+        "B",
+        "A"
+      ],
+      "tier": 2
+    },
+    {
+      "id": "tranca_ancestral",
+      "name": "Trança Ancestral",
+      "text": "Nenhuma tesoura voltou inteira.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 150,
+      "buy": 0,
+      "available": true,
+      "boss": "rita",
+      "ranks": [
+        "S"
+      ],
+      "tier": 3
+    },
+    {
+      "id": "gosma_real",
+      "name": "Gosma Real",
+      "text": "Pegajosa, mas de linhagem nobre.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 25,
+      "buy": 0,
+      "available": true,
+      "boss": "malucaca",
+      "ranks": [
+        "D",
+        "C"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "banana_dourada",
+      "name": "Banana Dourada",
+      "text": "Nunca fica madura demais.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 60,
+      "buy": 0,
+      "available": true,
+      "boss": "malucaca",
+      "ranks": [
+        "B",
+        "A"
+      ],
+      "tier": 2
+    },
+    {
+      "id": "coroa_macaca",
+      "name": "Coroa Macaca",
+      "text": "Serve em qualquer cabeça que mereça.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 150,
+      "buy": 0,
+      "available": true,
+      "boss": "malucaca",
+      "ranks": [
+        "S"
+      ],
+      "tier": 3
+    }
+  ]
+}
