@@ -157,6 +157,7 @@ func test_enemies_walk_around() -> void:
 			_mod("world").actor(pid).position = VillageMap.center_of(left)
 			var e: Dictionary = combat.enemies[combat.spawn_enemy("slime", VillageMap.center_of(right))]
 			combat._set_state(e, combat.State.CHASE)
+			e.target = pid
 			var near := false
 			for i in 200:
 				combat._walk(e, e.pos.direction_to(_mod("world").actor(pid).position), 0.05)
@@ -178,6 +179,31 @@ func test_enemies_do_not_spawn_inside() -> void:
 				_mod("combat")._start_room(_map(), room, pid)
 				for eid: String in room.enemies:
 					check(_map().is_free(VillageMap.cell_of(_mod("combat").enemies[eid].pos)), "nasceu numa caixa")
+	_leave()
+
+
+## Uma caixa entre o chefe e o jogador não deixa a luta parada.
+func test_bosses_wake_up_behind_crates() -> void:
+	var pid := _arrive()
+	var world := _mod("world")
+	var combat := _mod("combat")
+	for id: String in ["ruinas_fumaca", "templo_gosma", "masmorra_mago"]:
+		for s in 25:
+			world.start_expedition(id, s)
+			world._open_floor(id, 3)
+			combat.tick(0.0)
+			var room: Dictionary = _map().rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+			world.actor(pid).position = VillageMap.center_of(room.rect.position + Vector2i(1, 1))
+			combat._start_room(_map(), room, pid)
+			var boss: Dictionary = combat.enemies[room.enemies[0]]
+			var fought := false
+			for i in 240:
+				combat.player(pid).hp = 1.0e6
+				combat.tick(0.05)
+				if boss.state in [combat.State.PREPARE, combat.State.ATTACK]:
+					fought = true
+					break
+			check(fought, "%s seed %d: o chefe não atacou em 12 s" % [id, s])
 	_leave()
 
 

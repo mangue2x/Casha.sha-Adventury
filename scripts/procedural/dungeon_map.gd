@@ -83,6 +83,26 @@ func follows(before: VillageMap) -> bool:
 	return above != null and expedition != "" and above.expedition == expedition and floor_number == above.floor_number + 1
 
 
+## Caminho mais curto a pé entre duas células, sem a de partida. Vazio se não há.
+func route(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	var before := {to: to}  # do fim para o começo, para já sair na ordem certa
+	var queue: Array[Vector2i] = [to]
+	var at := 0
+	while at < queue.size() and not before.has(from):
+		var cell := queue[at]
+		at += 1
+		for step in STEPS:
+			if not before.has(cell + step) and is_free(cell + step):
+				before[cell + step] = cell
+				queue.append(cell + step)
+	var out: Array[Vector2i] = []
+	if before.has(from):
+		while from != to:
+			from = before[from]
+			out.append(from)
+	return out
+
+
 ## Um golpe na caixa. A última pancada libera a célula.
 func hit_crate(cell: Vector2i) -> void:
 	crates[cell] -= 1

@@ -16,7 +16,7 @@ const PLAYER_RADIUS := 7.0
 const ENEMY_RADIUS := 8.0
 const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são processadas
 const ROOM_SIGHT := 240.0       # visão mínima nas masmorras, para a sala inteira acordar
-const DETOUR_TIME := 0.6        # quanto dura o desvio de uma caixa
+const DETOUR_TIME := 0.6        # por quanto tempo segue o caminho em volta das caixas
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
 const ATTACK_ANIM := 0.3
@@ -988,7 +988,9 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		return
 	if distance > ACTIVE_DISTANCE and e.state in [State.IDLE, State.PATROL]:
 		return
-	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) and _map.has_sight(e.pos, foe.pos)
+	# Na masmorra, a criatura nasce com a sala já fechada: uma caixa no caminho não a deixa dormindo.
+	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) \
+		and (_map is DungeonMap or _map.has_sight(e.pos, foe.pos))
 	match e.state:
 		State.IDLE, State.PATROL:
 			if sees:
@@ -1174,27 +1176,36 @@ func _enemy_shot(e: Dictionary, dir: Vector2, strength := 1.0) -> void:
 		"level": e.level})
 
 
-## Anda e, se bater de frente em algo, tenta contornar pelo lado.
+## Anda e, se bater de frente em algo, tenta contornar pelo lado. Na masmorra,
+## quem persegue segue o caminho livre até o alvo por um instante.
 func _walk(e: Dictionary, dir: Vector2, dt: float) -> void:
 	var step := _speed(e) * dt
-	if e.get("detour", 0.0) > 0.0:
-		e.detour -= dt
-		var around: Vector2 = _world().slide(e.pos, e.detour_dir * step)
-		if around.distance_to(e.pos) < step * 0.3:
-			e.detour_side = -e.detour_side  # parede deste lado: tenta o outro
-			e.detour = 0.0
-		e.pos = around
+	e.detour = maxf(0.0, e.get("detour", 0.0) - dt)
+	if e.detour > 0.0 and not e.route.is_empty():
+		var spot := VillageMap.center_of(e.route[0])
+		e.pos = _world().slide(e.pos, (spot - e.pos).limit_length(step))
+		if e.pos.distance_to(spot) < 1.0:
+			e.route.pop_front()
 		return
 	var next: Vector2 = _world().slide(e.pos, dir * step)
-	if next.distance_to(e.pos) < step * 0.3:
+	var stuck: bool = next.distance_to(e.pos) < step * 0.3
+	if step > 0.0 and _map is DungeonMap and _find_route(e, dir, stuck):
+		return
+	if stuck:
 		var side := dir.orthogonal() * (1.0 if hash(e.id) % 2 == 0 else -1.0)
-		if _map is DungeonMap:
-			# Uma caixa se contorna em linha reta por um tempo, sem vaivém.
-			e.detour = DETOUR_TIME
-			e.detour_side = e.get("detour_side", 1.0)
-			e.detour_dir = side * e.detour_side
 		next = _world().slide(e.pos, side * step)
 	e.pos = next
+
+
+## Traça o contorno das caixas quando a criatura vai na direção do alvo e não o
+## vê, ou quando travou numa quina.
+func _find_route(e: Dictionary, dir: Vector2, stuck: bool) -> bool:
+	var goal: Vector2 = _world().actor(e.target).get("position", Vector2.INF)
+	if goal == Vector2.INF or dir.dot(e.pos.direction_to(goal)) < 0.3 or (not stuck and _map.has_sight(e.pos, goal)):
+		return false
+	e.route = (_map as DungeonMap).route(VillageMap.cell_of(e.pos), VillageMap.cell_of(goal))
+	e.detour = DETOUR_TIME
+	return not e.route.is_empty()
 
 
 ## A direção é travada aqui: quem se moveu durante o aviso escapa da investida.

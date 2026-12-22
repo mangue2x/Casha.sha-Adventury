@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.152.1 — Chefes atrás das caixas
+
+- Corrige chefes e criaturas que ficavam parados quando uma caixa escondia o jogador no começo da luta. Agora todos acordam quando a sala fecha.
+- Quem persegue segue o caminho livre em volta das caixas, sem ficar preso nas quinas.
+- `PROTOCOL_VERSION` 51 e o formato do save não mudam.
+
 ## v0.152.0 — Masmorras maiores e com caixas
 
 - As salas das masmorras têm cerca do dobro da área: de 11 a 14 células de largura por 9 a 11 de altura, e 14 por 11 na do chefe. O número de salas não muda.
