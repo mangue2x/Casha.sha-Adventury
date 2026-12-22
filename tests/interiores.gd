@@ -60,6 +60,7 @@ func _prepare() -> void:
 		for d in DataRegistry.list_defs(kind):
 			ModuleRegistry.get_module("alchemy").add_item(_pid, d.id, 5)
 	sheet["home"] = {"trophy": "expedicao:ruinas_fumaca", "chest": {"tilapia": 12}, "notes": ["ultimo_cuscuz"]}
+	sheet["bell"] = {"found": ["pulsos"]}  # a passagem da cripta aberta
 	if _region != "":
 		sheet.journal.get_or_add("stops", []).append(_region)
 		sheet.location.region_id = _region
@@ -75,7 +76,7 @@ func _visit(place: String) -> void:
 		return
 	await _look(room, place)
 	for item: Dictionary in room.room.items.duplicate():
-		if item.kind == "porta" and not item.has("needs"):
+		if item.kind == "porta":
 			_use(room, item)
 			_check(room.place_id == item.to, "a porta de %s não levou a %s" % [place, item.to])
 			await _look(room, item.to)

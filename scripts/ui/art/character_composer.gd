@@ -32,6 +32,30 @@ static func npc_sheet(npc_id: String) -> Texture2D:
 	return load(path) if ResourceLoader.exists(path) else base_sheet(DataRegistry.get_def("npcs", npc_id))
 
 
+## Retrato próprio de um morador, ou null.
+static func npc_portrait(npc_id: String) -> Texture2D:
+	var path := OWN_DIR + "npcs/%s_retrato.png" % npc_id
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+## Quadros de um morador. Quem tem folha de gesto ganha gesto_down, gesto_up...
+static func npc_frames(npc_id: String) -> SpriteFrames:
+	var frames := CharacterSpriteBuilder.build(npc_sheet(npc_id))
+	var path := OWN_DIR + "npcs/%s_gesto.png" % npc_id
+	if ResourceLoader.exists(path):
+		var sheet: Texture2D = load(path)
+		for row in CharacterSpriteBuilder.DIRECTIONS.size():
+			var name := "gesto_" + CharacterSpriteBuilder.DIRECTIONS[row]
+			frames.add_animation(name)
+			frames.set_animation_speed(name, 3.0)
+			for col in 2:
+				var cell := AtlasTexture.new()
+				cell.atlas = sheet
+				cell.region = Rect2(col * 16, row * 16, 16, 16)
+				frames.add_frame(name, cell)
+	return frames
+
+
 ## Folha própria do personagem, ou null. Personagens de antes da v0.7 guardam a
 ## aparência sorteada e continuam com ela.
 static func own_sheet(identity: Dictionary) -> Texture2D:

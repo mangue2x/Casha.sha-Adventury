@@ -55,18 +55,19 @@ FLAT_MASK = [("cachoeira", 140, 0, 4), ("cachoeira_alta", 12, 128, 4)]
 # Peças com altura: podem cobrir um jogador
 STANDING = [("bau", 212, 893), ("arco_pedra", 744, 400), ("arco_pedra", 728, 308), ("arco_pedra", 728, 216), ("barraca_a", 80, 412), ("barraca_b", 150, 388),
             ("fogueira", 172, 452), ("toco", 142, 452), ("toco", 226, 446), ("coluna", 700, 296), ("coluna", 846, 300),
-            ("coluna", 684, 204), ("coluna", 838, 206), ("cristal", 690, 330), ("cristal", 860, 384), ("ipe", 470, 236), ("ipe", 1380, 392)]
+            ("coluna", 684, 204), ("coluna", 838, 206), ("cristal", 690, 330), ("cristal", 860, 384), ("ipe", 470, 236), ("ipe", 1380, 392),
+            ("igreja", 985, 365), ("poste", 1052, 590), ("poste", 1158, 590)]
 MUSHROOMS = [(32.6, 58.6), (29.4, 62), (28.8, 58.4), (24.4, 59), (22, 62.2), (18.4, 58.8), (10.6, 58.4), (17.4, 57.6)]
 # Parte de cada peça em pé que bloqueia, em pixels a partir do canto dela
 FEET = {"arco_pedra": [(0, 55, 22, 14), (58, 55, 23, 14)], "barraca_a": [(4, 22, 62, 24)], "barraca_b": [(4, 20, 68, 24)],
         "fogueira": [(4, 24, 36, 18)], "toco": [(2, 12, 17, 14)], "coluna": [(1, 28, 18, 15)], "cristal": [(2, 14, 28, 18)],
-        "ipe": [(54, 80, 26, 20)]}
+        "ipe": [(54, 80, 26, 20)], "igreja": [(40, 160, 216, 83)]}
 # Nomes que o mapa mostra depois da descoberta
 LANDMARKS = [(23, 16, "Gruta das Cachoeiras"), (10, 31, "Acampamento"), (14, 59, "Árvore Ancestral"), (80, 16, "Passarelas"),
-             (80, 52, "Santuário da Lagoa"), (48, 13, "Portal 01"), (48, 30, "Arcos de pedra")]
+             (80, 52, "Santuário da Lagoa"), (48, 13, "Portal 01"), (48, 30, "Arcos de pedra"), (70, 40, "Igreja dos Mariapolus")]
 # Luzes dos marcos pintados: x, y, cor, alcance
 LIGHTS = [(772, 92, "6ff7d6", 76), (690, 96, "b98cff", 60), (850, 96, "b98cff", 60), (366, 238, "6ff7d6", 46), (228, 900, "e07bff", 56),
-          (1290, 780, "ffe9a8", 48)]
+          (1290, 780, "ffe9a8", 48), (1121, 560, "ffcf87", 70)]
 OPEN = [(17, 0, 3, 3), (45 - 30, 19, 2, 1)]   # passagens novas na borda do núcleo
 
 

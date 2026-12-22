@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.104.0 — A Igreja dos Mariapolus
+
+- A igreja fica na clareira entre a vila e a lagoa e aparece no mapa depois de descoberta. A fachada tem azulejos, sino e asas douradas, e não dá para andar atrás dela.
+- Quatro salas ligadas: nave, arquivo à esquerda, enfermaria à direita e a cripta atrás do altar. Sempre dá para voltar à nave.
+- Padre Amaro, Irmã Luzia e Irmão Bento têm desenho próprio em quatro direções, passeiam, gesticulam e conversam com retrato. Davi, o aventureiro, descansa na enfermaria.
+- A linhagem Mariapolus tem saudação própria e lê a inscrição do arquivo. Uma passiva emprestada não conta; o Personalizável que herdou a linhagem, sim.
+- No santuário da lagoa, a água mostra três pulsos com forma, som e legenda. Dá para rever sem limite, e a ordem muda em `data/balance.json` (`sino`).
+- Quem já viu os pulsos abre a cripta, e quem está junto entra também. Lá embaixo, as três placas acendem para todos.
+- Entrar na igreja não renova recargas nem a autorressurreição.
+- `PROTOCOL_VERSION` 24: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `sheet.bell` é opcional.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.103.0 — Igarasselva cresce
 
 - O mapa de Igarasselva passa de 32x20 para 96x64 células. A vila antiga continua igual, no centro de baixo, com os quatro lugares e a trilha da mata.

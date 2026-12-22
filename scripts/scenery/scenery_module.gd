@@ -5,6 +5,7 @@ extends GameModule
 
 const RESTING := ["banco", "rede"]
 const SNORE_S := 2.4
+const TALK_REACH := 56.0  # de quem passeia pela sala, com folga para a rede
 
 ## Tudo que o host decide e o amigo vê.
 var poses: Dictionary = {}  # player_id -> {spot, time}
@@ -177,6 +178,8 @@ func _on_room(intent: Dictionary) -> Dictionary:
 	var from: String = inside.get(pid, {}).get("room", "")
 	if room != place_of(room) and from != room and not linked(from, room) and _homes().room_to_resume(pid) != room:
 		return Intent.fail("closed_door")
+	if from != room and not ModuleRegistry.get_module("bell").is_open(pid, room):
+		return Intent.fail("locked_door")
 	for key: String in ["x", "y"]:
 		if (p.get(key) is not float and p.get(key) is not int) or not is_finite(p[key]):
 			return Intent.fail("bad_position")
@@ -186,6 +189,13 @@ func _on_room(intent: Dictionary) -> Dictionary:
 		"lying": p.get("lying") == true and not guests(pid, room).any(func(other: String) -> bool: return inside[other].lying), "game": game if DataRegistry.has_def("arcade_games", game) else ""}
 	_homes().remember_room(pid, room)
 	return Intent.ok()
+
+
+## O jogador está numa sala, ao lado desta pessoa?
+func beside(player_id: String, npc: String) -> bool:
+	var here: Dictionary = inside.get(player_id, {})
+	return not here.is_empty() and DataRegistry.get_def("rooms", here.room).items.any(func(i: Dictionary) -> bool:
+		return i.get("npc", "") == npc and here.at.distance_to(Vector2(i.at[0], i.at[1])) <= TALK_REACH)
 
 
 ## Lugar da vila a que o cômodo pertence: ele mesmo, se não for um anexo.
@@ -206,7 +216,8 @@ static func zones(room: String) -> Array:
 
 ## O que os móveis ocupam no chão.
 static func solids(room: String) -> Array:
-	return DataRegistry.get_def("rooms", room).items.filter(func(i: Dictionary) -> bool: return i.has("solid")).map(func(i: Dictionary) -> Rect2:
+	var def_room := DataRegistry.get_def("rooms", room)
+	return (def_room.items + def_room.get("decor", [])).filter(func(i: Dictionary) -> bool: return i.has("solid")).map(func(i: Dictionary) -> Rect2:
 		return Rect2(i.at[0] - i.solid[0] / 2.0, i.at[1] - i.solid[1], i.solid[0], i.solid[1]))
 
 
@@ -257,7 +268,8 @@ func net_state() -> Dictionary:
 	var sitting := {}
 	for pid: String in poses:
 		sitting[pid] = poses[pid].spot
-	return {"poses": sitting, "dark": dark.keys(), "picked": picked.keys(), "inside": inside.duplicate(true)}
+	return {"poses": sitting, "dark": dark.keys(), "picked": picked.keys(), "inside": inside.duplicate(true),
+		"bell": ModuleRegistry.get_module("bell").net_state()}
 
 
 func net_apply(state: Dictionary) -> void:
@@ -265,6 +277,7 @@ func net_apply(state: Dictionary) -> void:
 	for pid: String in state.get("poses", {}):
 		poses[pid] = {"spot": state.poses[pid], "time": 0.0}
 	inside = state.get("inside", {})
+	ModuleRegistry.get_module("bell").net_apply(state.get("bell", {}))
 	for spot: String in state.get("dark", []):
 		dark[spot] = true
 	for spot: String in state.get("picked", []):

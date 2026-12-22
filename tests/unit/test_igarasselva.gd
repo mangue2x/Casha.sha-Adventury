@@ -40,7 +40,7 @@ func test_every_landmark_can_be_reached() -> void:
 		check(seen.has(cell), "marco fora de alcance: %s" % m.landmarks[cell])
 	for id: String in m.places:
 		check(seen.has(m.places[id]), "porta fora de alcance: " + id)
-	check_eq(m.landmarks.size(), 7)
+	check_eq(m.landmarks.size(), 8)
 
 
 ## Fechar uma trilha não pode ilhar um marco que o mapa promete com duas voltas.

@@ -794,9 +794,21 @@ func _use_spot(spot: Dictionary) -> void:
 			"fruta":
 				_wobble(node)
 				toast("%s! +%d %s" % [spot.fruit, r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])
+			"pulsos":
+				_show_pulses()
 			"segredo":
 				_open_panel("Achou! +%d moedas" % r.changes.coins, spot.text, [["Fechar", _close_dialogue]])
 	)
+
+
+## Os pulsos da lagoa. Ver até o fim é o que conta como descoberta.
+func _show_pulses() -> void:
+	var panel := PulsePanel.new()
+	panel.seen.connect(func() -> void:
+		GameSession.request("bell.watch", {}, func(r: Dictionary) -> void:
+			if r.ok and r.changes.fresh:
+				ModuleRegistry.get_module("save").checkpoint()))
+	_open_page(panel)
 
 
 ## Liga cada ponto à peça que está desenhada no lugar dele.

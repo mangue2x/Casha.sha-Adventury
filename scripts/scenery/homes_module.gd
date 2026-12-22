@@ -105,7 +105,8 @@ func shown_trophy(player_id: String) -> Dictionary:
 ## ao alcance. Qualquer outra coisa deixa o personagem na rua, no lugar seguro.
 func room_to_resume(player_id: String) -> String:
 	var room := str(book(player_id).get("room", ""))
-	if not DataRegistry.has_def("rooms", room) or _world().near_place(player_id) != _scenery().place_of(room):
+	if not DataRegistry.has_def("rooms", room) or _world().near_place(player_id) != _scenery().place_of(room) \
+			or not ModuleRegistry.get_module("bell").is_open(player_id, room):
 		return ""
 	return room
 

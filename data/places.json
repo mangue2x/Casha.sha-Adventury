@@ -156,6 +156,7 @@
     {"id": "arcade_igarasselva", "name": "Arcade", "kind": "arcade", "cell": [34, 51], "size": [6, 5], "solid": [0, 1, 6, 4], "door": 2, "art": "", "text": "As máquinas estão ligadas e a porta, aberta.", "region": "igarasselva"},
     {"id": "trilha_igarasselva", "name": "Trilha da mata", "kind": "trilha", "cell": [45, 40], "size": [2, 3], "solid": [0, 0, 2, 3], "door": 0, "art": "", "text": "Zeros e uns piscam no arco de pedra. A trilha da mata começa aqui.", "region": "igarasselva"},
     {"id": "portal_01", "name": "Portal 01", "kind": "acesso", "cell": [47, 5], "size": [2, 2], "solid": [0, 0, 0, 0], "door": 0, "art": "", "expedition": "masmorra_mago", "after": true, "open_text": "O 01 reconhece você. Do outro lado fica a entrada da Masmorra do Mago.", "text": "O zero e o um piscam, mas a passagem não abre. Ela só reconhece quem já venceu o Mago pela trilha da mata.", "region": "igarasselva"},
-    {"id": "gruta_igarasselva", "name": "Gruta das Cachoeiras", "kind": "gruta", "cell": [22, 14], "size": [2, 2], "solid": [0, 0, 0, 0], "door": 1, "art": "", "text": "Atrás da água tem uma passagem.", "region": "igarasselva"}
+    {"id": "gruta_igarasselva", "name": "Gruta das Cachoeiras", "kind": "gruta", "cell": [22, 14], "size": [2, 2], "solid": [0, 0, 0, 0], "door": 1, "art": "", "text": "Atrás da água tem uma passagem.", "region": "igarasselva"},
+    {"id": "igreja_mariapolus", "name": "Igreja dos Mariapolus", "kind": "igreja", "cell": [69, 36], "size": [2, 2], "solid": [0, 0, 2, 2], "door": 1, "art": "", "text": "A porta está sempre encostada.", "region": "igarasselva"}
   ]
 }

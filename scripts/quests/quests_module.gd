@@ -309,10 +309,14 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 	var known := false
 	for d: Dictionary in _character().sheet(pid).journal.decisions:
 		known = known or str(d.id).begins_with(npc.id + "/")
-	_talks[pid] = {"npc": npc.id, "node": npc.start}
+	# Parente do morador: só a linhagem conta, nunca uma passiva emprestada.
+	var kin: Dictionary = npc.get("kin", {})
+	if kin.get("lineage", "") != _character().lineage(pid).get("id", ""):
+		kin = {}
+	_talks[pid] = {"npc": npc.id, "node": kin.get("start", npc.start)}
 	if known:
 		var quest_node := _quest_node(pid, npc.id)
-		_talks[pid].node = quest_node if quest_node != "" else npc["return"]
+		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", npc["return"])
 	_mark(pid, "conversar", npc.id)
 	return Intent.ok(_view(pid))
 
@@ -416,7 +420,7 @@ func _forge() -> GameModule:
 func self_test() -> PackedStringArray:
 	var errs := PackedStringArray()
 	for npc in DataRegistry.list_defs("npcs"):
-		for first: String in [npc.start, npc["return"]]:
+		for first: String in [npc.start, npc["return"], npc.get("kin", {}).get("start", npc.start), npc.get("kin", {}).get("return", npc.start)]:
 			if not npc.nodes.has(first):
 				errs.append("%s: conversa inexistente %s" % [npc.id, first])
 		for node_id: String in npc.nodes:
