@@ -95,6 +95,8 @@ func test_there_is_a_safe_stop_on_every_floor() -> void:
 						var cell: Vector2i = bora._parking(map, room)
 						check(cell != bora.NOWHERE, where + ": sem vaga em " + room.kind)
 						check(room.rect.has_point(cell) and cell not in room.doors and not map.features.has(cell), where + ": vaga ruim")
+						check(map.crates.keys().all(func(c: Vector2i) -> bool: return c.distance_to(cell) > 1.9), where + ": encostou numa caixa")
+						check(map.reachable_from(map.spawn).has(cell), where + ": vaga sem caminho")
 
 
 func test_when_only_the_last_room_is_won_he_waits_somewhere_safe() -> void:

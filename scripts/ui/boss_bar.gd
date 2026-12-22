@@ -2,7 +2,7 @@ class_name BossBar
 extends Control
 ## Módulo 09 — nome e vida do chefe ou subchefe da sala, no alto da tela.
 
-const WIDTH := 200.0  # cabe entre as barras do jogador e o Menu
+const WIDTH := 144.0  # cabe entre as barras do jogador e o botão Domínio
 const BACK := Color("1a1024")
 const LOST := Color("ffcb54")
 const LIFE := Color("d8354a")

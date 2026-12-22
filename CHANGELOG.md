@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.163.0 — Junta com as salas maiores e as caixas
+
+- Traz a v0.153.0: masmorras com o dobro da área, caixas que quebram, o combate novo e o Mestre das Expansões.
+- José Delivery escolhe a vaga nas salas maiores sem encostar em caixa e com caminho livre até ele.
+- `PROTOCOL_VERSION` 64. O formato do save não muda.
+
 ## v0.162.0 — José Delivery
 
 - José Delivery para a moto em cada andar das masmorras depois da primeira luta vencida, e pisca o farol duas vezes ao chegar. Ele fica na sala vencida; se ela leva ao próximo andar ou é a do chefe, espera na sala de descanso ou na entrada.
@@ -39,6 +45,43 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 60, com o pedido `alchemy.equip`. O formato do save continua 3, só com campos opcionais.
 - Testes: cada conjunto começa com a contagem de pedidos zerada, para a ordem deles não importar.
 - Limitações: por enquanto os selos só vêm do preparo; as lojas chegam na próxima versão. Não foi testado em celular.
+
+## v0.153.0 — Combate novo com salas maiores e domínio
+
+- Junta a v0.152.1 da main: salas com o dobro da área, caixas que quebram, Mestre das Expansões e Feijão com Farinha. Valem com as três dificuldades, os elites, as armadilhas, as salas secretas e os chefes novos.
+- O domínio também congela os inimigos humanoides, as armadilhas e os golpes de chefe durante a abertura e a disputa.
+- `PROTOCOL_VERSION` 52: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Falta testar em celular e em dois aparelhos.
+
+## v0.152.1 — Chefes atrás das caixas
+
+- Corrige chefes e criaturas que ficavam parados quando uma caixa escondia o jogador no começo da luta. Agora todos acordam quando a sala fecha.
+- Quem persegue segue o caminho livre em volta das caixas, sem ficar preso nas quinas.
+- `PROTOCOL_VERSION` 51 e o formato do save não mudam.
+
+## v0.152.0 — Masmorras maiores e com caixas
+
+- As salas das masmorras têm cerca do dobro da área: de 11 a 14 células de largura por 9 a 11 de altura, e 14 por 11 na do chefe. O número de salas não muda.
+- Caixas no meio das salas de luta, do tesouro e dos chefes. Elas bloqueiam a passagem, a visão e os tiros, e quebram com dois golpes. Ataques, tiros, explosões de poção, habilidades de linha e de explosão e a pancada dos chefes acertam as caixas.
+- As caixas ficam longe das paredes e das passagens, e nunca prendem ninguém. O anfitrião decide quando uma quebra, e o amigo vê o mesmo.
+- As criaturas enxergam a sala inteira e contornam as caixas para perseguir.
+- `PROTOCOL_VERSION` 51: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Provisórios: a arte e a quantidade de caixas, que ainda não soltam nada. Falta testar em celular e em dois aparelhos.
+
+## v0.151.0 — Mestre das Expansões e Feijão com Farinha
+
+- O Mestre das Expansões chega à praça da Vila Inicial. No nível 10, quem usa o poder Robô de Lixo recebe a missão O chamado das latas: derrotar três gosmas nos arredores e voltar.
+- A missão libera Feijão com Farinha, a expansão do Mendigo. Causar e receber dano na masmorra enche a barra. Com 100%, o botão Domínio ou a tecla G transforma a sala por até 60 s, com três robôs e chuva de entulho. Depois vêm 20 s de fadiga e a recarga.
+- Com dois Mendigos, um pode disputar o domínio do outro por toques. Se alguém cai da conexão, valem as regras da v0.150.0, e voltar não apaga a fadiga nem a recarga.
+- `PROTOCOL_VERSION` 50: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda, e fichas antigas continuam valendo.
+- Provisórios: a prova das três gosmas, dano dos robôs e do entulho e ritmo da carga. Os domínios dos outros personagens e dos chefes ainda não existem. Falta testar em celular e em dois aparelhos.
+
+## v0.150.0 — Regras da Expansão de Território
+
+- O núcleo preserva carga e penalidades ao atualizar a ficha. Trata desconexões e devolve a carga ao desafiante quando a sala encerra a disputa.
+- Limite provisório de 15 toques por segundo por jogador. Chefes elegíveis têm uma tentativa por batalha e ficam atordoados por 5 s se perderem a disputa.
+- O README e a referência de habilidades passam a exibir Cachorro Ouvido. O ID continua `peludinho`.
+- Oito testes novos para o núcleo. Combate, Mestre e multiplayer ficam para uma integração posterior. Protocolo 20 e save 3 preservados.
 
 ## v0.120.0 — Salas secretas, baús trancados e recursos
 
@@ -139,6 +182,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - As criaturas antigas também ficam abertas por um instante depois de atacar.
 - `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+
 ## v0.100.2 — Caranguejo na logo
 
 - O caranguejo é o novo ícone do jogo no Windows, no Android e no iPhone. No Windows ele aparece no executável, na janela e na barra de tarefas.

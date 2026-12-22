@@ -116,6 +116,7 @@ func _cast(pid: String, s: Dictionary) -> void:
 			_line(hit, s, pos, dir)
 		"explosao":
 			_fact("burst", spot, {"radius": float(params.radius), "skill": s.id})
+			_combat.crates.blast(spot, float(params.radius))
 			for e in _near(spot, float(params.radius)):
 				_strike(e, hit, s, 0, spot)
 		"cadeia":
@@ -150,6 +151,7 @@ func _line(hit: Dictionary, s: Dictionary, pos: Vector2, dir: Vector2) -> void:
 	var end := pos
 	while end.distance_to(pos) < float(s.params.length) and _combat._map.has_sight(pos, end + dir * 4.0):
 		end += dir * 4.0
+	_combat.crates.shot(end + dir * 4.0)
 	_fact("beam", pos, {"to": end, "width": float(s.params.width), "skill": s.id})
 	for e: Dictionary in _combat.enemies.values():
 		var closest := Geometry2D.get_closest_point_to_segment(e.pos, pos, end)

@@ -18,7 +18,7 @@ static func piece(map: DungeonMap, name: String) -> Texture2D:
 static func build_ground(map: DungeonMap, parent: Node) -> void:
 	var back := ColorRect.new()
 	back.color = Color("120d1c")
-	back.size = Vector2(VillageMap.SIZE * VillageMap.TILE)
+	back.size = Vector2(map.size * VillageMap.TILE)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(back)
 	_build_floor(map, parent)

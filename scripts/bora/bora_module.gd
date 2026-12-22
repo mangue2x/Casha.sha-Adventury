@@ -220,7 +220,7 @@ static func _parking(map: DungeonMap, room: Dictionary) -> Vector2i:
 	var space := 1.9
 	var inner: Rect2i = room.rect.grow(-1)
 	var reach := map.reachable_from(map.spawn)  # caixa ou parede no meio não serve de vaga
-	var taken: Array = map.features.keys() + map.exits.values() + room.doors + [map.spawn, room.rect.get_center()]
+	var taken: Array = map.features.keys() + map.exits.values() + room.doors + map.crates.keys() + [map.spawn, room.rect.get_center()]
 	for y in range(inner.position.y, inner.end.y):
 		for x in range(inner.position.x, inner.end.x):
 			var cell := Vector2i(x, y)

@@ -74,6 +74,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 ## Ainda não terminou, a missão anterior, se houver, já terminou, e o ofício de
 ## ferreiro chegou ao nível pedido.
 func is_open(player_id: String, quest: Dictionary) -> bool:
+	if quest.has("required_power") and not can_learn(player_id, quest):
+		return false
 	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
 		and _forge().smith_level(player_id) >= int(quest.get("smith_level", 1))
 
@@ -83,7 +85,22 @@ func is_open(player_id: String, quest: Dictionary) -> bool:
 func open_quests(player_id: String) -> Array:
 	var open: Array = DataRegistry.list_defs("quests").filter(func(q: Dictionary) -> bool: return is_open(player_id, q))
 	var started: Array = open.filter(func(q: Dictionary) -> bool: return not current_step(player_id, q.id).is_empty())
-	return started + open.filter(func(q: Dictionary) -> bool: return q not in started)
+	var out := started + open.filter(func(q: Dictionary) -> bool: return q not in started)
+	for q: Dictionary in out:
+		if q.id == "feijao_farinha" and (started.is_empty() or q in started):
+			out.erase(q)
+			out.push_front(q)
+			break
+	return out
+
+
+func can_learn(pid: String, quest: Dictionary) -> bool:
+	return _character().has_character(pid) and int(_character().sheet(pid).progression.level) >= int(quest.min_level) \
+		and _character().power(pid) == quest.required_power
+
+
+func has_domain(pid: String) -> bool:
+	return can_learn(pid, DataRegistry.get_def("quests", "feijao_farinha")) and is_done(pid, "feijao_farinha")
 
 
 ## O que fazer agora nesta missão, com a contagem da etapa.
@@ -154,6 +171,8 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 	for pid: String in _world().player_ids():
 		for quest_id in DataRegistry.list_ids("quests"):
 			var step := current_step(pid, quest_id)
+			if quest_id == "feijao_farinha" and (_world().map.area != "arredores" or _world().map is IslandMap):
+				continue
 			if step.get("kind", "") == "derrotar" and step.target == enemy.type:
 				_add_count(pid, quest_id, step)
 
@@ -310,7 +329,9 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 	for d: Dictionary in _character().sheet(pid).journal.decisions:
 		known = known or str(d.id).begins_with(npc.id + "/")
 	_talks[pid] = {"npc": npc.id, "node": npc.start}
-	if known:
+	if npc.id == "mestre_expansoes" and has_domain(pid):
+		_talks[pid].node = "aprendeu"
+	elif known or npc.id == "mestre_expansoes":
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else npc["return"]
 	_mark(pid, "conversar", npc.id)
