@@ -58,16 +58,18 @@ func test_rarity_chances_and_luck() -> void:
 	check_eq(Blessings.roll_rarity(1.0, 20.0), "lendario")
 
 
-func test_every_two_rooms_open_three_different_options() -> void:
+func test_every_two_floors_open_three_different_options() -> void:
 	var pid := _enter()
 	for expedition in 30:
 		_gifts().reset()
 		var seen: Array = []
 		for step in 6:
-			_gifts().room_cleared()
+			_gifts().cleared("andar")
+			_gifts().cleared("sala")
+			_gifts().cleared("sala")
 			_mod("combat").tick(0.05)
-			check(_gifts().offer.is_empty(), "abriu com uma sala só")
-			_gifts().room_cleared()
+			check(_gifts().offer.is_empty(), "abriu com um andar só")
+			_gifts().cleared("andar")
 			_mod("combat").tick(0.05)
 			var options: Array = _gifts().offer.options
 			check_eq(options.size(), 3)

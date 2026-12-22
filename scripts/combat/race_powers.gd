@@ -14,7 +14,8 @@ func _init(combat: GameModule) -> void:
 
 
 static func blank() -> Dictionary:
-	return {"power": "", "power_left": 0.0, "power_rest": 0.0, "power_scale": 1.0, "copied": false,
+	return {"power": "", "power_left": 0.0, "power_rest": 0.0, "power_scale": 1.0, "gift_scale": 1.0,
+		"power_time": 0.0, "zone_px": 0.0, "copied": false,
 		"after": "", "after_left": 0.0, "zone": Vector2.ZERO, "saved_hp": 0.0, "pulse": 0.0, "risen": false,
 		"shape": "", "copied_from": ""}
 
@@ -23,11 +24,21 @@ static func def(id: String) -> Dictionary:
 	return {} if id == "" else DataRegistry.get_def("powers", id)
 
 
+## Duração desta ativação, já com o que a mudou.
+static func time_of(p: Dictionary) -> float:
+	return p.power_time if p.get("power_time", 0.0) > 0.0 else float(def(p.power).duration)
+
+
+## Lado da área da Invocação nesta ativação.
+static func zone_of(p: Dictionary) -> float:
+	return p.zone_px if p.get("zone_px", 0.0) > 0.0 else float(def(p.power).mods.zone_px)
+
+
 ## Segundos de ligação que ainda faltam. Até ela acabar, o poder não vale e a
 ## duração dele não corre.
 static func calling(p: Dictionary) -> float:
 	var d := def(p.get("power", ""))
-	return maxf(0.0, p.power_left - float(d.duration)) if d.has("call") else 0.0
+	return maxf(0.0, p.power_left - time_of(p)) if d.has("call") else 0.0
 
 
 ## Forma do poder ativo, mesmo durante a montagem: a única dele (Robô de Lixo) ou
@@ -40,7 +51,7 @@ static func shape(p: Dictionary) -> Dictionary:
 ## A mesma forma, mas só depois que a montagem termina.
 static func form(p: Dictionary) -> Dictionary:
 	var f := shape(p)
-	if f.is_empty() or float(def(p.power).duration) - p.power_left < float(f.assembly_s):
+	if f.is_empty() or time_of(p) - p.power_left < float(f.assembly_s):
 		return {}
 	return f
 
@@ -62,8 +73,10 @@ func reset() -> void:
 func mod(p: Dictionary, key: String) -> float:
 	var out := 0.0
 	if p.power != "" and calling(p) <= 0.0:
-		out += float(def(p.power).mods.get(key, 0.0)) * p.power_scale
-		out += float(form(p).get("mods", {}).get(key, 0.0)) * p.power_scale
+		for value: float in [float(def(p.power).mods.get(key, 0.0)), float(form(p).get("mods", {}).get(key, 0.0))]:
+			# A potência extra das perks não piora o que já é ruim, como o Sapo.
+			var harmful := value > 0.0 if key == "taken_pct" else value < 0.0
+			out += value * p.power_scale / (p.gift_scale if harmful else 1.0)
 	if p.after != "":
 		out += float(def(p.after).after.mods.get(key, 0.0))
 	return out
@@ -81,10 +94,12 @@ func use(pid: String) -> Dictionary:
 		return Intent.fail("cooldown")
 	var id: String = _character().power(pid)
 	p.power_scale = _character().stats(pid).power_mult
+	p.gift_scale = _combat.perks.power_scale(pid)
+	p.power_scale *= p.gift_scale
 	p.copied = id == COPY
 	p.copied_from = ""
 	if p.copied:
-		p.power_scale *= float(def(COPY).mods.copy_pct) / 100.0
+		p.power_scale *= _combat.perks.copy_pct(pid, float(def(COPY).mods.copy_pct)) / 100.0
 		var source := _last_of_allies(pid)
 		p.copied_from = source[0]
 		id = source[1]
@@ -93,7 +108,9 @@ func use(pid: String) -> Dictionary:
 	var pos := _pos(pid)
 	p.power = id
 	p.shape = roll_shape(d.forms, _combat.rng.randf() * 100.0) if d.has("forms") else ""
-	p.power_left = float(d.duration) + (float(d.call.seconds) if d.has("call") else 0.0)
+	p.power_time = _combat.perks.power_time(pid, id, float(d.duration))
+	p.zone_px = _combat.perks.power_range(pid, id, float(d.mods.get("zone_px", 0.0)))
+	p.power_left = p.power_time + (float(d.call.seconds) if d.has("call") else 0.0)
 	p.pulse = 0.0
 	p.zone = pos
 	if d.mods.has("hp_pct"):
@@ -101,9 +118,9 @@ func use(pid: String) -> Dictionary:
 		p.max_hp = _combat.full_hp(pid)
 		p.hp = float(p.max_hp)
 	if d.mods.has("burst_px"):
-		_repel(pos, float(d.mods.burst_px), float(d.mods.burst_push) * p.power_scale)
-		_combat.events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": "agua",
-			"radius": float(d.mods.burst_px)})
+		var reach: float = _combat.perks.power_range(pid, id, float(d.mods.burst_px))
+		_repel(pos, reach, float(d.mods.burst_push) * p.power_scale)
+		_combat.events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": "agua", "radius": reach})
 	_combat.notice(pos, d.shout)
 	return Intent.ok({"player_id": pid, "power": id})
 
@@ -147,7 +164,9 @@ func finish(pid: String) -> void:
 	var used := def(p.power)
 	p.power = ""
 	p.copied = false
-	p.power_rest = float(def(_character().power(pid)).recharge)
+	p.power_rest = float(def(_character().power(pid)).recharge) * _combat.perks.recharge_mult(pid)
+	p.power_time = 0.0
+	p.zone_px = 0.0
 	if used.mods.has("hp_pct"):
 		p.max_hp = _combat.full_hp(pid)
 		p.hp = minf(p.max_hp, p.saved_hp)
@@ -157,7 +176,15 @@ func finish(pid: String) -> void:
 		p.after_left = time if time > 0.0 else p.power_rest  # 0 = até recarregar
 
 
-## Chamado quando a vida acaba. Retorna true se o poder evita a queda.
+## Encurta a recarga. O que dura "até recarregar", como a Fadiga, acaba junto.
+func shorten_rest(p: Dictionary, seconds: float) -> void:
+	p.power_rest = maxf(0.0, p.power_rest - seconds)
+	if p.after != "" and float(def(p.after).after.duration) <= 0.0:
+		p.after_left = minf(p.after_left, p.power_rest)
+
+
+## Chamado quando a vida acaba. Retorna true se o poder evita a queda. Quem cai
+## mesmo assim perde o poder, em finish().
 func survives(pid: String) -> bool:
 	var p: Dictionary = _combat.player(pid)
 	if p.power == "":
@@ -171,8 +198,8 @@ func survives(pid: String) -> bool:
 		p.risen = true
 		p.hp = minf(p.max_hp, float(mods.rise_points))
 		_combat.notice(_pos(pid), "Ainda não!")
+		_combat.perks.revived(pid)
 		return true
-	finish(pid)
 	return false
 
 
@@ -198,8 +225,8 @@ func _bless(pid: String, p: Dictionary, mods: Dictionary, dt: float) -> void:
 	p.hp = minf(p.max_hp, p.hp + given * _character().trait_of(pid, "heal_echo_pct") / 100.0)
 
 
-func _inside(p: Dictionary, point: Vector2) -> bool:
-	var half := float(def(p.power).mods.zone_px) / 2.0
+static func _inside(p: Dictionary, point: Vector2) -> bool:
+	var half := zone_of(p) / 2.0
 	var away: Vector2 = (point - p.zone).abs()
 	return away.x <= half and away.y <= half
 

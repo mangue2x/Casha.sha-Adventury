@@ -149,7 +149,7 @@ func test_whole_expeditions() -> void:
 		var picks := 0
 		for number: int in [1, 2, 3]:
 			check_eq(_map().floor_number, number, def.id)
-			check_eq(combat.blessings.picks.size(), picks, "bênçãos perdidas na escada")
+			check_eq(combat.blessings.picks.size(), picks, "perks perdidas na escada")
 			var met := {}
 			for room in _map().rooms:
 				if room.kind in DungeonMap.FIGHTS and not room.last:
@@ -168,7 +168,7 @@ func test_whole_expeditions() -> void:
 				break
 			if number == 2:
 				check_eq(types, [def.subboss])
-			check_eq(picks, number * 2, "bênçãos ao fim do andar %d" % number)
+			check_eq(picks, floori(number / 2.0), "perks ao fim do andar %d" % number)
 			var p: Dictionary = combat.player(pid)
 			p.hp = 1.0
 			p.power_rest = 20.0
@@ -183,16 +183,18 @@ func test_whole_expeditions() -> void:
 		check(_send(pid, "world.travel", {"to": "retorno"}).ok, "portal de volta")
 		combat.tick(0.0)
 		check_eq(_mod("world").map.area, "vila")
-		check(combat.blessings.picks.is_empty(), "bênção saiu da expedição")
+		check(combat.blessings.picks.is_empty(), "perk saiu da expedição")
 		_leave()
 
 
-## O fim do segundo andar dá bênção mesmo para quem pulou salas.
-func test_second_floor_always_blesses() -> void:
+## O fim do segundo andar dá a perk mesmo para quem pulou salas.
+func test_second_floor_always_gives_a_perk() -> void:
 	for skipped in 2:
 		var pid := _arrive()
 		_mod("world").start_expedition("ruinas_fumaca", 9)
 		_mod("combat").tick(0.0)
+		_win(pid, _last())
+		check_eq(_mod("combat").blessings.picks.size(), 0, "um andar só")
 		_mod("world")._open_floor("ruinas_fumaca", 2)
 		_mod("combat").tick(0.0)
 		if skipped == 1:

@@ -52,6 +52,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | powers.json | 06 | Poderes de Raça |
 | specs.json | 06 | Especializações |
 | blessings.json | 06 | Bênçãos da masmorra |
+| perks.json | 06 | Perks temporárias das expedições (docs/design/PERKS.md) |
 | family_rarities.json | 03 | 4 raridades, chances e bônus (§15) |
 | families.json | 03 | 20 famílias (§15) |
 | talents.json, quirks.json | 03 | Talentos e peculiaridades do ritual |

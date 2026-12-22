@@ -44,9 +44,7 @@ func fire(pid: String, w: Dictionary, pos: Vector2, dir: Vector2, element: Strin
 		for i in pellets:
 			# Um disparo só oscila dentro da abertura; vários formam um leque.
 			var angle: float = _combat.rng.randf_range(-0.5, 0.5) * spread if pellets == 1 else (float(i) / (pellets - 1) - 0.5) * spread
-			_combat.shots.append({"pos": pos, "vel": dir.rotated(angle) * float(w.speed), "left": float(w.range) + 20.0, "flown": 0.0,
-				"owner": pid, "weapon": w, "damage": 0.0, "element": element, "strength": strength,
-				"wait": turn * BURST_GAP, "bounces": int(w.get("bounce", 0)), "back": false, "struck": {}})
+			_combat.shoot(pid, w, pos, dir.rotated(angle), element, strength, turn * BURST_GAP)
 
 
 ## Antes de andar: espera da rajada, perseguição e caminho de volta. Retorna

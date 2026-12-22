@@ -108,6 +108,18 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Colisões, mapas, missões, saves e rede não mudam.
 - Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
 
+## v0.60.0 — Perks das expedições
+
+- A cada dois andares concluídos, o grupo escolhe um de três elixires mágicos. A perk escolhida vale para todos até o fim da expedição. No coop há votação, e o anfitrião desempata.
+- Catálogo com 86 perks: combate, movimento, elementos, amaldiçoadas, cooperação, caóticas e raciais. As que ninguém do grupo consegue usar não aparecem.
+- Cada opção mostra nome, raridade, descrição, vantagem e penalidade. A bolsa ganhou a aba Perks, com as ativas.
+- Os frascos são montados em camadas por um sorteio só do visual, que não muda a masmorra nem o efeito.
+- As bênçãos antigas seguem no mesmo sorteio. A de escudo agora se chama Escudo Reforçado.
+- A escolha passou de duas salas para dois andares: uma por expedição de três andares e nenhuma nas Ruínas Antigas.
+- Corrigido: o bônus de movimento continuava depois de sair da expedição.
+- Limitações: a raridade das 86 perks e os números que o design não definiu são provisórios. Cinco perks esperam outros sistemas. A lista está em docs/design/PERKS.md.
+- O protocolo de rede foi para 5, então os dois aparelhos precisam desta versão.
+
 ## v0.41.0 — Tudo junto na main
 
 - Junta na `main` o minimapa (v0.22.0), a vila com pesca (v0.23.0 a v0.25.0), as expedições (v0.30.0) e as telas de carregamento (v0.40.0), mais as artes dos resultados das expedições.

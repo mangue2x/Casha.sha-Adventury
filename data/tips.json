@@ -11,7 +11,7 @@
     {"id": "coleta", "text": "Os arredores têm todos os ingredientes da alquimia.", "in": ["salao", "vila", "arredores"]},
     {"id": "elixires", "text": "Só dois elixires fazem efeito ao mesmo tempo."},
     {"id": "sala_fechada", "text": "Salas de luta só abrem quando a última criatura cai.", "in": ["arredores", "masmorra"]},
-    {"id": "bencao", "text": "Vença duas salas de luta e escolha uma bênção.", "in": ["arredores", "masmorra"]},
+    {"id": "bencao", "text": "Conclua dois andares e escolha um elixir com uma perk.", "in": ["arredores", "masmorra"]},
     {"id": "fonte", "text": "Procure a fonte da masmorra: ela recupera a sua vida.", "in": ["arredores", "masmorra"]},
     {"id": "atalho", "text": "Vencer o chefe abre um baú e uma saída direta.", "in": ["masmorra"]},
     {"id": "amigo_caiu", "text": "Um amigo caiu? Segure Usar perto dele para levantar.", "in": ["conexao", "arredores", "masmorra"]},

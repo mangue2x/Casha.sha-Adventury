@@ -83,7 +83,8 @@
     },
     {
       "id": "bencaos",
-      "rooms": 2,
+      "every": 2,
+      "unit": "andar",
       "vote_s": 30,
       "chances": {
         "comum": 40,

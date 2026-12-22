@@ -6,7 +6,7 @@ extends PagePanel
 ## módulo de alquimia.
 
 const TABS := {"pocoes": "Poções", "ingredientes": "Ingredientes", "grimorio": "Grimório", "peixes": "Peixes",
-	"comidas": "Comidas", "materiais": "Materiais"}
+	"comidas": "Comidas", "materiais": "Materiais", "perks": "Perks"}
 const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const ERRORS := {
 	"not_enough_ingredients": "Faltam ingredientes.",
@@ -60,10 +60,12 @@ func show_tab(id: String) -> void:
 func refresh() -> void:
 	super()
 	var x := 16
+	# Cada aba tem a largura do próprio nome, mais a mesma folga.
+	var spare := floori((513.0 - 6.0 * "".join(TABS.values()).length()) / TABS.size())
 	for id: String in TABS:
-		var width := 104 if id == "ingredientes" else 79
-		_button(TABS[id], Rect2(x, 8, width, 32), show_tab.bind(id), id == tab)
-		x += width + 2
+		var step: int = 6 * str(TABS[id]).length() + spare
+		_button(TABS[id], Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
+		x += step
 	_button("Fechar", Rect2(530, 8, 94, 32), close)
 	match tab:
 		"pocoes":
@@ -78,6 +80,8 @@ func refresh() -> void:
 			_draw_foods()
 		"materiais":
 			_draw_materials()
+		"perks":
+			_page.add_child(PerksPage.create(Rect2(16, 48, 608, 304)))
 
 
 # --- Poções

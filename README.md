@@ -91,8 +91,10 @@ para 1 coração.
 - **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
   para descobrir, misturas caóticas e um grimório de receitas.
 - **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
-  sorteados, elites, subchefe, chefe, baús, descanso e bênçãos. As Ruínas Antigas, de um
+  sorteados, elites, subchefe, chefe, baús e descanso. As Ruínas Antigas, de um
   andar, guardam o Obelisco Rabugento da campanha.
+- **Perks:** a cada dois andares o grupo escolhe um de três elixires mágicos, com bônus que
+  duram até o fim da expedição. São 86 perks, algumas com penalidade.
 - **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. As
   torres, a ferraria, o mercado e o armazém ainda não abriram.
 - **Pesca e comida:** cinco peixes para pescar no lago, vender ou cozinhar em cinco receitas.

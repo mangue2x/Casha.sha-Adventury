@@ -51,7 +51,7 @@ static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally 
 ## A mão sai do Ratão, fecha na faísca do aliado e volta com ela.
 static func _hand(on: CanvasItem, p: Dictionary, pos: Vector2, target: Vector2) -> void:
 	var d := RacePowers.def(p.power)
-	var passed: float = float(d.duration) + float(d.get("call", {}).get("seconds", 0.0)) - p.power_left
+	var passed: float = RacePowers.time_of(p) + float(d.get("call", {}).get("seconds", 0.0)) - p.power_left
 	if passed < 0.0 or passed >= HAND_TIME:
 		return
 	var t := passed / HAND_TIME
@@ -67,18 +67,19 @@ static func _hand(on: CanvasItem, p: Dictionary, pos: Vector2, target: Vector2) 
 static func draw_floor(on: CanvasItem, p: Dictionary) -> void:
 	if p.power != "invocacao":
 		return
-	var passed: float = float(RacePowers.def("invocacao").duration) - p.power_left
+	var passed: float = RacePowers.time_of(p) - p.power_left
 	var step := int(passed / RUNE_STEP)
 	if step > 5:
 		step = 4 + int(passed / 0.4) % 2
 	step = clampi(mini(step, int(p.power_left / RUNE_STEP)), 0, 5)
-	on.draw_texture_rect_region(RUNES, Rect2((p.zone - Vector2(40, 40)).round(), Vector2(80, 80)), Rect2(80 * step, 0, 80, 80), tint(p))
+	var side := Vector2.ONE * RacePowers.zone_of(p)
+	on.draw_texture_rect_region(RUNES, Rect2((p.zone - side / 2.0).round(), side), Rect2(80 * step, 0, 80, 80), tint(p))
 
 
 ## O anjo sobe do centro quando as runas acendem e desce antes de elas se apagarem.
 static func _angel(on: CanvasItem, p: Dictionary, time: float) -> void:
 	var lit := RUNE_STEP * 6.0
-	var passed: float = float(RacePowers.def("invocacao").duration) - p.power_left
+	var passed: float = RacePowers.time_of(p) - p.power_left
 	var up := clampf(minf(passed - lit, p.power_left - lit) / 0.6, 0.0, 1.0)
 	if up > 0.0:
 		var at: Vector2 = p.zone + Vector2(-16, -16 - up * 34.0 + sin(time * 3.0) * 2.0 * up)
