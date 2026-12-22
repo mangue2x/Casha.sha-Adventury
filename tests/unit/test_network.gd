@@ -1,6 +1,8 @@
 extends TestCase
 ## Módulo 02: sala em rede local, com conexões de verdade em 127.0.0.1.
 
+const WAIT_MS := 60000   # espera máxima por uma etapa do segundo jogo
+
 var _host_scene: Node = null
 
 
@@ -17,8 +19,20 @@ func _open_room() -> void:
 	GameSession.set_mode(GameSession.Mode.SOLO)
 	check(_mod("save").new_campaign().ok, "campanha")
 	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa"}).ok, "ritual")
+	_find_port()
 	check_eq(_net().host(), OK, "sala")
 	check_eq(GameSession.mode, GameSession.Mode.HOST)
+
+
+## Uma porta livre só deste teste. O segundo jogo a recebe pelo ambiente.
+func _find_port() -> void:
+	for i in 50:
+		_net().port = randi_range(20000, 45000)
+		var probe := PacketPeerUDP.new()
+		if probe.bind(_net().port) == OK:
+			probe.close()
+			break
+	OS.set_environment("CASHA_PORTA", str(_net().port))
 
 
 func _close_room() -> void:
@@ -30,7 +44,7 @@ func _close_room() -> void:
 ## Conexão crua, sem as regras do cliente, para testar o que o host aceita.
 func _connect() -> ENetMultiplayerPeer:
 	var peer := ENetMultiplayerPeer.new()
-	check_eq(peer.create_client("127.0.0.1", _net().PORT), OK)
+	check_eq(peer.create_client("127.0.0.1", _net().port), OK)
 	for i in 200:
 		_pump([peer])
 		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
@@ -311,7 +325,7 @@ func test_two_games_play_together() -> void:
 	_host_scene.free()
 	_net().close()
 	_mod("save").close_campaign()
-	for i in 200:
+	for i in 600:
 		if not OS.is_process_running(game):
 			break
 		OS.delay_msec(50)
@@ -329,7 +343,8 @@ func _play(seconds: float) -> void:
 
 
 func _play_until(done: Callable) -> bool:
-	for i in 150:
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < WAIT_MS:
 		_play(0.1)
 		if done.call():
 			return true

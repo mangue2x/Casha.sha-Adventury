@@ -37,6 +37,9 @@ var state: State = State.OFF
 ## Motivo da última desconexão, para a tela mostrar.
 var message := ""
 var host_id := ""
+## Sempre PORT no jogo. Os testes usam CASHA_PORTA, para dois testes no mesmo PC
+## não disputarem a sala.
+var port := int(OS.get_environment("CASHA_PORTA")) if OS.get_environment("CASHA_PORTA").is_valid_int() else PORT
 
 var _peer: ENetMultiplayerPeer = null
 var _players: Dictionary = {}   # host: conexão -> player_id
@@ -67,7 +70,7 @@ func host() -> Error:
 	close()
 	var peer := ENetMultiplayerPeer.new()
 	# Uma vaga a mais para responder "sala cheia" em vez de deixar esperando.
-	var err := peer.create_server(PORT, MAX_PLAYERS)
+	var err := peer.create_server(port, MAX_PLAYERS)
 	if err != OK:
 		message = "Não foi possível abrir a sala neste aparelho."
 		return err
@@ -87,7 +90,7 @@ func join(address: String) -> Error:
 		message = "Escreva um endereço como 192.168.0.10."
 		return ERR_INVALID_PARAMETER
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(address, PORT)
+	var err := peer.create_client(address, port)
 	if err != OK:
 		message = "Não foi possível usar a rede deste aparelho."
 		return err

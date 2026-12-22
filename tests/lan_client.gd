@@ -3,9 +3,12 @@ extends Node
 ## entra na sala pelo endereço local. Aberto por tests/unit/test_network.gd.
 ## Cada etapa cumprida imprime "LAN <etapa>". Sai com 0 se tudo deu certo.
 
-const LIMIT_MS := 35000
+## Tempo sem cumprir etapa nenhuma. Conta de novo a cada etapa, porque num PC
+## ocupado o anfitrião anda bem mais devagar que o relógio.
+const LIMIT_MS := 60000
 
 var _step := 0
+var _since := 0
 var _scene: Node
 var _start := Vector2.ZERO
 var _busy := false
@@ -25,7 +28,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Time.get_ticks_msec() > LIMIT_MS:
+	var lost: bool = _step > 0 and _step < 8 and _network.state == _network.State.OFF
+	if lost or Time.get_ticks_msec() - _since > LIMIT_MS:
 		_finish("parou na etapa %d, rede %s, aviso '%s'" % [_step, _network.State.keys()[_network.state], _network.message])
 		return
 	var character := ModuleRegistry.get_module("character")
@@ -85,6 +89,7 @@ func _process(_delta: float) -> void:
 func _next(done: String) -> void:
 	print("LAN %s" % done)
 	_step += 1
+	_since = Time.get_ticks_msec()
 	_busy = false
 
 
