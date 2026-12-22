@@ -20,7 +20,9 @@ const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty"
 	"too_many_effects": "Só dois elixires por vez."}
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
 const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
-	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
+	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui.",
+	"not_enough_coins": "Faltam moedas.", "level_too_low": "Seu nível ainda não aguenta essa arma.",
+	"in_use": "Essa arma está em uso. Troque na Forja do salão."}
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const RARITY_COLORS := {"comum": Color("f4e7c9"), "raro": Color("6fb7ee"), "epico": Color("b98cff"), "lendario": Color("ffcb54")}
 const VILLAGE_ART := "res://assets/vila/%s.png"
@@ -45,6 +47,7 @@ var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
+var _forge: GameModule = ModuleRegistry.get_module("forge")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
 var _fishing_view: FishingView
 var _fishing_phase := ""
@@ -298,6 +301,10 @@ func enter_place(id: String) -> void:
 	if place.kind == "pesca":
 		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
 		return
+	if place.kind == "ferraria":
+		open_counter(place, {"Armas": _weapon_rows, "Fabricar": _craft_rows, "Aprimorar": _upgrade_rows,
+			"Desmontar": _dismantle_rows, "Vender": _forge_sell_rows.bind(place)})
+		return
 	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
 
 
@@ -329,6 +336,90 @@ func _cook_rows() -> Array:
 	return rows
 
 
+func _forge_row(w: Dictionary, text: String) -> Dictionary:
+	return {"icon": load("res://assets/weapons/mao/%s.png" % w.sprite), "title": w.name, "text": text}
+
+
+## As armas do jogador, já com o aprimoramento: primeiro as que estão em uso.
+func _my_weapons() -> Array:
+	var used: Array = _combat.loadout(_pid).weapons
+	var mine: Array = DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool: return _forge.owns(_pid, w.id))
+	mine = mine.filter(func(w: Dictionary) -> bool: return w.id in used) \
+		+ mine.filter(func(w: Dictionary) -> bool: return w.id not in used)
+	return mine.map(func(w: Dictionary) -> Dictionary: return _forge.improved(_pid, w))
+
+
+static func _weapon_stats(w: Dictionary) -> String:
+	return "Dano %s%s  Alcance %d  Tempo %.1f s%s" % [str(snappedf(float(w.damage) / 2.0, 0.01)),
+		" x%d" % int(w.pellets) if int(w.pellets) > 1 else "", int(w.range), float(w.interval),
+		"  Alcoolismo %d" % int(w.cost) if int(w.cost) > 0 else ""]
+
+
+func _weapon_rows() -> Array:
+	var skill := DataRegistry.get_def("balance", "maestria")
+	return _my_weapons().map(func(w: Dictionary) -> Dictionary:
+		return _forge_row(w, "%s\n%s%s, maestria %d. %s" % [_weapon_stats(w),
+			"Em uso. " if w.id in _combat.loadout(_pid).weapons else "", skill.names[w.category],
+			_combat.mastery_level(_pid, w.category), w.description]))
+
+
+func _price_text(price: Dictionary) -> String:
+	var short := int(ModuleRegistry.get_module("character").sheet(_pid).progression.level) < int(price.level)
+	return "%s%s, %d moedas" % ["Pede nível %d. " % int(price.level) if short else "", _cost_text(price.items), int(price.coins)]
+
+
+func _can_buy(price: Dictionary) -> bool:
+	var progress: Dictionary = ModuleRegistry.get_module("character").sheet(_pid).progression
+	return int(progress.level) >= int(price.level) and int(progress.get("coins", 0)) >= int(price.coins) \
+		and _alchemy.can_pay(_pid, price.items)
+
+
+func _craft_rows() -> Array:
+	var rows: Array = []
+	for w in DataRegistry.list_defs("weapons"):
+		if _forge.owns(_pid, w.id):
+			continue
+		var price: Dictionary = _forge.craft_cost(w.id)
+		rows.append(_forge_row(w, _weapon_stats(w) + "\n" + _price_text(price)).merged({"button": "Fabricar", "enabled": _can_buy(price),
+			"action": _order.bind("forge.craft", {"weapon": w.id}, func(_r: Dictionary) -> String:
+				return "%s pronta! Equipe na Forja do salão." % w.name)}))
+	return rows.filter(func(r: Dictionary) -> bool: return r.enabled) + rows.filter(func(r: Dictionary) -> bool: return not r.enabled)
+
+
+func _upgrade_rows() -> Array:
+	return _my_weapons().map(func(w: Dictionary) -> Dictionary:
+		var price: Dictionary = _forge.upgrade_cost(_pid, w.id)
+		if price.is_empty():
+			return _forge_row(w, _weapon_stats(w) + "\nJá está no melhor ponto.")
+		return _forge_row(w, "%s, e o próximo nível dá +%d%% de dano\n%s" % ["Dano " + str(snappedf(float(w.damage) / 2.0, 0.01)),
+			int(DataRegistry.get_def("balance", "ferraria").damage_pct), _price_text(price)]).merged({"button": "Aprimorar",
+			"enabled": _can_buy(price), "action": _order.bind("forge.upgrade", {"weapon": w.id}, func(r: Dictionary) -> String:
+				return "Agora ela é +%d!" % r.level)}))
+
+
+## Armas guardadas: as duas em uso não se desmontam nem se vendem.
+func _spare_weapons() -> Array:
+	return _my_weapons().filter(func(w: Dictionary) -> bool: return w.id not in _combat.loadout(_pid).weapons)
+
+
+func _dismantle_rows() -> Array:
+	return _spare_weapons().map(func(w: Dictionary) -> Dictionary:
+		var items: Dictionary = _forge.salvage(_pid, w.id)
+		var parts := PackedStringArray()
+		for item: String in items:
+			parts.append("%d %s" % [items[item], _alchemy.item_def(item).name])
+		return _forge_row(w, "Devolve %s.\nA arma se perde." % " e ".join(parts)).merged({"button": "Desmontar",
+			"action": _order.bind("forge.dismantle", {"weapon": w.id}, func(_r: Dictionary) -> String:
+				return "%s virou material." % w.name)}))
+
+
+func _forge_sell_rows(place: Dictionary) -> Array:
+	return _sell_rows(place) + _spare_weapons().map(func(w: Dictionary) -> Dictionary:
+		return _forge_row(w, "%d moedas.\nA arma se perde." % _forge.sell_price(_pid, w.id)).merged({"button": "Vender",
+			"action": _order.bind("forge.sell", {"weapon": w.id}, func(r: Dictionary) -> String:
+				return "Vendida por %d moedas." % r.coins)}))
+
+
 ## "Tilápia 1/3, Folha Lunar 2/2": o que o jogador tem do que é pedido.
 func _cost_text(cost: Dictionary) -> String:
 	var parts := PackedStringArray()
@@ -345,7 +436,7 @@ func _order(intent: String, payload: Dictionary, done: Callable) -> void:
 func _hit_dummy(dummy: Sprite2D) -> void:
 	_dummies[dummy] = 0.35
 	var w: Dictionary = _combat.weapon(_pid)
-	toast("%s: dano %s, um golpe a cada %s s" % [w.name, w.damage, w.interval])
+	toast("%s: dano %s, um golpe a cada %s s" % [w.name, str(snappedf(float(w.damage) / 2.0, 0.01)), w.interval])
 
 
 ## Levantar um aliado: vale enquanto o botão ficar apertado.

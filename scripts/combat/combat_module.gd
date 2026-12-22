@@ -88,7 +88,7 @@ func loadout(player_id: String) -> Dictionary:
 
 func weapon(player_id: String) -> Dictionary:
 	var l := loadout(player_id)
-	return {} if l.is_empty() else DataRegistry.get_def("weapons", l.weapons[int(l.active)])
+	return {} if l.is_empty() else _forge().improved(player_id, DataRegistry.get_def("weapons", l.weapons[int(l.active)]))
 
 
 ## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
@@ -967,6 +967,8 @@ func _on_equip(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_weapon")
 	if int(_character().sheet(intent.player_id).progression.level) < int(DataRegistry.get_def("weapons", weapon_id).min_level):
 		return Intent.fail("level_too_low")
+	if not _forge().owns(intent.player_id, weapon_id):
+		return Intent.fail("not_owned")
 	var raw: Variant = intent.payload.get("slot")
 	if typeof(raw) not in [TYPE_INT, TYPE_FLOAT] or int(raw) not in [0, 1]:
 		return Intent.fail("bad_slot")
@@ -1190,6 +1192,10 @@ func _rules() -> Dictionary:
 
 func _alchemy_rules() -> Dictionary:
 	return DataRegistry.get_def("balance", "alquimia")
+
+
+func _forge() -> GameModule:
+	return ModuleRegistry.get_module("forge")
 
 
 func _alchemy() -> GameModule:

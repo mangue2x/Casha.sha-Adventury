@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "category": "materials",
+  "owner_agent": 5,
+  "note": "Materiais da ferraria. Caem de criaturas em areas que dão ao menos min_xp, com chance_pct para cada um que ajudou. chest é quanto vem no baú, com chest_pct de chance. price é o valor de venda. Arte provisória em assets/materials.",
+  "entries": [
+    {
+      "id": "sucata",
+      "name": "Sucata",
+      "text": "Já foi importante. Vai ser de novo.",
+      "areas": [
+        "arredores",
+        "masmorra"
+      ],
+      "min_xp": 1,
+      "chance_pct": 45,
+      "chest": 2,
+      "chest_pct": 100,
+      "price": 1
+    },
+    {
+      "id": "madeira_de_lei",
+      "name": "Madeira de Lei",
+      "text": "Tem registro, assinatura e cupim.",
+      "areas": [
+        "arredores",
+        "masmorra"
+      ],
+      "min_xp": 1,
+      "chance_pct": 22,
+      "chest": 1,
+      "chest_pct": 60,
+      "price": 2
+    },
+    {
+      "id": "ferro_das_ruinas",
+      "name": "Ferro das Ruínas",
+      "text": "Frio, pesado e cheio de história.",
+      "areas": [
+        "masmorra"
+      ],
+      "min_xp": 1,
+      "chance_pct": 35,
+      "chest": 2,
+      "chest_pct": 100,
+      "price": 3
+    },
+    {
+      "id": "fragmento_runico",
+      "name": "Fragmento Rúnico",
+      "text": "Sussurra o preço quando ninguém pergunta.",
+      "areas": [
+        "masmorra"
+      ],
+      "min_xp": 80,
+      "chance_pct": 100,
+      "chest": 1,
+      "chest_pct": 20,
+      "price": 12
+    }
+  ]
+}

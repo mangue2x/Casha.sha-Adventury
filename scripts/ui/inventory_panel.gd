@@ -239,7 +239,11 @@ func _draw_ingredients() -> void:
 		_text("%s. %s" % [DataRegistry.get_def("elements", ingredient.element).name, ingredient.text],
 			Rect2(pos + Vector2(40, 20), Vector2(256, 20)), _page, 8)
 		i += 1
-	_text("Colha nos arredores da vila ou derrote criaturas do mesmo elemento.", Rect2(20, 324, 600, 16), _page, 8, GOLD)
+	var stock := PackedStringArray()
+	for m in DataRegistry.list_defs("materials"):
+		stock.append("%s %d" % [m.name, _alchemy.count(_pid, m.id)])
+	_text("Materiais da ferraria: " + ", ".join(stock), Rect2(20, 310, 600, 16), _page, 8)
+	_text("Colha nos arredores da vila ou derrote criaturas do mesmo elemento.", Rect2(20, 326, 600, 16), _page, 8, GOLD)
 
 
 # --- Grimório

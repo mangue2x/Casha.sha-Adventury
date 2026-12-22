@@ -127,6 +127,23 @@
     {
       "id": "especializacoes",
       "wins": 15
+    },
+    {
+      "id": "ferraria",
+      "max_level": 5,
+      "damage_pct": 6,
+      "rune_from": 4,
+      "craft_coins": 12,
+      "upgrade_coins": 10,
+      "sell_coins": 4,
+      "wooden": [
+        "lancas",
+        "arcos",
+        "bestas",
+        "cajados",
+        "machados",
+        "martelos"
+      ]
     }
   ]
 }

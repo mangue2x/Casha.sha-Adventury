@@ -636,6 +636,8 @@ func show_weapons(selected := "") -> void:
 	if selected == "":
 		selected = equipped[0]
 	var level := int(_sheet().progression.level)
+	var forge := ModuleRegistry.get_module("forge")
+	var pid := GameSession.local_player_id
 	paragraph("Forja: toque na arma e escolha o espaço.", Vector2(40, 16), Vector2(560, 20), popup)
 	var i := 0
 	for w in DataRegistry.list_defs("weapons"):
@@ -646,19 +648,19 @@ func show_weapons(selected := "") -> void:
 		icon.position = Vector2(13, 7)
 		icon.size = Vector2(32, 32)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		if int(w.min_level) > level:
+		if int(w.min_level) > level or not forge.owns(pid, w.id):
 			icon.modulate = Color(0.3, 0.3, 0.35)
 		b.add_child(icon)
 		if w.id == selected:
 			b.add_theme_stylebox_override("normal", box("foco"))
 		i += 1
-	var w := DataRegistry.get_def("weapons", selected)
-	var locked := int(w.min_level) > level
-	var damage := CharacterRules.hearts_text(int(w.damage)) + (" x%d" % int(w.pellets) if int(w.pellets) > 1 else "")
+	var w: Dictionary = forge.improved(pid, DataRegistry.get_def("weapons", selected))
+	var locked: bool = int(w.min_level) > level or not forge.owns(pid, selected)
+	var damage: String = weapon_damage(w) + (" x%d" % int(w.pellets) if int(w.pellets) > 1 else "")
 	var mastery: int = ModuleRegistry.get_module("combat").mastery_level(GameSession.local_player_id, w.category)
 	var skill := DataRegistry.get_def("balance", "maestria")
 	paragraph("%s%s\n%s\nDano %s  Alcance %d  Tempo %.1f s%s\nMaestria em %s: %d de %d (+%d%%)" % [w.name,
-		"   (nível %d)" % int(w.min_level) if locked else "", w.description,
+		"" if not locked else ("   (nível %d)" % int(w.min_level) if int(w.min_level) > level else "   (fabrique na ferraria)"), w.description,
 		damage, int(w.range), float(w.interval),
 		"  Alcoolismo %d" % int(w.cost) if int(w.cost) > 0 else "",
 		skill.names[w.category], mastery, skill.wins.size(), mastery * int(skill.pct)],
@@ -670,6 +672,11 @@ func show_weapons(selected := "") -> void:
 		b.disabled = here or locked
 	button("Técnicas", Vector2(376, 304), Vector2(106, 36), show_specs, popup)
 	button("Fechar", Vector2(488, 304), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+## Dano por golpe, em corações. O aprimoramento pode dar uma fração.
+static func weapon_damage(w: Dictionary) -> String:
+	return CharacterRules.hearts_text(int(w.damage)) if is_equal_approx(float(w.damage), roundf(w.damage)) else "%.2f" % (float(w.damage) / 2.0)
 
 
 ## Especializações: a principal dá a técnica; as duas dão a passiva.

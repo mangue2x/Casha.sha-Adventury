@@ -85,6 +85,14 @@ func _ready() -> void:
 		scene.inventory.show_tab(tab)
 		await _shot("bolsa_" + tab)
 	scene.inventory.close()
+	for m in DataRegistry.list_ids("materials"):
+		ModuleRegistry.get_module("alchemy").add_item(pid, m, 7)
+	ModuleRegistry.get_module("character").add_coins(pid, 60)
+	scene.enter_place("ferraria")
+	for tab: String in ["Armas", "Fabricar", "Aprimorar", "Desmontar", "Vender"]:
+		scene.inventory.show_tab(tab)
+		await _shot("ferraria_" + tab.to_lower())
+	scene.inventory.close()
 	scene.enter_place("cabana_pesca")
 	await _shot("balcao_vender")
 	scene.inventory.show_tab("Cozinhar")

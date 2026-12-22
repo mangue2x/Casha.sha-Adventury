@@ -488,6 +488,26 @@ def fish_plate(color, soup=False):
     return im
 
 
+def material(kind):
+    im, d = new(16, 16)
+    if kind == "sucata":
+        d.polygon([(2, 12), (4, 6), (9, 4), (13, 8), (12, 13)], fill="#8a7f86", outline=OUTLINE)
+        d.ellipse((5, 7, 10, 12), fill="#5b5563", outline=OUTLINE)
+        d.point([(11, 7), (4, 10)], fill="#c0703a")
+    elif kind == "madeira":
+        for y in (9, 4):
+            box(d, (1, y, 14, y + 5), WOOD)
+            d.ellipse((10, y, 14, y + 5), fill="#d9b07a", outline=OUTLINE)
+    elif kind == "ferro":
+        d.polygon([(1, 12), (4, 5), (12, 5), (15, 12)], fill="#8d9bb5", outline=OUTLINE)
+        d.line((5, 6, 11, 6), fill="#d5e0ee")
+        d.line((3, 11, 13, 11), fill="#5c6883")
+    else:
+        d.polygon([(7, 1), (12, 6), (10, 14), (5, 14), (3, 7)], fill="#5b5078", outline=OUTLINE)
+        d.line([(7, 4), (9, 7), (6, 9), (8, 12)], fill="#7ff3e0")
+    return im
+
+
 PIECES = {
     "torre_ludgreen": lambda: tower("ludgreen"), "torre_piratobas": lambda: tower("piratobas"),
     "torre_nobre": lambda: tower("nobre"), "ferraria": smithy, "laboratorio": lab, "casa_zefinha": zefinha,
@@ -500,6 +520,8 @@ PIECES = {
     "pesca/tilapia": lambda: fish("#c79a98", "#8a6a72", 4), "pesca/cara_dourado": lambda: fish("#f0b93a", "#b87a24", 5),
     "pesca/traira_sombria": lambda: fish("#6a4a94", "#3d2a5c", 3, teeth=True),
     "pesca/peixe_luminoso": lambda: fish("#8fe3f2", "#4a9ac0", 4, glow="#4a9ac0"),
+    "../materials/sucata": lambda: material("sucata"), "../materials/madeira_de_lei": lambda: material("madeira"),
+    "../materials/ferro_das_ruinas": lambda: material("ferro"), "../materials/fragmento_runico": lambda: material("runa"),
     "../foods/piabinha_frita": lambda: fish_plate("#d9a441"), "../foods/caldo_de_tilapia": lambda: fish_plate("#e8c07a", True),
     "../foods/cara_assado": lambda: fish_plate("#e07a30"), "../foods/traira_na_brasa": lambda: fish_plate("#7a4a5a"),
     "../foods/sopa_luminosa": lambda: fish_plate("#8fe3f2", True),

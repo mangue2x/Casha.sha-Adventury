@@ -152,7 +152,7 @@ func _show_fact(fact: Dictionary) -> void:
 		"notice":
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
-			_text("+%d %s" % [fact.amount, DataRegistry.get_def("ingredients", fact.item).name],
+			_text("+%d %s" % [fact.amount, ModuleRegistry.get_module("alchemy").item_def(fact.item).name],
 				fact.pos + Vector2(0, -10), Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))

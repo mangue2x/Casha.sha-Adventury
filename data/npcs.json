@@ -627,11 +627,15 @@
           ]
         },
         "volta": {
-          "text": "Voltou! E com as duas canelas. A fornalha ainda está pegando temperatura.",
+          "text": "Voltou! E com as duas canelas. O balcão fica na porta da oficina.",
           "options": [
             {
-              "text": "O que vai dar para fazer aqui?",
+              "text": "O que dá para fazer aqui?",
               "goto": "oficio"
+            },
+            {
+              "text": "Onde acho material?",
+              "goto": "material"
             },
             {
               "text": "Até logo.",
@@ -640,10 +644,23 @@
           ]
         },
         "oficio": {
-          "text": "Arma nova, arma melhorada e arma velha virando material. Assim que a fornalha esquentar, abro o balcão.",
+          "text": "Fabrico arma nova, melhoro a sua e desmonto a encostada. O que o seu braço ainda não aguenta, eu não vendo.",
           "options": [
             {
-              "text": "Vou esperar.",
+              "text": "E o material?",
+              "goto": "material"
+            },
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "material": {
+          "text": "Sucata e madeira caem até de slime. Ferro bom, só nas ruínas. E o Fragmento Rúnico fica com os grandões de pedra.",
+          "options": [
+            {
+              "text": "Vou atrás.",
               "goto": ""
             }
           ]

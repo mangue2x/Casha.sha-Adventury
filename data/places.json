@@ -46,7 +46,10 @@
       "solid": [0, 1, 5, 3],
       "door": 3,
       "art": "ferraria",
-      "text": "A fornalha ainda está esquentando. O balcão da ferraria abre em breve."
+      "text": "A bigorna canta e a fornalha responde.",
+      "buys": [
+        "materials"
+      ]
     },
     {
       "id": "laboratorio",
