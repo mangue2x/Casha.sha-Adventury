@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.30.0 — Expedições de três andares
+
+- A entrada das ruínas abre a escolha de expedições, com dificuldade, chefe, andares e quantas vezes cada uma foi concluída.
+- Três expedições novas: Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com nove criaturas, três subchefes e três chefes.
+- Cada expedição tem três andares sorteados por uma seed do anfitrião: Exploração, Desafio e Confronto final. O segundo termina no subchefe. No terceiro, a sala antes do chefe é de descanso.
+- A escada aparece ao vencer a última sala do andar. Vida, escudo, recargas e bênçãos seguem para o andar de baixo. Ninguém desce com um aliado caído.
+- Vencer o chefe abre o baú e um portal direto para a vila. Sair pela entrada pede confirmação.
+- As bênçãos continuam a cada duas salas de luta, e o fim do segundo andar sempre dá uma.
+- A masmorra de um andar da campanha virou as Ruínas Antigas, com o Obelisco Rabugento. O Último Cuscuz segue igual.
+- Limitações: a arte é provisória. Os chefes novos ainda lutam como o Obelisco, sem os golpes próprios. Faltam salas secretas, comerciante, armadilhas, recompensas próprias e a barra de vida do chefe. Os números ainda não foram ajustados jogando.
+- O protocolo de rede foi para 3, então os dois aparelhos precisam desta versão.
+
 ## v0.21.0 — Ícones das passivas
 
 - As sete passivas têm ícone próprio, na ficha e na escolha do Personalizável. Os poderes também mostram o ícone nessa escolha.

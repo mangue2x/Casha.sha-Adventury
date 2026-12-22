@@ -119,7 +119,39 @@ func _ready() -> void:
 		combat.blessings.room_cleared()
 	combat.blessings.tick(0.0)
 	await _shot("bencao")
+	combat.blessings.reset()
+	await _shoot_expeditions(world, combat, pid)
 	get_tree().quit()
+
+
+func _shoot_expeditions(world: GameModule, combat: GameModule, pid: String) -> void:
+	world.travel_to("arredores")
+	await _shot("volta")
+	world.place(pid, VillageMap.center_of(world.map.exits.masmorra))
+	var scene: Node = get_child(-1)
+	scene.interact()
+	scene.dialogue.select("ruinas_fumaca")
+	await _shot("expedicoes")
+	scene.dialogue.chosen.emit("ruinas_fumaca")
+	await _shot("expedicao_entrada")
+	scene.interact()
+	for id: String in ["ruinas_fumaca", "masmorra_fios", "templo_gosma"]:
+		for number: int in [1, 2, 3]:
+			world.start_expedition(id, 7)
+			if number > 1:
+				world._open_floor(id, number)
+			combat.tick(0.0)
+			var last: Dictionary = (world.map as DungeonMap).rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+			world.actor(pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 1))
+			combat.tick(0.0)
+			combat.player(pid).grace = 1.0e6
+			await _shot("%s_%d" % [id, number])
+			for eid: String in last.enemies:
+				combat.companion_hit(pid, eid, 1.0e6, "")
+			combat.tick(0.0)
+			combat.blessings.reset()
+			world.actor(pid).position += Vector2(28, 0)
+			await _shot("%s_%d_vencido" % [id, number])
 
 
 func _shot(title: String) -> void:

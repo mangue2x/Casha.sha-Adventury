@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.21.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.30.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -37,7 +37,8 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo oeste para os
    arredores.
-4. No fim da trilha ficam as **Ruínas**, com salas de luta, tesouros e o chefe.
+4. No fim da trilha ficam as **Ruínas**. Escolha uma expedição, desça três andares e vença o
+   chefe.
 
 ### Controles
 
@@ -82,8 +83,9 @@ para 1 coração.
   Alcoolismo. O nível máximo é 50.
 - **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
   para descobrir, misturas caóticas e um grimório de receitas.
-- **Masmorra:** Ruínas de 7 a 10 salas, com elite, baús, descanso, bênçãos a cada duas
-  salas de luta vencidas e o chefe Obelisco Rabugento.
+- **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
+  sorteados, elites, subchefe, chefe, baús, descanso e bênçãos. As Ruínas Antigas, de um
+  andar, guardam o Obelisco Rabugento da campanha.
 - **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
   Brask, que segue e luta ao seu lado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
@@ -97,8 +99,9 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 ## O que ainda falta
 
-- As outras regiões, chefes, missões e Primordiais. Por enquanto há só um chefe, uma
+- As outras regiões, chefes, missões e Primordiais. Por enquanto há só uma
   missão e um Primordial para conquistar.
+- Os golpes próprios dos chefes das expedições, salas secretas, comerciante e armadilhas.
 - Sons (hoje só a Mão Leve toca música), compra e venda e troca de itens entre jogadores.
 - Busca automática de salas no Wi-Fi.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
@@ -129,7 +132,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.21.0 são 147 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.30.0 são 156 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

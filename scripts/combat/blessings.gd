@@ -1,7 +1,8 @@
 class_name Blessings
 extends RefCounted
 ## Módulo 06 — Bênçãos da masmorra (docs/design/HABILIDADES.md §8 e C10).
-## A cada duas salas de luta vencidas o grupo escolhe uma de três. As escolhas
+## A cada duas salas de luta vencidas o grupo escolhe uma de três, e o fim do
+## segundo andar de uma expedição sempre dá uma. As escolhas
 ## valem para todos e só até o fim da expedição. Só o host decide.
 
 const RARITIES := ["comum", "raro", "epico", "lendario"]
@@ -57,6 +58,12 @@ func room_cleared() -> void:
 	_rooms += 1
 	if _rooms % int(_rules().rooms) == 0:
 		_due += 1
+
+
+## Fim de andar com bênção garantida: completa a conta se faltar sala.
+func floor_cleared() -> void:
+	while _rooms % int(_rules().rooms) != 0:
+		room_cleared()
 
 
 func tick(dt: float) -> void:

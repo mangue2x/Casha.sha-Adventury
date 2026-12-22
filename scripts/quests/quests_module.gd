@@ -23,11 +23,24 @@ func setup() -> void:
 	GameSession.register_handler("quests.talk", _on_talk)
 	GameSession.register_handler("quests.choose", _on_choose)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
+	EventBus.expedition_completed.connect(_on_expedition_completed)
 
 
 func reputation(player_id: String, region_id: String) -> int:
 	var journal: Dictionary = _character().sheet(player_id).get("journal", {})
 	return int(journal.get("reputation", {}).get(region_id, 0))
+
+
+## Quantas vezes o jogador concluiu uma expedição.
+func expeditions_done(player_id: String, expedition_id: String) -> int:
+	return int(_character().sheet(player_id).get("journal", {}).get("expeditions", {}).get(expedition_id, 0))
+
+
+func _on_expedition_completed(player_id: String, expedition_id: String) -> void:
+	var journal: Dictionary = _character().sheet(player_id).journal
+	if not journal.has("expeditions"):
+		journal["expeditions"] = {}
+	journal.expeditions[expedition_id] = expeditions_done(player_id, expedition_id) + 1
 
 
 # --- Missões
