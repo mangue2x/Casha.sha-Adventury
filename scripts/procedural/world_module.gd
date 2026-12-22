@@ -21,13 +21,16 @@ var _actors: Dictionary = {}
 var _seed := 0
 ## Semente do mapa atual. Com região e área, basta para refazê-lo igual.
 var map_seed := 0
+## O que o grupo já descobriu do mapa atual (ver MapDiscovery).
+var explored := 0
+var _known: Dictionary = {}  # região -> {área: descobertas}; a masmorra não entra
 
 
 func _init() -> void:
 	id = "world"
 	agent = 4
 	title = "Mundo procedural"
-	version = "0.15.0"
+	version = "0.16.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -44,6 +47,7 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 	_seed = world_seed
 	map_seed = world_seed
 	map = _generate(region_id, "vila", map_seed)
+	explored = _known_of(region_id, "vila")
 	_actors.clear()
 	add_actor(player_id)
 	EventBus.region_entered.emit(player_id, region_id)
@@ -57,6 +61,7 @@ func travel_to(area: String) -> void:
 	var from_dungeon := map.area == "masmorra"
 	map_seed = randi() if area == "masmorra" else _seed
 	map = _generate(region, area, map_seed)
+	explored = _known_of(region, area)
 	if from_dungeon and area == "arredores":
 		map.spawn = (map as WildMap).beside_ruins(2.0)
 	for pid: String in _actors.keys():
@@ -175,6 +180,48 @@ func tick(delta: float) -> void:
 		if walk > 0.0 and a.dir != Vector2.ZERO:
 			var speed := RUN_SPEED if a.run else WALK_SPEED
 			_move(a, a.dir * speed * a.speed_factor * a.boost * walk)
+	_explore()
+
+
+# --- Descobertas
+
+
+func _explore() -> void:
+	var before := explored
+	for a: Dictionary in _actors.values():
+		explored = MapDiscovery.reveal(map, explored, a.position)
+	if explored != before and map.area != "masmorra":
+		if not _known.has(map.region_id):
+			_known[map.region_id] = {}
+		_known[map.region_id][map.area] = explored
+
+
+func _known_of(region: String, area: String) -> int:
+	return _known.get(region, {}).get(area, 0)
+
+
+## Lê as regiões descobertas de uma campanha. Campanhas antigas não têm nada
+## guardado, e o que não for número é ignorado.
+func load_discoveries(regions: Variant) -> void:
+	_known.clear()
+	if typeof(regions) != TYPE_DICTIONARY:
+		return
+	for region: String in regions:
+		var saved: Variant = regions[region].get("explored") if regions[region] is Dictionary else null
+		if typeof(saved) != TYPE_DICTIONARY:
+			continue
+		_known[region] = {}
+		for area: String in saved:
+			if typeof(saved[area]) in [TYPE_INT, TYPE_FLOAT]:
+				_known[region][area] = int(saved[area])
+
+
+## Copia as descobertas para a campanha antes de salvar.
+func store_discoveries(regions: Dictionary) -> void:
+	for region: String in _known:
+		if not regions.get(region) is Dictionary:
+			regions[region] = {}
+		regions[region]["explored"] = _known[region].duplicate()
 
 
 func is_near_npc(player_id: String, npc_id: String) -> bool:
@@ -285,7 +332,7 @@ func net_area() -> Dictionary:
 		for room in (map as DungeonMap).rooms:
 			rooms.append([room.closed, room.cleared])
 	return {"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
-		"features": map.features.duplicate(true), "exits": map.exits.duplicate()}
+		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored}
 
 
 ## Retorna true quando o mapa mudou.
@@ -301,6 +348,7 @@ func apply_area(data: Dictionary) -> bool:
 		_actors.clear()
 	map.features = data.features
 	map.exits = data.exits
+	explored = data.explored
 	for i: int in data.rooms.size():
 		var room: Dictionary = (map as DungeonMap).rooms[i]
 		room.closed = data.rooms[i][0]

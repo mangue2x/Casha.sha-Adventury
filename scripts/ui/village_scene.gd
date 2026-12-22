@@ -6,6 +6,7 @@ extends Node2D
 const LOBBY_SCENE := "res://scenes/menus/abertura.tscn"
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
+const MINIMAP := preload("res://scenes/world/minimapa.tscn")
 const TERRAIN := {"grama": 0, "terra": 1, "agua": 2, "areia": 3, "pedra": 4}
 ## Ordem dos bits igual à dos manifestos em assets/tilesets.
 const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
@@ -26,6 +27,8 @@ var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: InventoryPanel = null
 var offer_panel: Control = null
+var map_panel: MapPanel = null
+var minimap: Minimap
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
@@ -134,8 +137,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
-	if inventory != null and GameSession.mode == GameSession.Mode.SOLO:
-		return  # sozinho, o inventário pausa o jogo
+	if (inventory != null or map_panel != null) and GameSession.mode == GameSession.Mode.SOLO:
+		return  # sozinho, o inventário e o mapa pausam o jogo
 	_draw_offer()
 	if offer_panel != null and GameSession.mode == GameSession.Mode.SOLO:
 		_draw_hud()
@@ -165,7 +168,7 @@ func _process(delta: float) -> void:
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
-	if dialogue != null or inventory != null or offer_panel != null:
+	if dialogue != null or inventory != null or offer_panel != null or map_panel != null:
 		return
 	var target := _target()
 	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
@@ -253,6 +256,7 @@ func _draw_offer() -> void:
 
 func _show_offer(offer: Dictionary) -> void:
 	_close_dialogue()
+	_close_map()
 	_touch.hide()
 	_hint.text = ""
 	offer_panel = ColorRect.new()
@@ -300,7 +304,7 @@ func _on_used(r: Dictionary) -> void:
 
 
 func open_inventory() -> void:
-	if inventory != null or dialogue != null or defeat_panel != null or offer_panel != null:
+	if _is_busy():
 		return
 	_hint.text = ""
 	_touch.hide()
@@ -309,6 +313,28 @@ func open_inventory() -> void:
 		inventory = null
 		_touch.show())
 	_hud.add_child(inventory)
+
+
+## Alguma janela já ocupa a tela.
+func _is_busy() -> bool:
+	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null
+
+
+func open_map() -> void:
+	if _is_busy():
+		return
+	_hint.text = ""
+	_touch.hide()
+	map_panel = MapPanel.new()
+	map_panel.closed.connect(func() -> void:
+		map_panel = null
+		_touch.show())
+	_hud.add_child(map_panel)
+
+
+func _close_map() -> void:
+	if map_panel != null:
+		map_panel.close()
 
 
 func drink(slot: int) -> void:
@@ -354,9 +380,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and event.is_action_pressed("ui_cancel"):
 		inventory.close()
 		return
+	if map_panel != null and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("map")):
+		_close_map()
+		return
+	if event.is_action_pressed("map"):
+		open_map()
+		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if dialogue != null or defeat_panel != null or inventory != null or offer_panel != null or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
+	if _is_busy() or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
 		return
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 	var best := ""
@@ -383,7 +415,7 @@ func return_to_lobby() -> void:
 func _send_input() -> void:
 	var dir := Vector2.ZERO
 	var run := false
-	if dialogue == null and defeat_panel == null and inventory == null and offer_panel == null:
+	if not _is_busy():
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		run = Input.is_key_pressed(KEY_SHIFT)
 		if dir == Vector2.ZERO:
@@ -650,6 +682,10 @@ func _build_hud() -> void:
 	_objective.add_theme_font_size_override("font_size", 8)
 	_objective.add_theme_color_override("font_color", Color("ffcb54"))
 	_effects.add_theme_font_size_override("font_size", 8)
+	minimap = MINIMAP.instantiate()
+	minimap.opened.connect(open_map)
+	_hud.add_child(minimap)
+	_touch.visibility_changed.connect(func() -> void: minimap.visible = _touch.visible)
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -762,6 +798,7 @@ func _draw_hud() -> void:
 
 
 func _show_defeat() -> void:
+	_close_map()
 	_touch.hide()
 	_close_dialogue()
 	defeat_panel = ColorRect.new()
@@ -825,6 +862,7 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 func _layout_touch() -> void:
 	var view := get_viewport_rect().size
 	var margin := SafeArea.margins(view)
+	minimap.position = Minimap.spot(view, margin)
 	var corner := view - Vector2(margin.z, margin.w)
 	(_touch.get_child(0) as Node2D).position = corner - Vector2(76, 88)
 	(_touch.get_child(1) as Node2D).position = corner - Vector2(156, 88)
@@ -851,6 +889,7 @@ func _label(text: String, parent: Node) -> Label:
 
 func _show_dialogue(view: Dictionary) -> void:
 	_close_dialogue()
+	_close_map()
 	_hint.text = ""
 	_touch.hide()
 	var panel := PanelContainer.new()

@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.21.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.22.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -52,6 +52,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Trocar de arma | Arma | R | Y |
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
+| Mapa | Tocar no minimapa | M | |
 
 O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
@@ -86,6 +87,7 @@ para 1 coração.
   salas de luta vencidas e o chefe Obelisco Rabugento.
 - **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
   Brask, que segue e luta ao seu lado.
+- **Mapa:** minimapa na tela e mapa grande, com salas descobertas, missões e aliado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
 - **Campanhas:** salvas no aparelho, com cópia de segurança contra arquivo corrompido.
 
@@ -129,7 +131,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.21.0 são 147 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.22.0 são 173 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

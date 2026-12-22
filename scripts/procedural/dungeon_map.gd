@@ -138,26 +138,28 @@ func _carve(rng: RandomNumberGenerator) -> void:
 					room.doors.append(cell)
 
 
-## Corredor de duas células que dobra na divisa entre os dois blocos.
 func _corridor(a: Dictionary, b: Dictionary) -> void:
+	for part in corridor(a, b):
+		_fill(plaza, part)
+
+
+## Corredor de duas células que dobra na divisa entre os dois blocos.
+static func corridor(a: Dictionary, b: Dictionary) -> Array[Rect2i]:
 	var from: Vector2i = a.rect.get_center()
 	var to: Vector2i = b.rect.get_center()
 	var edge := Vector2i(maxi(a.grid.x, b.grid.x), maxi(a.grid.y, b.grid.y)) * BLOCK
 	if a.grid.y == b.grid.y:
 		var x := edge.x - 1
-		_strip(from, Vector2i(x, from.y))
-		_strip(Vector2i(x, from.y), Vector2i(x, to.y))
-		_strip(Vector2i(x, to.y), to)
-	else:
-		_strip(from, Vector2i(from.x, edge.y))
-		_strip(Vector2i(from.x, edge.y), Vector2i(to.x, edge.y))
-		_strip(Vector2i(to.x, edge.y), to)
+		return [_strip(from, Vector2i(x, from.y)), _strip(Vector2i(x, from.y), Vector2i(x, to.y)),
+			_strip(Vector2i(x, to.y), to)]
+	return [_strip(from, Vector2i(from.x, edge.y)), _strip(Vector2i(from.x, edge.y), Vector2i(to.x, edge.y)),
+		_strip(Vector2i(to.x, edge.y), to)]
 
 
-func _strip(from: Vector2i, to: Vector2i) -> void:
+static func _strip(from: Vector2i, to: Vector2i) -> Rect2i:
 	var low := Vector2i(mini(from.x, to.x), mini(from.y, to.y))
 	var high := Vector2i(maxi(from.x, to.x), maxi(from.y, to.y))
-	_fill(plaza, Rect2i(low, high - low + Vector2i(2, 2)))
+	return Rect2i(low, high - low + Vector2i(2, 2))
 
 
 func _furnish() -> void:

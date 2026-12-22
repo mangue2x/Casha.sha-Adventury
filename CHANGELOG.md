@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.22.0 — Minimapa
+
+- Minimapa no canto superior direito, abaixo das poções, na vila, nos arredores e nas ruínas. Tocar nele ou apertar M abre o mapa grande, com legenda, missão, exploração e pontos descobertos.
+- Nas ruínas, as salas aparecem conforme a exploração: cinza escuro (descoberta), cinza claro (visitada) e verde (concluída). Contorno dourado na sala atual e vermelho na sala em combate, com as portas fechadas em vermelho. O que uma sala guarda só aparece depois da visita.
+- Na vila e nos arredores, o mapa usa as cores da própria região e escurece o que falta explorar.
+- Marcadores de missão por jogador: missão nova, objetivo, entrega e secundária. Se o objetivo fica em outra área, a saída que leva até ele é destacada. O mapa só lê as missões, nunca avança etapas.
+- No cooperativo, o aliado aparece em verde, ou com um X quando cai, e as descobertas são do grupo. O mapa grande pausa só quem joga sozinho.
+- As descobertas da vila e dos arredores ficam na campanha, em `regions`. Campanhas antigas abrem sem migração, com o mapa por explorar. As das ruínas valem só para aquela expedição.
+- Pronto para o que vier: `landmarks` no mapa marca pontos de interesse, e `"role": "comerciante"` em `npcs.json` marca comerciantes. Ainda não existe nenhum dos dois no jogo.
+- Limitações: ainda não foi testado em celular de verdade. Não há missão secundária no jogo, então o diamante azul só foi conferido nos testes.
+- Testes: `tests/unit/test_minimap.gd`.
+
 ## v0.21.0 — Ícones das passivas
 
 - As sete passivas têm ícone próprio, na ficha e na escolha do Personalizável. Os poderes também mostram o ícone nessa escolha.

@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.21.0" | Cada entrega |
+| `GAME_VERSION` | "0.22.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 2 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -106,6 +106,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`).
 `journal.reputation` (opcional) guarda a reputação por região.
+Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.
 A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
 `identity.lineage` é o personagem escolhido e `identity.race`, o corpo usado no sprite.
 A seção `identity` é gravada **uma única vez** pelo Módulo 03 e nunca reescrita.
