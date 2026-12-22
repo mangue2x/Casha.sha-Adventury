@@ -12,6 +12,10 @@ func test_title_to_character_sheet() -> void:
 	root.get_child(-1).add_child(scene)
 	check(scene.is_node_ready(), "abertura não iniciou")
 	check(not scene.lobby, "deveria abrir no título")
+	scene._process(0.5)
+	var resting: Vector2 = scene.crab.scale
+	scene._process(0.5)
+	check(scene.crab.visible and scene.crab.scale != resting, "o caranguejo não respira no título")
 	scene.show_settings()
 	scene.show_credits()
 	scene.show_campaigns()
@@ -36,6 +40,8 @@ func test_title_to_character_sheet() -> void:
 	if character.has_character(pid):
 		check_eq(character.sheet(pid).identity.lineage, "ratao", "não usou o personagem escolhido")
 		check(scene.framed, "deveria mostrar a origem")
+		scene._process(0.1)
+		check(not scene.crab.visible, "o caranguejo ficou por cima da tela de texto")
 		scene.enter_lobby()
 		check(scene.hero != null, "salão sem o sprite do personagem")
 		for t: Dictionary in scene.TRAVELERS:
