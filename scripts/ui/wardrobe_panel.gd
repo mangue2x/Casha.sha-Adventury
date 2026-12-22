@@ -1,0 +1,106 @@
+class_name WardrobePanel
+extends PagePanel
+## Módulo 09 — provador do ateliê e espelho do quarto. A prova só existe nesta
+## tela: nada muda no personagem até confirmar, e fechar desfaz.
+
+const NAMES := {"outfit": "Roupa", "cloth": "Cor", "hat": "Chapéu", "accessory": "Acessório", "gear": "Detalhes", "hair": "Cabelo",
+	"hair_color": "Cor do cabelo"}
+const VALUES := {"tunica": "Túnica", "manto": "Manto", "armadura": "Armadura", "colete": "Colete", "teal": "Azul-água",
+	"chapeu": "Chapéu", "chapeu_mago": "Chapéu de mago", "tranca": "Trança"}
+
+var trial := {}  # só as partes que mudaram
+
+var _character: GameModule = ModuleRegistry.get_module("character")
+var _views: Array[AnimatedSprite2D] = []
+var _time := 0.0
+
+
+func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	super()
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	var way: String = ["down", "right", "up", "left"][int(_time / 1.4) % 4]
+	for i in _views.size():
+		var step := ("walk_" if i == 1 else "idle_") + way
+		if _views[i].animation != step:
+			_views[i].play(step)
+
+
+## Aparência com a prova por cima.
+func look() -> Dictionary:
+	var identity: Dictionary = _character.sheet(_pid).identity.duplicate(true)
+	identity.appearance.merge(trial, true)
+	return identity
+
+
+func turn_part(part: String, step: int) -> void:
+	var options: Array = Ritual.LOOK[part]
+	var worn: Dictionary = _character.sheet(_pid).identity.appearance
+	var now := str(trial.get(part, worn.get(part, options[0])))
+	var next: String = options[posmod(options.find(now) + step, options.size())]
+	if next == str(worn.get(part, "")):
+		trial.erase(part)
+	else:
+		trial[part] = next
+	message = ""
+	refresh()
+
+
+func undo() -> void:
+	trial = {}
+	message = "Tudo como estava."
+	refresh()
+
+
+func confirm() -> void:
+	if trial.is_empty():
+		return
+	GameSession.request("character.set_look", {"look": trial}, func(r: Dictionary) -> void:
+		if r.ok:
+			_checkpoint()
+		if not is_inside_tree():
+			return
+		if r.ok:
+			trial = {}
+		message = "Ficou com a sua cara." if r.ok else "Agora não dá para trocar."
+		refresh())
+
+
+func refresh() -> void:
+	super()
+	_views.clear()
+	_text("Provador", Rect2(16, 14, 400, 20), _page, 16, GOLD)
+	_button("Cancelar" if not trial.is_empty() else "Fechar", Rect2(518, 8, 106, 32), close)
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
+	frame.position = Vector2(16, 52)
+	frame.size = Vector2(230, 236)
+	_page.add_child(frame)
+	var frames := CharacterSpriteBuilder.build(CharacterComposer.base_sheet(look()))
+	for i in 2:
+		var body := AnimatedSprite2D.new()
+		body.sprite_frames = frames
+		body.scale = Vector2.ONE * (7.0 if i == 0 else 4.0)
+		body.position = Vector2(90, 190) if i == 0 else Vector2(180, 206)
+		body.offset = PlayerView.OFFSET
+		frame.add_child(body)
+		body.play("idle_down")
+		_views.append(body)
+	var worn: Dictionary = _character.sheet(_pid).identity.appearance
+	var y := 52
+	for part: String in _character.look_parts(_pid):
+		var value := str(trial.get(part, worn.get(part, Ritual.LOOK[part][0])))
+		_text(NAMES[part], Rect2(262, y + 10, 100, 12), _page, 8)
+		_button("-", Rect2(366, y, 40, 30), turn_part.bind(part, -1))
+		var label := _text(VALUES.get(value, value.capitalize()), Rect2(410, y + 10, 166, 12), _page, 8, GOLD if trial.has(part) else Color("f4e7c9"))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_button("+", Rect2(580, y, 40, 30), turn_part.bind(part, 1))
+		y += 34
+	if not _character.sheet(_pid).identity.get("custom", false):
+		_text("Seu personagem tem desenho próprio, então aqui se troca a cor da roupa.", Rect2(262, y + 6, 356, 30), _page, 8, MenuKit.SOFT)
+	_button("Desfazer", Rect2(16, 298, 112, 36), undo).disabled = trial.is_empty()
+	_button("Confirmar", Rect2(134, 298, 112, 36), confirm).disabled = trial.is_empty()
+	_text(message if message != "" else "Prove à vontade: só vale quando confirmar.", Rect2(16, 342, 600, 14), _page, 8, GOLD)

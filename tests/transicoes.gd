@@ -485,6 +485,9 @@ func _play_pets() -> void:
 	await _wait(0.8)
 	await _photo("casa_fora")
 	_scene().enter_place("companheiros")
+	_check(_scene().inventory is RoomPanel, "a casa dos pets não abriu")
+	_scene().inventory.leave()
+	_scene()._open_page(PetsPanel.new())
 	for tab: String in PetsPanel.TABS:
 		_scene().inventory.show_tab(tab)
 		await _wait(0.3)
@@ -591,8 +594,8 @@ func _play_arcade() -> void:
 	await _wait(0.5)
 	_scene().enter_place("casa_sul")
 	await _wait(0.2)
-	await _photo("rua_bater")
-	_scene()._close_dialogue()
+	_check(_scene().inventory is RoomPanel, "o quarto não abriu")
+	_scene().inventory.leave()
 	print("OK    arcade e cenário")
 
 

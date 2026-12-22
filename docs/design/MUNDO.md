@@ -160,6 +160,15 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Na dupla, `scenery.room` conta ao anfitrião onde cada um está no cômodo, e o amigo aparece com o pet (v0.98.1).
 - Falta: o salão maior, que espera Woodlist.
 
+### Casas da Vila Inicial (v0.101.0)
+
+- As 12 portas da vila abrem salas; a cozinha da Dona Zefinha e a galeria do Arcade ficam atrás de portas internas. Tudo em `data/rooms.json`: `decor` (piso, parede, móvel, frente, com `anim`), `lights`, `solid` (o pé que barra o passo), `zones` (chão em pedaços) e `items`.
+- Um item `servico` só diz qual tela abre (`scripts/ui/room_services.gd`). As regras ficam em `scripts/scenery/homes_module.gd`.
+- Quem fica na rua continua na rua: Nalva, Zefinha, o ferreiro, Lourdes, Silvestre e Tião não aparecem dentro das salas, para ninguém estar em dois lugares.
+- Os móveis vieram das artes do pacote de interiores, recortados e reduzidos. Paredes, pisos e peças pequenas saem de `python tools/sprites/gen_interiores.py`.
+- Conferir no jogo: `res://tests/interiores.tscn`, com `--pasta` para as fotos e `--servicos` para abrir cada tela.
+- Provisórios, para decidir: preços da mercearia, pedidos do quadro de encomendas e o limite de 999 por pilha no baú.
+
 ## 11. Trilha da mata, masmorra e Mago
 
 - Caminho: saída norte da vila, trilha, arco, masmorra de três andares. `IslandMap.generate_trail` lê `assets/tilesets/<região>/trilha.json`; criaturas, níveis e plantas ficam em `data/trails.json`.

@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.101.0 — Vila Inicial por dentro
+
+- As 12 casas da Vila Inicial abrem. Cada uma tem móveis com colisão, luz, uma peça que se mexe, falas e um serviço. A Dona Zefinha ganhou a cozinha e o Arcade ganhou a galeria, atrás de portas internas.
+- Cartógrafo: mapa com pistas, regiões e chefes, e um telescópio para o lago.
+- Quarto do aventureiro: baú, cama, espelho e um pedestal para expor uma conquista.
+- Ateliê de costura: provador que mostra a roupa antes. Só muda quando confirma.
+- Mercearia: compra e venda por quantidade, com total e espaço na bolsa. A balança voltou.
+- Depósito: baú para essências, peixes, comidas, materiais e armas, dividido com o baú do quarto. Sem espaço, nada se move.
+- Ferraria, estufa, oficina de pesca, casa dos companheiros e terminal: cada peça abre a sua parte do serviço antigo. A pesca tem um quadro de encomendas, e a estufa, fichas das plantas.
+- Quem sai do jogo dentro de uma sala volta para ela. Se a sala não existir, volta para a porta.
+- Na dupla, o anfitrião confere portas internas, cama, baú, compras e encomendas.
+- `PROTOCOL_VERSION` 21: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; a ficha ganhou `home`, opcional.
+- Provisórios: preços da mercearia, encomendas e limite do baú. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.100.0 — Armas por região
 
 - As armas agora chegam aos poucos: 30 na região inicial, mais 20 em Igarasselva. As outras 141 do jogo ficam reservadas para as próximas regiões. A lista fica em `data/weapon_stock.json`.

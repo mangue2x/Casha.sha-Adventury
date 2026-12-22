@@ -207,7 +207,7 @@ func _on_store(intent: Dictionary) -> Dictionary:
 	if not _forge._character().has_character(pid):
 		return Intent.fail("no_character")
 	var world: GameModule = _forge._world()
-	if not world.actor(pid).is_empty() and world.near_place(pid) != CHEST_PLACE:
+	if not world.actor(pid).is_empty() and not ModuleRegistry.get_module("homes").at(pid, "bau"):
 		return Intent.fail("too_far")
 	var keep: bool = intent.payload.get("keep") == true
 	var from: Array = _forge.weapons(pid) if keep else chest(pid)

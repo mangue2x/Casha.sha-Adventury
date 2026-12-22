@@ -21,8 +21,6 @@ const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty"
 	"too_many_effects": "Só dois elixires por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
-const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
-	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
 const TRIP_ERRORS := {"host_only": "Quem escolhe o destino é o anfitrião.", "too_far": "Chegue mais perto do ônibus.",
 	"busy": "Ainda falta gente responder.", "not_enough_coins": "Faltam moedas para a passagem.", "down": "Levante seu aliado antes de embarcar."}
 const DRIVER_CALL := 7.0  # segundos entre um chamado e outro de Seu Silvestre
@@ -72,6 +70,7 @@ var _friends: Dictionary = {}  # player_id -> PlayerView
 var _recover_button: Button
 var _leaving := false
 var _entered := false
+var _resumed := false  # já olhou se o personagem estava numa casa
 var _asked_class := false
 var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _room := -1      # sala da masmorra em que o jogador está
@@ -365,6 +364,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _on_hold(delta):
 		return
+	if not _resumed and _world.map != null:
+		_resumed = true
+		_resume_room()
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
@@ -695,40 +697,43 @@ func _watch_fishing() -> void:
 	_fishing_phase = phase
 
 
-## Porta de um estabelecimento. O laboratório já abre a bancada de poções; os
-## outros balcões chegam com cada oficina.
+## Porta de um estabelecimento: quem tem interior abre a sala; os outros, o
+## balcão direto ou uma batida na porta.
 func enter_place(id: String) -> void:
 	GameSession.request("quests.visit", {"place": id})
 	var place := DataRegistry.get_def("places", id)
-	if place.kind == "terminal":
-		open_terminal()
-		return
 	if place.kind == IslandMap.DOOR:
 		_travel("arredores")
+		return
+	if DataRegistry.has_def("rooms", id):
+		open_room(id)
+		return
+	if place.kind == "terminal":
+		open_terminal()
 		return
 	if place.kind == _pets.PLACE_KIND:
 		_open_page(PetsPanel.new())
 		return
-	if DataRegistry.has_def("rooms", id):
-		_open_page(RoomPanel.create(id))
-		return
-	if place.kind == "alquimia":
-		open_inventory()
-		return
-	if place.kind == "ferraria":
-		_open_page(ForgePanel.new())
-		return
 	if place.kind == "feira":
 		_open_page(ForgePanel.market(id, "tiao"))
 		return
-	if id == SmithTrade.CHEST_PLACE:
-		_open_page(ForgePanel.chest_panel())
-		return
-	if place.kind == "pesca":
-		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
-		return
 	_knock(id)
 	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
+
+
+## Um lugar por dentro. Os serviços abrem por cima da sala.
+func open_room(id: String) -> void:
+	var room := RoomPanel.create(id)
+	room.boarded.connect(_board_bus, CONNECT_DEFERRED)
+	_open_page(room)
+
+
+## Quem salvou dentro de uma casa volta para dentro dela. Se a sala não existe
+## mais ou a porta mudou de lugar, o jogo segue na rua.
+func _resume_room() -> void:
+	var room: String = ModuleRegistry.get_module("homes").room_to_resume(_pid)
+	if room != "" and not _is_busy():
+		open_room(room)
 
 
 ## Bater numa porta fechada: a construção treme e todos ouvem.
@@ -837,46 +842,6 @@ func _pose(view: PlayerView) -> void:
 		view.offset = Vector2(9.0 + sin(_time * 1.6), 0)
 	else:
 		view.offset = PlayerView.OFFSET + Vector2(0, -float(spot.get("seat", 8)))
-
-
-func open_counter(place: Dictionary, tabs: Dictionary) -> void:
-	_open_page(CounterPanel.create(place.text, tabs))
-
-
-## O que o jogador tem e este lugar compra.
-func _sell_rows(place: Dictionary) -> Array:
-	var rows: Array = []
-	for kind: String in place.buys:
-		for d in DataRegistry.list_defs(kind):
-			var amount: int = _alchemy.count(_pid, d.id)
-			if amount > 0:
-				rows.append({"icon": _alchemy.item_icon(d.id), "title": "%s x%d" % [d.name, amount],
-					"text": "%d moedas cada. %s" % [int(d.price), d.text], "button": "Vender 1",
-					"action": _order.bind("shops.sell", {"item": d.id}, func(r: Dictionary) -> String:
-						return "Vendido por %d moedas." % r.coins)})
-	return rows
-
-
-func _cook_rows() -> Array:
-	var rows: Array = []
-	for f in DataRegistry.list_defs("foods"):
-		rows.append({"icon": _alchemy.item_icon(f.id), "title": f.name, "enabled": _alchemy.can_pay(_pid, f.cost),
-			"text": "%s\nGasta %s" % [InventoryPanel.food_text(f), _cost_text(f.cost)], "button": "Cozinhar",
-			"action": _order.bind("shops.cook", {"food": f.id}, func(_r: Dictionary) -> String:
-				return "%s pronta! Está na bolsa, em Comidas." % f.name)})
-	return rows
-
-
-## "Tilápia 1/3, Folha Lunar 2/2": o que o jogador tem do que é pedido.
-func _cost_text(cost: Dictionary) -> String:
-	var parts := PackedStringArray()
-	for item: String in cost:
-		parts.append("%s %d/%d" % [_alchemy.item_def(item).name, _alchemy.count(_pid, item), int(cost[item])])
-	return ", ".join(parts)
-
-
-func _order(intent: String, payload: Dictionary, done: Callable) -> void:
-	(inventory as CounterPanel).order(intent, payload, done, SHOP_ERRORS)
 
 
 ## O boneco balança e mostra quanto a arma da mão tira, com todos os bônus.

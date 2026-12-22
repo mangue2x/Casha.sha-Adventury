@@ -276,6 +276,7 @@
       ]
     },
     {"id": "arcade", "medal_coins": [10, 20, 40]},
-    {"id": "scenery", "range": 26, "fruit_s": 180, "fruit_amount": 1}
+    {"id": "scenery", "range": 26, "fruit_s": 180, "fruit_amount": 1},
+    {"id": "homes", "chest_stack": 999}
   ]
 }
