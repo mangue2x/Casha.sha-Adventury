@@ -117,4 +117,43 @@ def mecha():
     folha(quadros, "mecha.png")
 
 
-mecha(), fumaca(), gosma(), banana(), espinhos()
+def digito():
+    """Zeros e uns que caem, alternando."""
+    glifos = [[".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."], ["..#..", ".##..", "#.#..", "..#..", "..#..", "..#..", "#####"]]
+    quadros = []
+    for q in range(4):
+        im = Image.new("RGBA", (16, 16))
+        for y, l in enumerate(glifos[q % 2]):
+            for x, c in enumerate(l):
+                if c == "#":
+                    im.putpixel((x + 5, y + 5), cor("f4fff8") if y < 2 else cor("70f7d6") if y < 5 else cor("2fa893"))
+        quadros.append(contornar(im))
+    folha(quadros, "digito.png")
+
+
+def glitch():
+    """A casa do chão quebra em faixas deslocadas, com as cores fora do lugar."""
+    r = random.Random(404)
+    quadros = []
+    for forca in (0.6, 1.0, 0.7, 0.3):
+        im = Image.new("RGBA", (48, 48))
+        y = 6
+        while y < 42:
+            alto = r.randint(1, 4)
+            larg = int((30 + r.randint(-8, 6)) * (0.5 + forca / 2))
+            x0 = 24 - larg // 2 + r.randint(-5, 5)
+            if r.random() < 0.35 + forca * 0.6:
+                tom = r.choice(["70f7d6", "70f7d6", "ff4a9a", "ffcb54", "2b1f45"])
+                for yy in range(y, min(42, y + alto)):
+                    for x in range(x0, x0 + larg):
+                        if 0 <= x < 48 and (x + yy) % 5:
+                            im.putpixel((x, yy), cor(tom, 235))
+                    for x, t in ((x0 - 2, "ff4a9a"), (x0 - 1, "ff4a9a"), (x0 + larg, "70f7d6"), (x0 + larg + 1, "70f7d6")):
+                        if 0 <= x < 48:
+                            im.putpixel((x, yy), cor(t))
+            y += alto + r.randint(0, 2)
+        quadros.append(im)
+    folha(quadros, "glitch.png")
+
+
+mecha(), fumaca(), gosma(), banana(), espinhos(), digito(), glitch()

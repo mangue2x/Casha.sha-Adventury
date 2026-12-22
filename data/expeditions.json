@@ -97,7 +97,14 @@
       "subboss": "seu_bugio",
       "boss": "mago",
       "region": "igarasselva",
-      "level": 2
+      "level": 2,
+      "humanoids": [
+        "discipulo_zero",
+        "vigia_um",
+        "escriba_binaria",
+        "domador_de_ecos",
+        "sentinela_01"
+      ]
     }
   ]
 }

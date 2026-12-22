@@ -4,7 +4,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 
 ## v0.134.0 — Reanimação com o combate atual
 
-- Junta a queda e a reanimação com a v0.118.0: Igarasselva, a masmorra do Mago, Chicletinho, armadilhas, troféus, troca de arma e ilhinha de bebidas.
+- Junta a queda e a reanimação com a v0.119.0: Igarasselva, o Mago por dificuldade, Chicletinho, armadilhas, troféus, troca de arma e ilhinha de bebidas.
 - Quem está caído não abre a troca de arma nem a ilhinha de bebidas. As duas janelas fecham na queda.
 - A masmorra do Mago também tem altar.
 - `PROTOCOL_VERSION` 41: os dois aparelhos precisam da mesma versão.
@@ -44,6 +44,13 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - O anfitrião decide tudo. Quem sai da sala caído volta caído.
 - Os números ficam em `data/revive.json`. Fora os 8 e os 4 segundos, são provisórios.
 - `PROTOCOL_VERSION` 40: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+
+## v0.119.0 — Mago por dificuldade
+
+- O Mago muda com a escolha. Cerveja: rajada de Zero Um e 2 macacos. Chicletinho: feixes cruzados, 4 macacos e troca de portal. Destilado: tempestade binária, clones, macacos de elite e a fase final ERRO 404, em que o chão falha em xadrez.
+- Cinco inimigos novos na masmorra dele: Discípulo Zero, Vigia Um, Escriba Binária, Domador de Ecos e Sentinela 01.
+- Troféu do Mago: moldura e o título "404: Derrota Não Encontrada". Ele ainda não tem arma de chefe, por isso não há visual de arma.
+- `PROTOCOL_VERSION` 37. O formato do save não muda. Vida, dano e quantidades são provisórios.
 
 ## v0.118.0 — Junção com Igarasselva
 

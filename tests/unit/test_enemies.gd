@@ -75,7 +75,7 @@ func _swing(e: Dictionary, move: String, pid: String) -> void:
 
 
 func test_definitions() -> void:
-	check_eq(_people().size(), 15, "cinco por masmorra")
+	check_eq(_people().size(), 20, "cinco por masmorra")
 	for def: Dictionary in _people():
 		check_eq(EnemyBase.problems(def), PackedStringArray(), def.id)
 		var frames: SpriteFrames = load(EnemyAnimationController.SHEETS % def.sprite)

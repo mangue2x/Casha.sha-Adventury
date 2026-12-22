@@ -1088,7 +1088,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			if e.timer <= 0.0:
 				_start_attack(e, foe)
 		State.ATTACK:
-			if e.attack == "zero_um":
+			if e.attack == "zero_um" or (e.def.has("beam") and bosses.cross(e) > 0):
 				_burn(e)
 			if e.def.behavior == "investida":
 				e.pos = _world().slide(e.pos, e.dir * (0.0 if e.held > 0.0 else float(e.def.dash_speed)) * dt)
@@ -1182,29 +1182,38 @@ func room_of(eid: String) -> Dictionary:
 
 
 ## Uma criatura chamada pelo chefe. A sala só abre quando ela também cair.
-func _summon(e: Dictionary, pos: Vector2) -> void:
-	join_room(spawn_enemy(e.def.summon, pos, e.level), e.id)
+func _summon(e: Dictionary, pos: Vector2) -> Dictionary:
+	var eid := spawn_enemy(e.def.summon, pos, e.level)
+	join_room(eid, e.id)
+	return enemies[eid]
 
 
 ## Golpe do chefe: perto, a pancada; longe, tiros ou o feixe. Quem tem pulso
 ## chama ajuda de tempos em tempos, desde que a anterior já tenha caído.
 func _boss_choice(e: Dictionary, distance: float) -> String:
-	if e.def.has("pulse") and e.casts >= int(e.def.pulse.every) and e.pulses < int(e.def.pulse.max) \
-			and not enemies.values().any(func(o: Dictionary) -> bool: return o.type == e.def.summon and o.state != State.DEFEATED):
+	if pulse_ready(e):
 		return "pulso"
 	if distance <= float(e.def.slam_radius) * 0.9:
 		return "pancada"
 	return "zero_um" if e.def.has("beam") else "tiros"
 
 
+func pulse_ready(e: Dictionary) -> bool:
+	return e.def.has("pulse") and e.casts >= int(e.def.pulse.every) and e.pulses < int(e.def.pulse.max) \
+		and not enemies.values().any(func(o: Dictionary) -> bool: return o.type == e.def.summon and o.state != State.DEFEATED)
+
+
 ## Trechos [de, até] do feixe Zero Um, até a parede. A direção trava no começo do
 ## aviso, e a tela usa a mesma conta para desenhar a linha dourada.
 func beam_lines(e: Dictionary) -> Array:
 	var beam: Dictionary = e.def.beam
-	var amount := int(beam.rage_beams) if e.raged else 1
+	var cross := bosses.cross(e)
+	var amount := cross if cross > 0 else (int(beam.rage_beams) if e.raged else 1)
 	var out: Array = []
 	for i in amount:
 		var angle := 0.0 if amount == 1 else deg_to_rad(float(beam.rage_deg)) * (float(i) / (amount - 1) - 0.5)
+		if cross > 0:
+			angle = TAU * i / amount
 		var dir: Vector2 = e.dir.rotated(angle)
 		var length := 0.0
 		while length < float(beam.length) and _map.is_free(VillageMap.cell_of(e.pos + dir * (length + 4.0))):
@@ -1213,10 +1222,11 @@ func beam_lines(e: Dictionary) -> Array:
 	return out
 
 
-## Portais dos macacos, um de cada lado do chefe.
+## Portais dos macacos, em volta do chefe.
 func portal_points(e: Dictionary) -> Array:
-	var side := Vector2(float(e.def.pulse.side_px), 0)
-	return [_world().slide(e.pos, -side), _world().slide(e.pos, side)]
+	var amount := int(bosses.pulse(e).count)
+	return range(amount).map(func(i: int) -> Vector2:
+		return _world().slide(e.pos, Vector2.from_angle(PI + TAU * i / amount) * float(e.def.pulse.side_px)))
 
 
 ## O feixe aceso fere uma vez cada jogador que estiver no corredor dele.
@@ -1244,8 +1254,12 @@ func _boss_attack(e: Dictionary) -> void:
 	if e.attack == "pulso":
 		e.casts = 0
 		e.pulses += 1
+		var crowned := int(bosses.pulse(e).elite)
 		for point: Vector2 in portal_points(e):
-			_summon(e, point)
+			var mob := _summon(e, point)
+			if crowned > 0 and mob.elite.is_empty():
+				elites.crown(mob, elites.roll().slice(0, 1))
+				crowned -= 1
 		return
 	if e.attack == "pancada":
 		events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": e.def.element,

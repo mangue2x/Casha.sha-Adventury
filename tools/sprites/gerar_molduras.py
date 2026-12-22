@@ -9,6 +9,7 @@ CORES = {
     "renato": {"b": ["d8c8ee", "8a5bd8", "4a2c80"], "e": {"o": "6d5a86", "O": "a892c4", "x": "ff7a3a", "y": "ffcb54"}},
     "rita": {"b": ["ff9ab0", "c0284a", "641430"], "e": {"o": "2c2238", "O": "54446a", "x": "ff3e62", "y": "ffd0da"}},
     "malucaca": {"b": ["fff0a0", "e8b02a", "8a5a14"], "e": {"o": "3f9a3a", "O": "8fe06a", "x": "ffe14a", "y": "fffbe0"}},
+    "mago": {"b": ["b8fff0", "2fa893", "17544f"], "e": {"o": "3a2c5e", "O": "7a5cc0", "x": "70f7d6", "y": "f4fff8"}},
 }
 CANTOS = {
     # brasa com fumaça subindo
@@ -17,6 +18,8 @@ CANTOS = {
     "rita": ["OO...OO...", "OoO.OooO..", ".OoxxooO..", "..xyyxO...", "..xyyx....", ".OoxxoO...", ".Oo.OoO...", ".oO..oO...", ".o....o...", "oO........"],
     # folha e banana
     "malucaca": ["..OO......", ".OooO.....", "OoooOxx...", "OooOxyyx..", ".OOxyyxx..", "..xyyx....", "..xyx..OO.", "..xx..OoO.", ".......O..", ".........."],
+    # janela com um zero e um um, e pixels fora do lugar
+    "mago": ["oooooooo.x", "oOOOOOOo..", "oyyyooyox.", "oyoyooyo..", "oyoyooyo.x", "oyoyooyo..", "oyyyooyo..", "oooooooo..", "..x...x...", "x...x....."],
 }
 
 

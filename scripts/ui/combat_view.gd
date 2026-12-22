@@ -109,9 +109,10 @@ func _draw() -> void:
 			var filled := 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0)
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
-		elif e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and e.attack not in ["tiros", "zero_um", "pulso"]:
+		var beam: bool = e.def.has("beam") and (e.attack == "zero_um" or _combat.bosses.cross(e) > 0)
+		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and e.attack not in ["pancada", "tiros", "pulso"]:
 			EnemyArt.boss(self, e, _time)
-		if e.attack in ["zero_um", "pulso"] and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
+		if (beam or e.attack == "pulso") and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
 			_draw_binary(e)
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
@@ -127,7 +128,7 @@ func _draw_binary(e: Dictionary) -> void:
 		_stamp(_fx(e, "pulso"), grow, e.pos + Vector2(0, -10))
 		for point: Vector2 in _combat.portal_points(e):
 			_stamp(_fx(e, "portal"), frame, point)
-	elif e.attack == "zero_um":
+	else:
 		var width := float(e.def.beam.width)
 		for line: Array in _combat.beam_lines(e):
 			var length: float = line[0].distance_to(line[1])

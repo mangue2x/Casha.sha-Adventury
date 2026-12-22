@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "boss_moves",
   "owner_agent": 6,
-  "note": "Golpes extras dos chefes por dificuldade, usados por BossDifficultyController. kind: deixar (nuvem ou poça que fica), clones, salto, chicote, quebra, onda, investida, invocar ou chuva. rest: segundos até repetir. mult multiplica o dano do chefe. delay: aviso no chão antes de valer. phase: só depois da fúria (2) ou da fase final (3). stance: no Destilado, Rita alterna entre os dois estilos. final: vida em que começa a fase final.",
+  "note": "Golpes extras dos chefes por dificuldade, usados por BossDifficultyController. kind: deixar (nuvem ou poça que fica), clones, salto, chicote, quebra, onda, investida, invocar, chuva, rajada, cruz (feixes do Zero Um em volta) ou falha (o chão em xadrez: primeiro metade, depois a outra). rest: segundos até repetir. mult multiplica o dano do chefe. delay: aviso no chão antes de valer. phase: só depois da fúria (2) ou da fase final (3). stance: no Destilado, Rita alterna entre os dois estilos. final: vida em que começa a fase final. pulse: quantos macacos saem dos portais do Mago, e quantos deles são elite.",
   "entries": [
     {
       "id": "renato",
@@ -397,6 +397,145 @@
       "final": {
         "at": 0.3,
         "text": "A Rainha perdeu a paciência!"
+      }
+    },
+    {
+      "id": "mago",
+      "cerveja": [
+        {
+          "id": "rajada",
+          "name": "Zero, um, zero!",
+          "kind": "rajada",
+          "rest": 5,
+          "weight": 3,
+          "shots": 3,
+          "fan": 50,
+          "mult": 0.6,
+          "windup": 0.7
+        }
+      ],
+      "chicletinho": [
+        {
+          "id": "rajada",
+          "name": "Zero, um, zero!",
+          "kind": "rajada",
+          "rest": 5,
+          "weight": 3,
+          "shots": 3,
+          "fan": 50,
+          "mult": 0.6,
+          "windup": 0.7
+        },
+        {
+          "id": "cruz",
+          "name": "Feixes cruzados",
+          "kind": "cruz",
+          "rest": 8,
+          "weight": 3,
+          "beams": 4,
+          "windup": 1.0
+        },
+        {
+          "id": "portal",
+          "name": "Saiu por outro portal",
+          "kind": "salto",
+          "rest": 7,
+          "weight": 2,
+          "jump": 130,
+          "windup": 0.5
+        }
+      ],
+      "destilado": [
+        {
+          "id": "rajada",
+          "name": "Zero, um, zero!",
+          "kind": "rajada",
+          "rest": 5,
+          "weight": 3,
+          "shots": 5,
+          "fan": 80,
+          "mult": 0.6,
+          "windup": 0.7
+        },
+        {
+          "id": "cruz",
+          "name": "Feixes cruzados",
+          "kind": "cruz",
+          "rest": 8,
+          "weight": 3,
+          "beams": 6,
+          "windup": 1.0
+        },
+        {
+          "id": "portal",
+          "name": "Saiu por outro portal",
+          "kind": "salto",
+          "rest": 7,
+          "weight": 2,
+          "jump": 130,
+          "windup": 0.5
+        },
+        {
+          "id": "tempestade",
+          "name": "Tempestade binária",
+          "kind": "chuva",
+          "hazard": "digito",
+          "rest": 11,
+          "weight": 3,
+          "count": 16,
+          "radius": 17,
+          "spread": 0,
+          "delay": 0.9,
+          "gap": 0.13,
+          "mult": 0.6,
+          "windup": 0.9
+        },
+        {
+          "id": "clones",
+          "name": "Copiar e colar",
+          "kind": "clones",
+          "rest": 18,
+          "weight": 2,
+          "count": 2,
+          "hp": 0.04,
+          "mult": 0.5,
+          "seconds": 10,
+          "together": false,
+          "windup": 0.7
+        },
+        {
+          "id": "falha",
+          "name": "Falha no sistema",
+          "kind": "falha",
+          "hazard": "glitch",
+          "rest": 12,
+          "weight": 4,
+          "radius": 15,
+          "step": 2,
+          "delay": 1.1,
+          "gap": 1.0,
+          "mult": 0.7,
+          "windup": 0.8,
+          "phase": 3
+        }
+      ],
+      "pulse": {
+        "cerveja": {
+          "count": 2,
+          "elite": 0
+        },
+        "chicletinho": {
+          "count": 4,
+          "elite": 0
+        },
+        "destilado": {
+          "count": 4,
+          "elite": 2
+        }
+      },
+      "final": {
+        "at": 0.3,
+        "text": "ERRO 404: Mago não encontrado!"
       }
     },
     {

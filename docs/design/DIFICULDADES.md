@@ -35,6 +35,14 @@ Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por q
 
 `data/boss_moves.json` lista os golpes extras de cada chefe por dificuldade, e `scripts/enemies/boss_difficulty_controller.gd` os executa. `phase` 2 espera a fúria e 3 a fase final, que só existe no Destilado. O que fica no chão usa os `hazards` de `EnemyCombat`; fumaça, gosma, bananas e mechas saem de `tools/sprites/gerar_perigos.py`.
 
+O Mago usa os mesmos golpes e mais dois dados: `beams` abre o Zero Um em cruz, e `pulse` diz quantos macacos saem dos portais e quantos são elite. Na fase final, `falha` acende o chão em xadrez, metade por vez, e sempre sobra a outra metade para pisar.
+
+| Dificuldade | O Mago |
+|---|---|
+| Cerveja | Rajada de Zero Um e 2 macacos |
+| Chicletinho | Mais 4 feixes cruzados, 4 macacos e troca de portal |
+| Destilado | 6 feixes, tempestade binária, clones, 2 macacos de elite e a fase ERRO 404 |
+
 ## Salas
 
 `data/room_rules.json` diz quantos espinhos cada dificuldade põe e as chances de runas, ambiente mudado, sobrevivência e subchefe extra. `scripts/combat/room_challenge.gd` executa. Tudo que machuca é um perigo de `EnemyCombat`, com aviso, e sai quando a sala abre.
@@ -48,4 +56,4 @@ ferraria, e o visual sai da arma quando ela troca de dono.
 
 ## Ainda falta
 
-O Mago por dificuldade e o troféu dele.
+O visual de arma no troféu do Mago: ele ainda não tem arma de chefe, então o prêmio é moldura e título.
