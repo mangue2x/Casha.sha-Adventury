@@ -4,7 +4,7 @@ extends Resource
 ## data/difficulty, para balancear sem mexer em código. 1.0 é o valor normal, e o
 ## recurso sem id é a masmorra sem dificuldade, usada fora da entrada.
 
-const ORDER := ["cerveja", "vinho", "destilado"]
+const ORDER := ["cerveja", "chicletinho", "destilado"]
 const FOLDER := "res://data/difficulty/%s.tres"
 const MIN_WINDUP := 0.4   # nenhum golpe avisa por menos tempo que isto
 

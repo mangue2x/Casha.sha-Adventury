@@ -1,17 +1,22 @@
 class_name IslandMap
 extends VillageMap
-## Módulo 04 — vila de desenho pronto, feita de um chão pintado e de peças soltas
-## (assets/tilesets/<região>/vila.json). Não usa a seed: é igual para todos. As
-## construções com porta ficam em data/places.json, com o campo region.
+## Módulo 04 — mapa de desenho pronto, feito de um chão pintado e de peças soltas:
+## a vila (assets/tilesets/<região>/vila.json) e a trilha da mata (trilha.json).
+## O desenho não usa a seed: é igual para todos. As construções com porta ficam em
+## data/places.json, com o campo region; as criaturas e a coleta da trilha, em
+## data/trails.json.
 
-const FILE := "res://assets/tilesets/%s/vila.json"
+const FILE := "res://assets/tilesets/%s/%s.json"
+const GROUNDS := {"vila": "chao", "arredores": "trilha_chao"}
+const DOOR := "trilha"   # tipo do lugar da vila que abre a trilha
 const EARTH := "2"
 const WATER := ["3", "4"]
 ## Parte de cada peça que bloqueia, em pixels a partir do canto dela. As
 ## construções já bloqueiam por places.json.
 const SOLID := {"arvore": Rect2(17, 52, 18, 12), "banco": Rect2(2, 16, 28, 14), "poste": Rect2(12, 22, 8, 10),
-	"rota": Rect2(4, 18, 24, 7), "moita": Rect2(4, 18, 24, 12)}
-const BRIDGE := "ponte"
+	"rota": Rect2(4, 18, 24, 7), "moita": Rect2(4, 18, 24, 12), "bau": Rect2(4, 12, 24, 18)}
+const BRIDGES := {"ponte": Vector2(32, 28), "travessia": Vector2(32, 32)}
+const ARCH := "portal"   # na trilha, o arco é a entrada da masmorra
 ## Mata das bordas. As copas cobrem estas células, então ninguém passa por elas.
 const EDGES: Array[Rect2i] = [Rect2i(0, 0, 15, 3), Rect2i(17, 0, 15, 3), Rect2i(15, 0, 2, 2), Rect2i(0, 0, 3, 20),
 	Rect2i(29, 0, 3, 20), Rect2i(0, 19, 32, 1)]
@@ -20,35 +25,37 @@ const DRIVER_CELL := Vector2i(10, 9)
 const KEEPER_CELL := Vector2i(26, 9)
 const PASSENGER_CELL := Vector2i(12, 12)
 
+## Mata das bordas da trilha, e o arco da masmorra.
+const TRAIL_EDGES: Array[Rect2i] = [Rect2i(0, 0, 32, 3), Rect2i(0, 0, 3, 20), Rect2i(29, 0, 3, 20), Rect2i(0, 19, 32, 1),
+	Rect2i(15, 3, 2, 2)]
+const TRAIL_ENTRY := Vector2i(15, 18)
+const TRAIL_END := Vector2i(15, 5)
+const TRAIL_CLEARANCE := 6.0   # distância mínima, em células, das saídas até as criaturas
+const TRAIL_SPACING := 4.0
+
 ## Peças do desenho: {art, position (canto, em pixels)}.
 var pieces: Array[Dictionary] = []
 
 
 static func exists(region: String) -> bool:
-	return FileAccess.file_exists(FILE % region)
+	return FileAccess.file_exists(FILE % [region, "vila"])
+
+
+## Definição da trilha da mata de uma região (data/trails.json), ou vazio.
+static func trail_of(region: String) -> Dictionary:
+	return DataRegistry.get_def("trails", region)
+
+
+## Nome de uma área de ilha, para a tela e o carregamento, ou "" na vila.
+static func area_name(region: String, area: String) -> String:
+	return str(trail_of(region).name) if exists(region) and area == "arredores" else ""
 
 
 static func generate(region: String, _world_seed: int) -> VillageMap:
 	var m := IslandMap.new()
 	m.region_id = region
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE % region))
-	m.size = to_cell(data.size)
-	m.exits = {}
+	m._draw("vila")
 	m.npcs = {"silvestre": DRIVER_CELL, "jurema": KEEPER_CELL, "tiao": PASSENGER_CELL}
-	for y in m.size.y:
-		for x in m.size.x:
-			var tile: String = data.tiles[y][x]
-			if tile == EARTH:
-				m.paths[Vector2i(x, y)] = true
-			elif tile in WATER:
-				m.water[Vector2i(x, y)] = true
-				m.blocked[Vector2i(x, y)] = true
-	for piece: Array in data.pieces:
-		m.pieces.append({"art": piece[0], "position": Vector2(piece[1], piece[2])})
-		if piece[0] == BRIDGE:
-			m._open_bridge(Vector2(piece[1], piece[2]))
-	for piece in m.pieces:
-		m._block_piece(piece)
 	for rect in EDGES:
 		m._block(rect)
 	m._place_buildings()
@@ -59,13 +66,82 @@ static func generate(region: String, _world_seed: int) -> VillageMap:
 	m.blocked[KEEPER_CELL] = true
 	m.blocked[PASSENGER_CELL] = true
 	m.spawn = DRIVER_CELL + Vector2i(1, 1)
+	for id: String in m.places:
+		if DataRegistry.get_def("places", id).kind == DOOR:
+			m.exits["arredores"] = m.places[id]
 	return m
 
 
+## A trilha entre a vila e a masmorra. O desenho é fixo; as criaturas e as
+## plantas mudam de lugar com a seed.
+static func generate_trail(region: String, world_seed: int) -> VillageMap:
+	var m := IslandMap.new()
+	m.region_id = region
+	m.area = "arredores"
+	m._draw("trilha")
+	m.npcs = {}
+	for rect in TRAIL_EDGES:
+		m._block(rect)
+	m._place_spots()
+	m.spawn = TRAIL_ENTRY + Vector2i(0, -2)
+	m.exits = {"vila": TRAIL_ENTRY, "masmorra": TRAIL_END}
+	m._populate(world_seed)
+	return m
+
+
+## Quanto mais perto da masmorra, mais forte a criatura.
+func level_at(cell: Vector2i) -> int:
+	var levels: Array = trail_of(region_id).get("levels", [1, 1])
+	return roundi(remap(cell.y, size.y, 0, float(levels[0]), float(levels[1])))
+
+
+func _populate(world_seed: int) -> void:
+	var trail := trail_of(region_id)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("trilha|%s|%d|%d" % [region_id, world_seed, Schema.GENERATOR_VERSION])
+	var open: Array = reachable_from(spawn).keys()
+	for tries in 2000:
+		var cell: Vector2i = open[rng.randi_range(0, open.size() - 1)]
+		if enemy_cells.size() < int(trail.enemy_count) and _is_away(cell, exits.values(), TRAIL_CLEARANCE) \
+				and _is_away(cell, enemy_cells, TRAIL_SPACING):
+			enemy_cells.append(cell)
+	var kinds: Array = trail.resources
+	for tries in 4000:
+		var cell: Vector2i = open[rng.randi_range(0, open.size() - 1)]
+		if resources.size() < int(trail.resource_count) and not paths.has(cell) and not reserved.has(cell) \
+				and _is_away(cell, exits.values(), TRAIL_SPACING) and _is_away(cell, resources.keys(), 3.0):
+			resources[cell] = kinds[resources.size() % kinds.size()]
+
+
+static func _is_away(cell: Vector2i, others: Array, distance: float) -> bool:
+	return others.all(func(c: Vector2i) -> bool: return c.distance_to(cell) >= distance)
+
+
+## Lê o chão e as peças de um desenho.
+func _draw(file: String) -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE % [region_id, file]))
+	size = to_cell(data.size)
+	exits = {}
+	for y in size.y:
+		for x in size.x:
+			var tile: String = data.tiles[y][x]
+			if tile == EARTH:
+				paths[Vector2i(x, y)] = true
+			elif tile in WATER:
+				water[Vector2i(x, y)] = true
+				blocked[Vector2i(x, y)] = true
+	for piece: Array in data.pieces:
+		pieces.append({"art": piece[0], "position": Vector2(piece[1], piece[2])})
+		if BRIDGES.has(piece[0]):
+			_open_bridge(Rect2(Vector2(piece[1], piece[2]), BRIDGES[piece[0]]))
+	for piece in pieces:
+		_block_piece(piece)
+
+
 ## A ponte cobre a água: por cima dela se anda.
-func _open_bridge(corner: Vector2) -> void:
-	for y in range(floori(corner.y / TILE), floori((corner.y + 28.0) / TILE)):
-		for x in range(floori(corner.x / TILE), ceili((corner.x + 32.0) / TILE)):
+func _open_bridge(area: Rect2) -> void:
+	for y in range(floori(area.position.y / TILE), floori(area.end.y / TILE)):
+		for x in range(floori(area.position.x / TILE), ceili(area.end.x / TILE)):
 			water.erase(Vector2i(x, y))
 			blocked.erase(Vector2i(x, y))
 

@@ -108,7 +108,10 @@ var _xp_bar: TextureProgressBar
 var _use: TouchScreenButton
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
+var _swap_held := -1.0   # há quanto tempo o botão Arma está apertado; -1 solto
 var _potion_buttons: Array[TouchScreenButton] = []
+var _drinks := Panel.new()   # a ilhinha das bebidas escolhidas
+var _drinks_pad: TouchScreenButton
 var _bag: TouchScreenButton
 var _menu_pad: TouchScreenButton
 ## Botões de ação do canto direito: [botão, distância do canto]. Tamanho, posição
@@ -461,8 +464,7 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("dodge") and _world.actor(_pid).dodge_cooldown <= 0.0:
 		GameSession.submit_intent("world.dodge")
-	if Input.is_action_just_pressed("swap_weapon"):
-		GameSession.submit_intent("combat.swap")
+	_swap_or_choose(delta)
 	if Input.is_action_just_pressed("special"):
 		GameSession.submit_intent("combat.power")
 	if Input.is_action_just_pressed("technique"):
@@ -549,6 +551,41 @@ func interact() -> void:
 				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
 					if r.ok:
 						_show_dialogue(r.changes))
+
+
+## Um toque no botão Arma troca entre as duas equipadas; segurar abre as outras.
+func _swap_or_choose(delta: float) -> void:
+	if Input.is_action_just_pressed("swap_weapon"):
+		_swap_held = 0.0
+	if _swap_held < 0.0:
+		return
+	_swap_held += delta
+	if _swap_held >= WeaponSwap.HOLD:
+		_swap_held = -1.0
+		open_weapon_swap()
+	elif not Input.is_action_pressed("swap_weapon"):
+		_swap_held = -1.0
+		var slots: Array = _combat.loadout(_pid).weapons
+		if slots[0] == slots[1]:
+			open_weapon_swap()  # nada para alternar
+		else:
+			GameSession.submit_intent("combat.swap")
+
+
+func open_weapon_swap() -> void:
+	if WeaponSwap.choices(_pid).size() < 2:
+		toast(WeaponSwap.ONLY_FISTS)
+		return
+	var panel := WeaponSwap.new()
+	panel.said.connect(toast)
+	_open_page(panel)
+
+
+## Escolhe as bebidas da ilhinha. As teclas 1 a 5 valem para todas.
+func open_drink_picker() -> void:
+	var panel := DrinkPicker.new()
+	panel.right = _drinks_pad.position.x + 21.0 - maxf(0.0, (get_viewport_rect().size.x - PagePanel.SCREEN.x) / 2.0)
+	_open_page(panel)
 
 
 func open_pet_commands() -> void:
@@ -737,6 +774,9 @@ func enter_place(id: String) -> void:
 	if place.kind == "terminal":
 		open_terminal()
 		return
+	if place.kind == IslandMap.DOOR:
+		_travel("arredores")
+		return
 	if place.kind == _pets.PLACE_KIND:
 		_open_page(PetsPanel.new())
 		return
@@ -748,6 +788,9 @@ func enter_place(id: String) -> void:
 		return
 	if place.kind == "ferraria":
 		_open_page(ForgePanel.new())
+		return
+	if place.kind == "feira":
+		_open_page(ForgePanel.market(id, "tiao"))
 		return
 	if id == SmithTrade.CHEST_PLACE:
 		_open_page(ForgePanel.chest_panel())
@@ -854,7 +897,8 @@ func _pose(view: PlayerView) -> void:
 	view.rotation = 0.0
 	# O meu título só aparece parado, para não tapar o caminho.
 	var still: bool = view.pid != _pid or _world.actor(_pid).dir == Vector2.ZERO
-	view.show_title(_arcade.title_of(view.pid) if still and _world.map.area == "vila" and not _scenery.poses.has(view.pid) else "")
+	var title := Trophies.title_of(view.pid)
+	view.show_title((title if title != "" else _arcade.title_of(view.pid)) if still and _world.map.area == "vila" and not _scenery.poses.has(view.pid) else "")
 	if not _scenery.poses.has(view.pid):
 		return
 	var spot: Dictionary = _scenery.def(_scenery.poses[view.pid].spot)
@@ -1020,6 +1064,7 @@ func _play_fallen() -> void:
 	if not _fallen:  # acabou de cair: solta tudo o que estava aberto
 		_fallen = true
 		_sent_help = false
+		_swap_held = -1.0
 		_close_defeat()
 		_close_dialogue()
 		if inventory != null:
@@ -1042,7 +1087,7 @@ func _play_fallen() -> void:
 func _show_pads(alive: bool) -> void:
 	for pad: Node in _touch.get_children():
 		if pad is TouchScreenButton and pad not in [_use, _menu_pad] and not (alive and pad in [_skill, _tech, _pet_pad]):
-			pad.visible = alive
+			pad.visible = alive and (pad not in _potion_buttons or DrinkPicker.shown(_potion_buttons.find(pad)))
 
 
 func _use_key() -> String:
@@ -1450,7 +1495,7 @@ func _target() -> Dictionary:
 		return {"id": "trocar", "label": ("Aceitar a troca de " if _deals.invited_by(_pid) == partner else "Trocar com ") + name}
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
-		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else EXIT_LABELS[exit]}
+		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else _exit_label(exit)}
 	match feature.get("kind", ""):
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
@@ -1473,6 +1518,10 @@ func _target() -> Dictionary:
 	if _pets.can_cuddle(_pid):
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
 	return {}
+
+
+func _exit_label(exit: String) -> String:
+	return "Entrar na masmorra" if exit == "masmorra" and _world.map is IslandMap else str(EXIT_LABELS[exit])
 
 
 ## Texto de uma arma no chão, com o dano dela e o da arma na mão.
@@ -1630,7 +1679,7 @@ func _build_ground() -> void:
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	if _world.map is IslandMap:
 		var painted := Sprite2D.new()
-		painted.texture = load(folder + "chao.png")
+		painted.texture = load(folder + IslandMap.GROUNDS[_world.map.area] + ".png")
 		painted.centered = false
 		_stage.add_child(painted)
 		return
@@ -1715,6 +1764,10 @@ func _build_objects() -> void:
 	for id: String in _world.map.exits:
 		if id == "arredores" and _world.map.area == "vila":
 			continue  # a saída da vila é o portão de madeira
+		if _world.map is IslandMap:
+			if id == "masmorra":
+				_add_arch(folder, _world.map.exits[id])
+			continue  # a trilha segue pelo chão até a vila
 		var portal := Sprite2D.new()
 		portal.texture = PORTAL
 		portal.hframes = 4
@@ -1765,6 +1818,18 @@ func _build_objects() -> void:
 	_marker.rotation = PI / 2.0
 	_marker.scale = Vector2(0.6, 0.6)
 	_stage.add_child(_marker)
+
+
+## Arco da masmorra no fim da trilha, com os números passando.
+func _add_arch(folder: String, cell: Vector2i) -> void:
+	var arch := Sprite2D.new()
+	arch.texture = load(folder + "entrada.png")
+	arch.hframes = 8
+	arch.offset = Vector2(0, -16)
+	arch.position = Vector2(cell.x + 1, cell.y) * VillageMap.TILE - Vector2(0, 2)
+	Glow.add(arch, Vector2(0, -14), Color("6ff7d6"), 72.0)
+	_objects.add_child(arch)
+	_portals.append(arch)
 
 
 ## A base do sprite fica na posição do nó, que é o que ordena a profundidade.
@@ -1831,16 +1896,18 @@ func _build_village() -> void:
 ## Peças soltas de uma vila de desenho pronto, na posição exata delas.
 func _build_island(folder: String) -> void:
 	for piece in (_world.map as IslandMap).pieces:
+		if piece.art == IslandMap.ARCH:
+			continue  # o arco é a própria entrada, animada
 		var s := Sprite2D.new()
 		s.texture = load(folder + piece.art + ".png")
 		s.centered = false
-		var flat: bool = piece.art == IslandMap.BRIDGE
+		var flat: bool = IslandMap.BRIDGES.has(piece.art)
 		s.offset = Vector2.ZERO if flat else Vector2(0, -s.texture.get_height())
 		s.position = piece.position - s.offset
 		(_stage if flat else _objects).add_child(s)
 		if flat:
 			_stage.move_child(s, _objects.get_index())
-		if s.texture.get_width() > 100:
+		if s.texture.get_width() > 100 or (_world.map.area != "vila" and str(piece.art).begins_with("arvore")):
 			_buildings.append(s)
 		elif piece.art == "poste":
 			Glow.add(s, Vector2(16, 14.0 - s.texture.get_height()))
@@ -1986,9 +2053,23 @@ func _build_hud() -> void:
 	_skill.add_child(_skill_icon)
 	_pads = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [_use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
 		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_tech, Vector2(309, 88)]]
+	var island := StyleBoxFlat.new()
+	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
+	island.border_color = Color("6d5a86")
+	island.set_border_width_all(1)
+	island.set_corner_radius_all(9)
+	island.shadow_color = Color(0, 0, 0, 0.35)
+	island.shadow_size = 3
+	island.shadow_offset = Vector2(0, 3)
+	_drinks.add_theme_stylebox_override("panel", island)
+	_drinks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drinks_pad = _touch_button("ilha_escolher", "", "")
+	_drinks.show_behind_parent = true
+	_drinks_pad.add_child(_drinks)
+	_drinks_pad.pressed.connect(open_drink_picker)
 	for i in _alchemy.SLOTS:
 		var b := _touch_button("atalho", "potion_%d" % (i + 1), "")
-		b.scale = Vector2(1.5, 1.5)
+		b.scale = Vector2(1.25, 1.25)
 		var icon := Sprite2D.new()
 		icon.position = Vector2(12, 12)
 		b.add_child(icon)
@@ -2036,7 +2117,8 @@ func _draw_hud() -> void:
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
-	place = AREA_NAMES.get(_world.map.area, "") + place
+	var trail := IslandMap.area_name(_world.map.region_id, _world.map.area)
+	place = trail if trail != "" else AREA_NAMES.get(_world.map.area, "") + place
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
@@ -2161,7 +2243,7 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 	l.position = Vector2(-8, 32)
 	l.size.x = 48
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if Shortcuts.visible():
+	if Shortcuts.visible() and action != "":
 		var tag := _label("", b)
 		tag.add_theme_font_size_override("font_size", 8)
 		tag.add_theme_color_override("font_color", Color("1b1424"))
@@ -2210,12 +2292,19 @@ func _layout_touch() -> void:
 		pad[0].scale = Vector2.ONE * PAD_SCALE * k
 		pad[0].position = corner - pad[1] * k - shift
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
-	# Poções no alto à direita, com a bolsa na ponta.
+	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
+	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)
+	_drinks.size = Vector2(30 + picked.size() * 34, 44)
+	var shore := Vector2(corner.x - 142 - _drinks.size.x, margin.y + 6)
+	_drinks_pad.scale = Vector2.ONE
+	_drinks_pad.position = shore + Vector2(_drinks.size.x - 21, 7)
+	_drinks.position = shore - _drinks_pad.position
 	for i in _potion_buttons.size():
-		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
+		_potion_buttons[i].visible = i in picked
+		_potion_buttons[i].position = shore + Vector2(6 + picked.find(i) * 34, 3)
 	_bag.position = Vector2(corner.x - 44, margin.y + 8)
-	_skills.position = Vector2(corner.x - 324, margin.y + 8)
-	_pet_pad.position = Vector2(corner.x - 370, margin.y + 8)
+	_skills.position = Vector2(corner.x - 90, margin.y + 8)
+	_pet_pad.position = Vector2(corner.x - 136, margin.y + 8)
 
 
 ## Aplica as preferências que esta cena desenha. As de som e de tela são do Settings.

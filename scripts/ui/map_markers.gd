@@ -14,6 +14,7 @@ const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", 
 	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
 	"retorno": ["portal", "Portal para a vila"]}
 const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso", "altar": "Altar da ressurreição"}
+const ISLAND_EXITS := {"arredores": "Trilha da mata", "masmorra": "Entrada da masmorra"}
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
@@ -32,6 +33,8 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 		var look: Array = EXITS.get(id, ["saida", id.capitalize()])
 		if map is DungeonMap and id == "arredores":
 			look = ["entrada", "Entrada das ruínas"]
+		elif map is IslandMap:
+			look = [look[0], ISLAND_EXITS.get(id, look[1])]
 		out.append(_marker(look[0], map.exits[id], look[1]))
 	for id: String in map.npcs:
 		var npc := DataRegistry.get_def("npcs", id)
@@ -111,9 +114,9 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 	var area := _quest_area(entry, player_id)
 	var home := str(quest.get("stop", HOME))
 	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"]
-	if map is IslandMap and (home != map.region_id or not local):  # o caminho é o ônibus
-		return _terminal_cells(map)
-	if map is not IslandMap and home != HOME and local:
+	var here := map.region_id if IslandMap.exists(map.region_id) else HOME
+	# Colher e derrotar bichos comuns também vale perto de casa; o resto é de ônibus.
+	if home != here and (local or here != HOME or area == "masmorra"):
 		if map.area == "vila":
 			return _terminal_cells(map)
 		area = "vila"
@@ -141,7 +144,7 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 			return map.resources.keys().filter(func(cell: Vector2i) -> bool:
 				return map.resources[cell] == step.item and _mod("alchemy").is_grown(cell))
 		"derrotar":
-			return _boss_cells(map as DungeonMap) if map is DungeonMap else []
+			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"vincular":
 			return _spirit_cells(map, step.species)
 	return []
@@ -151,9 +154,7 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 static func quest_stop(entry: Dictionary) -> String:
 	if entry.step.get("kind", "") == "viajar":
 		return entry.step.stop
-	if entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"]:
-		return str(DataRegistry.get_def("quests", entry.quest).get("stop", HOME))
-	return HOME
+	return str(DataRegistry.get_def("quests", entry.quest).get("stop", HOME))
 
 
 ## Lugar do mapa da ilha em que a missão continua.
@@ -161,7 +162,12 @@ static func quest_place(entry: Dictionary) -> String:
 	if entry.step.get("kind", "") == "viajar":
 		return "vila"
 	var area := _quest_area(entry, "")
-	return "ruinas_antigas" if area == "masmorra" else area
+	if area != "masmorra":
+		return area
+	for def in DataRegistry.list_defs("expeditions"):
+		if def.boss == entry.step.get("target", ""):
+			return def.id
+	return "ruinas_antigas"
 
 
 static func _terminal_cells(map: VillageMap) -> Array:
@@ -198,10 +204,10 @@ static func _spirit_cells(map: VillageMap, species: String) -> Array:
 		return feature.kind == "primordial" and feature.species == species and not feature.used)
 
 
-## A sala do chefe só é apontada quando o grupo já conhece a porta dela. As
-## missões pedem o chefe das Ruínas Antigas, que não está nas expedições.
-static func _boss_cells(map: DungeonMap) -> Array:
-	if map.expedition != "":
+## A sala do chefe só é apontada na masmorra dele e quando o grupo já conhece a
+## porta dela. Sem expedição, a masmorra é a das Ruínas Antigas.
+static func _boss_cells(map: DungeonMap, target: String) -> Array:
+	if map.definition().get("boss", "obelisco") != target:
 		return []
 	for i in map.rooms.size():
 		if map.rooms[i].kind == "chefe" and not map.rooms[i].cleared \

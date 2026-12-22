@@ -39,7 +39,7 @@ func refresh(delta: float) -> void:
 	if view.refresh(delta):
 		var done := MapDiscovery.progress(_world.map, _world.explored)
 		var amount := "Salas %d/%d" % [done.x, done.y] if _world.map is DungeonMap else "Visto %d%%" % floori(100.0 * done.x / done.y)
-		var place: String = MapMarkers.TITLES.get(_world.map.area, "")
+		var place: String = MapMarkers.TITLES.get(_world.map.area, "") if _world.map is not IslandMap or _world.map.area == "vila" else "Trilha"
 		if _world.map is DungeonMap and _world.map.expedition != "":
 			place = "Andar %d" % _world.map.floor_number
 		var text := "%s\n%s" % [place, amount]

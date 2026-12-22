@@ -343,8 +343,8 @@ func test_island_quest_markers() -> void:
 	check_eq(MapMarkers._quest_cells(entry, quest, pid), [map.places.trilha_igarasselva])
 	quests._advance(pid, "banana_sumida")
 	entry = quests.tracked(pid)[0]
-	check_eq(MapMarkers.quest_stop(entry), "vila_inicial")  # as bagas crescem lá
-	check_eq(MapMarkers._quest_cells(entry, quest, pid), [map.places.terminal_igarasselva])
+	check_eq(MapMarkers.quest_stop(entry), "igarasselva")  # as bagas crescem na trilha da mata
+	check_eq(MapMarkers._quest_cells(entry, quest, pid), [map.exits.arredores])
 	_mod("world").leave()
 
 

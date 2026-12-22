@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddyrx2dfr1on8"
-path="res://.godot/imported/vinho_selecionada.png-6cf953dafa60cfc6ec8940191d7f97f4.ctex"
+uid="uid://bh6nhy11qe65t"
+path="res://.godot/imported/arena.png-14797e52202ee780d83cba4f492ff0c5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/difficulty/vinho_selecionada.png"
-dest_files=["res://.godot/imported/vinho_selecionada.png-6cf953dafa60cfc6ec8940191d7f97f4.ctex"]
+source_file="res://assets/masmorras/masmorra_mago/arena.png"
+dest_files=["res://.godot/imported/arena.png-14797e52202ee780d83cba4f492ff0c5.ctex"]
 
 [params]
 

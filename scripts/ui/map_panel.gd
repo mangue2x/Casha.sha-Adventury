@@ -98,7 +98,8 @@ func refresh(delta: float) -> void:
 	if not view.refresh(delta):
 		return
 	var map: VillageMap = _world.map
-	_title.text = "%s de %s" % [MapMarkers.TITLES.get(map.area, "Mapa"), DataRegistry.get_def("regions", map.region_id).name]
+	var trail := IslandMap.area_name(map.region_id, map.area)
+	_title.text = trail if trail != "" else "%s de %s" % [MapMarkers.TITLES.get(map.area, "Mapa"), DataRegistry.get_def("regions", map.region_id).name]
 	if _expedition(map) != null:
 		_title.text = "%s, andar %d" % [_expedition(map).definition().name, _expedition(map).floor_number]
 	mission.text = _mission_text()

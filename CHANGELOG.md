@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.134.0 — Reanimação com o combate atual
+
+- Junta a queda e a reanimação com a v0.118.0: Igarasselva, a masmorra do Mago, Chicletinho, armadilhas, troféus, troca de arma e ilhinha de bebidas.
+- Quem está caído não abre a troca de arma nem a ilhinha de bebidas. As duas janelas fecham na queda.
+- A masmorra do Mago também tem altar.
+- `PROTOCOL_VERSION` 41: os dois aparelhos precisam da mesma versão.
+
 ## v0.133.0 — Derrota coletiva
 
 - Quando todos estão no chão ao mesmo tempo e nenhum pet pode reanimar, a expedição acaba depois de 2 s e o grupo volta para a vila. Vale também nos Arredores.
@@ -38,16 +45,66 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Os números ficam em `data/revive.json`. Fora os 8 e os 4 segundos, são provisórios.
 - `PROTOCOL_VERSION` 40: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 
+## v0.118.0 — Junção com Igarasselva
+
+- Junta a v0.100.1: saves protegidos, trilha e masmorra do Mago, e as armas por região.
+- A masmorra do Mago também pede Cerveja, Chicletinho ou Destilado, com elites, armadilhas e recorde. Os golpes dele ainda são os mesmos nas três.
+- `PROTOCOL_VERSION` 36: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+
+## v0.117.0 — Ilhinha de bebidas e troca de arma menor
+
+- A troca de arma virou uma caixinha no canto, perto do botão Arma, só com os desenhos e o nome da arma na mão. Um toque fora fecha.
+- As bebidas ficam numa ilhinha flutuante no alto da tela, só com as escolhidas. Os três pontinhos abrem a escolha; começa com as três primeiras.
+- As teclas 1 a 5 continuam servindo para as cinco bebidas, mesmo as que não estão na ilhinha.
+- A escolha fica guardada no aparelho (`drinks` nas preferências). `PROTOCOL_VERSION` continua 35.
+- Ainda não foi testado em celular.
+
+## v0.116.0 — Troféus das expedições
+
+- A primeira vitória com Rank S no Destilado contra Renato, Rita ou Malucaca rende três coisas: um visual exclusivo da arma daquele chefe, uma moldura para o retrato e um título.
+- Três desafios a mais dão títulos: vencer as três masmorras no Cerveja, vencer as três no Destilado e tirar Rank A nas três no Chicletinho.
+- Tela "Troféus", aberta pela ficha: mostra o que falta e põe ou tira cada parte. Nada disso muda atributos.
+- O visual da arma vale para quem ganhou o troféu. Numa troca entre jogadores, ela volta ao desenho normal.
+- O resultado da masmorra avisa quando sai um troféu novo.
+- `PROTOCOL_VERSION` 35: pedido `world.trophy` e o campo `trophies` no resultado. O save só ganha `journal.honor`, opcional.
+- Limitações: o Mago e o Obelisco ainda não têm troféu; não foi testado em celular.
+
+## v0.115.0 — Trocar de arma na luta
+
+- Segurar o botão Arma (ou a tecla dele) abre uma faixa com as armas que o personagem já consegue usar. Um toque põe a escolhida na mão. Sozinho, o jogo pausa enquanto a faixa está aberta, como na bolsa; em dupla, a luta continua.
+- Um toque rápido continua alternando entre as duas armas equipadas. Se as duas forem a mesma, ele abre a faixa.
+- Personagem novo continua começando só com os punhos, agora com um teste que cobre todas as linhagens.
+- `PROTOCOL_VERSION` continua 34. Ainda não foi testado em celular.
+
+## v0.114.0 — Chicletinho, aura vermelha e armadilhas
+
+- A dificuldade intermediária agora se chama Chicletinho, também no cartão.
+- Todo inimigo tem contorno e brilho vermelhos no chão. Os elites mantêm o contorno da cor do modificador, com o mesmo brilho vermelho embaixo.
+- Espinhos nas salas de luta em todas as dificuldades: avisam, sobem, acertam uma vez e recolhem. Runas que estouram no Chicletinho e no Destilado.
+- Só no Destilado: salas com névoa, lodo ou teto caindo; salas de sobrevivência de 40 segundos; e o subchefe pode aparecer numa sala comum. Os dois últimos, no máximo uma vez por andar.
+- `PROTOCOL_VERSION` 34: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.113.0 — Chefes por dificuldade
+
+- Renato: cortinas de fumaça no Cerveja; sósias e sumiços curtos no Chicletinho; no Destilado, sósias que atacam juntos e, na fase final, a fumaça toma parte da sala.
+- Rita: chicotes de cabelo no Cerveja; combos e quebra-chão em sequência no Chicletinho; no Destilado, ondas de choque, cabeçadas e troca entre cabelo e força bruta. Com meia vida, ela assume a segunda forma.
+- Malucaca: gosma e bananas no Cerveja; mais gosma e macacos no Chicletinho; no Destilado, chuva de bananas, bandos maiores e, na fase final, o chão vira gosma.
+- Os subchefes e o obelisco também ganham golpes no Chicletinho e no Destilado. A masmorra da campanha, sem dificuldade, não mudou.
+- Todo golpe tem aviso no chão de pelo menos 0,4 s. As cópias não valem prêmio e somem com o chefe.
+- `PROTOCOL_VERSION` 33: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.112.0 — Inimigos de elite
 
-- Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Vinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.
+- Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Chicletinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.
 - Oito modificadores: Frenético, Blindado, Elétrico, Congelante, Duplicador, Regenerador, Sombrio e Guardião. No Destilado, um elite pode juntar dois que combinem.
 - Dá para reconhecer de longe: contorno brilhante, coroa, faíscas, nome colorido, barra de vida maior e o símbolo de cada modificador. Auras e pulsos aparecem no chão, e o pulso elétrico avisa antes.
 - Elites têm mais vida e dano e deixam mais moedas e materiais. A cópia do Duplicador some sozinha e não vale prêmio.
 - `PROTOCOL_VERSION` 32: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
 
-## v0.111.0 — Cerveja, Vinho e Destilado
+## v0.111.0 — Cerveja, Chicletinho e Destilado
 
 - Toda masmorra pede uma dificuldade antes de ser gerada, inclusive as Ruínas Antigas. A tela mostra as três cartas, os modificadores, as recompensas, o melhor rank e quantas vezes você venceu. Tocar numa carta não começa nada: só Confirmar expedição.
 - A dificuldade muda vida, dano, velocidade, quantidade e tempo de aviso dos inimigos, a vida dos chefes, quantos atacam juntos, a reação deles e o que você ganha de XP, moedas e materiais. Nenhum golpe avisa por menos de 0,4 s.
@@ -69,6 +126,40 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - As criaturas antigas também ficam abertas por um instante depois de atacar.
 - `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+## v0.100.1 — Primeira arma de Invocador e Engenheiro
+
+- Cristal Rachado (nível 3) e Chave Inglesa do Mecânico (nível 5) entram na ferraria da Vila Inicial, para Invocador e Engenheiro terem arma da própria classe desde o começo.
+- Sandália de Couro e Coco Voador passam para as reservadas. Continuam sendo 30 armas na região inicial, e quem já tem uma das duas fica com ela.
+
+## v0.100.0 — Armas por região
+
+- As armas agora chegam aos poucos: 30 na região inicial, mais 20 em Igarasselva. As outras 141 do jogo ficam reservadas para as próximas regiões. A lista fica em `data/weapon_stock.json`.
+- Quem já tem uma arma reservada continua com ela e pode usar, vender, desmontar, guardar, trocar e fundir como antes. Receita aprendida em pergaminho também continua.
+- Região inicial: 11 na ferraria, 6 caem das criaturas dos arredores, 6 vêm de missões, 6 dos baús das masmorras, e os punhos.
+- Igarasselva: 5 na feira, que abriu com a banca do Tião da Mala, 5 caem na trilha, 5 nos baús da masmorra e 5 do Mago, uma por vitória, sem repetir.
+- O nível de ferreiro ensina só as armas das lojas aonde a pessoa já chegou. Os pergaminhos ensinam as que se acham naquela região.
+- Quatro receitas viraram recompensa de missão: Rolo de Massa, Sandália de Couro, Frigideira da Vovó e Foice do Agricultor. Quem já fez a missão recebe também.
+- Provisórios: a divisão e a chance de 4% por criatura.
+
+## v0.99.0 — Trilha da mata, masmorra e o Mago
+
+- A trilha de Igarasselva abriu, pela saída norte da vila: igarapé, ponte, ervas para colher, um baú que paga uma vez por personagem e três criaturas novas (Cipoaldo, Mutucão e Jacarelho), mais fortes perto da masmorra.
+- Masmorra do Mago, com três andares, cenário próprio, Umbelino, Zerildo e Macaco Binário, e o subchefe Seu Bugio.
+- Chefe Mago. O Zero Um avisa com uma linha dourada no chão, que não muda mais de direção: saia do corredor antes do feixe. O pulso abre dois portais, um de cada lado, e traz dois macacos por vez, até três vezes por luta. Com metade da vida, ele atira três feixes.
+- Cada entrada mostra só as expedições da sua região: as quatro antigas na Vila Inicial, a do Mago em Igarasselva. Sair da masmorra leva de volta à trilha.
+- Missão nova de Tião da Mala, em Igarasselva: Zero ou Um. As Bagas Noturnas da Jurema agora também crescem na trilha, e o mapa aponta para lá.
+- O mapa-múndi, o mapa da ilha e o minimapa mostram a trilha e a masmorra.
+- Três materiais do Mago para as próximas armas. Como os dos outros chefes, eles ainda esperam a nota das expedições.
+- `PROTOCOL_VERSION` 20: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Provisórios: duas estrelas de dificuldade, vida, dano, quantidades, nomes das criaturas novas e recompensas. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.98.2 — Saves protegidos
+
+- Um save feito por uma versão mais nova do jogo não é mais trocado pelo backup antigo nem sobrescrito. O jogo recusa abrir e mantém os dois arquivos como estão.
+- Quem volta para uma versão anterior do jogo continua com a mesma identidade e o mesmo personagem.
+- A lista de campanhas não registra mais erro no primeiro acesso, quando a pasta ainda não existe.
+- O formato do save (3) e o `PROTOCOL_VERSION` (19) não mudam.
+- Testado no Windows. Ainda não foi testado em celular.
 
 ## v0.98.1 — Juntos dentro do arcade
 

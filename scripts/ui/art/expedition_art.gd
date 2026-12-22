@@ -48,6 +48,9 @@ static func _build_floor(map: DungeonMap, parent: Node) -> void:
 		layer.set_cell(cell, 0, Vector2i(spare, SPARE_ROW) if mask == 255 and spare < 3 else spots[mask])
 	for room in map.rooms:
 		_scatter(map, room, parent)
+		if room.kind == "chefe" and ResourceLoader.exists(FOLDER % [map.definition().art, "arena"]):
+			var arena := _sprite(piece(map, "arena"), room.rect.position, parent)
+			arena.position = Vector2(room.rect.position * 2 + room.rect.size) * VillageMap.TILE / 2.0
 
 
 static func _build_walls(map: DungeonMap, parent: Node) -> void:

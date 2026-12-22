@@ -171,7 +171,7 @@ func test_menu_pages_return_to_the_menu() -> void:
 
 func test_buttons_never_overlap() -> void:
 	var scene := _scene()
-	var keys := ["button_size", "button_side", "button_height", "minimap"]
+	var keys := ["button_size", "button_side", "button_height", "minimap", "drinks"]
 	var before := keys.map(func(key: String) -> Variant: return Settings.value(key))
 	var view: Rect2 = scene.get_viewport_rect()
 	for size: float in [0.8, 1.0, 1.2]:
@@ -179,11 +179,14 @@ func test_buttons_never_overlap() -> void:
 			for mini: bool in [true, false]:
 				for i in 4:
 					Settings.put(keys[i], [size, shift, shift, mini][i])
+				Settings.put("drinks", [31, 5][shift / 60])
 				check_eq(scene.minimap.visible, mini)
 				var used: Array[Rect2] = []
 				if mini:
 					used.append(Rect2(scene.minimap.position, scene.minimap.size))
 				for b: TouchScreenButton in scene._touch.get_children():
+					if b in scene._potion_buttons and not b.visible:
+						continue  # fora da ilhinha
 					var area := Rect2(b.position, b.texture_normal.get_size() * b.scale)
 					for other in used:
 						check(not area.intersects(other), "%s %s cobre %s (%s %s %s)" % [b.action, area, other, size, shift, mini])
@@ -191,7 +194,7 @@ func test_buttons_never_overlap() -> void:
 					check(view.encloses(area), "%s fora da tela" % b.action)
 				for pad: Array in scene._pads:
 					check(pad[0].position.x >= view.size.x * 0.5, "%s em cima do analógico" % pad[0].action)
-	for i in 4:
+	for i in keys.size():
 		Settings.put(keys[i], before[i])
 	_end(scene)
 
@@ -334,6 +337,7 @@ func test_settings_page_shows_every_option() -> void:
 			if row[2] is Array:
 				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
 	var all := Settings.OPTIONS.keys()
+	all.erase("drinks")  # escolhida na ilhinha da tela
 	shown.sort()
 	all.sort()
 	check_eq(shown, all)
@@ -406,4 +410,27 @@ func test_damage_lights_up_the_screen() -> void:
 	for i in 40:
 		scene._feel_hurt(0.05)
 	check(scene._camera.offset == Vector2.ZERO, "continua tremendo")
+	_end(scene)
+
+
+## A ilhinha mostra só as bebidas escolhidas; as teclas continuam valendo para todas.
+func test_drink_island_shows_the_picked_ones() -> void:
+	var scene := _scene()
+	var before: int = Settings.value("drinks")
+	Settings.put("drinks", 0)
+	var shown := func() -> Array: return range(5).filter(func(i: int) -> bool: return scene._potion_buttons[i].visible)
+	check_eq(shown.call(), [])
+	scene.open_drink_picker()
+	var panel: DrinkPicker = scene.inventory
+	panel.toggle(1)
+	panel.toggle(4)
+	check_eq(shown.call(), [1, 4])
+	check(scene._potion_buttons[4].position.x > scene._potion_buttons[1].position.x, "fora de ordem")
+	panel.toggle(1)
+	check_eq(shown.call(), [4])
+	panel.close()
+	check(scene.inventory == null, "não fechou")
+	Settings.put("drinks", 99)
+	check_eq(Settings.value("drinks"), 7, "valor estranho volta ao padrão")
+	Settings.put("drinks", before)
 	_end(scene)

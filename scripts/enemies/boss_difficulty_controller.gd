@@ -1,0 +1,236 @@
+class_name BossDifficultyController
+extends RefCounted
+## Módulo 06 — o que cada dificuldade acrescenta aos chefes (data/boss_moves.json):
+## golpes extras, estilos que se alternam e a fase final. Sem dificuldade, o chefe
+## usa só a pancada e os tiros de sempre.
+
+const KINDS := ["deixar", "clones", "salto", "chicote", "quebra", "onda", "investida", "invocar", "chuva", "arena"]
+const SPECIAL_CHANCE := 0.7
+const REACH := 210.0
+
+var _module: GameModule
+
+
+func _init(module: GameModule) -> void:
+	_module = module
+
+
+static func blank() -> Dictionary:
+	return {"rests": {}, "stance": "", "stance_left": 0.0, "last_phase": false}
+
+
+func skills(e: Dictionary) -> Array:
+	return DataRegistry.get_def("boss_moves", e.type).get(_module.difficulty().id, [])
+
+
+func skill(e: Dictionary, id: String) -> Dictionary:
+	for s: Dictionary in skills(e):
+		if s.id == id:
+			return s
+	return {}
+
+
+## Recargas, troca de estilo e fase final. Cópias não têm nada disso.
+func tick(e: Dictionary, dt: float) -> void:
+	if e.def.behavior != "chefe" or e.fades > 0.0 or skills(e).is_empty():
+		return
+	for id: String in e.rests:
+		e.rests[id] = maxf(0.0, e.rests[id] - dt)
+	if e.state in [_module.State.IDLE, _module.State.PATROL, _module.State.DETECT]:
+		return
+	var plan := DataRegistry.get_def("boss_moves", e.type)
+	if _module.difficulty().id != "destilado":
+		return
+	if plan.has("final") and not e.last_phase and e.hp <= e.max_hp * float(plan.final.at):
+		e.last_phase = true
+		e.rests.clear()
+		_module.notice(e.pos, plan.final.text)
+		_module.events.append({"type": "slam", "pos": e.pos, "radius": 40.0, "element": e.def.element})
+	if plan.has("stances"):
+		e.stance_left -= dt
+		if e.stance_left <= 0.0:
+			var names: Array = plan.stances.keys()
+			e.stance = names[(names.find(e.stance) + 1) % names.size()]
+			e.stance_left = float(plan.stance_s)
+			_module.notice(e.pos, plan.stances[e.stance])
+
+
+## Escolhe um golpe extra que caiba agora, ou "".
+func choose(e: Dictionary, foe: Dictionary) -> String:
+	if e.fades > 0.0 or foe.distance > REACH or _module.rng.randf() > SPECIAL_CHANCE:
+		return ""
+	var phase := 3 if e.last_phase else (2 if e.raged else 1)
+	var fits := skills(e).filter(func(s: Dictionary) -> bool:
+		return e.rests.get(s.id, 0.0) <= 0.0 and int(s.get("phase", 1)) <= phase \
+			and (e.stance == "" or s.get("stance", "") in ["", e.stance]) \
+			and (s.kind != "invocar" or helpers(e) < int(s.limit)) \
+			and (s.kind != "clones" or copies(e) == 0))
+	var total := 0.0
+	for s: Dictionary in fits:
+		total += float(s.weight)
+	var roll: float = _module.rng.randf() * total
+	for s: Dictionary in fits:
+		roll -= float(s.weight)
+		if roll <= 0.0:
+			return s.id
+	return ""
+
+
+func windup(e: Dictionary, id: String) -> float:
+	return _warning(float(skill(e, id).windup))
+
+
+func _warning(seconds: float) -> float:
+	return maxf(DungeonDifficulty.MIN_WINDUP, seconds * _module.difficulty().windup)
+
+
+## Ajudantes vivos na mesma sala, sem contar o chefe e as cópias.
+func helpers(e: Dictionary) -> int:
+	return _module.enemies.values().filter(func(o: Dictionary) -> bool:
+		return o.id != e.id and o.fades <= 0.0 and o.state != _module.State.DEFEATED and o.pos.distance_to(e.pos) < 320.0).size()
+
+
+func copies(e: Dictionary) -> int:
+	return _module.enemies.values().filter(func(o: Dictionary) -> bool:
+		return o.type == e.type and o.fades > 0.0 and o.state != _module.State.DEFEATED).size()
+
+
+## O chefe caiu: as cópias dele somem juntas.
+func fell(e: Dictionary) -> void:
+	for other: Dictionary in _module.enemies.values():
+		if other.type == e.type and other.fades > 0.0 and other.state != _module.State.DEFEATED:
+			_module.elites.vanish(other)
+
+
+## Solta o golpe em `e.attack`.
+func perform(e: Dictionary, foe: Dictionary) -> void:
+	var s := skill(e, e.attack)
+	e.rests[s.id] = float(s.rest)
+	var target: Vector2 = foe.get("pos", e.pos + e.dir * 60.0)
+	var damage: float = _module._enemy_damage(e) * float(s.get("mult", 1.0))
+	match s.kind:
+		"deixar":
+			for i in int(s.count):
+				var spot: Vector2 = target if i == 0 else _around(target, float(s.spread))
+				_leave(e, s, s.hazard, spot, _warning(float(s.delay)), float(s.seconds), damage)
+		"arena":
+			for spot: Vector2 in _spots(e, int(s.count), float(s.radius) * 2.0):
+				_leave(e, s, s.hazard, spot, _warning(float(s.delay)), float(s.seconds), damage)
+		"clones":
+			_split(e, s, target)
+		"salto":
+			_module.events.append({"type": "puff", "pos": e.pos})
+			var side := Vector2.from_angle(_module.rng.randf() * TAU) * 62.0
+			e.pos = _world().slide(e.pos, (target + side - e.pos).limit_length(float(s.jump)))
+			_module.events.append({"type": "puff", "pos": e.pos})
+			e.cooldown = 0.7  # aparece e já emenda outro golpe, mas não na hora
+		"chicote":
+			for lash in int(s.lashes):
+				var angle := 0.0 if lash == 0 else float(s.turn) * (1.0 if lash % 2 == 1 else -1.0)
+				var dir: Vector2 = e.pos.direction_to(target).rotated(angle)
+				_row(e, s, dir, ceili(float(s.reach) / (float(s.radius) * 1.7)), float(s.radius) * 1.7, _warning(float(s.delay)) + lash * float(s.gap), 0.02, damage)
+		"quebra":
+			_row(e, s, e.pos.direction_to(target), int(s.count), float(s.step), _warning(float(s.delay)), float(s.gap), damage)
+		"onda":
+			for i in int(s.count):
+				var span := float(s.radius) / EnemyCombat.WAVE_SPEED * (1.0 + 0.8 * i)
+				_module.brain.combat.hazards.append(_module.brain.combat._hazard("onda", e.pos, float(s.radius), 0.0, span, damage, e))
+			_module.events.append({"type": "slam", "pos": e.pos, "radius": 20.0, "element": e.def.element})
+		"investida":
+			e.dir = e.pos.direction_to(target)
+			e.struck = {}
+			_module._set_state(e, _module.State.ATTACK, float(s.time))
+		"invocar":
+			for i in mini(int(s.count), int(s.limit) - helpers(e)):
+				var type: String = s.types[_module.rng.randi_range(0, s.types.size() - 1)]
+				var eid: String = _module.spawn_enemy(type, _world().slide(e.pos, Vector2.from_angle(TAU * i / int(s.count)) * 34.0), e.level)
+				_module.join_room(eid, e.id)
+				_module.events.append({"type": "puff", "pos": _module.enemies[eid].pos})
+		"chuva":
+			var spots := _spots(e, int(s.count), 0.0) if float(s.spread) <= 0.0 else []
+			for i in int(s.count):
+				var spot: Vector2 = _around(target, float(s.spread)) if spots.is_empty() else (target if i % 4 == 0 else spots[i])
+				_leave(e, s, "banana", target if i == 0 else spot, _warning(float(s.delay)) + i * float(s.gap), 0.25, damage)
+
+
+## A investida anda enquanto dura o ataque.
+func advance(e: Dictionary, dt: float) -> void:
+	var s := skill(e, e.attack)
+	if s.get("kind", "") != "investida" or e.held > 0.0:
+		return
+	e.pos = _world().slide(e.pos, e.dir * float(s.speed) * dt)
+	for pid: String in _module._players:
+		if not e.struck.has(pid) and _module.brain.combat._can_hit(pid) and _module.touches(pid, e.pos, _module._radius(e)):
+			e.struck[pid] = true
+			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "")
+
+
+## Cópias fracas que atiram como o chefe e somem sozinhas.
+func _split(e: Dictionary, s: Dictionary, target: Vector2) -> void:
+	var turn: float = _module.rng.randf() * TAU
+	for i in int(s.count):
+		var goal := target + Vector2.from_angle(turn + TAU * i / int(s.count)) * 78.0
+		var copy: Dictionary = _module.enemies[_module.spawn_enemy(e.type, _world().slide(e.pos, goal - e.pos), e.level)]
+		copy.def = copy.def.duplicate(true)
+		copy.def.damage = float(copy.def.damage) * float(s.mult)
+		copy.max_hp = maxi(1, roundi(e.max_hp * float(s.hp)))
+		copy.hp = copy.max_hp
+		copy.fades = float(s.seconds)
+		copy.cooldown = 1.0 if s.together else 0.8 + 0.7 * i
+		_module._set_state(copy, _module.State.CHASE)
+		_module.join_room(copy.id, e.id)
+		_module.events.append({"type": "puff", "pos": copy.pos})
+	if s.together:
+		e.cooldown = 1.0  # o chefe ataca junto com as cópias
+
+
+func _row(e: Dictionary, s: Dictionary, dir: Vector2, count: int, step: float, delay: float, gap: float, damage: float) -> void:
+	for i in count:
+		var spot: Vector2 = e.pos + dir * step * (i + 1)
+		if not _world().map.has_sight(e.pos, spot):
+			return
+		_leave(e, s, "trancas" if s.kind == "chicote" else "impacto", spot, delay + i * gap, 0.25, damage)
+
+
+func _leave(e: Dictionary, s: Dictionary, kind: String, pos: Vector2, delay: float, left: float, damage: float) -> void:
+	_module.brain.combat.hazards.append(_module.brain.combat._hazard(kind, pos, float(s.radius), delay, left, damage, e))
+
+
+func _around(center: Vector2, spread: float) -> Vector2:
+	return _world().slide(center, Vector2.from_angle(_module.rng.randf() * TAU) * spread * _module.rng.randf_range(0.5, 1.0))
+
+
+## Pontos espalhados pela sala, com distância mínima entre si quando dá.
+func _spots(e: Dictionary, count: int, apart: float) -> Array:
+	var inner := Rect2i(VillageMap.cell_of(e.pos) - Vector2i(5, 4), Vector2i(11, 9))
+	var room: Dictionary = _module.room_of(e.id)
+	if not room.is_empty():
+		inner = room.rect.grow(-1)
+	var out: Array = []
+	for i in count * 12:
+		var cell := inner.position + Vector2i(_module.rng.randi_range(0, inner.size.x - 1), _module.rng.randi_range(0, inner.size.y - 1))
+		var spot := VillageMap.center_of(cell)
+		if out.size() < count and _world().map.is_free(cell) and out.all(func(o: Vector2) -> bool: return o.distance_to(spot) >= apart):
+			out.append(spot)
+	while out.size() < count and apart <= 0.0:
+		out.append(e.pos)
+	return out
+
+
+func _world() -> GameModule:
+	return ModuleRegistry.get_module("world")
+
+
+static func problems() -> PackedStringArray:
+	var errs := PackedStringArray()
+	for plan in DataRegistry.list_defs("boss_moves"):
+		if DataRegistry.get_def("enemies", plan.id).get("behavior", "") != "chefe":
+			errs.append("golpes de %s, que não é chefe" % plan.id)
+		for mode: String in DungeonDifficulty.ORDER:
+			for s: Dictionary in plan[mode]:
+				if s.kind not in KINDS:
+					errs.append("%s: golpe %s de tipo desconhecido" % [plan.id, s.id])
+				for type: String in s.get("types", []):
+					if not DataRegistry.has_def("enemies", type):
+						errs.append("%s chama %s, que não existe" % [plan.id, type])
+	return errs

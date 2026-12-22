@@ -4,7 +4,6 @@ extends RefCounted
 ## do modificador, nome, barra maior e os símbolos ao lado dela.
 
 const FOLDER := "res://assets/enemies/elites/%s.png"
-const OUTLINE := preload("res://assets/shaders/contorno.gdshader")
 const BAR := 26.0
 const SIGN := 11
 const FPS := 10.0
@@ -35,10 +34,7 @@ static func dress(body: Node2D, bar: ColorRect, e: Dictionary, now: float) -> vo
 
 static func _build(body: Node2D, bar: ColorRect, e: Dictionary) -> void:
 	var tone := color_of(e)
-	var glow := ShaderMaterial.new()
-	glow.shader = OUTLINE
-	glow.set_shader_parameter("glow", tone)
-	body.material = glow
+	body.material = EnemyArt.outline(tone)
 	var top := bar.position.y - 6.0
 	bar.color = tone
 	bar.size = Vector2(BAR, 4)

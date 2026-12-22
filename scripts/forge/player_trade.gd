@@ -191,6 +191,7 @@ func _execute(d: Dictionary) -> void:
 	for who: String in [d.from, d.to]:
 		var giver := other(d, who)
 		_forge.weapons(who).append_array(moving[giver])
+		Trophies.dress(who)  # o visual de troféu não muda de dono
 		for item: String in d.offers[giver].materials:
 			_forge._alchemy().add_item(who, item, int(d.offers[giver].materials[item]))
 		_forge._character().add_coins(who, int(d.offers[giver].coins))

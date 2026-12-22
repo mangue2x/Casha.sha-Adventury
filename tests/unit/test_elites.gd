@@ -77,7 +77,7 @@ func test_only_destilado_joins_two() -> void:
 ## A frequência e o teto de elites seguem a dificuldade; sem ela, não há elites.
 func test_rooms_get_elites_by_difficulty() -> void:
 	var world := _mod("world")
-	for mode: String in ["", "cerveja", "vinho", "destilado"]:
+	for mode: String in ["", "cerveja", "chicletinho", "destilado"]:
 		_enter(mode)
 		var info := DungeonDifficulty.of(mode)
 		var crowned := 0

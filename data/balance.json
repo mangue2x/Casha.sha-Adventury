@@ -286,8 +286,7 @@
         "comum": 60,
         "incomum": 30,
         "rara": 10
-      },
-      "regions": {}
+      }
     },
     {
       "id": "evolucao",

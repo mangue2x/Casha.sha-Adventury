@@ -24,6 +24,8 @@ const ERRORS := {
 var tabs := {"Comprar": _buy_pieces, "Vender": _sell_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces,
 	"Reparar": _repair_pieces, "Desmontar": _scrap_pieces, "Receitas": _recipe_pieces}
 var tab := "Comprar"
+var place := "ferraria"
+var keeper := "ferreiro"  # rosto no rodapé
 var page := 0
 var selected := ""
 var asking := false  # o primeiro toque pergunta; o segundo confirma
@@ -35,6 +37,15 @@ var style := {}
 
 var _forge: GameModule = ModuleRegistry.get_module("forge")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
+
+
+## Banca que só vende armas, numa vila sem ferraria.
+static func market(id: String, npc: String) -> ForgePanel:
+	var p := ForgePanel.new()
+	p.place = id
+	p.keeper = npc
+	p.tabs = {"Comprar": p._buy_pieces}
+	return p
 
 
 func show_tab(id: String) -> void:
@@ -70,7 +81,7 @@ func refresh() -> void:
 		letters += id.length() + 4
 	var x := 16
 	for id: String in tabs:
-		var width := int(508.0 * (id.length() + 4) / letters) - 2
+		var width := mini(160, int(508.0 * (id.length() + 4) / letters) - 2)
 		_button(id, Rect2(x, 8, width, 30), show_tab.bind(id), id == tab)
 		x += width + 2
 	_button("Fechar", Rect2(530, 8, 94, 30), close)
@@ -124,7 +135,7 @@ func _draw_piece(piece: Dictionary) -> void:
 
 func _draw_footer() -> void:
 	var face := AtlasTexture.new()
-	face.atlas = CharacterComposer.npc_sheet("ferreiro")
+	face.atlas = CharacterComposer.npc_sheet(keeper)
 	face.region = Rect2(0, 0, 16, 16)
 	_icon(face, Rect2(16, 304, 40, 40))
 	var smith: Dictionary = _forge.smith(_pid)
@@ -159,7 +170,7 @@ func _buy_pieces() -> Array:
 	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
 	var out: Array = []
 	for m in DataRegistry.list_defs("materials"):
-		if int(m.buy) > 0:
+		if int(m.buy) > 0 and place == "ferraria":
 			out.append({"id": m.id, "icon": _alchemy.item_icon(m.id), "title": m.name, "dim": coins < int(m.buy),
 				"text": "%s\n\nVocê tem %d.\n\nPreço: %d moedas%s" % [m.text, _alchemy.count(_pid, m.id), int(m.buy), _short(coins, int(m.buy))],
 				"button": "Comprar por %d" % int(m.buy), "ready": coins >= int(m.buy), "intent": "forge.buy", "payload": {"id": m.id},
@@ -168,7 +179,7 @@ func _buy_pieces() -> Array:
 	shelf.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return [int(a.min_level), int(a.price)] < [int(b.min_level), int(b.price)])
 	for w in shelf:
-		if int(w.price) < 1:
+		if int(w.price) < 1 or WeaponStock.shop(w.id) != place:
 			continue
 		var locked := int(w.min_level) > level
 		out.append({"id": w.id, "icon": weapon_icon(w), "title": w.name, "dim": locked or coins < int(w.price),
@@ -318,16 +329,21 @@ static func chest_panel() -> CounterPanel:
 	return holder[0]
 
 
-## Todas as receitas; as que faltam dizem de onde vêm.
+## Receitas das armas já liberadas; as que faltam dizem de onde vêm.
 func _recipe_pieces() -> Array:
 	var out: Array = []
 	for r in DataRegistry.list_defs("recipes"):
 		var w := DataRegistry.get_def("weapons", r.weapon)
 		var known: bool = _forge.knows(_pid, r)
+		var from := WeaponStock.origin(r.weapon)
+		if from.is_empty() and not known:
+			continue  # reservada para outra região
 		var parts := PackedStringArray()
 		for item: String in r.materials:
 			parts.append("%d %s" % [int(r.materials[item]), _alchemy.item_def(item).name])
-		var source: String = SOURCES[r.source]
+		var source: String = SOURCES.pergaminho if not from.is_empty() and r in _forge.scrolls(from.stop) else SOURCES[r.source]
+		if not from.is_empty() and from.stop != "vila_inicial":
+			source += ", em " + str(DataRegistry.get_def("routes", from.stop).name)
 		out.append({"id": r.id, "icon": weapon_icon(w), "title": w.name, "dim": not known,
 			"tint": GOLD if known else Color("aebed5"),
 			"text": "%s\n\n%s\n\nGasta %s e %d moedas.\nNível de ferreiro: %d." % [w.description,

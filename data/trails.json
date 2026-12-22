@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "category": "trails",
+  "owner_agent": 4,
+  "note": "Trilhas de desenho pronto entre a vila e a masmorra de uma região. O desenho fica em assets/tilesets/<região>/trilha.json. levels: nível das criaturas na entrada e perto da masmorra. Quantidades e níveis provisórios.",
+  "entries": [
+    {"id": "igarasselva", "name": "Trilha da mata", "enemies": ["cipoaldo", "mutucao", "jacarelho"], "enemy_count": 7, "levels": [2, 4], "resources": ["baga_noturna", "folha_lunar", "cristal_violeta", "raiz_carmim", "cogumelo_ambar"], "resource_count": 9}
+  ]
+}

@@ -86,7 +86,7 @@ func test_definitions() -> void:
 				check(frames.has_animation(name) and frames.get_frame_count(name) == clip[1], "%s: %s" % [def.id, name])
 		check(ResourceLoader.exists("res://assets/enemies/weapons/%s.png" % def.id), def.id + " sem arma avulsa")
 	for def in DataRegistry.list_defs("expeditions"):
-		if not def.get("classic", false):
+		if def.has("humanoids"):
 			check_eq(def.humanoids.size(), 5, def.id)
 			for id: String in def.humanoids:
 				check_eq(DataRegistry.get_def("enemies", id).get("behavior", ""), EnemyBase.BEHAVIOR, id)

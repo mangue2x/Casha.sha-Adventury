@@ -61,6 +61,9 @@ func setup() -> void:
 	GameSession.register_handler("world.abandon", _on_abandon)
 	GameSession.register_handler("world.enter", _on_enter)
 	GameSession.register_handler("world.exit", _on_exit)
+	GameSession.register_handler("world.trophy", func(intent: Dictionary) -> Dictionary:
+		var err := Trophies.wear(intent.player_id, intent.payload.get("id"), intent.payload.get("kind"), intent.payload.get("on"))
+		return Intent.ok() if err == "" else Intent.fail(err))
 
 
 func enter_village(player_id: String, region_id: String, world_seed: int) -> void:
@@ -89,7 +92,7 @@ func travel_to(area: String, mode := "") -> void:
 	explored = _known_of(region, area)
 	_begin_trip()
 	if from_dungeon and area == "arredores":
-		map.spawn = (map as WildMap).beside_ruins(2.0)
+		map.spawn = map.beside_ruins(2.0)
 	_arrive()
 
 
@@ -216,7 +219,7 @@ static func _generate(region: String, area: String, from_seed: int) -> VillageMa
 		"masmorra":
 			return DungeonMap.generate(region, from_seed)
 		"arredores":
-			return WildMap.generate(region, from_seed)
+			return IslandMap.generate_trail(region, from_seed) if IslandMap.exists(region) else WildMap.generate(region, from_seed)
 	if IslandMap.exists(region):
 		return IslandMap.generate(region, from_seed)
 	return VillageMap.generate(region, from_seed)
@@ -360,7 +363,7 @@ func _known_of(region: String, area: String) -> int:
 func explored_pct(region: String) -> int:
 	var sizes := {"vila": VillageMap.VILLAGE_SIZE, "arredores": VillageMap.SIZE}
 	if IslandMap.exists(region):
-		sizes = {"vila": IslandMap.generate(region, 0).size}
+		sizes = {"vila": IslandMap.generate(region, 0).size, "arredores": IslandMap.generate_trail(region, 0).size}
 	var seen := 0
 	var total := 0
 	for area: String in sizes:
@@ -542,6 +545,12 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"area": map.area})
 
 
+## Expedições da entrada desta região. As sem o campo region são da Vila Inicial.
+func expeditions_here() -> Array:
+	var own: String = map.region_id if map != null and IslandMap.exists(map.region_id) else ""
+	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own)
+
+
 ## Começa uma expedição na entrada das ruínas, sempre com uma dificuldade. A
 ## semente é do host. Em grupo, vira uma proposta que todos precisam confirmar.
 func _on_expedition(intent: Dictionary) -> Dictionary:
@@ -550,7 +559,7 @@ func _on_expedition(intent: Dictionary) -> Dictionary:
 	if _actors[intent.player_id].frozen:
 		return Intent.fail("down")
 	var def := DataRegistry.get_def("expeditions", str(intent.payload.get("id", "")))
-	if def.is_empty():
+	if def.is_empty() or def not in expeditions_here():
 		return Intent.fail("unknown_expedition")
 	if near_exit(intent.player_id) != "masmorra":
 		return Intent.fail("too_far")

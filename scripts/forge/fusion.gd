@@ -210,6 +210,7 @@ func _transform(player_id: String, job: Dictionary, result: Dictionary) -> Dicti
 	var slots: Array = _forge._character().sheet(player_id).equipment.weapons
 	if base.instance_id in slots:
 		slots[slots.find(base.instance_id)] = w.instance_id
+	Trophies.dress(player_id)  # só com a arma nova já na mão
 	return w
 
 
@@ -230,7 +231,7 @@ static func choices(w: Dictionary, part: String) -> Array:
 		return out
 	var kinds := elements_of(w.element, w.skills)
 	for piece in DataRegistry.list_defs("weapon_looks"):
-		if piece.part != part or (piece.has("rank") and piece.rank != w.rank):
+		if piece.part != part or piece.get("trophy", false) or (piece.has("rank") and piece.rank != w.rank):
 			continue
 		if not piece.has("elements") or piece.elements.any(func(e: String) -> bool: return e in kinds):
 			out.append(piece.id)

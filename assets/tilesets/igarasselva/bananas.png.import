@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mkndcf2tmxh0"
-path="res://.godot/imported/vinho_normal.png-e32270a039f0094c4c47b1a2b243ab85.ctex"
+uid="uid://bi6cvokkphvx4"
+path="res://.godot/imported/bananas.png-ba3f230dbb9e8caf9df1414270e2d892.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/difficulty/vinho_normal.png"
-dest_files=["res://.godot/imported/vinho_normal.png-e32270a039f0094c4c47b1a2b243ab85.ctex"]
+source_file="res://assets/tilesets/igarasselva/bananas.png"
+dest_files=["res://.godot/imported/bananas.png-ba3f230dbb9e8caf9df1414270e2d892.ctex"]
 
 [params]
 

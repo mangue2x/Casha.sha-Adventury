@@ -52,14 +52,17 @@ func finish(pid: String, expedition: String) -> void:
 	var mode: DungeonDifficulty = world.difficulty.current
 	var s := _of(pid)
 	var rank := rank_of(score(s.lost / _combat.player(pid).max_hp, s.falls, trip.time, trip.floors))
+	var known := Trophies.all(pid)
 	var fresh: bool = world.difficulty.save_record(pid, expedition, mode.id, rank, trip.time)
+	var won := Trophies.all(pid).filter(func(id: String) -> bool: return id not in known)
+	Trophies.award(pid, won)
 	var coins: int = 0
 	if mode.id != "":
 		coins = _combat.perks.give_coins(pid, float(_rules().coins) * trip.floors * mode.coins, false)
 	EventBus.expedition_ranked.emit(pid, expedition, rank)
 	_combat.events.append({"type": "result", "player": pid, "pos": world.actor(pid).position, "amount": 0, "crit": false, "element": "",
 		"name": trip.name, "difficulty": mode.id, "rank": rank, "time": trip.time, "rooms": trip.rooms,
-		"falls": s.falls, "coins": coins, "record": fresh})
+		"falls": s.falls, "coins": coins, "record": fresh, "trophies": won})
 
 
 static func _rules() -> Dictionary:

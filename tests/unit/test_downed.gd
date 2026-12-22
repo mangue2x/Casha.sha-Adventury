@@ -392,8 +392,9 @@ func test_altar_brings_a_spectator_back_once() -> void:
 	var world := _mod("world")
 	for number: int in [1, 2, 3]:
 		for s in 8:
-			var floor_map := DungeonMap.generate_floor("ardor", "masmorra_fios", number, s)
-			check_eq(floor_map.features.values().filter(func(f: Dictionary) -> bool: return f.kind == "altar").size(), 1, "um altar por andar")
+			for id: String in DataRegistry.list_ids("expeditions"):
+				var floor_map := DungeonMap.generate_floor("ardor", id, number, s)
+				check_eq(floor_map.features.values().filter(func(f: Dictionary) -> bool: return f.kind == "altar").size(), 1, "um altar por andar em " + id)
 	world.start_expedition("masmorra_fios", 3)
 	_mod("combat").tick(0.0)
 	var cell: Vector2i = world.map.features.keys().filter(func(c: Vector2i) -> bool: return world.map.features[c].kind == "altar")[0]

@@ -10,6 +10,7 @@ const RARITY_COLORS := {"comum": Color("f4e7c9"), "incomum": Color("8fd66a"), "r
 const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impacto", "luz_primordial": "luz"}
 
 ## Nó com ordenação por profundidade onde ficam os corpos das criaturas.
+var _fx_art: Dictionary = {}  # caminho -> textura dos golpes de chefe
 var bodies: Node2D
 ## Nó entre o chão e os corpos, onde ficam as runas.
 var ground: Node2D:
@@ -58,10 +59,13 @@ func _draw_ground() -> void:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if not e.elite.is_empty() and e.state != _combat.State.DEFEATED and e.hen <= 0.0:
+		if e.state == _combat.State.DEFEATED or e.hen > 0.0:
+			continue
+		EnemyArt.aura(ground, e, _time)
+		if not e.elite.is_empty():
 			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
-		EnemyArt.hazard(ground, h)
+		EnemyArt.hazard(ground, h, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and EnemyBase.is_one(e) and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
@@ -105,8 +109,55 @@ func _draw() -> void:
 			var filled := 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0)
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
+		elif e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and e.attack not in ["tiros", "zero_um", "pulso"]:
+			EnemyArt.boss(self, e, _time)
+		if e.attack in ["zero_um", "pulso"] and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
+			_draw_binary(e)
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
+
+
+## Golpes do Mago. No aviso, a linha dourada mostra o corredor do Zero Um; depois,
+## os números passam por ele. O pulso abre os portais dos macacos.
+func _draw_binary(e: Dictionary) -> void:
+	var lit: bool = e.state == _combat.State.ATTACK
+	var frame := int(_time * 10.0) % 8
+	if e.attack == "pulso":
+		var grow := 7 if lit else clampi(int((1.0 - e.timer / float(e.def.windup)) * 8.0), 0, 7)
+		_stamp(_fx(e, "pulso"), grow, e.pos + Vector2(0, -10))
+		for point: Vector2 in _combat.portal_points(e):
+			_stamp(_fx(e, "portal"), frame, point)
+	elif e.attack == "zero_um":
+		var width := float(e.def.beam.width)
+		for line: Array in _combat.beam_lines(e):
+			var length: float = line[0].distance_to(line[1])
+			draw_set_transform(line[0], (line[1] - line[0]).angle())
+			var lane := Rect2(0, -width / 2.0, length, width)
+			draw_rect(lane, Color(0.44, 0.97, 0.84, 0.45) if lit else Color(1.0, 0.8, 0.33, 0.16))
+			if lit:
+				draw_rect(Rect2(0, -3, length, 6), Color(0.85, 1.0, 0.95, 0.7))
+			var sheet := _fx(e, "zero_um" if lit else "aviso")
+			var at := 0.0
+			while at < length:
+				var part := minf(64.0, length - at)
+				draw_texture_rect_region(sheet, Rect2(at, -32, part, 64), Rect2(frame * 64, 0, part, 64))
+				at += part
+			if not lit:
+				for y: float in [-width / 2.0, width / 2.0]:
+					draw_line(Vector2(0, y), Vector2(length, y), Color("ffcb54"), 1.0)
+			draw_set_transform(Vector2.ZERO)
+
+
+func _fx(e: Dictionary, name: String) -> Texture2D:
+	var path := ExpeditionArt.FOLDER % [e.def.fx, name]
+	if not _fx_art.has(path):
+		_fx_art[path] = load(path)
+	return _fx_art[path]
+
+
+## Um quadro de 64 x 64, centrado no ponto.
+func _stamp(sheet: Texture2D, frame: int, center: Vector2) -> void:
+	draw_texture_rect_region(sheet, Rect2(center - Vector2(32, 32), Vector2(64, 64)), Rect2(frame * 64, 0, 64, 64))
 
 
 ## Rastro, brilho e sombra de um tiro. Os das criaturas têm um halo vermelho que
@@ -168,6 +219,9 @@ func _draw_enemy(e: Dictionary) -> void:
 
 
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
+	if e.raged and e.def.has("rage_sprite") and not body.has_meta("raged"):
+		body.set_meta("raged", true)
+		body.texture = load("res://assets/creatures/%s.png" % e.def.rage_sprite)
 	body.position = e.pos
 	if absf(e.dir.x) > 0.1:
 		body.flip_h = e.dir.x < 0.0
@@ -199,6 +253,7 @@ func _new_enemy(e: Dictionary) -> Node2D:
 	back.add_child(fill)
 	body.add_child(back)
 	bodies.add_child(body)
+	body.material = EnemyArt.outline(EnemyArt.FOE)
 	return body
 
 
