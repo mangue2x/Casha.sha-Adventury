@@ -197,11 +197,12 @@ func use(pid: String) -> Dictionary:
 	if p.tech_rest > 0.0:
 		return Intent.fail("cooldown")
 	var t: Dictionary = def(id).technique
-	if p.alcoholism < float(t.cost):
+	if not _combat.domain.active(pid) and p.alcoholism < float(t.cost):
 		return Intent.fail("no_alcoholism")
 	if id == "domador" and (ModuleRegistry.get_module("companions").active(pid) == "" or _combat.perks.companion_off()):
 		return Intent.fail("no_companion")
-	p.alcoholism -= float(t.cost)
+	if not _combat.domain.active(pid):
+		p.alcoholism -= float(t.cost)
 	p.tech_rest = float(t.recharge)
 	_combat.notice(_pos(pid), t.name + "!")
 	call("_" + id, pid, p, t)

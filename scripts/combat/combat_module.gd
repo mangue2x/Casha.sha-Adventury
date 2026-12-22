@@ -45,6 +45,7 @@ var skills := WeaponSkills.new(self)
 var fists := Fists.new(self)
 var classes := CombatClasses.new(self)
 var tricks := WeaponTricks.new(self)
+var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
 
 
 func _init() -> void:
@@ -66,10 +67,14 @@ func setup() -> void:
 	GameSession.register_handler("combat.help", _on_help)
 	GameSession.register_handler("combat.choose", func(intent: Dictionary) -> Dictionary:
 		return blessings.vote(intent.player_id, intent.payload.get("option")))
-	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary: return _powers.use(intent.player_id))
-	GameSession.register_handler("combat.technique", func(intent: Dictionary) -> Dictionary: return specs.use(intent.player_id))
+	GameSession.register_handler("combat.domain", domain.request)
+	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary:
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _powers.use(intent.player_id))
+	GameSession.register_handler("combat.technique", func(intent: Dictionary) -> Dictionary:
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else specs.use(intent.player_id))
 	GameSession.register_handler("combat.attack", _on_attack_input)
-	GameSession.register_handler("combat.weapon_skill", func(intent: Dictionary) -> Dictionary: return skills.use(intent.player_id))
+	GameSession.register_handler("combat.weapon_skill", func(intent: Dictionary) -> Dictionary:
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else skills.use(intent.player_id))
 	GameSession.register_handler("combat.learn_spec", func(intent: Dictionary) -> Dictionary:
 		return specs.learn(intent.player_id, str(intent.payload.get("id", ""))))
 	GameSession.register_handler("combat.equip_spec", func(intent: Dictionary) -> Dictionary:
@@ -119,7 +124,7 @@ func _striking_weapon(pid: String) -> Dictionary:
 	var farther := specs.mod(pid, "range_pct")
 	if farther > 0.0 and w.kind == "projetil":
 		w = w.merged({"range": float(w.range) * (1.0 + farther / 100.0)}, true)
-	if float(w.cost) > _players[pid].alcoholism:
+	if float(w.cost) > _players[pid].alcoholism and not domain.active(pid):
 		w = w.merged(BUTT, true)
 	var longer := perks.range_mult(pid, w)
 	return w if longer == 1.0 else w.merged({"range": float(w.range) * longer}, true)
@@ -138,10 +143,17 @@ func tick(delta: float) -> void:
 	var dt := clampf(delta, 0.0, MAX_DT)
 	for pid: String in _players.keys():
 		if world.actor(pid).is_empty():
+			domain.player_left(pid)  # a ficha fica, para a volta não apagar a fadiga
 			_players.erase(pid)  # saiu da sala
 	for pid: String in world.player_ids():
 		if not _players.has(pid):
 			_players[pid] = _new_player(pid)
+			domain.bind_player(pid)
+	if _map is DungeonMap:
+		domain.simulate(dt)
+		if domain.frozen():
+			return
+	for pid: String in world.player_ids():
 		_tick_player(pid, dt)
 	for impact: Dictionary in _impacts:
 		_resolve_impact(impact)
@@ -168,6 +180,7 @@ func _enter_map(map: VillageMap) -> void:
 	skills.reset()
 	tricks.reset()
 	if onward:
+		domain.stop()
 		_keep_players()
 	else:
 		_players.clear()
@@ -181,6 +194,7 @@ func _enter_map(map: VillageMap) -> void:
 
 ## Todos os bônus temporários acabam aqui.
 func _end_expedition() -> void:
+	domain.reset_trip()
 	perks.reset()
 	blessings.reset()
 
@@ -257,6 +271,8 @@ func _tick_rooms() -> void:
 					_start_room(dungeon, room, pid)
 					break
 		elif room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+			if domain.room == room.rect:
+				domain.stop()
 			dungeon.open_room(room)
 			_room_won(dungeon, room)
 			notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
@@ -374,7 +390,7 @@ func _new_player(pid: String) -> Dictionary:
 func speed_pct(pid: String) -> float:
 	if not _players.has(pid):
 		return 0.0
-	return float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
+	return domain.bonus(pid) + float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
 		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid) + _pets().speed_pct(pid)
 
 
@@ -383,7 +399,7 @@ func damage_mult(pid: String, magic: bool) -> float:
 	var p: Dictionary = _players[pid]
 	var lost := 1.0 - clampf(p.hp / p.max_hp, 0.0, 1.0)
 	var out: float = 1.0 + (_character().trait_of(pid, "damage_pct") + _character().trait_of(pid, "fury_pct") * perks.fury_mult(pid) * lost) / 100.0
-	out *= 1.0 + perks.damage_pct(pid) / 100.0
+	out *= 1.0 + (perks.damage_pct(pid) + domain.bonus(pid)) / 100.0
 	out *= (1.0 + _powers.mod(p, "damage_pct") / 100.0) * (1.0 + skills.ally_pct(pid) / 100.0)
 	if magic:
 		out *= 1.0 + _character().trait_of(pid, "magic_pct") / 100.0
@@ -405,6 +421,10 @@ func _stats(pid: String) -> Dictionary:
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + maxf(0.0, excess) / 10.0)
 	if not p.is_empty():
 		stats.crit_pct += _powers.mod(p, "crit_pct")  # o poder passa do limite
+	var factor := 1.0 + domain.bonus(pid) / 100.0
+	stats.defense *= factor
+	stats.crit_pct *= factor
+	stats.heal_mult *= factor
 	return stats
 
 
@@ -541,7 +561,7 @@ func _pick_target(pid: String) -> Dictionary:
 		if e.state == State.DEFEATED:
 			continue
 		var distance := pos.distance_to(e.pos)
-		if distance > reach + _radius(e) or not _map.has_sight(pos, e.pos):
+		if distance > reach + _radius(e) or (not domain.active(pid) and not _map.has_sight(pos, e.pos)):
 			continue
 		var score := distance
 		if e.id == _players[pid].target:
@@ -558,18 +578,19 @@ func _pick_target(pid: String) -> Dictionary:
 func _attack(pid: String, target: Dictionary) -> void:
 	var p: Dictionary = _players[pid]
 	var w := _striking_weapon(pid)
-	p.alcoholism -= float(w.cost)
+	if not domain.active(pid):
+		p.alcoholism -= float(w.cost)
 	if w.cost == 0 and float(weapon(pid).cost) > 0.0:
 		notice(_world().actor(pid).position, "Sem Alcoolismo!")
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
 		+ classes.mod(pid, "haste_pct", w)
-	p.cooldown = float(w.interval) / (1.0 + haste / 100.0)
+	p.cooldown = float(w.interval) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)
 	# A sequência se perde ao parar de bater ou trocar de arma.
 	p.combo = 0 if not w.has("combo") else (p.combo + 1 if p.since_attack < COMBO_TIME else 1)
 	var luck := 1.0
-	if w.get("wild", false):
+	if w.get("wild", false) and not domain.active(pid):
 		var roll := rng.randf()
 		if roll < 0.01:
 			luck = 10.0
@@ -733,6 +754,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
 	var amount := CharacterRules.round_damage(raw, rng.randf())
+	domain.damage(pid, minf(e.hp, amount), 1.0)
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
 	e.target = pid
@@ -869,6 +891,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var shield_before: float = p.shield
 	var blocked := minf(p.shield, left)
 	p.shield -= blocked
+	domain.damage(pid, minf(p.hp + blocked, left), 3.0)
 	p.hp = maxf(0.0, p.hp - (left - blocked))
 	p.grace = safe
 	events.append({"type": "hurt", "player": pid, "shield": left - blocked <= 0.0, "pos": pos, "amount": amount, "crit": false, "element": element})
@@ -1180,6 +1203,18 @@ func _tick_shots(dt: float) -> void:
 			if course == "espera":
 				alive.append(s)
 			continue
+		var guided := domain.active(s.owner)
+		if guided:
+			var best := INF
+			var aim: Vector2 = s.pos
+			for foe: Dictionary in domain.targets(domain.room):
+				var distance: float = s.pos.distance_to(foe.pos)
+				if distance < best and not s.get("struck", {}).has(foe.id):
+					best = distance
+					aim = foe.pos
+			if best < INF and best > 0.01:
+				s.vel = s.pos.direction_to(aim) * s.vel.length()
+				s.left = maxf(s.left, best + SHOT_STEP)
 		var motion: Vector2 = s.vel * dt
 		var steps := maxi(1, ceili(motion.length() / SHOT_STEP))
 		var flying := true
@@ -1187,7 +1222,7 @@ func _tick_shots(dt: float) -> void:
 			s.pos += motion / steps
 			s.left -= motion.length() / steps
 			s.flown += motion.length() / steps
-			if s.left <= 0.0 or not _map.has_sight(s.pos, s.pos):
+			if s.left <= 0.0 or (not guided and not _map.has_sight(s.pos, s.pos)):
 				if s.left > 0.0 and int(s.get("ricochets", 0)) > 0 and not s.get("back", false):
 					_bounce(s, motion / steps)
 					break  # segue na direção nova no próximo passo
@@ -1405,7 +1440,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"allies": tricks.net_state(),
+		"domain": domain.snapshot(), "allies": tricks.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1429,6 +1464,7 @@ func _in_net_range(pos: Vector2) -> bool:
 
 
 func net_apply(data: Dictionary) -> void:
+	domain.apply(data.get("domain", {}))
 	_players.clear()
 	for pid: String in data.players:
 		var p: Array = data.players[pid]
@@ -1488,6 +1524,7 @@ func net_advance(delta: float) -> void:
 
 
 func net_clear() -> void:
+	domain.apply({})
 	enemies.clear()
 	shots.clear()
 	_players.clear()
@@ -1583,6 +1620,8 @@ func _pick_up(pid: String, feature: Dictionary) -> Dictionary:
 
 
 func _on_level_up(player_id: String, _level: int) -> void:
+	if _players.has(player_id):
+		domain.bind_player(player_id)
 	_world().refresh_stats(player_id)
 	grow(player_id)
 	if _players.has(player_id) and not _players[player_id].down:

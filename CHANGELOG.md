@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.151.0 — Mestre das Expansões e Feijão com Farinha
+
+- O Mestre das Expansões chega à praça da Vila Inicial. No nível 10, quem usa o poder Robô de Lixo recebe a missão O chamado das latas: derrotar três gosmas nos arredores e voltar.
+- A missão libera Feijão com Farinha, a expansão do Mendigo. Causar e receber dano na masmorra enche a barra. Com 100%, o botão Domínio ou a tecla G transforma a sala por até 60 s, com três robôs e chuva de entulho. Depois vêm 20 s de fadiga e a recarga.
+- Com dois Mendigos, um pode disputar o domínio do outro por toques. Se alguém cai da conexão, valem as regras da v0.150.0, e voltar não apaga a fadiga nem a recarga.
+- `PROTOCOL_VERSION` 50: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda, e fichas antigas continuam valendo.
+- Provisórios: a prova das três gosmas, dano dos robôs e do entulho e ritmo da carga. Os domínios dos outros personagens e dos chefes ainda não existem. Falta testar em celular e em dois aparelhos.
+
 ## v0.150.0 — Regras da Expansão de Território
 
 - O núcleo preserva carga e penalidades ao atualizar a ficha. Trata desconexões e devolve a carga ao desafiante quando a sala encerra a disputa.

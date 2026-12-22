@@ -14,6 +14,7 @@ const SPAWN_CELL := Vector2i(30, 8)
 const GATE_CELL := Vector2i(5, 10)  # saída para os arredores
 const GATE_TOP := 9                 # acima disso a estrada some na mata
 const NPC_CELLS := {
+	"mestre_expansoes": Vector2i(26, 21),
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
 	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),

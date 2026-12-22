@@ -9,11 +9,11 @@ Especificação de jogo • base 0.98.1 • protótipo isolado
 - **Toques (provisório).** Cada participante pode registrar até 15 toques em qualquer janela móvel de um segundo do relógio do Clash. O excesso é descartado. Uma nova rodada começa sem toques da anterior.
 - **Chefe.** O anfitrião futuro indicará um chefe elegível com `register_boss(id, nível)` antes da luta. Atualize a vida com `boss_health(vida, máxima)`. O primeiro gatilho consome a única tentativa da batalha. O chefe abre domínio com vida positiva de até 25% ou desafia o jogador ao terminar a entrada de 2 s. A derrota em disputa aplica 5 s de atordoamento (`boss_stun`) e 20 s de fadiga. Use `end_battle()` para liberar uma nova batalha. A escolha dos chefes e o ritmo de toques ficam para a integração.
 
-## Integração futura • v0.151.0
+## Mestre e Feijão com Farinha • v0.151.0
 
 **Prova provisória do Mendigo (Robô de Lixo).** A partir do nível 10, aceitar a prova do Mestre das Expansões, derrotar três Gosmas Teimosas nos arredores da Vila Inicial e voltar à praça. Cada outro personagem terá sua missão. Definir nos dados de cada missão qual domínio libera e em que área os objetivos contam.
 
-Aguardar a entrada de `combate-humanoides` na main. Criar uma branch nova na base atualizada e reaplicar o protótipo por partes, conferindo também as mudanças de interiores, vila e bebidas. Revalidar a célula (26, 21) e a tecla G. A ligação em rede usará protocolo 50, na faixa reservada de 50 a 59. Esta versão mantém protocolo 20 e save 3.
+O Mestre fica na célula (26, 21) da praça, e o domínio usa a tecla G. A rede usa protocolo 50, e o save continua 3. As branches de combate, interiores, vila e bebidas precisam ser ajustadas sobre esta versão. Falta levar para os dados da missão qual domínio ela libera e em que área conta.
 
 ## Da vila ao fim da expedição
 
@@ -77,4 +77,4 @@ Uma relíquia cai do céu a cada 10 s, da mais fraca à mais forte. Não expira 
 4. Arte por conjunto: piso, parede, cantos, adereços animados, luz, aura, rastro, ícone, pose, efeitos de entrada e saída e invocações específicas. Interface comum de carga, recarga, fadiga, Clash, espectador, vitória e derrota. Avaliar desempenho com 30 ondas de projéteis da Criança.
 5. Antes de integrar à main, executar a suíte, testar dois aparelhos e obter aprovação de Romulo.
 
-Pendências de design: missões das demais linhagens, sete punições, chefes elegíveis, coeficientes e limites de acúmulo, comportamento ao cair o dono, interrupção e efeitos simultâneos. Não publicar valores experimentais como balanceamento definitivo.
+Pendências de design: missões das demais linhagens, sete punições, chefes elegíveis, coeficientes e limites de acúmulo, interrupção e efeitos simultâneos. Não publicar valores experimentais como balanceamento definitivo.

@@ -5,6 +5,7 @@ extends RefCounted
 
 ## Ações que podem mudar de tecla, na ordem em que aparecem em Configurações.
 const ACTIONS := {
+	"domain": "Expansão de domínio",
 	"move_up": "Andar para cima", "move_down": "Andar para baixo", "move_left": "Andar à esquerda", "move_right": "Andar à direita",
 	"attack": "Atacar", "dodge": "Esquivar", "interact": "Usar e pegar", "swap_weapon": "Trocar de arma",
 	"special": "Poder de raça", "technique": "Técnica", "weapon_skill": "Magia da arma", "inventory": "Bolsa",
