@@ -6,7 +6,14 @@ extends VillageMap
 ## Uma expedição tem três andares, e cada andar é um mapa destes.
 
 const GRID := Vector2i(4, 3)
-const BLOCK := Vector2i(12, 10)
+const BLOCK := Vector2i(16, 13)
+const FLOOR_SIZE := Vector2i(66, 41)  # a grade e a borda
+const BOSS_ROOM := Vector2i(14, 11)
+const CRATE_HITS := 2
+const CRATE_EDGE := 2  # faixa livre junto às paredes e entre dois grupos de caixas
+## Grupos de caixas por tipo de sala. A do chefe tem poucos, para sobrar arena.
+const CRATE_GROUPS := {"combate": 4, "elite": 4, "tesouro": 2, "subchefe": 2, "chefe": 2}
+const CRATE_SHAPES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)]
 const MIN_ROOMS := 7
 const MAX_ROOMS := 10
 const MIN_BOSS_DEPTH := 3
@@ -27,12 +34,14 @@ var rooms: Array[Dictionary] = []
 ## Id em expeditions.json. Vazio na masmorra de um andar da campanha.
 var expedition := ""
 var floor_number := 1
+var crates := {}  # Vector2i -> golpes que a caixa ainda aguenta
 
 
 static func generate(region: String, world_seed: int) -> VillageMap:
 	var m := DungeonMap.new()
 	m.region_id = region
 	m.area = "masmorra"
+	m.size = FLOOR_SIZE
 	m.npcs = {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("masmorra|%s|%d|%d" % [region, world_seed, Schema.GENERATOR_VERSION])
@@ -40,6 +49,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 		pass
 	m._carve(rng)
 	m._furnish()
+	m._place_crates(rng)
 	return m
 
 
@@ -48,6 +58,7 @@ static func generate_floor(region: String, id: String, number: int, floor_seed: 
 	var m := DungeonMap.new()
 	m.region_id = region
 	m.area = "masmorra"
+	m.size = FLOOR_SIZE
 	m.npcs = {}
 	m.expedition = id
 	m.floor_number = number
@@ -57,6 +68,7 @@ static func generate_floor(region: String, id: String, number: int, floor_seed: 
 		pass
 	m._carve(rng)
 	m._furnish()
+	m._place_crates(rng)
 	return m
 
 
@@ -69,6 +81,22 @@ func definition() -> Dictionary:
 func follows(before: VillageMap) -> bool:
 	var above := before as DungeonMap
 	return above != null and expedition != "" and above.expedition == expedition and floor_number == above.floor_number + 1
+
+
+## Um golpe na caixa. A última pancada libera a célula.
+func hit_crate(cell: Vector2i) -> void:
+	crates[cell] -= 1
+	if crates[cell] <= 0:
+		crates.erase(cell)
+		blocked.erase(cell)
+
+
+## Cópia das caixas do host. Elas só somem, nunca aparecem.
+func apply_crates(left: Dictionary) -> void:
+	for cell: Vector2i in crates:
+		if not left.has(cell):
+			blocked.erase(cell)
+	crates = left.duplicate()
 
 
 func is_cleared(kind: String) -> bool:
@@ -191,7 +219,7 @@ func _measure() -> void:
 func _carve(rng: RandomNumberGenerator) -> void:
 	for room in rooms:
 		var big: bool = room.kind == "chefe"
-		var extent := Vector2i(10 if big else rng.randi_range(8, 10), 8 if big else rng.randi_range(6, 8))
+		var extent := Vector2i(BOSS_ROOM.x if big else rng.randi_range(11, 14), BOSS_ROOM.y if big else rng.randi_range(9, 11))
 		var slack := BLOCK - extent - Vector2i(1, 1)
 		var corner: Vector2i = room.grid * BLOCK + Vector2i(rng.randi_range(1, slack.x), rng.randi_range(1, slack.y) + 1)
 		room.rect = Rect2i(corner, extent)
@@ -200,8 +228,8 @@ func _carve(rng: RandomNumberGenerator) -> void:
 		for b: int in rooms[a].links:
 			if a < b:
 				_corridor(rooms[a], rooms[b])
-	for y in SIZE.y:
-		for x in SIZE.x:
+	for y in size.y:
+		for x in size.x:
 			if not plaza.has(Vector2i(x, y)):
 				blocked[Vector2i(x, y)] = true
 	for room in rooms:
@@ -246,3 +274,25 @@ func _furnish() -> void:
 			features[room.rect.get_center()] = {"kind": "bau", "used": false}
 		elif room.kind == "descanso":
 			features[room.rect.get_center()] = {"kind": "fonte", "used": false}
+
+
+## Grupos pequenos no miolo das salas. A faixa livre em volta de cada um deixa
+## toda a sala alcançável, e o centro fica para o baú, a escada ou o chefe.
+func _place_crates(rng: RandomNumberGenerator) -> void:
+	for room in rooms:
+		var inner: Rect2i = room.rect.grow(-CRATE_EDGE)
+		var center := Rect2i(room.rect.get_center() - Vector2i.ONE, Vector2i(3, 3))
+		var groups: Array[Rect2i] = []
+		for i in 40:
+			if groups.size() >= int(CRATE_GROUPS.get(room.kind, 0)):
+				break
+			var shape: Vector2i = CRATE_SHAPES[rng.randi_range(0, CRATE_SHAPES.size() - 1)]
+			var group := Rect2i(inner.position + Vector2i(rng.randi_range(0, inner.size.x - shape.x),
+				rng.randi_range(0, inner.size.y - shape.y)), shape)
+			if group.intersects(center) or groups.any(func(g: Rect2i) -> bool: return g.grow(CRATE_EDGE).intersects(group)):
+				continue
+			groups.append(group)
+			_fill(blocked, group)
+			for y in range(group.position.y, group.end.y):
+				for x in range(group.position.x, group.end.x):
+					crates[Vector2i(x, y)] = CRATE_HITS

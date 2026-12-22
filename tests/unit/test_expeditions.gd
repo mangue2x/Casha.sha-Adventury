@@ -82,7 +82,7 @@ func test_floors_are_valid() -> void:
 				for i in m.rooms.size():
 					var room := m.rooms[i]
 					check(seen.has(room.rect.get_center()), where + ": sala isolada")
-					check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
+					check(Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
 					for other in m.rooms:
 						check(other == room or not other.rect.grow(1).intersects(room.rect), where + ": salas coladas")
 					if room.kind in DungeonMap.FIGHTS:

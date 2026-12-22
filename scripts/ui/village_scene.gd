@@ -15,6 +15,7 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas", "descer": "Descer a escada",
 	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
+const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
@@ -140,6 +141,7 @@ var _arcade: GameModule = ModuleRegistry.get_module("arcade")
 var _spot_nodes: Dictionary = {}  # ponto de data/spots.json -> Sprite2D
 var _quests: GameModule = ModuleRegistry.get_module("quests")
 var _network: GameModule = ModuleRegistry.get_module("network")
+var _crates: Dictionary = {}    # célula -> Sprite2D da caixa
 var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
 var _features: Dictionary = {}  # célula -> Sprite2D
 var _follower_nodes: Dictionary = {}  # player_id -> Sprite2D
@@ -1402,6 +1404,11 @@ func _draw_friends() -> void:
 func _draw_features() -> void:
 	for cell: Vector2i in _gates:
 		_gates[cell].visible = _world.map.blocked.has(cell)
+	var dungeon := _world.map as DungeonMap
+	for cell: Vector2i in _crates:
+		var hits := int(dungeon.crates.get(cell, 0)) if dungeon != null else 0
+		_crates[cell].visible = hits > 0
+		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
@@ -1618,7 +1625,16 @@ func _build_objects() -> void:
 	_pet_nodes.clear()
 	_find_spots()
 	_gates.clear()
+	_crates.clear()
 	if _world.map is DungeonMap:
+		for cell: Vector2i in (_world.map as DungeonMap).crates:
+			var crate := Sprite2D.new()
+			crate.texture = CRATE
+			crate.hframes = 2
+			crate.position = VillageMap.center_of(cell)
+			crate.offset = Vector2(0, -2)
+			_objects.add_child(crate)
+			_crates[cell] = crate
 		for room in (_world.map as DungeonMap).rooms:
 			if room.kind in DungeonMap.FIGHTS:
 				for cell: Vector2i in room.doors:

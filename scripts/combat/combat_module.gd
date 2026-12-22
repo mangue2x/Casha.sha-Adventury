@@ -15,6 +15,8 @@ const SHOT_STEP := 6.0          # avanço máximo do projétil por checagem
 const PLAYER_RADIUS := 7.0
 const ENEMY_RADIUS := 8.0
 const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são processadas
+const ROOM_SIGHT := 240.0       # visão mínima nas masmorras, para a sala inteira acordar
+const DETOUR_TIME := 0.6        # quanto dura o desvio de uma caixa
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
 const ATTACK_ANIM := 0.3
@@ -45,6 +47,7 @@ var skills := WeaponSkills.new(self)
 var fists := Fists.new(self)
 var classes := CombatClasses.new(self)
 var tricks := WeaponTricks.new(self)
+var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
 
 
@@ -339,6 +342,8 @@ func _spot_in(room: Dictionary) -> Vector2:
 	for i in 24:
 		var point := VillageMap.center_of(inner.position
 			+ Vector2i(rng.randi_range(0, inner.size.x - 1), rng.randi_range(0, inner.size.y - 1)))
+		if not _map.is_free(VillageMap.cell_of(point)):
+			continue
 		var score := minf(_nearest_player(point).get("distance", 0.0), 90.0)
 		for eid: String in room.enemies:
 			score = minf(score, (point.distance_to(enemies[eid].pos) - _radius(enemies[eid]) - ENEMY_RADIUS) * 3.0)
@@ -500,6 +505,7 @@ func _resolve_impact(impact: Dictionary) -> void:
 		"radius": float(burst.get("radius", 0))})
 	if burst.is_empty():
 		return
+	crates.blast(pos, float(burst.radius))
 	var raw := float(burst.power) * float(info.power) * damage_mult(pid, false)
 	for e: Dictionary in enemies.values():
 		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(burst.radius) or not _map.has_sight(pos, e.pos):
@@ -623,6 +629,7 @@ func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, 
 		return
 	if w.get("ring", false):  # onda em volta: o anel mostra até onde ela vai
 		events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": _weapon_element(pid, w), "radius": float(w.range)})
+	crates.swing(pos, dir, float(w.range), 360.0 if w.get("ring", false) else float(w.arc))
 	var chosen: String = target.get("id", "")
 	var struck: Array = enemies.values().filter(func(e: Dictionary) -> bool:
 		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(w.range) + _radius(e):
@@ -999,7 +1006,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			if e.timer <= 0.0:
 				_set_state(e, State.CHASE)
 		State.CHASE:
-			if foe.is_empty() or distance > _sight(e, foe.id) * 1.8 or e.pos.distance_to(e.home) > LEASH:
+			if foe.is_empty() or distance > _sight(e, foe.id) * 1.8 or (e.pos.distance_to(e.home) > LEASH and not _map is DungeonMap):
 				e.target = ""
 				_set_state(e, State.RETREAT, 6.0)
 			else:
@@ -1040,7 +1047,8 @@ func _speed(e: Dictionary) -> float:
 
 ## Distância em que a criatura enxerga este jogador.
 func _sight(e: Dictionary, pid: String) -> float:
-	return float(e.def.sight) * maxf(0.2, 1.0 + float(_alchemy().mods(pid).get("sight_pct", 0.0)) / 100.0)
+	var base := maxf(float(e.def.sight), ROOM_SIGHT) if _map is DungeonMap else float(e.def.sight)
+	return base * maxf(0.2, 1.0 + float(_alchemy().mods(pid).get("sight_pct", 0.0)) / 100.0)
 
 
 func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
@@ -1149,6 +1157,7 @@ func _boss_attack(e: Dictionary) -> void:
 	if e.attack == "pancada":
 		events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": e.def.element,
 			"radius": float(e.def.slam_radius)})
+		crates.blast(e.pos, float(e.def.slam_radius))
 		for pid: String in _players:
 			if e.pos.distance_to(_world().actor(pid).position) <= float(e.def.slam_radius):
 				_hurt_player(pid, e.level, _enemy_damage(e), "")
@@ -1168,9 +1177,22 @@ func _enemy_shot(e: Dictionary, dir: Vector2, strength := 1.0) -> void:
 ## Anda e, se bater de frente em algo, tenta contornar pelo lado.
 func _walk(e: Dictionary, dir: Vector2, dt: float) -> void:
 	var step := _speed(e) * dt
+	if e.get("detour", 0.0) > 0.0:
+		e.detour -= dt
+		var around: Vector2 = _world().slide(e.pos, e.detour_dir * step)
+		if around.distance_to(e.pos) < step * 0.3:
+			e.detour_side = -e.detour_side  # parede deste lado: tenta o outro
+			e.detour = 0.0
+		e.pos = around
+		return
 	var next: Vector2 = _world().slide(e.pos, dir * step)
 	if next.distance_to(e.pos) < step * 0.3:
 		var side := dir.orthogonal() * (1.0 if hash(e.id) % 2 == 0 else -1.0)
+		if _map is DungeonMap:
+			# Uma caixa se contorna em linha reta por um tempo, sem vaivém.
+			e.detour = DETOUR_TIME
+			e.detour_side = e.get("detour_side", 1.0)
+			e.detour_dir = side * e.detour_side
 		next = _world().slide(e.pos, side * step)
 	e.pos = next
 
@@ -1223,6 +1245,8 @@ func _tick_shots(dt: float) -> void:
 			s.left -= motion.length() / steps
 			s.flown += motion.length() / steps
 			if s.left <= 0.0 or (not guided and not _map.has_sight(s.pos, s.pos)):
+				if s.owner != "" and not s.get("back", false):
+					crates.shot(s.pos)
 				if s.left > 0.0 and int(s.get("ricochets", 0)) > 0 and not s.get("back", false):
 					_bounce(s, motion / steps)
 					break  # segue na direção nova no próximo passo

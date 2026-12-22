@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.152.0 — Masmorras maiores e com caixas
+
+- As salas das masmorras têm cerca do dobro da área: de 11 a 14 células de largura por 9 a 11 de altura, e 14 por 11 na do chefe. O número de salas não muda.
+- Caixas no meio das salas de luta, do tesouro e dos chefes. Elas bloqueiam a passagem, a visão e os tiros, e quebram com dois golpes. Ataques, tiros, explosões de poção, habilidades de linha e de explosão e a pancada dos chefes acertam as caixas.
+- As caixas ficam longe das paredes e das passagens, e nunca prendem ninguém. O anfitrião decide quando uma quebra, e o amigo vê o mesmo.
+- As criaturas enxergam a sala inteira e contornam as caixas para perseguir.
+- `PROTOCOL_VERSION` 51: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Provisórios: a arte e a quantidade de caixas, que ainda não soltam nada. Falta testar em celular e em dois aparelhos.
+
 ## v0.151.0 — Mestre das Expansões e Feijão com Farinha
 
 - O Mestre das Expansões chega à praça da Vila Inicial. No nível 10, quem usa o poder Robô de Lixo recebe a missão O chamado das latas: derrotar três gosmas nos arredores e voltar.
