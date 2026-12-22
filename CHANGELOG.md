@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.83.0 — Durabilidade, venda, desmontagem e baú
+
+- As armas fundidas se gastam a cada ataque. Com 0 de durabilidade ainda funcionam, com 25% do dano. O botão da arma mostra o estado e avisa quando está acabando.
+- Ferraria com as sete abas: entraram Vender, Reparar e Desmontar.
+- Vender: materiais, um a um ou todos, e armas. As fundidas têm preço fixo por raridade.
+- Desmontar devolve parte dos materiais e dá experiência de ferreiro.
+- Baú das armas no salão (na Forja) e no armazém da vila, que agora abre.
+- Armas que vieram de graça não rendem nada. Uma verificação automática impede ciclos com lucro.
+- `PROTOCOL_VERSION` 9: os dois aparelhos precisam da mesma versão.
+- Limitação: os preços e o desgaste são provisórios.
+
 ## v0.82.1 — Arte nova das armas
 
 - Entram as imagens novas das 34 armas, dos 17 projéteis e dos 25 materiais, que tinham ficado de fora da v0.82.0.

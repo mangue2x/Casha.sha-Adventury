@@ -92,6 +92,7 @@ var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
 ## Botões de luta: [botão, distância até o canto de baixo à direita].
 var _fight_buttons: Array[Array] = []
+var _wear: ColorRect
 var _sent_attack := false
 var _mouse_attack := false  # segurando o clique numa criatura
 var _brega := BregaFunk.new()
@@ -422,6 +423,9 @@ func enter_place(id: String) -> void:
 		return
 	if place.kind == "ferraria":
 		_open_page(ForgePanel.new())
+		return
+	if id == SmithTrade.CHEST_PLACE:
+		_open_page(ForgePanel.chest_panel())
 		return
 	if place.kind == "pesca":
 		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
@@ -1193,6 +1197,10 @@ func _build_hud() -> void:
 	_swap_icon = Sprite2D.new()
 	_swap_icon.position = Vector2(12, 12)
 	_swap.add_child(_swap_icon)
+	_wear = ColorRect.new()
+	_wear.position = Vector2(3, 20)
+	_wear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_swap.add_child(_wear)
 	_skill = _touch_button("atalho", "weapon_skill", "Magia")
 	_skill_icon = Sprite2D.new()
 	_skill_icon.position = Vector2(12, 12)
@@ -1246,6 +1254,7 @@ func _draw_hud() -> void:
 	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
 	_swap_icon.texture = WeaponArt.texture("mao", _combat.weapon(_pid))
+	_draw_wear(_combat.held(_pid))
 	var skill: Dictionary = _combat.skills.active(_pid)
 	_skill.visible = not skill.is_empty()
 	if _skill.visible:
@@ -1353,6 +1362,18 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 	l.size.x = 48
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return b
+
+
+## Barra de durabilidade no botão da arma, e o aviso quando está acabando.
+func _draw_wear(w: Dictionary) -> void:
+	_wear.visible = w.get("fused", false)
+	var label: Label = _swap.get_child(0)
+	label.text = SmithTrade.condition(w) if SmithTrade.is_low(w) else "Arma"
+	label.modulate = Color("ff6b5a") if SmithTrade.is_low(w) else Color.WHITE
+	if _wear.visible:
+		var left := clampf(float(w.durability) / float(w.max_durability), 0.0, 1.0)
+		_wear.size = Vector2(maxf(1.0, 18.0 * left), 2)
+		_wear.color = Color("ff6b5a") if SmithTrade.is_low(w) else Color("8fd66a")
 
 
 func _layout_touch() -> void:

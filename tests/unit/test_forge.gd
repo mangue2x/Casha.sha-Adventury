@@ -232,7 +232,7 @@ func test_counter_shows_every_tab() -> void:
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(panel)
 	for id: String in panel.tabs:
 		panel.show_tab(id)
-		check(panel.tabs[id].call().size() > 0, "aba vazia: " + id)
+		check(panel.tabs[id].call().size() > 0 or id == "Reparar", "aba vazia: " + id)  # só as fundidas se gastam
 		panel.turn(1)
 	panel.show_tab("Comprar")
 	panel.select("espada")

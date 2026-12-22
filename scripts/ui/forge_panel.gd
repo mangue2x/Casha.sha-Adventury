@@ -16,14 +16,18 @@ const ERRORS := {
 	"already_forging": "Termine primeiro a forja que já começou.", "already_fused": "Essa arma já foi fundida.",
 	"bad_name": "O nome precisa de 3 a 24 letras.", "bad_element": "Escolha uma essência.",
 	"no_slots": "Essas habilidades não cabem juntas.", "two_actives": "Só cabe uma habilidade ativa por arma.",
+	"equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
+	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Essa arma não está com você.",
 	"permanent": "Essa arma é sua para sempre.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
 }
 
-var tabs := {"Comprar": _buy_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces, "Receitas": _recipe_pieces}
+var tabs := {"Comprar": _buy_pieces, "Vender": _sell_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces,
+	"Reparar": _repair_pieces, "Desmontar": _scrap_pieces, "Receitas": _recipe_pieces}
 var tab := "Comprar"
 var page := 0
 var selected := ""
 var asking := false  # o primeiro toque pergunta; o segundo confirma
+var _asked := ""     # qual botão da peça está perguntando
 ## Fusão em montagem: {weapon, element, skills, name, page, shown}. Vazio na vitrine.
 var plan := {}
 ## Visual em montagem: {weapon, name, look}. Vazio fora da personalização.
@@ -60,11 +64,15 @@ func turn(step: int) -> void:
 
 func refresh() -> void:
 	super()
-	var width := int(508.0 / tabs.size()) - 2
+	# Cada aba ocupa conforme o tamanho do nome.
+	var letters := 0
+	for id: String in tabs:
+		letters += id.length() + 4
 	var x := 16
 	for id: String in tabs:
-		_button(id, Rect2(x, 8, mini(width, 130), 30), show_tab.bind(id), id == tab)
-		x += mini(width, 130) + 2
+		var width := int(508.0 * (id.length() + 4) / letters) - 2
+		_button(id, Rect2(x, 8, width, 30), show_tab.bind(id), id == tab)
+		x += width + 2
 	_button("Fechar", Rect2(530, 8, 94, 30), close)
 	if not style.is_empty():
 		_draw_style()
@@ -103,9 +111,15 @@ func _draw_piece(piece: Dictionary) -> void:
 	_icon(piece.icon, Rect2(300, 48, 48, 48))
 	_text(piece.title, Rect2(358, 48, 266, 40), _page, 16, piece.get("tint", GOLD))
 	_text(piece.text, Rect2(300, 104, 324, 180), _page, 8)
-	if piece.has("button"):
-		var label: String = "Confirmar" if asking else piece.button
-		_button(label, Rect2(300, 304, 324, 40), press.bind(piece), asking).disabled = not piece.ready
+	if not piece.has("button"):
+		return
+	# Uma peça pode ter um segundo botão, como "Vender tudo".
+	var actions: Array = [piece] + ([piece.merged(piece.second, true)] if piece.has("second") else [])
+	var width := 324.0 / actions.size()
+	for i in actions.size():
+		var sure: bool = asking and _asked == actions[i].button
+		_button("Confirmar" if sure else actions[i].button, Rect2(300 + i * width, 304, width - i * 2, 40),
+			press.bind(actions[i]), sure).disabled = not piece.ready
 
 
 func _draw_footer() -> void:
@@ -125,8 +139,9 @@ func press(piece: Dictionary) -> void:
 	if piece.has("open"):
 		piece.open.call()
 		return
-	if not asking:
+	if not asking or _asked != piece.button:
 		asking = true
+		_asked = piece.button
 		refresh()
 		return
 	asking = false
@@ -210,6 +225,94 @@ func _fuse_pieces() -> Array:
 			"text": weapon_text(look) + "\n\nA arma base é consumida e vira a arma nova. Cada arma só pode ser fundida uma vez.",
 			"open": start_plan.bind(w.instance_id)})
 	return out
+
+
+## Materiais e armas que a ferraria compra do jogador.
+func _sell_pieces() -> Array:
+	var out: Array = []
+	for m in DataRegistry.list_defs("materials"):
+		var amount: int = _alchemy.count(_pid, m.id)
+		if amount < 1:
+			continue
+		var piece := {"id": m.id, "icon": _alchemy.item_icon(m.id), "title": "%s x%d" % [m.name, amount], "ready": true,
+			"text": "%s\n\nA ferraria paga %d moedas por unidade." % [m.text, int(m.price)],
+			"button": "Vender 1 por %d" % int(m.price), "intent": "shops.sell", "payload": {"item": m.id, "amount": 1},
+			"done": func(c: Dictionary) -> String: return "Vendido por %d moedas." % int(c.coins)}
+		if amount > 1:
+			piece["second"] = {"button": "Tudo por %d" % (int(m.price) * amount), "payload": {"item": m.id, "amount": amount}}
+		out.append(piece)
+	for w: Dictionary in _forge.weapons(_pid):
+		var price := SmithTrade.sell_price(w)
+		out.append(_own_piece(w, _release_text(w, "A ferraria paga %d moedas. A venda não tem volta." % price if price > 0
+			else "A ferraria não paga por armas que vieram de graça."), {"button": "Vender por %d" % price, "ready": price > 0 and _free(w),
+			"intent": "forge.sell", "done": func(c: Dictionary) -> String: return "Vendida por %d moedas." % int(c.coins)}))
+	return out
+
+
+## Armas fundidas, as mais gastas primeiro.
+func _repair_pieces() -> Array:
+	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+	var worn: Array = _forge.weapons(_pid).filter(func(w: Dictionary) -> bool: return w.get("fused", false))
+	worn.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a.durability) / float(a.max_durability) < float(b.durability) / float(b.max_durability))
+	return worn.map(func(w: Dictionary) -> Dictionary:
+		var price := SmithTrade.repair_cost(w)
+		return _own_piece(w, "Está inteira." if price == 0 else "Conserto: %d moedas%s" % [price, _short(coins, price)],
+			{"button": "Consertar por %d" % price if price > 0 else "Inteira", "ready": price > 0 and coins >= price, "intent": "forge.repair",
+			"done": func(_c: Dictionary) -> String: return "%s está inteira de novo." % w.name}))
+
+
+func _scrap_pieces() -> Array:
+	return _forge.weapons(_pid).map(func(w: Dictionary) -> Dictionary:
+		var back := SmithTrade.scrap(w)
+		var text := "Armas que vieram de graça não rendem material."
+		if not back.materials.is_empty():
+			text = "Devolve %s.\nOfício: +%d de experiência.\nA arma se perde." % [_list_text(back.materials), int(back.xp)]
+		return _own_piece(w, _release_text(w, text), {"button": "Desmontar", "ready": not back.materials.is_empty() and _free(w),
+			"intent": "forge.dismantle", "done": func(c: Dictionary) -> String: return "Você recebeu %s." % _list_text(c.materials)}))
+
+
+## Uma arma do jogador na vitrine, com o que a aba acrescenta.
+func _own_piece(w: Dictionary, note: String, extra: Dictionary) -> Dictionary:
+	var look: Dictionary = _forge.stats(w)
+	return {"id": w.instance_id, "icon": weapon_icon(look), "title": look.name, "dim": not extra.ready,
+		"tint": Color(DataRegistry.get_def("forge_rarities", w.rarity).color) if w.get("fused", false) else GOLD,
+		"text": "%s\n\n%s" % [note, fused_text(w) if w.get("fused", false) else weapon_text(look)],
+		"payload": {"weapon": w.instance_id}}.merged(extra)
+
+
+func _free(w: Dictionary) -> bool:
+	return _forge.trade.release_error(_pid, w) == ""
+
+
+func _release_text(w: Dictionary, text: String) -> String:
+	return text if _free(w) else ERRORS[_forge.trade.release_error(_pid, w)]
+
+
+func _list_text(materials: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for item: String in materials:
+		parts.append("%d %s" % [int(materials[item]), _alchemy.item_def(item).name])
+	return " e ".join(parts)
+
+
+## Baú das armas, no salão e no armazém da vila.
+static func chest_panel() -> CounterPanel:
+	var forge := ModuleRegistry.get_module("forge")
+	var pid := GameSession.local_player_id
+	var holder: Array[CounterPanel] = []  # a função guarda uma cópia; a lista é a mesma
+	var rows := func(keep: bool) -> Array:
+		var list: Array = forge.weapons(pid) if keep else forge.trade.chest(pid)
+		return list.map(func(w: Dictionary) -> Dictionary:
+			var look: Dictionary = forge.stats(w)
+			var err: String = forge.trade.release_error(pid, w) if keep else ""
+			var state := SmithTrade.condition(w)
+			return {"icon": weapon_icon(look), "title": look.name, "button": "Guardar" if keep else "Retirar", "enabled": err == "",
+				"text": ERRORS[err] if err != "" else "Dano %s%s" % [damage_text(float(look.damage) * int(look.pellets)), "" if state == "" else "   " + state],
+				"action": func() -> void: holder[0].order("forge.store", {"weapon": w.instance_id, "keep": keep},
+					func(_c: Dictionary) -> String: return "Guardada no baú." if keep else "Está com você.", ERRORS)})
+	holder.append(CounterPanel.create("O baú guarda as armas que você não está usando.", {"Guardar": rows.bind(true), "Retirar": rows.bind(false)}))
+	return holder[0]
 
 
 ## Todas as receitas; as que faltam dizem de onde vêm.
@@ -450,7 +553,9 @@ static func fused_text(w: Dictionary) -> String:
 	var lines := PackedStringArray(["%s   Rank %s (%s%%)" % [DataRegistry.get_def("forge_rarities", w.rarity).name, w.rank, ("%+.1f" % float(w.quality)).replace(".", ",")],
 		"Base: %s" % DataRegistry.get_def("weapons", w.def_id).name,
 		"Dano %s" % damage_text(w.damage),
-		"Durabilidade %d/%d" % [ceili(float(w.durability)), int(w.max_durability)]])
+		"Durabilidade %d/%d (%s)" % [ceili(float(w.durability)), int(w.max_durability), SmithTrade.condition(w).to_lower()]])
+	if SmithTrade.is_broken(w):
+		lines.append("Quebrada: causa só %d%% do dano até o conserto." % int(float(DataRegistry.get_def("balance", "ferraria").broken_mult) * 100.0))
 	lines.append("Maestria da arma %d (%d vitórias)" % [ModuleRegistry.get_module("combat")._mastery_for(int(w.mastery)), int(w.mastery)])
 	if w.element != "":
 		lines.append("Elemento %s" % DataRegistry.get_def("elements", w.element).name)

@@ -6,11 +6,10 @@ extends GameModule
 ## Tudo aqui é conferido e aplicado pelo host.
 
 const PLACE := "ferraria"
-## Origens que não rendem nada na venda nem na desmontagem: vieram de graça.
-const FREE_ORIGINS := ["inicial", "herdada"]
 
 var rng := RandomNumberGenerator.new()
 var fusion := Fusion.new(self)
+var trade := SmithTrade.new(self)
 
 
 func _init() -> void:
@@ -28,6 +27,7 @@ func setup() -> void:
 	GameSession.register_handler("forge.craft", _on_craft)
 	GameSession.register_handler("forge.refine", _on_refine)
 	fusion.setup()
+	trade.setup()
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.expedition_completed.connect(_on_expedition_completed)
 	EventBus.expedition_ranked.connect(_on_expedition_ranked)
@@ -115,6 +115,8 @@ func stats(w: Dictionary) -> Dictionary:
 		return def
 	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills,
 		"mastery": int(w.mastery), "look": w.get("look", {}), "rank": w.rank}
+	if SmithTrade.is_broken(w):
+		own.damage *= float(rules().broken_mult)
 	if w.element != "":
 		own["element"] = w.element
 	return def.merged(own, true)
@@ -374,7 +376,7 @@ func _combat() -> GameModule:
 
 
 func self_test() -> PackedStringArray:
-	var errs := PackedStringArray()
+	var errs := trade.self_test()
 	for m in DataRegistry.list_defs("materials"):
 		if not ResourceLoader.exists("res://assets/materials/%s.png" % m.id):
 			errs.append("material %s sem ícone" % m.id)

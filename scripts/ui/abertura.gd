@@ -681,7 +681,8 @@ func show_weapons(selected := "", page := -1) -> void:
 	var pages := ceili(owned.size() / 27.0)
 	page = clampi(page if page >= 0 else int(owned.find(chosen) / 27.0), 0, pages - 1)
 	var level := int(_sheet().progression.level)
-	paragraph("Forja: toque na arma e escolha o espaço.", Vector2(40, 16), Vector2(460, 20), popup)
+	paragraph("Escolha a arma e o espaço.", Vector2(40, 16), Vector2(360, 20), popup)
+	button("Baú", Vector2(412, 8), Vector2(90, 30), show_chest, popup)
 	if pages > 1:
 		button("Mais %d/%d" % [page + 1, pages], Vector2(510, 8), Vector2(90, 30), show_weapons.bind(chosen.instance_id, (page + 1) % pages), popup)
 	var i := 0
@@ -723,6 +724,15 @@ func show_weapons(selected := "", page := -1) -> void:
 		b.disabled = here or locked
 	button("Técnicas", Vector2(376, 304), Vector2(106, 36), show_specs, popup)
 	button("Fechar", Vector2(488, 304), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+## Baú das armas; ao fechar, volta para a escolha das duas armas.
+func show_chest() -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var panel := ForgePanel.chest_panel()
+	panel.closed.connect(show_weapons)
+	popup.add_child(panel)
 
 
 ## Especializações: a principal dá a técnica; as duas dão a passiva.

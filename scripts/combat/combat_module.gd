@@ -515,6 +515,9 @@ func _attack(pid: String, target: Dictionary) -> void:
 	if twin > 0.0:
 		_land_attack(pid, target, w, pos + dir.orthogonal() * 5.0, dir, twin * luck)
 	skills.on_attack(pid, target, pos, dir)
+	var warning := SmithTrade.wear(held(pid))
+	if warning != "":
+		notice(pos, warning)
 
 
 func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, dir: Vector2, strength: float) -> void:

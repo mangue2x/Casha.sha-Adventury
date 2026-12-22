@@ -46,6 +46,7 @@
       "solid": [0, 1, 5, 3],
       "door": 3,
       "art": "ferraria",
+      "buys": ["materials"],
       "text": "A fornalha está acesa e o balcão, aberto."
     },
     {
@@ -79,7 +80,7 @@
       "solid": [0, 1, 5, 2],
       "door": 2,
       "art": "armazem",
-      "text": "Caixotes até o teto, todos lacrados. O armazém abre em breve."
+      "text": "Seu baú fica aqui, bem trancado. É o mesmo do salão."
     },
     {
       "id": "casa_zefinha",

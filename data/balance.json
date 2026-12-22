@@ -174,6 +174,7 @@
       "dismantle_pct": 40,
       "dismantle_xp_pct": 20,
       "max_weapons": 80,
+      "max_stored": 200,
       "mastery_skill_pct": 8
     },
     {

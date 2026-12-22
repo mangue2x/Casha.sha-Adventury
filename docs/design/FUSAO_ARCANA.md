@@ -94,6 +94,22 @@ chefe não podem ser feitas. O Obelisco não tem material próprio na especifica
 
 - `"permanent": true` em `data/weapons.json` marca uma arma que não se funde, vende nem desmonta.
 
-## 12. Em construção
+## 12. Durabilidade e reparos ✅
 
-Durabilidade e reparos, venda e desmontagem, trocas entre jogadores. Cada parte entra nesta página quando ficar pronta.
+- Só as armas fundidas se gastam: 1 ponto ❓ por ataque, acertando ou não.
+- Estados: Inteira, Usada, Gasta (20% ou menos ❓) e Quebrada. Quebrada ainda ataca, com 25% do dano.
+- O botão da arma mostra uma barra e fica vermelho quando ela está gasta. O jogo avisa ao gastar e ao quebrar.
+- Conserto por ponto perdido ❓: comum 0,1 moeda, rara 0,2, épica 0,3 e lendária 0,5. Não muda a maestria.
+
+## 13. Venda, desmontagem e baú ✅
+
+- Venda das fundidas com preço fixo por raridade ❓: 60, 150, 300 e 900 moedas. As outras valem 30% ❓ do preço de compra ou do custo de fabricar.
+- A desmontagem devolve 40% ❓ dos materiais e dá 20% ❓ da experiência de fazer a arma. Essências e material de chefe da fusão não voltam.
+- Armas que vieram de graça (as iniciais e as de campanhas antigas) não rendem nada, a não ser depois de fundidas.
+- Arma na mão, na forja ou permanente não pode ser vendida, desmontada nem guardada.
+- A verificação do jogo falha se algum ciclo de comprar, fabricar, fundir, vender e desmontar der lucro.
+- O baú fica no salão e no armazém da vila: até 200 armas ❓, em `inventory.stored`.
+
+## 14. Em construção
+
+Trocas entre jogadores. Cada parte entra nesta página quando ficar pronta.
