@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.21.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.50.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -52,6 +52,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Trocar de arma | Arma | R | Y |
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
+| Evoluir Habilidades | Seta ao lado das poções | K | |
 
 O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
@@ -129,7 +130,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.21.0 são 147 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.50.0 são 160 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -157,6 +158,7 @@ docs/                  documentação
 ## Documentação
 
 - [docs/design/HABILIDADES.md](docs/design/HABILIDADES.md): personagens, poderes e especializações
+- [docs/design/EVOLUCAO.md](docs/design/EVOLUCAO.md): aprimoramentos permanentes
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): como os sistemas se comunicam
 - [docs/CONTRACTS.md](docs/CONTRACTS.md): formatos de dados, IDs e saves
 - [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração

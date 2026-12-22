@@ -552,6 +552,7 @@ func show_sheet() -> void:
 	var p: Dictionary = s.progression
 	_portrait(Vector2(40, 24), popup, s.identity)
 	_crest(Vector2(536, 24), popup)
+	button("Evoluir (%d)" % Evolution.points(p), Vector2(368, 8), Vector2(160, 32), show_skills, popup)
 	paragraph(s.identity.name, Vector2(150, 20), Vector2(200, 20), popup)
 	paragraph(_origin_text(s.identity), Vector2(150, 44), Vector2(450, 90), popup)
 	var extra := "   Pontos %d" % int(p.points) if int(p.points) > 0 else ""
@@ -581,6 +582,14 @@ func show_sheet() -> void:
 		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)],
 		Vector2(40, 300), Vector2(430, 40), popup)
 	button("Fechar", Vector2(488, 308), Vector2(112, 36), close_popup, popup).grab_focus()
+
+
+func show_skills() -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var panel := SkillsPanel.new()
+	panel.closed.connect(show_sheet)
+	popup.add_child(panel)
 
 
 ## Personalizável: qualquer passiva e qualquer poder, com o aviso da Mistura de

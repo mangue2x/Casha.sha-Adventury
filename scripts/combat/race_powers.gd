@@ -16,7 +16,7 @@ func _init(combat: GameModule) -> void:
 static func blank() -> Dictionary:
 	return {"power": "", "power_left": 0.0, "power_rest": 0.0, "power_scale": 1.0, "copied": false,
 		"after": "", "after_left": 0.0, "zone": Vector2.ZERO, "saved_hp": 0.0, "pulse": 0.0, "risen": false,
-		"shape": "", "copied_from": ""}
+		"shape": "", "copied_from": "", "after_ease": 0.0}
 
 
 static func def(id: String) -> Dictionary:
@@ -65,7 +65,7 @@ func mod(p: Dictionary, key: String) -> float:
 		out += float(def(p.power).mods.get(key, 0.0)) * p.power_scale
 		out += float(form(p).get("mods", {}).get(key, 0.0)) * p.power_scale
 	if p.after != "":
-		out += float(def(p.after).after.mods.get(key, 0.0))
+		out += float(def(p.after).after.mods.get(key, 0.0)) * (1.0 - p.after_ease)
 	return out
 
 
@@ -88,6 +88,7 @@ func use(pid: String) -> Dictionary:
 		var source := _last_of_allies(pid)
 		p.copied_from = source[0]
 		id = source[1]
+		_combat.gain_alcoholism(pid, _character().trait_of(pid, "copy_alcoholism"))
 	_log.append([pid, id])
 	var d := def(id)
 	var pos := _pos(pid)
@@ -101,7 +102,8 @@ func use(pid: String) -> Dictionary:
 		p.max_hp = _combat.full_hp(pid)
 		p.hp = float(p.max_hp)
 	if d.mods.has("burst_px"):
-		_repel(pos, float(d.mods.burst_px), float(d.mods.burst_push) * p.power_scale)
+		_repel(pos, float(d.mods.burst_px), float(d.mods.burst_push) * p.power_scale,
+			0.0, _character().trait_of(pid, "burst_stun_s"))
 		_combat.events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": "agua",
 			"radius": float(d.mods.burst_px)})
 	_combat.notice(pos, d.shout)
@@ -129,7 +131,8 @@ func tick(pid: String, dt: float) -> void:
 		return
 	var mods: Dictionary = def(p.power).mods
 	if mods.has("trample_px"):
-		_repel(_pos(pid), float(mods.trample_px), float(mods.trample_push) * p.power_scale * dt)
+		_repel(_pos(pid), float(mods.trample_px), float(mods.trample_push) * p.power_scale * dt,
+			_character().trait_of(pid, "trample_slow_s"))
 	if mods.has("zone_px"):
 		_bless(pid, p, mods, dt)
 	var waiting := form(p).is_empty()
@@ -151,10 +154,12 @@ func finish(pid: String) -> void:
 	if used.mods.has("hp_pct"):
 		p.max_hp = _combat.full_hp(pid)
 		p.hp = minf(p.max_hp, p.saved_hp)
+		_combat.gain_shield(pid, _character().trait_of(pid, "scrap_shield"))
 	if not used.after.is_empty():
 		p.after = used.id
 		var time := float(used.after.duration)
-		p.after_left = time if time > 0.0 else p.power_rest  # 0 = até recarregar
+		p.after_left = maxf(0.0, time + _character().trait_of(pid, "after_s")) if time > 0.0 else p.power_rest  # 0 = até recarregar
+		p.after_ease = _character().trait_of(pid, "after_ease_pct") / 100.0
 
 
 ## Chamado quando a vida acaba. Retorna true se o poder evita a queda.
@@ -193,6 +198,7 @@ func _bless(pid: String, p: Dictionary, mods: Dictionary, dt: float) -> void:
 		elif beat:
 			var before: float = o.hp
 			_combat.heal(other, amount)
+			_combat.gain_shield(other, _character().trait_of(pid, "zone_shield"))
 			if other != pid:
 				given += o.hp - before
 	p.hp = minf(p.max_hp, p.hp + given * _character().trait_of(pid, "heal_echo_pct") / 100.0)
@@ -204,11 +210,15 @@ func _inside(p: Dictionary, point: Vector2) -> bool:
 	return away.x <= half and away.y <= half
 
 
-func _repel(pos: Vector2, radius: float, push: float) -> void:
+## Empurra quem está em volta e, com aprimoramento, também deixa lento ou atordoa.
+func _repel(pos: Vector2, radius: float, push: float, slow := 0.0, stun := 0.0) -> void:
 	for e: Dictionary in _combat.enemies.values():
 		if e.state != _combat.State.DEFEATED and pos.distance_to(e.pos) <= radius:
 			var away := pos.direction_to(e.pos) if pos != e.pos else Vector2.LEFT
 			e.pos = _world().slide(e.pos, away * push * float(e.def.get("push_pct", 100)) / 100.0)
+			e.slow = maxf(e.slow, slow)
+			if stun > 0.0:
+				_combat.daze(e, stun)
 
 
 func _pos(pid: String) -> Vector2:

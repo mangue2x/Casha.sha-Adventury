@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.21.0" | Cada entrega |
+| `GAME_VERSION` | "0.50.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 2 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
 | `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -49,6 +49,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | attributes.json | 03 | 7 atributos (§4) |
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | passives.json | 03 | Passivas dos personagens |
+| upgrades.json | 03 | Aprimoramentos permanentes (Evoluir Habilidades) |
 | powers.json | 06 | Poderes de Raça |
 | specs.json | 06 | Especializações |
 | blessings.json | 06 | Bênçãos da masmorra |
@@ -104,7 +105,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `active_effects` são os elixires em uso `{id, slot, name, element, mods, visual, shield, left}`.
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
-`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`).
+`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.skills` guarda os pontos livres (`points`) e os aprimoramentos (`levels`); fichas antigas ganham o campo ao carregar.
 `journal.reputation` (opcional) guarda a reputação por região.
 A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
 `identity.lineage` é o personagem escolhido e `identity.race`, o corpo usado no sprite.

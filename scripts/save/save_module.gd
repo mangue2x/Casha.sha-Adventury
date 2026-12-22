@@ -19,6 +19,7 @@ func _init() -> void:
 func setup() -> void:
 	EventBus.character_created.connect(_checkpoint_for)
 	EventBus.player_leveled_up.connect(func(pid: String, _level: int) -> void: _checkpoint_for(pid))
+	EventBus.skills_changed.connect(_checkpoint_for)
 	EventBus.quest_updated.connect(func(_quest: String, _state: String) -> void: checkpoint())
 	EventBus.companion_bonded.connect(func(pid: String, _species: String) -> void: _checkpoint_for(pid))
 	EventBus.region_entered.connect(func(pid: String, _region: String) -> void: _checkpoint_for(pid))

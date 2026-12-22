@@ -24,7 +24,7 @@ const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
 var defeat_panel: Control = null
-var inventory: InventoryPanel = null
+var inventory: ColorRect = null  # painel aberto: a bolsa ou as habilidades
 var offer_panel: Control = null
 
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -56,6 +56,8 @@ var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
 var _potion_buttons: Array[TouchScreenButton] = []
 var _bag: TouchScreenButton
+var _skills: TouchScreenButton
+var _known_points := -1
 var _power: TouchScreenButton
 var _tech: TouchScreenButton
 var _brega := BregaFunk.new()
@@ -187,6 +189,8 @@ func _process(delta: float) -> void:
 			drink(i)
 	if Input.is_action_just_pressed("inventory"):
 		open_inventory()
+	elif Input.is_action_just_pressed("skills"):
+		open_skills()
 	elif Input.is_action_just_pressed("interact"):
 		interact()
 
@@ -300,12 +304,21 @@ func _on_used(r: Dictionary) -> void:
 
 
 func open_inventory() -> void:
+	_open_panel(InventoryPanel.new())
+
+
+func open_skills() -> void:
+	_open_panel(SkillsPanel.new())
+
+
+func _open_panel(panel: ColorRect) -> void:
 	if inventory != null or dialogue != null or defeat_panel != null or offer_panel != null:
+		panel.free()
 		return
 	_hint.text = ""
 	_touch.hide()
-	inventory = InventoryPanel.new()
-	inventory.closed.connect(func() -> void:
+	inventory = panel
+	panel.connect("closed", func() -> void:
 		inventory = null
 		_touch.show())
 	_hud.add_child(inventory)
@@ -692,6 +705,13 @@ func _build_hud() -> void:
 	bag_icon.texture = load("res://assets/ui/icone_inventario.png")
 	bag_icon.position = Vector2(12, 12)
 	_bag.add_child(bag_icon)
+	_skills = _touch_button("atalho", "skills", "")
+	_skills.scale = Vector2(1.5, 1.5)
+	_skills.get_child(0).position = Vector2(-12, 24)
+	var skills_icon := Sprite2D.new()
+	skills_icon.texture = load("res://assets/ui/evolucao/evoluir.png")
+	skills_icon.position = Vector2(12, 12)
+	_skills.add_child(skills_icon)
 
 
 func _bar(art: String, pos: Vector2) -> TextureProgressBar:
@@ -720,6 +740,11 @@ func _draw_hud() -> void:
 	_alcoholism_bar.value = p.get("alcoholism", 0.0) / float(p.get("max_alcoholism", 1))
 	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
+	var points := Evolution.points(sheet.progression)
+	(_skills.get_child(0) as Label).text = "+%d" % points if points > 0 else ""
+	if _known_points >= 0 and points > _known_points and inventory == null:
+		toast("Ponto de habilidade! Abra Evoluir Habilidades.")
+	_known_points = points
 	_swap_icon.texture = load("res://assets/weapons/mao/%s.png" % _combat.weapon(_pid).sprite)
 	var potions: Array = _alchemy.potions(_pid)
 	for i in _potion_buttons.size():
@@ -835,6 +860,7 @@ func _layout_touch() -> void:
 	for i in _potion_buttons.size():
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
 	_bag.position = Vector2(corner.x - 44, margin.y + 8)
+	_skills.position = Vector2(corner.x - 324, margin.y + 8)
 
 
 func _label(text: String, parent: Node) -> Label:

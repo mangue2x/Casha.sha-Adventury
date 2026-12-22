@@ -30,6 +30,7 @@ signal region_entered(player_id: String, region_id: String)
 # --- Personagem (emissor: Módulo 03)
 signal character_created(player_id: String)
 signal player_leveled_up(player_id: String, level: int)
+signal skills_changed(player_id: String)
 
 # --- Alquimia / inventário (emissor: Módulo 05)
 signal inventory_changed(player_id: String)

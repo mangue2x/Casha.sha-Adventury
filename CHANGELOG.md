@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.50.0 — Evoluir Habilidades
+
+- Nova tela Evoluir Habilidades, aberta pela ficha, pelo botão ao lado das poções ou pela tecla K, com as abas Raciais, Combate, Primordiais e Bônus.
+- O personagem ganha 1 ponto a cada 5 níveis, e os pontos acumulam. Personagens antigos recebem os pontos dos níveis que já têm.
+- São 12 aprimoramentos permanentes de até 5 níveis. A tela mostra o efeito atual, o próximo, o custo e o pré-requisito.
+- A redistribuição é grátis e só vale no salão ou na Vila Inicial.
+- A aba Bônus separa os bônus permanentes dos que valem só na expedição.
+- O anfitrião valida cada evolução e grava na hora, também a do amigo.
+- Pendente: balancear os valores ([EVOLUCAO.md](docs/design/EVOLUCAO.md)) e trocar os ícones provisórios.
+
 ## v0.21.0 — Ícones das passivas
 
 - As sete passivas têm ícone próprio, na ficha e na escolha do Personalizável. Os poderes também mostram o ícone nessa escolha.

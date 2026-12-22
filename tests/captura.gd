@@ -27,6 +27,18 @@ func _ready() -> void:
 	scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
 	scene.interact()
 	await _shot("ficha")
+	var progression: Dictionary = ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression
+	progression.level = 27
+	Evolution.sync(progression)
+	for id: String in ["poder", "abre_alas", "abre_alas"]:
+		GameSession.request("character.evolve", {"upgrade": id, "level": Evolution.level(progression, id) + 1})
+	scene.show_skills()
+	await _shot("habilidades_raciais")
+	for tab: String in ["combate", "primordial", "bonus"]:
+		scene.popup.get_child(-1).show_tab(tab)
+		if tab == "combate":
+			scene.popup.get_child(-1).select("olho_clinico")
+		await _shot("habilidades_" + tab)
 	scene.show_build("malandragem", "hexu")
 	await _shot("poderes")
 	scene.close_popup()
@@ -119,6 +131,13 @@ func _ready() -> void:
 		combat.blessings.room_cleared()
 	combat.blessings.tick(0.0)
 	await _shot("bencao")
+	combat.blessings.offer = {}
+	combat.blessings._grant(["vida", "comum"])
+	for i in 3:
+		await get_tree().process_frame  # a oferta fecha
+	(get_child(0) as Node).open_skills()
+	((get_child(0) as Node).inventory as SkillsPanel).show_tab("bonus")
+	await _shot("habilidades_expedicao")
 	get_tree().quit()
 
 
