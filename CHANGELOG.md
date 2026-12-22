@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.93.0 — Armas fáceis de achar
+
+- A primeira arma que o personagem já consegue usar vai sozinha para a mão, uma vez só, e os punhos ficam no outro espaço. Lutadores continuam com os punhos na mão e a arma no outro espaço.
+- Campanhas da v0.92.0 com armas esquecidas na bolsa também recebem uma na mão, de preferência da classe de combate.
+- Aviso de "Arma nova!" no alto da tela, por cinco segundos, dizendo se ela já está na mão ou onde trocar.
+- Nova tela Armas no menu: dá para escolher as duas armas na vila, nos arredores e na masmorra, sem voltar ao salão.
+- Para quem só tem os punhos, o primeiro baú sempre traz uma arma, da classe de combate se houver. Os outros baús continuam com 30% de chance.
+- A missão "Bom Dia, Vila" passa a dar 30 moedas, que compram uma arma simples na ferraria.
+- O protocolo não muda. No save entra um campo opcional, `equipment.armed`.
+- Limitação: falta testar em celular e em dois aparelhos.
+
 ## v0.92.0 — Tudo junto e estatísticas das armas
 
 - Entram juntos na `main`: Fusão Arcana, arsenal, menu e pausa, perks das expedições e Evoluir Habilidades.

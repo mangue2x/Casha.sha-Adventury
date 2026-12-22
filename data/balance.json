@@ -257,6 +257,7 @@
     },
     {
       "id": "armas_achadas",
+      "first_groups": ["vila"],
       "chest_pct": 30,
       "groups": [
         "iniciante",

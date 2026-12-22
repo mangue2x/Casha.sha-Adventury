@@ -206,6 +206,88 @@ func test_chests_can_hold_a_usable_weapon() -> void:
 	_leave()
 
 
+## Personagem novo, só com os punhos, nos arredores.
+func _begin(class_id := "", level := 1) -> String:
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "clt"})
+	_mod("character").sheet(pid).progression.level = level
+	if class_id != "":
+		_mod("character").sheet(pid).progression["combat_class"] = class_id
+	_mod("world").enter_village(pid, "ardor", 5)
+	_mod("world").travel_to("arredores")
+	_combat().tick(0.0)
+	_combat().enemies.clear()
+	return pid
+
+
+func test_first_weapon_goes_to_the_hand_only_once() -> void:
+	var pid := _begin()
+	check_eq(_combat().held(pid).def_id, "punhos")
+	var first: Dictionary = _mod("forge").add_weapon(pid, "bastao_de_madeira", "achada")
+	check_eq(_combat().held(pid).instance_id, first.instance_id, "não foi para a mão")
+	check(_send(pid, "combat.swap").ok, "não trocou")
+	check_eq(_combat().held(pid).def_id, "punhos", "os punhos saíram do outro espaço")
+	check(_send(pid, "combat.equip", {"weapon": "punhos", "slot": 0}).ok, "não voltou aos punhos")
+	_mod("forge").add_weapon(pid, "espada", "achada")
+	check_eq(_combat().held(pid).def_id, "punhos", "desfez a escolha da pessoa")
+	_leave()
+
+
+func test_first_weapon_waits_for_the_level() -> void:
+	var pid := _begin()
+	_mod("forge").add_weapon(pid, "cetro_dos_primordiais", "fabrica")
+	check_eq(_combat().held(pid).def_id, "punhos", "arma acima do nível")
+	_mod("character").sheet(pid).progression.level = 26
+	check_eq(_combat().held(pid).def_id, "cetro_dos_primordiais", "não subiu com o nível")
+	_leave()
+
+
+func test_fighters_keep_the_fists_in_hand() -> void:
+	var pid := _begin("lutador")
+	var w: Dictionary = _mod("forge").add_weapon(pid, "espada", "achada")
+	check_eq(_combat().held(pid).def_id, "punhos")
+	check(_mod("forge").is_equipped(pid, w.instance_id), "não ficou no outro espaço")
+	_leave()
+
+
+## Campanhas da v0.92.0 ficaram com armas esquecidas na bolsa: a da classe vai para a mão.
+func test_forgotten_weapons_reach_the_hand() -> void:
+	var pid := _begin("espadachim", 7)
+	var sheet: Dictionary = _mod("character").sheet(pid)
+	for id: String in ["rifle_enferrujado", "espada_curta"]:
+		sheet.inventory.weapons.append({"instance_id": Ids.new_id(Ids.PREFIX_ITEM), "def_id": id, "origin": "achada"})
+	check_eq(_combat().held(pid).def_id, "espada_curta")
+	_leave()
+
+
+func test_first_chest_always_has_a_weapon() -> void:
+	for i in 20:
+		var pid := _begin("arqueiro", 3)
+		_combat()._find_weapon(pid, Vector2.ZERO)
+		var held: Dictionary = _mod("forge").stats(_combat().held(pid))
+		check(held.id != "punhos", "baú sem arma")
+		check(held.category in ["arcos", "bestas"], "fora da classe: " + held.id)
+		_leave()
+
+
+func test_weapons_panel_equips_during_the_adventure() -> void:
+	var pid := _begin()
+	_mod("forge").add_weapon(pid, "espada", "achada")
+	var other: Dictionary = _mod("forge").add_weapon(pid, "bastao_de_madeira", "achada")
+	var before: String = GameSession.local_player_id
+	GameSession.local_player_id = pid
+	GameSession._local_seq = maxi(GameSession._local_seq, _seq)
+	var panel := WeaponsPanel.new()
+	Engine.get_main_loop().root.add_child(panel)
+	panel.select(other.instance_id)
+	panel.equip(1)
+	check_eq(_combat().loadout(pid).weapons[1], other.instance_id)
+	panel.free()
+	GameSession.local_player_id = before
+	_leave()
+
+
 func test_allies_travel_to_the_friend() -> void:
 	var pid := _enter("torreta_de_bolso")
 	_combat()._attack(pid, {})

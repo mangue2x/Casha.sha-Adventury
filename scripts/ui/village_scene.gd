@@ -113,6 +113,7 @@ var _brega := BregaFunk.new()
 var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
+var _known_weapons := {}  # instance_id -> true; vazio até a primeira conferência
 var _plants: Dictionary = {}  # célula -> Sprite2D
 var _companions: GameModule = ModuleRegistry.get_module("companions")
 var _quests: GameModule = ModuleRegistry.get_module("quests")
@@ -348,6 +349,7 @@ func _process(delta: float) -> void:
 	_draw_player()
 	_draw_hud()
 	_watch_deal()
+	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
 		if defeat_panel == null:
@@ -474,6 +476,31 @@ func _watch_deal() -> void:
 		toast("Troca feita!")
 	elif state == "cancelada" and was_open:
 		toast("A troca foi cancelada.")
+
+
+## Avisa de cada arma nova, venha de onde vier, e diz se ela já está na mão. Vale
+## também para quem visita, porque olha só a ficha. Espera a tela ficar
+## livre e o aviso anterior, como o dos ingredientes do baú, sumir.
+func _watch_weapons() -> void:
+	if _is_busy() or _toast_left > 0.0:
+		return
+	var forge := ModuleRegistry.get_module("forge")
+	var first := _known_weapons.is_empty()
+	var fresh := {}
+	var known := {}
+	for w: Dictionary in forge.weapons(_pid):
+		known[w.instance_id] = true
+		if not first and not _known_weapons.has(w.instance_id):
+			fresh = w
+	_known_weapons = known
+	if fresh.is_empty():
+		return
+	var how := "Está no Menu, em Armas."
+	if _combat.held(_pid).instance_id == fresh.instance_id:
+		how = "Já está na sua mão!"
+	elif forge.is_equipped(_pid, fresh.instance_id):
+		how = "Troque de arma para usar."
+	toast("Arma nova!\n%s\n%s" % [forge.stats(fresh).name, how], 5.0)
 
 
 ## Avisos de quando a fase da minha linha muda.
@@ -821,9 +848,9 @@ func drink(slot: int) -> void:
 
 
 ## Aviso curto no alto da tela.
-func toast(text: String) -> void:
+func toast(text: String, seconds := 2.0) -> void:
 	_toast.text = text
-	_toast_left = 2.0
+	_toast_left = seconds
 
 
 func choose(option: int) -> void:
@@ -1360,6 +1387,7 @@ func _build_hud() -> void:
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.offset_top = margin.y + 60
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_color_override("font_color", Color("ffcb54"))
 	_hint = _label("", _hud)
 	# À esquerda, para não ficar embaixo dos botões de toque.

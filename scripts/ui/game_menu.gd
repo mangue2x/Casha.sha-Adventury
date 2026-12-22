@@ -108,6 +108,8 @@ func open(id: String) -> void:
 			panel = SheetPanel.new()
 		"inventario":
 			panel = InventoryPanel.new()
+		"armas":
+			panel = WeaponsPanel.new()
 		"habilidades":
 			panel = (load(ExitRules.SKILLS) as GDScript).new()
 		"missoes":

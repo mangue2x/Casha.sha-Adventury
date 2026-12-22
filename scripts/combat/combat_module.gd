@@ -1434,14 +1434,21 @@ func _on_use(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"kind": feature.kind, "items": items, "rarity": rarity})
 
 
-## Um baú pode ter uma arma que o jogador já consiga usar.
+## Um baú pode ter uma arma que o jogador já consiga usar. Para quem só tem os
+## punhos, sempre tem, e da classe de combate dele, se houver uma.
 func _find_weapon(pid: String, pos: Vector2) -> void:
 	var rules := DataRegistry.get_def("balance", "armas_achadas")
-	if rng.randf() * 100.0 >= float(rules.chest_pct) or not _forge().has_room(pid):
+	var first: bool = _forge().is_unarmed(pid)
+	if (not first and rng.randf() * 100.0 >= float(rules.chest_pct)) or not _forge().has_room(pid):
 		return
 	var level := int(_character().sheet(pid).progression.level)
+	var groups: Array = rules.groups + rules.first_groups if first else rules.groups
 	var options := DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool:
-		return w.group in rules.groups and int(w.min_level) <= level and _forge().find(pid, w.id).is_empty())
+		return w.group in groups and int(w.min_level) <= level and _forge().find(pid, w.id).is_empty())
+	if first:
+		var domain := CombatClasses.def(str(_character().sheet(pid).progression.get("combat_class", "")))
+		var fitting := options.filter(func(w: Dictionary) -> bool: return CombatClasses.in_domain(domain, w))
+		options = options if fitting.is_empty() else fitting
 	if options.is_empty():
 		return
 	var found: Dictionary = options[rng.randi_range(0, options.size() - 1)]

@@ -127,6 +127,27 @@ func test_menu_pauses_solo_and_blocks_commands() -> void:
 	_end(scene)
 
 
+## A cena avisa de cada arma nova e, na primeira, que ela já está em uso.
+func test_the_scene_announces_new_weapons() -> void:
+	var scene := _scene()
+	var pid := GameSession.local_player_id
+	scene._watch_weapons()
+	var quiet: String = scene._toast.text
+	check("Arma nova" not in quiet, "avisou do que já tinha")
+	scene.toast("+3 Folha Lunar")
+	_mod("forge").add_weapon(pid, "espada", "achada")
+	scene._watch_weapons()
+	check("Folha Lunar" in scene._toast.text, "apagou os ingredientes do baú")
+	scene._toast_left = 0.0
+	scene._watch_weapons()
+	check("Espada da Vila" in scene._toast.text and "Já está na sua mão" in scene._toast.text, scene._toast.text)
+	_mod("forge").add_weapon(pid, "adaga", "achada")
+	scene._toast_left = 0.0
+	scene._watch_weapons()
+	check("em Armas" in scene._toast.text, scene._toast.text)
+	_end(scene)
+
+
 func test_menu_pages_return_to_the_menu() -> void:
 	var scene := _scene()
 	scene.open_menu()

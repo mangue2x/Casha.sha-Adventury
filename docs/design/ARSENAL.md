@@ -11,6 +11,10 @@ O texto do pedido tem versões diferentes da mesma lista. Onde elas não combina
 - Quem já jogava continua com tudo que tinha e ganha os punhos.
 - Os punhos são para sempre: não entram na Fusão Arcana, na venda, na desmontagem, no baú nem na troca,
   e não contam no limite de armas.
+- A primeira arma que o personagem consegue usar vai sozinha para a mão, uma vez só (`equipment.armed`). Lutadores
+  ficam com ela no outro espaço. Depois, a troca é na tela Armas do menu, em qualquer lugar.
+- Para quem só tem os punhos, o primeiro baú sempre traz uma arma, da classe de combate se houver.
+- A missão "Bom Dia, Vila" dá 30 moedas ❓ para a primeira compra na ferraria.
 - Socar não gasta nada. Dano 1, alcance curto e o ataque mais rápido do começo ❓.
 
 ## 2. Domínio dos punhos ✅
