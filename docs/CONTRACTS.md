@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 30 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 31 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -117,6 +117,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `arcade` (opcional) guarda `{records, medals, title, hidden}`, e `secrets` (opcional) é a lista dos segredos já achados.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
+`journal.records` (opcional) guarda os recordes por dificuldade, `{expedição: {dificuldade: {times, rank, time}}}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.
 `journal.reputation` (opcional) guarda a reputação por região.
 Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.

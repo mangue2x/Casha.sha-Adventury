@@ -8,6 +8,7 @@ extends GameModule
 ##   cliente: hello {game, proto, gen, player_id}, intent {intent}
 ##   host: welcome {host}, refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
 ##         trip {trip} (convite ou viagem de ônibus, sempre antes da área nova),
+##         proposal {proposal} (expedição e dificuldade a confirmar),
 ##         result {seq, result}, events {list}, state {...} (20 por segundo)
 ## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
@@ -211,6 +212,7 @@ func poll(delta: float) -> void:
 				_sync_sheets(peer_id)
 		for peer_id: int in _players:
 			_sync_trip(peer_id)
+			_sync_proposal(peer_id)
 			_sync_area(peer_id)
 			_sync_deal(peer_id)
 	elif _peer != null:
@@ -273,7 +275,7 @@ func _greet(from: int, hello: Dictionary) -> void:
 	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
 	# o amigo pode ficar preso na tela de carregamento.
 	_peer.get_peer(from).throttle_configure(5000, 2, 0)
-	_sent[from] = {"area": null, "deal": {}, "trip": {}, "sheets": {}}
+	_sent[from] = {"area": null, "deal": {}, "trip": {}, "proposal": {}, "sheets": {}}
 	_sync_sheets(from)
 	_sync_area(from)
 	_send(from, {"t": "welcome", "host": host_id})
@@ -331,6 +333,14 @@ func _sync_trip(peer_id: int) -> void:
 		_send(peer_id, {"t": "trip", "trip": transport.trip})
 
 
+## Expedição proposta pelo anfitrião, também antes do mapa novo.
+func _sync_proposal(peer_id: int) -> void:
+	var proposal: Dictionary = _world().difficulty.proposal
+	if _sent[peer_id].proposal != proposal:
+		_sent[peer_id].proposal = proposal.duplicate(true)
+		_send(peer_id, {"t": "proposal", "proposal": proposal})
+
+
 ## Troca em andamento. As fichas vão antes, para a troca feita já mostrar o resultado.
 func _sync_deal(peer_id: int) -> void:
 	var deals: PlayerTrade = _forge().deals
@@ -356,6 +366,8 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			_forge().deals.deal = packet.deal
 		"trip":
 			ModuleRegistry.get_module("transport").trip = packet.trip
+		"proposal":
+			_world().difficulty.proposal = packet.proposal
 		"area":
 			if _world().apply_area(packet.area):
 				_combat().net_clear()

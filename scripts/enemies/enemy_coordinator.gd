@@ -27,7 +27,8 @@ func claim(e: Dictionary, pid: String) -> bool:
 
 
 func limit() -> int:
-	return int(DataRegistry.get_def("balance", "inimigos").attackers)
+	var chosen: int = _combat.difficulty().attackers
+	return chosen if chosen > 0 else int(DataRegistry.get_def("balance", "inimigos").attackers)
 
 
 func release(e: Dictionary) -> void:

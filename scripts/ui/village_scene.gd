@@ -25,6 +25,8 @@ const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa n�
 	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
 const TRIP_ERRORS := {"host_only": "Quem escolhe o destino é o anfitrião.", "too_far": "Chegue mais perto do ônibus.",
 	"busy": "Ainda falta gente responder.", "not_enough_coins": "Faltam moedas para a passagem.", "down": "Levante seu aliado antes de embarcar."}
+const EXPEDITION_ERRORS := {"host_only": "Quem escolhe a expedição é o anfitrião.", "busy": "Ainda falta gente responder.",
+	"too_far": "Chegue mais perto das ruínas.", "down": "Levante seu aliado antes de entrar."}
 const DRIVER_CALL := 7.0  # segundos entre um chamado e outro de Seu Silvestre
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const WEAPON_RARITY_NAMES := {"comum": "Comum", "incomum": "Incomum", "rara": "Rara"}
@@ -117,6 +119,8 @@ var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
 var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
+var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
+var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
 var _tour: RegionTour = null
@@ -374,7 +378,7 @@ func _process(delta: float) -> void:
 	_toast.visible = _toast_left > 0.0
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
-	if dialogue is ExpeditionPanel and GameSession.mode == GameSession.Mode.SOLO:
+	if (dialogue is ExpeditionPanel or dialogue is DifficultySelection) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, a escolha da expedição pausa
 	_draw_offer()
 	if offer_panel != null and GameSession.mode == GameSession.Mode.SOLO:
@@ -409,6 +413,8 @@ func _process(delta: float) -> void:
 	if _tour_due != "":
 		_start_tour()
 	_watch_trip()
+	_watch_proposal()
+	_watch_result()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -906,9 +912,72 @@ func _show_expeditions() -> void:
 	_touch.hide()
 	var panel := ExpeditionPanel.new()
 	panel.closed.connect(_close_dialogue)
-	panel.chosen.connect(func(id: String) -> void:
+	panel.chosen.connect(_show_difficulty)
+	_hud.add_child(panel)
+	dialogue = panel
+
+
+## Nenhuma masmorra abre sem a dificuldade escolhida.
+func _show_difficulty(expedition: String) -> void:
+	_close_dialogue()
+	_touch.hide()
+	var panel := DifficultySelection.open(expedition)
+	panel.closed.connect(_show_expeditions)
+	panel.confirmed.connect(func(mode: String) -> void:
 		_close_dialogue()
-		GameSession.request("world.expedition", {"id": id}))
+		GameSession.request("world.expedition", {"id": expedition, "difficulty": mode}, func(r: Dictionary) -> void:
+			if r.ok and r.changes.waiting:
+				toast("Esperando todo mundo\nconfirmar...", 4.0)
+			elif EXPEDITION_ERRORS.has(r.get("error")):
+				toast(EXPEDITION_ERRORS[r.error])))
+	_hud.add_child(panel)
+	dialogue = panel
+
+
+## Em grupo, a proposta do anfitrião abre para os outros confirmarem.
+func _watch_proposal() -> void:
+	var asked: Dictionary = _world.difficulty.proposal
+	var now := "%s %s" % [asked.get("id", 0), asked.get("state", "")]
+	if now == _proposal_seen:
+		return
+	var invited: bool = asked.get("state", "") == "convite" and not asked.votes.has(_pid)
+	if invited and _is_busy():
+		return  # espera a janela aberta fechar
+	var was_invited := _proposal_seen.ends_with("convite")
+	_proposal_seen = now
+	if invited:
+		var mode := DungeonDifficulty.of(asked.difficulty)
+		var facts := mode.modifiers()
+		var prizes := mode.rewards()
+		_open_panel("%s no %s" % [DataRegistry.get_def("expeditions", asked.expedition).name, mode.title],
+			"%s quer entrar. %s\nVida %s, dano %s, quantidade %s. XP %s, moedas %s." % [
+			ModuleRegistry.get_module("character").sheet(asked.by).identity.name, mode.text,
+			facts[0][1], facts[1][1], facts[3][1], prizes[0][1], prizes[1][1]],
+			[["Estou pronto", _answer_proposal.bind(true)], ["Agora não", _answer_proposal.bind(false)]])
+	elif asked.get("state", "") == "recusada" and was_invited:
+		if dialogue != null and asked.by != _pid:
+			_close_dialogue()
+		var who: Dictionary = ModuleRegistry.get_module("character").sheet(asked.by) if asked.by != "" else {}
+		toast("A expedição ficou\npara depois." if who.is_empty() else "%s ainda\nnão está pronto." % who.identity.name)
+
+
+func _answer_proposal(yes: bool) -> void:
+	_close_dialogue()
+	GameSession.request("world.ready", {"id": _world.difficulty.proposal.get("id", 0), "yes": yes})
+
+
+## O chefe caiu: cada um vê o próprio resultado.
+func _watch_result() -> void:
+	for fact: Dictionary in _combat.events:
+		if fact.type == "result" and fact.player == _pid:
+			_result = fact
+	if _result.is_empty() or _is_busy():
+		return
+	var panel := ResultPanel.create(_result)
+	_result = {}
+	_hint.text = ""
+	_touch.hide()
+	panel.closed.connect(_close_dialogue)
 	_hud.add_child(panel)
 	dialogue = panel
 
@@ -1229,7 +1298,9 @@ func _over_button(point: Vector2) -> bool:
 func _go_back(can_open: bool) -> void:
 	if _tour != null:
 		_tour.skip()
-	elif dialogue is ExpeditionPanel:
+	elif dialogue is DifficultySelection:
+		_show_expeditions()
+	elif dialogue is ExpeditionPanel or dialogue is ResultPanel:
 		_close_dialogue()
 	elif inventory != null:
 		inventory.close()
@@ -1904,7 +1975,8 @@ func _draw_hud() -> void:
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
 	_objective.text = _quests.objective(_pid)
-	_info.text = "%s  Nv %d\n%s" % [sheet.identity.name, level, place]
+	var mode: String = _world.difficulty.current.title
+	_info.text = "%s  Nv %d%s\n%s" % [sheet.identity.name, level, "" if mode == "" else "  " + mode, place]
 	var p: Dictionary = _combat.player(_pid)
 	_hearts.show_points(p.get("hp", 0.0), int(p.get("max_hp", 0)))
 	_shields.show_points(p.get("shield", 0.0), int(p.get("max_shield", 0)))

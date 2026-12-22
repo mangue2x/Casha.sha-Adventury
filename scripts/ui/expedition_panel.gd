@@ -60,7 +60,7 @@ func _draw_details(def: Dictionary) -> void:
 	box.size = Vector2(360, 248)
 	_page.add_child(box)
 	_text(def.name, Rect2(16, 16, 328, 20), 16, GOLD, box)
-	_text("Dificuldade", Rect2(16, 46, 100, 10), 8, CREAM, box)
+	_text("Desafio", Rect2(16, 46, 100, 10), 8, CREAM, box)
 	_stars(int(def.stars), Vector2(112, 44), box)
 	_text(def.text, Rect2(16, 66, 328, 30), 8, CREAM, box)
 	_text("Boss: " + str(DataRegistry.get_def("enemies", def.boss).name), Rect2(16, 104, 328, 10), 8, CREAM, box)
@@ -72,7 +72,7 @@ func _draw_details(def: Dictionary) -> void:
 	var times: int = _quests.expeditions_done(_pid, def.id)
 	var record := "Ainda não concluída" if times == 0 else ("Concluída 1 vez" if times == 1 else "Concluída %d vezes" % times)
 	_text(record, Rect2(16, 204, 328, 10), 8, GREEN if times > 0 else CREAM, box)
-	_button("Iniciar", Rect2(264, 308, 360, 40), func() -> void: chosen.emit(selected))
+	_button("Escolher dificuldade", Rect2(264, 308, 360, 40), func() -> void: chosen.emit(selected))
 
 
 func _stars(amount: int, pos: Vector2, parent: Node) -> void:

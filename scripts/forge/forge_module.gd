@@ -351,7 +351,7 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 	for pid: String in enemy.hitters:
 		if not _character().has_character(pid):
 			continue
-		var coins := float(enemy.def.xp) * int(enemy.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0)
+		var coins: float = float(enemy.def.xp) * int(enemy.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0) * _combat().difficulty().coins
 		var amount := int(coins) + int(rng.randf() < fmod(coins, 1.0))
 		if amount > 0:
 			_show_loot(pid, enemy.pos + Vector2(0, 8), "moedas", _combat().perks.give_coins(pid, amount, true))
@@ -383,15 +383,16 @@ func _on_expedition_completed(player_id: String, _expedition_id: String) -> void
 
 
 ## Entrada para a nota da expedição: quem calcula o rank emite
-## EventBus.expedition_ranked e cada chefe vencido deixa o material daquele rank.
+## EventBus.expedition_ranked e cada chefe vencido deixa o material
+## daquele rank. A dificuldade muda a quantidade.
 func _on_expedition_ranked(player_id: String, expedition_id: String, rank: String) -> void:
-	boss_reward(player_id, str(DataRegistry.get_def("expeditions", expedition_id).get("boss", "")), rank)
+	boss_reward(player_id, str(DataRegistry.get_def("expeditions", expedition_id).get("boss", "")), rank, _combat().perks.materials(1))
 
 
 ## Entrega o material do chefe para o rank. Retorna o id, ou "" se não houver.
-func boss_reward(player_id: String, boss: String, rank: String) -> String:
+func boss_reward(player_id: String, boss: String, rank: String, amount := 1) -> String:
 	for m in DataRegistry.list_defs("materials"):
-		if m.get("boss", "") == boss and rank in m.get("ranks", []) and _alchemy().add_item(player_id, m.id, 1) > 0:
+		if m.get("boss", "") == boss and rank in m.get("ranks", []) and _alchemy().add_item(player_id, m.id, amount) > 0:
 			EventBus.forge_used.emit(player_id)
 			return m.id
 	return ""

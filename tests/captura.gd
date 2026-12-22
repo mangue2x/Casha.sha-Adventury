@@ -239,6 +239,11 @@ func _shoot_expeditions(world: GameModule, combat: GameModule, pid: String) -> v
 	scene.dialogue.select("ruinas_fumaca")
 	await _shot("expedicoes")
 	scene.dialogue.chosen.emit("ruinas_fumaca")
+	await _shot("dificuldade")
+	scene.dialogue.select("destilado")
+	scene.dialogue._toggle()
+	await _shot("dificuldade_modificadores")
+	scene.dialogue.confirm()
 	await _shot("expedicao_entrada")
 	scene.interact()
 	for id: String in ["ruinas_fumaca", "masmorra_fios", "templo_gosma"]:

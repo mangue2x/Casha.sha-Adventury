@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.111.0 — Cerveja, Vinho e Destilado
+
+- Toda masmorra pede uma dificuldade antes de ser gerada, inclusive as Ruínas Antigas. A tela mostra as três cartas, os modificadores, as recompensas, o melhor rank e quantas vezes você venceu. Tocar numa carta não começa nada: só Confirmar expedição.
+- A dificuldade muda vida, dano, velocidade, quantidade e tempo de aviso dos inimigos, a vida dos chefes, quantos atacam juntos, a reação deles e o que você ganha de XP, moedas e materiais. Nenhum golpe avisa por menos de 0,4 s.
+- Em dupla, o anfitrião propõe, o amigo vê e confirma, e só então o andar é gerado. Sem resposta em 30 segundos, o convite acaba. O aumento por jogador é separado da dificuldade e tem teto.
+- Rank D, C, B, A ou S ao vencer o chefe, pela vida perdida, pelas quedas e pelo tempo. Ele não depende da dificuldade. Agora o material do chefe e a missão que pede rank funcionam no jogo.
+- Tela de masmorra concluída, com rank, tempo, prêmio e aviso de recorde. Os recordes ficam separados por dificuldade.
+- `PROTOCOL_VERSION` 31: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números do rank e o prêmio em moedas são provisórios. Elites com modificadores e golpes novos dos chefes por dificuldade vêm nas próximas versões. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.110.0 — Inimigos humanoides e combate em três tempos
 
 - Quinze inimigos humanoides, cinco em cada masmorra inicial, com arte própria, quatro direções e doze ações animadas. Eles se juntam às criaturas que já existiam.

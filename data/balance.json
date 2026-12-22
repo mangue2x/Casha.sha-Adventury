@@ -54,7 +54,29 @@
     },
     {
       "id": "inimigos",
-      "attackers": 2
+      "attackers": 2,
+      "party_count_pct": 25,
+      "party_hp_pct": 15,
+      "party_boss_hp_pct": 40,
+      "party_max": 2.0,
+      "room_max": 8
+    },
+    {
+      "id": "ranque",
+      "par_s": 300,
+      "late_s": 15,
+      "late_max": 20,
+      "hurt_points": 30,
+      "hurt_max": 45,
+      "fall_points": 20,
+      "fall_max": 40,
+      "goals": {
+        "S": 90,
+        "A": 75,
+        "B": 55,
+        "C": 35
+      },
+      "coins": 20
     },
     {
       "id": "alquimia",

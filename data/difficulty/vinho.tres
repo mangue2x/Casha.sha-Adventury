@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DungeonDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/procedural/dungeon_difficulty.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "vinho"
+color = Color(0.8314, 0.5255, 0.9137, 1)
+title = "Vinho"
+grade = "Intermediário"
+text = "Inimigos coordenados, novos combos e chefes com habilidades adicionais."
+enemy_hp = 1.25
+enemy_damage = 1.15
+enemy_speed = 1.05
+enemy_count = 1.15
+windup = 1.0
+boss_hp = 1.3
+elite_pct = 15.0
+attackers = 2
+aggression = 0.05
+reaction = 1.0
+skill = 1.0
+xp = 1.4
+coins = 1.4
+materials = 1.3

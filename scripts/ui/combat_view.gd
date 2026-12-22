@@ -99,7 +99,7 @@ func _draw() -> void:
 			EnemyArt.over(self, e, _combat.State, _time)
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
-			var filled := 1.0 - clampf(e.timer / float(e.def.windup), 0.0, 1.0)
+			var filled := 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0)
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
 	for shot: Dictionary in _combat.shots:

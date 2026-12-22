@@ -49,6 +49,7 @@ var fists := Fists.new(self)
 var classes := CombatClasses.new(self)
 var tricks := WeaponTricks.new(self)
 var brain := EnemyStateMachine.new(self)
+var run := DungeonRun.new(self)
 
 
 func _init() -> void:
@@ -178,6 +179,7 @@ func _enter_map(map: VillageMap) -> void:
 	else:
 		_players.clear()
 		_powers.reset()
+		run.reset()
 		_end_expedition()
 	var types := _types_for(map.area)
 	for i in map.enemy_cells.size():
@@ -202,9 +204,11 @@ func _keep_players() -> void:
 
 
 func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
-	var def := DataRegistry.get_def("enemies", type)
+	var mode := difficulty()
+	var def := mode.tune(DataRegistry.get_def("enemies", type))
 	var eid := Ids.new_id(Ids.PREFIX_ENTITY)
-	var hp := roundi(float(def.hp) * (100 + int(_rules().level_hp_pct) * (level - 1)) / 100.0)
+	var hp := roundi(float(def.hp) * (100 + int(_rules().level_hp_pct) * (level - 1)) / 100.0 \
+		* mode.hp_mult(def) * party_mult("party_boss_hp_pct" if def.behavior == "chefe" else "party_hp_pct"))
 	enemies[eid] = {
 		"id": eid, "type": type, "def": def, "level": level, "home": pos, "pos": pos,
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
@@ -214,6 +218,26 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 	}
 	enemies[eid].merge(EnemyBase.blank())
 	return eid
+
+
+## Dificuldade da masmorra atual; a neutra fora dela.
+func difficulty() -> DungeonDifficulty:
+	return _world().difficulty.current
+
+
+## Aumento por jogador a mais, à parte da dificuldade e com teto, para os dois
+## não se multiplicarem sem limite. Só vale numa expedição com dificuldade.
+func party_mult(key: String) -> float:
+	var rules := DataRegistry.get_def("balance", "inimigos")
+	if difficulty().id == "":
+		return 1.0
+	return minf(float(rules.party_max), 1.0 + float(rules[key]) / 100.0 * maxi(0, _players.size() - 1))
+
+
+## Quantas criaturas comuns entram numa sala que normalmente teria `amount`.
+func room_amount(amount: int) -> int:
+	var many := amount * difficulty().enemy_count * party_mult("party_count_pct")
+	return mini(int(DataRegistry.get_def("balance", "inimigos").room_max), CharacterRules.round_damage(many, rng.randf()))
 
 
 ## Quem pode aparecer neste andar. O primeiro apresenta a masmorra com menos variedade.
@@ -280,8 +304,10 @@ func _tick_rooms() -> void:
 func _room_won(dungeon: DungeonMap, room: Dictionary) -> void:
 	perks.room_won(room.kind)
 	if room.kind == "chefe":
+		var expedition := dungeon.expedition if dungeon.expedition != "" else "ruinas_antigas"
 		for pid: String in _players:
-			EventBus.expedition_completed.emit(pid, dungeon.expedition if dungeon.expedition != "" else "ruinas_antigas")
+			EventBus.expedition_completed.emit(pid, expedition)
+			run.finish(pid, expedition)
 		if dungeon.expedition != "":
 			return  # a expedição acabou, e uma bênção agora não serviria
 	blessings.cleared("sala")
@@ -316,11 +342,11 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 		"elite":
 			room.enemies.append(spawn_enemy(elite, _spot_in(room), elite_level))
 			enemies[room.enemies[-1]].rank = "elite"
-			_fill_room(room, 1, level, types)
+			_fill_room(room, room_amount(1), level, types)
 			if not def.is_empty():
 				notice(center, "Elite: %s!" % DataRegistry.get_def("enemies", elite).name)
 		_:
-			_fill_room(room, 3 + mini(1, int(room.depth / 3.0)), level, types)
+			_fill_room(room, room_amount(3 + mini(1, int(room.depth / 3.0))), level, types)
 
 
 func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void:
@@ -805,7 +831,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	for hitter: String in e.hitters:
 		if _players.has(hitter):
 			gain_alcoholism(hitter, float(_rules().kill_alcoholism) * (1.0 + _character().trait_of(hitter, "kill_alcoholism_pct") / 100.0))
-		_character().grant_xp(hitter, int(e.def.xp) * int(e.level))
+		_character().grant_xp(hitter, roundi(int(e.def.xp) * int(e.level) * difficulty().xp))
 		var item: String = _alchemy().drop_from(hitter, e.def.element)
 		if item != "":
 			var amount := perks.materials(1)
@@ -900,6 +926,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var shield_before: float = p.shield
 	var blocked := minf(p.shield, left)
 	p.shield -= blocked
+	run.hurt(pid, minf(p.hp, left - blocked))
 	p.hp = maxf(0.0, p.hp - (left - blocked))
 	p.grace = safe
 	events.append({"type": "hurt", "player": pid, "shield": left - blocked <= 0.0, "pos": pos, "amount": amount, "crit": false, "element": element})
@@ -908,6 +935,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		if p.power != "":
 			_powers.finish(pid)
 		p.down = true
+		run.fell(pid)
 		p.down_time = 0.0
 		_world().set_frozen(pid, true)
 		EventBus.player_defeated.emit(pid)
@@ -1063,7 +1091,7 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 	if foe.distance <= float(e.def.reach) and e.cooldown <= 0.0 and sight and e.blind <= 0.0:
 		if e.def.behavior == "chefe":
 			e.attack = "pancada" if foe.distance <= float(e.def.slam_radius) * 0.9 else "tiros"
-		_set_state(e, State.PREPARE, float(e.def.windup) * _rage(e))
+		_set_state(e, State.PREPARE, maxf(DungeonDifficulty.MIN_WINDUP, float(e.def.windup) * _rage(e)))
 		return
 	if e.def.behavior == "atirador" and sight:
 		if foe.distance < float(e.def.keep):

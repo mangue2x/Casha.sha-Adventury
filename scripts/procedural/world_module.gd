@@ -39,6 +39,8 @@ var interrupted: Dictionary = {}
 var _loading: Dictionary = {}  # host: quem ainda carrega a área atual
 var _held := false             # cliente: o anfitrião ainda espera alguém
 var _waited := 0.0
+## Dificuldade em curso, combinação em grupo e recordes.
+var difficulty := DifficultyManager.new(self)
 
 
 func _init() -> void:
@@ -55,12 +57,15 @@ func setup() -> void:
 	GameSession.register_handler("world.dodge", _on_dodge)
 	GameSession.register_handler("world.travel", _on_travel)
 	GameSession.register_handler("world.expedition", _on_expedition)
+	GameSession.register_handler("world.ready", _on_ready_answer)
 	GameSession.register_handler("world.abandon", _on_abandon)
 	GameSession.register_handler("world.enter", _on_enter)
 	GameSession.register_handler("world.exit", _on_exit)
 
 
 func enter_village(player_id: String, region_id: String, world_seed: int) -> void:
+	difficulty.choose("")
+	difficulty.proposal = {}
 	_seed = world_seed
 	map_seed = world_seed
 	map = _generate(region_id, "vila", map_seed)
@@ -74,7 +79,8 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 
 ## Leva todos os jogadores da sessão para a vila, os arredores ou uma
 ## masmorra nova.
-func travel_to(area: String) -> void:
+func travel_to(area: String, mode := "") -> void:
+	difficulty.choose(mode)
 	store_locations()
 	var region := map.region_id
 	var from_dungeon := map.area == "masmorra"
@@ -89,6 +95,7 @@ func travel_to(area: String) -> void:
 
 ## Leva o grupo de ônibus até a vila de outra região. Todos descem no terminal.
 func travel_region(region: String) -> void:
+	difficulty.choose("")
 	store_locations()
 	map_seed = _seed
 	map = _generate(region, SAFE_CHECKPOINT, map_seed)
@@ -102,10 +109,21 @@ func travel_region(region: String) -> void:
 
 ## Leva o grupo ao primeiro andar de uma expedição. A mesma semente refaz os
 ## mesmos andares.
-func start_expedition(id: String, from_seed := randi()) -> void:
+func start_expedition(id: String, from_seed := randi(), mode := "") -> void:
+	difficulty.choose(mode)
 	expedition_seed = from_seed
 	_begin_trip()
 	_open_floor(id, 1)
+
+
+## Abre a masmorra já combinada, na dificuldade escolhida. Só o host chama.
+func open_expedition(id: String, mode: String) -> void:
+	if difficulty.waiting():
+		difficulty.proposal["state"] = "partiu"
+	if DataRegistry.get_def("expeditions", id).get("classic", false):
+		travel_to("masmorra", mode)
+	else:
+		start_expedition(id, randi(), mode)
 
 
 func _open_floor(id: String, number: int) -> void:
@@ -133,7 +151,7 @@ func trip() -> Dictionary:
 	var def := dungeon.definition()
 	return {"name": def.get("name", "Ruínas de " + str(DataRegistry.get_def("regions", map.region_id).get("name", map.region_id))),
 		"floor": dungeon.floor_number, "floors": int(def.get("floors", 1)), "time": trip_time,
-		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe")}
+		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe"), "difficulty": difficulty.current.id}
 
 
 static func floor_seed(from_seed: int, number: int) -> int:
@@ -235,6 +253,8 @@ func leave() -> void:
 	_loading.clear()
 	map = null
 	interrupted = {}
+	difficulty.choose("")
+	difficulty.proposal = {}
 
 
 ## Estado do jogador no mundo. A interface só lê.
@@ -312,6 +332,7 @@ func tick(delta: float) -> void:
 			var speed := RUN_SPEED if a.run else WALK_SPEED
 			_move(a, a.dir * speed * a.speed_factor * a.boost * walk)
 	_explore()
+	difficulty.tick(dt)
 
 
 # --- Descobertas
@@ -503,6 +524,8 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	var to := str(intent.payload.get("to", ""))
 	if to in ["", "salao"] or near_exit(intent.player_id) != to:
 		return Intent.fail("too_far")
+	if to == "masmorra":
+		return Intent.fail("no_difficulty")  # a entrada pede uma dificuldade: world.expedition
 	if to == "descer":
 		# Quem caiu precisa ser levantado antes: ninguém desce carregado.
 		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen):
@@ -513,7 +536,8 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"area": map.area})
 
 
-## Começa uma expedição na entrada das ruínas. A semente é sempre do host.
+## Começa uma expedição na entrada das ruínas, sempre com uma dificuldade. A
+## semente é do host. Em grupo, vira uma proposta que todos precisam confirmar.
 func _on_expedition(intent: Dictionary) -> Dictionary:
 	if not _actors.has(intent.player_id):
 		return Intent.fail("not_in_world")
@@ -524,11 +548,24 @@ func _on_expedition(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_expedition")
 	if near_exit(intent.player_id) != "masmorra":
 		return Intent.fail("too_far")
-	if def.get("classic", false):
-		travel_to("masmorra")
-	else:
-		start_expedition(def.id)
-	return Intent.ok({"id": def.id})
+	var mode := str(intent.payload.get("difficulty", ""))
+	if not DungeonDifficulty.exists(mode):
+		return Intent.fail("no_difficulty")
+	if _actors.size() > 1 and intent.player_id != GameSession.local_player_id:
+		return Intent.fail("host_only")
+	if difficulty.waiting():
+		return Intent.fail("busy")
+	if difficulty.propose(intent.player_id, def.id, mode):
+		open_expedition(def.id, mode)
+	return Intent.ok({"id": def.id, "difficulty": mode, "waiting": difficulty.waiting()})
+
+
+## Um jogador confirma, ou não, a expedição proposta pelo anfitrião.
+func _on_ready_answer(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	var error := difficulty.answer(intent.player_id, intent.payload.get("id"), intent.payload.get("yes"))
+	return Intent.ok() if error == "" else Intent.fail(error)
 
 
 ## Encerra a expedição pelo menu. Vale a regra da saída das ruínas: o grupo sai
@@ -584,7 +621,7 @@ func net_area() -> Dictionary:
 	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
-		"rooms_before": rooms_before, "interrupted": interrupted}
+		"rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
 
 
 ## Retorna true quando o mapa mudou.
@@ -592,6 +629,8 @@ func apply_area(data: Dictionary) -> bool:
 	if data.is_empty():
 		map = null
 		interrupted = {}
+		difficulty.choose("")
+		difficulty.proposal = {}
 		_actors.clear()
 		_loading.clear()
 		_held = false
@@ -608,6 +647,7 @@ func apply_area(data: Dictionary) -> bool:
 	explored = data.explored
 	rooms_before = data.rooms_before
 	interrupted = data.interrupted
+	difficulty.choose(data.difficulty)
 	for i: int in data.rooms.size():
 		var room: Dictionary = (map as DungeonMap).rooms[i]
 		room.closed = data.rooms[i][0]

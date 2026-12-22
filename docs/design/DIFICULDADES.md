@@ -1,0 +1,32 @@
+# Dificuldades das masmorras
+
+Cerveja (leve), Vinho (intermediária) e Destilado (extrema). A escolha é obrigatória e vem antes de o andar ser gerado.
+
+## Onde mexer
+
+| O quê | Onde |
+|---|---|
+| Números de cada dificuldade | `data/difficulty/<id>.tres` |
+| Aumento por jogador e tetos | `data/balance.json`, `inimigos` |
+| Pesos do rank e moedas da conclusão | `data/balance.json`, `ranque` |
+| Recurso e ajuste das criaturas | `scripts/procedural/dungeon_difficulty.gd` |
+| Combinação em grupo e recordes | `scripts/procedural/difficulty_manager.gd` |
+| Desempenho e nota | `scripts/combat/dungeon_run.gd` |
+| Telas | `scenes/menus/DifficultySelection.tscn`, `scripts/ui/difficulty_selection.gd`, `scripts/ui/result_panel.gd` |
+| Cartas | `assets/ui/difficulty/` |
+
+## Como funciona
+
+1. `world.expedition {id, difficulty}` sem dificuldade válida falha com `no_difficulty`. `world.travel` para a masmorra também.
+2. Sozinho, a masmorra abre na hora. Em grupo, só o anfitrião escolhe, `difficulty.proposal` vai pela rede e cada um responde com `world.ready {id, yes}`. A proposta acaba em 30 segundos ou se o grupo sair dos arredores.
+3. `spawn_enemy` usa uma cópia da definição ajustada por `DungeonDifficulty.tune()`. O arquivo de criaturas nunca muda.
+4. O aumento por jogador multiplica à parte, até `party_max`, e uma sala tem no máximo `room_max` criaturas comuns.
+5. Fora da entrada (vila, arredores e testes), vale a dificuldade neutra, sem id e com tudo em 100%.
+
+## Rank
+
+Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por queda (até 40) e 1 a cada 15 segundos além de 5 minutos por andar (até 20). S pede 90, A 75, B 55 e C 35. A dificuldade não entra na conta: ela muda a quantidade de prêmio.
+
+## Ainda falta
+
+Elites com modificadores, golpes e fases dos chefes por dificuldade, armadilhas, salas de sobrevivência e prêmios cosméticos.

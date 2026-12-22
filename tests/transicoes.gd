@@ -129,6 +129,9 @@ func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
 	if exit == "masmorra":
 		_check(_scene().dialogue is ExpeditionPanel, "não abriu a escolha da expedição")
 		_scene().dialogue.chosen.emit(expedition)
+		_check(_scene().dialogue is DifficultySelection and _world.map.area == "arredores", "não pediu a dificuldade")
+		_scene().dialogue.select("vinho")
+		_scene().dialogue.confirm()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var stick := InputEventKey.new()
@@ -285,6 +288,12 @@ func _play_amigo() -> void:
 		_check(not _world.actor(_pid).is_empty(), "sem personagem no mundo")
 		if visit == 0:
 			for area: String in ["arredores", "masmorra", "vila"]:
+				if area == "masmorra":
+					if _scene().inventory != null:  # a escolha da classe ainda aberta segura o convite
+						_scene().inventory.close()
+					await _until(func() -> bool: return _world.difficulty.waiting() and _scene().dialogue != null, "convite da expedição")
+					_photo("convite_expedicao")
+					_scene()._answer_proposal(true)
 				await _until(_is_playing_in.bind(area), area)
 				_check_area()
 		await _until(_is_in_lobby, "salão")

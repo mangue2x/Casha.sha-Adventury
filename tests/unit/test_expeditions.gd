@@ -133,7 +133,7 @@ func test_entrance_rules() -> void:
 	_put(pid, _mod("world").map.exits.vila)
 	check_eq(_send(pid, "world.expedition", {"id": "ruinas_fumaca"}).get("error"), "too_far")
 	_put(pid, _mod("world").map.exits.masmorra)
-	check(_send(pid, "world.expedition", {"id": "ruinas_antigas"}).ok, "não abriu as ruínas antigas")
+	check(_send(pid, "world.expedition", {"id": "ruinas_antigas", "difficulty": "vinho"}).ok, "não abriu as ruínas antigas")
 	check_eq(_map().expedition, "", "a campanha perdeu a masmorra dela")
 	check_eq(_mod("world").near_exit(pid), "")
 	_leave()
@@ -144,7 +144,7 @@ func test_whole_expeditions() -> void:
 	for def: Dictionary in _expeditions():
 		var pid := _arrive()
 		var combat := _mod("combat")
-		check(_send(pid, "world.expedition", {"id": def.id}).ok, def.id)
+		check(_send(pid, "world.expedition", {"id": def.id, "difficulty": "vinho"}).ok, def.id)
 		combat.tick(0.0)
 		var picks := 0
 		for number: int in [1, 2, 3]:
@@ -257,6 +257,7 @@ func test_scene_shows_the_expedition() -> void:
 	check(scene.dialogue == null, "Voltar não fechou")
 	scene.interact()
 	scene.dialogue.chosen.emit("templo_gosma")
+	scene.dialogue.confirm()
 	scene._process(0.016)
 	check("Templo da Gosma: andar 1" in scene._info.text, scene._info.text)
 	_put(pid, _map().exits.arredores)

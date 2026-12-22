@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DungeonDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/procedural/dungeon_difficulty.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "destilado"
+color = Color(1.0, 0.4549, 0.4549, 1)
+title = "Destilado"
+grade = "Extremo"
+text = "Enfrente hordas de elite, chefes transformados e as versões mais perigosas da masmorra."
+enemy_hp = 1.8
+enemy_damage = 1.5
+enemy_speed = 1.15
+enemy_count = 1.4
+windup = 0.85
+boss_hp = 2.0
+elite_pct = 30.0
+attackers = 3
+aggression = 0.15
+reaction = 0.8
+skill = 1.35
+xp = 2.0
+coins = 2.0
+materials = 1.75
