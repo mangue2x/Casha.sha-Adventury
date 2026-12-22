@@ -1,5 +1,5 @@
 extends TestCase
-## Módulo 06: energia de combate e efeitos próprios das armas do arsenal.
+## Módulo 06: custo em Alcoolismo e efeitos próprios das armas do arsenal.
 
 var _seq := 0
 
@@ -53,18 +53,25 @@ func _fly(seconds: float) -> void:
 		_combat()._tick_shots(0.05)
 
 
-func test_energy_comes_back_alone_and_is_not_alcoholism() -> void:
+func test_every_weapon_has_its_four_stats() -> void:
+	for w in DataRegistry.list_defs("weapons"):
+		check(float(w.cost) >= 0.0 and float(w.cost) <= 10.0, "%s gasta %s" % [w.id, w.cost])
+		check(float(w.crit_pct) > 0.0 and float(w.crit_pct) <= 100.0, "%s sem crítico" % w.id)
+		check(float(w.interval) > 0.0 and float(w.damage) > 0.0, "%s sem velocidade ou dano" % w.id)
+		var text := ForgePanel.weapon_text(w)
+		for stat: String in ["Dano ", "Velocidade ", "Crítico %d%%" % int(w.crit_pct), "Alcoolismo gasto %d" % int(w.cost)]:
+			check(stat in text, "a ficha de %s não mostra %s" % [w.id, stat])
+
+
+func test_attacks_spend_alcoholism_that_does_not_come_back_alone() -> void:
 	var pid := _enter("pistola_pesada")
 	var p: Dictionary = _combat().player(pid)
-	var drunk: float = p.alcoholism
 	_combat()._attack(pid, {})
-	check_eq([p.energy, p.alcoholism], [p.max_energy - 3.0, drunk])
-	p.energy = 0.0
-	p.alcoholism = 0.0
+	check_eq(p.alcoholism, p.max_alcoholism - 3.0)
+	check(not p.has("energy"), "sobrou a energia separada")
 	for i in 20:
 		_combat().tick(0.05)
-	check(absf(p.energy - float(DataRegistry.get_def("balance", "combate").energy_per_s)) < 0.01, str(p.energy))
-	check_eq(p.alcoholism, 0.0)
+	check_eq(p.alcoholism, p.max_alcoholism - 3.0)
 	_leave()
 
 
@@ -72,7 +79,7 @@ func test_one_attack_charges_once() -> void:
 	for entry: Array in [["escopeta_de_energia", 6, 4.0], ["disparador_de_rajada", 3, 3.0], ["pistola_dupla", 2, 2.0]]:
 		var pid := _enter(entry[0])
 		_combat()._attack(pid, {})
-		check_eq([_combat().shots.size(), _combat().player(pid).max_energy - _combat().player(pid).energy], [entry[1], entry[2]], entry[0])
+		check_eq([_combat().shots.size(), _combat().player(pid).max_alcoholism - _combat().player(pid).alcoholism], [entry[1], entry[2]], entry[0])
 		_leave()
 
 
@@ -148,7 +155,7 @@ func test_summons_fight_alone_and_end() -> void:
 		check_eq([_combat().tricks.allies.size(), _combat().shots.size()], [1, 0], id)
 		_fly(2.0)
 		check(e.hp < 1000, id + " não atacou")
-		_combat().player(pid).energy = 30.0
+		_combat().player(pid).alcoholism = 100.0
 		_combat()._attack(pid, e)
 		check_eq(_combat().tricks.allies.size(), 1, id + " juntou duas")
 		_fly(15.0)

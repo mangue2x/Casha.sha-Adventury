@@ -21,7 +21,8 @@ const ATTACK_ANIM := 0.3
 const ELITE_LEVELS := 3         # níveis a mais do elite de uma expedição
 const INSTINCT_TIME := 4.0
 const INSTINCT_MAX := 3
-## Sem energia para atacar, a arma vira porrete: fraca, mas ninguém trava.
+const MAX_COST := 10             # Alcoolismo que uma arma pode gastar por ataque
+## Sem Alcoolismo para atacar, a arma vira porrete: fraca, mas ninguém trava.
 const BUTT := {"kind": "corpo", "damage": 1, "cost": 0, "strength": 0, "range": 26, "interval": 0.8,
 	"arc": 90, "knockback": 6, "crit_stun": 0, "element": "", "ring": false, "slow": 0, "hold": 0, "pull": 0}
 
@@ -110,13 +111,13 @@ func weapon(player_id: String) -> Dictionary:
 	return classes.shape(player_id, w)
 
 
-## Arma do próximo golpe: a da mão ou, sem energia, a coronhada.
+## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
 func _striking_weapon(pid: String) -> Dictionary:
 	var w := weapon(pid)
 	var farther := specs.mod(pid, "range_pct")
 	if farther > 0.0 and w.kind == "projetil":
 		w = w.merged({"range": float(w.range) * (1.0 + farther / 100.0)}, true)
-	if float(w.cost) > _players[pid].energy:
+	if float(w.cost) > _players[pid].alcoholism:
 		w = w.merged(BUTT, true)
 	var longer := perks.range_mult(pid, w)
 	return w if longer == 1.0 else w.merged({"range": float(w.range) * longer}, true)
@@ -341,7 +342,6 @@ func _new_player(pid: String) -> Dictionary:
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0,
-		"energy": float(_rules().energy), "max_energy": int(_rules().energy),
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank())
 
 
@@ -476,7 +476,6 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.since_attack += dt
 	p.instinct_left -= dt
 	p.parry_left = maxf(0.0, p.parry_left - dt)
-	p.energy = minf(p.max_energy, p.energy + float(_rules().energy_per_s) * dt)
 	if p.instinct_left <= 0.0:
 		p.instinct = 0
 	perks.tick_player(pid, p, dt)
@@ -534,9 +533,9 @@ func _pick_target(pid: String) -> Dictionary:
 func _attack(pid: String, target: Dictionary) -> void:
 	var p: Dictionary = _players[pid]
 	var w := _striking_weapon(pid)
-	p.energy -= float(w.cost)
+	p.alcoholism -= float(w.cost)
 	if w.cost == 0 and float(weapon(pid).cost) > 0.0:
-		notice(_world().actor(pid).position, "Sem energia!")
+		notice(_world().actor(pid).position, "Sem Alcoolismo!")
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
@@ -646,7 +645,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e) * perks.weapon_mult(pid, w)
 	if e.hp == e.max_hp:
 		raw *= 1.0 + _character().trait_of(pid, "first_hit_pct") / 100.0
-	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.get("crit_pct", 0))
+	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.crit_pct)
 	p.sure_crit = false
 	if crit:
 		raw *= perks.crit_mult(pid, float(rules.crit_mult))
@@ -1315,7 +1314,7 @@ func net_state() -> Dictionary:
 		out.players[pid] = [p.hp, p.max_hp, p.down, p.attack_left, p.since_attack, p.attack_dir, p.target, p.down_time,
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
-			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.energy, p.max_energy, p.power_time, p.zone_px]
+			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen])
@@ -1340,7 +1339,7 @@ func net_apply(data: Dictionary) -> void:
 			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
-			"energy": p[26], "max_energy": p[27], "power_time": p[28], "zone_px": p[29]}
+			"power_time": p[26], "zone_px": p[27]}
 	skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
 	tricks.net_apply(data.allies)
 	blessings.offer = data.offer
@@ -1429,7 +1428,6 @@ func _on_use(intent: Dictionary) -> Dictionary:
 					p.hp = float(p.max_hp)
 					p.shield = float(p.max_shield)
 					p.alcoholism = float(p.max_alcoholism)
-					p.energy = float(p.max_energy)
 		_:
 			return Intent.fail("too_far")
 	feature.used = true
@@ -1487,6 +1485,8 @@ func _character() -> GameModule:
 func self_test() -> PackedStringArray:
 	var errs := PackedStringArray()
 	for w in DataRegistry.list_defs("weapons"):
+		if float(w.cost) < 0.0 or float(w.cost) > MAX_COST or float(w.crit_pct) <= 0.0 or float(w.crit_pct) > 100.0:
+			errs.append("arma %s com Alcoolismo ou crítico fora do limite" % w.id)
 		if not ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite):
 			errs.append("arma %s sem sprite" % w.id)
 		for folder: String in ["corpo", "efeito"] if w.get("art", "") == "corpo" else ["ataque"]:

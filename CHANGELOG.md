@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.92.0 — Tudo junto e estatísticas das armas
+
+- Entram juntos na `main`: Fusão Arcana, arsenal, menu e pausa, perks das expedições e Evoluir Habilidades.
+- As armas têm quatro estatísticas: Alcoolismo gasto (de 0 a 10), velocidade de ataque, dano e taxa de crítico. Aparecem na Forja do salão, na ferraria, na ficha das armas fundidas e nas trocas.
+- O ataque gasta Alcoolismo. A energia de combate da v0.91.0 e a barra dela saíram. O Alcoolismo não volta sozinho: elixires, vitórias e a fonte recuperam.
+- Todas as 191 armas têm taxa de crítico própria, somada à do personagem.
+- Evoluir Habilidades abre na tecla H; K continua sendo a habilidade da arma. No celular, é a seta ao lado das poções. O menu também abre Evoluir Habilidades e, nas expedições, Perks ativas.
+- Ajustes da junção: as perks de moedas e de materiais valem para o que as criaturas deixam, e as de moedas podem aparecer para qualquer personagem; as perks de tiro valem para as armas novas; os botões de toque diminuem quando não cabem ao lado do analógico.
+- `PROTOCOL_VERSION` 12: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Limitação: as taxas de crítico são provisórias. Falta testar em celular e em dois aparelhos.
+
 ## v0.91.0 — O arsenal
 
 - 129 armas novas com a arte do kit: 51 de iniciante, 16 básicas, 12 disparadores, 16 improvisadas, 16 especiais e 18 regionais. O jogo passa a ter 191 com os punhos.

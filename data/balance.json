@@ -50,9 +50,7 @@
       "shield_per_s": 1,
       "kill_alcoholism": 15,
       "drink_alcoholism": 30,
-      "help_s": 3,
-      "energy": 30,
-      "energy_per_s": 2.5
+      "help_s": 3
     },
     {
       "id": "alquimia",

@@ -302,7 +302,7 @@ Nv3–Nv5 de cada uma: ⚖️ a detalhar depois do primeiro teste jogável.
 
 ### 12.5 Armas e maestria
 
-Corpo a corpo não gasta Alcoolismo; distância e mágicas gastam por disparo. Desde a v0.91.0 esse gasto sai da energia de combate (ver ARSENAL.md). Dano em corações (½ = meio coração).
+Corpo a corpo não gasta Alcoolismo; distância e mágicas gastam por disparo. No arsenal, algumas armas corpo a corpo também gastam (ver ARSENAL.md). Dano em corações (½ = meio coração).
 
 | Categoria | Dano | Cadência | Alcance | Alcoolismo/disparo | Traço |
 |---|---|---|---|---|---|

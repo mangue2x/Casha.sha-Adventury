@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.91.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.92.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -87,8 +87,8 @@ para 1 coração.
   inteira assim. Punhos evoluem em cinco níveis, com vitórias e aulas do Mestre de Lutas.
 - **Classes de combate:** nove, escolhidas na vila, com bônus nas armas do domínio.
 - **Combate:** 191 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
-  e dez especializações com passiva e técnica. As armas gastam energia, que volta
-  sozinha, e as técnicas gastam Alcoolismo. O nível máximo é 50.
+  e dez especializações com passiva e técnica. Cada arma tem Alcoolismo gasto (0 a 10), velocidade
+  de ataque, dano e taxa de crítico. O nível máximo é 50.
 - **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
   para descobrir, misturas caóticas e um grimório de receitas.
 - **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
@@ -96,8 +96,10 @@ para 1 coração.
   andar, guardam o Obelisco Rabugento da campanha.
 - **Perks:** a cada dois andares o grupo escolhe um de três elixires mágicos, com bônus que
   duram até o fim da expedição. São 86 perks, algumas com penalidade.
-- **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. As
-  torres, a ferraria, o mercado e o armazém ainda não abriram.
+- **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. A
+  ferraria e o armazém estão abertos; as torres e o mercado, ainda não.
+- **Ferraria:** comprar, fabricar, fundir, vender, reparar e desmontar armas, com o minigame da forja.
+- **Evoluir Habilidades:** doze aprimoramentos permanentes, com um ponto a cada cinco níveis.
 - **Pesca e comida:** cinco peixes para pescar no lago, vender ou cozinhar em cinco receitas.
 - **Missões e Primordial:** seis missões na vila. *O Último Cuscuz*, dada por Dona Zefinha,
   traz o Primordial Brask, que segue e luta ao seu lado.
@@ -117,9 +119,9 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 - As outras regiões, chefes, missões e Primordiais. Por enquanto só dá para
   conquistar um Primordial.
-- Os desafios das torres e os balcões da ferraria, do mercado e do armazém.
+- Os desafios das torres e o balcão do mercado.
 - Os golpes próprios dos chefes das expedições, salas secretas, comerciante e armadilhas.
-- Sons (hoje só a Mão Leve toca música), compra e venda e troca de itens entre jogadores.
+- Sons (hoje só a Mão Leve toca música).
 - Busca automática de salas no Wi-Fi.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
 - Testar a cooperação em dois aparelhos. Ela já passa no teste automático com dois jogos
@@ -149,7 +151,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.91.0 são 275 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.92.0 são 333 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

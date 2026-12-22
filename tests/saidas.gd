@@ -58,7 +58,8 @@ func _results() -> void:
 func _create(lineage: String, hero: String) -> void:
 	await super(lineage, hero)
 	GameSession.request("combat.set_class", {"id": ""}, func(r: Dictionary) -> void:
-		_check(r.ok, "classe"))
+		_check(r.ok, "classe")
+		_save.checkpoint())
 
 
 func _coins(pid: String) -> int:
@@ -173,7 +174,9 @@ func _play_anfitriao() -> void:
 	_character.sheet(friend).progression.coins = 5
 	await _wait(0.5)
 	# O menu aberto no anfitrião não congela o amigo.
+	await _until(func() -> bool: return not _world.waiting(), "amigo carregou")
 	await _press("menu")
+	_check(_scene().menu != null, "o menu não abriu com a sala aberta: %s" % [[_world.waiting(), Transitions.busy, _scene().inventory, _scene().dialogue]])
 	var there: Vector2 = _world.actor(friend).position
 	await _until(func() -> bool: return _world.actor(friend).position.distance_to(there) > 10.0, "amigo andou com o meu menu aberto")
 	_check(_scene().menu != null, "o menu fechou sozinho")

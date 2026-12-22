@@ -6,7 +6,7 @@
   "entries": [
     {"id": "alvo", "text": "Toque numa criatura para fazer dela o seu alvo."},
     {"id": "esquiva", "text": "A esquiva vai para onde você anda ou, parado, olha."},
-    {"id": "coronhada", "text": "Sem energia, a arma vira porrete. Espere recarregar."},
+    {"id": "coronhada", "text": "Sem Alcoolismo, a arma vira porrete. Beba um elixir."},
     {"id": "visao", "text": "Árvores e paredes tapam a visão das criaturas. Use isso."},
     {"id": "coleta", "text": "Os arredores têm todos os ingredientes da alquimia.", "in": ["salao", "vila", "arredores"]},
     {"id": "elixires", "text": "Só dois elixires fazem efeito ao mesmo tempo."},

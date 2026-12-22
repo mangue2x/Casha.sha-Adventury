@@ -545,6 +545,11 @@ static func damage_text(points: float) -> String:
 	return String.num(points / 2.0, 2).replace(".", ",")
 
 
+## Velocidade de ataque, em golpes por segundo.
+static func pace_text(w: Dictionary) -> String:
+	return ("%.1f/s" % (1.0 / float(w.interval))).replace(".", ",")
+
+
 static func skill_text(s: Dictionary) -> String:
 	var kinds := PackedStringArray(s.elements.map(func(e: String) -> String: return DataRegistry.get_def("elements", e).name))
 	return "%s%s. %s%s" % ["Ativa" if s.active else "Passiva", "" if kinds.is_empty() else ", " + " e ".join(kinds), s.text,
@@ -553,9 +558,10 @@ static func skill_text(s: Dictionary) -> String:
 
 ## Ficha de uma arma fundida.
 static func fused_text(w: Dictionary) -> String:
+	var look: Dictionary = ModuleRegistry.get_module("forge").stats(w)
 	var lines := PackedStringArray(["%s   Rank %s (%s%%)" % [DataRegistry.get_def("forge_rarities", w.rarity).name, w.rank, ("%+.1f" % float(w.quality)).replace(".", ",")],
 		"Base: %s" % DataRegistry.get_def("weapons", w.def_id).name,
-		"Dano %s" % damage_text(w.damage),
+		"Dano %s   Velocidade %s   Crítico %d%%   Alcoolismo gasto %d" % [damage_text(w.damage), pace_text(look), int(look.crit_pct), int(look.cost)],
 		"Durabilidade %d/%d (%s)" % [ceili(float(w.durability)), int(w.max_durability), SmithTrade.condition(w).to_lower()]])
 	if SmithTrade.is_broken(w):
 		lines.append("Quebrada: causa só %d%% do dano até o conserto." % int(float(DataRegistry.get_def("balance", "ferraria").broken_mult) * 100.0))
@@ -591,9 +597,9 @@ static func weapon_text(w: Dictionary, other := {}) -> String:
 	lines.append("Dano %s%s" % [damage_text(damage),
 		"" if other.is_empty() else versus % damage_text(float(other.damage) * int(other.pellets))])
 	lines.append("Alcance %d%s" % [int(w.range), "" if other.is_empty() else versus % int(other.range)])
-	lines.append("Um golpe a cada %.2f s%s" % [float(w.interval), "" if other.is_empty() else versus % ("%.2f s" % float(other.interval))])
-	if int(w.cost) > 0:
-		lines.append("Gasta %d de energia" % int(w.cost))
+	lines.append("Velocidade %s%s" % [pace_text(w), "" if other.is_empty() else versus % pace_text(other)])
+	lines.append("Crítico %d%%%s" % [int(w.crit_pct), "" if other.is_empty() else versus % ("%d%%" % int(other.crit_pct))])
+	lines.append("Alcoolismo gasto %d%s" % [int(w.cost), "" if other.is_empty() else versus % int(other.cost)])
 	return "\n".join(lines)
 
 

@@ -111,6 +111,18 @@ func _ready() -> void:
 	scene.inventory.show_tab("Cozinhar")
 	await _shot("balcao_cozinhar")
 	scene.inventory.close()
+	scene.enter_place("ferraria")
+	await _shot("ferraria_comprar")
+	scene.inventory.close()
+	scene.open_menu()
+	await get_tree().create_timer(0.4).timeout
+	await _shot("menu_vila")
+	scene.menu.close()
+	scene._touch.show()
+	scene._skill.show()
+	scene._tech.show()
+	await _shot("botoes_toque")
+	scene._refresh_touch()
 	world.travel_to("arredores")
 	await _shot("arredores")
 	await _map_shot("mapa_arredores")
@@ -264,7 +276,7 @@ func _shoot_arsenal(world: GameModule, combat: GameModule, pid: String) -> void:
 			foe = combat.enemies[combat.spawn_enemy("golem", world.actor(pid).position + offset)]
 		combat.tricks.reset()
 		world.actor(pid).facing = "left"
-		combat.player(pid).energy = 30.0
+		combat.player(pid).alcoholism = 100.0
 		combat.player(pid).cooldown = 0.0
 		combat._attack(pid, foe)
 		await get_tree().create_timer(0.9 if DataRegistry.get_def("weapons", id).has("summon") else 0.2).timeout

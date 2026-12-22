@@ -57,7 +57,7 @@ tipo de arma. Os bonecos dizem o dano e o ritmo de cada golpe, para experimentar
 ## 5. Armas novas ✅
 
 129 armas com a arte do kit enviado, em `data/weapons.json`. Dano, preço, nível e intervalo são provisórios ❓,
-menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e a energia de cada arma).
+menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e o custo de cada arma).
 
 | Grupo | Quantas | De onde vêm |
 |---|---|---|
@@ -70,15 +70,15 @@ menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e a e
 
 - Pexera de Seu Toin: missão "Pé na estrada". Colher de Dona Zefinha: missão da horta. Quem já terminou recebe a receita.
 - Lâmina da Guilda e Martelo do Mestre Ferreiro são de Woodlist Old Town, que ainda não existe no jogo ❓. Por enquanto, vêm por pergaminho.
-- Disparadores: os 12 com arte no kit, com o nome e a energia da última lista ❓.
+- Disparadores: os 12 com arte no kit, com o nome e o custo da última lista ❓.
 - As categorias `escudos` e `totens` são novas. O Guardião domina a primeira e o Invocador, a segunda.
 
-### Energia de combate ❓
+### Estatísticas da arma
 
-- Reserva de 30, volta 2,5 por segundo (`combate` em `data/balance.json`). Não tem relação com o Alcoolismo.
-- O custo é por ataque: um leque ou uma rajada gasta uma vez só.
-- Sem energia, a arma vira porrete, como antes acontecia sem Alcoolismo.
-- As técnicas das especializações continuam gastando Alcoolismo.
+- Alcoolismo gasto por ataque (`cost`, de 0 a 10), velocidade (`interval`), dano (`damage`) e taxa de crítico (`crit_pct`).
+- O custo é por ataque: um leque ou uma rajada gasta uma vez só. Sai da mesma reserva das técnicas.
+- Sem Alcoolismo, a arma vira porrete. Ele volta com elixires, vitórias e fontes, nunca sozinho.
+- O crítico da arma soma ao do personagem. Os valores são provisórios: partem da categoria (adagas e arcos no alto, martelos e escudos embaixo), com ajuste por raridade, velocidade e número de projéteis ❓.
 
 ### Efeitos próprios
 

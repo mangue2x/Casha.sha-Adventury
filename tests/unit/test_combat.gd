@@ -171,15 +171,14 @@ func test_shield_takes_damage_first_and_comes_back() -> void:
 	_leave()
 
 
-func test_shots_spend_energy() -> void:
+func test_shots_spend_alcoholism() -> void:
 	var pid := _enter("besta")
 	var p: Dictionary = _combat().player(pid)
 	var eid: String = _combat().spawn_enemy("golem", _pos(pid) + Vector2(-70, 0))
 	_combat().enemies[eid].hp = 100000
 	_combat().tick(0.05)
-	check_eq([_combat().shots.size(), p.energy], [1, p.max_energy - 2.0], "o tiro custa 2")
+	check_eq([_combat().shots.size(), p.alcoholism], [1, p.max_alcoholism - 2.0], "o tiro custa 2")
 	_combat().shots.clear()
-	p.energy = 1.0
 	p.alcoholism = 1.0
 	p.cooldown = 0.0
 	_combat().enemies[eid].pos = _pos(pid) + Vector2(-20, 0)
