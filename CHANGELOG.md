@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.98.0 — Arcade e interações do cenário
+
+- Arcade aberto na Vila Inicial e em Igarasselva, com salão, música própria, NPCs, quadro de recordes e estante de conquistas.
+- Oito minijogos de habilidade: Pescaria Cronometrada, Corrida de Aratus, Memória, Acerte o Alvo, Labirinto, Reflexos, Ritmo e Corrida de Obstáculos. Funcionam no teclado e no toque.
+- Jogar é de graça. Não há aposta, depósito nem perda de moeda. Bronze, prata e ouro pagam 10, 20 e 40 moedas, uma vez cada por jogo.
+- Oito títulos, cinco decorações para o salão e dois acessórios de pet, liberados por conquista. O título escolhido aparece sobre o personagem na vila.
+- Nas vilas: sentar em bancos, deitar na rede, puxar água do poço, apagar e acender lampiões, colher caju e açaí, ler placas, ver o mapa da linha no terminal, bater em portas fechadas e achar coisas escondidas. Lourdes e Tião, passageiros, conversam nos terminais.
+- A casa da Dona Zefinha abre por dentro: cama, livros e gavetas.
+- `PROTOCOL_VERSION` 18: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Provisórios: pontos de cada medalha, moedas, conquistas, nomes dos NPCs novos e o que cada fruta dá. O salão maior fica para Woodlist. Na dupla, quem entra num cômodo não vê o amigo lá dentro. Ainda não foi testado em celular.
+
 ## v0.97.0 — Pets e Casa dos Companheiros
 
 - Pets acompanham o jogador numa vaga própria, separada da do Primordial, e ajudam menos do que ele.

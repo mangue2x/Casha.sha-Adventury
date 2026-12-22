@@ -33,6 +33,7 @@ const LAKE := preload("res://assets/vila/pesca/lago.png")
 ## Peças com mais de um quadro: [quadros, quadros por segundo]. Sem velocidade, o
 ## quadro é escolhido pelo mapa.
 const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], "detalhes": [7, 0], "cerca": [4, 0],
+	"poco": [2, 0], "cajueiro": [2, 0], "acaizeiro": [2, 0],
 	"horta": [4, 0], "boneco_treino": [2, 0], "pesca/plantas_lago": [4, 0]}
 ## Fumaça das chaminés, a partir do canto superior esquerdo da construção.
 const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
@@ -132,6 +133,9 @@ var _companions: GameModule = ModuleRegistry.get_module("companions")
 var _pets: GameModule = ModuleRegistry.get_module("pets")
 var _pet_nodes: Dictionary = {}  # player_id -> PetView
 var _pet_pad: TouchScreenButton
+var _scenery: GameModule = ModuleRegistry.get_module("scenery")
+var _arcade: GameModule = ModuleRegistry.get_module("arcade")
+var _spot_nodes: Dictionary = {}  # ponto de data/spots.json -> Sprite2D
 var _quests: GameModule = ModuleRegistry.get_module("quests")
 var _network: GameModule = ModuleRegistry.get_module("network")
 var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
@@ -378,6 +382,7 @@ func _process(delta: float) -> void:
 	_combat.tick(delta)
 	_companions.tick(delta)
 	_pets.tick(delta)
+	_scenery.tick(delta)
 	_transport.tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
@@ -479,6 +484,8 @@ func interact() -> void:
 			enter_place(target.place)
 		"carinho":
 			_cuddle()
+		"cenario":
+			_use_spot(target.spot)
 		"treino":
 			_hit_dummy(target.dummy)
 		"trocar":
@@ -699,6 +706,9 @@ func enter_place(id: String) -> void:
 	if place.kind == _pets.PLACE_KIND:
 		_open_page(PetsPanel.new())
 		return
+	if DataRegistry.has_def("rooms", id):
+		_open_page(RoomPanel.create(id))
+		return
 	if place.kind == "alquimia":
 		open_inventory()
 		return
@@ -711,7 +721,116 @@ func enter_place(id: String) -> void:
 	if place.kind == "pesca":
 		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
 		return
+	_knock(id)
 	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
+
+
+## Bater numa porta fechada: a construção treme e todos ouvem.
+func _knock(id: String) -> void:
+	GameSession.request("scenery.knock")
+	var door := VillageMap.center_of(_world.map.places[id])
+	for b in _buildings:
+		var width := b.texture.get_width() / float(b.hframes)
+		if absf(b.position.x + width / 2.0 - door.x) < width / 2.0 and absf(b.position.y - door.y) < 24.0:
+			_wobble(b)
+			return
+
+
+func _wobble(node: Node2D) -> void:
+	var home := node.position
+	var t := node.create_tween()
+	for step: float in [1.0, -1.0, 1.0, 0.0]:
+		t.tween_property(node, "position", home + Vector2(step, 0), 0.05)
+
+
+## Usa um ponto do cenário e mostra o que aconteceu.
+func _use_spot(spot: Dictionary) -> void:
+	if spot.kind == "mapa":
+		open_map()
+		map_panel.show_tab("mundo")
+		return
+	GameSession.request("scenery.use", {"spot": spot.id}, func(r: Dictionary) -> void:
+		if not r.ok:
+			toast("Sua bolsa não cabe mais disso." if r.error == "full" else "Agora não dá.")
+			return
+		var node: Sprite2D = _spot_nodes.get(spot.id)
+		match r.changes.kind:
+			"placa":
+				_wobble(node)
+				_open_panel("Placa", spot.text, [["Fechar", _close_dialogue]])
+			"poco":
+				var t := node.create_tween()
+				t.tween_property(node, "frame", 1, 0.0)
+				t.tween_interval(0.7)
+				t.tween_property(node, "frame", 0, 0.0)
+				_open_panel("Poço", spot.lines[randi() % spot.lines.size()], [["Fechar", _close_dialogue]])
+			"fruta":
+				_wobble(node)
+				toast("%s! +%d %s" % [spot.fruit, r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])
+			"segredo":
+				_open_panel("Achou! +%d moedas" % r.changes.coins, spot.text, [["Fechar", _close_dialogue]])
+	)
+
+
+## Liga cada ponto à peça que está desenhada no lugar dele.
+func _find_spots() -> void:
+	_spot_nodes.clear()
+	for spot: Dictionary in _scenery.spots():
+		var base: Vector2 = _scenery.base_of(spot)
+		if spot.kind == "segredo":
+			var shine := Sprite2D.new()
+			shine.texture = load(VILLAGE_ART % "brilho")
+			shine.hframes = 4
+			shine.position = base
+			shine.hide()
+			_objects.add_child(shine)
+			_spot_nodes[spot.id] = shine
+			continue
+		var reach := 12.0
+		for node in _objects.get_children():
+			if node is Sprite2D and node.texture != null:
+				var foot: Vector2 = node.position + Vector2(node.texture.get_width() / float(node.hframes) / 2.0, 0)
+				if not node.centered and foot.distance_to(base) < reach:
+					reach = foot.distance_to(base)
+					_spot_nodes[spot.id] = node
+
+
+func _draw_scenery() -> void:
+	var me: Vector2 = _world.actor(_pid).position
+	for id: String in _spot_nodes:
+		var node: Sprite2D = _spot_nodes[id]
+		match _scenery.def(id).kind:
+			"lampiao":
+				var lit: bool = not _scenery.dark.has(id)
+				node.modulate = Color.WHITE if lit else Color(0.42, 0.42, 0.58)
+				for glow in node.get_children():
+					glow.visible = lit and Settings.value("lights")
+			"fruta":
+				node.frame = 1 if _scenery.picked.has(id) else 0
+			"segredo":
+				node.visible = me.distance_to(node.position) < 56.0 and not _scenery.found(_pid, id)
+				node.frame = int(_time * 5.0) % 4
+	_pose(_player)
+	for pid: String in _friends:
+		_pose(_friends[pid])
+
+
+## Sentado no banco ou deitado na rede. Também põe o título junto do nome.
+func _pose(view: PlayerView) -> void:
+	view.rotation = 0.0
+	# O meu título só aparece parado, para não tapar o caminho.
+	var still: bool = view.pid != _pid or _world.actor(_pid).dir == Vector2.ZERO
+	view.show_title(_arcade.title_of(view.pid) if still and _world.map.area == "vila" and not _scenery.poses.has(view.pid) else "")
+	if not _scenery.poses.has(view.pid):
+		return
+	var spot: Dictionary = _scenery.def(_scenery.poses[view.pid].spot)
+	view.position = _scenery.base_of(spot) + Vector2(0, 1)
+	view.play("idle_down")
+	if spot.kind == "rede":
+		view.rotation = -PI / 2.0
+		view.offset = Vector2(9.0 + sin(_time * 1.6), 0)
+	else:
+		view.offset = PlayerView.OFFSET + Vector2(0, -float(spot.get("seat", 8)))
 
 
 func open_counter(place: Dictionary, tabs: Dictionary) -> void:
@@ -1155,6 +1274,8 @@ func _send_input() -> void:
 
 
 func _target() -> Dictionary:
+	if _scenery.poses.has(_pid):
+		return {"id": "cenario", "spot": _scenery.near(_pid), "label": "Levantar"}
 	var ally: String = _combat.downed_ally(_pid)
 	if ally != "":
 		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
@@ -1183,6 +1304,9 @@ func _target() -> Dictionary:
 			return {"id": "uso", "label": "Pegar %d %s" % [feature.amount, _alchemy.item_def(feature.item).name]}
 		"arma":
 			return {"id": "uso", "label": _weapon_offer(DataRegistry.get_def("weapons", feature.weapon))}
+	var spot_here: Dictionary = _scenery.near(_pid, 18.0)
+	if not spot_here.is_empty():
+		return {"id": "cenario", "spot": spot_here, "label": _scenery.label(_pid, spot_here)}
 	var partner: String = _deals.partner_near(_pid)
 	if partner != "":
 		var name: String = ModuleRegistry.get_module("character").sheet(partner).identity.name
@@ -1204,6 +1328,9 @@ func _target() -> Dictionary:
 	var resource: Dictionary = _alchemy.near_resource(_pid)
 	if not resource.is_empty():
 		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
+	var spot_near: Dictionary = _scenery.near(_pid)
+	if not spot_near.is_empty():
+		return {"id": "cenario", "spot": spot_near, "label": _scenery.label(_pid, spot_near)}
 	if _pets.can_cuddle(_pid):
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
 	return {}
@@ -1230,6 +1357,7 @@ func _draw_player() -> void:
 	_draw_features()
 	_draw_followers()
 	_draw_pets()
+	_draw_scenery()
 	for cell: Vector2i in _plants:
 		_plants[cell].visible = _alchemy.is_grown(cell)
 
@@ -1459,6 +1587,7 @@ func _build_objects() -> void:
 	_features.clear()
 	_follower_nodes.clear()
 	_pet_nodes.clear()
+	_find_spots()
 	_gates.clear()
 	if _world.map is DungeonMap:
 		for room in (_world.map as DungeonMap).rooms:

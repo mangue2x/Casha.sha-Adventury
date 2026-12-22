@@ -32,6 +32,7 @@ var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
 
 var _punch := 10.0  # tempo desde o último golpe visto
 var _left_hand := false
+var _title: Label = null
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -108,6 +109,21 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	if player_id != GameSession.local_player_id:
 		view._add_name(str(identity.name))
 	return view
+
+
+## Título conquistado no arcade, acima da cabeça.
+func show_title(text: String) -> void:
+	if _title == null:
+		if text == "":
+			return
+		_title = Label.new()
+		_style(_title, "ffcb54")
+		_title.size.x = 140
+		_title.position = Vector2(-70, -28 if pid == GameSession.local_player_id else -38)
+		_title.z_index = 5
+		add_child(_title)
+	_title.text = text
+	_title.visible = text != ""
 
 
 func _add_name(text: String) -> void:

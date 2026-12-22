@@ -56,6 +56,10 @@ const REQUIRED_FIELDS := {
 	"pet_league": ["name", "enabled", "team_max", "modes", "commands", "stats", "strong"],
 	"routes": ["name", "region", "order", "stars", "open", "cost", "needs", "bosses", "resources", "art", "map", "sky", "text"],
 	"driver_lines": ["when", "text"],
+	"arcade_games": ["name", "text", "keys", "action", "seconds", "medals", "max", "min_s", "tune"],
+	"arcade_prizes": ["name", "kind", "need", "text"],
+	"rooms": ["name", "art", "start", "floor", "items"],
+	"spots": ["kind", "label", "region", "base"],
 	"loading": ["name", "art", "particle", "drift"],
 	"tips": ["text"],
 }

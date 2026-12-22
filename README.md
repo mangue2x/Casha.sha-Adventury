@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.97.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.98.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -156,7 +156,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.97.0 são 384 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.98.0 são 396 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -177,6 +177,8 @@ scripts/forge/         ferraria: donos das armas, ofício e fusão
 scripts/combat/        combate, poderes, bênçãos e especializações
 scripts/companions/    Primordiais
 scripts/pets/          Pets e a base da Guerra de Pets
+scripts/arcade/        Arcade: regras, minijogos e música
+scripts/scenery/       Bancos, redes, lampiões, frutas e segredos
 scripts/quests/        missões e diálogos
 scripts/ui/            telas, controles e desenho dos personagens
 scripts/save/          campanhas e salvamento

@@ -17,7 +17,7 @@ const NPC_CELLS := {
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
 	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),
-	"nalva": Vector2i(32, 16),
+	"nalva": Vector2i(32, 16), "lourdes": Vector2i(15, 25),
 }
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
@@ -26,6 +26,7 @@ const ROADS: Array[Rect2i] = [
 	Rect2i(16, 16, 1, 1), Rect2i(41, 16, 1, 1), Rect2i(52, 16, 1, 1), Rect2i(10, 24, 1, 2), Rect2i(43, 24, 2, 2),
 	Rect2i(51, 24, 1, 2), Rect2i(41, 28, 2, 6), Rect2i(32, 32, 13, 2), Rect2i(11, 28, 2, 8), Rect2i(8, 34, 8, 2),
 	Rect2i(8, 33, 1, 1), Rect2i(15, 33, 1, 1),
+	Rect2i(16, 10, 4, 2), Rect2i(19, 12, 2, 2),  # arcade
 ]
 const STONE_ROAD := Rect2i(29, 4, 3, 12)
 const TRAINING := Rect2i(43, 5, 7, 5)
@@ -87,6 +88,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	for spot: Array in FISHING_SPOTS:
 		m.reserved[spot[0]] = true
 	m._furnish_village()
+	m._place_spots()
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
 	m._plant_forest()
@@ -167,6 +169,22 @@ func _place_buildings() -> void:
 		places[place.id] = corner + Vector2i(int(place.door), extent.y)
 		if place.art == "casa":
 			houses.append(corner)
+
+
+## Pontos de interação de uma região (data/spots.json), com a mesma regra.
+static func spots_of(region: String) -> Array:
+	var own := region if IslandMap.exists(region) else ""
+	return DataRegistry.list_defs("spots").filter(func(s: Dictionary) -> bool: return s.region == own)
+
+
+## Põe as peças novas dos pontos de interação e guarda o lugar dos segredos.
+func _place_spots() -> void:
+	for spot: Dictionary in spots_of(region_id):
+		if spot.has("art"):
+			_solid_prop(spot.art, to_cell(spot.cell), to_cell(spot.size))
+			_fill(reserved, Rect2i(to_cell(spot.cell), to_cell(spot.size) + Vector2i(0, 1)))
+		elif spot.has("cell"):
+			reserved[to_cell(spot.cell)] = true
 
 
 static func to_cell(pair: Array) -> Vector2i:

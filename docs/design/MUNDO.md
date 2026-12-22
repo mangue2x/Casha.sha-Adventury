@@ -4,6 +4,7 @@ Primeira etapa da expansão V2 (mundo, transporte e companheiros), feita em 22/1
 A segunda etapa saiu na v0.95.0: terminal, viagem e a vila de Igarasselva (seção 7).
 A terceira saiu na v0.96.0: descoberta das regiões e mapa-múndi (seção 8).
 A quarta saiu na v0.97.0: pets e Casa dos Companheiros (seção 9).
+A quinta saiu na v0.98.0: arcade e interações do cenário (seção 10).
 Mostra o que já existe em cada ambiente, o que falta e o que precisa de resposta antes de construir.
 
 Fontes: GDD V1.2 (seções 7 e 16), `data/regions.json`, `data/places.json`, `data/expeditions.json`, `data/loading.json` e o código.
@@ -75,9 +76,9 @@ Os materiais das regiões fechadas têm `available: false`. Eles passam a cair q
 | Torres de Artur Ludgreen, Nobre e Piratobas | 🔨 estão de pé, trancadas; a missão Bom Dia, Vila passa pelas três portas |
 | Terminal | ✅ |
 | Casa dos Companheiros | ✅ |
-| Arcade | ⬜ |
-| Passagens secretas, eventos e segredos colecionáveis | ⬜ |
-| Banco | 🔨 um, só de enfeite |
+| Arcade | ✅ |
+| Passagens secretas, eventos e segredos colecionáveis | 🔨 segredos espalhados pela vila; passagens e eventos ainda não |
+| Banco | ✅ dois, dá para sentar |
 
 ## 4. Os sistemas pedidos
 
@@ -115,7 +116,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 2. **Terminal e viagem**: Terminal Pelopedas Silvestre na Vila Inicial, Seu Silvestre, o Expresso Silvestre, escolha de destino, animação da viagem e viagem em grupo. A linha chega a Igarasselva. ✅ v0.95.0
 3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino. ✅ v0.96.0
 4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada. ✅ v0.97.0
-5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário.
+5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário. ✅ v0.98.0
 6. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
 
 ## 7. Como a viagem funciona
@@ -143,3 +144,15 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Provisórios, para decidir: descanso (`tired_s`, 45 s), as quatro aparências (`forms`), os acessórios (`accessories`), preço do treino, personalidades, especializações e em que região cada espécie vive (`stop`).
 - Uma espécie nova precisa de uma linha em `pets.json`, da folha em `assets/pets/<id>.png` e de rodar `python tools/sprites/gen_pets.py`, que desenha as outras aparências. Para dar o pet numa missão, use `rewards.pet`.
 - Guerra de Pets: `data/pet_league.json`, com `enabled` em `false`. Só ligue quando os modos existirem.
+
+## 10. Arcade e interações
+
+- Regras do arcade em `scripts/arcade/arcade_module.gd`. O host marca o começo e confere tempo mínimo e teto de pontos. Nenhuma ação do arcade tira moeda.
+- Jogos em `data/arcade_games.json`, com medalhas e ajustes, e em `scripts/arcade/jogos/<id>.gd`. Um jogo novo precisa dos dois, do id em `ArcadeGame.GAMES` e de uma máquina em `data/rooms.json`.
+- Conquistas em `data/arcade_prizes.json`. São calculadas pelas medalhas e pelos segredos, então não ocupam a ficha.
+- Cômodos por dentro em `data/rooms.json`, com o mesmo id do lugar em `data/places.json`. Um lugar com cômodo abre `scripts/ui/room_panel.gd`.
+- Pontos da rua em `data/spots.json` e regras em `scripts/scenery/scenery_module.gd`. Números em `data/balance.json`, no bloco `scenery`.
+- A ficha ganhou `arcade` (recordes, medalhas, título e decorações guardadas) e `secrets`. As duas são opcionais.
+- Desenhos por `python tools/sprites/gen_arcade.py`.
+- Provisórios, para decidir: pontos das medalhas, moedas, títulos, decorações, moedas dos segredos, itens das frutas e os nomes Lourdes, Tião, Bite e Jurandir.
+- Falta: o salão maior, que espera Woodlist, e ver o amigo dentro do cômodo.

@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 17 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 18 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -69,6 +69,9 @@ Mudança incompatível = incrementar versão + migração + teste.
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 | pets.json | 07 | 20 espécies de pet |
+| arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
+| spots.json | 04 | Pontos de interação das vilas |
+| rooms.json | 09 | Lugares por dentro |
 | pet_league.json | 07 | Guerra de Pets, desligada |
 
 ## Intenção (`Intent`)
@@ -110,6 +113,8 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `pets` (opcional nas fichas antigas) guarda `{active, team, owned: {especie: {instance_id, name, level, xp, affinity, personality, form, wear, spec, cuddle_at, history}}}`. `form` -1 mostra a aparência mais nova.
+
+`arcade` (opcional) guarda `{records, medals, title, hidden}`, e `secrets` (opcional) é a lista dos segredos já achados.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.

@@ -1,0 +1,123 @@
+extends TestCase
+## Módulo 04: interações do cenário.
+
+
+func _mod(id: String) -> GameModule:
+	return ModuleRegistry.get_module(id)
+
+
+func _enter() -> String:
+	var pid := GameSession.local_player_id
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	GameSession.submit_intent("character.perform_ritual", {"name": "Tonho", "lineage": "taroba"})
+	_mod("transport").trip = {}
+	_mod("world").enter_village(pid, "ardor", 99)
+	_mod("scenery").tick(0.0)
+	return pid
+
+
+func _go(pid: String, spot: String) -> void:
+	var actor: Dictionary = _mod("world").actor(pid)
+	actor.dir = Vector2.ZERO
+	actor.position = _mod("scenery").base_of(_mod("scenery").def(spot)) + Vector2(0, 8)
+
+
+func _use(spot: String) -> Dictionary:
+	return GameSession.submit_intent("scenery.use", {"spot": spot})
+
+
+func test_every_spot_can_be_reached() -> void:
+	check(_mod("scenery").self_test().is_empty(), str(_mod("scenery").self_test()))
+	for s in [1, 7, 99]:
+		for region: String in ["", "igarasselva"]:
+			var map: VillageMap = IslandMap.generate(region, s) if region != "" else VillageMap.generate("ardor", s)
+			var seen := {map.spawn: true}
+			var queue: Array[Vector2i] = [map.spawn]
+			while not queue.is_empty():
+				var at: Vector2i = queue.pop_front()
+				for d: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					var next: Vector2i = at + d
+					if not seen.has(next) and not map.blocked.has(next) and Rect2i(Vector2i.ZERO, map.size).has_point(next):
+						seen[next] = true
+						queue.append(next)
+			for spot: Dictionary in VillageMap.spots_of(map.region_id):
+				if not spot.has("room"):
+					var base: Vector2 = _mod("scenery").base_of(spot)
+					check(seen.keys().any(func(c: Vector2i) -> bool: return VillageMap.center_of(c).distance_to(base) <= 22.0),
+						"fora de alcance: %s, semente %d" % [spot.id, s])
+
+
+func test_sit_rest_and_stand() -> void:
+	var pid := _enter()
+	check(not _use("banco_praca").ok or _mod("world").actor(pid).position.distance_to(Vector2(336, 352)) <= 26.0, "sentou de longe")
+	_mod("scenery").clear()
+	for spot: String in ["banco_praca", "rede_vila"]:
+		_go(pid, spot)
+		check(_use(spot).ok, spot)
+		_mod("scenery").tick(0.1)
+		check(_mod("scenery").poses.has(pid), "não ficou: %s" % spot)
+		_mod("world").actor(pid).dir = Vector2.RIGHT
+		_mod("scenery").tick(0.1)
+		check(not _mod("scenery").poses.has(pid), "andar não levantou: %s" % spot)
+	_go(pid, "banco_praca")
+	_use("banco_praca")
+	check_eq(_use("banco_praca").changes.kind, "levantar")
+
+
+func test_lamps_and_fruit() -> void:
+	var pid := _enter()
+	_go(pid, "lampiao_1")
+	_use("lampiao_1")
+	check(_mod("scenery").dark.has("lampiao_1"), "não apagou")
+	_use("lampiao_1")
+	check(not _mod("scenery").dark.has("lampiao_1"), "não acendeu")
+	_go(pid, "cajueiro_1")
+	var item: String = _mod("scenery").def("cajueiro_1").item
+	var before: int = _mod("alchemy").count(pid, item)
+	check(_use("cajueiro_1").ok, "colher")
+	check_eq(_mod("alchemy").count(pid, item), before + 1)
+	check(not _use("cajueiro_1").ok, "colheu duas vezes")
+	_mod("scenery").tick(float(_mod("scenery").rules().fruit_s) + 1.0)
+	check(_use("cajueiro_1").ok, "a fruta não voltou")
+
+
+func test_secrets_pay_once() -> void:
+	var pid := _enter()
+	var coins := int(_mod("character").sheet(pid).progression.get("coins", 0))
+	_go(pid, "ficha_perdida")
+	check(_use("ficha_perdida").ok, "segredo")
+	check(not _use("ficha_perdida").ok, "segredo duas vezes")
+	check_eq(int(_mod("character").sheet(pid).progression.get("coins", 0)), coins + 15)
+	check(not _use("gaveta_zefinha").ok, "gaveta de longe")
+	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.casa_zefinha)
+	check(_use("gaveta_zefinha").ok, "gaveta")
+	check(not _use("nada").ok, "ponto que não existe")
+
+
+func test_knock_and_network_copy() -> void:
+	var pid := _enter()
+	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.casa_zefinha)
+	check(GameSession.submit_intent("scenery.knock").ok, "bater")
+	_mod("combat").events.clear()
+	_mod("scenery").tick(0.1)
+	check(_mod("combat").events.any(func(e: Dictionary) -> bool: return e.get("text", "") == "Toc, toc!"), "ninguém ouviu a batida")
+	_go(pid, "banco_praca")
+	_use("banco_praca")
+	_mod("scenery").dark["lampiao_2"] = true
+	_mod("scenery").picked["cajueiro_2"] = 9.0
+	var state: Dictionary = _mod("scenery").net_state()
+	_mod("scenery").clear()
+	_mod("scenery").net_apply(state)
+	check_eq(_mod("scenery").poses[pid].spot, "banco_praca")
+	check(_mod("scenery").dark.has("lampiao_2") and _mod("scenery").picked.has("cajueiro_2"), "cópia incompleta")
+	_mod("scenery").clear()
+
+
+func test_rooms_match_places() -> void:
+	for room in DataRegistry.list_defs("rooms"):
+		check(ResourceLoader.exists(room.art), room.art)
+		for item: Dictionary in room.items:
+			check(item.kind == "pessoa" or ResourceLoader.exists(item.art), str(item))
+			var floor_box := Rect2(room.floor[0], room.floor[1], room.floor[2], room.floor[3])
+			var at := Vector2(item.at[0], item.at[1])
+			check(at.clamp(floor_box.position, floor_box.end).distance_to(at) <= 26.0, "peça longe do chão em %s: %s" % [room.id, item])

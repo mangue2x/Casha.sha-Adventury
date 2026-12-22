@@ -149,10 +149,12 @@ static func special_value(species: String, e: Dictionary) -> float:
 	return float(def(species).special.value) * (float(rules().advanced_mult) if int(e.get("level", 1)) >= int(rules().advanced_level) else 1.0)
 
 
-static func accessory_open(e: Dictionary, item: String) -> bool:
+## Os acessórios com prize também pedem a conquista do arcade.
+static func accessory_open(e: Dictionary, item: String, player_id := GameSession.local_player_id) -> bool:
 	for a: Dictionary in rules().accessories:
 		if a.id == item:
-			return int(e.get("level", 1)) >= int(a.level) and bond(e) >= int(a.affinity)
+			return int(e.get("level", 1)) >= int(a.level) and bond(e) >= int(a.affinity) \
+				and (not a.has("prize") or ModuleRegistry.get_module("arcade").has_prize(player_id, a.prize))
 	return false
 
 
@@ -508,7 +510,7 @@ func _on_wear(intent: Dictionary) -> Dictionary:
 	var item: Variant = intent.payload.get("item")
 	if e.is_empty():
 		return Intent.fail("no_pet")
-	if item is not String or (item != "" and not accessory_open(e, item)):
+	if item is not String or (item != "" and not accessory_open(e, item, intent.player_id)):
 		return Intent.fail("locked")
 	e.wear = item
 	return Intent.ok()

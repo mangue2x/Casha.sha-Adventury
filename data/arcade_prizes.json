@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "category": "arcade_prizes",
+  "owner_agent": 8,
+  "note": "Conquistas. need: played (jogos diferentes), medals (soma: bronze 1, prata 2, ouro 3), golds (jogos com ouro), gold (ouro num jogo), secrets (coisas escondidas achadas). kind: titulo, decoracao (aparece no salão, em at) ou acessorio (de pet, em balance.json > pets.accessories).",
+  "entries": [
+    {"id": "novato", "name": "Novato do Arcade", "kind": "titulo", "need": {"played": 1}, "text": "Jogue uma partida."},
+    {"id": "freguesia", "name": "Freguesia da Casa", "kind": "titulo", "need": {"played": 8}, "text": "Jogue os oito minijogos."},
+    {"id": "rei_do_aratu", "name": "Rei do Aratu", "kind": "titulo", "need": {"gold": "aratus"}, "text": "Ouro na Corrida de Aratus."},
+    {"id": "mao_ligeira", "name": "Mão Ligeira", "kind": "titulo", "need": {"gold": "reflexos"}, "text": "Ouro no Teste de Reflexos."},
+    {"id": "pe_de_valsa", "name": "Pé de Valsa", "kind": "titulo", "need": {"gold": "ritmo"}, "text": "Ouro no Desafio de Ritmo."},
+    {"id": "lenda_do_arcade", "name": "Lenda do Arcade", "kind": "titulo", "need": {"golds": 8}, "text": "Ouro nos oito minijogos."},
+    {"id": "olho_vivo", "name": "Olho Vivo", "kind": "titulo", "need": {"secrets": 5}, "text": "Ache 5 coisas escondidas."},
+    {"id": "fuxiqueiro", "name": "Fuxico em Pessoa", "kind": "titulo", "need": {"secrets": 11}, "text": "Ache tudo o que está escondido."},
+    {"id": "planta", "name": "Samambaia", "kind": "decoracao", "need": {"medals": 2}, "text": "Some 2 pontos de medalha.", "at": [292, 78], "on": "chao"},
+    {"id": "tapete", "name": "Tapete Estrelado", "kind": "decoracao", "need": {"medals": 5}, "text": "Some 5 pontos de medalha.", "at": [152, 132], "on": "tapete"},
+    {"id": "neon", "name": "Aratu de Neon", "kind": "decoracao", "need": {"medals": 9}, "text": "Some 9 pontos de medalha.", "at": [60, 28], "on": "parede"},
+    {"id": "globo", "name": "Globo de Festa", "kind": "decoracao", "need": {"golds": 3}, "text": "Ouro em 3 minijogos.", "at": [240, 26], "on": "parede"},
+    {"id": "estatua", "name": "Estátua do Caramelo", "kind": "decoracao", "need": {"golds": 6}, "text": "Ouro em 6 minijogos.", "at": [106, 126], "on": "chao"},
+    {"id": "viseira", "name": "Viseira Retrô", "kind": "acessorio", "need": {"medals": 3}, "text": "Some 3 pontos de medalha."},
+    {"id": "fone", "name": "Fone Batidão", "kind": "acessorio", "need": {"golds": 4}, "text": "Ouro em 4 minijogos."}
+  ]
+}

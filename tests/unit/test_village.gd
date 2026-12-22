@@ -204,7 +204,7 @@ func test_scene_draws_and_talks() -> void:
 		for id: String in _world().map.places:
 			_world().actor(pid).position = VillageMap.center_of(_world().map.places[id])
 			scene.interact()
-			if id == SmithTrade.CHEST_PLACE or DataRegistry.get_def("places", id).kind in ["alquimia", "pesca", "ferraria", "terminal", "companheiros"]:
+			if id == SmithTrade.CHEST_PLACE or DataRegistry.get_def("places", id).kind in ["alquimia", "pesca", "ferraria", "terminal", "companheiros", "arcade"] or DataRegistry.has_def("rooms", id):
 				check(scene.inventory != null, "o balcão de %s não abriu" % id)
 				scene.inventory.close()
 			else:

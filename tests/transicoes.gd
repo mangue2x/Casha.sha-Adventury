@@ -8,7 +8,7 @@ extends Node
 ## Com --fotos=/pasta (sem --headless) salva uma imagem de cada tela.
 ## Sai com 0 se tudo deu certo.
 
-const LIMIT_MS := 55000
+const LIMIT_MS := 120000
 
 var _role := "solo"
 var _photos := ""
@@ -359,6 +359,7 @@ func _play_viagem() -> void:
 	_scene()._close_dialogue()
 	_clear_first_region()
 	await _play_pets()
+	await _play_arcade()
 	await _choose_stop("igarasselva")
 	var time := await _ride("ida")
 	print("OK    primeira viagem em %.1f s" % time)
@@ -443,6 +444,92 @@ func _play_pets() -> void:
 	await _wait(0.5)
 	await _photo("pets_carinho")
 	print("OK    pets")
+
+
+## Salão do arcade, os oito jogos, a casa por dentro e os pontos da rua.
+func _play_arcade() -> void:
+	var arcade := ModuleRegistry.get_module("arcade")
+	var scenery := ModuleRegistry.get_module("scenery")
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.arcade)
+	await _wait(0.8)
+	await _photo("arcade_fora")
+	_scene().enter_place("arcade")
+	await _wait(0.4)
+	var room: RoomPanel = _scene().inventory
+	await _photo("arcade_salao")
+	for piece: Dictionary in room._pieces.duplicate():
+		if piece.item.kind != "maquina":
+			continue
+		var here: Dictionary = room._pieces.filter(func(p: Dictionary) -> bool: return p.item == piece.item)[0]
+		room.use(here)
+		var panel: ArcadeGamePanel = room.child
+		await _wait(0.2)
+		_check(panel.game != null, "a máquina não ligou: " + piece.item.game)
+		panel._count = 0.0
+		for i in 14:
+			for key: String in ["right", "action", "left"]:
+				panel.send_key(key, true)
+				await _wait(0.05)
+				panel.send_key(key, false)
+		await _photo("jogo_" + piece.item.game)
+		if piece.item.game == "alvo":
+			arcade.runs[_pid].at -= 100000
+			panel.game.score = 250
+			panel.game.done = true
+			await _wait(0.3)
+			_check(arcade.medal(_pid, "alvo") == 2, "a prata não entrou")
+			await _photo("jogo_resultado")
+		room.close()
+	for def in DataRegistry.list_defs("arcade_games"):
+		GameSession.submit_intent("arcade.start", {"game": def.id})
+		arcade.runs[_pid].at -= 100000
+		GameSession.submit_intent("arcade.finish", {"score": int(def.medals[2])})
+	for kind: String in ["recordes", "trofeus"]:
+		room.use(room._pieces.filter(func(p: Dictionary) -> bool: return p.item.kind == kind)[0])
+		await _wait(0.2)
+		if kind == "trofeus":
+			room.child.use_title(arcade.prizes(_pid).filter(func(p: String) -> bool: return DataRegistry.get_def("arcade_prizes", p).kind == "titulo")[0])
+		await _photo("arcade_" + kind)
+		room.close()
+	room.me = Vector2(120, 100)
+	await _wait(0.3)
+	await _photo("arcade_decorado")
+	room.leave()
+	_check(_scene().inventory == null, "o salão não fechou")
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.casa_zefinha)
+	await _wait(0.2)
+	_scene().enter_place("casa_zefinha")
+	await _wait(0.2)
+	room = _scene().inventory
+	await _photo("casa_dentro")
+	room.use(room._pieces.filter(func(p: Dictionary) -> bool: return p.item.kind == "cama")[0])
+	await _wait(0.3)
+	await _photo("casa_cama")
+	room.lying = false
+	room.use(room._pieces.filter(func(p: Dictionary) -> bool: return p.item.has("secret"))[0])
+	await _wait(0.3)
+	_check(scenery.found(_pid, "gaveta_zefinha"), "a gaveta não abriu")
+	await _photo("casa_gaveta")
+	room.leave()
+	for id: String in ["banco_praca", "rede_vila", "poco_vila", "cajueiro_1", "placa_portao", "ficha_perdida", "lampiao_1"]:
+		var spot: Dictionary = scenery.def(id)
+		_world.actor(_pid).position = scenery.base_of(spot) + Vector2(0, 8)
+		await _wait(0.5)
+		if id == "ficha_perdida":
+			await _photo("rua_brilho")
+		_scene()._use_spot(spot)
+		await _wait(0.4)
+		await _photo("rua_" + id)
+		if _scene().dialogue != null:
+			_scene()._close_dialogue()
+		scenery.poses.erase(_pid)
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.casa_sul)
+	await _wait(0.5)
+	_scene().enter_place("casa_sul")
+	await _wait(0.2)
+	await _photo("rua_bater")
+	_scene()._close_dialogue()
+	print("OK    arcade e cenário")
 
 
 func _play_viagem_anfitriao() -> void:
