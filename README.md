@@ -56,6 +56,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Mapa | Tocar no minimapa | M | |
+| Menu e voltar | Menu, ou Voltar no Android | Esc | Start |
 
 Segure **J**, o botão **Atacar** ou o clique numa criatura para atacar; **K** ou o botão **Magia** usa a habilidade da arma fundida. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
@@ -180,4 +181,5 @@ docs/                  documentação
 - [docs/CONTRACTS.md](docs/CONTRACTS.md): formatos de dados, IDs e saves
 - [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração
 - [docs/CELULAR.md](docs/CELULAR.md): instalação no iPhone e no Android
+- [docs/design/MENU.md](docs/design/MENU.md): menu, saídas e configurações
 - [docs/TESTING.md](docs/TESTING.md): testes feitos e pendentes

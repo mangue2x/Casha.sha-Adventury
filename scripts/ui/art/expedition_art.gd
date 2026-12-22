@@ -67,6 +67,7 @@ static func _build_walls(map: DungeonMap, parent: Node) -> void:
 static func _add_light(texture: Texture2D, cell: Vector2i, parent: Node) -> void:
 	var s := _sprite(texture, cell, parent)
 	s.hframes = 4
+	Glow.add(s, Vector2.ZERO)
 	var t := s.create_tween().set_loops()
 	t.tween_property(s, "frame", 3, 0.5).from(0)
 	t.tween_interval(0.16)

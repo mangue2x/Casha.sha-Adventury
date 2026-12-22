@@ -36,6 +36,10 @@ const DUMMY_RANGE := 26.0
 const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
 const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
+const PAD_SCALE := 1.75
+const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
+const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
+const PARTICLES := "particulas"
 
 var dialogue: Control = null
 var defeat_panel: Control = null
@@ -43,6 +47,8 @@ var inventory: PagePanel = null
 var offer_panel: Control = null
 var map_panel: MapPanel = null
 var minimap: Minimap
+var menu: GameMenu = null
+var results_panel: InterruptedPanel = null
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
@@ -89,12 +95,15 @@ var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
 var _potion_buttons: Array[TouchScreenButton] = []
 var _bag: TouchScreenButton
+var _menu_pad: TouchScreenButton
+## Botões de ação do canto direito: [botão, distância do canto]. Tamanho, posição
+## e transparência vêm das configurações; um botão novo só precisa de uma linha.
+var _pads: Array[Array] = []
+var _quiet := 0.0
 var _power: TouchScreenButton
 var _tech: TouchScreenButton
 var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
-## Botões de luta: [botão, distância até o canto de baixo à direita].
-var _fight_buttons: Array[Array] = []
 var _wear: ColorRect
 var _deals: PlayerTrade = ModuleRegistry.get_module("forge").deals
 var _deal_seen := ""
@@ -150,7 +159,8 @@ func enter_world() -> void:
 func build_interface() -> void:
 	_build_hud()
 	get_viewport().size_changed.connect(_layout_touch)
-	_layout_touch()
+	Settings.changed.connect(func(_key: String) -> void: _apply_settings())
+	_apply_settings()
 
 
 ## Monta o cenário do mapa atual de uma vez, sem tela de carregamento.
@@ -162,6 +172,7 @@ func _build_stage() -> void:
 func _change_area() -> void:
 	_drawn_map = _world.map
 	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
+	_close_menu()
 	_combat.tick(0.0)  # o combate já sai do mapa antigo
 	Transitions.run(LoadingJobs.to_area(self, _world.map))
 
@@ -239,8 +250,11 @@ func _on_hold(delta: float) -> bool:
 	if not Transitions.busy and not _leaving:
 		if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
 			return_to_lobby()
-		elif _world.map != _drawn_map:
-			_change_area()
+		elif _world.map != _drawn_map and results_panel == null:
+			if _drawn_map is DungeonMap and not _world.interrupted.is_empty():
+				_show_results()
+			else:
+				_change_area()
 	if not (Transitions.busy or _leaving or _world.waiting()):
 		return false
 	if _world.map != null:
@@ -248,6 +262,24 @@ func _on_hold(delta: float) -> bool:
 		_network.tick(delta)
 		_world.wait_friends(delta)
 	return true
+
+
+## A expedição foi abandonada pelo menu. O mundo espera o jogador ler o resultado
+## antes da viagem para a vila.
+func _show_results() -> void:
+	_close_dialogue()
+	_close_map()
+	_close_menu()
+	_hint.text = ""
+	_combat.tick(0.0)  # o combate já sai da masmorra, e as perks se vão
+	results_panel = InterruptedPanel.create(_world.interrupted, 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME)
+	results_panel.closed.connect(func() -> void:
+		results_panel.queue_free()
+		results_panel = null
+		if _world.map != null and not _leaving:
+			_change_area())
+	_hud.add_child(results_panel)
+	_refresh_touch()
 
 
 ## Passar de uma sala da masmorra para outra escurece a tela por um instante.
@@ -275,6 +307,8 @@ func _notification(what: int) -> void:
 	# No celular o sistema pode fechar o jogo depois de minimizado.
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
 		ModuleRegistry.get_module("save").checkpoint()
+	if what == NOTIFICATION_APPLICATION_PAUSED and GameSession.mode == GameSession.Mode.SOLO and Settings.value("pause_on_leave"):
+		open_menu()
 
 
 func _process(delta: float) -> void:
@@ -283,8 +317,8 @@ func _process(delta: float) -> void:
 		return
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
-	if (inventory != null or map_panel != null) and GameSession.mode == GameSession.Mode.SOLO:
-		return  # sozinho, o inventário e o mapa pausam o jogo
+	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
+		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
 	if dialogue is ExpeditionPanel and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, a escolha da expedição pausa
 	_draw_offer()
@@ -321,7 +355,7 @@ func _process(delta: float) -> void:
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
-	if dialogue != null or inventory != null or offer_panel != null or map_panel != null:
+	if _is_busy():
 		return
 	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
 		_asked_class = true
@@ -330,6 +364,9 @@ func _process(delta: float) -> void:
 	var target := _target()
 	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
 	_hold_help(target)
+	_quiet -= delta
+	if _quiet > 0.0:
+		return
 	if Input.is_action_just_pressed("dodge") and _world.actor(_pid).dodge_cooldown <= 0.0:
 		GameSession.submit_intent("world.dodge")
 	if Input.is_action_just_pressed("swap_weapon"):
@@ -398,7 +435,7 @@ func interact() -> void:
 			if target.id == "masmorra":
 				_show_expeditions()
 			elif target.id == "arredores" and _expedition() != null:
-				_show_confirm("Abandonar a expedição? As bênçãos se perdem, e o grupo todo sai.", _travel.bind(target.id))
+				_show_confirm(_travel.bind(target.id))
 			elif target.id in _world.map.exits:
 				_travel(target.id)
 			else:
@@ -546,25 +583,14 @@ func _show_expeditions() -> void:
 	dialogue = panel
 
 
-## Pergunta antes de uma ação que não tem volta.
-func _show_confirm(text: String, action: Callable) -> void:
+## Pergunta antes de sair da expedição pela entrada.
+func _show_confirm(action: Callable) -> void:
 	_close_dialogue()
 	_hint.text = ""
 	_touch.hide()
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
-	_hud.add_child(panel)
-	var box := VBoxContainer.new()
-	panel.add_child(box)
-	var label := _label(text, box)
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = 420
-	_menu_button("Ficar", box, _close_dialogue).grab_focus()
-	_menu_button("Abandonar", box, action)
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	dialogue = panel
+	dialogue = ConfirmBox.create({"icon": MenuKit.portal(), "title": "Abandonar a expedição?",
+		"text": "As perks se perdem, e o grupo todo sai.", "confirm": "Abandonar", "cancel": "Ficar"}).on(action, _close_dialogue)
+	_hud.add_child(dialogue)
 
 
 ## Levantar um aliado: vale enquanto o botão ficar apertado.
@@ -587,7 +613,7 @@ func _draw_offer() -> void:
 		if offer_panel != null:
 			offer_panel.queue_free()
 			offer_panel = null
-			_touch.show()
+			_refresh_touch()
 		return
 	if offer_panel == null:
 		_show_offer(offer)
@@ -599,6 +625,7 @@ func _draw_offer() -> void:
 func _show_offer(offer: Dictionary) -> void:
 	_close_dialogue()
 	_close_map()
+	_close_menu()
 	_touch.hide()
 	_hint.text = ""
 	offer_panel = ColorRect.new()
@@ -659,13 +686,68 @@ func _open_page(panel: PagePanel) -> void:
 	inventory = panel
 	inventory.closed.connect(func() -> void:
 		inventory = null
-		_touch.show())
+		_refresh_touch())
 	_hud.add_child(inventory)
 
 
 ## Alguma janela já ocupa a tela.
 func _is_busy() -> bool:
-	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null
+	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null \
+		or menu != null or results_panel != null
+
+
+## Os botões de toque só aparecem quando nada ocupa a tela.
+func _refresh_touch() -> void:
+	_touch.visible = not _is_busy()
+	_sync_minimap()
+
+
+func _sync_minimap() -> void:
+	minimap.visible = _touch.visible and Settings.value("minimap")
+
+
+# --- Menu
+
+
+func open_menu() -> void:
+	if _touch.get_child_count() == 0 or _is_busy() or _leaving or Transitions.busy or _world.map == null or _world.waiting():
+		return
+	_hint.text = ""
+	_hold_help({})  # quem levantava um aliado solta o botão
+	menu = GameMenu.create(func() -> Dictionary: return ExitRules.facts(_world.map.area, _world.trip()))
+	menu.closed.connect(func() -> void:
+		menu = null
+		_quiet = QUIET_TIME
+		_refresh_touch())
+	menu.leave.connect(_on_leave)
+	add_child(menu)
+	_refresh_touch()
+
+
+func _close_menu() -> void:
+	if menu != null:
+		menu.dismiss()
+
+
+## O menu já perguntou e já salvou.
+func _on_leave(kind: String) -> void:
+	if _leaving or Transitions.busy:
+		return
+	if kind == ExitRules.LEAVE_DUNGEON:
+		GameSession.request("world.abandon", {"seed": _world.map_seed}, func(r: Dictionary) -> void:
+			if menu != null and not r.ok:
+				menu.refused("Não foi possível sair agora. Tente de novo."))
+		return
+	_close_menu()
+	if kind == ExitRules.LEAVE_WORLD:
+		return_to_lobby()
+		return
+	_leaving = true
+	_network.dismiss()
+	if kind == ExitRules.QUIT:
+		Transitions.quit(_network.gone, _network.close)
+	else:
+		Transitions.run(LoadingJobs.to_title(self))
 
 
 func open_map() -> void:
@@ -676,7 +758,7 @@ func open_map() -> void:
 	map_panel = MapPanel.new()
 	map_panel.closed.connect(func() -> void:
 		map_panel = null
-		_touch.show())
+		_refresh_touch())
 	_hud.add_child(map_panel)
 
 
@@ -719,19 +801,16 @@ func _close_defeat() -> void:
 	if defeat_panel != null:
 		defeat_panel.queue_free()
 		defeat_panel = null
-		_touch.show()
+		_refresh_touch()
 
 
 ## Tocar numa criatura faz dela o alvo prioritário; tocar nela de novo desfaz.
 ## Toques no vazio não contam, porque os botões da direita também passam por aqui.
 func _unhandled_input(event: InputEvent) -> void:
-	if dialogue is ExpeditionPanel and event.is_action_pressed("ui_cancel"):
-		_close_dialogue()
+	if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
+		_go_back(event.is_action_pressed("menu"))
 		return
-	if inventory != null and event.is_action_pressed("ui_cancel"):
-		inventory.close()
-		return
-	if map_panel != null and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("map")):
+	if map_panel != null and event.is_action_pressed("map"):
 		_close_map()
 		return
 	if event.is_action_pressed("map"):
@@ -754,6 +833,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse := event.device != InputEvent.DEVICE_ID_EMULATION
 		_mouse_attack = mouse
 		GameSession.submit_intent("combat.target", {"id": "" if same and not mouse else best})
+
+
+## Esc, Voltar do Android ou o botão de menu do controle: fecha a tela aberta ou,
+## sem nenhuma, abre o menu.
+func _go_back(can_open: bool) -> void:
+	if dialogue is ExpeditionPanel:
+		_close_dialogue()
+	elif inventory != null:
+		inventory.close()
+	elif map_panel != null:
+		_close_map()
+	elif can_open:
+		open_menu()
+		return
+	_quiet = QUIET_TIME
 
 
 func return_to_lobby() -> void:
@@ -1029,6 +1123,8 @@ func _build_objects() -> void:
 		portal.position = VillageMap.center_of(_world.map.exits[id])
 		if _expedition() != null:
 			ExpeditionArt.dress_exit(portal, id)
+		if id != "descer":
+			Glow.add(portal, Vector2(0, -24), Color("b98cff"), 88.0)
 		_objects.add_child(portal)
 		_portals.append(portal)
 	_features.clear()
@@ -1088,6 +1184,8 @@ func _add_piece(art: String, corner: Vector2i, cells: Vector2i, frame: int, pare
 	s.frame = frame
 	if sheet[1] > 0:
 		_animated.append([s, sheet[0], sheet[1]])
+	if art == "lanterna":
+		Glow.add(s, Vector2(s.texture.get_width() / float(sheet[0]) / 2.0, 8.0 - s.texture.get_height()))
 	return s
 
 
@@ -1105,6 +1203,8 @@ func _build_village() -> void:
 			var smoke := _loose("fumaca_chamine", 4)
 			smoke.position = Vector2(corner * VillageMap.TILE) + SMOKE[id]
 			smoke.z_index = 1
+			smoke.add_to_group(PARTICLES)
+			smoke.visible = Settings.value("particles")
 			_animated.append([smoke, 4, 5])
 	for prop: Dictionary in _world.map.props:
 		if prop.flat:
@@ -1159,7 +1259,7 @@ func _animate_village(delta: float) -> void:
 		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0
 	if _sparks != null:
 		var beat := fmod(_time, 1.6)
-		_sparks.visible = beat < 4.0 / 12.0
+		_sparks.visible = beat < 4.0 / 12.0 and Settings.value("particles")
 		_sparks.frame = mini(3, int(beat * 12.0))
 	if _fish != null and not _fish_runs.is_empty():
 		var part := fmod(_time, FISH_CYCLE) / FISH_SWIM
@@ -1216,7 +1316,7 @@ func _build_hud() -> void:
 	minimap = MINIMAP.instantiate()
 	minimap.opened.connect(open_map)
 	_hud.add_child(minimap)
-	_touch.visibility_changed.connect(func() -> void: minimap.visible = _touch.visible)
+	_touch.visibility_changed.connect(_sync_minimap)
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -1254,7 +1354,7 @@ func _build_hud() -> void:
 	_skill_icon = Sprite2D.new()
 	_skill_icon.position = Vector2(12, 12)
 	_skill.add_child(_skill_icon)
-	_fight_buttons = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
+	_pads = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
 		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_tech, Vector2(309, 88)]]
 	for i in _alchemy.SLOTS:
 		var b := _touch_button("atalho", "potion_%d" % (i + 1), "")
@@ -1271,6 +1371,8 @@ func _build_hud() -> void:
 	bag_icon.texture = load("res://assets/ui/icone_inventario.png")
 	bag_icon.position = Vector2(12, 12)
 	_bag.add_child(bag_icon)
+	_menu_pad = _touch_button("toque_menu", "menu", "Menu")
+	_menu_pad.scale = Vector2(1.25, 1.25)
 
 
 func _bar(art: String, pos: Vector2) -> TextureProgressBar:
@@ -1355,8 +1457,9 @@ func _draw_hud() -> void:
 
 func _show_defeat() -> void:
 	_close_map()
-	_touch.hide()
+	_close_menu()
 	_close_dialogue()
+	_touch.hide()
 	defeat_panel = ColorRect.new()
 	(defeat_panel as ColorRect).color = Color(0.08, 0.05, 0.12, 0.8)
 	_hud.add_child(defeat_panel)
@@ -1432,12 +1535,37 @@ func _layout_touch() -> void:
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
 	var corner := view - Vector2(margin.z, margin.w)
-	for spot in _fight_buttons:
-		spot[0].position = corner - spot[1]
+	var k: float = Settings.value("button_size")
+	var mini: bool = Settings.value("minimap")
+	# O grupo de botões não entra no analógico nem sobe até o minimapa.
+	var reach := Vector2.ZERO
+	for pad in _pads:
+		reach = reach.max(pad[1])
+	k = minf(k, (corner.x - view.x * _stick.width_ratio) / reach.x)
+	reach *= k
+	var roof := Minimap.BELOW_POTIONS + (Minimap.SIZE.y if mini else 50.0)
+	var shift := Vector2(minf(Settings.value("button_side"), maxf(0.0, corner.x - reach.x - view.x * _stick.width_ratio)),
+		minf(Settings.value("button_height"), maxf(0.0, corner.y - reach.y - margin.y - roof)))
+	for pad in _pads:
+		pad[0].scale = Vector2.ONE * PAD_SCALE * k
+		pad[0].position = corner - pad[1] * k - shift
+	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
 	# Poções no alto à direita, com a bolsa na ponta.
 	for i in _potion_buttons.size():
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
 	_bag.position = Vector2(corner.x - 44, margin.y + 8)
+
+
+## Aplica as preferências que esta cena desenha. As de som e de tela são do Settings.
+func _apply_settings() -> void:
+	_layout_touch()
+	_touch.modulate.a = Settings.value("button_opacity")
+	_sync_minimap()
+	_toast.add_theme_font_size_override("font_size", Settings.value("toast_size"))
+	for c: CanvasItem in [_alcoholism_bar, _alcoholism, _xp_bar, _objective, _effects]:
+		c.visible = not Settings.value("compact_hud")
+	get_tree().call_group(PARTICLES, "set_visible", Settings.value("particles"))
+	get_tree().call_group(Glow.GROUP, "set_visible", Settings.value("lights"))
 
 
 func _label(text: String, parent: Node) -> Label:
@@ -1490,4 +1618,4 @@ func _close_dialogue() -> void:
 	if dialogue != null:
 		dialogue.queue_free()
 		dialogue = null
-		_touch.show()
+		_refresh_touch()

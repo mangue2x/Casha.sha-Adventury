@@ -29,6 +29,12 @@ var explored := 0
 var _known: Dictionary = {}  # região -> {área: descobertas}; a masmorra não entra
 ## Semente da expedição em curso; a de cada andar sai dela.
 var expedition_seed := 0
+## Segundos jogados na expedição em curso e lutas vencidas nos andares anteriores.
+var trip_time := 0.0
+var rooms_before := 0
+## Resumo da expedição que o grupo acabou de abandonar pelo menu (ver trip()).
+## Vale até a próxima mudança de mapa.
+var interrupted: Dictionary = {}
 var _loading: Dictionary = {}  # host: quem ainda carrega a área atual
 var _held := false             # cliente: o anfitrião ainda espera alguém
 var _waited := 0.0
@@ -48,6 +54,7 @@ func setup() -> void:
 	GameSession.register_handler("world.dodge", _on_dodge)
 	GameSession.register_handler("world.travel", _on_travel)
 	GameSession.register_handler("world.expedition", _on_expedition)
+	GameSession.register_handler("world.abandon", _on_abandon)
 	GameSession.register_handler("world.enter", _on_enter)
 	GameSession.register_handler("world.exit", _on_exit)
 
@@ -57,6 +64,7 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 	map_seed = world_seed
 	map = _generate(region_id, "vila", map_seed)
 	explored = _known_of(region_id, "vila")
+	_begin_trip()
 	_actors.clear()
 	add_actor(player_id)
 	_expect_all()
@@ -72,6 +80,7 @@ func travel_to(area: String) -> void:
 	map_seed = randi() if area == "masmorra" else _seed
 	map = _generate(region, area, map_seed)
 	explored = _known_of(region, area)
+	_begin_trip()
 	if from_dungeon and area == "arredores":
 		map.spawn = (map as WildMap).beside_ruins(2.0)
 	_arrive()
@@ -81,15 +90,36 @@ func travel_to(area: String) -> void:
 ## mesmos andares.
 func start_expedition(id: String, from_seed := randi()) -> void:
 	expedition_seed = from_seed
+	_begin_trip()
 	_open_floor(id, 1)
 
 
 func _open_floor(id: String, number: int) -> void:
 	store_locations()
+	if number > 1:
+		rooms_before = trip().get("rooms", 0)
 	map_seed = floor_seed(expedition_seed, number)
 	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed)
 	explored = 0  # cada andar começa por explorar
 	_arrive()
+
+
+func _begin_trip() -> void:
+	trip_time = 0.0
+	rooms_before = 0
+	interrupted = {}
+
+
+## Resumo da expedição em curso, para o menu e o resultado. Vazio fora dela.
+func trip() -> Dictionary:
+	var dungeon := map as DungeonMap
+	if dungeon == null:
+		return {}
+	var won := dungeon.rooms.filter(func(r: Dictionary) -> bool: return r.cleared).size()
+	var def := dungeon.definition()
+	return {"name": def.get("name", "Ruínas de " + str(DataRegistry.get_def("regions", map.region_id).get("name", map.region_id))),
+		"floor": dungeon.floor_number, "floors": int(def.get("floors", 1)), "time": trip_time,
+		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe")}
 
 
 static func floor_seed(from_seed: int, number: int) -> int:
@@ -188,6 +218,7 @@ func leave() -> void:
 	_actors.clear()
 	_loading.clear()
 	map = null
+	interrupted = {}
 
 
 ## Estado do jogador no mundo. A interface só lê.
@@ -249,6 +280,8 @@ func tick(delta: float) -> void:
 	if map == null or not GameSession.is_authority():
 		return
 	var dt := clampf(delta, 0.0, MAX_DT)
+	if map.area == "masmorra":
+		trip_time += dt
 	for a: Dictionary in _actors.values():
 		a.dodge_cooldown = maxf(0.0, a.dodge_cooldown - dt)
 		if a.frozen:
@@ -423,6 +456,24 @@ func _on_expedition(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"id": def.id})
 
 
+## Encerra a expedição pelo menu. Vale a regra da saída das ruínas: o grupo sai
+## junto e as perks se perdem. A semente evita que um pedido atrasado derrube a
+## expedição seguinte.
+func _on_abandon(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if not map is DungeonMap:
+		return Intent.fail("not_in_dungeon")
+	if intent.payload.get("seed") is not int or intent.payload.seed != map_seed:
+		return Intent.fail("old_area")
+	if _actors[intent.player_id].frozen:
+		return Intent.fail("down")
+	var summary := trip()
+	travel_to(SAFE_CHECKPOINT)
+	interrupted = {} if summary.done else summary
+	return Intent.ok()
+
+
 ## Um jogador terminou de carregar a área. Um amigo que ainda não está no mundo
 ## entra nela. O aviso de uma área que já ficou para trás não vale.
 func _on_enter(intent: Dictionary) -> Dictionary:
@@ -457,13 +508,15 @@ func net_area() -> Dictionary:
 			rooms.append([room.closed, room.cleared])
 	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
-		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored}
+		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
+		"rooms_before": rooms_before, "interrupted": interrupted}
 
 
 ## Retorna true quando o mapa mudou.
 func apply_area(data: Dictionary) -> bool:
 	if data.is_empty():
 		map = null
+		interrupted = {}
 		_actors.clear()
 		_loading.clear()
 		_held = false
@@ -478,6 +531,8 @@ func apply_area(data: Dictionary) -> bool:
 	map.features = data.features
 	map.exits = data.exits
 	explored = data.explored
+	rooms_before = data.rooms_before
+	interrupted = data.interrupted
 	for i: int in data.rooms.size():
 		var room: Dictionary = (map as DungeonMap).rooms[i]
 		room.closed = data.rooms[i][0]

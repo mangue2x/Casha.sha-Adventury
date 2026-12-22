@@ -94,6 +94,8 @@ func _process(delta: float) -> void:
 
 
 func _draw_particles() -> void:
+	if not Settings.value("particles"):
+		return
 	for i in _drops.size():
 		var frame := (int(_time * PARTICLE_FPS) + i) % 4
 		_particles.draw_texture_rect_region(_sheet, Rect2(_drops[i].floor(), Vector2(CELL, CELL)),

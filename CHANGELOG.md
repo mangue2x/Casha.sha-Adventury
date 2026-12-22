@@ -85,6 +85,20 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - O teste de fumaça conta 13 módulos.
 - Limitações: a arte das armas novas e dos materiais é provisória; fundir, vender, reparar e desmontar chegam nas próximas versões; a nota das expedições ainda não existe, então a missão Obra-Prima não termina.
 
+## v0.70.0 — Menu, pausa e saída
+
+- Botão de menu ao lado do minimapa e no salão. Abre também com Esc, com Start no controle e com Voltar no Android. Sozinho, o jogo pausa; com a sala aberta, o mundo continua. Com o menu aberto o personagem não aceita comandos.
+- O menu tem ficha do personagem, inventário, missões, mapa e configurações, e só mostra as saídas que valem no lugar. Evoluir habilidades e Perks ativas aparecem quando essas telas entrarem no jogo.
+- Sair da masmorra: mostra expedição, andar, tempo e salas concluídas antes de confirmar. Depois vem o resultado "Aventura interrompida" e a viagem para a vila. Valem as regras que já existiam: as perks se perdem, itens, moedas e experiência ficam, e o grupo sai junto.
+- Salvar e sair do mundo, voltar à tela inicial e encerrar o jogo salvam antes. Se a gravação falhar, dá para tentar de novo, continuar jogando ou sair sem salvar.
+- No cooperativo, o amigo que sai não derruba a sala, e o anfitrião salva o personagem dele. Quando o anfitrião encerra a sessão, o amigo volta para a tela de rede com o aviso.
+- Configurações em cinco categorias, gravadas no aparelho: geral, áudio, gráficos, controles e interface.
+- Tela inicial com Continuar, Nova aventura, Campanhas, Wi-Fi Local, Configurações e Créditos.
+- Brilho suave em lanternas, tochas e portais, que desliga em Gráficos.
+- `PROTOCOL_VERSION` 7: os dois aparelhos precisam da v0.70.0. As campanhas não mudam.
+- Limitações: o resultado da aventura interrompida é provisório e não calcula rank; só existe o idioma português; Woodlist Old Town tem a regra de saída pronta, mas o lugar ainda não existe.
+- Testes: 15 novos na suíte e um roteiro com todas as saídas (`tests/saidas.tscn`), sozinho e em dupla no mesmo PC com Windows. Falta testar em Android e iPhone.
+
 ## v0.42.0 — Cenário novo
 
 - Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.

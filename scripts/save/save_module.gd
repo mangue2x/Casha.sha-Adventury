@@ -17,6 +17,8 @@ func _init() -> void:
 
 
 func setup() -> void:
+	GameSession.register_handler("save.request", func(_intent: Dictionary) -> Dictionary:
+		return Intent.ok() if checkpoint() == OK else Intent.fail("save_error"))
 	EventBus.character_created.connect(_checkpoint_for)
 	EventBus.player_leveled_up.connect(func(pid: String, _level: int) -> void: _checkpoint_for(pid))
 	EventBus.quest_updated.connect(func(_quest: String, _state: String) -> void: checkpoint())
@@ -59,6 +61,18 @@ func checkpoint() -> Error:
 		if not s.is_empty():
 			players.append(s)
 	return CampaignStore.save(campaign, players)
+
+
+## Grava para quem vai sair e chama done(true ou false). O personagem do amigo
+## mora na campanha do anfitrião, então é o anfitrião quem grava. Sem campanha
+## aberta não há o que perder.
+func save_now(done: Callable) -> void:
+	if not GameSession.is_authority():
+		GameSession.request("save.request", {}, func(r: Dictionary) -> void:
+			if done.is_valid():
+				done.call(r.ok))
+		return
+	done.call(campaign.is_empty() or checkpoint() == OK)
 
 
 ## Prepara a ficha de um amigo que entrou na sala. Quem já jogou esta campanha

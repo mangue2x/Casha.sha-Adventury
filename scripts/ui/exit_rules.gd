@@ -1,0 +1,146 @@
+class_name ExitRules
+extends RefCounted
+## Módulo 09 — o que o menu oferece em cada ambiente e o aviso de cada saída.
+## Só textos e tabelas: quem salva e troca de lugar é a cena.
+##
+## Os fatos chegam em um dicionário montado pela cena:
+##   place   id do ambiente, uma chave de EXITS
+##   role    "solo", "anfitriao" ou "convidado"
+##   friend  nome do outro jogador, ou ""
+##   trip    resumo da expedição (WorldModule.trip()), ou vazio fora dela
+
+const LEAVE_DUNGEON := "masmorra"
+const LEAVE_WORLD := "mundo"
+const TO_TITLE := "titulo"
+const QUIT := "jogo"
+
+## Saídas de cada ambiente. Um lugar novo ao ar livre só precisa de uma linha.
+const EXITS := {
+	"vila": [LEAVE_WORLD, TO_TITLE],
+	"arredores": [LEAVE_WORLD, TO_TITLE],
+	"woodlist_old_town": [LEAVE_WORLD, TO_TITLE],
+	"masmorra": [LEAVE_DUNGEON, LEAVE_WORLD, TO_TITLE],
+	"salao": [TO_TITLE],
+}
+const LABELS := {
+	"continuar": "Continuar aventura", "ficha": "Ficha do personagem", "inventario": "Inventário",
+	"habilidades": "Evoluir habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
+	"configuracoes": "Configurações", LEAVE_DUNGEON: "Sair da masmorra", LEAVE_WORLD: "Salvar e sair do mundo",
+	TO_TITLE: "Voltar à tela inicial", QUIT: "Encerrar o jogo",
+}
+## Telas de outras entregas: a opção aparece quando o arquivo existir.
+const SKILLS := "res://scripts/ui/skills_panel.gd"
+const PERKS := "res://scripts/ui/perks_page.gd"
+
+
+## Fatos do momento, para GameMenu.create().
+static func facts(place: String, trip := {}) -> Dictionary:
+	var network := ModuleRegistry.get_module("network")
+	var role := "solo"
+	var other := ""
+	if GameSession.mode == GameSession.Mode.CLIENT:
+		role = "convidado"
+		other = network.host_id
+	elif GameSession.mode == GameSession.Mode.HOST:
+		role = "anfitriao"
+		other = network.friend()
+	var friend := "" if other == "" else str(ModuleRegistry.get_module("character").sheet(other).get("identity", {}).get("name", "seu amigo"))
+	return {"place": place, "role": role, "friend": friend, "trip": trip}
+
+
+static func pages(facts: Dictionary) -> Array[String]:
+	var out: Array[String] = ["continuar", "ficha", "inventario"]
+	if ResourceLoader.exists(SKILLS):
+		out.append("habilidades")
+	out.append("missoes")
+	if facts.place == "masmorra" and ResourceLoader.exists(PERKS):
+		out.append("perks")
+	if facts.place != "salao":
+		out.append("mapa")
+	out.append("configuracoes")
+	return out
+
+
+static func exits(facts: Dictionary, quits := can_quit()) -> Array[String]:
+	var out: Array[String] = []
+	out.assign(EXITS.get(facts.place, EXITS.vila))
+	if quits:
+		out.append(QUIT)
+	return out
+
+
+## O iPhone não deixa um jogo se fechar sozinho.
+static func can_quit() -> bool:
+	return not (OS.has_feature("ios") or OS.has_feature("web"))
+
+
+static func icon(id: String) -> Texture2D:
+	match id:
+		"continuar":
+			return load("res://assets/ui/seta_direita.png")
+		"habilidades":
+			return MenuKit.stat_icon(9)
+		"perks":
+			return MenuKit.icon("alquimia")
+		"ficha":
+			return load("res://assets/ui/retrato_24.png")
+		LEAVE_DUNGEON:
+			return MenuKit.stat_icon(1)
+		LEAVE_WORLD:
+			return MenuKit.portal()
+		TO_TITLE:
+			return load("res://assets/ui/seta_esquerda.png")
+		QUIT:
+			return MenuKit.icon("salvar")
+	return MenuKit.icon(id)
+
+
+## Caixa de confirmação de uma saída (ver ConfirmBox).
+static func question(kind: String, facts: Dictionary) -> Dictionary:
+	var host: bool = facts.role == "anfitriao" and facts.friend != ""
+	var ends_session: bool = host and kind in [TO_TITLE, QUIT]
+	var title: String = LABELS[kind] + "?"
+	if ends_session:
+		title = "Encerrar sessão cooperativa?"
+	elif kind == LEAVE_DUNGEON and not facts.trip.done:
+		title = "Abandonar a masmorra?"
+	return {"icon": icon(kind), "title": title, "text": "\n".join(_lines(kind, facts, host))}
+
+
+static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringArray:
+	var out := PackedStringArray()
+	var guest: bool = facts.role == "convidado"
+	var trip: Dictionary = facts.trip
+	if not trip.is_empty():
+		out.append("%s, andar %d de %d" % [trip.name, trip.floor, trip.floors])
+		out.append("Tempo: %s     Salas concluídas: %d" % [MenuKit.clock(trip.time), trip.rooms])
+		out.append("")
+		if kind == LEAVE_DUNGEON:
+			out.append("A expedição já foi concluída." if trip.done else "A expedição termina aqui, sem contar como concluída.")
+			out.append("As perks da expedição se perdem. Itens, moedas e experiência ficam com você.")
+			if facts.friend != "":
+				out.append("O grupo sai junto: %s também volta para a vila." % facts.friend)
+			return out
+		if guest:
+			out.append("Você deixa a expedição, e %s continua nela." % facts.friend)
+		else:
+			out.append("A expedição termina e as perks se perdem. Itens, moedas e experiência ficam com você.")
+	if host and kind in [TO_TITLE, QUIT]:
+		out.append("%s será desconectado. O personagem dele fica guardado nesta campanha." % facts.friend)
+	elif host:
+		out.append("%s volta ao salão com você, e a sala continua aberta." % facts.friend)
+	elif guest and kind == LEAVE_WORLD:
+		out.append("A partida de %s continua, e você pode voltar pelo portal." % facts.friend)
+	elif guest:
+		out.append("Você sai da sala. A partida de %s continua, com o seu personagem guardado lá." % facts.friend)
+	out.append("O progresso é salvo antes de sair.")
+	if facts.place != "salao":
+		out.append("Na volta, você começa na vila.")
+	return out
+
+
+static func save_error() -> Dictionary:
+	return {"icon": MenuKit.icon("salvar"), "title": "Erro ao salvar",
+		"text": "Não foi possível gravar o progresso. Veja se há espaço livre no aparelho.\n"
+			+ "Quem sai sem salvar perde o que aconteceu desde o último salvamento.",
+		"confirm": "Tentar de novo", "cancel": "Continuar", "other": "Sair sem salvar"}

@@ -32,8 +32,8 @@
     {
       "file": "continuar.png",
       "position": [
-        232,
-        145
+        140,
+        153
       ],
       "size": [
         176,
@@ -44,8 +44,20 @@
     {
       "file": "nova.png",
       "position": [
-        232,
-        181
+        324,
+        153
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "frame": 0
+    },
+    {
+      "file": "campanhas.png",
+      "position": [
+        140,
+        191
       ],
       "size": [
         176,
@@ -56,8 +68,8 @@
     {
       "file": "rede.png",
       "position": [
-        232,
-        217
+        324,
+        191
       ],
       "size": [
         176,
@@ -66,10 +78,22 @@
       "frame": 0
     },
     {
-      "file": "opcoes.png",
+      "file": "configuracoes.png",
       "position": [
-        232,
-        253
+        140,
+        229
+      ],
+      "size": [
+        176,
+        32
+      ],
+      "frame": 0
+    },
+    {
+      "file": "creditos.png",
+      "position": [
+        324,
+        229
       ],
       "size": [
         176,

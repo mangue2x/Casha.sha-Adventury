@@ -13,6 +13,7 @@ Isso executa:
 3. `-- --smoke` — a abertura passa para a cena de integração e percorre o caminho completo autoload → módulos → intenção → save → load.
 
 4. `res://tests/transicoes.tscn -- --papel=solo` — percorre as trocas de tela quadro a quadro.
+   `res://tests/saidas.tscn` faz o mesmo com o menu e todas as saídas, com os mesmos papéis.
 
 Para o cooperativo, abra dois processos com pastas de saves diferentes (no Windows,
 outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`. Com

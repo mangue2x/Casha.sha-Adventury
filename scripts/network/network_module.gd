@@ -6,7 +6,7 @@ extends GameModule
 ##
 ## Mensagens (dicionários em var_to_bytes, sem objetos):
 ##   cliente: hello {game, proto, gen, player_id}, intent {intent}
-##   host: welcome {host}, refuse {reason}, sheet {sheet}, area {area}, deal {deal},
+##   host: welcome {host}, refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
 ##         result {seq, result}, events {list}, state {...} (20 por segundo)
 ## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
@@ -18,6 +18,7 @@ const PORT := 24690
 const MAX_PLAYERS := 2
 const CONNECT_TIMEOUT := 8.0
 const HELLO_TIMEOUT := 5.0
+const GOODBYE_TIME := 1.0  # quanto o anfitrião espera o amigo receber o aviso de fim
 const MAX_CLIENT_PACKET := 8192
 const MAX_EVENTS := 64
 const STATE_INTERVAL := 0.05
@@ -27,6 +28,7 @@ const REASONS := {
 	"version": "Os dois aparelhos precisam da mesma versão do jogo.",
 	"already_here": "Este personagem já está na sala.",
 	"save_error": "O anfitrião não conseguiu abrir o seu personagem.",
+	"closed": "O anfitrião encerrou a sessão.",
 }
 
 var state: State = State.OFF
@@ -39,6 +41,7 @@ var _players: Dictionary = {}   # host: conexão -> player_id
 var _greeting: Dictionary = {}  # host: conexão -> segundos sem se apresentar
 var _sent: Dictionary = {}      # host: conexão -> {area, deal, sheets: {player_id: ficha}}
 var _events: Array = []         # cliente: fatos do combate ainda não desenhados
+var _goodbye := 0.0             # host: tempo que resta para o amigo sair
 var _wait := 0.0
 var _state_wait := 0.0
 var _sheet_wait := 0.0
@@ -110,6 +113,7 @@ func close(reason := "") -> void:
 	_greeting.clear()
 	_sent.clear()
 	_events.clear()
+	_goodbye = 0.0
 	host_id = ""
 	GameSession.set_transport(null)
 	GameSession.set_mode(GameSession.Mode.SOLO)
@@ -117,6 +121,19 @@ func close(reason := "") -> void:
 		_character().unload_all()
 		_world().apply_area({})
 	_set_state(State.OFF)
+
+
+## O anfitrião vai encerrar a sessão: avisa o amigo, que sai sozinho e vê o
+## motivo. Depois de gone(), é só chamar close().
+func dismiss() -> void:
+	if state == State.HOSTING and not _players.is_empty():
+		_goodbye = GOODBYE_TIME
+		_broadcast({"t": "refuse", "reason": "closed"})
+
+
+## true quando não há mais por quem esperar depois de dismiss().
+func gone() -> bool:
+	return _players.is_empty() or _goodbye <= 0.0
 
 
 ## Jogador ligado à sala além do host, ou "".
@@ -150,7 +167,7 @@ func tick(delta: float) -> void:
 		_state_wait -= delta
 		if _state_wait <= 0.0:
 			_state_wait = STATE_INTERVAL
-			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(),
+			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(), "clock": _world().trip_time,
 				"actors": _world().net_state(), "combat": _combat().net_state(),
 				"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "fishing": _fishing().net_state()}, false)
 	elif state == State.ONLINE:
@@ -179,6 +196,7 @@ func poll(delta: float) -> void:
 		elif from == 1:
 			_client_receive(bytes)
 	if state == State.HOSTING:
+		_goodbye = maxf(0.0, _goodbye - delta)
 		for peer_id: int in _greeting.keys():
 			_greeting[peer_id] += delta
 			if _greeting[peer_id] > HELLO_TIMEOUT:
@@ -234,6 +252,8 @@ func _greet(from: int, hello: Dictionary) -> void:
 	var theirs := "%s/%s/%s" % [hello.get("game"), hello.get("proto"), hello.get("gen")]
 	if theirs != "%s/%s/%s" % [Schema.GAME_VERSION, Schema.PROTOCOL_VERSION, Schema.GENERATOR_VERSION]:
 		reason = "version"
+	elif _goodbye > 0.0:
+		reason = "closed"
 	elif typeof(pid) != TYPE_STRING or not Ids.is_instance_id(pid, Ids.PREFIX_PLAYER) \
 			or pid == host_id or pid in _players.values():
 		reason = "already_here"
@@ -344,6 +364,7 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			var map: VillageMap = _world().map
 			if map != null and packet.area == map.area and packet.seed == _world().map_seed:
 				_world().net_hold(packet.hold)
+				_world().trip_time = packet.clock
 				_world().net_apply(packet.actors)
 				_combat().net_apply(packet.combat)
 				_alchemy().net_apply(packet.alchemy)
