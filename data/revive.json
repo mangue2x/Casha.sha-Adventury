@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "category": "revive",
+  "owner_agent": 6,
+  "note": "Queda e reanimação no cooperativo. Os 8 e 4 segundos são decisão do autor; os outros números são provisórios. hp_pct e shield_pct são partes do máximo; grace_s é a invulnerabilidade. Uma linhagem entra em healer_lineages; uma classe de combate cura quando tem healer: true em combat_classes.json; um pet reanima o dono quando o especial dele tem revive: true.",
+  "entries": [
+    { "id": "comum", "seconds": 8, "hp_pct": 30, "shield_pct": 0, "grace_s": 2 },
+    { "id": "curandeiro", "seconds": 4, "hp_pct": 50, "shield_pct": 25, "grace_s": 3 },
+    {
+      "id": "regras",
+      "rescue_s": 45,
+      "alert_s": 10,
+      "crawl_pct": 15,
+      "range_px": 30,
+      "leave_px": 12,
+      "call_s": 1.5,
+      "signal_rest_s": 1.5,
+      "defeat_delay_s": 2,
+      "healer_lineages": ["mariapolus"],
+      "signals": { "socorro": "Socorro!", "aqui": "Aqui!", "cuidado": "Cuidado!", "altar": "Vai no altar!", "valeu": "Valeu!" }
+    },
+    {
+      "id": "nota_derrota",
+      "room_points": 6,
+      "room_max": 60,
+      "kill_points": 1,
+      "kill_max": 25,
+      "group_revive_points": 5,
+      "group_revive_max": 15,
+      "damage_points": 40,
+      "damage_max": 55,
+      "heal_points": 2,
+      "heal_max": 25,
+      "revive_points": 10,
+      "revive_max": 20,
+      "fall_points": 5
+    }
+  ]
+}

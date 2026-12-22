@@ -181,7 +181,7 @@ Regras gerais:
 
 ## 9. Reanimação e derrota (✅ aprovado)
 
-- Coop: aliado caído é reanimado segurando interação por 3 s ou recebendo uma habilidade de cura.
+- Coop: aliado caído é reanimado segurando interação por 8 s, ou 4 s por um curandeiro, ou pela Invocação. As regras completas estão em `data/revive.json` e `scripts/combat/downed_system.gd`.
 - Solo: perder toda a vida encerra a expedição, salvo efeito de ressurreição ativo.
 - (Briefing, continua valendo) Ao ser derrotado não perde nível, identidade, receitas, companheiros nem equipamento permanente; perde só os buffs da expedição.
 

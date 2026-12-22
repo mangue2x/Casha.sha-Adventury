@@ -47,6 +47,7 @@ const PAD_SCALE := 1.75
 const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
 const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
 const PARTICLES := "particulas"
+const HELP_AGAIN := 0.4    # com o botão ainda apertado, a reanimação interrompida recomeça
 
 ## Golpes que tremem a câmera, em pixels.
 const SHAKES := {"slam": 2.0, "guard_break": 2.0}
@@ -74,7 +75,6 @@ var _marker: Sprite2D
 var _objects: Node2D
 var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
-var _recover_button: Button
 var _leaving := false
 var _entered := false
 var _asked_class := false
@@ -154,6 +154,8 @@ var _sent_dir := Vector2.ZERO
 var _sent_run := false
 var _time := 0.0
 var _sent_help := false
+var _help_at := 0.0
+var _fallen := false
 var _offer_note: Label
 var _offer_votes: Array[Label] = []
 
@@ -418,20 +420,25 @@ func _process(delta: float) -> void:
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
+		if _combat.downed.party():
+			_play_fallen()
+			return
 		if defeat_panel == null:
 			_show_defeat()
-		_draw_defeat()
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
+	_fallen = false
 	if _is_busy():
+		if _sent_help:
+			_hold_help({})
 		return
 	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
 		_asked_class = true
 		_open_page(MasterPanel.open(true))
 		return
 	var target := _target()
-	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
+	_hint.text = "" if target.is_empty() else _use_key() + str(target.label)
 	_hold_help(target)
 	_quiet -= delta
 	if _quiet > 0.0:
@@ -992,16 +999,39 @@ func _show_confirm(action: Callable) -> void:
 	_hud.add_child(dialogue)
 
 
-## Levantar um aliado: vale enquanto o botão ficar apertado.
+## Caído em grupo: rasteja, pede ajuda e espera. O menu e o mapa continuam abrindo.
+func _play_fallen() -> void:
+	if not _fallen:  # acabou de cair: solta tudo o que estava aberto
+		_fallen = true
+		_sent_help = false
+		_close_defeat()
+		_close_dialogue()
+		if inventory != null:
+			inventory.close()
+	if _is_busy():
+		return
+	if not _combat.player(_pid).out:
+		_hint.text = _use_key() + "Pedir ajuda"
+		if Input.is_action_just_pressed("interact"):
+			GameSession.submit_intent("combat.signal", {"kind": "socorro"})
+
+
+func _use_key() -> String:
+	return "%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: "
+
+
+## Reanimar um aliado: vale enquanto o botão ficar apertado.
 func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
 	var p: Dictionary = _combat.player(_pid)
 	if p.get("helping", false):
-		_hint.text = "Segure... %d s" % ceili(_combat.help_time(_pid) - p.help_time)
+		_hint.text = "Reanimando... solte para parar"
 	elif not target.is_empty() and target.id == "ajudar":
 		_hint.text = "Segure " + _hint.text
-	if holding != _sent_help:
+	var again: bool = holding and not p.get("helping", false) and _time - _help_at > HELP_AGAIN
+	if holding != _sent_help or again:
 		_sent_help = holding
+		_help_at = _time
 		GameSession.request("combat.help", {"hold": holding})
 
 
@@ -1352,9 +1382,9 @@ func _send_input() -> void:
 func _target() -> Dictionary:
 	if _scenery.poses.has(_pid):
 		return {"id": "cenario", "spot": _scenery.near(_pid), "label": "Levantar"}
-	var ally: String = _combat.downed_ally(_pid)
+	var ally: String = _combat.downed.ally_near(_pid)
 	if ally != "":
-		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
+		return {"id": "ajudar", "label": "REVIVER " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
 	var line: Dictionary = _fishing.casts.get(_pid, {})
 	if line.get("phase", "") in ["recolher", "mostrar", "escapou"]:
 		return {}
@@ -2060,22 +2090,12 @@ func _show_defeat() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var note := _label("Nada se perdeu, fora a pose.", column)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_recover_button = _menu_button("Acordar na vila", column, recover)
-	_recover_button.custom_minimum_size.x = 300
-	_recover_button.grab_focus()
+	var wake := _menu_button("Acordar na vila", column, recover)
+	wake.custom_minimum_size.x = 300
+	wake.grab_focus()
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-
-
-## Com um aliado de pé, o caído espera ajuda antes de poder se levantar sozinho.
-func _draw_defeat() -> void:
-	var wait: float = _combat.rise_wait(_pid)
-	_recover_button.disabled = wait > 0.0
-	if wait < 0.0:
-		_recover_button.text = "Acordar na vila"
-	else:
-		_recover_button.text = "Levantar" if wait == 0.0 else "Espere ajuda: %d s" % ceili(wait)
 
 
 func _menu_button(text: String, parent: Node, action: Callable) -> Button:

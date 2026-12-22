@@ -3,7 +3,7 @@ extends Node
 ## entra na sala pelo endereço local. Aberto por tests/unit/test_network.gd.
 ## Cada etapa cumprida imprime "LAN <etapa>". Sai com 0 se tudo deu certo.
 
-const LIMIT_MS := 25000
+const LIMIT_MS := 35000
 
 var _step := 0
 var _scene: Node
@@ -70,7 +70,7 @@ func _process(_delta: float) -> void:
 				_next("masmorra")
 		6:
 			# O anfitrião cai ao lado; o amigo ajuda.
-			if _combat.downed_ally(_pid) != "":
+			if _combat.downed.ally_near(_pid) != "":
 				Input.action_press("interact")  # segura até levantar
 				_next("ajudou")
 		7:

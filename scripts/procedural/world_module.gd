@@ -235,7 +235,7 @@ func add_actor(player_id: String) -> void:
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
-		"frozen": false, "boost": 1.0, "body": BODY,
+		"frozen": false, "crawl": 0.0, "carried": false, "boost": 1.0, "body": BODY,
 		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
 
@@ -270,10 +270,11 @@ func is_dodging(player_id: String) -> bool:
 	return actor(player_id).get("dodge_left", 0.0) > 0.0
 
 
-## Um jogador caído não anda nem esquiva. Só o host chama.
-func set_frozen(player_id: String, frozen: bool) -> void:
+## Um jogador caído não corre nem esquiva; só rasteja a `crawl` do passo normal.
+## `carried` é o espectador, que acompanha o grupo. Só o host chama.
+func set_frozen(player_id: String, frozen: bool, crawl := 0.0, carried := false) -> void:
 	if _actors.has(player_id):
-		_actors[player_id].frozen = frozen
+		_actors[player_id].merge({"frozen": frozen, "crawl": crawl, "carried": carried}, true)
 
 
 ## Metade da caixa de colisão de uma forma maior; zero volta ao normal. Sem
@@ -321,6 +322,8 @@ func tick(delta: float) -> void:
 	for a: Dictionary in _actors.values():
 		a.dodge_cooldown = maxf(0.0, a.dodge_cooldown - dt)
 		if a.frozen:
+			a.dodge_left = 0.0
+			_move(a, a.dir * WALK_SPEED * a.speed_factor * a.crawl * dt)
 			continue
 		var walk := dt
 		if a.dodge_left > 0.0:
@@ -528,7 +531,7 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 		return Intent.fail("no_difficulty")  # a entrada pede uma dificuldade: world.expedition
 	if to == "descer":
 		# Quem caiu precisa ser levantado antes: ninguém desce carregado.
-		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen):
+		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen and not a.carried):
 			return Intent.fail("ally_down")
 		_open_floor((map as DungeonMap).expedition, (map as DungeonMap).floor_number + 1)
 	else:

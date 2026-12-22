@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.130.0 — Queda e reanimação
+
+- No cooperativo, quem perde toda a vida fica caído: rasteja a 15% da velocidade, não ataca, não usa poder nem técnica, não esquiva e não troca de arma. Pode pedir ajuda.
+- Reanimar leva 8 segundos segurando o botão ao lado do aliado. Quem é da linhagem da Mariapolus leva 4. A regra antiga de 3 segundos e a de levantar sozinho depois de 20 acabaram.
+- Soltar o botão, levar dano, esquivar, atacar, se afastar ou cair interrompe, e o progresso volta ao zero.
+- Quem volta tem 30% da vida e 2 s de invulnerabilidade. Com um curandeiro, são 50% da vida, 25% do escudo e 3 s. O coração quebrado arredonda para cima.
+- O resgate tem 45 segundos, e a contagem para enquanto alguém reanima. No fim dela, o jogador vira espectador e acompanha o aliado até o grupo voltar à vila.
+- Se todos caem, a expedição acaba e o grupo volta para a vila. Sozinho, nada mudou.
+- O anfitrião decide tudo. Quem sai da sala caído volta caído.
+- Os números ficam em `data/revive.json`. Fora os 8 e os 4 segundos, são provisórios.
+- `PROTOCOL_VERSION` 40: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+
 ## v0.112.0 — Inimigos de elite
 
 - Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Vinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.

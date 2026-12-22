@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.112.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.130.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -65,7 +65,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 No computador, cada botão da tela mostra a sua tecla, e em **Configurações > Controles** dá para trocar as teclas.
 
 Segure **J**, o botão **Atacar** ou o clique do mouse para atacar; **K** ou o botão **Magia** usa a habilidade da arma fundida. Para levantar um aliado caído, segure **Usar** perto dele por
-3 segundos. Os botões do controle seguem o padrão Xbox.
+8 segundos, ou 4 com a Mariapolus. Os botões do controle seguem o padrão Xbox.
 
 ## Personagens e poderes
 
@@ -156,7 +156,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.112.0 são 434 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.130.0 são 446 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

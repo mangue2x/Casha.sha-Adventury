@@ -575,6 +575,18 @@ func _on_mode(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"mode": mode})
 
 
+## Só um especial com `revive: true` em pets.json levanta o dono, e nenhum pet
+## de hoje tem um. O gancho fica pronto para uma habilidade futura.
+func can_revive(pid: String) -> bool:
+	var f := _awake(pid)
+	return not f.is_empty() and f.rest <= 0.0 and def(f.species).special.get("revive", false) \
+		and int(entry(pid, f.species).level) >= int(rules().special_level)
+
+
+func spend_special(pid: String) -> void:
+	out[pid].rest = special_rest(out[pid].species, entry(pid, out[pid].species))
+
+
 func _on_special(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	var f: Dictionary = out.get(pid, {})
@@ -606,7 +618,7 @@ func _burst(pid: String, effect: String, value: float) -> void:
 	if effect == "cura":
 		for ally: String in _world().player_ids():
 			if not _combat().player(ally).get("down", true) and center.distance_to(_world().actor(ally).position) <= EFFECT_RADIUS:
-				_combat().heal(ally, value)
+				_combat().heal(ally, value, pid)
 	if effect not in ["protecao", "atordoar"]:
 		return
 	for enemy: Dictionary in _combat().enemies.values():
