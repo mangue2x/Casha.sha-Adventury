@@ -313,14 +313,16 @@ func _walk_to_terminal() -> void:
 func _choose_stop(stop: String) -> void:
 	await _walk_to_terminal()
 	_scene().interact()
-	_check(_scene().inventory is TerminalPanel, "o quadro de destinos não abriu")
-	_scene().inventory.select(stop)
+	var room: RoomPanel = _scene().inventory
+	room._open(RoomServices.open("terminal", room))
+	_check(room.child is TerminalPanel, "o quadro de destinos não abriu")
+	room.child.select(stop)
 	await _wait(0.2)
 	await _photo("quadro_" + stop)
-	_scene().inventory.show_tab("requisitos")
+	room.child.show_tab("requisitos")
 	await _wait(0.2)
 	await _photo("requisitos_" + stop)
-	_scene().inventory.chosen.emit(stop)
+	room.child.chosen.emit(stop)
 
 
 ## Acompanha a animação até o fim. Retorna quanto ela durou.
@@ -353,7 +355,7 @@ func _play_viagem() -> void:
 	await _walk_to_terminal()
 	await _photo("terminal")
 	await _choose_stop("igarasselva")
-	await get_tree().process_frame
+	await _until(func() -> bool: return _scene().dialogue != null, "resposta do Silvestre")
 	_check(_world.map.region_id != "igarasselva" and _scene().dialogue != null, "viajou sem os requisitos")
 	await _photo("silvestre")
 	_scene()._close_dialogue()

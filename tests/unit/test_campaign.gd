@@ -13,6 +13,37 @@ func _remove(cid: String) -> void:
 		DirAccess.remove_absolute(dir)
 
 
+func test_list_without_campaigns_directory() -> void:
+	var missing := "user://_tests/" + Ids.new_id(Ids.PREFIX_CAMPAIGN) + "/campaigns"
+	check(CampaignStore.list(GameSession.local_player_id, missing).is_empty(), "lista não vazia")
+	check(not DirAccess.dir_exists_absolute(missing), "list criou a pasta")
+
+
+func test_future_profile_keeps_character_across_startups() -> void:
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	var path := "user://_tests/" + pid + ".json"
+	check_eq(SaveManager.write(path, Schema.KIND_PROFILE, Schema.new_profile(pid)), OK)
+	var env: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	env.schema_version = Schema.SAVE_SCHEMA_VERSION + 1
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(env))
+	f.close()
+	var original := FileAccess.get_file_as_bytes(path)
+	var r := CampaignStore.create(pid, 7)
+	r.player.identity = {"name": "Zefinha"}
+	check_eq(CampaignStore.save(r.campaign, [r.player]), OK)
+	for attempt in 2:
+		var session: Node = GameSession.get_script().new()
+		session._load_or_create_profile(path)
+		check_eq(session.local_player_id, pid)
+		var opened := CampaignStore.open(r.campaign.campaign_id, session.local_player_id)
+		check_eq(opened.player.identity.get("name", ""), "Zefinha")
+		check_eq(FileAccess.get_file_as_bytes(path), original)
+		session.free()
+	_remove(r.campaign.campaign_id)
+	DirAccess.remove_absolute(path)
+
+
 func test_ritual_survives_reopening_and_cannot_repeat() -> void:
 	var character := ModuleRegistry.get_module("character")
 	var pid := GameSession.local_player_id

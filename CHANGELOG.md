@@ -26,6 +26,11 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 21: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; a ficha ganhou `home`, opcional.
 - Provisórios: preços da mercearia, encomendas e limite do baú. Ainda não foi testado em celular nem em dois aparelhos.
 
+## v0.100.1 — Primeira arma de Invocador e Engenheiro
+
+- Cristal Rachado (nível 3) e Chave Inglesa do Mecânico (nível 5) entram na ferraria da Vila Inicial, para Invocador e Engenheiro terem arma da própria classe desde o começo.
+- Sandália de Couro e Coco Voador passam para as reservadas. Continuam sendo 30 armas na região inicial, e quem já tem uma das duas fica com ela.
+
 ## v0.100.0 — Armas por região
 
 - As armas agora chegam aos poucos: 30 na região inicial, mais 20 em Igarasselva. As outras 141 do jogo ficam reservadas para as próximas regiões. A lista fica em `data/weapon_stock.json`.
@@ -34,7 +39,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Igarasselva: 5 na feira, que abriu com a banca do Tião da Mala, 5 caem na trilha, 5 nos baús da masmorra e 5 do Mago, uma por vitória, sem repetir.
 - O nível de ferreiro ensina só as armas das lojas aonde a pessoa já chegou. Os pergaminhos ensinam as que se acham naquela região.
 - Quatro receitas viraram recompensa de missão: Rolo de Massa, Sandália de Couro, Frigideira da Vovó e Foice do Agricultor. Quem já fez a missão recebe também.
-- Provisórios: a divisão e a chance de 4% por criatura. Com esta lista, Invocador e Engenheiro só acham arma da própria classe em Igarasselva.
+- Provisórios: a divisão e a chance de 4% por criatura.
 
 ## v0.99.0 — Trilha da mata, masmorra e o Mago
 
@@ -47,6 +52,14 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Três materiais do Mago para as próximas armas. Como os dos outros chefes, eles ainda esperam a nota das expedições.
 - `PROTOCOL_VERSION` 20: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Provisórios: duas estrelas de dificuldade, vida, dano, quantidades, nomes das criaturas novas e recompensas. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.98.2 — Saves protegidos
+
+- Um save feito por uma versão mais nova do jogo não é mais trocado pelo backup antigo nem sobrescrito. O jogo recusa abrir e mantém os dois arquivos como estão.
+- Quem volta para uma versão anterior do jogo continua com a mesma identidade e o mesmo personagem.
+- A lista de campanhas não registra mais erro no primeiro acesso, quando a pasta ainda não existe.
+- O formato do save (3) e o `PROTOCOL_VERSION` (19) não mudam.
+- Testado no Windows. Ainda não foi testado em celular.
 
 ## v0.98.1 — Juntos dentro do arcade
 
