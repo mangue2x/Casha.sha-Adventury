@@ -24,6 +24,7 @@ const REQUIRED_FIELDS := {
 	"perks": ["name", "group", "rarity", "text", "gain", "loss", "mods", "params", "needs"],
 	"powers": ["name", "text", "shout", "duration", "recharge", "mods", "after", "tint", "scale"],
 	"passives": ["name", "text", "mods"],
+	"upgrades": ["name", "category"],
 	"talents": ["name", "attribute", "text"],
 	"quirks": ["name", "text"],
 	"balance": [],

@@ -54,6 +54,13 @@ func _results() -> void:
 	_check_area()
 
 
+## Responde já à escolha de classe, que abriria sozinha na primeira visita à vila.
+func _create(lineage: String, hero: String) -> void:
+	await super(lineage, hero)
+	GameSession.request("combat.set_class", {"id": ""}, func(r: Dictionary) -> void:
+		_check(r.ok, "classe"))
+
+
 func _coins(pid: String) -> int:
 	return int(_character.sheet(pid).get("progression", {}).get("coins", 0))
 
@@ -108,6 +115,7 @@ func _play_solo() -> void:
 	await _leave_by("masmorra", "ruinas_fumaca")
 	await _clear_floor()
 	await _leave_by("descer")
+	_character.sheet(_pid).progression.coins = 7  # as criaturas do andar deixaram moedas
 	await _wait(0.2)
 	var trip: Dictionary = _world.trip()
 	_check(trip.rooms >= 1 and trip.floor == 2 and trip.time > 0.0, "resumo errado: %s" % trip)

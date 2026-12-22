@@ -32,6 +32,7 @@ func _scene() -> Node:
 	GameSession.set_mode(GameSession.Mode.SOLO)
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
+	check(GameSession.submit_intent("combat.set_class", {"id": ""}).ok, "sem isso, a vila abre a escolha de classe")
 	_mod("save").campaign = {"seed": 12, "participants": []}
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	_root().add_child(scene)

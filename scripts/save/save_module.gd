@@ -21,6 +21,7 @@ func setup() -> void:
 		return Intent.ok() if checkpoint() == OK else Intent.fail("save_error"))
 	EventBus.character_created.connect(_checkpoint_for)
 	EventBus.player_leveled_up.connect(func(pid: String, _level: int) -> void: _checkpoint_for(pid))
+	EventBus.skills_changed.connect(_checkpoint_for)
 	EventBus.quest_updated.connect(func(_quest: String, _state: String) -> void: checkpoint())
 	# Adiado: a conclusão precisa estar na ficha antes de gravar.
 	EventBus.expedition_completed.connect(func(pid: String, _id: String) -> void: _checkpoint_for(pid), CONNECT_DEFERRED)

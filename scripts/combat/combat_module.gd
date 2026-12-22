@@ -422,6 +422,11 @@ func heal(pid: String, amount: float) -> void:
 	p.hp = minf(p.max_hp, p.hp + amount * _stats(pid).heal_mult)
 
 
+func gain_shield(pid: String, points: float) -> void:
+	var p: Dictionary = _players[pid]
+	p.shield = minf(p.max_shield, p.shield + points)
+
+
 func gain_alcoholism(pid: String, amount: float) -> void:
 	var p: Dictionary = _players[pid]
 	p.alcoholism = minf(p.max_alcoholism, p.alcoholism + amount)
@@ -433,6 +438,7 @@ func potion_impact(pid: String, info: Dictionary) -> void:
 		return
 	heal(pid, _players[pid].max_hp * float(info.heal_pct) / 100.0)
 	gain_alcoholism(pid, float(_rules().drink_alcoholism) * (1.0 + specs.mod(pid, "drink_pct") / 100.0))
+	gain_shield(pid, _character().trait_of(pid, "drink_shield"))
 	_impacts.append({"player": pid, "info": info})
 
 
@@ -488,7 +494,8 @@ func _tick_player(pid: String, dt: float) -> void:
 	heal(pid, p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
 	# A vida não volta sozinha; o escudo, sim, depois de um tempo sem apanhar.
 	if p.calm >= float(_rules().shield_delay_s) + _character().trait_of(pid, "shield_delay_s"):
-		p.shield = minf(p.max_shield, p.shield + 2.0 * float(_rules().shield_per_s) * perks.regen_mult(pid) * dt)
+		p.shield = minf(p.max_shield, p.shield + 2.0 * float(_rules().shield_per_s) * dt * perks.regen_mult(pid) \
+			* (1.0 + _character().trait_of(pid, "shield_speed_pct") / 100.0))
 	if p.cooldown > 0.0 or _world().is_dodging(pid):
 		return
 	if not p.attacking and p.tap_left <= 0.0:
@@ -637,6 +644,8 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	var mods: Dictionary = _alchemy().mods(pid)
 	var raw := strength * raw_damage(pid, w, 2.0 if w.has("combo") and p.combo > 0 and p.combo % int(w.combo) == 0 else 0.0)
 	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e) * perks.weapon_mult(pid, w)
+	if e.hp == e.max_hp:
+		raw *= 1.0 + _character().trait_of(pid, "first_hit_pct") / 100.0
 	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.get("crit_pct", 0))
 	p.sure_crit = false
 	if crit:
@@ -653,7 +662,8 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 		stun = maxf(stun, float(w.stun_s))
 		notice(e.pos, w.stun_text)
 	stun = maxf(stun, perks.freeze(pid))
-	strike(e, pid, {"raw": raw, "crit": crit, "element": _weapon_element(pid, w), "push": dir * float(w.knockback),
+	strike(e, pid, {"raw": raw, "crit": crit, "element": _weapon_element(pid, w),
+		"push": dir * float(w.knockback) * (1.0 + _character().trait_of(pid, "push_pct") / 100.0),
 		"stun": stun, "category": w.category, "instance": w.get("instance_id", "")})
 	skills.on_hit(pid, w, e)
 	perks.landed(pid, e, crit, raw)
@@ -694,7 +704,8 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	var raw: float = hit.raw * perks.foe_mult(pid, e)
 	var element: String = hit.element
 	if element != "" and element == e.def.weakness:
-		raw *= float(rules.weakness_mult)
+		# O Primordial tem os seus próprios aprimoramentos.
+		raw *= float(rules.weakness_mult) + (0.0 if hit.category == "vinculo" else _character().trait_of(pid, "weakness_pct") / 100.0)
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
 	var amount := CharacterRules.round_damage(raw, rng.randf())
@@ -721,6 +732,13 @@ func push(e: Dictionary, pid: String, motion: Vector2) -> void:
 	motion *= float(e.def.get("push_pct", 100)) / 100.0
 	e.pos = _world().slide(from, motion)
 	perks.pushed(pid, e, from, motion)
+
+
+## Atordoa sem encurtar um atordoamento que já dure mais.
+func daze(e: Dictionary, seconds: float) -> void:
+	var time := seconds * float(e.def.get("stun_pct", 100)) / 100.0
+	if time > 0.0 and (e.state != State.STUNNED or e.timer < time):
+		_set_state(e, State.STUNNED, time)
 
 
 func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
@@ -768,11 +786,11 @@ func _reward_kill(pid: String, pos: Vector2) -> void:
 	if not p.down:
 		p.hp = minf(p.max_hp, p.hp + float(blessings.mods().get("kill_heal", 0.0)))
 	if meal > 0 and p.kills % meal == 0 and not p.down:
-		p.hp = minf(p.max_hp, p.hp + 2.0)
+		p.hp = minf(p.max_hp, p.hp + 2.0 + _character().trait_of(pid, "meal_points"))
 		notice(_world().actor(pid).position, "Vale-Refeição!")
 	if _character().trait_of(pid, "instinct_pct") > 0.0:
 		p.instinct = mini(INSTINCT_MAX, p.instinct + 1)
-		p.instinct_left = INSTINCT_TIME
+		p.instinct_left = INSTINCT_TIME + _character().trait_of(pid, "instinct_s")
 	if rng.randf() * 100.0 < _character().trait_of(pid, "coin_pct"):
 		var coins := perks.give_coins(pid, 1.0, true)
 		notice(pos, "+%d moeda%s" % [coins, "s" if coins > 1 else ""])
@@ -782,6 +800,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var p: Dictionary = _players.get(pid, {})
 	if p.is_empty() or p.down or p.grace > 0.0:
 		return
+	var safe: float = float(_rules().hurt_grace_s) + _character().trait_of(pid, "hurt_grace_s")
 	var pos: Vector2 = _world().actor(pid).position
 	if _world().is_dodging(pid):
 		specs.count(pid, "esquivar")
@@ -789,20 +808,20 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	if _powers.mod(p, "immune") > 0.0:
-		p.grace = float(_rules().hurt_grace_s)
+		p.grace = safe
 		events.append({"type": "immune", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	if perks.intercepts(pid):
-		p.grace = float(_rules().hurt_grace_s)
+		p.grace = safe
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	p.calm = 0.0
 	if skills.absorbs(pid):
-		p.grace = float(_rules().hurt_grace_s)
+		p.grace = safe
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	if rng.randf() * 100.0 < minf(float(CharacterRules.balance().block_max), _stats(pid).defense):
-		p.grace = float(_rules().hurt_grace_s)
+		p.grace = safe
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	var raw := base_damage * (100 + int(_rules().level_damage_pct) * (e_level - 1)) / 100.0
@@ -814,7 +833,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	# Uma redução pode zerar um golpe de meio coração.
 	var amount := CharacterRules.round_damage(raw, rng.randf(), 0)
 	if amount == 0:
-		p.grace = float(_rules().hurt_grace_s)
+		p.grace = safe
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	var left: float = _alchemy().absorb(pid, amount)
@@ -822,7 +841,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var blocked := minf(p.shield, left)
 	p.shield -= blocked
 	p.hp = maxf(0.0, p.hp - (left - blocked))
-	p.grace = float(_rules().hurt_grace_s)
+	p.grace = safe
 	events.append({"type": "hurt", "pos": pos, "amount": amount, "crit": false, "element": element})
 	EventBus.entity_damaged.emit(pid, amount, element)
 	if p.hp <= 0.0 and not _powers.survives(pid) and not perks.survives(pid):

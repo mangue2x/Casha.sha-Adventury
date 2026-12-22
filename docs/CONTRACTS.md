@@ -49,6 +49,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | attributes.json | 03 | 7 atributos (§4) |
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | passives.json | 03 | Passivas dos personagens |
+| upgrades.json | 03 | Aprimoramentos permanentes (Evoluir Habilidades) |
 | powers.json | 06 | Poderes de Raça |
 | specs.json | 06 | Especializações |
 | blessings.json | 06 | Bênçãos da masmorra |

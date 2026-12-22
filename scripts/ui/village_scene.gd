@@ -100,6 +100,8 @@ var _menu_pad: TouchScreenButton
 ## e transparência vêm das configurações; um botão novo só precisa de uma linha.
 var _pads: Array[Array] = []
 var _quiet := 0.0
+var _skills: TouchScreenButton
+var _known_points := -1
 var _power: TouchScreenButton
 var _tech: TouchScreenButton
 var _skill: TouchScreenButton
@@ -389,6 +391,8 @@ func _process(delta: float) -> void:
 			drink(i)
 	if Input.is_action_just_pressed("inventory"):
 		open_inventory()
+	elif Input.is_action_just_pressed("skills"):
+		open_skills()
 	elif Input.is_action_just_pressed("interact"):
 		interact()
 
@@ -712,6 +716,10 @@ func _on_used(r: Dictionary) -> void:
 
 func open_inventory() -> void:
 	_open_page(InventoryPanel.new())
+
+
+func open_skills() -> void:
+	_open_page(SkillsPanel.new())
 
 
 ## Bolsa ou balcão: um painel de tela cheia por vez.
@@ -1411,6 +1419,13 @@ func _build_hud() -> void:
 	_bag.add_child(bag_icon)
 	_menu_pad = _touch_button("toque_menu", "menu", "Menu")
 	_menu_pad.scale = Vector2(1.25, 1.25)
+	_skills = _touch_button("atalho", "skills", "")
+	_skills.scale = Vector2(1.5, 1.5)
+	_skills.get_child(0).position = Vector2(-12, 24)
+	var skills_icon := Sprite2D.new()
+	skills_icon.texture = load("res://assets/ui/evolucao/evoluir.png")
+	skills_icon.position = Vector2(12, 12)
+	_skills.add_child(skills_icon)
 
 
 func _bar(art: String, pos: Vector2) -> TextureProgressBar:
@@ -1453,6 +1468,11 @@ func _draw_hud() -> void:
 		_skill_icon.texture = WeaponArt.skill_icon(skill.id)
 		_skill.modulate = Color.WHITE if skill_rest <= 0.0 else Color(0.5, 0.5, 0.55)
 		(_skill.get_child(0) as Label).text = "%ds" % ceili(skill_rest) if skill_rest > 0.0 else "Magia"
+	var points := Evolution.points(sheet.progression)
+	(_skills.get_child(0) as Label).text = "+%d" % points if points > 0 else ""
+	if _known_points >= 0 and points > _known_points and inventory == null:
+		toast("Ponto de habilidade! Abra Evoluir Habilidades.")
+	_known_points = points
 	var potions: Array = _alchemy.potions(_pid)
 	for i in _potion_buttons.size():
 		var potion: Dictionary = potions[i]
@@ -1593,6 +1613,7 @@ func _layout_touch() -> void:
 	for i in _potion_buttons.size():
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
 	_bag.position = Vector2(corner.x - 44, margin.y + 8)
+	_skills.position = Vector2(corner.x - 324, margin.y + 8)
 
 
 ## Aplica as preferências que esta cena desenha. As de som e de tela são do Settings.

@@ -97,7 +97,8 @@ func _attack(pid: String, species: String, f: Dictionary) -> void:
 	var rules := _rules()
 	if _combat().player(pid).get("down", true):
 		return
-	var target: String = _combat().nearest_enemy(f.pos, float(rules.range))
+	var target: String = _combat().nearest_enemy(f.pos,
+		float(rules.range) * (1.0 + _character().trait_of(pid, "companion_range_pct") / 100.0))
 	if target == "":
 		return
 	var element: String = DataRegistry.get_def("companions", species).element
@@ -106,12 +107,14 @@ func _attack(pid: String, species: String, f: Dictionary) -> void:
 		+ float(rules.power_per_level) * (int(bonded(pid, species).get("level", 1)) - 1)
 	# Elixir do mesmo elemento fortalece o companheiro.
 	if _alchemy().effects(pid).any(func(e: Dictionary) -> bool: return e.element == element):
-		power *= float(rules.synergy_mult)
+		power *= float(rules.synergy_mult) + _character().trait_of(pid, "companion_synergy_pct") / 100.0
 	power *= 1.0 + _combat().specs.mod(pid, "companion_pct") / 100.0
 	power *= _combat().perks.companion_mult(pid)
-	f.cooldown = float(rules.interval)
+	f.cooldown = float(rules.interval) / (1.0 + _character().trait_of(pid, "companion_haste_pct") / 100.0)
 	f.since_attack = 0.0
 	f.facing_left = _combat().enemies[target].pos.x < f.pos.x
+	var enemy: Dictionary = _combat().enemies[target]
+	enemy.slow = maxf(enemy.slow, _character().trait_of(pid, "companion_slow_s"))
 	_combat().companion_hit(pid, target, power, element)
 
 

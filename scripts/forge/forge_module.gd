@@ -316,13 +316,15 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 		var coins := float(enemy.def.xp) * int(enemy.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0)
 		var amount := int(coins) + int(rng.randf() < fmod(coins, 1.0))
 		if amount > 0:
-			_character().add_coins(pid, amount)
-			_show_loot(pid, enemy.pos + Vector2(0, 8), "moedas", amount)
+			_show_loot(pid, enemy.pos + Vector2(0, 8), "moedas", _combat().perks.give_coins(pid, amount, true))
 		for m in DataRegistry.list_defs("materials"):
 			if not m.available or not m.has("drop_pct") or m.region not in ["", _world().map.region_id]:
 				continue
-			if (elite or rng.randf() * 100.0 < float(m.drop_pct)) and _alchemy().add_item(pid, m.id, 2 if elite else 1) > 0:
-				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, 2 if elite else 1)
+			if not elite and rng.randf() * 100.0 >= float(m.drop_pct):
+				continue
+			var ore: int = _combat().perks.materials(2 if elite else 1)
+			if _alchemy().add_item(pid, m.id, ore) > 0:
+				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, ore)
 
 
 func _show_loot(player_id: String, pos: Vector2, item: String, amount: int) -> void:

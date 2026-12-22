@@ -120,6 +120,16 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Limitações: a raridade das 86 perks e os números que o design não definiu são provisórios. Cinco perks esperam outros sistemas. A lista está em docs/design/PERKS.md.
 - O protocolo de rede foi para 5, então os dois aparelhos precisam desta versão.
 
+## v0.50.0 — Evoluir Habilidades
+
+- Nova tela Evoluir Habilidades, aberta pela ficha, pelo botão ao lado das poções ou pela tecla K, com as abas Raciais, Combate, Primordiais e Bônus.
+- O personagem ganha 1 ponto a cada 5 níveis, e os pontos acumulam. Personagens antigos recebem os pontos dos níveis que já têm.
+- São 12 aprimoramentos permanentes de até 5 níveis. A tela mostra o efeito atual, o próximo, o custo e o pré-requisito.
+- A redistribuição é grátis e só vale no salão ou na Vila Inicial.
+- A aba Bônus separa os bônus permanentes dos que valem só na expedição.
+- O anfitrião valida cada evolução e grava na hora, também a do amigo.
+- Pendente: balancear os valores ([EVOLUCAO.md](docs/design/EVOLUCAO.md)) e trocar os ícones provisórios.
+
 ## v0.41.0 — Tudo junto na main
 
 - Junta na `main` o minimapa (v0.22.0), a vila com pesca (v0.23.0 a v0.25.0), as expedições (v0.30.0) e as telas de carregamento (v0.40.0), mais as artes dos resultados das expedições.

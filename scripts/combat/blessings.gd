@@ -169,15 +169,14 @@ func _excluded(id: String) -> bool:
 func _serves(needs: Dictionary, pid: String) -> bool:
 	if not is_owner(needs, pid):
 		return false
+	var forge := ModuleRegistry.get_module("forge")
 	if needs.has("weapon") and not _combat.loadout(pid).weapons.any(func(w: String) -> bool:
-			return DataRegistry.get_def("weapons", w).kind == needs.weapon):
+			return forge.stats(forge.find(pid, w)).kind == needs.weapon):
 		return false
 	if needs.has("companion") and ModuleRegistry.get_module("companions").active(pid) == "":
 		return false
 	# Com a vida presa em um coração, esta perk não teria efeito ou não teria preço.
 	if needs.has("life") and _character().is_mixed(pid):
-		return false
-	if needs.has("coins") and _character().trait_of(pid, "coin_pct") <= 0.0 and not (needs.coins == "todas" and has("mao_de_vaca")):
 		return false
 	if needs.has("revive") and _world().player_ids().size() < 2 and not _combat.perks.can_revive(pid):
 		return false

@@ -55,6 +55,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Trocar de arma | Arma | R | Y |
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
+| Evoluir Habilidades | Seta ao lado das poções | H | |
 | Mapa | Tocar no minimapa | M | |
 | Menu e voltar | Menu, ou Voltar no Android | Esc | Start |
 
@@ -179,6 +180,7 @@ docs/                  documentação
 ## Documentação
 
 - [docs/design/HABILIDADES.md](docs/design/HABILIDADES.md): personagens, poderes e especializações
+- [docs/design/EVOLUCAO.md](docs/design/EVOLUCAO.md): aprimoramentos permanentes
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): como os sistemas se comunicam
 - [docs/CONTRACTS.md](docs/CONTRACTS.md): formatos de dados, IDs e saves
 - [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração

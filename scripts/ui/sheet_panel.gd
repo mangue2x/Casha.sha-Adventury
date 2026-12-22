@@ -48,7 +48,8 @@ func refresh() -> void:
 	_icon(PowerArt.passive_icon(character.passive(_pid).id), Rect2(24, 260, 16, 16))
 	_text(traits_text(character.lineage(_pid), character.passive(_pid).id, character.power(_pid)),
 		Rect2(48, 260, 568, 48), _page, 8)
+	var forge := ModuleRegistry.get_module("forge")
 	var weapons := PackedStringArray()
 	for id: String in combat.loadout(_pid).weapons:
-		weapons.append(DataRegistry.get_def("weapons", id).name)
+		weapons.append(forge.stats(forge.find(_pid, id)).name)
 	_text("Armas: %s" % " e ".join(weapons), Rect2(24, 326, 592, 12), _page, 8, GOLD)

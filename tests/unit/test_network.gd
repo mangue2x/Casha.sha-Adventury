@@ -108,6 +108,31 @@ func test_room_accepts_one_friend_and_keeps_the_character() -> void:
 	_close_room()
 
 
+## O amigo evolui pela rede: o host decide, e a ficha nova volta para ele.
+func test_friend_evolves_through_the_host() -> void:
+	_open_room()
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	var peer := _connect()
+	_send(peer, _hello(pid))
+	_receive(peer)
+	_send(peer, {"t": "intent", "intent": Intent.make("character.perform_ritual", pid, 1, {"name": "Tonho"})})
+	_receive(peer)
+	var progression: Dictionary = _mod("character").sheet(pid).get("progression", {})
+	progression["level"] = 5
+	Evolution.sync(progression)
+	for seq in [2, 3]:  # toque duplo
+		_send(peer, {"t": "intent", "intent": Intent.make("character.evolve", pid, seq, {"upgrade": "abre_alas", "level": 1})})
+	var packets: Array = []
+	for i in 4:
+		packets.append_array(_receive(peer))
+	var results := _of(packets, "result").map(func(p: Dictionary) -> bool: return p.result.ok)
+	check_eq(results, [true, false], "só o primeiro toque vale")
+	check_eq(progression.skills, {"points": 0, "levels": {"abre_alas": 1}})
+	check(_of(packets, "sheet").any(func(p: Dictionary) -> bool: return "abre_alas" in str(p)), "a ficha nova não voltou")
+	peer.close()
+	_close_room()
+
+
 func test_room_refuses_strangers() -> void:
 	_open_room()
 	var mine := GameSession.local_player_id

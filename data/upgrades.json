@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "category": "upgrades",
+  "owner_agent": 3,
+  "note": "docs/design/EVOLUCAO.md. Aprimoramentos permanentes; todos os valores são provisórios (balanceamento pendente). mods é o ganho por nível e soma em CharacterModule.trait_of(). effect mostra base + show x nível. by: a melhoria acompanha o poder (power) ou a passiva (passive) do personagem, com uma variante para cada. requires: nível mínimo em outros aprimoramentos. companion: pede um Primordial ativo. Escudo em meios corações.",
+  "entries": [
+    {
+      "id": "poder",
+      "name": "Poder de Raça",
+      "category": "racial",
+      "by": "power",
+      "variants": {
+        "choro": {
+          "text": "O berreiro também atordoa quem estiver perto.",
+          "effect": "Atordoa por %s s",
+          "base": 0, "show": 0.3,
+          "mods": { "burst_stun_s": 0.3 }
+        },
+        "robo_lixo": {
+          "text": "A sucata que sobra vira escudo quando o robô se desmonta.",
+          "effect": "Recupera %s de escudo no fim",
+          "base": 0, "show": 0.2,
+          "mods": { "scrap_shield": 0.4 }
+        },
+        "hora_extra": {
+          "text": "Com prática, a Fadiga pesa menos.",
+          "effect": "Fadiga %s%% mais leve",
+          "base": 0, "show": 10,
+          "mods": { "after_ease_pct": 10 }
+        },
+        "hexu": {
+          "text": "O corpo se acostuma e a Ressaca passa antes.",
+          "effect": "Ressaca de %s s",
+          "base": 6, "show": -0.6,
+          "mods": { "after_s": -0.6 }
+        },
+        "estouro": {
+          "text": "Quem é empurrado na corrida sai mancando.",
+          "effect": "Empurrados ficam lentos por %s s",
+          "base": 0, "show": 0.4,
+          "mods": { "trample_slow_s": 0.4 }
+        },
+        "invocacao": {
+          "text": "As runas também remendam o escudo de quem está nelas.",
+          "effect": "Cada cura recupera %s de escudo",
+          "base": 0, "show": 0.1,
+          "mods": { "zone_shield": 0.2 }
+        },
+        "mao_leve": {
+          "text": "A mão que pega o poder também passa no bar.",
+          "effect": "Ganha %s de Alcoolismo ao usar",
+          "base": 0, "show": 6,
+          "mods": { "copy_alcoholism": 6 }
+        }
+      }
+    },
+    {
+      "id": "passiva",
+      "name": "Passiva",
+      "category": "racial",
+      "by": "passive",
+      "variants": {
+        "pequena_demais": {
+          "text": "Fica ainda mais difícil de acertar de longe.",
+          "effect": "Projéteis causam %s%% menos dano",
+          "base": 10, "show": 2,
+          "mods": { "shot_taken_pct": -2 }
+        },
+        "nada_se_perde": {
+          "text": "Até a última gota.",
+          "effect": "Vitórias devolvem %s%% mais Alcoolismo",
+          "base": 25, "show": 5,
+          "mods": { "kill_alcoholism_pct": 5 }
+        },
+        "vale_refeicao": {
+          "text": "O vale rende mais no fim do mês.",
+          "effect": "Cada refeição cura %s de vida",
+          "base": 1, "show": 0.1,
+          "mods": { "meal_points": 0.2 }
+        },
+        "furia_interior": {
+          "text": "Quanto pior a situação, pior para os outros.",
+          "effect": "Até %s%% mais dano",
+          "base": 25, "show": 3,
+          "mods": { "fury_pct": 3 }
+        },
+        "instinto_selvagem": {
+          "text": "O embalo da caçada demora mais para passar.",
+          "effect": "O embalo dura %s s",
+          "base": 4, "show": 0.5,
+          "mods": { "instinct_s": 0.5 }
+        },
+        "bencao_sagrada": {
+          "text": "Quem cuida também é cuidado.",
+          "effect": "Recupera %s%% da cura feita nos aliados",
+          "base": 10, "show": 4,
+          "mods": { "heal_echo_pct": 4 }
+        },
+        "malandragem": {
+          "text": "Bolso de criatura também é bolso.",
+          "effect": "%s%% de chance de moeda",
+          "base": 20, "show": 3,
+          "mods": { "coin_pct": 3 }
+        }
+      }
+    },
+    {
+      "id": "abre_alas",
+      "name": "Abre-Alas",
+      "category": "combate",
+      "text": "Ofensivo. O primeiro golpe em quem está com a vida cheia dói mais.",
+      "effect": "%s%% mais dano em vida cheia",
+      "base": 0, "show": 6,
+      "mods": { "first_hit_pct": 6 }
+    },
+    {
+      "id": "olho_clinico",
+      "name": "Olho Clínico",
+      "category": "combate",
+      "text": "Ofensivo. Acerta melhor a fraqueza elemental da criatura.",
+      "effect": "%s%% mais dano na fraqueza",
+      "base": 50, "show": 6,
+      "mods": { "weakness_pct": 6 },
+      "requires": { "abre_alas": 2 }
+    },
+    {
+      "id": "sai_pra_la",
+      "name": "Sai pra Lá",
+      "category": "combate",
+      "text": "Ofensivo. Os golpes de arma empurram mais longe.",
+      "effect": "Empurra %s%% mais longe",
+      "base": 0, "show": 12,
+      "mods": { "push_pct": 12 }
+    },
+    {
+      "id": "couro_curtido",
+      "name": "Couro Curtido",
+      "category": "combate",
+      "text": "Defensivo. Depois de um golpe, demora mais para sentir o próximo.",
+      "effect": "%s s sem levar dano após um golpe",
+      "base": 0.5, "show": 0.06,
+      "mods": { "hurt_grace_s": 0.06 }
+    },
+    {
+      "id": "escudo_ligeiro",
+      "name": "Escudo Ligeiro",
+      "category": "combate",
+      "text": "Defensivo. O escudo enche mais rápido quando começa a voltar.",
+      "effect": "Recupera %s de escudo por segundo",
+      "base": 1, "show": 0.1,
+      "mods": { "shield_speed_pct": 10 }
+    },
+    {
+      "id": "gole_coragem",
+      "name": "Gole de Coragem",
+      "category": "combate",
+      "text": "Defensivo. Beber um elixir também recupera escudo.",
+      "effect": "Cada elixir recupera %s de escudo",
+      "base": 0, "show": 0.2,
+      "mods": { "drink_shield": 0.4 },
+      "requires": { "escudo_ligeiro": 2 }
+    },
+    {
+      "id": "faro_fino",
+      "name": "Faro Fino",
+      "category": "primordial",
+      "text": "O Primordial percebe e ataca criaturas mais distantes.",
+      "effect": "Alcance %s%% maior",
+      "base": 0, "show": 8,
+      "mods": { "companion_range_pct": 8 },
+      "companion": true
+    },
+    {
+      "id": "folego_bicho",
+      "name": "Fôlego de Bicho",
+      "category": "primordial",
+      "text": "O Primordial descansa menos entre um ataque e outro.",
+      "effect": "Ataca %s%% mais rápido",
+      "base": 0, "show": 5,
+      "mods": { "companion_haste_pct": 5 },
+      "companion": true
+    },
+    {
+      "id": "mesma_essencia",
+      "name": "Mesma Essência",
+      "category": "primordial",
+      "text": "Um elixir do elemento do Primordial o fortalece ainda mais.",
+      "effect": "%s%% mais dano com elixir do elemento",
+      "base": 50, "show": 10,
+      "mods": { "companion_synergy_pct": 10 },
+      "requires": { "folego_bicho": 2 },
+      "companion": true
+    },
+    {
+      "id": "patada_grudenta",
+      "name": "Patada Grudenta",
+      "category": "primordial",
+      "text": "O ataque do Primordial deixa a criatura lenta.",
+      "effect": "Lentidão por %s s",
+      "base": 0, "show": 0.2,
+      "mods": { "companion_slow_s": 0.2 },
+      "companion": true
+    }
+  ]
+}

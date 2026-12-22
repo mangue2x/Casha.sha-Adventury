@@ -1,7 +1,7 @@
 extends GameModule
 ## Módulo 03 — Personagem e famílias.
 ## Guarda as fichas da sessão (player_id -> save do jogador) e valida no host
-## o Ritual da Casha e o gasto de pontos de atributo.
+## o Ritual da Casha, o gasto de pontos de atributo e a evolução de habilidades.
 
 var _sheets: Dictionary = {}
 var _blessing: Dictionary = {}  # bônus da expedição, iguais para o grupo
@@ -11,7 +11,7 @@ func _init() -> void:
 	id = "character"
 	agent = 3
 	title = "Personagem e famílias"
-	version = "0.11.0"
+	version = "0.50.0"
 	status = Status.WIP
 	dependencies = ["core"]
 
@@ -21,11 +21,14 @@ func setup() -> void:
 	GameSession.register_handler("character.spend_points", _on_spend_points)
 	GameSession.register_handler("character.set_build", _on_set_build)
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
+	GameSession.register_handler("character.evolve", _on_evolve)
+	GameSession.register_handler("character.reset_skills", _on_reset_skills)
 
 
 ## Entrega ao módulo a ficha carregada do save (ou nova, sem identidade).
 func load_sheet(sheet: Dictionary) -> void:
 	_sheets[str(sheet.player_id)] = sheet
+	Evolution.sync(sheet.progression)
 
 
 func unload_all() -> void:
@@ -99,9 +102,26 @@ func _choice(player_id: String, key: String) -> String:
 	return str((sheet(player_id).get("identity", {}) as Dictionary).get(key, lineage(player_id).get(key, "")))
 
 
-## Soma do modificador `key` na vantagem, na fraqueza e na passiva. 0 se não houver.
+## Soma do modificador `key` na vantagem, na fraqueza, na passiva e nos
+## aprimoramentos. 0 se não houver.
 func trait_of(player_id: String, key: String) -> float:
-	return float(lineage(player_id).get("mods", {}).get(key, 0.0)) + float(passive(player_id).get("mods", {}).get(key, 0.0))
+	var out := float(lineage(player_id).get("mods", {}).get(key, 0.0)) + float(passive(player_id).get("mods", {}).get(key, 0.0))
+	var levels := Evolution.levels(sheet(player_id).get("progression", {}))
+	for id: String in levels:
+		out += float(upgrade(player_id, id).get("mods", {}).get(key, 0.0)) * int(levels[id])
+	return out
+
+
+## Aprimoramento como vale para este personagem: os raciais mudam conforme o
+## poder ou a passiva em uso.
+func upgrade(player_id: String, id: String) -> Dictionary:
+	var d := DataRegistry.get_def("upgrades", id)
+	match d.get("by", ""):
+		"power":
+			return d.variants.get(power(player_id), {})
+		"passive":
+			return d.variants.get(str(_choice(player_id, "passive")), {})
+	return d
 
 
 ## Só o host chama.
@@ -135,6 +155,7 @@ func grant_xp(player_id: String, amount: int) -> int:
 		int(s.identity.bonus.learning_pct) + int(trait_of(player_id, "xp_pct")) + int(_gift(player_id).get("xp_pct", 0.0)),
 		str(s.identity.lineage))
 	if gained > 0:
+		Evolution.sync(s.progression)
 		EventBus.player_leveled_up.emit(player_id, int(s.progression.level))
 	return gained
 
@@ -165,6 +186,7 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 	var s := sheet(pid)
 	s.identity = result.identity
 	s.progression = {"level": 1, "xp": 0, "points": 0, "coins": 0, "attributes": result.attributes, "mastery": {}}
+	Evolution.sync(s.progression)
 	s.journal.biography = result.biography
 	s.location.region_id = result.identity.region
 	EventBus.character_created.emit(pid)
@@ -183,6 +205,40 @@ func _on_spend_points(intent: Dictionary) -> Dictionary:
 	if err != "":
 		return Intent.fail(err)
 	return Intent.ok({"player_id": pid, "progression": sheet(pid).progression.duplicate(true)})
+
+
+## Evolui um aprimoramento. `level` é o nível que o jogador viu e quer comprar.
+func _on_evolve(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	var id: Variant = intent.payload.get("upgrade")
+	var to: Variant = intent.payload.get("level")
+	if typeof(id) != TYPE_STRING or typeof(to) not in [TYPE_INT, TYPE_FLOAT]:
+		return Intent.fail("bad_payload")
+	if DataRegistry.get_def("upgrades", id).get("companion", false) and not has_companion(pid):
+		return Intent.fail("no_companion")
+	var err := Evolution.buy(sheet(pid).progression, id, int(to))
+	if err != "":
+		return Intent.fail(err)
+	EventBus.skills_changed.emit(pid)
+	return Intent.ok({"player_id": pid, "upgrade": id, "level": int(to)})
+
+
+## Devolve todos os pontos. Só na cidade, antes de uma expedição.
+func _on_reset_skills(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if not in_city(pid):
+		return Intent.fail("not_in_city")
+	Evolution.reset(sheet(pid).progression)
+	EventBus.skills_changed.emit(pid)
+	return Intent.ok({"player_id": pid})
+
+
+func has_companion(player_id: String) -> bool:
+	return str(sheet(player_id).get("companions", {}).get("active", "")) != ""
 
 
 ## Passiva e poder do Personalizável. Só muda na cidade: no salão ou na vila.
@@ -237,6 +293,16 @@ func self_test() -> PackedStringArray:
 			errs.append("linhagem %s com poder inexistente" % l.id)
 		if l.primary == l.secondary:
 			errs.append("linhagem %s com atributos iguais" % l.id)
+	for u in DataRegistry.list_defs("upgrades"):
+		var forms: Array = u.variants.values() if u.has("by") else [u]
+		if u.has("by") and Array(DataRegistry.list_ids(u.by + "s")).any(func(v: String) -> bool: return not u.variants.has(v)):
+			errs.append("aprimoramento %s sem variante para todos" % u.id)
+		for form: Dictionary in forms:
+			if not form.has_all(["text", "effect", "base", "show", "mods"]):
+				errs.append("aprimoramento %s incompleto" % u.id)
+		for other: String in u.get("requires", {}):
+			if not DataRegistry.has_def("upgrades", other):
+				errs.append("aprimoramento %s pede %s, que não existe" % [u.id, other])
 	for t in DataRegistry.list_defs("talents"):
 		if not DataRegistry.has_def("attributes", t.attribute):
 			errs.append("talento %s com atributo inexistente" % t.id)
