@@ -110,7 +110,7 @@ func test_follows_rests_and_comes_back() -> void:
 	check_eq(f.state, "explorando")
 	_run(45.0)
 	check_eq(f.state, "dormindo")
-	actor.position += Vector2(0, 40)
+	actor.position = f.pos + Vector2(0, _pets().FOLLOW + 20.0)
 	_pets().tick(DT)
 	check_eq(f.state, "seguindo", "não acordou")
 	actor.position = VillageMap.center_of(_mod("world").map.places.terminal)
