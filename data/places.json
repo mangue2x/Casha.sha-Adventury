@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "places",
   "owner_agent": 4,
-  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região.",
+  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão.",
   "entries": [
     {
       "id": "torre_ludgreen",
@@ -101,7 +101,11 @@
       "solid": [0, 1, 3, 2],
       "door": 1,
       "art": "cabana_pesca",
-      "text": "Redes, cestos e um bilhete: fui para o píer."
+      "text": "Fogareiro aceso e uma placa: compro peixe, pago à vista.",
+      "buys": [
+        "fish"
+      ],
+      "cooks": true
     },
     {
       "id": "casa_oeste",

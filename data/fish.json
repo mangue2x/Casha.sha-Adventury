@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "category": "fish",
+  "owner_agent": 4,
+  "note": "weight é a chance relativa de fisgar. window_s é o tempo para puxar depois que a boia afunda. price é o valor de venda em moedas. Arte em assets/vila/pesca.",
+  "entries": [
+    {
+      "id": "piabinha",
+      "name": "Piabinha",
+      "rarity": "comum",
+      "weight": 46,
+      "window_s": 1.2,
+      "price": 2,
+      "text": "Pequena e atrevida. Belisca mais do que come."
+    },
+    {
+      "id": "tilapia",
+      "name": "Tilápia",
+      "rarity": "comum",
+      "weight": 32,
+      "window_s": 1.1,
+      "price": 3,
+      "text": "Figurinha carimbada de todo almoço de domingo."
+    },
+    {
+      "id": "cara_dourado",
+      "name": "Cará Dourado",
+      "rarity": "raro",
+      "weight": 14,
+      "window_s": 0.9,
+      "price": 9,
+      "text": "Brilha tanto que o lago acha que é sol."
+    },
+    {
+      "id": "traira_sombria",
+      "name": "Traíra Sombria",
+      "rarity": "epico",
+      "weight": 6,
+      "window_s": 0.7,
+      "price": 22,
+      "text": "Morde primeiro e pergunta depois."
+    },
+    {
+      "id": "peixe_luminoso",
+      "name": "Peixe Luminoso",
+      "rarity": "lendario",
+      "weight": 2,
+      "window_s": 0.6,
+      "price": 60,
+      "text": "A luz no fundo do lago tinha nadadeiras."
+    }
+  ]
+}

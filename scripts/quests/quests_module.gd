@@ -26,6 +26,7 @@ func setup() -> void:
 	GameSession.register_handler("quests.visit", _on_visit)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
+	EventBus.fish_caught.connect(_on_fish_caught)
 
 
 func reputation(player_id: String, region_id: String) -> int:
@@ -82,7 +83,7 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"visitar", "conversar":
 			made = progress.get("seen", []).size()
 			total = step.targets.size()
-		"derrotar":
+		"derrotar", "pescar":
 			made = int(progress.get("count", 0))
 	return str(step.text) + (" (%d/%d)" % [made, total] if total > 1 else "")
 
@@ -118,10 +119,21 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 		for quest_id in DataRegistry.list_ids("quests"):
 			var step := current_step(pid, quest_id)
 			if step.get("kind", "") == "derrotar" and step.target == enemy.type:
-				var progress: Dictionary = _quests_of(pid)[quest_id]
-				progress["count"] = int(progress.get("count", 0)) + 1
-				if progress.count >= int(step.get("amount", 1)):
-					_advance(pid, quest_id)
+				_add_count(pid, quest_id, step)
+
+
+func _on_fish_caught(player_id: String, fish_id: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "pescar" and step.get("fish", fish_id) == fish_id:
+			_add_count(player_id, quest_id, step)
+
+
+func _add_count(player_id: String, quest_id: String, step: Dictionary) -> void:
+	var progress: Dictionary = _quests_of(player_id)[quest_id]
+	progress["count"] = int(progress.get("count", 0)) + 1
+	if progress.count >= int(step.get("amount", 1)):
+		_advance(player_id, quest_id)
 
 
 func _on_region_entered(player_id: String, _region_id: String) -> void:
@@ -147,6 +159,9 @@ func _mark(player_id: String, kind: String, target: String) -> void:
 
 func _advance(player_id: String, quest_id: String) -> void:
 	var progress: Dictionary = _quests_of(player_id)[quest_id]
+	var gifts: Dictionary = current_step(player_id, quest_id).get("gives", {})
+	for item: String in gifts:
+		_alchemy().add_item(player_id, item, int(gifts[item]))
 	progress.step = int(progress.step) + 1
 	progress.erase("seen")
 	progress.erase("count")
@@ -339,8 +354,11 @@ func self_test() -> PackedStringArray:
 		for step: Dictionary in quest.steps:
 			if not nodes.has("missao_" + step.id):
 				errs.append("missão %s sem conversa para a etapa %s" % [quest.id, step.id])
-			if step.kind == "entregar" and not (nodes.has("missao_%s_pronto" % step.id) and DataRegistry.has_def("ingredients", step.item)):
+			if step.kind == "entregar" and not (nodes.has("missao_%s_pronto" % step.id) and not _alchemy().item_def(step.item).is_empty()):
 				errs.append("missão %s com entrega inválida" % quest.id)
+			for item: String in step.get("gives", {}):
+				if _alchemy().item_def(item).is_empty():
+					errs.append("missão %s entrega %s, que não existe" % [quest.id, item])
 			if step.kind in ["visitar", "conversar"]:
 				for target: String in step.targets:
 					if not DataRegistry.has_def("places" if step.kind == "visitar" else "npcs", target):

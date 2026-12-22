@@ -36,6 +36,9 @@ signal inventory_changed(player_id: String)
 signal effect_started(player_id: String, effect_id: String, duration_s: float)
 signal effect_expired(player_id: String, effect_id: String)
 
+# --- Pesca (emissor: Módulo 04)
+signal fish_caught(player_id: String, fish_id: String)
+
 # --- Combate (emissor: Módulo 06)
 signal entity_damaged(target_id: String, amount: int, element: String)
 signal entity_defeated(target_id: String, by_player_id: String)

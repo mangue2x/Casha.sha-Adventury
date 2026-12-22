@@ -408,6 +408,86 @@ def fish_shadow():
     return im
 
 
+# Ponta da vara em cada quadro, a partir do cabo. Igual a TIPS em fishing_view.gd.
+TIPS = [(-7, -12), (0, -15), (12, -11), (18, -4), (17, -7), (17, -6), (14, -10), (13, -12), (15, -10), (12, -12), (8, -14), (3, -15)]
+
+
+def rod():
+    im, d = new(384, 32)
+    for f, (x, y) in enumerate(TIPS):
+        hx, hy = f * 32 + 10, 16
+        mid = (hx + x * 0.55, hy + y * 0.55 - (3 if f in (6, 7) else 1))
+        d.line([(hx, hy), mid, (hx + x, hy + y)], fill="#bb8754", width=1)
+        d.line([(hx - x * 0.15, hy - y * 0.15), (hx + x * 0.2, hy + y * 0.2)], fill="#63452f", width=2)
+    return im
+
+
+def rod_icon():
+    im, d = new(16, 16)
+    d.line((2, 14, 13, 2), fill="#bb8754", width=2)
+    d.line((2, 14, 6, 10), fill="#63452f", width=2)
+    d.line((14, 2, 14, 10), fill="#f4e7c9")
+    d.rectangle((13, 10, 15, 12), fill="#d1404f", outline=OUTLINE)
+    return im
+
+
+def bobber():
+    im, d = new(96, 16)
+    for f, y in enumerate((6, 7, 8, 7)):
+        x = f * 16 + (5 if f < 2 else 4 + (f - 2) * 2)
+        d.ellipse((x, y, x + 5, y + 5), fill="#f4e7c9", outline=OUTLINE)
+        d.rectangle((x + 1, y + 1, x + 4, y + 2), fill="#d1404f")
+        d.line((f * 16 + 3, 13, f * 16 + 12, 13), fill="#8fd3f2")
+    d.ellipse((67, 9, 77, 13), outline="#d8f1fb")
+    d.point([(72, 10), (71, 11), (73, 11)], fill="#d1404f")
+    d.ellipse((82, 8, 94, 14), outline="#d8f1fb")
+    for x, y in ((84, 5), (88, 3), (92, 5)):
+        d.rectangle((x, y, x, y + 1), fill="#d8f1fb")
+    return im
+
+
+def catch():
+    im, d = new(192, 32)
+    for f in range(6):
+        cx, cy, r = f * 32 + 15, 15, 9 + f
+        for x, y in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+            d.line((cx + x * 9, cy + y * 9, cx + x * r, cy + y * r), fill="#ffcb54")
+        if f < 5:
+            for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                d.point((cx + x * (r - 2), cy + y * (r - 2)), fill="#8fd3f2")
+    return im
+
+
+def fish(body, shade, tall, glow=None, teeth=False):
+    im, d = new(16, 16)
+    d.polygon([(4, 8), (0, 4), (0, 12)], fill=shade, outline=OUTLINE)
+    d.ellipse((3, 8 - tall, 14, 8 + tall), fill=body, outline=OUTLINE)
+    d.line((6, 8 + tall - 1, 11, 8 + tall - 1), fill=shade)
+    d.point((12, 7), fill=OUTLINE)
+    if teeth:
+        d.point([(13, 9), (11, 10)], fill="#f4e7c9")
+    if glow:
+        d.line((11, 8 - tall, 13, 2), fill=glow)
+        d.rectangle((13, 1, 14, 2), fill="#fff6c0")
+    return im
+
+
+def fish_plate(color, soup=False):
+    im, d = new(16, 16)
+    d.ellipse((0, 7, 15, 14), fill="#b9b6c4", outline=OUTLINE)
+    if soup:
+        d.rectangle((2, 7, 13, 11), fill="#916444")
+        d.ellipse((1, 4, 14, 10), fill=color, outline=OUTLINE)
+        d.line((5, 1, 5, 2), fill="#f4e7c9")
+        d.line((9, 0, 9, 2), fill="#f4e7c9")
+    else:
+        d.ellipse((4, 6, 13, 11), fill=color, outline=OUTLINE)
+        d.polygon([(4, 8), (1, 6), (1, 11)], fill=color, outline=OUTLINE)
+        d.line((7, 7, 7, 9), fill=OUTLINE)
+        d.line((10, 7, 10, 9), fill=OUTLINE)
+    return im
+
+
 PIECES = {
     "torre_ludgreen": lambda: tower("ludgreen"), "torre_piratobas": lambda: tower("piratobas"),
     "torre_nobre": lambda: tower("nobre"), "ferraria": smithy, "laboratorio": lab, "casa_zefinha": zefinha,
@@ -415,7 +495,14 @@ PIECES = {
     "monumento": monument, "lanterna": lantern, "banco": bench, "portao_arredores": gate, "cerca": fence,
     "horta": crops, "detalhes": details, "boneco_treino": dummy, "suporte_armas": rack, "espantalho": scarecrow,
     "bigorna": anvil, "faiscas": sparks, "pesca/lago": lake, "pesca/pier": pier, "pesca/plantas_lago": plants,
-    "pesca/sombra_peixe": fish_shadow,
+    "pesca/sombra_peixe": fish_shadow, "pesca/vara": rod, "pesca/vara_icone": rod_icon, "pesca/boia": bobber,
+    "pesca/captura": catch, "pesca/piabinha": lambda: fish("#c9d3de", "#8795a8", 2),
+    "pesca/tilapia": lambda: fish("#c79a98", "#8a6a72", 4), "pesca/cara_dourado": lambda: fish("#f0b93a", "#b87a24", 5),
+    "pesca/traira_sombria": lambda: fish("#6a4a94", "#3d2a5c", 3, teeth=True),
+    "pesca/peixe_luminoso": lambda: fish("#8fe3f2", "#4a9ac0", 4, glow="#4a9ac0"),
+    "../foods/piabinha_frita": lambda: fish_plate("#d9a441"), "../foods/caldo_de_tilapia": lambda: fish_plate("#e8c07a", True),
+    "../foods/cara_assado": lambda: fish_plate("#e07a30"), "../foods/traira_na_brasa": lambda: fish_plate("#7a4a5a"),
+    "../foods/sopa_luminosa": lambda: fish_plate("#8fe3f2", True),
 }
 
 
@@ -424,6 +511,7 @@ def main():
     for name, draw in PIECES.items():
         path = OUT / (name + ".png")
         if "--tudo" in sys.argv or not path.exists():
+            path.parent.mkdir(parents=True, exist_ok=True)
             save_png(draw(), path)
         if name != "pesca/lago":
             images.append((name, Image.open(path).convert("RGBA")))

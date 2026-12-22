@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "quests",
   "owner_agent": 8,
-  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area) ou falar com quem deu a missão. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova.",
+  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova.",
   "entries": [
     {
       "id": "boas_vindas",
@@ -126,6 +126,44 @@
       "memory": "A trilha ficou livre. As botas, nunca mais."
     },
     {
+      "id": "linha_e_anzol",
+      "name": "Linha e Anzol",
+      "type": "introducao",
+      "giver": "pescador",
+      "steps": [
+        {
+          "id": "linha",
+          "kind": "entregar",
+          "item": "folha_lunar",
+          "amount": 2,
+          "gives": {
+            "vara_de_pesca": 1
+          },
+          "text": "Leve 2 Folhas Lunares ao Pescador."
+        },
+        {
+          "id": "primeiro_peixe",
+          "kind": "pescar",
+          "amount": 1,
+          "text": "Pesque num ponto do lago. Puxe quando a boia afundar."
+        },
+        {
+          "id": "historia",
+          "kind": "falar",
+          "text": "Mostre ao Pescador que você já sabe pescar."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "tilapia": 1,
+          "folha_lunar": 2
+        },
+        "reputation": 2
+      },
+      "memory": "O primeiro peixe. Nas suas contas, ele cresce um palmo por ano."
+    },
+    {
       "id": "horta",
       "name": "A Horta Dorminhoca",
       "type": "vila",
@@ -148,6 +186,31 @@
         "reputation": 3
       },
       "memory": "A horta acordou, e Seu Toin já queria vender a alface."
+    },
+    {
+      "id": "peixada",
+      "name": "Peixada de Sexta",
+      "type": "vila",
+      "giver": "dona_zefinha",
+      "requires": "linha_e_anzol",
+      "steps": [
+        {
+          "id": "tilapias",
+          "kind": "entregar",
+          "item": "tilapia",
+          "amount": 3,
+          "text": "Leve 3 Tilápias para Dona Zefinha."
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "items": {
+          "caldo_de_tilapia": 2,
+          "cogumelo_ambar": 2
+        },
+        "reputation": 3
+      },
+      "memory": "A peixada deu para a rua inteira. Seu Toin repetiu três vezes."
     }
   ]
 }

@@ -67,6 +67,29 @@ func _ready() -> void:
 	scene._close_dialogue()
 	world.actor(pid).position = VillageMap.center_of(VillageMap.PIER.end - Vector2i.ONE)
 	await _shot("vila_pier")
+	var fishing := ModuleRegistry.get_module("fishing")
+	ModuleRegistry.get_module("alchemy").add_item(pid, "vara_de_pesca", 1)
+	fishing.casts[pid] = {"phase": "esperar", "left": 9.0, "spot": 0, "fish": "", "fresh": true, "kept": true, "tease": false,
+		"from": world.actor(pid).position}
+	await _shot("pesca_esperar")
+	fishing.casts[pid].merge({"phase": "fisgar", "left": 9.0}, true)
+	await _shot("pesca_fisgar")
+	for fish in DataRegistry.list_ids("fish"):
+		ModuleRegistry.get_module("alchemy").add_item(pid, fish, 2)
+	ModuleRegistry.get_module("character").sheet(pid).journal["fish"] = {"piabinha": 4, "tilapia": 2, "peixe_luminoso": 1}
+	fishing.casts[pid].merge({"phase": "mostrar", "left": 1.5, "fish": "peixe_luminoso"}, true)
+	await _shot("pesca_captura")
+	fishing.casts.clear()
+	scene.open_inventory()
+	for tab: String in ["peixes", "comidas"]:
+		scene.inventory.show_tab(tab)
+		await _shot("bolsa_" + tab)
+	scene.inventory.close()
+	scene.enter_place("cabana_pesca")
+	await _shot("balcao_vender")
+	scene.inventory.show_tab("Cozinhar")
+	await _shot("balcao_cozinhar")
+	scene.inventory.close()
 	world.travel_to("arredores")
 	await _shot("arredores")
 	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))

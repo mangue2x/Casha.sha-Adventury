@@ -18,6 +18,9 @@ const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://asset
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
+const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
+const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
+	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const RARITY_COLORS := {"comum": Color("f4e7c9"), "raro": Color("6fb7ee"), "epico": Color("b98cff"), "lendario": Color("ffcb54")}
 const VILLAGE_ART := "res://assets/vila/%s.png"
@@ -35,13 +38,16 @@ const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
 var defeat_panel: Control = null
-var inventory: InventoryPanel = null
+var inventory: PagePanel = null
 var offer_panel: Control = null
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
+var _fishing: GameModule = ModuleRegistry.get_module("fishing")
+var _fishing_view: FishingView
+var _fishing_phase := ""
 var _stage: Node2D
 var _drawn_map: VillageMap
 var _view: CombatView
@@ -134,6 +140,9 @@ func _build_stage() -> void:
 	_view.ground = ground
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_fishing_view = FishingView.new()
+	_fishing_view.bodies = _objects
+	_stage.add_child(_fishing_view)
 
 
 func _exit_tree() -> void:
@@ -162,6 +171,7 @@ func _process(delta: float) -> void:
 	_send_input()
 	_world.tick(delta)
 	_alchemy.tick(delta)
+	_fishing.tick(delta)
 	_combat.tick(delta)
 	_companions.tick(delta)
 	_network.tick(delta)
@@ -175,6 +185,8 @@ func _process(delta: float) -> void:
 		portal.frame = int(_time * 6) % 4
 	_animate_village(delta)
 	_view.refresh(delta)
+	_fishing_view.refresh(delta)
+	_watch_fishing()
 	_draw_player()
 	_draw_hud()
 	if _combat.player(_pid).get("down", false):
@@ -231,6 +243,12 @@ func interact() -> void:
 			enter_place(target.place)
 		"treino":
 			_hit_dummy(target.dummy)
+		"pesca":
+			GameSession.request("fishing.cast", {}, func(r: Dictionary) -> void:
+				if FISH_ERRORS.has(r.get("error")):
+					toast(FISH_ERRORS[r.error]))
+		"puxar":
+			_pull_line()
 		"coleta":
 			GameSession.request("alchemy.gather", {}, func(r: Dictionary) -> void:
 				if r.ok:
@@ -246,6 +264,29 @@ func interact() -> void:
 						_show_dialogue(r.changes))
 
 
+func _pull_line() -> void:
+	GameSession.request("fishing.pull", {}, func(r: Dictionary) -> void:
+		if r.ok and r.changes.fish == "":
+			toast("Cedo demais! Puxe quando a boia afundar.")
+		elif r.ok:
+			ModuleRegistry.get_module("save").checkpoint())
+
+
+## Avisos de quando a fase da minha linha muda.
+func _watch_fishing() -> void:
+	var c: Dictionary = _fishing.casts.get(_pid, {})
+	var phase: String = c.get("phase", "")
+	if phase == _fishing_phase:
+		return
+	if phase == "escapou" and _fishing_phase == "fisgar" and _toast_left <= 0.0:
+		toast("Escapou!")
+	elif phase == "mostrar" and c.fish != "":
+		var fish := DataRegistry.get_def("fish", c.fish)
+		toast("%s%s! (%s)%s" % ["Espécie nova: " if c.fresh else "", fish.name, RARITY_NAMES[fish.rarity],
+			"" if c.kept else "\nA bolsa está cheia, ele voltou para o lago."])
+	_fishing_phase = phase
+
+
 ## Porta de um estabelecimento. O laboratório já abre a bancada de poções; os
 ## outros balcões chegam com cada oficina.
 func enter_place(id: String) -> void:
@@ -254,7 +295,50 @@ func enter_place(id: String) -> void:
 	if place.kind == "alquimia":
 		open_inventory()
 		return
+	if place.kind == "pesca":
+		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
+		return
 	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
+
+
+func open_counter(place: Dictionary, tabs: Dictionary) -> void:
+	_open_page(CounterPanel.create(place.text, tabs))
+
+
+## O que o jogador tem e este lugar compra.
+func _sell_rows(place: Dictionary) -> Array:
+	var rows: Array = []
+	for kind: String in place.buys:
+		for d in DataRegistry.list_defs(kind):
+			var amount: int = _alchemy.count(_pid, d.id)
+			if amount > 0:
+				rows.append({"icon": _alchemy.item_icon(d.id), "title": "%s x%d" % [d.name, amount],
+					"text": "%d moedas cada. %s" % [int(d.price), d.text], "button": "Vender 1",
+					"action": _order.bind("shops.sell", {"item": d.id}, func(r: Dictionary) -> String:
+						return "Vendido por %d moedas." % r.coins)})
+	return rows
+
+
+func _cook_rows() -> Array:
+	var rows: Array = []
+	for f in DataRegistry.list_defs("foods"):
+		rows.append({"icon": _alchemy.item_icon(f.id), "title": f.name, "enabled": _alchemy.can_pay(_pid, f.cost),
+			"text": "%s\nGasta %s" % [InventoryPanel.food_text(f), _cost_text(f.cost)], "button": "Cozinhar",
+			"action": _order.bind("shops.cook", {"food": f.id}, func(_r: Dictionary) -> String:
+				return "%s pronta! Está na bolsa, em Comidas." % f.name)})
+	return rows
+
+
+## "Tilápia 1/3, Folha Lunar 2/2": o que o jogador tem do que é pedido.
+func _cost_text(cost: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for item: String in cost:
+		parts.append("%s %d/%d" % [_alchemy.item_def(item).name, _alchemy.count(_pid, item), int(cost[item])])
+	return ", ".join(parts)
+
+
+func _order(intent: String, payload: Dictionary, done: Callable) -> void:
+	(inventory as CounterPanel).order(intent, payload, done, SHOP_ERRORS)
 
 
 ## Só efeito visual: o boneco balança e o golpe da arma equipada aparece.
@@ -342,11 +426,17 @@ func _on_used(r: Dictionary) -> void:
 
 
 func open_inventory() -> void:
+	_open_page(InventoryPanel.new())
+
+
+## Bolsa ou balcão: um painel de tela cheia por vez.
+func _open_page(panel: PagePanel) -> void:
 	if inventory != null or dialogue != null or defeat_panel != null or offer_panel != null:
+		panel.free()
 		return
 	_hint.text = ""
 	_touch.hide()
-	inventory = InventoryPanel.new()
+	inventory = panel
 	inventory.closed.connect(func() -> void:
 		inventory = null
 		_touch.show())
@@ -442,6 +532,11 @@ func _target() -> Dictionary:
 	var ally: String = _combat.downed_ally(_pid)
 	if ally != "":
 		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
+	var line: Dictionary = _fishing.casts.get(_pid, {})
+	if line.get("phase", "") in ["recolher", "mostrar", "escapou"]:
+		return {}
+	if not line.is_empty():
+		return {"id": "puxar", "label": "Puxar agora!" if line.phase == "fisgar" else "Puxar a linha"}
 	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
 	var place: String = _world.near_place(_pid)
 	var best := INF if place == "" else me.distance_to(VillageMap.center_of(_world.map.places[place]))
@@ -451,6 +546,9 @@ func _target() -> Dictionary:
 		if _world.is_near_npc(_pid, npc) and distance < best:
 			best = distance
 			found = {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+	var spot: int = _fishing.near_spot(_pid)
+	if spot >= 0 and me.distance_to(VillageMap.center_of(_world.map.fishing[spot][0])) < best:
+		return {"id": "pesca", "label": "Pescar"}
 	if not found.is_empty():
 		return found
 	var exit: String = _world.near_exit(_pid)
@@ -830,8 +928,9 @@ func _build_hud() -> void:
 	_toast.offset_top = margin.y + 60
 	_toast.add_theme_color_override("font_color", Color("ffcb54"))
 	_hint = _label("", _hud)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# À esquerda, para não ficar embaixo dos botões de toque.
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_hint.offset_left = margin.x + 16
 	_hint.offset_top = -28
 	_hud.add_child(_touch)
 	_touch_button("toque_habilidade", "dodge", "Esquiva")

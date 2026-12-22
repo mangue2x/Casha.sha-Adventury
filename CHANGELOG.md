@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.25.0 — Vila nova, etapa 3: pesca
+
+- Quatro pontos de pesca no lago, marcados pela água borbulhando. Lance, espere a boia afundar e puxe na hora; andar larga a vara. Os amigos na sala veem a linha uns dos outros.
+- Cinco peixes: Piabinha, Tilápia, Cará Dourado, Traíra Sombria e Peixe Luminoso. Quanto mais raro, menor o tempo para puxar. Números em `data/fish.json`.
+- A vara vem da missão Linha e Anzol, do Pescador. A Peixada de Sexta, da Dona Zefinha, pede tilápias.
+- A bolsa ganhou o registro de peixes e as comidas. A cabana do pescador compra peixe e tem fogareiro: cinco receitas, com cura e um efeito leve que não ocupa a vaga dos elixires.
+- Módulos novos: `fishing` e `shops`. Os itens da bolsa agora podem vir de ingredientes, peixes, comidas e ferramentas.
+- O aviso de interação foi para a esquerda da tela, fora dos botões de toque.
+- Limitação: arte provisória na pesca (`assets/vila/pesca`) e nas comidas (`assets/foods`).
+
 ## v0.24.0 — Vila nova, etapa 2: conversas e missões
 
 - Seu Toin apresenta a vila e responde sobre os moradores, as três torres, os arredores e dá dicas.

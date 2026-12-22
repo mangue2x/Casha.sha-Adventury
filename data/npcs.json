@@ -541,6 +541,61 @@
               "goto": ""
             }
           ]
+        },
+        "missao_nova_peixada": {
+          "text": "{nome}, soube que você aprendeu a pescar. Sexta é dia de peixada, e a minha panela está vazia.",
+          "options": [
+            {
+              "text": "Eu trago o peixe.",
+              "goto": "missao_peixada_aceita",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Hoje não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_peixada_aceita": {
+          "text": "Três Tilápias bastam. Piabinha não serve, some no caldo.",
+          "options": [
+            {
+              "text": "Pode acender o fogo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_tilapias": {
+          "text": "Cadê as 3 Tilápias, criatura? A água já está fervendo.",
+          "options": [
+            {
+              "text": "Estou indo!",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_tilapias_pronto": {
+          "text": "Que lindeza de peixe! Passe para cá antes que o gato veja.",
+          "options": [
+            {
+              "text": "Entregar 3 Tilápias.",
+              "goto": "missao_peixada_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Só um instante.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_peixada_fim": {
+          "text": "Leve duas tigelas de caldo. E diga ao Seu Toin que acabou, senão ele come tudo.",
+          "options": [
+            {
+              "text": "Obrigado, Dona Zefinha.",
+              "goto": ""
+            }
+          ]
         }
       }
     },
@@ -732,16 +787,128 @@
               "goto": "lago"
             },
             {
+              "text": "O que faço com o peixe?",
+              "goto": "peixe"
+            },
+            {
               "text": "...",
               "goto": ""
             }
           ]
         },
         "lago": {
-          "text": "Dá, e tem de piabinha a coisa que brilha no fundo. Estou terminando uma vara para emprestar.",
+          "text": "Dá, e tem de piabinha a coisa que brilha no fundo. Fique num dos pontos onde a água borbulha e lance a linha.",
           "options": [
             {
-              "text": "Vou querer uma.",
+              "text": "E como puxa?",
+              "goto": "puxar"
+            },
+            {
+              "text": "Valeu.",
+              "goto": ""
+            }
+          ]
+        },
+        "puxar": {
+          "text": "Olhe a boia. Tremeu, é só beliscão: espere. Afundou, puxe na hora! Quanto mais raro o peixe, menos ele espera.",
+          "options": [
+            {
+              "text": "Entendi.",
+              "goto": ""
+            },
+            {
+              "text": "E o que faço com o peixe?",
+              "goto": "peixe"
+            }
+          ]
+        },
+        "peixe": {
+          "text": "Na porta da minha cabana eu compro. E o fogareiro ali é de quem precisar: peixe no prato dá força.",
+          "options": [
+            {
+              "text": "Bom saber.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_linha_e_anzol": {
+          "text": "Tenho uma vara sobrando, mas sem linha. Com 2 Folhas Lunares eu tranço uma que não arrebenta. Topa?",
+          "options": [
+            {
+              "text": "Topo.",
+              "goto": "missao_linha_aceita",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_linha_aceita": {
+          "text": "Folha Lunar dá nos arredores, e talvez você já tenha na bolsa. Traga aqui.",
+          "options": [
+            {
+              "text": "Deixa comigo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_linha": {
+          "text": "Ainda faltam as 2 Folhas Lunares para a linha. Elas crescem nos arredores.",
+          "options": [
+            {
+              "text": "Vou buscar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_linha_pronto": {
+          "text": "Ah, folha boa! Me dê aqui que eu tranço num instante.",
+          "options": [
+            {
+              "text": "Entregar 2 Folhas Lunares.",
+              "goto": "missao_vara",
+              "quest": "entregar"
+            },
+            {
+              "text": "Depois.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_vara": {
+          "text": "Pronto, a vara é sua. Vá onde a água borbulha, lance e espere. Quando a boia afundar, puxe!",
+          "options": [
+            {
+              "text": "Vou tentar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_primeiro_peixe": {
+          "text": "Ainda sem peixe? Boia tremendo é beliscão. Só puxe quando ela afundar.",
+          "options": [
+            {
+              "text": "Certo.",
+              "goto": ""
+            },
+            {
+              "text": "O que faço com o peixe?",
+              "goto": "peixe"
+            }
+          ]
+        },
+        "missao_historia": {
+          "text": "Eu vi daqui! Nada mal para quem segura a vara como vassoura. Tome mais um para o almoço.",
+          "options": [
+            {
+              "text": "Era deste tamanho!",
+              "goto": "peixe",
+              "quest": "concluir"
+            },
+            {
+              "text": "Já volto.",
               "goto": ""
             }
           ]

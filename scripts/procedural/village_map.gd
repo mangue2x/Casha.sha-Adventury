@@ -32,6 +32,9 @@ const FARM := Rect2i(23, 29, 9, 7)    # horta comunitária
 const PIER := Rect2i(44, 32, 3, 2)
 const LAKE_CENTER := Vector2(50.5, 32.9)
 const LAKE_RADIUS := Vector2(6.2, 4.4)
+## Pontos de pesca: [onde se fica, onde a boia cai].
+const FISHING_SPOTS := [[Vector2i(46, 33), Vector2i(49, 33)], [Vector2i(45, 30), Vector2i(48, 30)],
+	[Vector2i(44, 34), Vector2i(46, 34)], [Vector2i(47, 29), Vector2i(50, 30)]]
 ## Mata fechada em volta da vila.
 const FOREST: Array[Rect2i] = [Rect2i(0, 0, 60, 3), Rect2i(0, 0, 3, 40), Rect2i(57, 0, 3, 40), Rect2i(0, 37, 60, 3),
 	Rect2i(0, 0, 13, 9), Rect2i(0, 28, 5, 12), Rect2i(17, 36, 6, 4)]
@@ -53,6 +56,7 @@ var water := {}
 var shore := {}
 var blocked := {}
 var reserved := {}  # células em que nada pode ser sorteado
+var fishing: Array = []  # pontos de pesca, no formato de FISHING_SPOTS
 var places := {}    # id em places.json -> célula da frente da porta
 var houses: Array[Vector2i] = []  # canto superior esquerdo, 3x3
 var trees: Array[Vector2i] = []   # canto superior esquerdo, 2x2
@@ -74,6 +78,9 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m._block(Rect2i(PORTAL_CELL - Vector2i(1, 1), Vector2i(3, 1)))
 	m._place_buildings()
 	m._add_lake(LAKE_CENTER, LAKE_RADIUS)
+	m.fishing = FISHING_SPOTS
+	for spot: Array in FISHING_SPOTS:
+		m.reserved[spot[0]] = true
 	m._furnish_village()
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
