@@ -28,6 +28,7 @@ func _enter() -> String:
 	_mod("world").start_expedition("ruinas_fumaca", 5)
 	_combat().rng.seed = 11
 	_combat().tick(0.0)
+	_map().apply_crates({})  # os inimigos nascem em pontos fixos em volta do jogador
 	for room in _map().rooms:
 		room.cleared = true
 	_mod("world").actor(pid).position = VillageMap.center_of(_map().rooms[-1].rect.get_center())

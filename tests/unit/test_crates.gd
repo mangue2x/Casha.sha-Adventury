@@ -231,6 +231,10 @@ func test_domain_fights_among_crates() -> void:
 	var pid := _arrive("mendigo")
 	var world := _mod("world")
 	var combat := _mod("combat")
+	var sheet: Dictionary = _mod("character").sheet(pid)
+	sheet.progression.level = 10
+	_mod("quests")._quests_of(pid)["feijao_farinha"] = {"done": true}
+	check(_mod("quests").has_domain(pid), "domínio não liberado")
 	world.start_expedition("ruinas_fumaca", 4)
 	combat.tick(0.0)
 	var room: Dictionary = _map().rooms.filter(func(r: Dictionary) -> bool: return r.kind == "combate")[0]
