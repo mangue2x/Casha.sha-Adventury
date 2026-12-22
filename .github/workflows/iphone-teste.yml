@@ -1,0 +1,73 @@
+name: Teste das máquinas Mac
+
+# Só nesta branch: descobre qual máquina Mac grátis gera o IPA. Não publica nada.
+on:
+  push:
+    branches: [iphone-maquinas]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+  TEMPLATES: 4.8.stable
+
+jobs:
+  iphone:
+    name: iPhone ${{ matrix.maquina }}
+    # Intel: a fila das máquinas Mac arm64 grátis estava sem vaga.
+    runs-on: ${{ matrix.maquina }}
+    strategy:
+      fail-fast: false
+      matrix:
+        maquina: [macos-26, macos-15, macos-15-intel, macos-26-intel]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Cache do Godot
+        id: godot
+        uses: actions/cache@v6
+        with:
+          path: ~/godot-ci
+          key: godot-4.8-stable-iphone-${{ runner.arch }}-1
+      - name: Baixar Godot
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-ci && cd ~/godot-ci
+          ARCH="$(uname -m)"
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_macos.$ARCH.zip"
+          curl -fsSLO --retry 3 "$GODOT_URL/Godot_v4.8-stable_export_templates.tpz"
+          curl -fsSL --retry 3 "$GODOT_URL/SHA512-SUMS.txt" | grep -E "_macos.$ARCH.zip\$|stable_export_templates.tpz\$" | grep -v mono | shasum -a 512 -c -
+          mkdir app && unzip -q "Godot_v4.8-stable_macos.$ARCH.zip" -d app
+          unzip -q Godot_v4.8-stable_export_templates.tpz templates/ios.zip templates/version.txt
+          rm ./*.zip ./*.tpz
+      - name: Gerar projeto do Xcode
+        run: |
+          GODOT="$(ls -d ~/godot-ci/app/*.app/Contents/MacOS/* | head -1)"
+          mkdir -p ~/Library/Application\ Support/Godot/export_templates build/ios
+          ln -s ~/godot-ci/templates ~/Library/Application\ Support/Godot/export_templates/$TEMPLATES
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --export-release iOS build/ios/casha.ipa
+          ls build/ios
+      - name: Compilar sem assinatura
+        run: |
+          xcodebuild -version
+          xcodebuild -project build/ios/casha.xcodeproj -scheme casha -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -40
+          exit "${PIPESTATUS[0]}"
+      - name: Montar IPA
+        run: |
+          APP="$(ls -d build/dd/Build/Products/Release-iphoneos/*.app | head -1)"
+          test -d "$APP"
+          mkdir -p build/ipa/Payload && cp -R "$APP" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../casha-iphone.ipa Payload)
+          BIN="$APP/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")"
+          lipo -info "$BIN"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' -c 'Print MinimumOSVersion' "$APP/Info.plist"
+          ls -la "$APP" build/casha-iphone.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iphone-${{ matrix.maquina }}
+          path: build/casha-iphone.ipa
+
