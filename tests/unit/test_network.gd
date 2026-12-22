@@ -302,6 +302,12 @@ func test_two_games_play_together() -> void:
 	var start: Vector2 = world.actor(friend).get("position", Vector2.ZERO)
 	check(_play_until(func() -> bool: return world.actor(friend).get("position", start).distance_to(start) > 24.0), "amigo não andou")
 	_play(0.5)
+	combat.enemies.clear()
+	var character := ModuleRegistry.get_module("character")
+	character.sheet(friend).progression["coins"] = 500
+	world.place(friend, VillageMap.center_of(world.map.places[BarSite.PLACE]))
+	check(_play_until(func() -> bool: return int(character.sheet(friend).progression.coins) < 500), "amigo não comprou no Bora Bora")
+	check(_play_until(func() -> bool: return not _mod("scenery").inside.has(friend)), "amigo não saiu do bar")
 	world.travel_to("masmorra")
 	_play(0.5)
 	for room in (world.map as DungeonMap).rooms:

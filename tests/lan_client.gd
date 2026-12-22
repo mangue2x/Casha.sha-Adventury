@@ -28,7 +28,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var lost: bool = _step > 0 and _step < 8 and _network.state == _network.State.OFF
+	var lost: bool = _step > 0 and _step < 9 and _network.state == _network.State.OFF
 	if lost or Time.get_ticks_msec() - _since > LIMIT_MS:
 		_finish("parou na etapa %d, rede %s, aviso '%s'" % [_step, _network.State.keys()[_network.state], _network.message])
 		return
@@ -70,20 +70,59 @@ func _process(_delta: float) -> void:
 				Input.action_release("move_left")
 				_next("andou")
 		5:
+			# O anfitrião deixa o amigo na porta do Bora Bora com 500 moedas.
+			if _world.near_place(_pid) == BarSite.PLACE and _coins() == 500 and not _busy:
+				_busy = true
+				_shop()
+		6:
 			if _world.map is DungeonMap and not _combat.enemies.is_empty() and not _combat.events.is_empty():
 				_next("masmorra")
-		6:
+		7:
 			# O anfitrião cai ao lado; o amigo ajuda.
 			if _combat.downed_ally(_pid) != "":
 				Input.action_press("interact")  # segura até levantar
 				_next("ajudou")
-		7:
+		8:
 			if _combat.player(_network.host_id).get("down", true) == false:
 				Input.action_release("interact")
 				_next("levantou")
-		8:
+		9:
 			if _network.state == _network.State.OFF:
 				_finish("" if _network.message != "" and GameSession.mode == GameSession.Mode.SOLO else "queda sem aviso")
+
+
+func _coins() -> int:
+	return ModuleRegistry.get_module("shops").coins(_pid)
+
+
+## Compra um selo e repete o mesmo pedido: a segunda vez não pode cobrar.
+func _shop() -> void:
+	var at: Vector2 = ModuleRegistry.get_module("bora").counter_of("ronaldo")
+	GameSession.submit_intent("scenery.room", {"room": BarSite.PLACE, "x": at.x, "y": at.y})  # o anfitrião não responde a este
+	var visit: Dictionary = await _ask("bora.visit", {"seller": "ronaldo"})
+	if not visit.ok:
+		return _finish("Ronaldo não atendeu: %s" % visit.error)
+	var seal: String = visit.changes.goods[0][0]
+	var had: int = ModuleRegistry.get_module("alchemy").count(_pid, seal)
+	var order := {"visit": visit.changes.id, "seal": seal, "amount": 1, "request": "lan"}
+	var first: Dictionary = await _ask("bora.buy", order)
+	var again: Dictionary = await _ask("bora.buy", order)
+	await get_tree().create_timer(0.5).timeout  # a ficha nova chega
+	if not first.ok or again.get("error", "") != "repeated":
+		return _finish("compra: %s, repetida: %s" % [first, again])
+	if _coins() != 500 - int(Seals.def(seal).price) or ModuleRegistry.get_module("alchemy").count(_pid, seal) != had + 3:
+		return _finish("a ficha não recebeu a compra")
+	await _ask("bora.leave", {})
+	GameSession.submit_intent("scenery.room", {"room": ""})  # o anfitrião não responde a este
+	_next("comprou")
+
+
+func _ask(type: String, payload: Dictionary) -> Dictionary:
+	var box: Array = []
+	GameSession.request(type, payload, func(r: Dictionary) -> void: box.append(r))
+	while box.is_empty():
+		await get_tree().process_frame
+	return box[0]
 
 
 func _next(done: String) -> void:

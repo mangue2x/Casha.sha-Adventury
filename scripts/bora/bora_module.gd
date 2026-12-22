@@ -5,15 +5,19 @@ extends GameModule
 ## concluídas: o relógio do aparelho nunca conta.
 
 const CHARGES := 3          # cada unidade vendida enche um atalho
-const REACH := 46.0         # do vendedor até o cliente, no salão
+const REACH := 46.0         # do vendedor até o cliente
+const NOWHERE := Vector2i(-1, -1)
 const REQUESTS_KEPT := 64
 const DELIVERY := "jose_delivery"
+const STOP := "moto"     # o objeto do mapa em que José para a moto
+const DANGER := 160.0       # criatura mais perto que isto: José não abre a caixa
 
 ## Quem está sendo atendido: player_id -> {id, seller, key, goods: [[selo, quantos restam]]}.
 var visits: Dictionary = {}
 var _seen: Dictionary = {}   # player_id -> pedidos já atendidos
 var _loose: Dictionary = {"day": 0, "shelves": {}}  # estoque de uma sessão sem campanha aberta
 var _last_trip := 0
+var _served: DungeonMap      # andar em que José já chegou
 
 
 func _init() -> void:
@@ -92,8 +96,13 @@ static func queue(rarity: String, collection: String, queue_id: String) -> Array
 func key_of(seller: String) -> String:
 	var map: VillageMap = _world().map
 	if seller == DELIVERY:
-		return "%s|%d|%d" % [seller, _world().expedition_seed, (map as DungeonMap).floor_number]
+		return "%s|%d|%d" % [seller, _trip(), (map as DungeonMap).floor_number]
 	return "%s|%s|%s" % [seller, map.region_id, map.area]
+
+
+## Seed da expedição, ou da masmorra de um andar só.
+func _trip() -> int:
+	return _world().expedition_seed if (_world().map as DungeonMap).expedition != "" else _world().map_seed
 
 
 ## O que resta no balcão: {selo: unidades}. Abrir, sair e voltar não repõe nada.
@@ -102,7 +111,7 @@ func shelf(seller: String) -> Dictionary:
 	var key := key_of(seller)
 	if seller == DELIVERY:  # os andares das expedições passadas não voltam
 		for old: String in shelves.keys():
-			if old.begins_with(DELIVERY) and not old.begins_with("%s|%d|" % [DELIVERY, _world().expedition_seed]):
+			if old.begins_with(DELIVERY) and not old.begins_with("%s|%d|" % [DELIVERY, _trip()]):
 				shelves.erase(old)
 	elif shelves.has(key) and int(shelves[key].day) != day():
 		shelves.erase(key)
@@ -122,7 +131,7 @@ func _offers(def: Dictionary) -> Array:
 func _queue_id(seller: String) -> String:
 	var world_seed := int(_save().campaign.get("seed", 0))
 	if seller == DELIVERY:
-		return "%d|%s|%d" % [world_seed, seller, _world().expedition_seed]
+		return "%d|%s|%d" % [world_seed, seller, _trip()]
 	return "%d|%s" % [world_seed, key_of(seller)]
 
 
@@ -153,11 +162,77 @@ func refusal(player_id: String, seller: String) -> String:
 	if _combat().player(player_id).get("down", false):
 		return "down"
 	if seller == DELIVERY:
-		return "too_far"
+		return _delivery_refusal(player_id)
 	var here: Dictionary = _scenery().inside.get(player_id, {})
 	if here.get("room", "") != BarSite.PLACE:
 		return "too_far"
 	return "" if here.at.distance_to(counter_of(seller)) <= REACH else "too_far"
+
+
+func _delivery_refusal(player_id: String) -> String:
+	var dungeon := _world().map as DungeonMap
+	var at: Vector2 = _world().actor(player_id).position
+	if dungeon == null or stop_of(dungeon) == NOWHERE or at.distance_to(VillageMap.center_of(stop_of(dungeon))) > REACH:
+		return "too_far"
+	if dungeon.rooms.any(func(r: Dictionary) -> bool: return r.closed):
+		return "busy"
+	for e: Dictionary in _combat().enemies.values():
+		if e.state != _combat().State.DEFEATED and e.pos.distance_to(at) < DANGER:
+			return "busy"
+	return ""
+
+
+## Onde José parou neste andar, ou NOWHERE.
+static func stop_of(map: VillageMap) -> Vector2i:
+	for cell: Vector2i in map.features:
+		if map.features[cell].kind == STOP:
+			return cell
+	return NOWHERE
+
+
+## José chega depois da primeira luta vencida, uma vez por andar. Fica na sala
+## dela; se ela leva ao próximo andar ou ao chefe, fica no descanso ou na entrada.
+func _deliver() -> void:
+	var dungeon := _world().map as DungeonMap
+	if dungeon == null or dungeon == _served:
+		return
+	var won := dungeon.rooms.filter(func(r: Dictionary) -> bool: return r.cleared and r.kind in DungeonMap.FIGHTS)
+	if won.is_empty():
+		return
+	_served = dungeon
+	if stop_of(dungeon) != NOWHERE:
+		return
+	var rooms := won.filter(func(r: Dictionary) -> bool: return not r.last and r.kind != "chefe")
+	rooms += dungeon.rooms.filter(func(r: Dictionary) -> bool: return r.kind == "descanso")
+	rooms.append(dungeon.rooms[0])
+	for room: Dictionary in rooms:
+		var cell := _parking(dungeon, room)
+		if cell != NOWHERE:
+			dungeon.features[cell] = {"kind": STOP, "used": false}
+			_combat().notice(VillageMap.center_of(cell), "José Delivery chegou!")
+			return
+	GameLog.error("bora", "José não achou onde parar no andar %d" % dungeon.floor_number)
+
+
+## Vaga da moto: longe das portas e do que já está no chão, sem tapar passagem.
+static func _parking(map: DungeonMap, room: Dictionary) -> Vector2i:
+	var best := NOWHERE
+	var space := 1.9
+	var inner: Rect2i = room.rect.grow(-1)
+	var reach := map.reachable_from(map.spawn)  # caixa ou parede no meio não serve de vaga
+	var taken: Array = map.features.keys() + map.exits.values() + room.doors + [map.spawn, room.rect.get_center()]
+	for y in range(inner.position.y, inner.end.y):
+		for x in range(inner.position.x, inner.end.x):
+			var cell := Vector2i(x, y)
+			if not reach.has(cell):
+				continue
+			var nearest := INF
+			for other: Vector2i in taken:
+				nearest = minf(nearest, cell.distance_to(other))
+			if nearest > space:
+				space = nearest
+				best = cell
+	return best
 
 
 ## Onde o cliente para diante do vendedor.
@@ -172,6 +247,7 @@ func counter_of(seller: String) -> Vector2:
 func tick(_delta: float) -> void:
 	if not GameSession.is_authority():
 		return
+	_deliver()
 	for pid: String in visits.keys():
 		if refusal(pid, visits[pid].seller) != "" or visits[pid].key != key_of(visits[pid].seller):
 			visits.erase(pid)

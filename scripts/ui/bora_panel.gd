@@ -7,7 +7,7 @@ extends PagePanel
 const COLUMNS := 4
 const CELL := Vector2(70, 66)
 const LOST_S := 1.0  # o primeiro estado do host pode chegar antes da visita
-const ERRORS := {"closed": "O balcão fechou.", "too_far": "Chegue mais perto do balcão.", "down": "Levante antes de comprar.",
+const ERRORS := {"closed": "A venda fechou.", "too_far": "Chegue mais perto.", "down": "Levante antes de comprar.",
 	"busy": "Agora não: ainda tem luta por perto.", "repeated": "Esse pedido já foi atendido.", "not_sold_here": "Isso saiu da prateleira.",
 	"sold_out": "Acabou de sair o último. Nada foi cobrado.", "full": "Não cabe na bolsa. Nada foi cobrado.",
 	"not_enough_coins": "Moedas insuficientes. Nada foi cobrado."}

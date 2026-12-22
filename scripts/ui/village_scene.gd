@@ -16,6 +16,7 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
+	"moto": "res://assets/bora_bora/npcs/32/jose_delivery.png",
 	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
@@ -500,6 +501,8 @@ func interact() -> void:
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
 			enter_place(target.place)
+		"moto":
+			_open_page(BoraPanel.create("jose_delivery"))
 		"carinho":
 			_cuddle()
 		"cenario":
@@ -1455,6 +1458,8 @@ func _target() -> Dictionary:
 			return {"id": "uso", "label": "Abrir com a chave" if price == 0 else "Abrir por %d moedas" % price}
 		"rachadura":
 			return {"id": "uso", "label": "Empurrar a parede"}
+		"moto":
+			return {"id": "moto", "label": "Falar com José Delivery"}
 		"fonte":
 			return {"id": "uso", "label": "Beber da fonte"}
 		"primordial":
@@ -1522,6 +1527,22 @@ func _found_rooms() -> int:
 	return _expedition().rooms.filter(func(r: Dictionary) -> bool: return r.found).size()
 
 
+## José avisa que chegou piscando o farol duas vezes. A figura dele não se mexe.
+func _blink_headlight(rider: Sprite2D) -> void:
+	var light := Polygon2D.new()
+	light.polygon = PackedVector2Array([Vector2(9, -5), Vector2(40, -14), Vector2(40, 6)])
+	light.color = Color(1.0, 0.95, 0.65, 0.55)
+	light.visible = false
+	rider.add_child(light)
+	var blink := light.create_tween()
+	blink.tween_interval(0.4)
+	for i in 2:
+		blink.tween_callback(light.show)
+		blink.tween_interval(0.25)
+		blink.tween_callback(light.hide)
+		blink.tween_interval(0.25)
+
+
 func _draw_features() -> void:
 	if _expedition() != null and _found_rooms() != _found:
 		_ground.free()
@@ -1554,6 +1575,8 @@ func _draw_features() -> void:
 				s.position = VillageMap.center_of(feature.wall)
 			_objects.add_child(s)
 			_features[cell] = s
+			if feature.kind == "moto":
+				_blink_headlight(s)
 			if feature.has("from"):
 				_toss(s, VillageMap.center_of(feature.from))
 		var node: Sprite2D = _features[cell]

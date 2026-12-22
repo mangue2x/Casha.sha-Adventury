@@ -14,7 +14,7 @@ const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", 
 	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
 	"retorno": ["portal", "Portal para a vila"]}
 const ISLAND_EXITS := {"arredores": "Trilha da mata", "masmorra": "Entrada da masmorra"}
-const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso"}
+const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso", "moto": "José Delivery"}
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]

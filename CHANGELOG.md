@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.162.0 — José Delivery
+
+- José Delivery para a moto em cada andar das masmorras depois da primeira luta vencida, e pisca o farol duas vezes ao chegar. Ele fica na sala vencida; se ela leva ao próximo andar ou é a do chefe, espera na sala de descanso ou na entrada.
+- A caixa segue a dificuldade: 4 selos na Cerveja, 5 no Chicletinho e 6 no Destilado, uma unidade de cada, sem taxa. Ele nunca traz épico nem lendário.
+- Cada andar traz outros rótulos, e voltar ao andar não repõe a caixa. Com criatura por perto ou sala fechada, ele não vende.
+- A vaga da moto sai do tamanho da sala e do que já está no chão, sem coordenada fixa.
+- `PROTOCOL_VERSION` 63. O formato do save não muda.
+- Limitações: não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+
 ## v0.161.1 — Junta com as salas secretas
 
 - Traz a v0.120.0 das masmorras: sala secreta, baú trancado, recursos no chão e a barra de vida do chefe.

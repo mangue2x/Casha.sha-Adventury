@@ -19,8 +19,10 @@ func _ready() -> void:
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	add_child(scene)
 	await _shot("hud")
-	await _seals(scene, pid)
-	await _bar(scene, pid)
+	if "--so-jose" not in OS.get_cmdline_user_args():
+		await _seals(scene, pid)
+		await _bar(scene, pid)
+	await _delivery(scene, pid)
 	get_tree().quit()
 
 
@@ -65,6 +67,32 @@ func _bar(scene: Node, pid: String) -> void:
 		scene.inventory.child.compare()
 		await _shot("comparar_" + seller)
 		scene.inventory.child.close()
+	scene.inventory.close()
+
+
+func _delivery(scene: Node, pid: String) -> void:
+	var world := ModuleRegistry.get_module("world")
+	world.start_expedition("ruinas_fumaca", 7, "chicletinho")
+	for room in (world.map as DungeonMap).rooms:
+		if room.kind == "combate" and not room.cleared:
+			(world.map as DungeonMap).open_room(room)
+			break
+	ModuleRegistry.get_module("combat").tick(0.0)
+	ModuleRegistry.get_module("combat").enemies.clear()
+	ModuleRegistry.get_module("bora").tick(0.0)
+	for i in 60:  # a tela de carregamento do andar
+		await get_tree().process_frame
+	world.actor(pid).position = VillageMap.center_of(ModuleRegistry.get_module("bora").stop_of(world.map)) + Vector2(-26, 6)
+	world.tick(0.01)
+	if scene.inventory != null:  # a escolha de classe abre sozinha
+		scene.inventory.close()
+	ModuleRegistry.get_module("character").sheet(pid).progression["coins"] = 90
+	await get_tree().create_timer(0.55).timeout
+	await _shot("jose")
+	scene._open_page(BoraPanel.create("jose_delivery"))
+	await _shot("saudacao_jose")
+	scene.inventory.browse()
+	await _shot("loja_jose")
 	scene.inventory.close()
 
 
