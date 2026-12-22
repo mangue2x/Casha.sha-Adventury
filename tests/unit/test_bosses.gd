@@ -1,7 +1,7 @@
 extends TestCase
 ## Módulo 06 — chefes que mudam com a dificuldade.
 
-const BIG := ["renato", "rita", "malucaca"]
+const BIG := ["renato", "rita", "malucaca", "mago"]
 
 var _seq := 0
 
@@ -201,4 +201,55 @@ func test_friend_gets_the_hazards() -> void:
 	check_eq(_combat().brain.combat.hazards.size(), before)
 	for h: Dictionary in _combat().brain.combat.hazards:
 		check(h.warn > 0.0 and h.span > 0.0 and h.radius > 0.0, str(h))
+	_leave()
+
+
+## Cruz do Mago: tantos feixes quanto a dificuldade pede, e o meio-termo entre
+## dois feixes é lugar seguro.
+func test_mago_crosses_the_beams() -> void:
+	for pair: Array in [["chicletinho", 4], ["destilado", 6]]:
+		var f := _enter(pair[0], "mago")
+		_step(f, 0.0)
+		f.boss.dir = Vector2.RIGHT
+		f.boss.attack = "cruz"
+		check_eq(_combat().beam_lines(f.boss).size(), pair[1], pair[0])
+		for case: Array in [[0.0, true], [PI / pair[1], false]]:
+			_mod("world").actor(f.pid).position = f.boss.pos + Vector2.from_angle(case[0]) * 44.0
+			_use(f, "cruz")
+			_step(f)
+			check_eq(f.pid in f.boss.struck, case[1], "%s em %s" % [pair[0], case[0]])
+		_leave()
+
+
+## Cerveja chama dois macacos, Chicletinho quatro, e no Destilado dois são elite.
+func test_mago_portals_grow_with_the_mode() -> void:
+	for row: Array in [["cerveja", 2, 0], ["chicletinho", 4, 0], ["destilado", 4, 2]]:
+		var f := _enter(row[0], "mago")
+		f.boss.attack = "pulso"
+		_combat()._boss_attack(f.boss)
+		var mobs: Array = _combat().enemies.values().filter(func(e: Dictionary) -> bool: return e.type == "macaco_binario")
+		check_eq(mobs.size(), row[1], row[0])
+		var crowned := mobs.filter(func(e: Dictionary) -> bool: return not e.elite.is_empty()).size()
+		check(crowned >= row[2], "%s: %d elites" % [row[0], crowned])
+		check(mobs.all(func(e: Dictionary) -> bool: return e.id in _room().enemies), "a sala abriria sem eles")
+		_leave()
+
+
+## ERRO 404: o chão falha em xadrez, metade por vez, e sempre sobra onde pisar.
+func test_mago_glitch_leaves_a_way_out() -> void:
+	var f := _enter("destilado", "mago")
+	f.boss.hp = int(f.boss.max_hp * 0.25)
+	_step(f)
+	check(f.boss.last_phase, "não entrou na fase final")
+	_combat().brain.combat.hazards.clear()
+	_use(f, "falha")
+	var tiles := _hazards("glitch")
+	check(tiles.size() >= 6 and tiles.size() <= 40, "%d casas" % tiles.size())
+	var waves := {}
+	for h: Dictionary in tiles:
+		waves[snappedf(h.delay, 0.01)] = waves.get(snappedf(h.delay, 0.01), 0) + 1
+	check_eq(waves.size(), 2, "duas vezes")
+	var turns := waves.keys()
+	turns.sort()
+	check(turns[0] >= DungeonDifficulty.MIN_WINDUP and turns[1] - turns[0] >= 0.8, "sem tempo de trocar de casa")
 	_leave()

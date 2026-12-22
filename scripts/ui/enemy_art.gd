@@ -73,10 +73,12 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 		else:
 			var seen := minf(1.0, h.left * 2.0) * minf(1.0, (h.span - h.left) * 4.0)
 			_stamp(canvas, h.kind, 64, int(now * 5.0) % 4, h.pos, h.radius * 2.3, Color(1, 1, 1, seen))
-	elif h.kind == "banana" and h.delay > 0.0:
+	elif h.kind in ["banana", "digito"] and h.delay > 0.0:
 		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN)
 		if h.delay < 0.5:  # cai do alto até a marca
-			_stamp(canvas, "banana", 16, int(now * 14.0) % 4, h.pos + Vector2(0, -220.0 * h.delay), 16.0, Color.WHITE)
+			_stamp(canvas, h.kind, 16, int(now * 14.0) % 4, h.pos + Vector2(0, -220.0 * h.delay), 16.0, Color.WHITE)
+	elif h.kind == "glitch" and h.delay <= 0.0:
+		_stamp(canvas, "glitch", 48, clampi(int((1.0 - h.left / h.span) * 4.0), 0, 3), h.pos, 48.0, Color.WHITE)
 	elif h.kind == "trancas" and h.delay <= 0.0:
 		_stamp(canvas, "mecha", 32, clampi(int((1.0 - h.left / h.span) * 4.0), 0, 3), h.pos + Vector2(0, -10), 32.0, Color.WHITE)
 	elif h.delay > 0.0:

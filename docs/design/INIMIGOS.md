@@ -42,9 +42,12 @@ região inicial foram distribuídos pela arma de cada um.
 | Gosma | Lanceira do Cacho | frente | Estocada e carga |
 | Gosma | Guarda da Coroa | guarda | Armadura pela frente e bloqueio |
 | Gosma | Xamã do Sebo | apoio | Cura os feridos e prende com raízes |
+| Mago | Discípulo Zero | distância | Três zeros em leque, some de perto |
+| Mago | Vigia Um | distância | Flecha longa e três marcas no chão |
+| Mago | Escriba Binária | apoio | Cura os feridos e prende com o rodapé |
+| Mago | Domador de Ecos | frente | Chicote que repete e onda em volta |
+| Mago | Sentinela 01 | pesado | Machadada que empurra e carga |
 
-Os cinco do Mago já estão em `assets/enemies/humanoids/mago`, sem ficha. Entram
-com a masmorra de Igarasselva.
 
 ## Um golpe
 

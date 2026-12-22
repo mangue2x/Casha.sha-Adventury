@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.119.0 — Mago por dificuldade
+
+- O Mago muda com a escolha. Cerveja: rajada de Zero Um e 2 macacos. Chicletinho: feixes cruzados, 4 macacos e troca de portal. Destilado: tempestade binária, clones, macacos de elite e a fase final ERRO 404, em que o chão falha em xadrez.
+- Cinco inimigos novos na masmorra dele: Discípulo Zero, Vigia Um, Escriba Binária, Domador de Ecos e Sentinela 01.
+- Troféu do Mago: moldura e o título "404: Derrota Não Encontrada". Ele ainda não tem arma de chefe, por isso não há visual de arma.
+- `PROTOCOL_VERSION` 37. O formato do save não muda. Vida, dano e quantidades são provisórios.
+
 ## v0.118.0 — Junção com Igarasselva
 
 - Junta a v0.100.1: saves protegidos, trilha e masmorra do Mago, e as armas por região.

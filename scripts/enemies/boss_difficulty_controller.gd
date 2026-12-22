@@ -4,7 +4,7 @@ extends RefCounted
 ## golpes extras, estilos que se alternam e a fase final. Sem dificuldade, o chefe
 ## usa só a pancada e os tiros de sempre.
 
-const KINDS := ["deixar", "clones", "salto", "chicote", "quebra", "onda", "investida", "invocar", "chuva", "arena"]
+const KINDS := ["deixar", "clones", "salto", "chicote", "quebra", "onda", "investida", "invocar", "chuva", "arena", "rajada", "cruz", "falha"]
 const SPECIAL_CHANCE := 0.7
 const REACH := 210.0
 
@@ -57,7 +57,7 @@ func tick(e: Dictionary, dt: float) -> void:
 
 ## Escolhe um golpe extra que caiba agora, ou "".
 func choose(e: Dictionary, foe: Dictionary) -> String:
-	if e.fades > 0.0 or foe.distance > REACH or _module.rng.randf() > SPECIAL_CHANCE:
+	if e.fades > 0.0 or _module.pulse_ready(e) or foe.distance > REACH or _module.rng.randf() > SPECIAL_CHANCE:
 		return ""
 	var phase := 3 if e.last_phase else (2 if e.raged else 1)
 	var fits := skills(e).filter(func(s: Dictionary) -> bool:
@@ -150,7 +150,40 @@ func perform(e: Dictionary, foe: Dictionary) -> void:
 			var spots := _spots(e, int(s.count), 0.0) if float(s.spread) <= 0.0 else []
 			for i in int(s.count):
 				var spot: Vector2 = _around(target, float(s.spread)) if spots.is_empty() else (target if i % 4 == 0 else spots[i])
-				_leave(e, s, "banana", target if i == 0 else spot, _warning(float(s.delay)) + i * float(s.gap), 0.25, damage)
+				_leave(e, s, s.get("hazard", "banana"), target if i == 0 else spot, _warning(float(s.delay)) + i * float(s.gap), 0.25, damage)
+		"rajada":
+			for i in int(s.shots):
+				var angle := deg_to_rad(float(s.fan)) * (float(i) / (int(s.shots) - 1) - 0.5)
+				_module._enemy_shot(e, e.dir.rotated(angle), float(s.mult))
+		"cruz":
+			e.struck = []
+			_module._set_state(e, _module.State.ATTACK, float(e.def.beam.time))
+		"falha":
+			for tile: Array in _checker(e, int(s.step)):
+				_leave(e, s, s.hazard, tile[0], _warning(float(s.delay)) + tile[1] * float(s.gap), 0.35, damage)
+
+
+## Quantos feixes o golpe abre em volta do chefe, ou 0 se não for uma cruz.
+func cross(e: Dictionary) -> int:
+	return int(skill(e, e.attack).get("beams", 0)) if e.def.has("beam") else 0
+
+
+## Macacos do pulso nesta dificuldade: {count, elite}.
+func pulse(e: Dictionary) -> Dictionary:
+	return DataRegistry.get_def("boss_moves", e.type).get("pulse", {}).get(_module.difficulty().id, {"count": int(e.def.summon_count), "elite": 0})
+
+
+## O chão da sala em xadrez: [ponto, vez]. Quem sai de uma casa acesa para a
+## vizinha está salvo até a segunda vez.
+func _checker(e: Dictionary, step: int) -> Array:
+	var room: Dictionary = _module.room_of(e.id)
+	var inner: Rect2i = room.rect.grow(-1) if not room.is_empty() else Rect2i(VillageMap.cell_of(e.pos) - Vector2i(5, 4), Vector2i(11, 9))
+	var out: Array = []
+	for y in range(inner.position.y + step / 2, inner.end.y, step):
+		for x in range(inner.position.x + step / 2, inner.end.x, step):
+			if _world().map.is_free(Vector2i(x, y)):
+				out.append([VillageMap.center_of(Vector2i(x, y)), ((x - inner.position.x) / step + (y - inner.position.y) / step) % 2])
+	return out
 
 
 ## A investida anda enquanto dura o ataque.
@@ -173,6 +206,7 @@ func _split(e: Dictionary, s: Dictionary, target: Vector2) -> void:
 		var copy: Dictionary = _module.enemies[_module.spawn_enemy(e.type, _world().slide(e.pos, goal - e.pos), e.level)]
 		copy.def = copy.def.duplicate(true)
 		copy.def.damage = float(copy.def.damage) * float(s.mult)
+		copy.def.erase("pulse")  # cópia não chama ajuda
 		copy.max_hp = maxi(1, roundi(e.max_hp * float(s.hp)))
 		copy.hp = copy.max_hp
 		copy.fades = float(s.seconds)
