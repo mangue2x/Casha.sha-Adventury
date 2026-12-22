@@ -106,6 +106,8 @@ var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
 var _swap_held := -1.0   # há quanto tempo o botão Arma está apertado; -1 solto
 var _potion_buttons: Array[TouchScreenButton] = []
+var _drinks := Panel.new()   # a ilhinha das bebidas escolhidas
+var _drinks_pad: TouchScreenButton
 var _bag: TouchScreenButton
 var _menu_pad: TouchScreenButton
 ## Botões de ação do canto direito: [botão, distância do canto]. Tamanho, posição
@@ -553,6 +555,13 @@ func open_weapon_swap() -> void:
 		return
 	var panel := WeaponSwap.new()
 	panel.said.connect(toast)
+	_open_page(panel)
+
+
+## Escolhe as bebidas da ilhinha. As teclas 1 a 5 valem para todas.
+func open_drink_picker() -> void:
+	var panel := DrinkPicker.new()
+	panel.right = _drinks_pad.position.x + 21.0 - maxf(0.0, (get_viewport_rect().size.x - PagePanel.SCREEN.x) / 2.0)
 	_open_page(panel)
 
 
@@ -1949,9 +1958,23 @@ func _build_hud() -> void:
 	_skill.add_child(_skill_icon)
 	_pads = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
 		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_tech, Vector2(309, 88)]]
+	var island := StyleBoxFlat.new()
+	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
+	island.border_color = Color("6d5a86")
+	island.set_border_width_all(1)
+	island.set_corner_radius_all(9)
+	island.shadow_color = Color(0, 0, 0, 0.35)
+	island.shadow_size = 3
+	island.shadow_offset = Vector2(0, 3)
+	_drinks.add_theme_stylebox_override("panel", island)
+	_drinks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_drinks_pad = _touch_button("ilha_escolher", "", "")
+	_drinks.show_behind_parent = true
+	_drinks_pad.add_child(_drinks)
+	_drinks_pad.pressed.connect(open_drink_picker)
 	for i in _alchemy.SLOTS:
 		var b := _touch_button("atalho", "potion_%d" % (i + 1), "")
-		b.scale = Vector2(1.5, 1.5)
+		b.scale = Vector2(1.25, 1.25)
 		var icon := Sprite2D.new()
 		icon.position = Vector2(12, 12)
 		b.add_child(icon)
@@ -2134,7 +2157,7 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 	l.position = Vector2(-8, 32)
 	l.size.x = 48
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if Shortcuts.visible():
+	if Shortcuts.visible() and action != "":
 		var tag := _label("", b)
 		tag.add_theme_font_size_override("font_size", 8)
 		tag.add_theme_color_override("font_color", Color("1b1424"))
@@ -2183,12 +2206,19 @@ func _layout_touch() -> void:
 		pad[0].scale = Vector2.ONE * PAD_SCALE * k
 		pad[0].position = corner - pad[1] * k - shift
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
-	# Poções no alto à direita, com a bolsa na ponta.
+	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
+	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)
+	_drinks.size = Vector2(30 + picked.size() * 34, 44)
+	var shore := Vector2(corner.x - 142 - _drinks.size.x, margin.y + 6)
+	_drinks_pad.scale = Vector2.ONE
+	_drinks_pad.position = shore + Vector2(_drinks.size.x - 21, 7)
+	_drinks.position = shore - _drinks_pad.position
 	for i in _potion_buttons.size():
-		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
+		_potion_buttons[i].visible = i in picked
+		_potion_buttons[i].position = shore + Vector2(6 + picked.find(i) * 34, 3)
 	_bag.position = Vector2(corner.x - 44, margin.y + 8)
-	_skills.position = Vector2(corner.x - 324, margin.y + 8)
-	_pet_pad.position = Vector2(corner.x - 370, margin.y + 8)
+	_skills.position = Vector2(corner.x - 90, margin.y + 8)
+	_pet_pad.position = Vector2(corner.x - 136, margin.y + 8)
 
 
 ## Aplica as preferências que esta cena desenha. As de som e de tela são do Settings.

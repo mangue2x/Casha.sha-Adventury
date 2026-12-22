@@ -1,10 +1,10 @@
 class_name WeaponSwap
-extends PagePanel
+extends FloatBox
 ## Módulo 09 — troca rápida de arma no meio da luta: segurar o botão Arma mostra
-## as armas do jogador numa faixa embaixo, para a luta continuar à vista, e um
+## as armas do jogador numa caixinha perto do botão, com a luta à vista, e um
 ## toque põe a escolhida na mão. Só pausa para quem joga sozinho, como a bolsa.
 
-const PER_PAGE := 6
+const PER_PAGE := 4
 const HOLD := 0.3   # segundos segurando o botão para abrir
 const ONLY_FISTS := "Por enquanto você só tem os punhos."
 
@@ -13,11 +13,6 @@ signal said(text: String)
 var _forge: GameModule = ModuleRegistry.get_module("forge")
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _sheet_page := 0
-
-
-func _ready() -> void:
-	super()
-	color = Color(0.08, 0.05, 0.12, 0.15)
 
 
 ## As que o jogador já consegue usar, com as duas equipadas primeiro.
@@ -35,24 +30,17 @@ func refresh() -> void:
 	var all := choices(_pid)
 	var pages := ceili(all.size() / float(PER_PAGE))
 	_sheet_page = clampi(_sheet_page, 0, pages - 1)
-	var box := Panel.new()
-	box.add_theme_stylebox_override("panel", load("res://assets/ui/janela.tres"))
-	box.position = Vector2(40, 224)
-	box.size = Vector2(560, 130)
-	_page.add_child(box)
-	_text("Trocar de arma", Rect2(56, 236, 240, 20), _page, 16, GOLD)
-	if pages > 1:
-		_button("Mais %d/%d" % [_sheet_page + 1, pages], Rect2(358, 230, 112, 30), _turn.bind((_sheet_page + 1) % pages))
-	_button("Fechar", Rect2(478, 230, 110, 30), close)
-	var held: String = _combat.held(_pid).instance_id
+	var held: Dictionary = _combat.held(_pid)
+	var cells := mini(all.size(), PER_PAGE) + int(pages > 1)
+	# No canto do botão Arma, perto do dedo.
+	var corner := _box(_forge.stats(held).name, maxf(cells, 3), SCREEN - box_size(maxf(cells, 3)) - Vector2(8, 8))
 	var i := 0
 	for w: Dictionary in all.slice(_sheet_page * PER_PAGE, (_sheet_page + 1) * PER_PAGE):
-		var look: Dictionary = _forge.stats(w)
-		var corner := Vector2(54 + i * 90, 266)
-		var b := _button("", Rect2(corner, Vector2(84, 46)), pick.bind(w.instance_id), w.instance_id == held)
-		_icon(ForgePanel.weapon_icon(look), Rect2(26, 7, 32, 32), b)
-		_text(look.name, Rect2(corner + Vector2(0, 48), Vector2(86, 24)), _page, 8, GOLD if w.instance_id == held else MenuKit.CREAM)
+		_cell(ForgePanel.weapon_icon(_forge.stats(w)), corner, i, pick.bind(w.instance_id), w.instance_id == held.instance_id)
 		i += 1
+	if pages > 1:
+		_button("%d/%d" % [_sheet_page + 1, pages], Rect2(corner + Vector2(PER_PAGE * STEP, 0), CELL), _turn.bind((_sheet_page + 1) % pages)) \
+			.add_theme_font_size_override("font_size", 8)
 
 
 func _turn(to: int) -> void:

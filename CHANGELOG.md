@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.117.0 — Ilhinha de bebidas e troca de arma menor
+
+- A troca de arma virou uma caixinha no canto, perto do botão Arma, só com os desenhos e o nome da arma na mão. Um toque fora fecha.
+- As bebidas ficam numa ilhinha flutuante no alto da tela, só com as escolhidas. Os três pontinhos abrem a escolha; começa com as três primeiras.
+- As teclas 1 a 5 continuam servindo para as cinco bebidas, mesmo as que não estão na ilhinha.
+- A escolha fica guardada no aparelho (`drinks` nas preferências). `PROTOCOL_VERSION` continua 35.
+- Ainda não foi testado em celular.
+
 ## v0.116.0 — Troféus das expedições
 
 - A primeira vitória com Rank S no Destilado contra Renato, Rita ou Malucaca rende três coisas: um visual exclusivo da arma daquele chefe, uma moldura para o retrato e um título.
