@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.120.0 — Salas secretas, baús trancados e recursos
+
+- Cada andar das expedições esconde uma sala secreta. A pista é uma parede rachada: chegue perto e use para derrubar. Se ela fica numa sala de luta, vença a sala antes. Dentro há um baú e recursos.
+- A sala do tesouro ganhou um baú trancado, que custa 40 moedas. Ele sai pelo menos raro, dá preferência a armas incomuns ou raras e inclui Ferro Bruto.
+- Quatro recursos por andar, entre minério e ingredientes. Em grupo, cada jogador colhe a sua parte.
+- Barra de vida com o nome do chefe ou subchefe no alto da tela. As cópias dele não aparecem nela.
+- Três perks que esperavam por isto agora entram nas ofertas: Olho de Águia, Chave Mestra e Caçador de Tesouros (20 pontos a mais no sorteio da raridade das armas dos baús).
+- Os testes passam em qualquer ordem: cada suíte numera os pedidos do zero.
+- `PROTOCOL_VERSION` 38: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: preços e quantidades são provisórios (`achados` em `balance.json`). O vendedor das masmorras vem com a expansão de bebidas. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.119.0 — Mago por dificuldade
 
 - O Mago muda com a escolha. Cerveja: rajada de Zero Um e 2 macacos. Chicletinho: feixes cruzados, 4 macacos e troca de portal. Destilado: tempestade binária, clones, macacos de elite e a fase final ERRO 404, em que o chão falha em xadrez.

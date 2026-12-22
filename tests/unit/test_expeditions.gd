@@ -81,6 +81,8 @@ func test_floors_are_valid() -> void:
 				var fights := 0
 				for i in m.rooms.size():
 					var room := m.rooms[i]
+					if room.kind == "secreta":
+						continue
 					check(seen.has(room.rect.get_center()), where + ": sala isolada")
 					check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
 					for other in m.rooms:
@@ -101,6 +103,8 @@ func test_floors_are_valid() -> void:
 				check_eq(fights, 4, where + ": lutas")
 				check_eq(m.rooms.filter(func(r: Dictionary) -> bool: return r.last).size(), 1, where)
 				check_eq(m.rooms[0].kind, "entrada", where)
+				_check_secret(m, where)
+				m = DungeonMap.generate_floor("ardor", def.id, number, s)
 				for cell: Vector2i in m.features.keys() + m.exits.values():
 					check(m.is_free(cell), where + ": objeto na parede")
 				check_eq(DungeonMap.generate_floor("piratobas", def.id, number, s).plaza, m.plaza, where + ": a seed não repetiu o andar")
@@ -302,3 +306,167 @@ func test_data_is_consistent() -> void:
 		check_eq(int(def.floors), DungeonMap.FLOORS.size(), def.id)
 		for piece: String in ["piso", "parede_topo", "parede_topo_2", "parede_frente", "parede_frente_2", "porta_fechada", "luz", "objetos"]:
 			check(ResourceLoader.exists(ExpeditionArt.FOLDER % [def.art, piece]), "%s sem %s" % [def.id, piece])
+
+
+## Uma sala secreta por andar: isolada e fora do chão até a parede cair, e sem
+## abrir buraco em sala nenhuma depois disso.
+func _check_secret(m: DungeonMap, where: String) -> void:
+	var hidden := m.rooms.filter(func(r: Dictionary) -> bool: return not r.found)
+	check_eq(hidden.size(), 1, where + ": salas secretas")
+	var room: Dictionary = hidden[0]
+	check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": secreta fora do mapa")
+	check(not m.rooms[room.links[0]].last, where + ": secreta ao lado da última sala")
+	check(room.cells.keys().all(func(c: Vector2i) -> bool: return m.blocked.has(c) and not m.plaza.has(c)), where + ": secreta à mostra")
+	var cracks := m.features.keys().filter(func(c: Vector2i) -> bool: return m.features[c].kind == "rachadura")
+	check_eq(cracks.size(), 1, where + ": paredes rachadas")
+	check(m.features[cracks[0]].wall in room.cells and m.rooms[m.features[cracks[0]].room] == room, where + ": rachadura no lugar errado")
+	m.reveal_room(room)
+	check(m.reachable_from(m.spawn).has(room.rect.get_center()), where + ": secreta sem passagem")
+	for other in m.rooms:
+		check(other == room or not other.rect.grow(1).intersects(room.rect), where + ": secreta colada")
+		if other.kind in DungeonMap.FIGHTS and m.rooms.find(other) != room.links[0]:
+			m.close_room(other)
+			for cell: Vector2i in m.reachable_from(other.rect.get_center()):
+				check(other.rect.has_point(cell), where + ": a secreta furou uma sala")
+			for cell: Vector2i in other.doors:
+				m.blocked.erase(cell)
+
+
+func _cells(kind: String) -> Array:
+	return _map().features.keys().filter(func(c: Vector2i) -> bool: return _map().features[c].kind == kind)
+
+
+func _floor(id: String, number: int, from_seed: int) -> void:
+	_mod("world").start_expedition(id, from_seed)
+	if number > 1:
+		_mod("world")._open_floor(id, number)
+	_mod("combat").tick(0.0)
+
+
+func test_cracked_wall_opens_the_secret_room() -> void:
+	for s in 12:
+		var pid := _arrive()
+		_floor("templo_gosma", 1 + s % 3, s)
+		var cell: Vector2i = _cells("rachadura")[0]
+		var secret: Dictionary = _map().rooms[_map().features[cell].room]
+		var beside: Dictionary = _map().rooms[secret.links[0]]
+		_put(pid, cell)
+		if beside.kind in DungeonMap.FIGHTS:
+			check_eq(_send(pid, "combat.use").get("error"), "fight", "parede aberta antes da luta")
+			_win(pid, beside)
+			_put(pid, cell)
+		var before := MapDiscovery.progress(_map(), 0).y
+		check_eq(MapDiscovery.room_state(_map(), -1 ^ (1 << _map().features[cell].room), _map().features[cell].room), MapDiscovery.HIDDEN)
+		var chests := _cells("bau").size()
+		var r := _send(pid, "combat.use")
+		check(r.ok and r.changes.kind == "rachadura", "seed %d: %s" % [s, r])
+		check(secret.found and _map().reachable_from(cell).has(secret.rect.get_center()), "não abriu")
+		check_eq(_cells("bau").size(), chests + 1, "sala secreta sem baú")
+		check_eq(MapDiscovery.progress(_map(), 0).y, before + 1)
+		_put(pid, secret.rect.get_center())
+		check(_send(pid, "combat.use").ok, "baú secreto")
+		_leave()
+
+
+## O amigo refaz o andar pela semente e abre a sala que o anfitrião abriu.
+func test_friend_sees_the_open_secret_room() -> void:
+	_arrive()
+	_floor("masmorra_fios", 2, 5)
+	var world := _mod("world")
+	var area: Dictionary = world.net_area()
+	var secret: Dictionary = _map().rooms[-1]
+	_map().reveal_room(secret)
+	var opened: Dictionary = world.net_area()
+	var plaza: Dictionary = _map().plaza.duplicate()
+	world.map = null
+	world.apply_area(area)
+	check(not _map().rooms[-1].found and _map().plaza != plaza, "sala aberta cedo no amigo")
+	world.apply_area(opened)
+	check(_map().rooms[-1].found, "sala fechada no amigo")
+	check_eq(_map().plaza, plaza)
+	_leave()
+
+
+func test_locked_chest_takes_coins() -> void:
+	var pid := _arrive()
+	for number: int in [1, 2, 3]:
+		_floor("ruinas_fumaca", number, 3)
+		check_eq(_cells("bau_trancado").size(), 1, "baús trancados no andar %d" % number)
+	var cell: Vector2i = _cells("bau_trancado")[0]
+	var purse: Dictionary = _mod("character").sheet(pid).progression
+	var price := int(DungeonFinds.rules().lock_coins)
+	_put(pid, cell)
+	purse["coins"] = price - 1
+	check_eq(_send(pid, "combat.use").get("error"), "not_enough_coins")
+	check(not _map().features[cell].used, "abriu sem pagar")
+	purse["coins"] = price + 5
+	var r := _send(pid, "combat.use")
+	check(r.ok and r.changes.rarity != "comum", "baú trancado: %s" % r)
+	check_eq(int(purse.coins), 5)
+	check(_cells("arma").size() == 1 and _cells("item").size() == 4, "prêmio do baú")
+	_leave()
+
+
+func test_master_key_opens_one_chest_per_floor() -> void:
+	var pid := _arrive()
+	_floor("ruinas_fumaca", 1, 3)
+	var finds: DungeonFinds = _mod("combat").finds
+	_mod("combat").blessings.picks.append(["chave_mestra", "pendente"])
+	check_eq(finds.lock_price(), 0)
+	_mod("character").sheet(pid).progression["coins"] = 0
+	_put(pid, _cells("bau_trancado")[0])
+	check(_send(pid, "combat.use").ok, "a chave não abriu")
+	check_eq(finds.lock_price(), int(DungeonFinds.rules().lock_coins), "segunda abertura de graça")
+	_mod("world")._open_floor("ruinas_fumaca", 2)
+	_mod("combat").tick(0.0)
+	check_eq(finds.lock_price(), 0, "a chave não voltou no outro andar")
+	_leave()
+
+
+func test_eagle_eye_shows_the_secret_room() -> void:
+	_arrive()
+	_floor("ruinas_fumaca", 3, 8)
+	var i := _map().rooms.size() - 1
+	check_eq(MapDiscovery.room_state(_map(), 0, i), MapDiscovery.HIDDEN)
+	_mod("combat").blessings.picks.append(["olho_aguia", "pendente"])
+	check_eq(MapDiscovery.room_state(_map(), 0, i), MapDiscovery.KNOWN)
+	_leave()
+
+
+## Cada jogador colhe a sua parte, uma vez só.
+func test_resources_are_for_each_player() -> void:
+	var pid := _arrive()
+	var friend := _hero()
+	_mod("world").add_actor(friend)
+	_floor("templo_gosma", 1, 4)
+	var spots := _cells("recurso")
+	check_eq(spots.size(), int(DungeonFinds.rules().resources), "recursos no andar")
+	var alchemy := _mod("alchemy")
+	for id: String in [pid, friend]:
+		alchemy.potions(id)
+		var f: Dictionary = _map().features[spots[0]]
+		var had: int = alchemy.count(id, f.item)
+		_put(id, spots[0])
+		var r := _send(id, "combat.use")
+		check(r.ok and r.changes.kind == "recurso", "não colheu: %s" % r)
+		check_eq(alchemy.count(id, f.item), had + int(r.changes.amount))
+		check(not _mod("world").is_available(f, id), "colheu duas vezes")
+	_leave()
+
+
+func test_boss_bar_follows_the_boss() -> void:
+	var pid := _arrive()
+	_floor("ruinas_fumaca", 3, 7)
+	var combat := _mod("combat")
+	check(BossBar.pick(combat, Vector2.ZERO).is_empty(), "barra sem chefe")
+	_put(pid, _last().rect.get_center())
+	combat.tick(0.0)
+	var boss := BossBar.pick(combat, Vector2.ZERO)
+	check_eq(boss.get("type"), "renato")
+	boss.fades = 5.0
+	check(BossBar.pick(combat, Vector2.ZERO).is_empty(), "cópia na barra")
+	boss.fades = 0.0
+	combat.companion_hit(pid, boss.id, 1.0e6, "")
+	combat.tick(0.0)
+	check(BossBar.pick(combat, Vector2.ZERO).is_empty(), "barra depois da vitória")
+	_leave()

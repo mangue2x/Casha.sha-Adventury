@@ -217,6 +217,19 @@
       "elite_mult": 2
     },
     {
+      "id": "achados",
+      "resources": 4,
+      "secret_resources": 2,
+      "amount": [
+        1,
+        2
+      ],
+      "ore_pct": 50,
+      "lock_coins": 40,
+      "lock_rarity": "raro",
+      "lock_ore": 2
+    },
+    {
       "id": "punhos",
       "categories": [
         "punhos",

@@ -5,7 +5,7 @@ const NEEDS := ["power", "passive", "lineage", "weapon", "companion", "life", "c
 const FIELDS := ["id", "name", "group", "rarity", "text", "gain", "loss", "mods", "params", "needs", "excludes", "waits", "pending"]
 ## Perks por parte do design, da 2 à 8.
 const GROUPS := {"combate": 12, "movimento": 12, "elementos": 12, "amaldicoadas": 12, "cooperacao": 12, "caoticas": 12, "raciais": 14}
-const WAITING := ["passo_fantasma", "cacador_tesouros", "olho_aguia", "chave_mestra", "intimidacao"]
+const WAITING := ["passo_fantasma", "intimidacao"]
 
 var _seq := 0
 

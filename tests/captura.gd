@@ -57,6 +57,11 @@ func _ready() -> void:
 	ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 	scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	add_child(scene)
+	if "--so-expedicoes" in OS.get_cmdline_user_args():
+		var hero: String = GameSession.local_player_id
+		await _shoot_finds(ModuleRegistry.get_module("world"), ModuleRegistry.get_module("combat"), hero)
+		get_tree().quit()
+		return
 	await _shot("vila")
 	await _map_shot("mapa_vila")
 	scene._camera.zoom = Vector2.ONE * 360.0 / (VillageMap.VILLAGE_SIZE.y * VillageMap.TILE)
@@ -263,6 +268,36 @@ func _shoot_expeditions(world: GameModule, combat: GameModule, pid: String) -> v
 			combat.blessings.reset()
 			world.actor(pid).position += Vector2(28, 0)
 			await _shot("%s_%d_vencido" % [id, number])
+
+
+## Salas secretas, baú trancado, recursos e a barra do chefe.
+func _shoot_finds(world: GameModule, combat: GameModule, pid: String) -> void:
+	for id: String in ["ruinas_fumaca", "masmorra_fios", "templo_gosma", "masmorra_mago"]:
+		world.start_expedition(id, 7)
+		await get_tree().create_timer(2.5).timeout
+		var map: DungeonMap = world.map
+		var at := func(kind: String) -> Vector2i:
+			return map.features.keys().filter(func(c: Vector2i) -> bool: return map.features[c].kind == kind)[0]
+		var secret: Dictionary = map.rooms[-1]
+		map.rooms[secret.links[0]].cleared = true
+		combat.player(pid).grace = 1.0e6
+		for spot: String in ["recurso", "bau_trancado", "rachadura"]:
+			world.actor(pid).position = VillageMap.center_of(at.call(spot))
+			await _shot("%s_%s" % [id, spot])
+		get_child(-1).interact()
+		await _shot(id + "_secreta")
+		world.actor(pid).position = VillageMap.center_of(secret.rect.get_center() + Vector2i(0, 2))
+		await _shot(id + "_secreta_dentro")
+		await _map_shot(id + "_mapa")
+	world._open_floor("masmorra_mago", 3)
+	await get_tree().create_timer(2.5).timeout
+	var last: Dictionary = world.map.rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+	world.actor(pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 2))
+	await get_tree().create_timer(0.3).timeout
+	combat.player(pid).grace = 1.0e6
+	for eid: String in last.enemies:
+		combat.companion_hit(pid, eid, 60.0, "")
+	await _shot("barra_do_chefe")
 
 
 ## Uma arma de cada efeito novo, com três criaturas em volta.

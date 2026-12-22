@@ -34,6 +34,7 @@ func _ready() -> void:
 			print("FAIL %s (não estende TestCase)" % file)
 			continue
 		var suite: TestCase = instance
+		GameSession._last_seq.clear()  # cada suíte numera os pedidos do zero, em qualquer ordem
 		for m in suite.get_method_list():
 			var name: String = m.name
 			if not name.begins_with("test_"):

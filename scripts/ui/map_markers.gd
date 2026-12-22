@@ -14,7 +14,7 @@ const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", 
 	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
 	"retorno": ["portal", "Portal para a vila"]}
 const ISLAND_EXITS := {"arredores": "Trilha da mata", "masmorra": "Entrada da masmorra"}
-const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso"}
+const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso"}
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
@@ -44,7 +44,7 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 	for cell: Vector2i in map.features:
 		var feature: Dictionary = map.features[cell]
 		if FEATURES.has(feature.kind) and not feature.used:
-			out.append(_marker(feature.kind, cell, FEATURES[feature.kind]))
+			out.append(_marker("bau" if feature.kind == "bau_trancado" else feature.kind, cell, FEATURES[feature.kind]))
 	if map is DungeonMap:
 		for room in (map as DungeonMap).rooms:
 			if FIGHTS.has(room.kind) and not room.cleared:

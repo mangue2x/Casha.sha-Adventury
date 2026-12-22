@@ -15,7 +15,8 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas", "descer": "Descer a escada",
 	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
-const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
+const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
+	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
@@ -79,6 +80,9 @@ var _leaving := false
 var _entered := false
 var _asked_class := false
 var _asked := false  # já avisou o anfitrião que terminou de carregar
+var _ground: Node2D       # chão da expedição, refeito quando uma sala secreta abre
+var _found := 0           # salas abertas no chão desenhado
+var _boss_bar: BossBar
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
 var _portals: Array[Sprite2D] = []
@@ -1145,13 +1149,19 @@ func _on_used(r: Dictionary) -> void:
 			toast("Sua bolsa de armas está cheia.")
 		elif r.error == "full":
 			toast("Sua bolsa não cabe mais disso.")
+		elif r.error == "not_enough_coins":
+			toast("Faltam moedas para abrir a tranca.")
+		elif r.error == "fight":
+			toast("Vença a sala antes de mexer na parede.")
 		return
 	match r.changes.kind:
 		"fonte":
 			toast("Vida recuperada!")
-		"item":
+		"item", "recurso":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
-		"bau":
+		"rachadura":
+			toast("Sala secreta!")
+		"bau", "bau_trancado":
 			var rarity: String = r.changes.rarity
 			toast("%sPegue o que quiser!" % ("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()))
 
@@ -1422,6 +1432,8 @@ func _target() -> Dictionary:
 	match feature.get("kind", ""):  # itens no chão vêm antes de trocar com o amigo ao lado
 		"item":
 			return {"id": "uso", "label": "Pegar %d %s" % [feature.amount, _alchemy.item_def(feature.item).name]}
+		"recurso":
+			return {"id": "uso", "label": "%s %s" % ["Minerar" if DataRegistry.has_def("materials", feature.item) else "Colher", _alchemy.item_def(feature.item).name]}
 		"arma":
 			return {"id": "uso", "label": _weapon_offer(DataRegistry.get_def("weapons", feature.weapon))}
 	var spot_here: Dictionary = _scenery.near(_pid, 18.0)
@@ -1437,6 +1449,11 @@ func _target() -> Dictionary:
 	match feature.get("kind", ""):
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
+		"bau_trancado":
+			var price: int = _combat.finds.lock_price()
+			return {"id": "uso", "label": "Abrir com a chave" if price == 0 else "Abrir por %d moedas" % price}
+		"rachadura":
+			return {"id": "uso", "label": "Empurrar a parede"}
 		"fonte":
 			return {"id": "uso", "label": "Beber da fonte"}
 		"primordial":
@@ -1500,7 +1517,14 @@ func _draw_friends() -> void:
 		_friends[pid].visible = not _scenery.inside.has(pid)  # está dentro de um cômodo
 
 
+func _found_rooms() -> int:
+	return _expedition().rooms.filter(func(r: Dictionary) -> bool: return r.found).size()
+
+
 func _draw_features() -> void:
+	if _expedition() != null and _found_rooms() != _found:
+		_ground.free()
+		_build_ground()
 	for cell: Vector2i in _gates:
 		_gates[cell].visible = _world.map.blocked.has(cell)
 	for cell: Vector2i in _world.map.features:
@@ -1515,11 +1539,18 @@ func _draw_features() -> void:
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
 					s.texture = _alchemy.item_icon(feature.item)
+				"recurso":
+					s.texture = _alchemy.item_icon(feature.item)
+				"rachadura":
+					s.texture = ExpeditionArt.piece(_expedition(), "parede_secreta")
 				_:
 					s.texture = load(FEATURE_ART[feature.kind])
 			s.hframes = 7 if spirit else 1
 			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
 			s.position = VillageMap.center_of(cell)
+			if feature.kind == "rachadura":
+				s.offset = Vector2.ZERO
+				s.position = VillageMap.center_of(feature.wall)
 			_objects.add_child(s)
 			_features[cell] = s
 			if feature.has("from"):
@@ -1530,6 +1561,8 @@ func _draw_features() -> void:
 			node.visible = _quests.species_to_bond(_pid) == feature.species
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
+		elif feature.kind == "rachadura":
+			node.visible = not feature.used
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
 
@@ -1609,7 +1642,11 @@ func _wall_at(cell: Vector2i, parent: Node) -> Sprite2D:
 
 func _build_ground() -> void:
 	if _expedition() != null:
-		ExpeditionArt.build_ground(_expedition(), _stage)
+		_ground = Node2D.new()
+		_stage.add_child(_ground)
+		_stage.move_child(_ground, 0)
+		_found = _found_rooms()
+		ExpeditionArt.build_ground(_expedition(), _ground)
 		return
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	if _world.map is IslandMap:
@@ -1931,6 +1968,8 @@ func _build_hud() -> void:
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
 	_xp_bar = _bar("xp", corner + Vector2(0, 84))
+	_boss_bar = BossBar.new()
+	_hud.add_child(_boss_bar)
 	_effects = _label("", _hud)
 	_effects.position = corner + Vector2(0, 122)
 	_objective = _label("", _hud)
@@ -2052,6 +2091,8 @@ func _draw_hud() -> void:
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
 	var trail := IslandMap.area_name(_world.map.region_id, _world.map.area)
 	place = trail if trail != "" else AREA_NAMES.get(_world.map.area, "") + place
+	var boss := {} if _is_busy() else BossBar.pick(_combat, _world.actor(_pid).get("position", Vector2.ZERO))
+	_boss_bar.refresh(boss, get_process_delta_time())
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
@@ -2219,6 +2260,7 @@ func _layout_touch() -> void:
 	var view := get_viewport_rect().size
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
+	_boss_bar.position = Vector2(roundf((view.x - BossBar.WIDTH) / 2.0), margin.y + 52)
 	var corner := view - Vector2(margin.z, margin.w)
 	var k: float = Settings.value("button_size")
 	var mini: bool = Settings.value("minimap")
