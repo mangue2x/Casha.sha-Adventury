@@ -62,9 +62,13 @@ static func people(player_id: String) -> Array[Dictionary]:
 		var a: Dictionary = world.actor(pid)
 		var mine: bool = pid == player_id
 		var kind := "jogador" if mine else "aliado"
-		if not mine and _mod("combat").player(pid).get("down", false):
+		var p: Dictionary = _mod("combat").player(pid)
+		if not mine and p.get("down", false):
+			if p.get("out", false):
+				continue  # o espectador anda com quem ele acompanha
 			kind = "caido"
-		var entry := {"kind": kind, "position": a.position, "facing": a.get("facing", "down") if kind != "caido" else "up"}
+		var entry := {"kind": kind, "position": a.position, "facing": a.get("facing", "down") if kind != "caido" else "up",
+			"urgent": kind == "caido" and DownedView.is_urgent(p)}
 		if mine:
 			out.append(entry)
 		else:

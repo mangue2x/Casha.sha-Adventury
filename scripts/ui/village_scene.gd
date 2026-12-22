@@ -67,6 +67,8 @@ var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
 var _fishing_view: FishingView
+var _downed_view: DownedView
+var _downed_hud := DownedHud.new()
 var _fishing_phase := ""
 var _stage: Node2D
 var _drawn_map: VillageMap
@@ -102,6 +104,7 @@ var _shields: HeartsBar
 var _alcoholism_bar: TextureProgressBar
 var _alcoholism: Label
 var _xp_bar: TextureProgressBar
+var _use: TouchScreenButton
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
 var _potion_buttons: Array[TouchScreenButton] = []
@@ -237,6 +240,10 @@ func finish_stage() -> void:
 	_view.ground = ground
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_downed_view = DownedView.new()
+	_downed_view.ground = ground
+	_downed_view.sounds = _view.sounds
+	_stage.add_child(_downed_view)
 	_fishing_view = FishingView.new()
 	_fishing_view.bodies = _objects
 	_stage.add_child(_fishing_view)
@@ -406,6 +413,9 @@ func _process(delta: float) -> void:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(delta)
+	_downed_view.refresh(delta)
+	_downed_hud.refresh(delta)
+	_toast.offset_top = _downed_hud.top + _downed_hud.depth()
 	_feel_hurt(delta)
 	_fishing_view.refresh(delta)
 	_watch_fishing()
@@ -428,7 +438,9 @@ func _process(delta: float) -> void:
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
-	_fallen = false
+	if _fallen:
+		_fallen = false
+		_show_pads(true)
 	if _is_busy():
 		if _sent_help:
 			_hold_help({})
@@ -440,6 +452,7 @@ func _process(delta: float) -> void:
 	var target := _target()
 	_hint.text = "" if target.is_empty() else _use_key() + str(target.label)
 	_hold_help(target)
+	(_use.get_child(0) as Label).text = "REVIVER" if target.get("id", "") == "ajudar" else "Usar"
 	_quiet -= delta
 	if _quiet > 0.0:
 		return
@@ -1008,12 +1021,22 @@ func _play_fallen() -> void:
 		_close_dialogue()
 		if inventory != null:
 			inventory.close()
+	_show_pads(false)
 	if _is_busy():
 		return
 	if not _combat.player(_pid).out:
 		_hint.text = _use_key() + "Pedir ajuda"
+		(_use.get_child(0) as Label).text = "Ajuda!"
 		if Input.is_action_just_pressed("interact"):
 			GameSession.submit_intent("combat.signal", {"kind": "socorro"})
+
+
+## Quem caiu só usa o botão de pedir ajuda e o menu. Magia, técnica e pet voltam
+## sozinhos, em _draw_hud().
+func _show_pads(alive: bool) -> void:
+	for pad: Node in _touch.get_children():
+		if pad is TouchScreenButton and pad not in [_use, _menu_pad] and not (alive and pad in [_skill, _tech, _pet_pad]):
+			pad.visible = alive
 
 
 func _use_key() -> String:
@@ -1025,7 +1048,7 @@ func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
 	var p: Dictionary = _combat.player(_pid)
 	if p.get("helping", false):
-		_hint.text = "Reanimando... solte para parar"
+		_hint.text = "Mantenha pressionado\npara reviver"
 	elif not target.is_empty() and target.id == "ajudar":
 		_hint.text = "Segure " + _hint.text
 	var again: bool = holding and not p.get("helping", false) and _time - _help_at > HELP_AGAIN
@@ -1911,7 +1934,9 @@ func _build_hud() -> void:
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast.offset_top = margin.y + 60
+	_downed_hud.top = margin.y + 60
+	_hud.add_child(_downed_hud)
+	_toast.offset_top = _downed_hud.top
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_color_override("font_color", Color("ffcb54"))
 	_hint = _label("", _hud)
@@ -1924,7 +1949,7 @@ func _build_hud() -> void:
 	_hud.add_child(_touch)
 	var attack := _touch_button("toque_ataque", "attack", "Atacar")
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
-	var use := _touch_button("toque_interagir", "interact", "Usar")
+	_use = _touch_button("toque_interagir", "interact", "Usar")
 	_power = _touch_button("toque_ataque", "special", "Poder")
 	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
 	if power_icon != null:
@@ -1948,7 +1973,7 @@ func _build_hud() -> void:
 	_skill_icon = Sprite2D.new()
 	_skill_icon.position = Vector2(12, 12)
 	_skill.add_child(_skill_icon)
-	_pads = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
+	_pads = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [_use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
 		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_tech, Vector2(309, 88)]]
 	for i in _alchemy.SLOTS:
 		var b := _touch_button("atalho", "potion_%d" % (i + 1), "")

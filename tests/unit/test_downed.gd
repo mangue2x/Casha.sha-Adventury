@@ -323,3 +323,55 @@ func test_client_receives_every_field() -> void:
 	check(absf(_p(ids[0]).help_time - 1.5) < 0.01, "a barra não corre no cliente")
 	check_eq(_p(ids[1]).rescue_left, before[ids[1]].rescue_left, "a contagem andou durante a ajuda")
 	_leave()
+
+
+# --- Tela
+
+
+func test_every_look_has_the_seven_body_animations() -> void:
+	for lineage: String in DataRegistry.list_ids("lineages"):
+		var frames := SpriteFrames.new()
+		DownedFrames.add(frames, CharacterComposer.base_sheet(_mod("character").sheet(_hero(lineage)).identity))
+		for anim: String in {"queda": 10, "respira": 8, "rasteja": 8, "ajuda": 6, "ajoelha": 6, "reanima": 12, "levanta": 8}:
+			var name := DownedFrames.PREFIX + anim
+			check_eq(frames.get_frame_count(name), {"queda": 10, "respira": 8, "rasteja": 8, "ajuda": 6, "ajoelha": 6, "reanima": 12, "levanta": 8}[anim], name)
+			var img: Image = (frames.get_frame_texture(name, 0) as AtlasTexture).get_image()
+			check(img.get_used_rect().end.y == DownedFrames.SIDE, "%s de %s não toca o chão" % [anim, lineage])
+	_mod("character").unload_all()
+
+
+func test_effect_sheets_have_the_asked_frames() -> void:
+	for info: Array in [[DownedView.HEAL, 12, 32], [DownedView.RAISE, 16, 48], [DownedView.SHIELD, 8, 32]]:
+		check_eq(info[0].get_width(), info[1] * info[2])
+
+
+func test_card_and_minimap_follow_the_state() -> void:
+	var ids := _pair("mariapolus", "ratao")
+	var hud := DownedHud.new()
+	hud._pid = ids[0]
+	(Engine.get_main_loop() as SceneTree).root.add_child(hud)
+	hud.refresh(0.1)
+	check(not hud.visible, "cartão sem ninguém caído")
+	_drop(ids[1])
+	hud.refresh(0.1)
+	check(hud.visible and hud._title.text == "ALIADO CAÍDO!" and hud._clock.text == "0:45", "cartão: %s %s" % [hud._title.text, hud._clock.text])
+	check_eq(MapMarkers.people(ids[0])[0].kind, "caido")
+	check(not MapMarkers.people(ids[0])[0].urgent, "destaque cedo demais")
+	_hold(ids[0])
+	_run(2.5)
+	hud.refresh(0.1)
+	check_eq(hud._amount.text, "2,5 / 4 s")
+	check(hud._bar.visible and absf(hud._bar.size.x / hud._back.size.x - 0.625) < 0.02, "barra")
+	_hold(ids[0], false)
+	_p(ids[1]).rescue_left = 9.0
+	check(MapMarkers.people(ids[0])[0].urgent, "sem destaque na reta final")
+	hud._pid = ids[1]
+	hud.refresh(0.1)
+	check_eq(hud._title.text, "VOCÊ CAIU!")
+	_p(ids[1]).rescue_left = 0.01
+	_run(0.1)
+	hud.refresh(0.1)
+	check(not hud.visible, "espectador não tem contagem")
+	check_eq(MapMarkers.people(ids[0]).size(), 1, "espectador no minimapa")
+	hud.free()
+	_leave()

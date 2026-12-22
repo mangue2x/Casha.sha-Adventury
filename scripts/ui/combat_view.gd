@@ -25,11 +25,11 @@ var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
 var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
-var _sounds := CombatSounds.new()
+var sounds := CombatSounds.new()
 
 
 func _ready() -> void:
-	add_child(_sounds)
+	add_child(sounds)
 
 
 func refresh(delta: float) -> void:
@@ -43,7 +43,7 @@ func refresh(delta: float) -> void:
 	queue_redraw()
 	ground.queue_redraw()
 	for fact: Dictionary in _combat.events:
-		_sounds.hear(fact)
+		sounds.hear(fact)
 		_show_fact(fact)
 
 

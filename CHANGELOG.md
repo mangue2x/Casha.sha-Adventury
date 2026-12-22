@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.131.0 — Animações da reanimação
+
+- Sete animações novas do corpo: queda (10 quadros), respirando no chão (8), rastejando (8), pedindo ajuda (6), ajoelhando (6), reanimando (12, em laço) e levantando (8). Elas saem da folha de cada personagem, então rosto, roupa, cor e acessórios são sempre os do jogador.
+- Efeitos: partículas de cura (12), ressurreição (16) e escudo de invulnerabilidade (8).
+- Cartão "ALIADO CAÍDO!" no alto da tela, com retrato, tempo e progresso. Sobre quem caiu ficam a contagem e o pedido de ajuda; sobre os dois, a barra da reanimação.
+- Nos 10 segundos finais a contagem pisca em vermelho, toca um alerta e o aliado pisca mais rápido no minimapa.
+- O botão Usar vira REVIVER perto do aliado e Ajuda! para quem caiu. Os outros botões somem enquanto ele está no chão.
+- Sons novos para queda, alerta, reanimação, volta e sinais, no volume Efeitos.
+
 ## v0.130.0 — Queda e reanimação
 
 - No cooperativo, quem perde toda a vida fica caído: rasteja a 15% da velocidade, não ataca, não usa poder nem técnica, não esquiva e não troca de arma. Pode pedir ajuda.
