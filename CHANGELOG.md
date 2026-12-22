@@ -2,13 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.82.1 — Arte nova das armas
+
+- Entram as imagens novas das 34 armas, dos 17 projéteis e dos 25 materiais, que tinham ficado de fora da v0.82.0.
+
 ## v0.82.0 — Habilidades das armas e ataque manual
 
 - **O ataque agora é manual**: segure J, o botão Atacar ou o clique numa criatura. Sem apertar, o personagem não ataca.
 - Habilidade da arma fundida na tecla K ou no botão Magia: 16 ativas, com efeito próprio, e 7 passivas. A recarga só anda com a arma na mão.
 - A arma fundida tem maestria própria, que reforça só as habilidades.
 - Personalizar: na aba Fundir, escolha uma arma fundida e mude nome, forma, cor, cabo, enfeite e efeito. A primeira vez é de graça. O Selo de Mestre é exclusivo do rank S.
-- Arte nova das 34 armas, dos projéteis, dos 25 materiais e dos ícones das 23 habilidades.
+- Ícones das 23 habilidades.
 - Botões do celular reorganizados: Atacar no canto, Esquiva e Usar ao lado.
 - `PROTOCOL_VERSION` 8 (a 7 é a do menu novo): os dois aparelhos precisam da mesma versão.
 - Limitação: os números das habilidades são provisórios.
