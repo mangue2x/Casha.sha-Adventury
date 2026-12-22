@@ -13,7 +13,8 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Carinho no pet, perto dele na vila, aumenta a afinidade a cada 5 minutos.
 - Os pets sobem no ônibus e aparecem para o amigo na dupla.
 - Guerra de Pets preparada e desligada: equipe de até três, modos, elementos e balanço próprio em `data/pet_league.json`.
-- `PROTOCOL_VERSION` 16: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Junta com as armas e os baús da v0.94.0.
+- `PROTOCOL_VERSION` 17: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números, a distribuição por região e os nomes de Nalva e Jurema são provisórios. O Caranguejo Dourado ainda não tem desenho. A casa maior fica para Woodlist, e o faro ainda não acha passagens secretas, porque elas não existem.
 
 ## v0.96.0 — Descoberta das regiões e mapa-múndi
@@ -38,6 +39,29 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Correção: a primeira escolha de classe agora fecha sozinha também para o amigo da dupla.
 - `PROTOCOL_VERSION` 14: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
 - Limitação: em Igarasselva, a Casa dos Companheiros, a Feira, o Arcade e a trilha até a masmorra do Mago ainda estão fechados. As estrelas da região estão por definir. Falta a música da viagem, e os testes em dupla foram feitos em um computador só.
+
+## v0.94.0 — Baús no chão, combate mais claro e teclado
+
+- Os baús soltam tudo no chão: três ingredientes e sempre uma arma, de raridade e tipo sorteados (60% comum, 30% incomum, 10% rara, e a sorte do grupo melhora). Cada jogador escolhe o que pegar da sua parte.
+- O que fica no chão some ao trocar de andar ou sair da masmorra. As armas pegas continuam na bolsa.
+- Perto de uma arma, a tela mostra o nome, a raridade e o dano dela ao lado do dano da arma na mão. O brilho no chão tem a cor da raridade.
+- Levar dano acende as bordas da tela (vermelho na vida, azul no escudo), treme a câmera, pisca o personagem e mostra em branco os corações perdidos. Com pouca vida, as bordas pulsam. O tremor pode ser desligado em Gráficos.
+- Tiros com rastro, brilho, sombra, clarão na saída e faísca na parede. Os das criaturas têm um halo vermelho. As criaturas piscam ao serem atingidas.
+- As criaturas nascem separadas e se afastam quando se encostam.
+- No computador, os botões mostram a tecla de cada ação, o botão esquerdo do mouse ataca para qualquer lado, o direito esquiva, T abre Armas e as teclas podem ser trocadas em Configurações > Controles.
+- `PROTOCOL_VERSION` 13: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Limitação: falta testar em celular e em dois aparelhos.
+
+## v0.93.0 — Armas fáceis de achar
+
+- A primeira arma que o personagem já consegue usar vai sozinha para a mão, uma vez só, e os punhos ficam no outro espaço. Lutadores continuam com os punhos na mão e a arma no outro espaço.
+- Campanhas da v0.92.0 com armas esquecidas na bolsa também recebem uma na mão, de preferência da classe de combate.
+- Aviso de "Arma nova!" no alto da tela, por cinco segundos, dizendo se ela já está na mão ou onde trocar.
+- Nova tela Armas no menu: dá para escolher as duas armas na vila, nos arredores e na masmorra, sem voltar ao salão.
+- Para quem só tem os punhos, o primeiro baú sempre traz uma arma, da classe de combate se houver. Os outros baús continuam com 30% de chance.
+- A missão "Bom Dia, Vila" passa a dar 30 moedas, que compram uma arma simples na ferraria.
+- O protocolo não muda. No save entra um campo opcional, `equipment.armed`.
+- Limitação: falta testar em celular e em dois aparelhos.
 
 ## v0.92.0 — Tudo junto e estatísticas das armas
 

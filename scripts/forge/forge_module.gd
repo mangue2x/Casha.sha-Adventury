@@ -84,6 +84,44 @@ func prepare(sheet: Dictionary) -> void:
 	for slot in 2:
 		if not owned.any(func(w: Dictionary) -> bool: return w.instance_id == equipment.weapons[slot]):
 			equipment.weapons[slot] = fists
+	_arm(sheet, fists)
+
+
+## A primeira arma que o jogador já consegue usar vai sozinha para a mão, uma vez
+## só: depois disso vale a escolha dele, até a de voltar aos punhos. Havendo mais
+## de uma, a da classe de combate vem antes. Quem é dos punhos fica com ela no
+## outro espaço.
+func _arm(sheet: Dictionary, fists: String) -> void:
+	var equipment: Dictionary = sheet.equipment
+	if equipment.get("armed", false):
+		return
+	if equipment.weapons[0] != fists or equipment.weapons[1] != fists:
+		equipment["armed"] = true
+		return
+	var progression: Dictionary = sheet.get("progression", {})
+	var usable: Array = sheet.inventory.weapons.filter(func(w: Dictionary) -> bool:
+		return w.def_id != FISTS and int(stats(w).min_level) <= int(progression.get("level", 1)))
+	if usable.is_empty():
+		return
+	var domain := CombatClasses.def(str(progression.get("combat_class", "")))
+	var fitting := usable.filter(func(w: Dictionary) -> bool: return CombatClasses.in_domain(domain, stats(w)))
+	var slot := int(equipment.get("active", 0))
+	if CombatClasses.in_domain(domain, DataRegistry.get_def("weapons", FISTS)):
+		slot = 1 - slot
+	equipment.weapons[slot] = (usable if fitting.is_empty() else fitting)[0].instance_id
+	equipment["armed"] = true
+
+
+## true se a arma pode sair de um baú. Ficam de fora os punhos, as recompensas de
+## missão e as que pedem material de uma região que ainda não abriu.
+func can_be_found(def_id: String) -> bool:
+	if def_id == FISTS:
+		return false
+	for r in DataRegistry.list_defs("recipes"):
+		if r.weapon == def_id:
+			return not r.has("quest") and r.source != "missao" and r.materials.keys().all(func(id: String) -> bool:
+				return DataRegistry.get_def("materials", id).available)
+	return true
 
 
 func _new_weapon(def_id: String, origin: String) -> Dictionary:

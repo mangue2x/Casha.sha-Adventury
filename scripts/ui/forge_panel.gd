@@ -176,7 +176,7 @@ func _buy_pieces() -> Array:
 				"\nSó a partir do nível %d." % int(w.min_level) if locked else ""],
 			"button": "Comprar por %d" % int(w.price), "ready": not locked and coins >= int(w.price),
 			"intent": "forge.buy", "payload": {"id": w.id},
-			"done": func(_r: Dictionary) -> String: return "%s é sua! Equipe na Forja do salão." % w.name})
+			"done": func(_r: Dictionary) -> String: return "%s é sua! Para trocar de arma, abra Armas no menu." % w.name})
 	return out
 
 

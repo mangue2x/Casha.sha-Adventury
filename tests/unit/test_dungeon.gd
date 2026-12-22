@@ -162,15 +162,101 @@ func test_chest_and_fountain_work_once() -> void:
 	check_eq(_send(pid, "combat.use").get("error"), "too_far")
 	_put(pid, _room("tesouro").rect.get_center())
 	var r := _send(pid, "combat.use")
-	check(r.ok and r.changes.items.size() == 3, "baú vazio")
+	check(r.ok, "não abriu")
+	_mod("alchemy").potions(pid)  # os dois de cada ingrediente do começo
 	var amount := int(DataRegistry.get_def("balance", "bencaos").chest_amount[r.changes.rarity])
-	for item: String in r.changes.items:
-		check_eq(_mod("alchemy").count(pid, item), 2 + amount, item)
-	check_eq(_send(pid, "combat.use").get("error"), "too_far", "baú aberto duas vezes")
+	var loot := _floor()
+	check_eq(loot.size(), 4, "três itens e uma arma")
+	var guns := loot.filter(func(cell: Vector2i) -> bool: return _mod("world").map.features[cell].kind == "arma")
+	check_eq(guns.size(), 1, "uma arma por baú")
+	check_eq(_found(pid), 0, "a arma foi sozinha para a bolsa")
+	for cell: Vector2i in loot:
+		var f: Dictionary = _mod("world").map.features[cell]
+		if f.kind == "item":
+			check_eq(_mod("alchemy").count(pid, f.item), 2, "foi sozinho para a bolsa")
+		_put(pid, cell)
+		check(_send(pid, "combat.use").ok, "não pegou " + str(f))
+		if f.kind == "item":
+			check_eq(_mod("alchemy").count(pid, f.item), 2 + amount, f.item)
+	check_eq(_found(pid), 1, "não pegou a arma")
+	check_eq(_send(pid, "combat.use").get("error"), "too_far", "pegou ou abriu duas vezes")
 	_mod("world").map.features[VillageMap.cell_of(_mod("world").actor(pid).position)] = {"kind": "fonte", "used": false}
 	_mod("combat").player(pid).hp = 1.0
 	check(_send(pid, "combat.use").ok, "fonte não funcionou")
 	check_eq(int(_mod("combat").player(pid).hp), _mod("combat").player(pid).max_hp)
+	_leave()
+
+
+## Células com itens soltos no chão.
+func _floor() -> Array:
+	return _mod("world").map.features.keys().filter(func(cell: Vector2i) -> bool:
+		return _mod("world").map.features[cell].has("taken"))
+
+
+func _found(pid: String) -> int:
+	return _mod("forge").weapons(pid).filter(func(w: Dictionary) -> bool: return w.origin == "achada").size()
+
+
+func test_each_player_picks_their_own_share() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("masmorra")
+	_run(0.05)
+	_put(pid, _room("tesouro").rect.get_center())
+	check(_send(pid, "combat.use").ok, "não abriu")
+	var f: Dictionary = _mod("world").map.features[_floor()[0]]
+	f.taken.append(pid)
+	check(not _mod("world").is_available(f, pid), "ofereceu de novo")
+	check(_mod("world").is_available(f, "ply_outro"), "tirou a parte do amigo")
+	_leave()
+
+
+func test_floor_loot_vanishes_but_the_bag_stays() -> void:
+	for exit: String in ["masmorra", "arredores"]:
+		var pid := _enter()
+		_mod("world").travel_to("masmorra")
+		_run(0.05)
+		_put(pid, _room("tesouro").rect.get_center())
+		_send(pid, "combat.use")
+		_put(pid, _floor()[0])
+		check(_send(pid, "combat.use").ok, "não pegou a arma")
+		check_eq(_floor().size(), 4)
+		_mod("world").travel_to(exit)
+		_run(0.05)
+		check_eq(_floor().size(), 0, "ficou no chão ao ir para " + exit)
+		check_eq(_found(pid), 1, "sumiu da bolsa ao ir para " + exit)
+		_leave()
+
+
+func test_enemies_are_born_apart() -> void:
+	var combat: GameModule = _mod("combat")
+	for i in 6:
+		var pid := _enter()
+		_mod("world").travel_to("masmorra")
+		_run(0.05)
+		for room in (_mod("world").map as DungeonMap).rooms:
+			if room.enemies.size() < 2 or room.kind == "chefe":
+				continue
+			for a: String in room.enemies:
+				for b: String in room.enemies:
+					if a < b:
+						check(combat.enemies[a].pos.distance_to(combat.enemies[b].pos) >= 14.0, "nasceram juntos em " + room.kind)
+		_leave()
+
+
+func test_stacked_enemies_move_apart() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("masmorra")
+	_run(0.05)
+	var combat: GameModule = _mod("combat")
+	combat.enemies.clear()
+	var room := _room("tesouro")
+	_put(pid, room.rect.position + Vector2i(1, 1))
+	var at := VillageMap.center_of(room.rect.get_center() + Vector2i(1, 1))
+	var a: Dictionary = combat.enemies[combat.spawn_enemy("obelisco", at, 1)]
+	var b: Dictionary = combat.enemies[combat.spawn_enemy("obelisco", at, 1)]
+	for i in 20:
+		combat._spread_enemies(0.05)
+	check(a.pos.distance_to(b.pos) > 8.0, "continuam juntos")
 	_leave()
 
 
@@ -317,7 +403,15 @@ func test_scene_plays_the_dungeon() -> void:
 	check(_mod("world").map is DungeonMap, "não entrou nas ruínas")
 	_put(pid, _room("tesouro").rect.get_center())
 	scene.interact()
-	check("+" in scene._toast.text, "baú sem aviso: " + scene._toast.text)
+	check("Pegue" in scene._toast.text, "baú sem aviso: " + scene._toast.text)
+	scene._process(0.016)
+	var cell: Vector2i = _floor()[0]
+	check(scene._features[cell].visible, "arma não aparece no chão")
+	_put(pid, cell)
+	check("Pegar" in scene._target().label, "não oferece a arma")
+	scene.interact()
+	scene._process(0.016)
+	check(not scene._features[cell].visible, "arma pega continua no chão")
 	var room := _room("chefe")
 	_put(pid, room.rect.position + Vector2i(2, 4))
 	scene._process(0.016)

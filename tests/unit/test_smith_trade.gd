@@ -37,6 +37,7 @@ func _enter(coins := 0, place := "ferraria") -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "clt"})
+	_mod("combat").loadout(pid)["armed"] = true  # a primeira arma fica na bolsa
 	_mod("world").enter_village(pid, "ardor", 5)
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places[place])
 	_mod("character").add_coins(pid, coins)

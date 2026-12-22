@@ -23,7 +23,7 @@ const EXITS := {
 	"salao": [TO_TITLE],
 }
 const LABELS := {
-	"continuar": "Continuar aventura", "ficha": "Ficha do personagem", "inventario": "Inventário",
+	"continuar": "Continuar aventura", "ficha": "Ficha do personagem", "inventario": "Inventário", "armas": "Armas",
 	"habilidades": "Evoluir habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
 	"configuracoes": "Configurações", LEAVE_DUNGEON: "Sair da masmorra", LEAVE_WORLD: "Salvar e sair do mundo",
 	TO_TITLE: "Voltar à tela inicial", QUIT: "Encerrar o jogo",
@@ -49,7 +49,7 @@ static func facts(place: String, trip := {}) -> Dictionary:
 
 
 static func pages(facts: Dictionary) -> Array[String]:
-	var out: Array[String] = ["continuar", "ficha", "inventario"]
+	var out: Array[String] = ["continuar", "ficha", "inventario", "armas"]
 	if ResourceLoader.exists(SKILLS):
 		out.append("habilidades")
 	out.append("missoes")
@@ -80,6 +80,8 @@ static func icon(id: String) -> Texture2D:
 			return load("res://assets/ui/seta_direita.png")
 		"habilidades":
 			return MenuKit.stat_icon(9)
+		"armas":
+			return ForgePanel.weapon_icon(DataRegistry.get_def("weapons", "espada"))
 		"perks":
 			return MenuKit.icon("alquimia")
 		"ficha":

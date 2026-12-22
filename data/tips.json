@@ -16,7 +16,7 @@
     {"id": "atalho", "text": "Vencer o chefe abre um baú e uma saída direta.", "in": ["masmorra"]},
     {"id": "amigo_caiu", "text": "Um amigo caiu? Segure Usar perto dele para levantar.", "in": ["conexao", "arredores", "masmorra"]},
     {"id": "wifi", "text": "Em dupla, usem o mesmo Wi-Fi e a mesma versão.", "in": ["conexao", "salao"]},
-    {"id": "forja", "text": "Na forja do salão, você escolhe as duas armas da aventura.", "in": ["salao", "vila"]},
+    {"id": "forja", "text": "Achou uma arma? Abra o menu e toque em Armas para usar.", "in": ["salao", "vila", "arredores", "masmorra"]},
     {"id": "ponto_seguro", "text": "A vila é o ponto seguro: quem sai dos arredores recomeça nela."}
   ]
 }

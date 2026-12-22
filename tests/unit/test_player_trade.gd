@@ -31,6 +31,7 @@ func _player(name: String) -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	_send(pid, "character.perform_ritual", {"name": name, "lineage": "clt"})
+	_mod("combat").loadout(pid)["armed"] = true  # a primeira arma fica na bolsa
 	_mod("character").add_coins(pid, 100)
 	_mod("alchemy").add_item(pid, "ferro_bruto", 5)
 	return pid

@@ -34,10 +34,11 @@
         {
           "id": "relato",
           "kind": "falar",
-          "text": "Conte a Seu Toin o que achou da vila."
+          "text": "Conte a Seu Toin o que achou da vila. Ele dá umas moedas para a primeira arma, na ferraria."
         }
       ],
       "rewards": {
+        "coins": 30,
         "xp": 60,
         "items": {
           "folha_lunar": 3,

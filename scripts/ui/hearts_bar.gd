@@ -16,6 +16,8 @@ var shape: Array = HEART
 var fill := Color("e2405a")
 var value := 0
 var maximum := 0
+var _nudge := 0.0
+var _lost := 0  # até onde ia antes do último golpe: aparece em branco por um instante
 
 
 func setup(new_shape: Array, color: Color) -> HeartsBar:
@@ -29,17 +31,33 @@ func setup(new_shape: Array, color: Color) -> HeartsBar:
 func show_points(points: float, limit: int) -> void:
 	var rounded := ceili(points - 0.001)
 	if rounded != value or limit != maximum:
+		if rounded < value and limit == maximum and is_inside_tree():
+			_lost = maxi(_lost, value)
+			_shake()
 		value = rounded
 		maximum = limit
 		queue_redraw()
 
 
+func _shake() -> void:
+	var t := create_tween()
+	for x: float in [3.0, -3.0, 2.0, 0.0]:
+		t.tween_method(func(at: float) -> void:
+			_nudge = at
+			queue_redraw(), _nudge, x, 0.05)
+	t.tween_interval(0.2)
+	t.tween_callback(func() -> void:
+		_lost = 0
+		queue_redraw())
+
+
 func _draw() -> void:
 	var count := ceili(maximum / 2.0)
 	for i in count:
-		var corner := Vector2(i * minf(PITCH, MAX_WIDTH / count), 0)
+		var corner := Vector2(i * minf(PITCH, MAX_WIDTH / count) + _nudge, 0)
 		_stamp(corner, OUTLINE, 7, true)
 		_stamp(corner, EMPTY, 7)
+		_stamp(corner, Color.WHITE, 7 if _lost >= i * 2 + 2 else (4 if _lost == i * 2 + 1 else 0))
 		_stamp(corner, fill, 7 if value >= i * 2 + 2 else (4 if value == i * 2 + 1 else 0))
 
 

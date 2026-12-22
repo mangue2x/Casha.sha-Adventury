@@ -23,6 +23,7 @@ const TABS := {
 		["particles", "Partículas", ON_OFF],
 		["lights", "Iluminação", ON_OFF],
 		["fps_limit", "Quadros por segundo", ["30", "60", "Sem limite"]],
+		["screen_shake", "Tremor ao levar dano", ON_OFF],
 	],
 	"Controles": [
 		["button_size", "Tamanho dos botões", PERCENTS],
@@ -48,6 +49,8 @@ const DESKTOP_ONLY := ["fullscreen"]
 const MOBILE_ONLY := ["pause_on_leave"]
 
 var tab := "Geral"
+## No computador, Controles mostra as teclas; um botão leva aos botões de toque.
+var keys_view := Shortcuts.visible()
 
 var _content: Control
 
@@ -82,6 +85,11 @@ func _draw_rows() -> void:
 	_content = Control.new()
 	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.add_child(_content)
+	if tab == "Controles" and Shortcuts.visible():
+		MenuKit.button("Botões da tela" if keys_view else "Teclado", Rect2(338, 8, 166, 32), _flip_keys, _content)
+		if keys_view:
+			_content.add_child(KeysPage.new())
+			return
 	var y := 96
 	for row: Array in rows(tab):
 		var frame := Panel.new()
@@ -101,6 +109,11 @@ func _draw_rows() -> void:
 			b.disabled = fixed
 		y += 54
 	MenuKit.text(NOTES[tab], Rect2(20, 324, 600, 16), _content, 8, GOLD)
+
+
+func _flip_keys() -> void:
+	keys_view = not keys_view
+	refresh()
 
 
 static func value_text(row: Array) -> String:

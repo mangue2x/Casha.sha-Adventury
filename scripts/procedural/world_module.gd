@@ -13,6 +13,7 @@ const MAX_STEP := 4.0        # maior avanço por checagem, para não atravessar 
 const BODY := Vector2(5, 3)  # metade da caixa de colisão, nos pés
 const TALK_RANGE := 30.0
 const DOOR_RANGE := 20.0
+const NOWHERE := Vector2i(-1, -1)
 const SAFE_CHECKPOINT := "vila"
 ## Tempo que o grupo espera, já carregado, por quem ainda não chegou à área.
 const FRIEND_WAIT := 15.0
@@ -396,13 +397,56 @@ func near_exit(player_id: String) -> String:
 	return ""
 
 
-## Baú, fonte ou Primordial ao alcance, ainda não usado. Vazio se não houver.
+## Baú, fonte, Primordial ou item no chão mais próximo do jogador, ao alcance e
+## ainda não usado por ele. Vazio se não houver.
 func near_feature(player_id: String) -> Dictionary:
-	if map != null:
-		for cell: Vector2i in map.features:
-			if not map.features[cell].used and _is_near(player_id, cell):
-				return map.features[cell]
-	return {}
+	var cell := near_feature_cell(player_id)
+	return {} if cell == NOWHERE else map.features[cell]
+
+
+func near_feature_cell(player_id: String) -> Vector2i:
+	var best := NOWHERE
+	if map == null or not _actors.has(player_id):
+		return best
+	var best_distance := INF
+	for cell: Vector2i in map.features:
+		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
+		if is_available(map.features[cell], player_id) and distance <= TALK_RANGE and distance < best_distance:
+			best = cell
+			best_distance = distance
+	return best
+
+
+## O que cai no chão é de cada um: `taken` guarda quem já pegou a sua parte.
+static func is_available(feature: Dictionary, player_id: String) -> bool:
+	return not feature.used and player_id not in feature.get("taken", [])
+
+
+## Espalha itens no chão em volta de uma célula. Some tudo com o mapa: trocar de
+## andar ou sair da masmorra deixa para trás o que ninguém pegou. Só o host chama.
+func scatter(from: Vector2i, loot: Array) -> void:
+	var spots := _free_around(from, loot.size())
+	for i in spots.size():
+		map.features[spots[i]] = {"used": false, "taken": [], "from": from}.merged(loot[i])
+
+
+## Células livres em volta, primeiro as que deixam um vão entre os itens.
+func _free_around(from: Vector2i, amount: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var cells: Array[Vector2i] = []
+	cells.assign([Vector2i(0, 2), Vector2i(-2, 1), Vector2i(2, 1), Vector2i(-2, -1), Vector2i(2, -1), Vector2i(0, -2)])
+	for ring in range(1, 6):
+		for y in range(-ring, ring + 1):
+			for x in range(-ring, ring + 1):
+				if maxi(absi(x), absi(y)) == ring and Vector2i(x, y) not in cells:
+					cells.append(Vector2i(x, y))
+	var center := VillageMap.center_of(from)
+	for offset in cells:
+		var cell := from + offset
+		if out.size() < amount and _fits(VillageMap.center_of(cell)) and not map.features.has(cell) \
+				and cell not in map.exits.values() and map.has_sight(center, VillageMap.center_of(cell)):
+			out.append(cell)
+	return out
 
 
 ## Leva um jogador a outro ponto do mapa. Só o host chama.

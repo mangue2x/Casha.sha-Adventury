@@ -895,7 +895,7 @@ func _process(delta: float) -> void:
 		_note_left -= delta
 		room.text = room_text()
 		if hint and _note_left <= 0.0:
-			hint.text = "E / Usar: " + str(target.get("name", "")) if not target.is_empty() else traveler_line()
+			hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.get("name", "")) if not target.is_empty() else traveler_line()
 	queue_redraw()
 
 
