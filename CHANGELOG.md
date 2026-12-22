@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.100.3 — Instalador do iPhone sem depender do Mac
+
+- O `casha-iphone.ipa` passa a ser montado em Linux, sobre o app já compilado. O Mac do GitHub, que nem sempre tem vaga, só é usado quando muda o ícone, a abertura, as opções de iOS, a tela ou a versão do Godot.
+- Rodar **Jogo no celular** à mão em outra branch só testa: não troca os instaladores da página de teste.
+- O jogo, `PROTOCOL_VERSION` e fichas não mudam.
+
 ## v0.100.2 — Caranguejo na logo
 
 - O caranguejo é o novo ícone do jogo no Windows, no Android e no iPhone. No Windows ele aparece no executável, na janela e na barra de tarefas.
