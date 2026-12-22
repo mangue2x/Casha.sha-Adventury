@@ -38,6 +38,13 @@ func test_thirty_then_twenty() -> void:
 	check_eq(count, {"vila_inicial": 30, "igarasselva": 20, "reservada": DataRegistry.list_ids("weapons").size() - 50})
 
 
+## Toda classe acha arma do próprio domínio já na região inicial.
+func test_every_class_has_a_first_weapon() -> void:
+	for c in DataRegistry.list_defs("combat_classes"):
+		check(DataRegistry.list_defs("weapons").any(func(w: Dictionary) -> bool:
+			return WeaponStock.origin(w.id).get("stop", "") == "vila_inicial" and CombatClasses.in_domain(c, w)), c.id + " sem arma")
+
+
 func test_each_shop_sells_its_own() -> void:
 	var pid := _enter()
 	check(_send("forge.buy", {"id": "espada_curta"}).ok, "não vendeu a da vila")

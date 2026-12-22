@@ -1185,8 +1185,7 @@
         "ferro_bruto": 1
       },
       "xp": 6,
-      "source": "missao",
-      "quest": "boas_vindas"
+      "source": "nivel"
     },
     {
       "id": "receita_colher_de_pau",

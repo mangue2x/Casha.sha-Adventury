@@ -7,9 +7,9 @@
     {"id": "vila_inicial", "origins": [
         {"name": "Início", "how": "inicio", "weapons": ["punhos"]},
         {"name": "Treino", "how": "loja", "place": "ferraria", "weapons": ["faixas_de_treinamento", "luvas_de_couro", "espada_de_treinamento", "bastao_de_madeira", "lanca_de_madeira"]},
-        {"name": "Ferraria", "how": "loja", "place": "ferraria", "weapons": ["espada_curta", "adaga_do_aprendiz", "machado_do_campones", "martelo_de_carpinteiro", "pistola_do_recruta", "rifle_do_recruta"]},
-        {"name": "Arredores", "how": "criatura", "area": "arredores", "pct": 4, "weapons": ["estilingue", "bumerangue_de_madeira", "cajado_de_bambu", "varinha_de_madeira", "graveto_encantado", "coco_voador"]},
-        {"name": "Missões", "how": "missao", "weapons": ["pexera_de_seu_toin", "colher_de_dona_zefinha", "frigideira_da_vovo", "rolo_de_massa", "sandalia_de_couro", "foice_do_agricultor"]},
+        {"name": "Ferraria", "how": "loja", "place": "ferraria", "weapons": ["espada_curta", "adaga_do_aprendiz", "machado_do_campones", "martelo_de_carpinteiro", "pistola_do_recruta", "rifle_do_recruta", "cristal_rachado", "chave_inglesa_do_mecanico"]},
+        {"name": "Arredores", "how": "criatura", "area": "arredores", "pct": 4, "weapons": ["estilingue", "bumerangue_de_madeira", "cajado_de_bambu", "varinha_de_madeira", "graveto_encantado"]},
+        {"name": "Missões", "how": "missao", "weapons": ["pexera_de_seu_toin", "colher_de_dona_zefinha", "frigideira_da_vovo", "rolo_de_massa", "foice_do_agricultor"]},
         {"name": "Masmorras", "how": "bau", "weapons": ["espada_de_bronze", "manoplas_de_bronze", "livro_de_feiticos_velho", "arco_composto_ficticio", "carabina_da_vila", "escopeta_do_fazendeiro"]}
     ]},
     {"id": "igarasselva", "origins": [

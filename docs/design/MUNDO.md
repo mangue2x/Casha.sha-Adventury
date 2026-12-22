@@ -174,4 +174,4 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - `data/weapon_stock.json` diz a parada e o jeito de conseguir cada arma. Fora da lista, a arma está reservada. Para abrir uma região nova, basta acrescentar uma entrada.
 - `scripts/forge/weapon_stock.gd` responde de onde a arma vem; a ferraria, os baús, as criaturas e os pergaminhos consultam ali.
 - Nada mexe nas armas que a pessoa já tem.
-- Para decidir: Invocador e Engenheiro não têm arma da própria classe entre as 30 da região inicial, e a do Guardião e a do Arqueiro chegam tarde.
+- Na v0.100.1, Cristal Rachado e Chave Inglesa do Mecânico entraram no lugar de Sandália de Couro e Coco Voador, para toda classe ter arma na região inicial. A do Guardião vem de missão e a do Arqueiro, dos baús.

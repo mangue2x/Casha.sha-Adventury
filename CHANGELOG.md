@@ -2,6 +2,11 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.100.1 — Primeira arma de Invocador e Engenheiro
+
+- Cristal Rachado (nível 3) e Chave Inglesa do Mecânico (nível 5) entram na ferraria da Vila Inicial, para Invocador e Engenheiro terem arma da própria classe desde o começo.
+- Sandália de Couro e Coco Voador passam para as reservadas. Continuam sendo 30 armas na região inicial, e quem já tem uma das duas fica com ela.
+
 ## v0.100.0 — Armas por região
 
 - As armas agora chegam aos poucos: 30 na região inicial, mais 20 em Igarasselva. As outras 141 do jogo ficam reservadas para as próximas regiões. A lista fica em `data/weapon_stock.json`.
@@ -10,7 +15,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Igarasselva: 5 na feira, que abriu com a banca do Tião da Mala, 5 caem na trilha, 5 nos baús da masmorra e 5 do Mago, uma por vitória, sem repetir.
 - O nível de ferreiro ensina só as armas das lojas aonde a pessoa já chegou. Os pergaminhos ensinam as que se acham naquela região.
 - Quatro receitas viraram recompensa de missão: Rolo de Massa, Sandália de Couro, Frigideira da Vovó e Foice do Agricultor. Quem já fez a missão recebe também.
-- Provisórios: a divisão e a chance de 4% por criatura. Com esta lista, Invocador e Engenheiro só acham arma da própria classe em Igarasselva.
+- Provisórios: a divisão e a chance de 4% por criatura.
 
 ## v0.99.0 — Trilha da mata, masmorra e o Mago
 
