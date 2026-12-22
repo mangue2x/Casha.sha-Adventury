@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "spots",
   "owner_agent": 4,
-  "note": "Pontos de interação das vilas. region vazia: Vila Inicial. base: ponto do chão, em pixels. art, cell e size: peça nova em assets/vila, que bloqueia a linha de baixo; sem art, o ponto usa uma peça que já existe. segredo paga coins uma vez por personagem; room: fica dentro de um cômodo.",
+  "note": "Pontos de interação das vilas. region vazia: Vila Inicial. area: arredores para a trilha da mata (sem o campo, a vila). base: ponto do chão, em pixels. art, cell e size: peça nova em assets/vila, que bloqueia a linha de baixo; sem art, o ponto usa uma peça que já existe. segredo paga coins uma vez por personagem; room: fica dentro de um cômodo.",
   "entries": [
     {"id": "banco_praca", "kind": "banco", "label": "Sentar no banco", "region": "", "base": [336, 352], "seat": 9},
     {"id": "banco_terminal", "kind": "banco", "label": "Sentar no banco", "region": "", "base": [240, 480], "seat": 9},
@@ -36,7 +36,8 @@
     {"id": "poco_igarasselva", "kind": "poco", "label": "Puxar água do poço", "region": "igarasselva", "base": [432, 214], "art": "poco", "cell": [26, 12], "size": [2, 2], "lines": ["A água sobe com cheiro de mata e um número 1 boiando.", "Um sapo olha do balde, ofendido. Era o banho dele."]},
     {"id": "rede_igarasselva", "kind": "rede", "label": "Deitar na rede", "region": "igarasselva", "base": [200.0, 96], "art": "rede", "cell": [11, 4], "size": [3, 2]},
     {"id": "acaizeiro", "kind": "fruta", "label": "Colher açaí", "region": "igarasselva", "base": [306.0, 96], "art": "acaizeiro", "cell": [18, 4], "size": [2, 2], "item": "baga_noturna", "fruit": "Açaí"},
-    {"id": "placa_trilha", "kind": "placa", "label": "Ler a placa", "region": "igarasselva", "base": [234.0, 208], "art": "placa", "cell": [14, 12], "size": [1, 1], "text": "TRILHA DA MATA. Fechada até segunda ordem. A primeira também sumiu."},
+    {"id": "bau_da_trilha", "kind": "segredo", "label": "Abrir o baú", "region": "igarasselva", "area": "arredores", "base": [416, 98], "coins": 60, "text": "Sessenta moedas e uma casca de banana. Alguém chegou antes."},
+    {"id": "placa_trilha", "kind": "placa", "label": "Ler a placa", "region": "igarasselva", "base": [234.0, 208], "art": "placa", "cell": [14, 12], "size": [1, 1], "text": "TRILHA DA MATA. Siga pelo alto. Se ouvir alguém contar de zero a um, corra para o lado."},
     {"id": "concha_do_terminal", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [88, 72], "cell": [5, 4], "coins": 15, "text": "Uma concha com som de motor de ônibus."},
     {"id": "pena_azul", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [408, 72], "cell": [25, 4], "coins": 15, "text": "Uma pena azul, comprida como um remo."},
     {"id": "disquete", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [168, 264], "cell": [10, 16], "coins": 15, "text": "Um quadradinho de plástico. Alguém escreveu: não apagar."},

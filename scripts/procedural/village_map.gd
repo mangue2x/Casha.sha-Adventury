@@ -120,6 +120,20 @@ func has_sight(from: Vector2, to: Vector2) -> bool:
 
 
 ## Células alcançáveis a pé a partir de uma célula.
+## Célula livre mais próxima das ruínas a pelo menos esta distância da entrada.
+func beside_ruins(distance: float) -> Vector2i:
+	var ruins: Vector2i = exits.masmorra
+	for cell: Vector2i in reachable_from(ruins):
+		if cell.distance_to(ruins) >= distance:
+			return cell
+	return ruins
+
+
+## Nível de uma criatura que nasce nesta célula.
+func level_at(_cell: Vector2i) -> int:
+	return 1
+
+
 func reachable_from(start: Vector2i) -> Dictionary:
 	var seen := {start: true}
 	var queue: Array[Vector2i] = [start]
@@ -171,15 +185,16 @@ func _place_buildings() -> void:
 			houses.append(corner)
 
 
-## Pontos de interação de uma região (data/spots.json), com a mesma regra.
-static func spots_of(region: String) -> Array:
+## Pontos de interação de uma área (data/spots.json), com a mesma regra. Os sem
+## o campo area são da vila.
+static func spots_of(region: String, area := "vila") -> Array:
 	var own := region if IslandMap.exists(region) else ""
-	return DataRegistry.list_defs("spots").filter(func(s: Dictionary) -> bool: return s.region == own)
+	return DataRegistry.list_defs("spots").filter(func(s: Dictionary) -> bool: return s.region == own and s.get("area", "vila") == area)
 
 
 ## Põe as peças novas dos pontos de interação e guarda o lugar dos segredos.
 func _place_spots() -> void:
-	for spot: Dictionary in spots_of(region_id):
+	for spot: Dictionary in spots_of(region_id, area):
 		if spot.has("art"):
 			_solid_prop(spot.art, to_cell(spot.cell), to_cell(spot.size))
 			_fill(reserved, Rect2i(to_cell(spot.cell), to_cell(spot.size) + Vector2i(0, 1)))

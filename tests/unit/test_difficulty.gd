@@ -75,6 +75,10 @@ func test_modes_follow_the_request() -> void:
 func test_every_dungeon_asks_for_a_difficulty() -> void:
 	for def in DataRegistry.list_defs("expeditions"):
 		var pid := _arrive()
+		if def.has("region"):
+			_mod("world").travel_region(def.region)
+			_mod("world").travel_to("arredores")
+			_put(pid, _mod("world").map.exits.masmorra)
 		check_eq(_send(pid, "world.expedition", {"id": def.id}).get("error"), "no_difficulty", def.id)
 		check_eq(_send(pid, "world.expedition", {"id": def.id, "difficulty": "agua"}).get("error"), "no_difficulty", def.id)
 		check_eq(_send(pid, "world.travel", {"to": "masmorra"}).get("error"), "no_difficulty")

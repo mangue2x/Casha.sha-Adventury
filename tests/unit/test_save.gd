@@ -110,3 +110,22 @@ func test_profile_player_id_is_stable() -> void:
 	var r := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
 	check(r.ok, "perfil não salvo")
 	check_eq(r.data.get("player_id"), GameSession.local_player_id)
+
+func test_future_save_blocks_backup_and_write() -> void:
+	var path := _path("future")
+	_clean(path)
+	var kind := Schema.KIND_CAMPAIGN
+	check_eq(SaveManager.write(path, kind, {"n": 1}), OK)
+	check_eq(SaveManager.write(path, kind, {"n": 2}), OK)
+	var env: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	env.schema_version = Schema.SAVE_SCHEMA_VERSION + 1
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string(JSON.stringify(env))
+	f.close()
+	var original := FileAccess.get_file_as_string(path)
+	var backup := FileAccess.get_file_as_string(path + ".bak")
+	check_eq(SaveManager.read(path, kind).error, "newer_version")
+	check(SaveManager.write(path, kind, {"n": 3}) != OK, "sobrescreveu versão futura")
+	check_eq(FileAccess.get_file_as_string(path), original)
+	check_eq(FileAccess.get_file_as_string(path + ".bak"), backup)
+	_clean(path)

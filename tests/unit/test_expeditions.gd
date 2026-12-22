@@ -139,11 +139,16 @@ func test_entrance_rules() -> void:
 	_leave()
 
 
-## As três expedições do começo ao fim, com as criaturas de cada uma.
+## As expedições de três andares do começo ao fim, com as criaturas de cada uma.
 func test_whole_expeditions() -> void:
 	for def: Dictionary in _expeditions():
 		var pid := _arrive()
 		var combat := _mod("combat")
+		if def.has("region"):
+			_mod("world").travel_region(def.region)
+			_mod("world").travel_to("arredores")
+			_put(pid, _mod("world").map.exits.masmorra)
+			combat.tick(0.0)
 		check(_send(pid, "world.expedition", {"id": def.id, "difficulty": "chicletinho"}).ok, def.id)
 		combat.tick(0.0)
 		var picks := 0
@@ -156,9 +161,9 @@ func test_whole_expeditions() -> void:
 					for type: String in _win(pid, room):
 						met[type] = true
 			for type: String in met:
-				check(type in def.enemies + def.humanoids, "%s não é desta masmorra" % type)
+				check(type in def.enemies + def.get("humanoids", []), "%s não é desta masmorra" % type)
 			if number == 1:
-				check(def.enemies[2] not in met and def.humanoids[2] not in met, "variedade completa já no primeiro andar")
+				check(def.enemies[2] not in met and def.get("humanoids", ["", "", "-"])[2] not in met, "variedade completa já no primeiro andar")
 			var last := _last()
 			check_eq(_map().exits.size(), 1, "saída aberta antes da hora")
 			var types := _win(pid, last)

@@ -751,6 +751,9 @@ func enter_place(id: String) -> void:
 	if place.kind == "terminal":
 		open_terminal()
 		return
+	if place.kind == IslandMap.DOOR:
+		_travel("arredores")
+		return
 	if place.kind == _pets.PLACE_KIND:
 		_open_page(PetsPanel.new())
 		return
@@ -762,6 +765,9 @@ func enter_place(id: String) -> void:
 		return
 	if place.kind == "ferraria":
 		_open_page(ForgePanel.new())
+		return
+	if place.kind == "feira":
+		_open_page(ForgePanel.market(id, "tiao"))
 		return
 	if id == SmithTrade.CHEST_PLACE:
 		_open_page(ForgePanel.chest_panel())
@@ -1427,7 +1433,7 @@ func _target() -> Dictionary:
 		return {"id": "trocar", "label": ("Aceitar a troca de " if _deals.invited_by(_pid) == partner else "Trocar com ") + name}
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
-		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else EXIT_LABELS[exit]}
+		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else _exit_label(exit)}
 	match feature.get("kind", ""):
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
@@ -1448,6 +1454,10 @@ func _target() -> Dictionary:
 	if _pets.can_cuddle(_pid):
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
 	return {}
+
+
+func _exit_label(exit: String) -> String:
+	return "Entrar na masmorra" if exit == "masmorra" and _world.map is IslandMap else str(EXIT_LABELS[exit])
 
 
 ## Texto de uma arma no chão, com o dano dela e o da arma na mão.
@@ -1604,7 +1614,7 @@ func _build_ground() -> void:
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	if _world.map is IslandMap:
 		var painted := Sprite2D.new()
-		painted.texture = load(folder + "chao.png")
+		painted.texture = load(folder + IslandMap.GROUNDS[_world.map.area] + ".png")
 		painted.centered = false
 		_stage.add_child(painted)
 		return
@@ -1689,6 +1699,10 @@ func _build_objects() -> void:
 	for id: String in _world.map.exits:
 		if id == "arredores" and _world.map.area == "vila":
 			continue  # a saída da vila é o portão de madeira
+		if _world.map is IslandMap:
+			if id == "masmorra":
+				_add_arch(folder, _world.map.exits[id])
+			continue  # a trilha segue pelo chão até a vila
 		var portal := Sprite2D.new()
 		portal.texture = PORTAL
 		portal.hframes = 4
@@ -1739,6 +1753,18 @@ func _build_objects() -> void:
 	_marker.rotation = PI / 2.0
 	_marker.scale = Vector2(0.6, 0.6)
 	_stage.add_child(_marker)
+
+
+## Arco da masmorra no fim da trilha, com os números passando.
+func _add_arch(folder: String, cell: Vector2i) -> void:
+	var arch := Sprite2D.new()
+	arch.texture = load(folder + "entrada.png")
+	arch.hframes = 8
+	arch.offset = Vector2(0, -16)
+	arch.position = Vector2(cell.x + 1, cell.y) * VillageMap.TILE - Vector2(0, 2)
+	Glow.add(arch, Vector2(0, -14), Color("6ff7d6"), 72.0)
+	_objects.add_child(arch)
+	_portals.append(arch)
 
 
 ## A base do sprite fica na posição do nó, que é o que ordena a profundidade.
@@ -1805,16 +1831,18 @@ func _build_village() -> void:
 ## Peças soltas de uma vila de desenho pronto, na posição exata delas.
 func _build_island(folder: String) -> void:
 	for piece in (_world.map as IslandMap).pieces:
+		if piece.art == IslandMap.ARCH:
+			continue  # o arco é a própria entrada, animada
 		var s := Sprite2D.new()
 		s.texture = load(folder + piece.art + ".png")
 		s.centered = false
-		var flat: bool = piece.art == IslandMap.BRIDGE
+		var flat: bool = IslandMap.BRIDGES.has(piece.art)
 		s.offset = Vector2.ZERO if flat else Vector2(0, -s.texture.get_height())
 		s.position = piece.position - s.offset
 		(_stage if flat else _objects).add_child(s)
 		if flat:
 			_stage.move_child(s, _objects.get_index())
-		if s.texture.get_width() > 100:
+		if s.texture.get_width() > 100 or (_world.map.area != "vila" and str(piece.art).begins_with("arvore")):
 			_buildings.append(s)
 		elif piece.art == "poste":
 			Glow.add(s, Vector2(16, 14.0 - s.texture.get_height()))
@@ -2022,7 +2050,8 @@ func _draw_hud() -> void:
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
-	place = AREA_NAMES.get(_world.map.area, "") + place
+	var trail := IslandMap.area_name(_world.map.region_id, _world.map.area)
+	place = trail if trail != "" else AREA_NAMES.get(_world.map.area, "") + place
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]

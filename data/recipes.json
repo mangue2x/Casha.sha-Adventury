@@ -816,7 +816,8 @@
         "ferro_bruto": 2
       },
       "xp": 6,
-      "source": "nivel"
+      "source": "missao",
+      "quest": "milho_faisca"
     },
     {
       "id": "receita_espada_de_bronze",
@@ -1615,7 +1616,8 @@
         "ferro_bruto": 2
       },
       "xp": 8,
-      "source": "nivel"
+      "source": "missao",
+      "quest": "ultimo_cuscuz"
     },
     {
       "id": "receita_frigideira_da_vovo",
@@ -1626,7 +1628,8 @@
         "ferro_bruto": 3
       },
       "xp": 10,
-      "source": "nivel"
+      "source": "missao",
+      "quest": "peixada"
     },
     {
       "id": "receita_espatula_gigante",

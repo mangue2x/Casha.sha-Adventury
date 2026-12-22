@@ -522,6 +522,38 @@
         "rarity": "lendaria"
       },
       "memory": "O Ferreiro entregou o martelo do avô. Ele nunca tinha emprestado nem a régua."
+    },
+    {
+      "id": "zero_ou_um",
+      "name": "Zero ou Um",
+      "type": "principal",
+      "giver": "tiao",
+      "requires": "passagem",
+      "steps": [
+        {
+          "id": "mago_vencer",
+          "kind": "derrotar",
+          "target": "mago",
+          "amount": 1,
+          "text": "Siga a trilha da mata até a masmorra e vença o Mago."
+        },
+        {
+          "id": "mago_contar",
+          "kind": "falar",
+          "text": "Leve a mala de volta a Tião, em Igarasselva."
+        }
+      ],
+      "rewards": {
+        "xp": 300,
+        "coins": 150,
+        "items": {
+          "baga_noturna": 3,
+          "cristal_violeta": 2
+        },
+        "reputation": 4
+      },
+      "memory": "O Mago contou até um e perdeu. Dentro da quarta mala de Tião havia um macaco.",
+      "stop": "igarasselva"
     }
   ]
 }

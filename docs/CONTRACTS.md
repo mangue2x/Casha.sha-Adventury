@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 35 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 36 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -60,7 +60,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | balance.json | 03 | Fórmulas de atributos, experiência e origem |
 | classes.json | 03 | 9 classes por par de atributos (§4) |
 | regions.json | 04 | 10 regiões, elemento, desafio, origem, chefe (§7, §16) |
-| expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe e pasta da arte |
+| expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, pasta da arte e região da entrada |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
 | enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
@@ -71,7 +71,9 @@ Mudança incompatível = incrementar versão + migração + teste.
 | pets.json | 07 | 20 espécies de pet |
 | arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
 | trophies.json | 04 | Troféus das expedições: título, moldura e visual da arma do chefe |
-| spots.json | 04 | Pontos de interação das vilas |
+| spots.json | 04 | Pontos de interação das vilas e da trilha (`area`) |
+| weapon_stock.json | 11 | Armas liberadas em cada parada e de onde cada uma vem; as outras estão reservadas |
+| trails.json | 04 | Trilhas de desenho pronto: criaturas, níveis e coleta |
 | rooms.json | 09 | Lugares por dentro |
 | pet_league.json | 07 | Guerra de Pets, desligada |
 

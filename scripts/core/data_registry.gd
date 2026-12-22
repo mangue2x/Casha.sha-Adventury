@@ -58,6 +58,8 @@ const REQUIRED_FIELDS := {
 	"companions": ["name", "element"],
 	"pets": ["name", "rarity", "element", "role", "stop", "how", "hp", "attack", "defense", "speed", "passive", "strike", "special"],
 	"pet_league": ["name", "enabled", "team_max", "modes", "commands", "stats", "strong"],
+	"weapon_stock": ["origins"],
+	"trails": ["name", "enemies", "enemy_count", "levels", "resources", "resource_count"],
 	"routes": ["name", "region", "order", "stars", "open", "cost", "needs", "bosses", "resources", "art", "map", "sky", "text"],
 	"driver_lines": ["when", "text"],
 	"arcade_games": ["name", "text", "keys", "action", "seconds", "medals", "max", "min_s", "tune"],

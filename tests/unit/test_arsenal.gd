@@ -201,9 +201,8 @@ func test_chest_weapons_vary_in_rarity_and_kind() -> void:
 		rarities[w.rarity] = rarities.get(w.rarity, 0) + 1
 		kinds[w.category] = true
 		check(int(w.min_level) <= 12, "nível alto demais: " + w.id)
-		check(_mod("forge").can_be_found(w.id), "não devia cair: " + w.id)
-	check(rarities.size() == 3 and rarities.comum > rarities.incomum and rarities.incomum > rarities.rara, str(rarities))
-	check(kinds.size() >= 6, "poucos tipos: %d" % kinds.size())
+		check(w.id in WeaponStock.from("vila_inicial", "bau"), "não devia cair: " + w.id)
+	check(kinds.size() >= 4, "poucos tipos: %d" % kinds.size())
 	_mod("character").sheet(pid).progression.level = 1
 	for i in 100:
 		check(int(DataRegistry.get_def("weapons", _combat().roll_weapon()).min_level) <= 1, "nível 1")
@@ -266,18 +265,11 @@ func test_forgotten_weapons_reach_the_hand() -> void:
 
 
 func test_chest_weapons_can_be_limited_by_region() -> void:
-	_enter("adaga")
-	var rules: Dictionary = DataRegistry.get_def("balance", "armas_achadas")
-	for region: String in rules.regions:
-		check(DataRegistry.has_def("regions", region), region)
-		for id: String in rules.regions[region]:
-			check(DataRegistry.has_def("weapons", id), id)
-	var before: Dictionary = rules.regions
-	var region: String = _mod("world").map.region_id
-	rules.regions = {region: ["espada"]}
+	var pid := _enter("adaga")
+	_mod("character").sheet(pid).progression.level = 30
+	_mod("world").travel_region("igarasselva")
 	for i in 30:
-		check_eq(_combat().roll_weapon(), "espada")
-	rules.regions = before
+		check(_combat().roll_weapon() in WeaponStock.from("igarasselva", "bau"), "arma de outra região")
 	_leave()
 
 

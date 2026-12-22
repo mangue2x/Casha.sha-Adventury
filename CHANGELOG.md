@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.118.0 — Junção com Igarasselva
+
+- Junta a v0.100.1: saves protegidos, trilha e masmorra do Mago, e as armas por região.
+- A masmorra do Mago também pede Cerveja, Chicletinho ou Destilado, com elites, armadilhas e recorde. Os golpes dele ainda são os mesmos nas três.
+- `PROTOCOL_VERSION` 36: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+
 ## v0.117.0 — Ilhinha de bebidas e troca de arma menor
 
 - A troca de arma virou uma caixinha no canto, perto do botão Arma, só com os desenhos e o nome da arma na mão. Um toque fora fecha.
@@ -77,6 +83,40 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - As criaturas antigas também ficam abertas por um instante depois de atacar.
 - `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+## v0.100.1 — Primeira arma de Invocador e Engenheiro
+
+- Cristal Rachado (nível 3) e Chave Inglesa do Mecânico (nível 5) entram na ferraria da Vila Inicial, para Invocador e Engenheiro terem arma da própria classe desde o começo.
+- Sandália de Couro e Coco Voador passam para as reservadas. Continuam sendo 30 armas na região inicial, e quem já tem uma das duas fica com ela.
+
+## v0.100.0 — Armas por região
+
+- As armas agora chegam aos poucos: 30 na região inicial, mais 20 em Igarasselva. As outras 141 do jogo ficam reservadas para as próximas regiões. A lista fica em `data/weapon_stock.json`.
+- Quem já tem uma arma reservada continua com ela e pode usar, vender, desmontar, guardar, trocar e fundir como antes. Receita aprendida em pergaminho também continua.
+- Região inicial: 11 na ferraria, 6 caem das criaturas dos arredores, 6 vêm de missões, 6 dos baús das masmorras, e os punhos.
+- Igarasselva: 5 na feira, que abriu com a banca do Tião da Mala, 5 caem na trilha, 5 nos baús da masmorra e 5 do Mago, uma por vitória, sem repetir.
+- O nível de ferreiro ensina só as armas das lojas aonde a pessoa já chegou. Os pergaminhos ensinam as que se acham naquela região.
+- Quatro receitas viraram recompensa de missão: Rolo de Massa, Sandália de Couro, Frigideira da Vovó e Foice do Agricultor. Quem já fez a missão recebe também.
+- Provisórios: a divisão e a chance de 4% por criatura.
+
+## v0.99.0 — Trilha da mata, masmorra e o Mago
+
+- A trilha de Igarasselva abriu, pela saída norte da vila: igarapé, ponte, ervas para colher, um baú que paga uma vez por personagem e três criaturas novas (Cipoaldo, Mutucão e Jacarelho), mais fortes perto da masmorra.
+- Masmorra do Mago, com três andares, cenário próprio, Umbelino, Zerildo e Macaco Binário, e o subchefe Seu Bugio.
+- Chefe Mago. O Zero Um avisa com uma linha dourada no chão, que não muda mais de direção: saia do corredor antes do feixe. O pulso abre dois portais, um de cada lado, e traz dois macacos por vez, até três vezes por luta. Com metade da vida, ele atira três feixes.
+- Cada entrada mostra só as expedições da sua região: as quatro antigas na Vila Inicial, a do Mago em Igarasselva. Sair da masmorra leva de volta à trilha.
+- Missão nova de Tião da Mala, em Igarasselva: Zero ou Um. As Bagas Noturnas da Jurema agora também crescem na trilha, e o mapa aponta para lá.
+- O mapa-múndi, o mapa da ilha e o minimapa mostram a trilha e a masmorra.
+- Três materiais do Mago para as próximas armas. Como os dos outros chefes, eles ainda esperam a nota das expedições.
+- `PROTOCOL_VERSION` 20: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Provisórios: duas estrelas de dificuldade, vida, dano, quantidades, nomes das criaturas novas e recompensas. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.98.2 — Saves protegidos
+
+- Um save feito por uma versão mais nova do jogo não é mais trocado pelo backup antigo nem sobrescrito. O jogo recusa abrir e mantém os dois arquivos como estão.
+- Quem volta para uma versão anterior do jogo continua com a mesma identidade e o mesmo personagem.
+- A lista de campanhas não registra mais erro no primeiro acesso, quando a pasta ainda não existe.
+- O formato do save (3) e o `PROTOCOL_VERSION` (19) não mudam.
+- Testado no Windows. Ainda não foi testado em celular.
 
 ## v0.98.1 — Juntos dentro do arcade
 

@@ -112,16 +112,9 @@ func _arm(sheet: Dictionary, fists: String) -> void:
 	equipment["armed"] = true
 
 
-## true se a arma pode sair de um baú. Ficam de fora os punhos, as recompensas de
-## missão e as que pedem material de uma região que ainda não abriu.
-func can_be_found(def_id: String) -> bool:
-	if def_id == FISTS:
-		return false
-	for r in DataRegistry.list_defs("recipes"):
-		if r.weapon == def_id:
-			return not r.has("quest") and r.source != "missao" and r.materials.keys().all(func(id: String) -> bool:
-				return DataRegistry.get_def("materials", id).available)
-	return true
+## Parada do mapa atual, que diz quais armas podem aparecer.
+func stop_here() -> String:
+	return ModuleRegistry.get_module("transport").stop_of(_world().map.region_id)
 
 
 func _new_weapon(def_id: String, origin: String) -> Dictionary:
@@ -207,8 +200,14 @@ func best_rarity(player_id: String) -> Dictionary:
 ## Receita aprendida por pergaminho, por uma missão já cumprida ou pelo nível do ofício.
 func knows(player_id: String, recipe: Dictionary) -> bool:
 	return recipe.id in smith(player_id).recipes \
-		or (recipe.source == "nivel" and smith_level(player_id) >= int(recipe.smith_level)) \
+		or (recipe.source == "nivel" and smith_level(player_id) >= int(recipe.smith_level) and _sold_to(player_id, recipe.weapon)) \
 		or (recipe.has("quest") and ModuleRegistry.get_module("quests").is_done(player_id, recipe.quest))
+
+
+## O ofício ensina sozinho só as armas das lojas aonde o jogador já chegou.
+func _sold_to(player_id: String, def_id: String) -> bool:
+	return WeaponStock.shop(def_id) != "" \
+		and ModuleRegistry.get_module("transport").visited(player_id, WeaponStock.origin(def_id).stop)
 
 
 func learn(player_id: String, recipe_id: String) -> bool:
@@ -266,13 +265,15 @@ func _counter_error(player_id: String) -> String:
 
 func _on_buy(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
-	var err := _counter_error(pid)
-	if err != "":
-		return Intent.fail(err)
+	if not _character().has_character(pid):
+		return Intent.fail("no_character")
+	var place: String = _world().near_place(pid)
+	if place != PLACE and place not in WeaponStock.shops():
+		return Intent.fail("too_far")
 	var def_id := str(intent.payload.get("id", ""))
 	var weapon := DataRegistry.get_def("weapons", def_id)
 	var price := int(weapon.get("price", DataRegistry.get_def("materials", def_id).get("buy", 0)))
-	if price < 1:
+	if price < 1 or place != (PLACE if weapon.is_empty() else WeaponStock.shop(def_id)):
 		return Intent.fail("not_for_sale")
 	if weapon.is_empty():
 		if _alchemy().count(pid, def_id) >= int(DataRegistry.get_def("balance", "alquimia").max_stack):
@@ -368,6 +369,11 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 			var ore: int = _combat().perks.materials(2 if elite else 1)
 			if _alchemy().add_item(pid, m.id, ore) > 0:
 				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, ore)
+	var drop := WeaponStock.rule(stop_here(), "criatura")
+	if _world().map.area == drop.get("area", "") and rng.randf() * 100.0 < float(drop.pct):
+		var fitting: Array = drop.weapons.filter(func(id: String) -> bool: return _combat().fits_party(id))
+		if not fitting.is_empty():
+			_world().scatter(VillageMap.cell_of(enemy.pos), [{"kind": "arma", "weapon": fitting[rng.randi_range(0, fitting.size() - 1)]}])
 
 
 func _show_loot(player_id: String, pos: Vector2, item: String, amount: int) -> void:
@@ -375,16 +381,42 @@ func _show_loot(player_id: String, pos: Vector2, item: String, amount: int) -> v
 		"crit": false, "element": ""})
 
 
-## Cada expedição vencida ensina uma receita de pergaminho que ainda falte.
-func _on_expedition_completed(player_id: String, _expedition_id: String) -> void:
-	var missing := DataRegistry.list_defs("recipes").filter(func(r: Dictionary) -> bool:
-		return r.source == "pergaminho" and not knows(player_id, r))
-	if missing.is_empty() or not _character().has_character(player_id):
+## Cada expedição vencida ensina uma receita que falte, das armas que se acham
+## naquela parada. O chefe de uma região também deixa uma arma que a pessoa não tem.
+func _on_expedition_completed(player_id: String, expedition_id: String) -> void:
+	if not _character().has_character(player_id):
+		return
+	var stop: String = ModuleRegistry.get_module("transport").stop_of(DataRegistry.get_def("expeditions", expedition_id).get("region", "ardor"))
+	_boss_weapon(player_id, WeaponStock.rule(stop, "chefe"), expedition_id)
+	var missing := scrolls(stop).filter(func(r: Dictionary) -> bool: return not knows(player_id, r))
+	if missing.is_empty():
 		return
 	var recipe: Dictionary = missing[rng.randi_range(0, missing.size() - 1)]
 	learn(player_id, recipe.id)
 	_combat().notice(_world().actor(player_id).get("position", Vector2.ZERO) + Vector2(0, -14),
 		"Pergaminho: %s!" % DataRegistry.get_def("weapons", recipe.weapon).name)
+
+
+## Receitas que chegam por pergaminho numa parada.
+func scrolls(stop: String) -> Array:
+	var found: Array = WeaponStock.from(stop, "criatura") + WeaponStock.from(stop, "bau") + WeaponStock.from(stop, "chefe")
+	return DataRegistry.list_defs("recipes").filter(func(r: Dictionary) -> bool:
+		return r.weapon in found and r.materials.keys().all(func(id: String) -> bool: return DataRegistry.get_def("materials", id).available))
+
+
+func _boss_weapon(player_id: String, rule: Dictionary, expedition_id: String) -> void:
+	if rule.get("expedition", "") != expedition_id:
+		return
+	var had: Array = (weapons(player_id) + trade.chest(player_id)).map(func(w: Dictionary) -> String: return w.def_id)
+	var missing: Array = rule.weapons.filter(func(id: String) -> bool: return id not in had)
+	if missing.is_empty():
+		return
+	var at: Vector2 = _world().actor(player_id).get("position", Vector2.ZERO) + Vector2(0, -26)
+	if not has_room(player_id):
+		_combat().notice(at, "Sem lugar para a arma do chefe!")
+		return
+	var w := add_weapon(player_id, missing[rng.randi_range(0, missing.size() - 1)], "chefe")
+	_combat().notice(at, "%s é sua!" % DataRegistry.get_def("weapons", w.def_id).name)
 
 
 ## Entrada para a nota da expedição: quem calcula o rank emite
@@ -440,4 +472,5 @@ func self_test() -> PackedStringArray:
 			if not DataRegistry.has_def("materials", item):
 				errs.append("receita %s pede %s, que não existe" % [r.id, item])
 	errs.append_array(fusion.self_test())
+	errs.append_array(WeaponStock.self_test())
 	return errs
