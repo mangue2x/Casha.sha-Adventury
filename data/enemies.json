@@ -1177,6 +1177,7 @@
       "id": "rita",
       "name": "Rita the Black",
       "sprite": "rita",
+      "rage_sprite": "rita_fase_2",
       "behavior": "chefe",
       "push_pct": 0,
       "stun_pct": 30,

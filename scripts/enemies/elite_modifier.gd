@@ -3,6 +3,9 @@ extends RefCounted
 ## Módulo 06 — inimigos de elite e os seus modificadores (data/elites.json). Só o
 ## host decide; `elite` (lista de ids) e `fades` vão pela rede para o desenho.
 
+## Segundos entre a cópia cair e sair da lista de criaturas.
+const GONE_TIME := 1.5
+
 var _module: GameModule
 
 
@@ -62,6 +65,11 @@ static func has(e: Dictionary, id: String) -> bool:
 
 func tick(dt: float) -> void:
 	for e: Dictionary in _module.enemies.values():
+		if e.state == _module.State.DEFEATED and e.fades > 0.0:
+			e.fades = minf(e.fades, GONE_TIME) - dt
+			if e.fades <= 0.0:
+				_forget(e.id)
+			continue
 		if e.state in [_module.State.DEFEATED, _module.State.SPAWN]:
 			continue
 		if e.fades > 0.0:
@@ -152,11 +160,18 @@ func struck(e: Dictionary) -> void:
 
 ## A cópia some sem deixar nada.
 func vanish(e: Dictionary) -> void:
-	e.fades = 0.001  # continua marcada como cópia
+	e.fades = GONE_TIME  # continua marcada como cópia até sair da lista
 	e.hp = 0
 	e.claim = false
 	_module._set_state(e, _module.State.DEFEATED)
 	_module.events.append({"type": "puff", "pos": e.pos})
+
+
+func _forget(eid: String) -> void:
+	var room: Dictionary = _module.room_of(eid)
+	if not room.is_empty():
+		room.enemies.erase(eid)
+	_module.enemies.erase(eid)
 
 
 func _world() -> GameModule:

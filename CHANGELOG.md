@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.113.0 — Chefes por dificuldade
+
+- Renato: cortinas de fumaça no Cerveja; sósias e sumiços curtos no Vinho; no Destilado, sósias que atacam juntos e, na fase final, a fumaça toma parte da sala.
+- Rita: chicotes de cabelo no Cerveja; combos e quebra-chão em sequência no Vinho; no Destilado, ondas de choque, cabeçadas e troca entre cabelo e força bruta. Com meia vida, ela assume a segunda forma.
+- Malucaca: gosma e bananas no Cerveja; mais gosma e macacos no Vinho; no Destilado, chuva de bananas, bandos maiores e, na fase final, o chão vira gosma.
+- Os subchefes e o obelisco também ganham golpes no Vinho e no Destilado. A masmorra da campanha, sem dificuldade, não mudou.
+- Todo golpe tem aviso no chão de pelo menos 0,4 s. As cópias não valem prêmio e somem com o chefe.
+- `PROTOCOL_VERSION` 33: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.112.0 — Inimigos de elite
 
 - Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Vinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.

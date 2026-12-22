@@ -61,7 +61,7 @@ func _draw_ground() -> void:
 		if not e.elite.is_empty() and e.state != _combat.State.DEFEATED and e.hen <= 0.0:
 			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
-		EnemyArt.hazard(ground, h)
+		EnemyArt.hazard(ground, h, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and EnemyBase.is_one(e) and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
@@ -105,6 +105,8 @@ func _draw() -> void:
 			var filled := 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0)
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
+		elif e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and e.attack != "tiros":
+			EnemyArt.boss(self, e, _time)
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
 
@@ -168,6 +170,9 @@ func _draw_enemy(e: Dictionary) -> void:
 
 
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
+	if e.raged and e.def.has("rage_sprite") and not body.has_meta("raged"):
+		body.set_meta("raged", true)
+		body.texture = load("res://assets/creatures/%s.png" % e.def.rage_sprite)
 	body.position = e.pos
 	if absf(e.dir.x) > 0.1:
 		body.flip_h = e.dir.x < 0.0

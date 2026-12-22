@@ -31,6 +31,10 @@ Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por q
 
 `data/elites.json` guarda os modificadores, `scripts/enemies/elite_modifier.gd` as regras e `scripts/ui/elite_art.gd` o visual. A chance (`elite_pct`), o teto por sala (`elite_max`) e quantos modificadores se juntam (`elite_mods`) ficam em `data/difficulty`. O reforço de vida e dano fica em `balance.json`, `inimigos`. Os símbolos e a coroa saem de `tools/sprites/gerar_elites.py`, na ordem de `elites.json`.
 
+## Chefes
+
+`data/boss_moves.json` lista os golpes extras de cada chefe por dificuldade, e `scripts/enemies/boss_difficulty_controller.gd` os executa. `phase` 2 espera a fúria e 3 a fase final, que só existe no Destilado. O que fica no chão usa os `hazards` de `EnemyCombat`; fumaça, gosma, bananas e mechas saem de `tools/sprites/gerar_perigos.py`.
+
 ## Ainda falta
 
-Golpes e fases dos chefes por dificuldade, armadilhas, salas de sobrevivência e prêmios cosméticos.
+Armadilhas, salas de sobrevivência e prêmios cosméticos.

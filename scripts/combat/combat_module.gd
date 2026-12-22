@@ -51,6 +51,7 @@ var tricks := WeaponTricks.new(self)
 var brain := EnemyStateMachine.new(self)
 var run := DungeonRun.new(self)
 var elites := EliteModifier.new(self)
+var bosses := BossDifficultyController.new(self)
 
 
 func _init() -> void:
@@ -220,6 +221,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 	}
 	enemies[eid].merge(EnemyBase.blank())
 	enemies[eid].merge(EliteModifier.blank())
+	enemies[eid].merge(BossDifficultyController.blank())
 	return eid
 
 
@@ -835,7 +837,9 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	_set_state(e, State.DEFEATED, float(_rules().respawn_s))
 	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
 	if e.fades > 0.0:
-		return  # a cópia de um Duplicador não vale prêmio
+		return  # cópias não valem prêmio
+	if e.def.behavior == "chefe":
+		bosses.fell(e)
 	_learn_weapon(pid, category, e)
 	specs.on_defeat(pid, e, category)
 	fists.on_defeat(pid, e, category)
@@ -1009,6 +1013,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	for key: String in ["slow", "held", "blind", "weak"]:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
+	if e.state != State.DEFEATED:
+		bosses.tick(e, dt)
 	var foe := _foe_of(e)
 	var distance: float = foe.get("distance", INF)
 	if e.state == State.DEFEATED:
@@ -1064,6 +1070,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, _radius(e)):
 					e.landed = true
 					_hurt_player(foe.id, e.level, _enemy_damage(e), "")
+			elif e.def.behavior == "chefe":
+				bosses.advance(e, dt)
 			if e.timer <= 0.0:
 				_set_state(e, State.RECOVERY, RECOVERY_TIME)
 		State.RETREAT:
@@ -1097,8 +1105,15 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 	var to: Vector2 = e.pos.direction_to(foe.pos)
 	e.dir = to
 	var sight := _map.has_sight(e.pos, foe.pos)
-	if e.def.behavior == "chefe" and not e.raged and e.hp <= e.max_hp / 2.0:
+	if e.def.behavior == "chefe" and not e.raged and e.fades <= 0.0 and e.hp <= e.max_hp / 2.0:
 		_enrage(e)
+	if e.def.behavior == "chefe" and e.cooldown <= 0.0 and sight and e.blind <= 0.0 and not foe.has("decoy"):
+		var special := bosses.choose(e, foe)
+		if special != "":
+			e.attack = special
+			notice(e.pos + Vector2(0, -12), bosses.skill(e, special).name)
+			_set_state(e, State.PREPARE, bosses.windup(e, special))
+			return
 	if foe.distance <= float(e.def.reach) and e.cooldown <= 0.0 and sight and e.blind <= 0.0:
 		if e.def.behavior == "chefe":
 			e.attack = "pancada" if foe.distance <= float(e.def.slam_radius) * 0.9 else "tiros"
@@ -1124,10 +1139,18 @@ func _enrage(e: Dictionary) -> void:
 
 ## Quem chega no meio da luta entra na conta da sala de `of`.
 func join_room(eid: String, of: String) -> void:
+	var room := room_of(of)
+	if not room.is_empty():
+		room.enemies.append(eid)
+
+
+## Sala em que uma criatura luta, ou {}.
+func room_of(eid: String) -> Dictionary:
 	if _map is DungeonMap:
 		for room in (_map as DungeonMap).rooms:
-			if of in room.enemies:
-				room.enemies.append(eid)
+			if eid in room.enemies:
+				return room
+	return {}
 
 
 func _rage(e: Dictionary) -> float:
@@ -1178,7 +1201,10 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 		"atirador":
 			_enemy_shot(e, e.dir)
 		"chefe":
-			_boss_attack(e)
+			if e.attack in ["pancada", "tiros"]:
+				_boss_attack(e)
+			else:
+				bosses.perform(e, foe)
 
 
 # --- Projéteis
@@ -1661,6 +1687,7 @@ func self_test() -> PackedStringArray:
 		for element: String in [e.element, e.weakness]:
 			if not DataRegistry.has_def("elements", element):
 				errs.append("criatura %s com elemento inexistente %s" % [e.id, element])
+	errs.append_array(BossDifficultyController.problems())
 	for s: String in Ritual.CLASS_WEAPON.values():
 		if int(DataRegistry.get_def("weapons", s).get("min_level", 99)) > 1:
 			errs.append("especialidade %s sem arma de nível 1" % s)

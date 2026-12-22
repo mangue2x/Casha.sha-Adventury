@@ -1,0 +1,579 @@
+{
+  "schema_version": 1,
+  "category": "boss_moves",
+  "owner_agent": 6,
+  "note": "Golpes extras dos chefes por dificuldade, usados por BossDifficultyController. kind: deixar (nuvem ou poça que fica), clones, salto, chicote, quebra, onda, investida, invocar ou chuva. rest: segundos até repetir. mult multiplica o dano do chefe. delay: aviso no chão antes de valer. phase: só depois da fúria (2) ou da fase final (3). stance: no Destilado, Rita alterna entre os dois estilos. final: vida em que começa a fase final.",
+  "entries": [
+    {
+      "id": "renato",
+      "cerveja": [
+        {
+          "id": "nuvens",
+          "name": "Cortina de fumaça",
+          "kind": "deixar",
+          "rest": 6,
+          "weight": 3,
+          "hazard": "nuvem",
+          "count": 2,
+          "radius": 26,
+          "spread": 62,
+          "delay": 0.9,
+          "seconds": 4,
+          "mult": 0.35,
+          "windup": 0.6
+        }
+      ],
+      "vinho": [
+        {
+          "id": "nuvens",
+          "name": "Cortina de fumaça",
+          "kind": "deixar",
+          "rest": 6,
+          "weight": 3,
+          "hazard": "nuvem",
+          "count": 3,
+          "radius": 26,
+          "spread": 62,
+          "delay": 0.9,
+          "seconds": 5,
+          "mult": 0.35,
+          "windup": 0.6
+        },
+        {
+          "id": "clones",
+          "name": "Sósias de fumaça",
+          "kind": "clones",
+          "rest": 16,
+          "weight": 2,
+          "count": 2,
+          "hp": 0.04,
+          "mult": 0.5,
+          "seconds": 10,
+          "together": false,
+          "windup": 0.7
+        },
+        {
+          "id": "salto",
+          "name": "Sumiu na fumaça",
+          "kind": "salto",
+          "rest": 7,
+          "weight": 2,
+          "jump": 130,
+          "windup": 0.45
+        }
+      ],
+      "destilado": [
+        {
+          "id": "nuvens",
+          "name": "Cortina de fumaça",
+          "kind": "deixar",
+          "rest": 6,
+          "weight": 3,
+          "hazard": "nuvem",
+          "count": 3,
+          "radius": 26,
+          "spread": 62,
+          "delay": 0.9,
+          "seconds": 5,
+          "mult": 0.35,
+          "windup": 0.6
+        },
+        {
+          "id": "clones",
+          "name": "Sósias de fumaça",
+          "kind": "clones",
+          "rest": 16,
+          "weight": 2,
+          "count": 3,
+          "hp": 0.04,
+          "mult": 0.5,
+          "seconds": 10,
+          "together": true,
+          "windup": 0.7
+        },
+        {
+          "id": "salto",
+          "name": "Sumiu na fumaça",
+          "kind": "salto",
+          "rest": 5,
+          "weight": 2,
+          "jump": 130,
+          "windup": 0.45
+        },
+        {
+          "id": "arena",
+          "name": "A sala sumiu na fumaça",
+          "kind": "arena",
+          "rest": 13,
+          "weight": 4,
+          "hazard": "nuvem",
+          "count": 5,
+          "radius": 28,
+          "delay": 1.3,
+          "seconds": 8,
+          "mult": 0.35,
+          "windup": 0.8,
+          "phase": 3
+        }
+      ],
+      "final": {
+        "at": 0.3,
+        "text": "Renato virou fumaça!"
+      }
+    },
+    {
+      "id": "rita",
+      "cerveja": [
+        {
+          "id": "chicote",
+          "name": "Chicote de cabelo",
+          "kind": "chicote",
+          "rest": 5,
+          "weight": 3,
+          "lashes": 1,
+          "radius": 13,
+          "reach": 150,
+          "delay": 0.65,
+          "gap": 0.45,
+          "turn": 0.5,
+          "mult": 0.7,
+          "windup": 0.5,
+          "stance": "cabelo"
+        }
+      ],
+      "vinho": [
+        {
+          "id": "chicote",
+          "name": "Chicote de cabelo",
+          "kind": "chicote",
+          "rest": 5,
+          "weight": 3,
+          "lashes": 2,
+          "radius": 13,
+          "reach": 150,
+          "delay": 0.65,
+          "gap": 0.45,
+          "turn": 0.5,
+          "mult": 0.7,
+          "windup": 0.5,
+          "stance": "cabelo"
+        },
+        {
+          "id": "quebra",
+          "name": "Quebra-chão",
+          "kind": "quebra",
+          "rest": 6,
+          "weight": 2,
+          "count": 6,
+          "radius": 20,
+          "step": 26,
+          "delay": 0.6,
+          "gap": 0.16,
+          "mult": 0.9,
+          "windup": 0.7,
+          "stance": "forca"
+        }
+      ],
+      "destilado": [
+        {
+          "id": "chicote",
+          "name": "Chicote de cabelo",
+          "kind": "chicote",
+          "rest": 4,
+          "weight": 3,
+          "lashes": 3,
+          "radius": 13,
+          "reach": 150,
+          "delay": 0.65,
+          "gap": 0.45,
+          "turn": 0.5,
+          "mult": 0.7,
+          "windup": 0.5,
+          "stance": "cabelo"
+        },
+        {
+          "id": "quebra",
+          "name": "Quebra-chão",
+          "kind": "quebra",
+          "rest": 6,
+          "weight": 2,
+          "count": 7,
+          "radius": 20,
+          "step": 26,
+          "delay": 0.6,
+          "gap": 0.16,
+          "mult": 0.9,
+          "windup": 0.7,
+          "stance": "forca"
+        },
+        {
+          "id": "onda",
+          "name": "Onda de choque",
+          "kind": "onda",
+          "rest": 7,
+          "weight": 2,
+          "radius": 110,
+          "count": 2,
+          "mult": 0.8,
+          "windup": 0.8,
+          "stance": "forca"
+        },
+        {
+          "id": "investida",
+          "name": "Cabeçada",
+          "kind": "investida",
+          "rest": 6,
+          "weight": 2,
+          "speed": 230,
+          "time": 0.55,
+          "mult": 1.0,
+          "windup": 0.7,
+          "stance": "forca"
+        }
+      ],
+      "stances": {
+        "cabelo": "Cabelo solto!",
+        "forca": "Força bruta!"
+      },
+      "stance_s": 10,
+      "final": {
+        "at": 0.3,
+        "text": "Rita soltou tudo!"
+      }
+    },
+    {
+      "id": "malucaca",
+      "cerveja": [
+        {
+          "id": "gosma",
+          "name": "Gosma real",
+          "kind": "deixar",
+          "rest": 7,
+          "weight": 2,
+          "hazard": "poca",
+          "count": 1,
+          "radius": 26,
+          "spread": 60,
+          "delay": 0.8,
+          "seconds": 4,
+          "mult": 0,
+          "windup": 0.6
+        },
+        {
+          "id": "bananas",
+          "name": "Bananada",
+          "kind": "chuva",
+          "rest": 4,
+          "weight": 3,
+          "count": 3,
+          "radius": 16,
+          "spread": 44,
+          "delay": 0.75,
+          "gap": 0.14,
+          "mult": 0.6,
+          "windup": 0.5
+        }
+      ],
+      "vinho": [
+        {
+          "id": "gosma",
+          "name": "Gosma real",
+          "kind": "deixar",
+          "rest": 7,
+          "weight": 2,
+          "hazard": "poca",
+          "count": 3,
+          "radius": 26,
+          "spread": 60,
+          "delay": 0.8,
+          "seconds": 6,
+          "mult": 0,
+          "windup": 0.6
+        },
+        {
+          "id": "bananas",
+          "name": "Bananada",
+          "kind": "chuva",
+          "rest": 4,
+          "weight": 3,
+          "count": 4,
+          "radius": 16,
+          "spread": 44,
+          "delay": 0.75,
+          "gap": 0.14,
+          "mult": 0.6,
+          "windup": 0.5
+        },
+        {
+          "id": "macacos",
+          "name": "Venham, macacada!",
+          "kind": "invocar",
+          "rest": 14,
+          "weight": 2,
+          "count": 2,
+          "types": [
+            "mucacao",
+            "bananildo"
+          ],
+          "limit": 3,
+          "windup": 0.8
+        }
+      ],
+      "destilado": [
+        {
+          "id": "gosma",
+          "name": "Gosma real",
+          "kind": "deixar",
+          "rest": 7,
+          "weight": 2,
+          "hazard": "poca",
+          "count": 3,
+          "radius": 26,
+          "spread": 60,
+          "delay": 0.8,
+          "seconds": 6,
+          "mult": 0,
+          "windup": 0.6
+        },
+        {
+          "id": "bananas",
+          "name": "Bananada",
+          "kind": "chuva",
+          "rest": 4,
+          "weight": 3,
+          "count": 5,
+          "radius": 16,
+          "spread": 44,
+          "delay": 0.75,
+          "gap": 0.14,
+          "mult": 0.6,
+          "windup": 0.5
+        },
+        {
+          "id": "macacos",
+          "name": "Venham, macacada!",
+          "kind": "invocar",
+          "rest": 14,
+          "weight": 2,
+          "count": 3,
+          "types": [
+            "mucacao",
+            "bananildo"
+          ],
+          "limit": 4,
+          "windup": 0.8
+        },
+        {
+          "id": "temporal",
+          "name": "Chuva de bananas",
+          "kind": "chuva",
+          "rest": 11,
+          "weight": 3,
+          "count": 16,
+          "radius": 17,
+          "spread": 0,
+          "delay": 0.9,
+          "gap": 0.13,
+          "mult": 0.6,
+          "windup": 0.9,
+          "phase": 2
+        },
+        {
+          "id": "pantano",
+          "name": "O chão virou gosma",
+          "kind": "arena",
+          "rest": 15,
+          "weight": 4,
+          "hazard": "poca",
+          "count": 6,
+          "radius": 28,
+          "delay": 1.3,
+          "seconds": 9,
+          "mult": 0,
+          "windup": 0.8,
+          "phase": 3
+        }
+      ],
+      "final": {
+        "at": 0.3,
+        "text": "A Rainha perdeu a paciência!"
+      }
+    },
+    {
+      "id": "seu_neblino",
+      "cerveja": [],
+      "vinho": [
+        {
+          "id": "nuvens",
+          "name": "Cortina de fumaça",
+          "kind": "deixar",
+          "rest": 6,
+          "weight": 3,
+          "hazard": "nuvem",
+          "count": 2,
+          "radius": 26,
+          "spread": 62,
+          "delay": 0.9,
+          "seconds": 4,
+          "mult": 0.35,
+          "windup": 0.6
+        }
+      ],
+      "destilado": [
+        {
+          "id": "nuvens",
+          "name": "Cortina de fumaça",
+          "kind": "deixar",
+          "rest": 6,
+          "weight": 3,
+          "hazard": "nuvem",
+          "count": 3,
+          "radius": 26,
+          "spread": 62,
+          "delay": 0.9,
+          "seconds": 5,
+          "mult": 0.35,
+          "windup": 0.6
+        },
+        {
+          "id": "salto",
+          "name": "Sumiu na fumaça",
+          "kind": "salto",
+          "rest": 7,
+          "weight": 2,
+          "jump": 130,
+          "windup": 0.45
+        }
+      ]
+    },
+    {
+      "id": "dona_trancuda",
+      "cerveja": [],
+      "vinho": [
+        {
+          "id": "chicote",
+          "name": "Chicote de cabelo",
+          "kind": "chicote",
+          "rest": 5,
+          "weight": 3,
+          "lashes": 1,
+          "radius": 13,
+          "reach": 150,
+          "delay": 0.65,
+          "gap": 0.45,
+          "turn": 0.5,
+          "mult": 0.7,
+          "windup": 0.5,
+          "stance": ""
+        }
+      ],
+      "destilado": [
+        {
+          "id": "chicote",
+          "name": "Chicote de cabelo",
+          "kind": "chicote",
+          "rest": 5,
+          "weight": 3,
+          "lashes": 2,
+          "radius": 13,
+          "reach": 150,
+          "delay": 0.65,
+          "gap": 0.45,
+          "turn": 0.5,
+          "mult": 0.7,
+          "windup": 0.5,
+          "stance": ""
+        }
+      ]
+    },
+    {
+      "id": "gorilson",
+      "cerveja": [],
+      "vinho": [
+        {
+          "id": "onda",
+          "name": "Onda de choque",
+          "kind": "onda",
+          "rest": 7,
+          "weight": 2,
+          "radius": 80,
+          "count": 1,
+          "mult": 0.8,
+          "windup": 0.8
+        }
+      ],
+      "destilado": [
+        {
+          "id": "onda",
+          "name": "Onda de choque",
+          "kind": "onda",
+          "rest": 7,
+          "weight": 2,
+          "radius": 95,
+          "count": 2,
+          "mult": 0.8,
+          "windup": 0.8
+        },
+        {
+          "id": "bananas",
+          "name": "Bananada",
+          "kind": "chuva",
+          "rest": 4,
+          "weight": 3,
+          "count": 3,
+          "radius": 16,
+          "spread": 44,
+          "delay": 0.75,
+          "gap": 0.14,
+          "mult": 0.6,
+          "windup": 0.5
+        }
+      ]
+    },
+    {
+      "id": "obelisco",
+      "cerveja": [],
+      "vinho": [
+        {
+          "id": "onda",
+          "name": "Onda de choque",
+          "kind": "onda",
+          "rest": 7,
+          "weight": 2,
+          "radius": 90,
+          "count": 1,
+          "mult": 0.8,
+          "windup": 0.8
+        }
+      ],
+      "destilado": [
+        {
+          "id": "onda",
+          "name": "Onda de choque",
+          "kind": "onda",
+          "rest": 7,
+          "weight": 2,
+          "radius": 110,
+          "count": 2,
+          "mult": 0.8,
+          "windup": 0.8
+        },
+        {
+          "id": "quebra",
+          "name": "Quebra-chão",
+          "kind": "quebra",
+          "rest": 6,
+          "weight": 2,
+          "count": 6,
+          "radius": 20,
+          "step": 26,
+          "delay": 0.6,
+          "gap": 0.16,
+          "mult": 0.9,
+          "windup": 0.7,
+          "stance": ""
+        }
+      ]
+    }
+  ]
+}

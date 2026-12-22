@@ -19,6 +19,8 @@ const WAVE_SPEED := 95.0
 const WAVE_WIDTH := 7.0
 const SNARE_TIME := 1.4
 const BACK_MULT := 1.35
+const LASTING := ["nuvem", "poca"]   # ficam no chão depois do aviso
+const LINGER_EVERY := 1.1
 
 var hazards: Array = []
 
@@ -212,6 +214,15 @@ func _blink_spot(e: Dictionary, jump: float) -> Vector2:
 func tick(dt: float) -> void:
 	var alive: Array = []
 	for h: Dictionary in hazards:
+		if h.kind in LASTING:
+			if h.delay > 0.0:
+				h.delay -= dt
+			else:
+				h.left -= dt
+				_linger(h, dt)
+			if h.left > 0.0:
+				alive.append(h)
+			continue
 		if h.delay > 0.0:
 			h.delay -= dt
 			if h.delay <= 0.0:
@@ -230,6 +241,23 @@ func tick(dt: float) -> void:
 		if h.left > 0.0:
 			alive.append(h)
 	hazards = alive
+
+
+## Fumaça e gosma que ficam: a fumaça machuca de tempos em tempos quem continua
+## dentro, e a gosma só deixa lento.
+func _linger(h: Dictionary, dt: float) -> void:
+	for pid: String in h.struck.keys():
+		h.struck[pid] -= dt
+		if h.struck[pid] <= 0.0:
+			h.struck.erase(pid)
+	for pid: String in _module._players:
+		if not _can_hit(pid) or not _module.touches(pid, h.pos, h.radius - 8.0):
+			continue
+		if h.kind == "poca":
+			_module.player(pid).snare = maxf(_module.player(pid).snare, 0.15)
+		elif not h.struck.has(pid):
+			h.struck[pid] = LINGER_EVERY
+			_hurt(pid, h.level, h.damage, h.element)
 
 
 ## A onda só pega quem está na crista dela; esquivar na hora certa atravessa.

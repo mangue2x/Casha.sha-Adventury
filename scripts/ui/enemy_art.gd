@@ -8,6 +8,8 @@ const ROOT := Color("8fd66a")
 const HEAL := Color("9ce6d1")
 const SPARK := Color("ffe9a8")
 
+static var _stamps := {}
+
 
 ## Área que o golpe em preparo vai atingir, enchendo até a hora.
 static func warn(canvas: CanvasItem, e: Dictionary) -> void:
@@ -37,8 +39,20 @@ static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 			canvas.draw_arc(e.pos, 14.0 * (1.0 - part) + 4.0, 0.0, TAU, 24, Color("b98cff"), 1.0)
 
 
-static func hazard(canvas: CanvasItem, h: Dictionary) -> void:
-	if h.delay > 0.0:
+static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
+	if h.kind in EnemyCombat.LASTING:
+		if h.delay > 0.0:
+			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN if h.kind == "nuvem" else ROOT)
+		else:
+			var seen := minf(1.0, h.left * 2.0) * minf(1.0, (h.span - h.left) * 4.0)
+			_stamp(canvas, h.kind, 64, int(now * 5.0) % 4, h.pos, h.radius * 2.3, Color(1, 1, 1, seen))
+	elif h.kind == "banana" and h.delay > 0.0:
+		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN)
+		if h.delay < 0.5:  # cai do alto até a marca
+			_stamp(canvas, "banana", 16, int(now * 14.0) % 4, h.pos + Vector2(0, -220.0 * h.delay), 16.0, Color.WHITE)
+	elif h.kind == "trancas" and h.delay <= 0.0:
+		_stamp(canvas, "mecha", 32, clampi(int((1.0 - h.left / h.span) * 4.0), 0, 3), h.pos + Vector2(0, -10), 32.0, Color.WHITE)
+	elif h.delay > 0.0:
 		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, ROOT if h.kind == "raiz" else WARN)
 	elif h.kind == "onda":
 		var crest := EnemyCombat.wave_radius(h)
@@ -51,6 +65,21 @@ static func hazard(canvas: CanvasItem, h: Dictionary) -> void:
 			var tall := 9.0 * clampf(h.left / h.span * 2.0, 0.0, 1.0)
 			canvas.draw_line(at, at + Vector2(2 if i % 2 == 0 else -2, -tall), Color("1b1424"), 4.0)
 			canvas.draw_line(at, at + Vector2(2 if i % 2 == 0 else -2, -tall), Color("7a5230"), 2.0)
+
+
+static func _stamp(canvas: CanvasItem, id: String, cell: int, frame: int, pos: Vector2, size: float, tint: Color) -> void:
+	# Guarda a textura: o desenho acontece depois, e solta ela já teria sumido.
+	if not _stamps.has(id):
+		_stamps[id] = load("res://assets/enemies/effects/%s.png" % id)
+	canvas.draw_texture_rect_region(_stamps[id], Rect2(pos - Vector2(size, size) / 2.0, Vector2(size, size)),
+		Rect2(frame * cell, 0, cell, cell), tint)
+
+
+## Efeito em volta do chefe que prepara um golpe da dificuldade.
+static func boss(canvas: CanvasItem, e: Dictionary, now: float) -> void:
+	var id: String = {"renato": "fumaca", "seu_neblino": "fumaca", "rita": "trancas", "dona_trancuda": "trancas",
+		"malucaca": "gosma", "gorilson": "gosma"}.get(e.type, "binario")
+	_stamp(canvas, id, 48, int(now * 12.0) % 8, e.pos + Vector2(0, -12), 72.0, Color.WHITE)
 
 
 ## Brilho de quem concentra energia, escudo erguido e estrelas de quem está tonto.
