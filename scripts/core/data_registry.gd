@@ -31,6 +31,7 @@ const REQUIRED_FIELDS := {
 	"recipes": ["weapon", "smith_level", "coins", "materials", "xp", "source"],
 	"forge_rarities": ["name", "order", "slots", "coins", "materials", "essence", "boss_material", "damage_pct", "durability",
 		"sell", "repair", "xp", "color"],
+	"weapon_looks": ["part", "name"],
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
 	"expeditions": ["name", "text", "stars", "floors", "art", "enemies", "subboss", "boss"],

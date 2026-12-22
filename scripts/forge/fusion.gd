@@ -20,6 +20,7 @@ func _init(forge: GameModule) -> void:
 func setup() -> void:
 	GameSession.register_handler("forge.fuse", _on_fuse)
 	GameSession.register_handler("forge.finish", _on_finish)
+	GameSession.register_handler("forge.restyle", _on_restyle)
 
 
 ## Forja em andamento do jogador. Vazio se não houver.
@@ -133,6 +134,8 @@ static func clean_name(raw: Variant) -> String:
 func base_error(w: Dictionary) -> String:
 	if w.is_empty():
 		return "not_owned"
+	if DataRegistry.get_def("weapons", w.def_id).get("permanent", false):
+		return "permanent"  # como os punhos: não se funde, vende nem desmonta
 	return "already_fused" if w.get("fused", false) else ""
 
 
@@ -202,12 +205,72 @@ func _transform(player_id: String, job: Dictionary, result: Dictionary) -> Dicti
 	var w := {"instance_id": Ids.new_id(Ids.PREFIX_ITEM), "def_id": base.def_id, "origin": "fusao", "fused": true,
 		"name": job.name, "rarity": job.rarity, "element": job.element, "skills": job.skills, "rank": result.rank,
 		"quality": result.quality, "damage": numbers.damage, "durability": numbers.durability, "max_durability": numbers.durability,
-		"mastery": 0, "maker": job.maker, "maker_id": job.smith, "made_at": int(Time.get_unix_time_from_system())}
+		"mastery": 0, "look": {"cor": "cor_" + str(job.element)} if job.element != "" else {}, "maker": job.maker, "maker_id": job.smith, "made_at": int(Time.get_unix_time_from_system())}
 	owned[owned.find(base)] = w
 	var slots: Array = _forge._character().sheet(player_id).equipment.weapons
 	if base.instance_id in slots:
 		slots[slots.find(base.instance_id)] = w.instance_id
 	return w
+
+
+# --- Personalização
+
+
+const PARTS := ["modelo", "cor", "cabo", "enfeite", "efeito"]
+
+
+## Peças que esta arma pode usar numa parte; "" é a original.
+static func choices(w: Dictionary, part: String) -> Array:
+	var def := DataRegistry.get_def("weapons", w.def_id)
+	var out: Array = [""]
+	if part == "modelo":
+		for other in DataRegistry.list_defs("weapons"):
+			if other.id != def.id and other.category == def.category and other.kind == def.kind:
+				out.append(other.id)
+		return out
+	var kinds := elements_of(w.element, w.skills)
+	for piece in DataRegistry.list_defs("weapon_looks"):
+		if piece.part != part or (piece.has("rank") and piece.rank != w.rank):
+			continue
+		if not piece.has("elements") or piece.elements.any(func(e: String) -> bool: return e in kinds):
+			out.append(piece.id)
+	return out
+
+
+## Preço para mudar nome e visual. A primeira vez é de graça.
+static func restyle_cost(w: Dictionary) -> int:
+	return int(_rules().restyle_coins) if w.get("styled", false) else 0
+
+
+func _on_restyle(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var err: String = _forge._counter_error(pid)
+	if err != "":
+		return Intent.fail(err)
+	var w: Dictionary = _forge.find(pid, str(intent.payload.get("weapon", "")))
+	if not w.get("fused", false):
+		return Intent.fail("not_fused")
+	var name := clean_name(intent.payload.get("name", ""))
+	if name == "":
+		return Intent.fail("bad_name")
+	var asked: Variant = intent.payload.get("look")
+	if not asked is Dictionary:
+		return Intent.fail("bad_look")
+	var look := {}
+	for part: String in PARTS:
+		var piece := str(asked.get(part, ""))
+		if piece not in choices(w, part):
+			return Intent.fail("bad_look")
+		if piece != "":
+			look[part] = piece
+	if name == w.name and look == w.get("look", {}):
+		return Intent.fail("no_change")
+	err = _forge._pay(pid, {}, restyle_cost(w))
+	if err != "":
+		return Intent.fail(err)
+	w.merge({"name": name, "look": look, "styled": true}, true)
+	EventBus.forge_used.emit(pid)
+	return Intent.ok({"player_id": pid, "weapon": w.duplicate(true)})
 
 
 func self_test() -> PackedStringArray:
@@ -218,4 +281,7 @@ func self_test() -> PackedStringArray:
 				errs.append("habilidade %s pede um elemento sem essência: %s" % [s.id, element])
 		if skills_error(DataRegistry.get_def("forge_rarities", s.rarity), [s.id]) != "":
 			errs.append("habilidade %s não cabe na raridade %s" % [s.id, s.rarity])
+	for s in DataRegistry.list_defs("weapon_skills"):
+		if not ResourceLoader.exists("res://assets/weapons/habilidades/%s.png" % s.id):
+			errs.append("habilidade %s sem ícone" % s.id)
 	return errs

@@ -42,6 +42,8 @@ func _draw_ground() -> void:
 		var p: Dictionary = _combat.player(pid)
 		if p.get("power", "") != "":
 			PowerArt.draw_floor(ground, p)
+	for z: Dictionary in _combat.skills.zones:
+		WeaponArt.draw_floor(ground, z, _time)
 
 
 ## Poderes ativos e o círculo de aviso da pancada do chefe, que enche até o golpe.
@@ -52,6 +54,8 @@ func _draw() -> void:
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 	for t: Dictionary in _combat.specs.turrets:
 		PowerArt.turret(self, t.kind, t.pos, _time)
+	for z: Dictionary in _combat.skills.zones:
+		WeaponArt.draw_zone(self, z, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
@@ -125,7 +129,7 @@ func _draw_shots() -> void:
 			node.rotation = 0.0
 			node.frame = 1 + int(_time * 10) % 2
 		else:
-			node.texture = load("res://assets/weapons/projeteis/%s.png" % shot.weapon.sprite)
+			node.texture = WeaponArt.texture("projeteis", shot.weapon)
 			node.hframes = 6
 			node.frame = int(_time * 16) % 6
 			# O tiro nasce no jogador, mas só aparece depois da ponta da arma.
@@ -150,6 +154,12 @@ func _show_fact(fact: Dictionary) -> void:
 		"slam":
 			_ring(fact.pos, fact.radius)
 			_effect(effect_texture(fact.element), fact.pos)
+		"burst":
+			_ring(fact.pos, fact.radius, WeaponArt.palette(fact.skill)[0])
+		"beam":
+			_streak([fact.pos, fact.to], fact.width, fact.skill)
+		"chain":
+			_streak(fact.points, 3.0, fact.skill)
 		"notice":
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
@@ -182,13 +192,13 @@ func _effect(texture: Texture2D, pos: Vector2) -> void:
 
 
 ## Mostra até onde a explosão da poção chegou.
-func _ring(pos: Vector2, radius: float) -> void:
+func _ring(pos: Vector2, radius: float, color := Color("ffcb54")) -> void:
 	if radius <= 0.0:
 		return
 	var ring := Line2D.new()
 	ring.closed = true
 	ring.width = 2.0
-	ring.default_color = Color("ffcb54")
+	ring.default_color = color
 	for i in 32:
 		ring.add_point(Vector2.from_angle(TAU * i / 32.0) * radius)
 	ring.position = pos
@@ -198,6 +208,24 @@ func _ring(pos: Vector2, radius: float) -> void:
 	t.tween_property(ring, "scale", Vector2.ONE, 0.2)
 	t.tween_property(ring, "modulate:a", 0.0, 0.25)
 	t.tween_callback(ring.queue_free)
+
+
+## Raio de uma habilidade: uma faixa larga com o miolo claro, que some depressa.
+func _streak(points: Array, width: float, skill: String) -> void:
+	var colors := WeaponArt.palette(skill)
+	for layer: Array in [[width, colors[0]], [maxf(1.0, width * 0.4), Color.WHITE]]:
+		var line := Line2D.new()
+		line.width = layer[0]
+		line.default_color = layer[1]
+		for i in points.size():
+			var at: Vector2 = points[i] + Vector2(0, -6)
+			if i > 0 and points.size() > 2:  # quebra no meio, como um raio
+				line.add_point((line.points[-1] + at) / 2.0 + Vector2(5, -5))
+			line.add_point(at)
+		add_child(line)
+		var t := line.create_tween()
+		t.tween_property(line, "modulate:a", 0.0, 0.35)
+		t.tween_callback(line.queue_free)
 
 
 func _text(text: String, pos: Vector2, color: Color) -> void:

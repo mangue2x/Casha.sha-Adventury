@@ -116,8 +116,20 @@ for (const [id, [source, order]] of Object.entries(SHOTS)) {
   save(DIR + "projeteis/" + id + ".png", im);
 }
 
-// Ids que já têm arte própria: o gerador não os sobrescreve.
-const FINAL = [];
+// Ids que já têm arte própria (tools/sprites/gen_fusao.py): o gerador não os sobrescreve.
+const FINAL = [
+  "espadao_artur", "foice_sombria", "maca_real", "laminas_gemeas", "maca_giratoria", "katana_vento", "orbe_solar",
+  "cajado_glacial", "harpa_celestial", "cartas_destino", "lanterna_espiritos", "violino_caos", "disparador_plasma",
+  "sabre_eletrico", "punho_mecanico", "congelador_portatil", "drone_sentinela", "canhao_gravitacional",
+  "alpercata_sertao", "som_automotivo", "cuscuzeira_suprema", "sombrinha_frevo", "bacalhau_encantado",
+  "pandeiro_aperreio", "pau_selfie", "controle_remoto", "caranguejo_briga", "ventilador_sertao", "celular_chefia",
+  "banana_bumerangue", "orbe_pai_sombras", "chicote_fios_negros", "cetro_rainha_macaca", "martelo_obelisco",
+  "ferro_bruto", "aco_da_vila", "cristal_sombrio", "cristal_da_meia_noite", "madeira_ancestral", "cerne_ancestral",
+  "perola_abissal", "perola_das_mares", "pedra_ressonancia", "diapasao_vivo", "nucleo_eletrico", "nucleo_estavel",
+  "metal_corrompido", "metal_domado", "fragmento_primordial", "luz_primordial_pura", "essencia_nevoa",
+  "fragmento_manto", "nucleo_nebuloso", "mecha_encantada", "cristal_furia", "tranca_ancestral", "gosma_real",
+  "banana_dourada", "coroa_macaca",
+];
 // Armas da Ferraria (v0.80): provisórias, com o desenho de uma arma antiga em
 // outra cor, até a arte própria chegar. [arma de origem, giro da cor em graus].
 const PROVISIONAL = {

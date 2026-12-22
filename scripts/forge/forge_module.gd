@@ -113,7 +113,8 @@ func stats(w: Dictionary) -> Dictionary:
 	var def := DataRegistry.get_def("weapons", w.def_id)
 	if not w.get("fused", false):
 		return def
-	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills}
+	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills,
+		"mastery": int(w.mastery), "look": w.get("look", {}), "rank": w.rank}
 	if w.element != "":
 		own["element"] = w.element
 	return def.merged(own, true)

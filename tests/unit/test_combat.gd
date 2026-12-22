@@ -1,5 +1,5 @@
 extends TestCase
-## Módulo 06: arredores, ataque automático, criaturas, experiência e derrota.
+## Módulo 06: arredores, ataque, criaturas, experiência e derrota.
 
 var _seq := 0
 
@@ -25,7 +25,8 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 	return GameSession.receive_remote_intent(Intent.make(type, pid, _seq, payload), pid)
 
 
-## Jogador nos arredores, sem as criaturas do mapa e com a arma pedida.
+## Jogador nos arredores, segurando o ataque, sem as criaturas do mapa e com a
+## arma pedida.
 func _enter(weapon := "espada") -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	ModuleRegistry.get_module("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
@@ -38,6 +39,7 @@ func _enter(weapon := "espada") -> String:
 	_combat().enemies.clear()
 	_forge().add_weapon(pid, weapon, "compra")
 	check(_send(pid, "combat.equip", {"weapon": weapon, "slot": 0}).ok, "não equipou " + weapon)
+	_combat().player(pid).attacking = true
 	return pid
 
 
@@ -98,14 +100,12 @@ func test_every_weapon_defeats_an_enemy_and_gives_xp() -> void:
 func test_no_attack_through_trees_or_out_of_range() -> void:
 	var pid := _enter("besta")
 	var far: String = _combat().spawn_enemy("slime", _pos(pid) + Vector2(-160, 0))
-	_combat().tick(0.05)
-	check(_combat().shots.is_empty(), "atacou fora do alcance")
+	check(_combat()._pick_target(pid).is_empty(), "mirou fora do alcance")
 	_combat().enemies.erase(far)
 	var cell := VillageMap.cell_of(_pos(pid))
 	_world().map.blocked[cell + Vector2i(-2, 0)] = true
 	_combat().spawn_enemy("slime", VillageMap.center_of(cell + Vector2i(-4, 0)))
-	_combat().tick(0.05)
-	check(_combat().shots.is_empty(), "atacou através da parede")
+	check(_combat()._pick_target(pid).is_empty(), "mirou através da parede")
 	_leave()
 
 

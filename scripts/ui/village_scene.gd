@@ -88,6 +88,12 @@ var _potion_buttons: Array[TouchScreenButton] = []
 var _bag: TouchScreenButton
 var _power: TouchScreenButton
 var _tech: TouchScreenButton
+var _skill: TouchScreenButton
+var _skill_icon: Sprite2D
+## Botões de luta: [botão, distância até o canto de baixo à direita].
+var _fight_buttons: Array[Array] = []
+var _sent_attack := false
+var _mouse_attack := false  # segurando o clique numa criatura
 var _brega := BregaFunk.new()
 var _effects: Label
 var _toast: Label
@@ -325,6 +331,10 @@ func _process(delta: float) -> void:
 				toast("Falta Alcoolismo para a técnica.")
 			elif r.get("error") == "no_companion":
 				toast("Nenhum Primordial está com você."))
+	if Input.is_action_just_pressed("weapon_skill"):
+		GameSession.submit_intent("combat.weapon_skill")
+	if Input.is_action_just_pressed("attack") and target.get("id", "") == "treino":
+		_hit_dummy(target.dummy)
 	for i in _potion_buttons.size():
 		if Input.is_action_just_pressed("potion_%d" % (i + 1)):
 			drink(i)
@@ -697,7 +707,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			best_distance = distance
 	if best != "":
 		var same: bool = _combat.player(_pid).get("target", "") == best
-		GameSession.submit_intent("combat.target", {"id": "" if same else best})
+		var mouse := event.device != InputEvent.DEVICE_ID_EMULATION
+		_mouse_attack = mouse
+		GameSession.submit_intent("combat.target", {"id": "" if same and not mouse else best})
 
 
 func return_to_lobby() -> void:
@@ -706,6 +718,17 @@ func return_to_lobby() -> void:
 	_leaving = true
 	ModuleRegistry.get_module("save").checkpoint()
 	Transitions.run(LoadingJobs.to_lobby(self))
+
+
+## Segurar J, o botão ou o clique numa criatura repete o ataque.
+func _send_attack() -> void:
+	_mouse_attack = _mouse_attack and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	var tapped := Input.is_action_just_pressed("attack")
+	var hold := not _is_busy() and (tapped or _mouse_attack or Input.is_action_pressed("attack"))
+	if hold == _sent_attack and not (tapped and hold):
+		return
+	if GameSession.submit_intent("combat.attack", {"hold": hold}).ok:
+		_sent_attack = hold
 
 
 ## Só envia quando a direção muda; o host repete o último valor.
@@ -718,6 +741,7 @@ func _send_input() -> void:
 		if dir == Vector2.ZERO:
 			dir = _stick.direction
 			run = dir.length() > 0.9
+	_send_attack()
 	if dir.is_equal_approx(_sent_dir) and run == _sent_run:
 		return
 	if GameSession.submit_intent("world.input", {"dir": [dir.x, dir.y], "run": run}).ok:
@@ -1151,8 +1175,9 @@ func _build_hud() -> void:
 	_hint.offset_left = margin.x + 16
 	_hint.offset_top = -28
 	_hud.add_child(_touch)
-	_touch_button("toque_habilidade", "dodge", "Esquiva")
-	_touch_button("toque_interagir", "interact", "Usar")
+	var attack := _touch_button("toque_ataque", "attack", "Atacar")
+	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
+	var use := _touch_button("toque_interagir", "interact", "Usar")
 	_power = _touch_button("toque_ataque", "special", "Poder")
 	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
 	if power_icon != null:
@@ -1168,6 +1193,12 @@ func _build_hud() -> void:
 	_swap_icon = Sprite2D.new()
 	_swap_icon.position = Vector2(12, 12)
 	_swap.add_child(_swap_icon)
+	_skill = _touch_button("atalho", "weapon_skill", "Magia")
+	_skill_icon = Sprite2D.new()
+	_skill_icon.position = Vector2(12, 12)
+	_skill.add_child(_skill_icon)
+	_fight_buttons = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
+		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_tech, Vector2(309, 88)]]
 	for i in _alchemy.SLOTS:
 		var b := _touch_button("atalho", "potion_%d" % (i + 1), "")
 		b.scale = Vector2(1.5, 1.5)
@@ -1214,7 +1245,14 @@ func _draw_hud() -> void:
 	_alcoholism_bar.value = p.get("alcoholism", 0.0) / float(p.get("max_alcoholism", 1))
 	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
-	_swap_icon.texture = load("res://assets/weapons/mao/%s.png" % _combat.weapon(_pid).sprite)
+	_swap_icon.texture = WeaponArt.texture("mao", _combat.weapon(_pid))
+	var skill: Dictionary = _combat.skills.active(_pid)
+	_skill.visible = not skill.is_empty()
+	if _skill.visible:
+		var skill_rest: float = p.get("skill_rest", 0.0)
+		_skill_icon.texture = WeaponArt.skill_icon(skill.id)
+		_skill.modulate = Color.WHITE if skill_rest <= 0.0 else Color(0.5, 0.5, 0.55)
+		(_skill.get_child(0) as Label).text = "%ds" % ceili(skill_rest) if skill_rest > 0.0 else "Magia"
 	var potions: Array = _alchemy.potions(_pid)
 	for i in _potion_buttons.size():
 		var potion: Dictionary = potions[i]
@@ -1322,11 +1360,8 @@ func _layout_touch() -> void:
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
 	var corner := view - Vector2(margin.z, margin.w)
-	(_touch.get_child(0) as Node2D).position = corner - Vector2(76, 88)
-	(_touch.get_child(1) as Node2D).position = corner - Vector2(156, 88)
-	_swap.position = corner - Vector2(69, 168)
-	_power.position = corner - Vector2(156, 172)
-	_tech.position = corner - Vector2(236, 88)
+	for spot in _fight_buttons:
+		spot[0].position = corner - spot[1]
 	# Poções no alto à direita, com a bolsa na ponta.
 	for i in _potion_buttons.size():
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)

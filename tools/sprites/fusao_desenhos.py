@@ -1,0 +1,934 @@
+"""Desenhos da Fusão Arcana, um caractere por pixel. Usado por gen_fusao.py."""
+COLORS={
+ "O":"191523","W":"effaff","S":"aebed5","s":"747f9f","d":"41445f",                      # contorno e aço
+ "G":"ffd064","o":"db8141","b":"7a4a2c","t":"54301f","y":"e8c98a","q":"f8efd6",          # ouro, madeira e papel
+ "r":"d63a3a","R":"962a34","k":"f27a9a","c":"1ab8c7","C":"8ffdf2","n":"2f6fc4","N":"7cc4f5",
+ "p":"6a3fb0","P":"c79aff","e":"2c2140","E":"5b4a80","g":"3f8a4a","l":"96d66b",
+}
+
+
+def arma(mid, move, trail, art, swap=""):
+    """`mid` é a linha da mão; `trail`, as duas cores do golpe; `swap`, as letras que se alternam."""
+    return {"mid":mid,"move":move,"trail":trail,"art":art.split(),"swap":swap}
+
+
+WEAPONS={
+ # Medievais
+ "espadao_artur":arma(3,"corte","GW","""
+...G..........
+...GWWWWWWWW..
+..GGWWWWWWWWW.
+GbbNSGGGGGGSSW
+..GGsSSSSSSSs.
+...GssssssSs..
+...G.........."""),
+ "foice_sombria":arma(6,"corte","pP","""
+...PPPPPP.....
+.PPppppppPP...
+Ppp....EpppP..
+p........EppP.
+..........EpP.
+..........GGp.
+tbtGbtbtGtbGb."""),
+ "maca_real":arma(3,"corte","GW","""
+........GrG...
+.......GSWSG..
+.......SWWSSG.
+GbRbRbGSGrGSsG
+.......SSSssG.
+.......GsssG..
+........GrG..."""),
+ "laminas_gemeas":arma(3,"corte","cC","""
+..G...........
+..GWWWWWWWC...
+nnGSSSSSSSSC..
+nNn...........
+nnGWWWWWWWC...
+..GSSSSSSSSC..
+..G..........."""),
+ "maca_giratoria":arma(3,"corte","sW","""
+..........W...
+........WSSSW.
+.......sSWWSs.
+GbbbGsSsSWSSsW
+.......sSSSss.
+........WsssW.
+..........W..."""),
+ "katana_vento":arma(4,"corte","lC","""
+............WC
+..........WWSC
+...G...WWWSSC.
+...GWWWSSSSC..
+nNnGSSSSC.....
+...G.........."""),
+ # Mágicas
+ "orbe_solar":arma(4,"magia","GW","""
+.........G....
+.....G..ooo.G.
+......oGGGGo..
+.....oGWWGGGo.
+bGbGboGWGGGGoG
+.....oGGGGGGo.
+......oGGGGo..
+.....G..ooo.G.
+.........G...."""),
+ "cajado_glacial":arma(3,"magia","NW","""
+........N.....
+.......NCWn...
+......N.NCWWn.
+sNsNsNsnCWWWWC
+......N.NCNNn.
+.......NCNn...
+........n....."""),
+ "harpa_celestial":arma(5,"magia","GW","""
+..GG....GGG...
+..GqG..GqqG...
+..G.GGGGW.oG..
+..G.W.W.W.oG..
+..G.W.W.W.oo..
+bbG.W.W.W.o...
+..G.W.W.Woo...
+..G.W.W.oo....
+..G.W.ooo.....
+..GGooo.......
+...GG........."""),
+ "cartas_destino":arma(4,"magia","rq","""
+......qqqq....
+...qqOqrrqOqq.
+.qqqOqrrrqOqnq
+.qPqOqrrqqOnnq
+qPPqOqqqrqOqnq
+qpPqOqrqqqOqqq
+.qqqOqqqqqOqq.
+..qqOqqqqOqq.."""),
+ "lanterna_espiritos":arma(1,"magia","cC","""
+......GGGGG...
+bbbbbGG...GG..
+.....ddddddd..
+....dGGGGGGGd.
+....dcCCCCCcd.
+....dCWOWOWCd.
+....dCWWWWWCd.
+....dcCWCWCcd.
+....dGGGGGGGd."""),
+ "violino_caos":arma(3,"magia","pP","""
+......oo...oo.
+.....oPpooPppo
+s....opOppOppo
+GddddWWWWWWWGo
+s....opOppOpeo
+.....oepooeeeo
+......oo...oo."""),
+ # Tecnológicas
+ "disparador_plasma":arma(3,"tiro","cC","""
+..dddddddddd..
+.dSWWdCCCdSSd.
+.dSSSdCWCdSSCC
+.dsssdCCCdssCC
+..dddddddddd..
+..bbd.........
+.bbb..........
+.bb..........."""),
+ "sabre_eletrico":arma(2,"corte","GW","""
+...d..........
+..GdGGGGGGGGG.
+dsdCWWWWWWWWWG
+..GdGGGGGGGGG.
+...d.........."""),
+ "punho_mecanico":arma(4,"estocada","oW","""
+.....SSSSSS...
+...dSWWWSSSSS.
+sdSSSSSddddddd
+sGdSSSSdWWSSSs
+dGdSWSSddddddd
+sGdSSSSdWWSSSs
+sddSSSSddddddd
+...dSSSdWWSSs.
+....ddddddddd."""),
+ "congelador_portatil":arma(4,"tiro","NW","""
+...nNNNn......
+..nNWCCNn.....
+.dddddddddd.WC
+.dSWWWnSSSdCWN
+.dSSSSnSSSdWWC
+.dssssnsssdCWN
+.dddddddddd.NC
+..bbd..dd.....
+.bbb.........."""),
+ "drone_sentinela":arma(4,"tiro","rG","""
+SSSSS...SSSSS.
+..d.......d...
+..dd.ddd.dd...
+...ddSSSdd....
+...dSrrrSd.rr.
+...dSrGrSdddr.
+...ddrrrdd....
+..dd.ddd.dd...
+..d.......d...""",swap="Ss"),
+ "canhao_gravitacional":arma(3,"tiro","pP","""
+.......dddd...
+..ddddSpPPpd..
+.dSWWSpPWWPpd.
+.dSPPspPWEWPpP
+.dsppspPWWPpd.
+..ddddspPPpd..
+..bb...dddd...
+.bbb.........."""),
+ # Cômicas
+ "alpercata_sertao":arma(3,"corte","oG","""
+.......bbbbbb.
+.bbbbbbttyyyyb
+btGyyyyyttyyyb
+bttyyyyyyttGyb
+bttyyyyyyttGyb
+btGyyyyyttyyyb
+.bbbbbbttyyyyb
+.......bbbbbb."""),
+ "som_automotivo":arma(4,"tiro","rG","""
+dddddddddddddd
+dGrrCrGGrCrrGd
+drrdddrrdddrrd
+drdsSsddsSsdrd
+drdSWSddSWSdrd
+drdsSsddsSsdrd
+drrdddrrdddrrd
+dGRRRRRRRRRRGd
+dddddddddddddd""",swap="CG"),
+ "cuscuzeira_suprema":arma(5,"corte","GW","""
+.......GGGG...
+.....GGqGGGG..
+....GGGGGGoGG.
+....SSSSSSSSSS
+....sWSSSSSsd.
+bbbbsWSSSSSsd.
+....sWSSSSSsd.
+....dddddddd..
+....sWSSSSSsd.
+....sSSSSSssd.
+.....ddddddd.."""),
+ "sombrinha_frevo":arma(5,"estocada","rG","""
+........rr....
+........rrrr..
+........GGGGG.
+........GGGGGG
+........nnnnnn
+bybybybyNNNNNS
+........nnnnnn
+........gggggg
+........ggggg.
+........rrrr..
+........rr...."""),
+ "bacalhau_encantado":arma(4,"corte","cC","""
+y.....yyyy....
+yy..yyqqqqyy..
+.yyyqqqCqqqqy.
+.yyqqCqqqqqOqy
+yyyoyoyoyoyoyy
+.yyqqCqqqqqqqy
+.yyyqqqCqqqqy.
+yy..yyqqqqyy..
+y.....yyyy...."""),
+ "pandeiro_aperreio":arma(5,"estocada","GW","""
+...ooGGoo....
+..oqqqqqqo...
+.oqWWqqqqqo..
+oqqWqqqqqqqo.
+GqqqqrrqqqqG.
+GqqqrGGrqqqG.
+oqqqqrrqqqqo.
+oyqqqqqqqqyo.
+.oyqqqqqqyo..
+..oyyyyyyo...
+...ooGGoo....""",swap="Go"),
+ "pau_selfie":arma(3,"estocada","NW","""
+..........dddd
+..........dCWd
+..........dkkd
+rrdsSsSsSsdOOd
+..........dkkd
+..........dcCd
+..........dddd"""),
+ "controle_remoto":arma(2,"tiro","rk","""
+.ddddddddddd..
+dsssssssssssd.
+dsrsWsWsWsGsdr
+dsssWsWsWsGsdr
+dsssssssssssd.
+.ddddddddddd.."""),
+ "caranguejo_briga":arma(5,"estocada","rk","""
+.........rr.r.
+..r.r.r.rrr.rr
+...rrrr..rrrrr
+..rkkkrrrrrr..
+.rkkkrrrrWO...
+.rkrrrrrrr....
+.rrrrrrrrWO...
+..RrrrrrrrRR..
+...RRRR..rrrrr
+..R.R.R.rrr.rr
+.........rr.r."""),
+ "ventilador_sertao":arma(4,"tiro","NW","""
+......sssss..
+.....sNNdnns.
+....sNNNdnnns
+....snNNdnnNs
+bbbbsddGGddds
+....sNnndNNns
+....snnndNNNs
+.....snndNNs.
+......sssss..""",swap="Nn"),
+ "celular_chefia":arma(5,"magia","rW","""
+..dddddddddd
+..dSSssssSSd
+..dCCCCCCCCd
+..dCCCrrCCCd
+..dCCCrrCCCd
+..dCCCrrCCCd
+..dCCCCCCCCd
+..dCCCrrCCCd
+..dsssssssSd
+..dglsssskrd
+..dddddddddd""",swap="Cc"),
+ "banana_bumerangue":arma(6,"tiro","GW","""
+........tb....
+........GGG...
+.........qGG..
+..........qGo.
+..........qGo.
+t........qGGo.
+bGG....GqqGGo.
+.GGqqqqqGGGo..
+..oGGGGGGoo...
+....ooooo....."""),
+ # De chefe
+ "orbe_pai_sombras":arma(5,"magia","EP","""
+.........P..P.
+......P.pp.P..
+.......EEEE...
+.....EEPPEEe..
+.....EPEeeee..
+GPGPGEEWWeWWeP
+.....EeeWeeWe.
+.....eeeeeeee.
+.......eeee.P.
+......P..p.P.."""),
+ "chicote_fios_negros":arma(3,"chicote","ER","""
+......EEEE....
+....EEeeeeE..E
+....eeE..eeEEe
+GRGRGe....eeee
+GRGRG......ee.
+...r.r........
+...r.r........"""),
+ "cetro_rainha_macaca":arma(4,"magia","lG","""
+......G..G..G.
+......GGrGrGG.
+.......bbbbbb.
+......obyOyObo
+glglgGoyyyyyyo
+.......byOOyb.
+........yyyy.."""),
+ "martelo_obelisco":arma(6,"corte","cC","""
+.........WS...
+........WSSs..
+.......WSSSss.
+.......WSCSsd.
+.......WCSCsd.
+.......WSCSsd.
+bGbtbGbWSCSsd.
+.......WCSCsd.
+.......WSCSsd.
+.......WSSSsd.
+........Sssd..
+.........sd..."""),
+}
+
+
+def tiro(tail, *art, edge=True):
+    """Quadros que se repetem até completar seis; `tail` são as cores do rastro."""
+    return {"tail":tail,"art":[a.split("/") for a in art],"edge":edge}
+
+
+SHOTS={
+ "orbe_solar":tiro("GoG","...G.../.GoooG./.oGGGo./GoGWGoG/.oGGGo./.GoooG./...G...","G.....G/..ooo../.oGGGo./.oGWGo./.oGGGo./..ooo../G.....G"),
+ "cajado_glacial":tiro("NCN","..Nn...../.NCCWW.../NCWWWWWWC/.NCNNn.../..Nn.....","..Nn...../.NCWWW.../NCCWWWWWW/.NNCNn.../..Nn....."),
+ "harpa_celestial":tiro("GqG","..GGG./..GqGG/..G..G/..G.../GGG.../GqG.../GGG...","..GGGG/..G..G/..G..G/..G..G/GGG.GG/GqGGqG/GGGGGG"),
+ "cartas_destino":tiro("rq","qqqqqqq/qrqqqqq/qqqrqqq/qqrrrqq/qqqrqqq/qqqqqrq/qqqqqqq","qqqq/qrqq/qrrq/rrrr/qrrq/qqrq/qqqq","qq/qq/qr/rr/qr/qq/qq","PPPP/PppP/pPPp/pPPp/pPPp/PppP/PPPP"),
+ "lanterna_espiritos":tiro("cCc","....CCCC./..cCWWWWC/ccCWWOWOC/.cCWWWWWC/ccCWWOOWC/..cCWWWWC/....CCCC.","....CCCC./.ccCWWWWC/..CWWOWOC/ccCWWWWWC/..CWWOOWC/.ccCWWWWC/....CCCC."),
+ "violino_caos":tiro("pkP","..PPP./..PkkP/..P..P/..P.../ppP.../pkp.../ppp...","kk....../kPkkPP../kk..PkP./....PPPP"),
+ "disparador_plasma":tiro("cCc","...cCCC./.cCCWWWC/cCCWWWWW/.cCCWWWC/...cCCC.","....CCC./..cCWWWC/ccCCWWWW/..cCWWWC/....CCC.",edge=False),
+ "congelador_portatil":tiro("NWN","N..C..N/.N.C.N./..CWC../CCWWWCC/..CWC../.N.C.N./N..C..N",".N.N.N./N.CCC.N/.CCWCC./NCWWWCN/.CCWCC./N.CCC.N/.N.N.N."),
+ "drone_sentinela":tiro("ro","rroGGGW/rroGGGW",".roGGWW/rroGGWW",edge=False),
+ "canhao_gravitacional":tiro("pPp","..pPPp../.pPWWPp./pPWeeWPp/PWeeeeWP/PWeeeeWP/pPWeeWPp/.pPWWPp./..pPPp..","..PppP../.PpPPpP./PpPeePpP/pPeWWePp/pPeWWePp/PpPeePpP/.PpPPpP./..PppP.."),
+ "som_automotivo":tiro("","G...r.../.G...r../..G...r./..G...r./..G...r./.G...r../G...r...","..r...G./...r...G/....r..G/....r..G/....r..G/...r...G/..r...G.",edge=False),
+ "controle_remoto":tiro("r","r..k../.r..k./.r..k./.r..k./r..k..",".k..r./..k..r/..k..r/..k..r/.k..r.",edge=False),
+ "ventilador_sertao":tiro("WN","....WWW../......NW./WWWWWWWW./.NNNN..../......WW./..WWWWWWN/....NNN..","...WWW.../.....NW../.WWWWWWWW/NNNN...../.....WW../.WWWWWWN./...NNN...",edge=False),
+ "celular_chefia":tiro("r",".WWWWWWW./WWWWrWWWW/WWWWrWWWW/WWWWrWWWW/WWWWWWWWW/WWWWrWWWW/.WWWWWWW./WW.......",".kkkkkkk./kkkkWkkkk/kkkkWkkkk/kkkkWkkkk/kkkkkkkkk/kkkkWkkkk/.kkkkkkk./kk......."),
+ "banana_bumerangue":tiro("G",".....tG./......GG/......qG/b....qGG/GG.GqqGo/.GGqGGo./..oooo..","..oGGb../.oGG..../oGG...../oGq...../oGqq..../.oGqGG../..ooGGGt","..oooo../.oGGqGG./oGqqG.GG/GGq....b/Gq....../GG....../.Gt.....","tGGGoo../..GGqGo./....qqGo/.....qGo/.....GGo/....GGo./..bGGo.."),
+ "orbe_pai_sombras":tiro("pEP","..EEEE../.EPEeee./EEWWeWWe/EeeWeeWe/eeeeeeee/.eeeeee./..eeee..","..EEEE../.EPEeee./EEeeeeee/EeWWeWWe/eeeWeeWe/.eeeeee./..eeee.."),
+ "cetro_rainha_macaca":tiro("lgl","..llll../.lWlllg./lWllllgg/llllllgg/lllllggg/.llgggg./..gggg..","...lll../..lWllg./llWllllg/lllllllg/.lllllgg/..lgggg./...ggg.."),
+}
+
+MATERIALS={name:art.split() for name,art in {
+ "ferro_bruto":"""
+....SSS.....
+..SSWWSss...
+.SWWSSSsdd..
+.SWSSosssddd
+SSSSossSSsdd
+SsSSssSWSssd
+.ssssdSSsssd
+..sdddsssdd.
+....dddddd..""",
+ "aco_da_vila":"""
+...WWWWWWWW.
+..WSSSSSSSNs
+.WSNNSSSSNss
+WWWWWWWWWsss
+SSSSSSSSsssd
+SSnnnSSSssd.
+SSSSSSSSsd..
+ssssssssd...""",
+ "cristal_sombrio":"""
+.....P......
+....PPp.....
+.P..PPp..P..
+PPp.PPpe.Pp.
+PPpePPpePPpe
+PPpePPpePPpe
+.PpePPpePpe.
+.EEEPPpeEEd.
+EddEEEEEddde
+.eeeeeeeee..""",
+ "cristal_da_meia_noite":"""
+....WPPP....
+...WPPppp...
+..WPPppppe..
+.WPPpppWpee.
+PPPPppppeeee
+pppppppeeeee
+.pppppeeeee.
+..pppeeeee..
+...ppeeee...
+....peee....""",
+ "madeira_ancestral":"""
+......l.....
+.....lgg....
+bbbb.lg.....
+yobbbbbbbbbb
+oyobboobbbbt
+yoyobbbboobt
+oyobbbbbbbbt
+yobbobbbbbtt
+bbttttttttt.""",
+ "cerne_ancestral":"""
+...bbbbbb...
+..booooootb.
+.boyyyyyyott
+.boyGllGyott
+boyGlWWlGyot
+boylWWllgyot
+boyGllggGyot
+.boyGggGyott
+.btoyyyyoott
+..ttooooott.
+...tttttt...""",
+ "perola_abissal":"""
+...nnnnnn...
+.nnNNnnNnnn.
+nNNnnNnnNnnn
+nnnnnnnnnnnn
+.nCCWWCCnnn.
+..eCWWWCNe..
+.eeCWWCNNee.
+nnneCNNNennn
+nNNnneennNnn
+.nnnnnnnnnn.""",
+ "perola_das_mares":"""
+...NNNNNN...
+..NCWWCCNN..
+.NCWWWCCCNn.
+NCWWWCCCCNNn
+NCWWCCCNNNNn
+NCCCCNNWWNNn
+WWCNNWWNNWWn
+.NWWWNNnnnn.
+..NNNnnnnn..
+...nnnnnn...""",
+ "pedra_ressonancia":"""
+....kkkk....
+..kkWWkkRR..
+.kWkkkkkkRR.
+.kkkWWWkkRR.
+kkkWkkkWkkRR
+kkWkkWkkWkRR
+kkkWkkkWkkRR
+.kkkWWWkkRR.
+.RkkkkkkRRR.
+..RRRRRRRR..""",
+ "diapasao_vivo":"""
+G..kk..kk..G
+.G.kW..kk.G.
+G..kW..kR..G
+...kW..kR...
+.G.kk..kR.G.
+...kkkkkR...
+....kkkR....
+.....kR.....
+.....GG.....
+.....kR.....
+.....kR.....""",
+ "nucleo_eletrico":"""
+..G......G..
+...GGooGG...
+.GGqGGGooo..
+..GqGWWGoo..
+GoGGWWGGoooG
+.oGWWWWGoo..
+.oGGGWWGoo..
+.ooGWWGGoo..
+..ooWGGoo.G.
+.G.oooooo...
+....G..G....""",
+ "nucleo_estavel":"""
+...dddddd...
+..dSSSSSSd..
+..ssssssss..
+..dGqGGGod..
+..dGGWWGod..
+..dGWWGGod..
+..dGGWWGod..
+..dGWWGGod..
+..ssssssss..
+..dSSSSSSd..
+...dddddd...""",
+ "metal_corrompido":"""
+....EEEE....
+..EESEEEdd..
+.ESSEEpEEdd.
+.ESEEpPpEedd
+EEEEEEpEEEed
+EEpEEEEEEpee
+.EPpEEdEpPpe
+..EpEdddEpe.
+...eeeeeee..
+..p...p.....
+......p.....""",
+ "metal_domado":"""
+...PPPPPPPP.
+..PEEEEEEEGe
+.PEEEEEEEGee
+PPPPPPPPGeee
+EEEEEEEEGeee
+EGGEEEEEGee.
+EGGEEEEEGe..
+eeeeeeeee...""",
+ "fragmento_primordial":"""
+......W.....
+.....WWG....
+G...WWqG....
+...WWWqqG..G
+...WWqqGG...
+..WWWqqGo...
+..WWqqGGo...
+.WWqqGGo....
+.qqqGGo..G..
+..GGoo......
+...oo.......""",
+ "luz_primordial_pura":"""
+.....GG.....
+.G..GqqG..G.
+..GGqWWqGG..
+..GqWWWWqG..
+.GqWWWWWWqG.
+GqWWWWWWWWqG
+.GqWWWWWWqG.
+..GqWWWWqo..
+..GGqWWqoo..
+.G..GqqG..G.
+.....oo.....""",
+ "essencia_nevoa":"""
+....bbbb....
+....byob....
+.....SS.....
+....SPPS....
+...SPWWPS...
+..SPWWPPPS..
+.SPPPPWWPES.
+.SPWWPPPPES.
+.SPPPPPPEES.
+..SEPPPEES..
+...SSSSSS...""",
+ "fragmento_manto":"""
+.GGGGGGGG...
+.pppppppppG.
+EpPppPpppppG
+.EppPppppPpG
+.EpPpppPpppE
+EppPppPppppE
+.EppppPpppE.
+.eEp.EppppE.
+..e..eEpEe..
+......e.E...""",
+ "nucleo_nebuloso":"""
+...PPPPPP.P.
+.PPppppppP..
+.PpPWWPpppP.
+PpPWeeWPppP.
+PpWeeeeWppPP
+PpWeeWeWPpP.
+PppWeeWPpppP
+.PpPWWPpppP.
+..PpppppPPP.
+P..PPPPPP...""",
+ "mecha_encantada":"""
+.....EEEE...
+...EEEeeEE..
+..EEeeeeeE..
+..Ee...eeE..
+.......eEE..
+.....rreE...
+....rGGr....
+...EErr.....
+..EEe.......
+.EEe..EE....
+.EeeeeEe....
+..eeeee.....""",
+ "cristal_furia":"""
+.....kk.....
+....kkrr....
+.k.kkkrrR.k.
+.kkkkrrrRkr.
+..kkWkrrRrR.
+..kkkrrrRRR.
+.kkWkrrrRR..
+.krkkrrrRRR.
+..RkkrrrRR..
+...RkrrRR...
+....RRRR....""",
+ "tranca_ancestral":"""
+....GGGG....
+....GrrG....
+...EE..EE...
+...EEEEee...
+....EEee....
+...EEeeEE...
+...eeEEee...
+....EEee....
+...EEeeEE...
+....eEEe....
+....GrrG....
+.....ee.....""",
+ "gosma_real":"""
+..G..G..G...
+..GGrGrGG...
+..GGGGGGGl..
+..llllllllg.
+.lWWlllllgg.
+.lWllllllgg.
+lllllllWlggg
+llgllllllggg
+lgg.llgg.lgg
+.g..lg....g.""",
+ "banana_dourada":"""
+.........tb.
+........GGb.
+W.......WGG.
+.......qWGG.
+.W.....qGGo.
+......qGGGo.
+bG...qGGGo..
+bGGqqGGGoo..
+.oGGGGGoo..W
+..oooooo....""",
+ "coroa_macaca":"""
+.G....G....G
+GGG..GWG..GG
+.G...GGG...G
+.GG.GGGGG.GG
+.GGGGoGoGGGo
+.GWGGGbGGGGo
+.GGGobbboGGo
+.GrGGoboGGro
+.oGGGGGGGGoo
+..ooooooooo.""",
+}.items()}
+
+SKILLS={name:art.split() for name,art in {
+ "tornado_flamejante":"""
+.rrooooooor.
+rooGGqqGGoor
+.rrrooooorr.
+...rooGGor..
+..roGqGor...
+...rrooor...
+....roGor...
+.....roor...
+....roGr....
+.....rr.....""",
+ "vapor_escaldante":"""
+..W...W...W.
+.W...W...W..
+..W...W...W.
+.W...W...W..
+..SWWWSWWS..
+.SWWWWWWWWS.
+SWWWWWWWWWSS
+.sSSWWWSSSs.
+...NN..NN...
+.r..r..r..r.
+.oGrorGorGo.""",
+ "tempestade":"""
+....SSSS....
+..SSWWWSSS..
+.SWWWSSSSss.
+SSSSSSSSssss
+.ssssssssss.
+..N..GG..N..
+.N..GG..N...
+...GGGG...N.
+.N...GG..N..
+N...GG..N...
+....G......."""
+,
+ "raizes_vivas":"""
+..l......l..
+.lg..l...gl.
+..bb.gb.bb..
+...bb.b.b...
+....bobbb...
+.l.bboobb.l.
+.gbb.oob.bg.
+..b..obb..b.
+.bb.bbob..b.
+.b..b..bb.bb
+bb.bb...b..b""",
+ "nevasca":"""
+.....W......
+..N..W..N...
+...NWWWN....
+.N..NWN..N..
+.WWNCWCNWWW.
+.N..NWN..N..
+...NWWWN....
+..N..W..N.WW
+.....W...W.W
+.WWWWWWWWW..
+......NNNNN.""",
+ "eclipse":"""
+....GGGG....
+..GGqqEeee..
+.GqqWEeeeee.
+.GqWWEeeeee.
+GqWWEeeeeePp
+GqWWEeeeeePp
+GqWWEeeeeePp
+.GqWWEeeeee.
+.GqqWEeeeee.
+..GGqqEeee..
+....GGGG....""",
+ "magma":"""
+.....G......
+...r.o..G...
+..ro.oo.o...
+...oGGoo..r.
+.bbroGGorbb.
+bbroGqGGorbb
+broGGqqGGorb
+tbrooGGGoorb
+.tbrrooorrbt
+..ttbbbbbtt.""",
+ "magnetismo":"""
+rrr......nnn
+rkr......nNn
+rkr.G..G.nNn
+rkr..GG..nNn
+rkr.G..G.nNn
+rkrr....nnNn
+.rkkrrnnNNn.
+.rrkkkNNNnn.
+...rrrnnn...""",
+ "floresta_corrompida":"""
+..PP....PP..
+.PppP..PppP.
+.PprPPPPrpP.
+..PpppppPP..
+...WpWpW....
+...ppppp....
+.l...gg...l.
+.lg..gg..gl.
+..lgggggggl.
+....ggg.....
+..ggg.ggg...""",
+ "raio_celestial":"""
+...GGGGGG...
+..GqqqqqqG..
+...GGGGGG...
+....NWWN....
+...NNWWNN...
+....NWWN....
+....NWWN....
+...NNWWNN...
+....NWWN....
+..G.NWWN.G..
+.GqNWWWWNqG.
+..GGGWWGGG..""",
+ "cristalizacao":"""
+.....W......
+.....WN..W..
+.W..CWNn.WN.
+.WN.CWNn.WN.
+CWNnCWNnCWNn
+CWNnCWNnCWNn
+CWNnCWNnCWNn
+bbbbbbbbbbbb
+.tbtbbtbbtt.
+..tttttttt..""",
+ "corte_fantasma":"""
+.......CCC..
+.....CCWWcC.
+..CCCWWc..C.
+......WWc...
+C......WWc..
+.CC....CWWc.
+.......CWWc.
+CCC....WWWc.
+......WWWc..
+.CC.CWWWc...
+..CWWWcc....
+.CCcc.......""",
+ "impacto_brutal":"""
+...ssssss...
+..sSWWSSSd..
+..sSSSSSSd..
+..ssssssdd..
+.....bb.....
+G....bb....G
+.GG.GooG.GG.
+...GoqqoG...
+GGGoqWWqoGGG
+..ooGqqGoo..
+tttttttttttt""",
+ "execucao_arcana":"""
+.....PP.....
+....PWWP....
+....PWWP....
+....PWWP....
+....PWWP....
+....PWWP....
+..GGGGGGGG..
+...qqbbqq...
+..qOOqqOOq..
+..qOOqqOOq..
+...qqOOqq...
+...qOqqOq...""",
+ "barreira_espiritual":"""
+...CCCCCC...
+..CNNWWNNC..
+.CNNNNNNWNC.
+CNN..WW..NNC
+CNW.WWWW.NNC
+CNW..WW..NNC
+CNN.WWWW.NNC
+CNN.WWWW.NNC
+.CNN....NNC.
+..CNNNNNNC..
+...CCCCCC...""",
+ "lamina_guardia":"""
+.........WW.
+........WWS.
+...ddd.WWS..
+..dNNNWWSd..
+..dNNWWSNd..
+r.dNWWSNNd..
+rrdWWSNNNd..
+r.WGSNNNnd..
+.GGGdnnnd...
+.bGGGdnd....
+bb...d......""",
+ "absorcao":"""
+...NNNNNN...
+..NNWNNNNn..
+r.NWNNNNnn.r
+rrNNNNNNnnrr
+rrrNNrrNnrrr
+rr.NrkkrN.rr
+r..Nrrrrn..r
+...NNrrnn...
+....NNnn....
+.....nn.....""",
+ "marca_flamejante":"""
+.....rr.....
+....roo.....
+..r.rooor...
+..rrroGor.r.
+.rorooGGorr.
+.roooGGGoor.
+rooGGqqGGoor
+rooGqWWqGoor
+.roGqWWqGor.
+..rooGGoor..
+...rrrrrr...""",
+ "prisao_glacial":"""
+..NNNNNNNN..
+.NWCNNNNCNn.
+NWCC.rr.CCNn
+NCC.rrrr.CNn
+NCN.qOqO.NNn
+NCN.qqqq.NNn
+NCN.nnnn.NNn
+NCC.nnnn.CNn
+NCCNd..dNCNn
+.NCCNNNNCNn.
+..nnnnnnnn..""",
+ "raio_encadeado":"""
+GGG.........
+GqG..G......
+GGGGG.G..GGG
+...G...GGGqG
+....G..G.GGG
+.....GG.....
+....GG......
+.GGGG.......
+.GqG..G.GGG.
+.GGGGGGGGqG.
+........GGG.""",
+ "ruptura_dimensional":"""
+......PP....
+.P...PWp....
+....PWeP..P.
+...PWeep....
+...PeepP....
+..PWeeeP....
+..PeeCep....
+..pPeeeP....
+....PeeWP...
+.P..pPeP....
+.....PWP..P.
+.....PP.....""",
+ "exercito_espectral":"""
+.....CC.....
+.....WC.....
+.C...WC...C.
+.WC..WC..CW.
+.WC..WC..CW.
+.WC..WC..CW.
+.WC..WC..CW.
+.WC.cccc.CW.
+cccc.NN.cccc
+.NN..NN..NN.
+.NN......NN.""",
+ "eclipse_total":"""
+G....GG....G
+.G.GGGGGG.G.
+...GeeeeG...
+.GGeeeeeeGG.
+.GeePeeeeeG.
+GGeePeeeeeGG
+GGeeeeeeeeGG
+.GeeeeeeeeG.
+.GGeeeeeeGG.
+...GeeeeG...
+.G.GGGGGG.G.
+G....GG....G""",
+}.items()}

@@ -16,6 +16,7 @@ const ERRORS := {
 	"already_forging": "Termine primeiro a forja que já começou.", "already_fused": "Essa arma já foi fundida.",
 	"bad_name": "O nome precisa de 3 a 24 letras.", "bad_element": "Escolha uma essência.",
 	"no_slots": "Essas habilidades não cabem juntas.", "two_actives": "Só cabe uma habilidade ativa por arma.",
+	"permanent": "Essa arma é sua para sempre.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
 }
 
 var tabs := {"Comprar": _buy_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces, "Receitas": _recipe_pieces}
@@ -25,6 +26,8 @@ var selected := ""
 var asking := false  # o primeiro toque pergunta; o segundo confirma
 ## Fusão em montagem: {weapon, element, skills, name, page, shown}. Vazio na vitrine.
 var plan := {}
+## Visual em montagem: {weapon, name, look}. Vazio fora da personalização.
+var style := {}
 
 var _forge: GameModule = ModuleRegistry.get_module("forge")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -33,6 +36,7 @@ var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 func show_tab(id: String) -> void:
 	tab = id
 	plan = {}
+	style = {}
 	page = 0
 	selected = ""
 	asking = false
@@ -62,7 +66,9 @@ func refresh() -> void:
 		_button(id, Rect2(x, 8, mini(width, 130), 30), show_tab.bind(id), id == tab)
 		x += mini(width, 130) + 2
 	_button("Fechar", Rect2(530, 8, 94, 30), close)
-	if plan.is_empty():
+	if not style.is_empty():
+		_draw_style()
+	elif plan.is_empty():
 		_draw_shelf(tabs[tab].call())
 	else:
 		_draw_plan()
@@ -109,7 +115,7 @@ func _draw_footer() -> void:
 	_icon(face, Rect2(16, 304, 40, 40))
 	var smith: Dictionary = _forge.smith(_pid)
 	var goal: int = _forge.smith_goal(int(smith.level))
-	_text(message if message != "" else "Toque numa peça para ver de perto." if plan.is_empty()
+	_text(message if message != "" else "Toque numa peça para ver de perto." if plan.is_empty() and style.is_empty()
 		else "Dê um nome e escolha como a arma vai ficar.", Rect2(64, 304, 228, 20), _page, 8, GOLD)
 	_text("Moedas: %d   Ferreiro nível %d%s" % [ModuleRegistry.get_module("shops").coins(_pid), int(smith.level),
 		" (%d/%d)" % [int(smith.xp), goal] if goal > 0 else ""], Rect2(64, 330, 228, 14), _page, 8)
@@ -193,9 +199,13 @@ func _fuse_pieces() -> Array:
 			"text": "Esta forja já foi paga e espera por você. Nada se perde se você sair antes do fim.", "open": play}]
 	var out: Array = []
 	for w: Dictionary in _forge.weapons(_pid):
-		if w.get("fused", false):
-			continue
 		var look: Dictionary = _forge.stats(w)
+		if w.get("fused", false):
+			out.append({"id": w.instance_id, "icon": weapon_icon(look), "title": w.name, "ready": true, "button": "Personalizar",
+				"text": fused_text(w), "open": start_style.bind(w.instance_id)})
+			continue
+		if _forge.fusion.base_error(w) != "":
+			continue
 		out.append({"id": w.instance_id, "icon": weapon_icon(look), "title": look.name, "ready": true, "button": "Usar como base",
 			"text": weapon_text(look) + "\n\nA arma base é consumida e vira a arma nova. Cada arma só pode ser fundida uma vez.",
 			"open": start_plan.bind(w.instance_id)})
@@ -271,15 +281,7 @@ func _draw_plan() -> void:
 	var base: Dictionary = DataRegistry.get_def("weapons", _forge.find(_pid, plan.weapon).def_id)
 	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
 	_icon(weapon_icon(base), Rect2(16, 46, 48, 48))
-	var field := LineEdit.new()
-	field.text = plan.name
-	field.max_length = Fusion.NAME_MAX
-	field.position = Vector2(72, 46)
-	field.size = Vector2(216, 28)
-	field.add_theme_font_override("font", FONT)
-	field.add_theme_font_size_override("font_size", 8)
-	field.text_changed.connect(func(text: String) -> void: plan.name = text)
-	_page.add_child(field)
+	_name_field(plan, Rect2(72, 46, 216, 28))
 	_text("Raridade: %s" % rarity.name, Rect2(72, 80, 216, 12), _page, 8, Color(rarity.color))
 	var ranks: Array = DataRegistry.get_def("balance", "ferraria").ranks
 	var worst := Fusion.forged(base, rarity, float(ranks[0].quality))
@@ -346,6 +348,79 @@ func fuse() -> void:
 				refresh())
 
 
+# --- Personalização
+
+
+const PART_NAMES := {"modelo": "Forma", "cor": "Cor", "cabo": "Cabo", "enfeite": "Enfeite", "efeito": "Efeito"}
+
+
+func start_style(weapon_id: String) -> void:
+	var w: Dictionary = _forge.find(_pid, weapon_id)
+	style = {"weapon": weapon_id, "name": w.name, "look": w.get("look", {}).duplicate()}
+	message = ""
+	refresh()
+
+
+func turn_part(part: String, step: int) -> void:
+	var options := Fusion.choices(_forge.find(_pid, style.weapon), part)
+	style.look[part] = options[posmod(options.find(style.look.get(part, "")) + step, options.size())]
+	asking = false
+	refresh()
+
+
+func _draw_style() -> void:
+	var w: Dictionary = _forge.find(_pid, style.weapon)
+	var preview: Dictionary = _forge.stats(w).merged({"look": style.look}, true)
+	_icon(WeaponArt.texture("mao", preview), Rect2(76, 60, 128, 128))
+	_name_field(style, Rect2(32, 204, 216, 28))
+	_text("O visual não muda os atributos nem as habilidades.", Rect2(16, 244, 260, 24), _page, 8)
+	var i := 0
+	for part: String in Fusion.PARTS:
+		var id: String = style.look.get(part, "")
+		var label := "Original"
+		if id != "":
+			label = DataRegistry.get_def("weapons" if part == "modelo" else "weapon_looks", id).name
+		var y := 52 + i * 44
+		_text(PART_NAMES[part], Rect2(304, y, 320, 12), _page, 8, GOLD)
+		_button("Antes", Rect2(304, y + 12, 60, 28), turn_part.bind(part, -1))
+		var name := _text(label, Rect2(368, y + 20, 190, 14), _page, 8)
+		name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_button("Mais", Rect2(564, y + 12, 60, 28), turn_part.bind(part, 1))
+		i += 1
+	var cost := Fusion.restyle_cost(w)
+	_button("Voltar", Rect2(304, 304, 100, 40), show_tab.bind("Fundir"))
+	_button("Confirmar" if asking else ("Aplicar de graça" if cost == 0 else "Aplicar: %d moedas" % cost),
+		Rect2(410, 304, 214, 40), restyle, asking).disabled = cost > ModuleRegistry.get_module("shops").coins(_pid)
+
+
+func restyle() -> void:
+	if not asking:
+		asking = true
+		refresh()
+		return
+	asking = false
+	GameSession.request("forge.restyle", style, func(r: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		message = "Ficou a sua cara!" if r.ok else ERRORS.get(r.error, "Não deu certo.")
+		if r.ok:
+			style = {}
+		refresh())
+
+
+## Campo do nome da arma, que escreve em `into.name`.
+func _name_field(into: Dictionary, rect: Rect2) -> void:
+	var field := LineEdit.new()
+	field.text = into.name
+	field.max_length = Fusion.NAME_MAX
+	field.position = rect.position
+	field.size = rect.size
+	field.add_theme_font_override("font", FONT)
+	field.add_theme_font_size_override("font_size", 8)
+	field.text_changed.connect(func(text: String) -> void: into.name = text)
+	_page.add_child(field)
+
+
 ## Abre o minigame da forja pendente por cima do balcão.
 func play() -> void:
 	var game := ForgeGamePanel.new()
@@ -376,6 +451,7 @@ static func fused_text(w: Dictionary) -> String:
 		"Base: %s" % DataRegistry.get_def("weapons", w.def_id).name,
 		"Dano %s" % damage_text(w.damage),
 		"Durabilidade %d/%d" % [ceili(float(w.durability)), int(w.max_durability)]])
+	lines.append("Maestria da arma %d (%d vitórias)" % [ModuleRegistry.get_module("combat")._mastery_for(int(w.mastery)), int(w.mastery)])
 	if w.element != "":
 		lines.append("Elemento %s" % DataRegistry.get_def("elements", w.element).name)
 	for id: String in w.skills:
@@ -390,7 +466,7 @@ func _in_hand() -> Dictionary:
 
 
 static func weapon_icon(w: Dictionary) -> Texture2D:
-	return load("res://assets/weapons/mao/%s.png" % w.sprite)
+	return WeaponArt.texture("mao", w)
 
 
 ## Atributos da arma, com a diferença para `other`, se houver.

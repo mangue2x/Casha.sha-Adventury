@@ -267,7 +267,7 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 		dir = p.attack_dir
 	else:
 		pose = 0
-	held.texture = load("res://assets/weapons/ataque/%s.png" % weapon.sprite)
+	held.texture = WeaponArt.texture("ataque", weapon)
 	held.frame = pose
 	held.rotation = dir.angle()
 	# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.

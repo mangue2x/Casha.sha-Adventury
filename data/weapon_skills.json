@@ -138,7 +138,7 @@
         "duration": 3.2,
         "tick": 0.4,
         "power": 0.6,
-        "alternate": true
+        "alternate_elements": ["sombra", "luz"]
       },
       "recharge": 24,
       "pending": true
@@ -444,7 +444,7 @@
       "rarity": "lendaria",
       "params": {
         "shape": "aliados",
-        "amount": 3,
+        "amount": 3, "follow": true,
         "radius": 110,
         "duration": 10,
         "tick": 0.8,
@@ -468,7 +468,7 @@
         "duration": 8,
         "tick": 1,
         "power": 0.5,
-        "alternate": true,
+        "alternate_elements": ["sombra", "luz"],
         "ally_damage_pct": 25,
         "weaken_pct": 25
       },

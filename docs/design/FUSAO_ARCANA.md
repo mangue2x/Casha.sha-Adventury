@@ -74,7 +74,26 @@ chefe não podem ser feitas. O Obelisco não tem material próprio na especifica
 - Notas ❓: D abaixo de 45, C a partir de 45, B 65, A 80 e S 92.
 - A nota muda só o dano e a durabilidade, nunca a raridade: D −5%, C +5%, B +10% ❓, A +15% ❓, S de +20% a +25%, com um visual exclusivo.
 
-## 9. Em construção
+## 9. Ataque manual e habilidades ✅
 
-Personalização, habilidades com ataque manual, durabilidade e reparos, venda e desmontagem, trocas entre
-jogadores. Cada parte entra nesta página quando ficar pronta.
+- O personagem só ataca quando o jogador pede: tecla J, botão Atacar ou clique numa criatura. Segurar repete no ritmo da arma. Sem alvo, o golpe sai para onde ele olha.
+- A mira continua automática: alvo escolhido, ameaça imediata, mais próximo.
+- Companheiros, bigornas e drones continuam lutando sozinhos.
+- Tecla K ou o botão Magia usa a habilidade ativa da arma. A recarga fica guardada na arma e só anda com ela na mão.
+- Chefes resistem a prender, cegar e enfraquecer na mesma medida em que resistem ao atordoamento.
+- Maestria da arma fundida: começa em 0, usa os mesmos degraus da maestria do jogo (10, 30, 70, 150 e 300 vitórias) e dá 8% ❓ de potência às habilidades por degrau. Nunca muda a recarga.
+- Os números de quase todas as habilidades são provisórios ❓ e estão em `data/weapon_skills.json`.
+
+## 10. Personalização ✅
+
+- Nome, forma (outro modelo da mesma categoria), cor, cabo, enfeite e efeito. Peças em `data/weapon_looks.json`.
+- A cor inicial vem do elemento. Efeitos só combinam com certos elementos, e o Selo de Mestre é exclusivo do rank S.
+- A primeira vez é de graça; depois custa 100 moedas ❓. Nada disso muda atributos.
+
+## 11. Armas permanentes
+
+- `"permanent": true` em `data/weapons.json` marca uma arma que não se funde, vende nem desmonta.
+
+## 12. Em construção
+
+Durabilidade e reparos, venda e desmontagem, trocas entre jogadores. Cada parte entra nesta página quando ficar pronta.

@@ -4,13 +4,13 @@
 
 ![Tela inicial do Casha.sha Adventury](docs/img/inicio.png)
 
-RPG em pixel art 8-bit, visto de cima, com combate automático, elixires fictícios,
+RPG em pixel art 8-bit, visto de cima, com combate em tempo real, elixires fictícios,
 masmorra sorteada a cada entrada e cooperação para dois jogadores no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.81.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.82.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -46,16 +46,18 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 |---|---|---|---|
 | Andar | Analógico à esquerda | WASD ou setas | |
 | Correr | Analógico até o fim | Shift | |
+| Atacar (segurar repete) | Atacar | J ou clique na criatura | Botão superior esquerdo |
 | Esquivar | Esquiva | Espaço | B |
 | Usar e conversar | Usar | E | A |
 | Poder de Raça | Poder | Q | X |
 | Técnica | Técnica | F | Botão superior direito |
+| Habilidade da arma fundida | Magia | K | Apertar o analógico esquerdo |
 | Trocar de arma | Arma | R | Y |
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Mapa | Tocar no minimapa | M | |
 
-O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
+Segure **J**, o botão **Atacar** ou o clique numa criatura para atacar; **K** ou o botão **Magia** usa a habilidade da arma fundida. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
 
 ## Personagens e poderes
@@ -140,7 +142,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.81.0 são 225 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.82.0 são 234 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
