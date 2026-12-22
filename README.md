@@ -35,9 +35,10 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
    sorteia família, terra natal, classe, talento e afinidade.
 2. No salão, prepare elixires na **Alquimia**, escolha duas armas na **Forja** e veja
    a ficha, o baú e as missões.
-3. Entre no portal para a vila, converse com os moradores e saia pelo oeste para os
-   arredores.
-4. No fim da trilha ficam as **Ruínas**, com salas de luta, tesouros e o chefe.
+3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
+   noroeste para os arredores.
+4. No fim da trilha ficam as **Ruínas**. Escolha uma expedição, desça três andares e vença o
+   chefe.
 
 ### Controles
 
@@ -53,6 +54,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Evoluir Habilidades | Seta ao lado das poções | K | |
+| Mapa | Tocar no minimapa | M | |
 
 O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
@@ -83,11 +85,18 @@ para 1 coração.
   Alcoolismo. O nível máximo é 50.
 - **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
   para descobrir, misturas caóticas e um grimório de receitas.
-- **Masmorra:** Ruínas de 7 a 10 salas, com elite, baús, descanso, bênçãos a cada duas
-  salas de luta vencidas e o chefe Obelisco Rabugento.
-- **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
-  Brask, que segue e luta ao seu lado.
+- **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
+  sorteados, elites, subchefe, chefe, baús, descanso e bênçãos. As Ruínas Antigas, de um
+  andar, guardam o Obelisco Rabugento da campanha.
+- **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. As
+  torres, a ferraria, o mercado e o armazém ainda não abriram.
+- **Pesca e comida:** cinco peixes para pescar no lago, vender ou cozinhar em cinco receitas.
+- **Missões e Primordial:** seis missões na vila. *O Último Cuscuz*, dada por Dona Zefinha,
+  traz o Primordial Brask, que segue e luta ao seu lado.
+- **Mapa:** minimapa na tela e mapa grande, com salas descobertas, missões e aliado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
+- **Telas de carregamento:** tema por destino, progresso real e dicas. No cooperativo, o
+  mundo espera os dois jogadores.
 - **Campanhas:** salvas no aparelho, com cópia de segurança contra arquivo corrompido.
 
 ### Jogar com um amigo
@@ -98,8 +107,10 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 ## O que ainda falta
 
-- As outras regiões, chefes, missões e Primordiais. Por enquanto há só um chefe, uma
-  missão e um Primordial para conquistar.
+- As outras regiões, chefes, missões e Primordiais. Por enquanto só dá para
+  conquistar um Primordial.
+- Os desafios das torres e os balcões da ferraria, do mercado e do armazém.
+- Os golpes próprios dos chefes das expedições, salas secretas, comerciante e armadilhas.
 - Sons (hoje só a Mão Leve toca música), compra e venda e troca de itens entre jogadores.
 - Busca automática de salas no Wi-Fi.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
@@ -130,7 +141,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.50.0 são 160 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.50.0 são 218 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -145,6 +156,8 @@ scripts/network/       cooperação no Wi-Fi
 scripts/character/     personagens, ritual e atributos
 scripts/procedural/    vila, arredores e masmorra
 scripts/alchemy/       alquimia e inventário
+scripts/fishing/       pesca
+scripts/shops/         venda e cozinha
 scripts/combat/        combate, poderes, bênçãos e especializações
 scripts/companions/    Primordiais
 scripts/quests/        missões e diálogos

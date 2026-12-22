@@ -1,0 +1,127 @@
+{
+ "destino": {
+  "png": "assets/ui/resultados/",
+  "wav": "assets/audio/resultados/"
+ },
+ "situacao": "provisório; a arte final mantém nomes e tamanhos",
+ "imagens": {
+  "rank_s.png": {
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "nota": "quadros 0 a 7 revelam a letra; parar no 7"
+  },
+  "rank_a.png": {
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "nota": "quadros 0 a 7 revelam a letra; parar no 7"
+  },
+  "rank_b.png": {
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "nota": "quadros 0 a 7 revelam a letra; parar no 7"
+  },
+  "rank_c.png": {
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "nota": "quadros 0 a 7 revelam a letra; parar no 7"
+  },
+  "rank_d.png": {
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 8,
+   "fps": 12,
+   "nota": "quadros 0 a 7 revelam a letra; parar no 7"
+  },
+  "estrela.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 2,
+   "ordem": [
+    "cheia",
+    "vazia"
+   ]
+  },
+  "selo_recorde.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 4,
+   "fps": 8
+  },
+  "icones_estatisticas.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 12,
+   "ordem": [
+    "tempo",
+    "andares",
+    "salas",
+    "inimigos",
+    "chefes",
+    "dano_causado",
+    "dano_recebido",
+    "esquivas",
+    "poderes",
+    "reanimacoes",
+    "quedas",
+    "cura"
+   ]
+  },
+  "particulas_rank.png": {
+   "quadro": [
+    8,
+    8
+   ],
+   "quadros": 4,
+   "fps": 8,
+   "linhas": [
+    "s",
+    "a",
+    "b",
+    "c",
+    "d",
+    "interrompida"
+   ]
+  }
+ },
+ "sons": {
+  "rank_s.wav": "revelação S",
+  "rank_a.wav": "revelação A",
+  "rank_b.wav": "revelação B",
+  "rank_c.wav": "revelação C",
+  "rank_d.wav": "revelação D",
+  "interrompida.wav": "derrota ou abandono",
+  "novo_recorde.wav": "selo de recorde",
+  "contagem.wav": "cada passo da contagem de pontos",
+  "impacto.wav": "quadro 2 da letra"
+ },
+ "reaproveitar": [
+  "assets/ui/janela.tres",
+  "CharacterComposer.portrait()",
+  "assets/ui/icone_moedas.png",
+  "assets/ui/carregamento/fundo_masmorra.png"
+ ]
+}

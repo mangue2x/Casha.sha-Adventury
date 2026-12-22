@@ -214,7 +214,7 @@ func test_boss_attacks_and_gets_angry() -> void:
 func test_quest_from_start_to_companion() -> void:
 	var pid := _enter()
 	var quests := _mod("quests")
-	check("Dona Zefinha" in quests.objective(pid), "sem objetivo inicial")
+	check("Seu Toin" in quests.objective(pid), "sem objetivo inicial")
 	check_eq(_send(pid, "companions.bond").get("error"), "quest_required")
 	_talk(pid, [0, 2, 0, 0])  # comida, precisa de ajuda, aceitar, já volto
 	check_eq(quests.current_step(pid, "ultimo_cuscuz").get("id"), "raizes")
@@ -253,7 +253,7 @@ func test_quest_from_start_to_companion() -> void:
 	check(quests.is_done(pid, "ultimo_cuscuz"), "missão não terminou")
 	check_eq(_mod("alchemy").count(pid, "flor_dourada"), before + 4)
 	check_eq(_sheet(pid).journal.memories.size(), 1)
-	check_eq(quests.objective(pid), "")
+	check("Seu Toin" in quests.objective(pid), "a missão terminada continua como objetivo")
 	_talk(pid, [0])
 	check_eq(_mod("alchemy").count(pid, "flor_dourada"), before + 4, "recompensa repetida")
 	# Passa pelo save sem perder nada.
@@ -308,6 +308,10 @@ func test_scene_plays_the_dungeon() -> void:
 	scene._process(0.016)
 	_put(pid, _mod("world").map.exits.masmorra)
 	scene.interact()
+	check(scene.dialogue is ExpeditionPanel, "a entrada não abriu a escolha")
+	scene._process(0.016)
+	check_eq(_mod("world").map.area, "arredores", "entrou sem escolher")
+	scene.dialogue.chosen.emit("ruinas_antigas")
 	scene._process(0.016)
 	check(_mod("world").map is DungeonMap, "não entrou nas ruínas")
 	_put(pid, _room("tesouro").rect.get_center())

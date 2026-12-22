@@ -9,8 +9,8 @@ Mudança incompatível = incrementar versão + migração + teste.
 |---|---|---|
 | `GAME_VERSION` | "0.50.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 2 | Formato de save muda (exige migração em `save_migrations.gd`) |
-| `GENERATOR_VERSION` | 2 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 1 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
+| `PROTOCOL_VERSION` | 4 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -59,6 +59,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | balance.json | 03 | Fórmulas de atributos, experiência e origem |
 | classes.json | 03 | 9 classes por par de atributos (§4) |
 | regions.json | 04 | 10 regiões, elemento, desafio, origem, chefe (§7, §16) |
+| expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe e pasta da arte |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
 | enemies.json | 06 | Criaturas e comportamentos |
@@ -106,7 +107,9 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.skills` guarda os pontos livres (`points`) e os aprimoramentos (`levels`); fichas antigas ganham o campo ao carregar.
+`journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
 `journal.reputation` (opcional) guarda a reputação por região.
+Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.
 A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
 `identity.lineage` é o personagem escolhido e `identity.race`, o corpo usado no sprite.
 A seção `identity` é gravada **uma única vez** pelo Módulo 03 e nunca reescrita.

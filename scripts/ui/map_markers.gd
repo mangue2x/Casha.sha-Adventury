@@ -1,0 +1,177 @@
+class_name MapMarkers
+extends RefCounted
+## Módulo 09 — decide o que aparece por cima do mapa. Só lê o mundo, o combate e
+## as missões; nunca muda nada.
+##
+## Lugares: {kind, cell, label}. Pessoas: {kind, position, facing}.
+
+## Áreas ligadas entre si. Região nova: acrescente aqui as áreas dela.
+const LINKS := {"vila": ["arredores"], "arredores": ["vila", "masmorra"], "masmorra": ["arredores"]}
+const TITLES := {"vila": "Vila", "arredores": "Arredores", "masmorra": "Ruínas"}
+## Saída -> [ícone, nome]. Uma saída sem linha aqui usa o ícone comum.
+const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", "Saída para os arredores"],
+	"vila": ["saida", "Caminho da vila"], "masmorra": ["masmorra", "Entrada das ruínas"],
+	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
+	"retorno": ["portal", "Portal para a vila"]}
+const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso"}
+## Sala de luta -> [ícone, nome].
+const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
+const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
+const GIVER_AREA := "vila"
+
+
+## Lugares descobertos e, por último, os marcadores de missão do jogador.
+static func fixed(player_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var map: VillageMap = _mod("world").map
+	if map == null:
+		return out
+	var explored: int = _mod("world").explored
+	for id: String in map.exits:
+		var look: Array = EXITS.get(id, ["saida", id.capitalize()])
+		if map is DungeonMap and id == "arredores":
+			look = ["entrada", "Entrada das ruínas"]
+		out.append(_marker(look[0], map.exits[id], look[1]))
+	for id: String in map.npcs:
+		var npc := DataRegistry.get_def("npcs", id)
+		out.append(_marker(npc_kind(npc), map.npcs[id], npc.name))
+	for cell: Vector2i in map.landmarks:
+		out.append(_marker("ponto", cell, map.landmarks[cell]))
+	for cell: Vector2i in map.features:
+		var feature: Dictionary = map.features[cell]
+		if FEATURES.has(feature.kind) and not feature.used:
+			out.append(_marker(feature.kind, cell, FEATURES[feature.kind]))
+	if map is DungeonMap:
+		for room in (map as DungeonMap).rooms:
+			if FIGHTS.has(room.kind) and not room.cleared:
+				out.append(_marker(FIGHTS[room.kind][0], room.rect.get_center(), FIGHTS[room.kind][1]))
+	out.assign(out.filter(func(m: Dictionary) -> bool: return MapDiscovery.is_seen(map, explored, m.cell)))
+	for entry: Dictionary in _mod("quests").tracked(player_id):
+		var quest := DataRegistry.get_def("quests", entry.quest)
+		for cell: Vector2i in _quest_cells(entry, quest):
+			out.append(_marker(quest_kind(entry), cell, quest.name))
+	return out
+
+
+## Jogadores do mapa. O dono do mapa vem por último, para ficar por cima.
+static func people(player_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var world := _mod("world")
+	for pid: String in world.player_ids():
+		var a: Dictionary = world.actor(pid)
+		var mine: bool = pid == player_id
+		var kind := "jogador" if mine else "aliado"
+		if not mine and _mod("combat").player(pid).get("down", false):
+			kind = "caido"
+		var entry := {"kind": kind, "position": a.position, "facing": a.get("facing", "down") if kind != "caido" else "up"}
+		if mine:
+			out.append(entry)
+		else:
+			out.push_front(entry)
+	return out
+
+
+static func npc_kind(npc: Dictionary) -> String:
+	return "comerciante" if npc.get("role", "") == "comerciante" else "morador"
+
+
+static func quest_kind(entry: Dictionary) -> String:
+	match entry.state:
+		"disponivel":
+			return "disponivel"
+		"pronta":
+			return "entrega"
+	return "objetivo" if entry.main else "secundaria"
+
+
+## Próxima área no caminho entre duas, ou "" se não houver caminho.
+static func next_area(from: String, to: String) -> String:
+	var first := {}  # área -> primeiro passo que leva a ela
+	var queue: Array = [from]
+	while not queue.is_empty():
+		var area: String = queue.pop_front()
+		for next: String in LINKS.get(area, []):
+			if next != from and not first.has(next):
+				first[next] = first.get(area, next)
+				queue.append(next)
+	return first.get(to, "")
+
+
+## Células a destacar no mapa atual: o próprio objetivo ou as saídas até ele.
+static func _quest_cells(entry: Dictionary, quest: Dictionary) -> Array:
+	var world := _mod("world")
+	var map: VillageMap = world.map
+	var area := _quest_area(entry)
+	if area != map.area:
+		var next := next_area(map.area, area)
+		return map.exits.keys().filter(func(id: String) -> bool: return world.EXIT_AREAS.get(id, id) == next) \
+			.map(func(id: String) -> Vector2i: return map.exits[id])
+	if entry.state != "ativa":
+		return [map.npcs[quest.giver]] if map.npcs.has(quest.giver) else []
+	var step: Dictionary = entry.step
+	match step.kind:
+		"visitar":
+			return step.targets.filter(func(id: String) -> bool: return id not in entry.seen and map.places.has(id)) \
+				.map(func(id: String) -> Vector2i: return map.places[id])
+		"conversar":
+			return step.targets.filter(func(id: String) -> bool: return id not in entry.seen and map.npcs.has(id)) \
+				.map(func(id: String) -> Vector2i: return map.npcs[id])
+		"pescar":
+			return _fishing_cells(map)
+		"entregar":
+			if DataRegistry.has_def("fish", step.item):
+				return _fishing_cells(map)
+			return map.resources.keys().filter(func(cell: Vector2i) -> bool:
+				return map.resources[cell] == step.item and _mod("alchemy").is_grown(cell))
+		"derrotar":
+			return _boss_cells(map as DungeonMap) if map is DungeonMap else []
+		"vincular":
+			return _spirit_cells(map, step.species)
+	return []
+
+
+static func _quest_area(entry: Dictionary) -> String:
+	if entry.state != "ativa":
+		return GIVER_AREA
+	var step: Dictionary = entry.step
+	if step.kind in ["visitar", "conversar", "pescar"] or (step.kind == "entregar" and DataRegistry.has_def("fish", step.item)):
+		return "vila"
+	if step.kind == "chegar":
+		return step.area
+	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":
+		return "masmorra"
+	var map: VillageMap = _mod("world").map
+	if step.kind == "vincular" and not _spirit_cells(map, step.species).is_empty():
+		return map.area
+	return "arredores"
+
+
+static func _fishing_cells(map: VillageMap) -> Array:
+	return map.fishing.map(func(spot: Array) -> Vector2i: return spot[0])
+
+
+## O Primordial só entra no mapa depois que o módulo dele o coloca lá.
+static func _spirit_cells(map: VillageMap, species: String) -> Array:
+	return map.features.keys().filter(func(cell: Vector2i) -> bool:
+		var feature: Dictionary = map.features[cell]
+		return feature.kind == "primordial" and feature.species == species and not feature.used)
+
+
+## A sala do chefe só é apontada quando o grupo já conhece a porta dela. As
+## missões pedem o chefe das Ruínas Antigas, que não está nas expedições.
+static func _boss_cells(map: DungeonMap) -> Array:
+	if map.expedition != "":
+		return []
+	for i in map.rooms.size():
+		if map.rooms[i].kind == "chefe" and not map.rooms[i].cleared \
+				and MapDiscovery.room_state(map, _mod("world").explored, i) != MapDiscovery.HIDDEN:
+			return [map.rooms[i].rect.get_center()]
+	return []
+
+
+static func _marker(kind: String, cell: Vector2i, label: String) -> Dictionary:
+	return {"kind": kind, "cell": cell, "label": label}
+
+
+static func _mod(id: String) -> GameModule:
+	return ModuleRegistry.get_module(id)

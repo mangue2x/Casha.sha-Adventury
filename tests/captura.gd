@@ -54,13 +54,58 @@ func _ready() -> void:
 	scene.show_specs()
 	await _shot("especializacoes_ok")
 	scene.free()
-	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
+	scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
+	add_child(scene)
 	await _shot("vila")
+	await _map_shot("mapa_vila")
+	scene._camera.zoom = Vector2.ONE * 360.0 / (VillageMap.VILLAGE_SIZE.y * VillageMap.TILE)
+	scene._hud.hide()
+	await _shot("vila_inteira")
+	scene._camera.zoom = Vector2(2, 2)
+	scene._hud.show()
 	var combat := ModuleRegistry.get_module("combat")
 	var world := ModuleRegistry.get_module("world")
 	var pid := GameSession.local_player_id
+	for id: String in world.map.places:
+		world.actor(pid).position = VillageMap.center_of(world.map.places[id])
+		await _shot("vila_" + id)
+	world.actor(pid).position = VillageMap.center_of(VillageMap.NPC_CELLS.seu_tonho + Vector2i.DOWN)
+	for i in 2:  # na segunda conversa, as perguntas sobre a vila
+		scene.interact()
+		scene.choose(1 if i == 1 else 0)
+		if i == 0:
+			scene.choose(1)
+			scene.choose(0)
+	await _shot("vila_toin")
+	scene._close_dialogue()
+	world.actor(pid).position = VillageMap.center_of(VillageMap.PIER.end - Vector2i.ONE)
+	await _shot("vila_pier")
+	var fishing := ModuleRegistry.get_module("fishing")
+	ModuleRegistry.get_module("alchemy").add_item(pid, "vara_de_pesca", 1)
+	fishing.casts[pid] = {"phase": "esperar", "left": 9.0, "spot": 0, "fish": "", "fresh": true, "kept": true, "tease": false,
+		"from": world.actor(pid).position}
+	await _shot("pesca_esperar")
+	fishing.casts[pid].merge({"phase": "fisgar", "left": 9.0}, true)
+	await _shot("pesca_fisgar")
+	for fish in DataRegistry.list_ids("fish"):
+		ModuleRegistry.get_module("alchemy").add_item(pid, fish, 2)
+	ModuleRegistry.get_module("character").sheet(pid).journal["fish"] = {"piabinha": 4, "tilapia": 2, "peixe_luminoso": 1}
+	fishing.casts[pid].merge({"phase": "mostrar", "left": 1.5, "fish": "peixe_luminoso"}, true)
+	await _shot("pesca_captura")
+	fishing.casts.clear()
+	scene.open_inventory()
+	for tab: String in ["peixes", "comidas"]:
+		scene.inventory.show_tab(tab)
+		await _shot("bolsa_" + tab)
+	scene.inventory.close()
+	scene.enter_place("cabana_pesca")
+	await _shot("balcao_vender")
+	scene.inventory.show_tab("Cozinhar")
+	await _shot("balcao_cozinhar")
+	scene.inventory.close()
 	world.travel_to("arredores")
 	await _shot("arredores")
+	await _map_shot("mapa_arredores")
 	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))
 	combat._hurt_player(pid, 1, combat.player(pid).max_shield + 1.0, "")
 	await _shot("combate")
@@ -138,7 +183,59 @@ func _ready() -> void:
 	(get_child(0) as Node).open_skills()
 	((get_child(0) as Node).inventory as SkillsPanel).show_tab("bonus")
 	await _shot("habilidades_expedicao")
+	(get_child(0) as Node).inventory.close()
+	var rooms: Array = (world.map as DungeonMap).rooms
+	for i in rooms.size() - 2:
+		world.actor(pid).position = VillageMap.center_of(rooms[i].rect.position)  # no canto, a luta não começa
+		world.tick(0.0)
+		if i % 2 == 1:
+			world.map.open_room(rooms[i])
+	await _shot("masmorra")
+	await _map_shot("mapa_masmorra")
+	for room in rooms:
+		if room.kind == "chefe":
+			world.actor(pid).position = VillageMap.center_of(room.rect.position + Vector2i(2, 5))
+	await _shot("minimapa_combate")
+	combat.blessings.reset()
+	await _shoot_expeditions(world, combat, pid)
 	get_tree().quit()
+
+
+func _map_shot(title: String) -> void:
+	var scene: Node = get_child(-1)
+	scene.open_map()
+	await _shot(title)
+	scene._close_map()
+
+
+func _shoot_expeditions(world: GameModule, combat: GameModule, pid: String) -> void:
+	world.travel_to("arredores")
+	await _shot("volta")
+	world.place(pid, VillageMap.center_of(world.map.exits.masmorra))
+	var scene: Node = get_child(-1)
+	scene.interact()
+	scene.dialogue.select("ruinas_fumaca")
+	await _shot("expedicoes")
+	scene.dialogue.chosen.emit("ruinas_fumaca")
+	await _shot("expedicao_entrada")
+	scene.interact()
+	for id: String in ["ruinas_fumaca", "masmorra_fios", "templo_gosma"]:
+		for number: int in [1, 2, 3]:
+			world.start_expedition(id, 7)
+			if number > 1:
+				world._open_floor(id, number)
+			combat.tick(0.0)
+			var last: Dictionary = (world.map as DungeonMap).rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+			world.actor(pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 1))
+			combat.tick(0.0)
+			combat.player(pid).grace = 1.0e6
+			await _shot("%s_%d" % [id, number])
+			for eid: String in last.enemies:
+				combat.companion_hit(pid, eid, 1.0e6, "")
+			combat.tick(0.0)
+			combat.blessings.reset()
+			world.actor(pid).position += Vector2(28, 0)
+			await _shot("%s_%d_vencido" % [id, number])
 
 
 func _shot(title: String) -> void:

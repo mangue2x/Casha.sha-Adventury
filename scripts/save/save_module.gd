@@ -21,6 +21,8 @@ func setup() -> void:
 	EventBus.player_leveled_up.connect(func(pid: String, _level: int) -> void: _checkpoint_for(pid))
 	EventBus.skills_changed.connect(_checkpoint_for)
 	EventBus.quest_updated.connect(func(_quest: String, _state: String) -> void: checkpoint())
+	# Adiado: a conclusão precisa estar na ficha antes de gravar.
+	EventBus.expedition_completed.connect(func(pid: String, _id: String) -> void: _checkpoint_for(pid), CONNECT_DEFERRED)
 	EventBus.companion_bonded.connect(func(pid: String, _species: String) -> void: _checkpoint_for(pid))
 	EventBus.region_entered.connect(func(pid: String, _region: String) -> void: _checkpoint_for(pid))
 
@@ -37,6 +39,7 @@ func open_campaign(campaign_id: String) -> Dictionary:
 
 func close_campaign() -> void:
 	campaign = {}
+	ModuleRegistry.get_module("world").load_discoveries({})
 	GameSession.campaign_id = ""
 	_character().unload_all()
 
@@ -46,6 +49,9 @@ func checkpoint() -> Error:
 	if campaign.is_empty() or not GameSession.is_authority():
 		return ERR_UNCONFIGURED
 	ModuleRegistry.get_module("world").store_locations()
+	if not campaign.get("regions") is Dictionary:
+		campaign["regions"] = {}
+	ModuleRegistry.get_module("world").store_discoveries(campaign.regions)
 	var players: Array = []
 	for pid: String in campaign.participants:
 		var s: Dictionary = _character().sheet(pid)
@@ -74,6 +80,7 @@ func _activate(result: Dictionary) -> Dictionary:
 		return result
 	_character().unload_all()
 	campaign = result.campaign
+	ModuleRegistry.get_module("world").load_discoveries(campaign.get("regions"))
 	GameSession.campaign_id = campaign.campaign_id
 	_character().load_sheet(result.player)
 	return result

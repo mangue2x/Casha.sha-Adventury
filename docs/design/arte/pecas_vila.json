@@ -1,0 +1,830 @@
+{
+ "grade": 16,
+ "nota": "porta: primeira e última coluna de quadros. bloqueia: [coluna, linha, largura, altura] em quadros a partir do canto superior esquerdo; o que sobra em cima fica na frente de quem passa atrás. Base do desenho na última linha.",
+ "pecas": {
+  "torres/torre_ludgreen.png": {
+   "quadro": [
+    64,
+    112
+   ],
+   "quadros": 1,
+   "porta": [
+    1,
+    2
+   ],
+   "bloqueia": [
+    0,
+    4,
+    4,
+    3
+   ],
+   "tamanho": [
+    64,
+    112
+   ],
+   "destino": "assets/vila/torre_ludgreen.png"
+  },
+  "torres/torre_piratobas.png": {
+   "quadro": [
+    64,
+    112
+   ],
+   "quadros": 1,
+   "porta": [
+    1,
+    2
+   ],
+   "bloqueia": [
+    0,
+    4,
+    4,
+    3
+   ],
+   "tamanho": [
+    64,
+    112
+   ],
+   "destino": "assets/vila/torre_piratobas.png"
+  },
+  "torres/torre_nobre.png": {
+   "quadro": [
+    64,
+    112
+   ],
+   "quadros": 1,
+   "porta": [
+    1,
+    2
+   ],
+   "bloqueia": [
+    0,
+    4,
+    4,
+    3
+   ],
+   "tamanho": [
+    64,
+    112
+   ],
+   "destino": "assets/vila/torre_nobre.png"
+  },
+  "oficinas/ferraria.png": {
+   "quadro": [
+    80,
+    64
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "porta": [
+    3,
+    3
+   ],
+   "bloqueia": [
+    0,
+    1,
+    5,
+    3
+   ],
+   "tamanho": [
+    320,
+    64
+   ],
+   "destino": "assets/vila/ferraria.png"
+  },
+  "oficinas/laboratorio.png": {
+   "quadro": [
+    80,
+    64
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "porta": [
+    1,
+    1
+   ],
+   "bloqueia": [
+    0,
+    1,
+    5,
+    3
+   ],
+   "tamanho": [
+    320,
+    64
+   ],
+   "destino": "assets/vila/laboratorio.png"
+  },
+  "oficinas/bigorna.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "bloqueia": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/bigorna.png"
+  },
+  "oficinas/faiscas.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "fps": 12,
+   "tamanho": [
+    64,
+    16
+   ],
+   "destino": "assets/vila/faiscas.png"
+  },
+  "casas/casa_zefinha.png": {
+   "quadro": [
+    64,
+    64
+   ],
+   "quadros": 1,
+   "porta": [
+    1,
+    1
+   ],
+   "bloqueia": [
+    0,
+    1,
+    4,
+    3
+   ],
+   "tamanho": [
+    64,
+    64
+   ],
+   "destino": "assets/vila/casa_zefinha.png"
+  },
+  "casas/mercado.png": {
+   "quadro": [
+    80,
+    64
+   ],
+   "quadros": 1,
+   "porta": [
+    2,
+    2
+   ],
+   "bloqueia": [
+    0,
+    1,
+    5,
+    3
+   ],
+   "tamanho": [
+    80,
+    64
+   ],
+   "destino": "assets/vila/mercado.png"
+  },
+  "casas/armazem.png": {
+   "quadro": [
+    80,
+    48
+   ],
+   "quadros": 1,
+   "porta": [
+    2,
+    2
+   ],
+   "bloqueia": [
+    0,
+    1,
+    5,
+    2
+   ],
+   "tamanho": [
+    80,
+    48
+   ],
+   "destino": "assets/vila/armazem.png"
+  },
+  "casas/cabana_pesca.png": {
+   "quadro": [
+    48,
+    48
+   ],
+   "quadros": 1,
+   "porta": [
+    1,
+    1
+   ],
+   "bloqueia": [
+    0,
+    1,
+    3,
+    2
+   ],
+   "tamanho": [
+    48,
+    48
+   ],
+   "destino": "assets/vila/cabana_pesca.png"
+  },
+  "casas/fumaca_chamine.png": {
+   "quadro": [
+    16,
+    24
+   ],
+   "quadros": 4,
+   "fps": 5,
+   "tamanho": [
+    64,
+    24
+   ],
+   "destino": "assets/vila/fumaca_chamine.png"
+  },
+  "praca/monumento.png": {
+   "quadro": [
+    48,
+    64
+   ],
+   "quadros": 1,
+   "bloqueia": [
+    0,
+    2,
+    3,
+    2
+   ],
+   "tamanho": [
+    48,
+    64
+   ],
+   "destino": "assets/vila/monumento.png"
+  },
+  "praca/lanterna.png": {
+   "quadro": [
+    16,
+    32
+   ],
+   "quadros": 2,
+   "fps": 3,
+   "bloqueia": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "tamanho": [
+    32,
+    32
+   ],
+   "destino": "assets/vila/lanterna.png"
+  },
+  "praca/banco.png": {
+   "quadro": [
+    32,
+    16
+   ],
+   "quadros": 1,
+   "bloqueia": [
+    0,
+    0,
+    2,
+    1
+   ],
+   "tamanho": [
+    32,
+    16
+   ],
+   "destino": "assets/vila/banco.png"
+  },
+  "praca/portao_arredores.png": {
+   "quadro": [
+    64,
+    48
+   ],
+   "quadros": 1,
+   "bloqueia": [
+    [
+     0,
+     2,
+     1,
+     1
+    ],
+    [
+     3,
+     2,
+     1,
+     1
+    ]
+   ],
+   "tamanho": [
+    64,
+    48
+   ],
+   "destino": "assets/vila/portao_arredores.png"
+  },
+  "praca/cerca.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "bloqueia": "todas menos aberta",
+   "ordem": [
+    "horizontal",
+    "vertical",
+    "poste",
+    "aberta"
+   ],
+   "tamanho": [
+    64,
+    16
+   ],
+   "destino": "assets/vila/cerca.png"
+  },
+  "praca/horta.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "ordem": [
+    "cenoura",
+    "alface",
+    "tomate",
+    "milho"
+   ],
+   "tamanho": [
+    64,
+    16
+   ],
+   "destino": "assets/vila/horta.png"
+  },
+  "praca/detalhes.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 7,
+   "bloqueia": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "ordem": [
+    "arbusto",
+    "arbusto_florido",
+    "pedra",
+    "pedras",
+    "toco",
+    "barril",
+    "caixote"
+   ],
+   "tamanho": [
+    112,
+    16
+   ],
+   "destino": "assets/vila/detalhes.png"
+  },
+  "praca/boneco_treino.png": {
+   "quadro": [
+    16,
+    32
+   ],
+   "quadros": 2,
+   "bloqueia": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "ordem": [
+    "parado",
+    "atingido"
+   ],
+   "tamanho": [
+    32,
+    32
+   ],
+   "destino": "assets/vila/boneco_treino.png"
+  },
+  "praca/suporte_armas.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 1,
+   "bloqueia": [
+    0,
+    1,
+    2,
+    1
+   ],
+   "tamanho": [
+    32,
+    32
+   ],
+   "destino": "assets/vila/suporte_armas.png"
+  },
+  "praca/espantalho.png": {
+   "quadro": [
+    16,
+    32
+   ],
+   "quadros": 1,
+   "bloqueia": [
+    0,
+    1,
+    1,
+    1
+   ],
+   "tamanho": [
+    16,
+    32
+   ],
+   "destino": "assets/vila/espantalho.png"
+  },
+  "pesca/lago.png": {
+   "quadro": [
+    32,
+    48
+   ],
+   "quadros": 4,
+   "fps": 4,
+   "montar": "montar_terreno.py gera 64x752, igual a agua.png das regiões",
+   "tamanho": [
+    128,
+    48
+   ],
+   "destino": "assets/vila/pesca/lago.png"
+  },
+  "pesca/pier.png": {
+   "quadro": [
+    48,
+    32
+   ],
+   "quadros": 1,
+   "andavel": true,
+   "tamanho": [
+    48,
+    32
+   ],
+   "destino": "assets/vila/pesca/pier.png"
+  },
+  "pesca/plantas_lago.png": {
+   "quadro": [
+    16,
+    32
+   ],
+   "quadros": 4,
+   "ordem": [
+    "vitoria_regia",
+    "vitoria_regia_flor",
+    "junco",
+    "pedra_na_agua"
+   ],
+   "tamanho": [
+    64,
+    32
+   ],
+   "destino": "assets/vila/pesca/plantas_lago.png"
+  },
+  "pesca/sombra_peixe.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "tamanho": [
+    64,
+    16
+   ],
+   "destino": "assets/vila/pesca/sombra_peixe.png"
+  },
+  "pesca/vara_icone.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/pesca/vara_icone.png"
+  },
+  "pesca/vara.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 12,
+   "ordem": {
+    "lancar": [
+     0,
+     3
+    ],
+    "esperar": [
+     4,
+     5
+    ],
+    "fisgar": [
+     6,
+     7
+    ],
+    "recolher": [
+     8,
+     11
+    ]
+   },
+   "cabo": [
+    10,
+    16
+   ],
+   "tamanho": [
+    384,
+    32
+   ],
+   "destino": "assets/vila/pesca/vara.png"
+  },
+  "pesca/boia.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 6,
+   "ordem": {
+    "flutuar": [
+     0,
+     1
+    ],
+    "beliscar": [
+     2,
+     3
+    ],
+    "afundar": [
+     4,
+     4
+    ],
+    "respingo": [
+     5,
+     5
+    ]
+   },
+   "tamanho": [
+    96,
+    16
+   ],
+   "destino": "assets/vila/pesca/boia.png"
+  },
+  "pesca/captura.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 6,
+   "fps": 12,
+   "tamanho": [
+    192,
+    32
+   ],
+   "destino": "assets/vila/pesca/captura.png"
+  },
+  "pesca/piabinha.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/pesca/piabinha.png"
+  },
+  "pesca/tilapia.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/pesca/tilapia.png"
+  },
+  "pesca/cara_dourado.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/pesca/cara_dourado.png"
+  },
+  "pesca/traira_sombria.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/pesca/traira_sombria.png"
+  },
+  "pesca/peixe_luminoso.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/vila/pesca/peixe_luminoso.png"
+  },
+  "moradores/ferreiro.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 6,
+   "linhas": 4,
+   "tamanho": [
+    96,
+    64
+   ],
+   "destino": "assets/characters/npcs/ferreiro.png"
+  },
+  "moradores/alquimista.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 6,
+   "linhas": 4,
+   "tamanho": [
+    96,
+    64
+   ],
+   "destino": "assets/characters/npcs/alquimista.png"
+  },
+  "moradores/pescador.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 6,
+   "linhas": 4,
+   "tamanho": [
+    96,
+    64
+   ],
+   "destino": "assets/characters/npcs/pescador.png"
+  },
+  "moradores/mercador.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 6,
+   "linhas": 4,
+   "tamanho": [
+    96,
+    64
+   ],
+   "destino": "assets/characters/npcs/mercador.png"
+  },
+  "moradores/ferreiro_martelando.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "tamanho": [
+    64,
+    16
+   ],
+   "destino": "assets/characters/npcs/ferreiro_martelando.png"
+  },
+  "moradores/alquimista_mexendo.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "fps": 4,
+   "tamanho": [
+    64,
+    16
+   ],
+   "destino": "assets/characters/npcs/alquimista_mexendo.png"
+  },
+  "moradores/pescador_pescando.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 4,
+   "fps": 3,
+   "tamanho": [
+    128,
+    32
+   ],
+   "destino": "assets/characters/npcs/pescador_pescando.png"
+  },
+  "moradores/marcadores_mapa.png": {
+   "quadro": [
+    8,
+    8
+   ],
+   "quadros": 5,
+   "ordem": [
+    "pesca",
+    "ferraria",
+    "alquimia",
+    "comercio",
+    "torre"
+   ],
+   "tamanho": [
+    40,
+    8
+   ],
+   "destino": "assets/ui/minimapa/marcadores_mapa.png"
+  },
+  "comidas/piabinha_frita.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/foods/piabinha_frita.png"
+  },
+  "comidas/caldo_de_tilapia.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/foods/caldo_de_tilapia.png"
+  },
+  "comidas/cara_assado.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/foods/cara_assado.png"
+  },
+  "comidas/traira_na_brasa.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/foods/traira_na_brasa.png"
+  },
+  "comidas/sopa_luminosa.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    16,
+    16
+   ],
+   "destino": "assets/foods/sopa_luminosa.png"
+  }
+ }
+}

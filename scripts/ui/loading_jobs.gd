@@ -1,0 +1,88 @@
+class_name LoadingJobs
+extends RefCounted
+## Módulo 09 — monta as trocas que o jogo pede ao Transitions: o que carregar,
+## em que ordem e com qual tema. Uma área nova só precisa de uma entrada em
+## data/loading.json; um andar novo da masmorra é um mapa novo e já passa por aqui.
+
+const LOBBY := "res://scenes/menus/abertura.tscn"
+const VILLAGE := "res://scenes/world/vila.tscn"
+const AREA_PREFIX := {"vila": "Vila de ", "arredores": "Arredores de ", "masmorra": "Ruínas de "}
+const WAIT_FRIEND := "Esperando o outro jogador..."
+## Montagem da cena de exploração, em métodos de village_scene.gd.
+const STAGE := ["clear_stage", "_build_ground", "_build_objects", "finish_stage", "check_spawn", ["arrive", WAIT_FRIEND]]
+const VILLAGE_ENTRY := ["enter_world", "build_interface"] + STAGE
+
+
+## Do salão para o mundo. O amigo já sabe em que mapa o anfitrião está.
+static func to_world(owner: Node, region: String, map: VillageMap = null) -> Dictionary:
+	var area := "vila" if map == null else map.area
+	return {"owner": owner, "scene": VILLAGE, "entry": VILLAGE_ENTRY, "theme": theme_for(region, area),
+		"title": title_for(region, area, map), "resources": area_art(region, area, map)}
+
+
+static func to_lobby(owner: Node) -> Dictionary:
+	return {"owner": owner, "scene": LOBBY, "theme": "salao", "title": "Salão da Casha", "resources": lobby_art(),
+		"valid": func() -> bool: return true}
+
+
+## Mudança de mapa sem trocar de cena.
+static func to_area(owner: Node, map: VillageMap) -> Dictionary:
+	return {"owner": owner, "entry": STAGE, "steps": [], "theme": theme_for(map.region_id, map.area),
+		"title": title_for(map.region_id, map.area, map), "resources": area_art(map.region_id, map.area, map)}
+
+
+static func theme_for(region: String, area: String) -> String:
+	if area == "masmorra":
+		return "masmorra"
+	if DataRegistry.has_def("loading", region):
+		return region
+	return area if DataRegistry.has_def("loading", area) else "vila"
+
+
+static func title_for(region: String, area: String, map: VillageMap = null) -> String:
+	var dungeon := map as DungeonMap
+	if dungeon != null and dungeon.expedition != "":
+		return "%s, andar %d" % [dungeon.definition().name, dungeon.floor_number]
+	var name := str(DataRegistry.get_def("regions", region).get("name", region))
+	return name if theme_for(region, area) == region else AREA_PREFIX.get(area, "") + name
+
+
+static func area_art(region: String, area: String, map: VillageMap = null) -> PackedStringArray:
+	var out := _folder("res://assets/tilesets/%s/" % region)
+	out.append("res://assets/lobby/portal.png")
+	if area == "vila":
+		out.append_array(_folder("res://assets/vila/"))
+		out.append_array(_folder("res://assets/vila/pesca/"))
+	else:
+		for folder: String in ["creatures", "effects", "ingredients", "weapons/ataque", "weapons/projeteis"]:
+			out.append_array(_folder("res://assets/%s/" % folder))
+	var dungeon := map as DungeonMap
+	if dungeon != null and dungeon.expedition != "":
+		out.append_array(_folder("res://assets/masmorras/comum/"))
+		out.append_array(_folder("res://assets/masmorras/%s/" % dungeon.definition().art))
+	return out
+
+
+static func lobby_art() -> PackedStringArray:
+	var out := PackedStringArray()
+	for layer: String in ["corpo", "traje", "cabelo", "extra"]:
+		out.append_array(_folder("res://assets/lobby/elenco/%s/" % layer))
+	return out
+
+
+static func ritual_art() -> PackedStringArray:
+	var out := PackedStringArray()
+	for id in DataRegistry.list_ids("lineages"):
+		for path: String in ["res://assets/characters/%s.png" % id, "res://assets/characters/%s_retrato.png" % id]:
+			if ResourceLoader.exists(path):
+				out.append(path)
+	return out
+
+
+## Texturas e tiles de uma pasta, também no jogo exportado.
+static func _folder(path: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for file in ResourceLoader.list_directory(path):
+		if file.get_extension() in ["png", "tres"]:
+			out.append(path + file)
+	return out

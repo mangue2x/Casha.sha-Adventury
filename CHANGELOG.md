@@ -12,6 +12,82 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - O anfitrião valida cada evolução e grava na hora, também a do amigo.
 - Pendente: balancear os valores ([EVOLUCAO.md](docs/design/EVOLUCAO.md)) e trocar os ícones provisórios.
 
+## v0.41.0 — Tudo junto na main
+
+- Junta na `main` o minimapa (v0.22.0), a vila com pesca (v0.23.0 a v0.25.0), as expedições (v0.30.0) e as telas de carregamento (v0.40.0), mais as artes dos resultados das expedições.
+- O mapa mostra a vila nova inteira e aponta torres, moradores, lago e portão das missões novas.
+- Cada andar das expedições começa por explorar. O mapa mostra o nome da expedição, o andar, a escada e o portal de volta.
+- Descer a escada também passa pela tela de carregamento, com o nome da expedição e o andar.
+- Correção: no cooperativo, o amigo podia ficar preso na tela de carregamento quando um dos aparelhos engasgava.
+- O teste de fumaça conta os 12 módulos.
+- `PROTOCOL_VERSION` 4: os dois aparelhos precisam da v0.41.0. As campanhas antigas abrem sem migração.
+- Limitação: torres, ferraria, mercado e armazém ainda só avisam que não abriram.
+
+## v0.40.0 — Telas de carregamento e transições
+
+- Tela de carregamento com logo, fundo do destino, barra e porcentagem reais, nome do lugar, o seu personagem andando, partículas e uma dica. Aparece ao criar e abrir campanha, entrar na vila, nos arredores e nas Ruínas, conectar a um amigo e voltar ao salão.
+- Não há espera artificial: em aparelho rápido a tela passa depressa.
+- Mudar de sala dentro da masmorra dá só um escurecimento curto, sem parar o jogo.
+- Comandos de andar e lutar ficam bloqueados durante a troca, e um toque duplo não dispara duas trocas.
+- A posição inicial é conferida: ninguém começa dentro de uma parede.
+- No cooperativo, o mundo espera os dois carregarem. Quem passa de 15 s sai do mundo e volta quando terminar. Conexão parada por 30 s volta ao salão com aviso, e dá para cancelar.
+- O protocolo de rede mudou: os dois precisam da v0.40.0.
+- Os oito outros destinos (de Woodlist Old Town a Itaseaca) já têm tema em `data/loading.json`, mas os lugares ainda não existem. Os andares da masmorra também estão só preparados.
+- Limitação: os fundos são cores lisas provisórias em `assets/ui/carregamento/`. Trocar o arquivo pelo mesmo nome basta.
+- Testes: seis novos na suíte e um roteiro com todas as trocas (`tests/transicoes.tscn`), sozinho e em dupla no mesmo PC com Windows. Falta testar em Android e iPhone.
+
+## v0.30.0 — Expedições de três andares
+
+- A entrada das ruínas abre a escolha de expedições, com dificuldade, chefe, andares e quantas vezes cada uma foi concluída.
+- Três expedições novas: Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com nove criaturas, três subchefes e três chefes.
+- Cada expedição tem três andares sorteados por uma seed do anfitrião: Exploração, Desafio e Confronto final. O segundo termina no subchefe. No terceiro, a sala antes do chefe é de descanso.
+- A escada aparece ao vencer a última sala do andar. Vida, escudo, recargas e bênçãos seguem para o andar de baixo. Ninguém desce com um aliado caído.
+- Vencer o chefe abre o baú e um portal direto para a vila. Sair pela entrada pede confirmação.
+- As bênçãos continuam a cada duas salas de luta, e o fim do segundo andar sempre dá uma.
+- A masmorra de um andar da campanha virou as Ruínas Antigas, com o Obelisco Rabugento. O Último Cuscuz segue igual.
+- Limitações: a arte é provisória. Os chefes novos ainda lutam como o Obelisco, sem os golpes próprios. Faltam salas secretas, comerciante, armadilhas, recompensas próprias e a barra de vida do chefe. Os números ainda não foram ajustados jogando.
+- O protocolo de rede foi para 3, então os dois aparelhos precisam desta versão.
+
+## v0.25.0 — Vila nova, etapa 3: pesca
+
+- Quatro pontos de pesca no lago, marcados pela água borbulhando. Lance, espere a boia afundar e puxe na hora; andar larga a vara. Os amigos na sala veem a linha uns dos outros.
+- Cinco peixes: Piabinha, Tilápia, Cará Dourado, Traíra Sombria e Peixe Luminoso. Quanto mais raro, menor o tempo para puxar. Números em `data/fish.json`.
+- A vara vem da missão Linha e Anzol, do Pescador. A Peixada de Sexta, da Dona Zefinha, pede tilápias.
+- A bolsa ganhou o registro de peixes e as comidas. A cabana do pescador compra peixe e tem fogareiro: cinco receitas, com cura e um efeito leve que não ocupa a vaga dos elixires.
+- Módulos novos: `fishing` e `shops`. Os itens da bolsa agora podem vir de ingredientes, peixes, comidas e ferramentas.
+- O aviso de interação foi para a esquerda da tela, fora dos botões de toque.
+- Limitação: arte provisória na pesca (`assets/vila/pesca`) e nas comidas (`assets/foods`).
+
+## v0.24.0 — Vila nova, etapa 2: conversas e missões
+
+- Seu Toin apresenta a vila e responde sobre os moradores, as três torres, os arredores e dá dicas.
+- Missões novas: a de boas-vindas e a dos arredores, com o Seu Toin, e a da horta, com a Dona Zefinha. O Último Cuscuz continua igual.
+- As missões agora aceitam visitar um lugar, conversar com alguém, chegar a uma área e vencer uma quantidade de inimigos. Uma missão pode depender de outra (`requires`).
+- O quadro da vila mostra as duas primeiras missões abertas.
+
+## v0.23.0 — Vila nova, etapa 1: o mapa
+
+- A vila passou de 48x32 para 60x40 quadros, com desenho fixo: praça com monumento, ruas, floresta fechada em volta e portão para os arredores. A semente da campanha muda as árvores e os enfeites soltos.
+- Três torres (Artur Ludgreen, Nobre e Piratobas), ferraria, laboratório, mercado, armazém, casa da Dona Zefinha, cabana de pesca, três casas, horta comunitária, campo de treinamento e lago com píer.
+- Toda porta responde. A do laboratório abre a bancada de poções; as torres, a ferraria, o mercado e o armazém avisam que ainda não abriram.
+- Moradores novos: ferreiro, alquimista, mercador e pescador. Seu Tonho agora se chama Seu Toin; o id `seu_tonho` é o mesmo.
+- Os bonecos de treino mostram o dano e a cadência da arma equipada. Quem passa atrás de uma construção continua visível.
+- Os estabelecimentos ficam em `data/places.json`. A arte é provisória, em `assets/vila`, nos nomes e tamanhos finais (`tools/sprites/gen_vila.py`).
+- `GENERATOR_VERSION` 3: arredores e masmorras mudam de desenho. Quem salvou num ponto que virou parede ou mata aparece perto do portal.
+- Limitação: os desafios das torres ainda não existem.
+
+## v0.22.0 — Minimapa
+
+- Minimapa no canto superior direito, abaixo das poções, na vila, nos arredores e nas ruínas. Tocar nele ou apertar M abre o mapa grande, com legenda, missão, exploração e pontos descobertos.
+- Nas ruínas, as salas aparecem conforme a exploração: cinza escuro (descoberta), cinza claro (visitada) e verde (concluída). Contorno dourado na sala atual e vermelho na sala em combate, com as portas fechadas em vermelho. O que uma sala guarda só aparece depois da visita.
+- Na vila e nos arredores, o mapa usa as cores da própria região e escurece o que falta explorar.
+- Marcadores de missão por jogador: missão nova, objetivo, entrega e secundária. Se o objetivo fica em outra área, a saída que leva até ele é destacada. O mapa só lê as missões, nunca avança etapas.
+- No cooperativo, o aliado aparece em verde, ou com um X quando cai, e as descobertas são do grupo. O mapa grande pausa só quem joga sozinho.
+- As descobertas da vila e dos arredores ficam na campanha, em `regions`. Campanhas antigas abrem sem migração, com o mapa por explorar. As das ruínas valem só para aquela expedição.
+- Pronto para o que vier: `landmarks` no mapa marca pontos de interesse, e `"role": "comerciante"` em `npcs.json` marca comerciantes. Ainda não existe nenhum dos dois no jogo.
+- Limitações: ainda não foi testado em celular de verdade. Não há missão secundária no jogo, então o diamante azul só foi conferido nos testes.
+- Testes: `tests/unit/test_minimap.gd`.
+
 ## v0.21.0 — Ícones das passivas
 
 - As sete passivas têm ícone próprio, na ficha e na escolha do Personalizável. Os poderes também mostram o ícone nessa escolha.

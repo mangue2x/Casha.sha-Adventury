@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "category": "expeditions",
+  "owner_agent": 4,
+  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. O primeiro andar usa só as duas primeiras criaturas.",
+  "entries": [
+    {
+      "id": "ruinas_antigas",
+      "name": "Ruínas Antigas",
+      "text": "Onde o Obelisco Rabugento reclama do barulho desde sempre.",
+      "stars": 1,
+      "floors": 1,
+      "art": "",
+      "enemies": [],
+      "subboss": "",
+      "boss": "obelisco",
+      "classic": true
+    },
+    {
+      "id": "ruinas_fumaca",
+      "name": "Ruínas da Fumaça",
+      "text": "Pedra escura, carvão e uma névoa que disse que já voltava.",
+      "stars": 1,
+      "floors": 3,
+      "art": "ruinas_fumaca",
+      "enemies": [
+        "fumacito",
+        "carvoaldo",
+        "corvo_nebuloso"
+      ],
+      "subboss": "seu_neblino",
+      "boss": "renato"
+    },
+    {
+      "id": "masmorra_fios",
+      "name": "Masmorra dos Fios",
+      "text": "Cristais roxos e fios encantados. Tem cabelo até na sopa.",
+      "stars": 1,
+      "floors": 3,
+      "art": "masmorra_fios",
+      "enemies": [
+        "cabeludo",
+        "marionete_rita",
+        "tapaldo"
+      ],
+      "subboss": "dona_trancuda",
+      "boss": "rita"
+    },
+    {
+      "id": "templo_gosma",
+      "name": "Templo da Gosma",
+      "text": "Cipó, banana e um chão que ninguém teve coragem de limpar.",
+      "stars": 1,
+      "floors": 3,
+      "art": "templo_gosma",
+      "enemies": [
+        "bananildo",
+        "seboso",
+        "mucacao"
+      ],
+      "subboss": "gorilson",
+      "boss": "malucaca"
+    }
+  ]
+}

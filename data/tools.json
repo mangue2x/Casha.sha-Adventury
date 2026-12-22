@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "category": "tools",
+  "owner_agent": 5,
+  "note": "Itens que não se gastam. icon é o caminho em assets.",
+  "entries": [
+    {
+      "id": "vara_de_pesca",
+      "name": "Vara de Pesca",
+      "text": "Emprestada para sempre pelo Pescador.",
+      "icon": "vila/pesca/vara_icone"
+    }
+  ]
+}

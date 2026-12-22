@@ -1,0 +1,198 @@
+{
+ "destino": "assets/ui/carregamento/",
+ "tela": "fundo de 848x480 centralizado e cortado pela tela; o jogo usa 640x360 com aspecto expand (840x360 em 21:9, 640x480 em 4:3)",
+ "logo": "reaproveitar assets/inicio/logo.png em escala 0.25",
+ "caminhada": "reaproveitar a animação de andar para a direita da folha do próprio jogador",
+ "conexao": "reaproveitar assets/inicio/piratobas.png até existir fundo próprio",
+ "pecas": {
+  "barra.png": {
+   "tamanho": [
+    240,
+    16
+   ],
+   "quadro": [
+    240,
+    16
+   ]
+  },
+  "preenchimento.png": {
+   "tamanho": [
+    232,
+    8
+   ],
+   "quadro": [
+    232,
+    8
+   ],
+   "encaixe": [
+    4,
+    4
+   ]
+  },
+  "particulas.png": {
+   "tamanho": [
+    32,
+    64
+   ],
+   "quadro": [
+    8,
+    8
+   ],
+   "linhas": [
+    "folha",
+    "poeira",
+    "fagulha",
+    "espuma",
+    "confete",
+    "raio",
+    "luz_primordial",
+    "nevoa"
+   ],
+   "quadros": 4,
+   "fps": 6
+  },
+  "fundo_vila.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "folha",
+   "situacao": "existe",
+   "opaco": true
+  },
+  "fundo_arredores.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "poeira",
+   "situacao": "existe",
+   "opaco": true
+  },
+  "fundo_masmorra.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "fagulha",
+   "situacao": "existe",
+   "opaco": true
+  },
+  "fundo_tarabajira.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "nevoa",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_woodlist_old_town.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "poeira",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_ingaratus.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "folha",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_consetion.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "espuma",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_ohbela_city.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "confete",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_hellcity.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "raio",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_jangateros.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "nevoa",
+   "situacao": "sem_mapa",
+   "opaco": true
+  },
+  "fundo_itaseaca.png": {
+   "tamanho": [
+    848,
+    480
+   ],
+   "quadro": [
+    848,
+    480
+   ],
+   "particula": "luz_primordial",
+   "situacao": "sem_mapa",
+   "opaco": true
+  }
+ }
+}

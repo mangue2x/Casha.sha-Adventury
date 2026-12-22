@@ -17,6 +17,7 @@ const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são proces
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
 const ATTACK_ANIM := 0.3
+const ELITE_LEVELS := 3         # níveis a mais do elite de uma expedição
 const INSTINCT_TIME := 4.0
 const INSTINCT_MAX := 3
 ## Sem Alcoolismo para atirar, a arma vira porrete: fraca, mas ninguém trava.
@@ -41,7 +42,7 @@ func _init() -> void:
 	id = "combat"
 	agent = 6
 	title = "Combate e inimigos"
-	version = "0.20.0"
+	version = "0.30.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "alchemy", "world"]
 
@@ -128,19 +129,31 @@ func tick(delta: float) -> void:
 
 
 func _enter_map(map: VillageMap) -> void:
+	var onward := map is DungeonMap and (map as DungeonMap).follows(_map)
 	_map = map
 	enemies.clear()
 	shots.clear()
 	_impacts.clear()
-	_players.clear()
-	_powers.reset()
-	blessings.reset()
 	specs.reset()
+	if onward:
+		_keep_players()
+	else:
+		_players.clear()
+		_powers.reset()
+		blessings.reset()
 	var types := _types_for(map.area)
 	for i in map.enemy_cells.size():
 		var cell: Vector2i = map.enemy_cells[i]
 		var level := 1 + int((WildMap.ENTRY_CELL.x - cell.x) / 16.0)
 		spawn_enemy(types[i % types.size()], VillageMap.center_of(cell), level)
+
+
+## De um andar para o outro ficam vida, escudo, recargas e bênçãos; só se perde
+## o que apontava para o mapa antigo.
+func _keep_players() -> void:
+	for pid: String in _players:
+		_players[pid].merge({"target": "", "attack_left": 0.0, "combo": 0, "helping": false, "help_time": 0.0,
+			"zone": _world().actor(pid).get("position", Vector2.ZERO)}, true)
 
 
 func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
@@ -204,8 +217,19 @@ func _tick_rooms() -> void:
 					break
 		elif room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
 			dungeon.open_room(room)
-			blessings.room_cleared()
+			_room_won(dungeon, room)
 			notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
+
+
+func _room_won(dungeon: DungeonMap, room: Dictionary) -> void:
+	if room.kind == "chefe":
+		for pid: String in _players:
+			EventBus.expedition_completed.emit(pid, dungeon.expedition if dungeon.expedition != "" else "ruinas_antigas")
+		if dungeon.expedition != "":
+			return  # a expedição acabou, e uma bênção agora não serviria
+	blessings.room_cleared()
+	if room.kind == "subchefe":
+		blessings.floor_cleared()
 
 
 ## Fecha a sala com o grupo inteiro dentro e solta as criaturas.
@@ -217,19 +241,31 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	dungeon.close_room(room)
 	var level := 1 + int(room.depth / 2.0)
 	var center := VillageMap.center_of(room.rect.get_center())
-	match room.kind:
-		"chefe":
-			room.enemies.append(spawn_enemy("obelisco", center, 1 + int(_party_level() / 5.0)))
-			notice(center, DataRegistry.get_def("enemies", "obelisco").name)
-		"elite":
-			room.enemies.append(spawn_enemy("golem", _spot_in(room), level))
-			_fill_room(room, 1, level)
-		_:
-			_fill_room(room, 3 + mini(1, int(room.depth / 3.0)), level)
-
-
-func _fill_room(room: Dictionary, amount: int, level: int) -> void:
 	var types := _types_for("masmorra")
+	var elite := "golem"
+	var elite_level := level
+	var def := dungeon.definition()
+	if not def.is_empty():
+		# O primeiro andar apresenta a masmorra com menos variedade.
+		types = def.enemies.slice(0, 2) if dungeon.floor_number == 1 else def.enemies
+		level = dungeon.floor_number + int(room.depth / 3.0)
+		elite = types[rng.randi_range(0, types.size() - 1)]
+		elite_level = level + ELITE_LEVELS
+	match room.kind:
+		"chefe", "subchefe":
+			var boss: String = def.get("boss" if room.kind == "chefe" else "subboss", "obelisco")
+			room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
+			notice(center, DataRegistry.get_def("enemies", boss).name)
+		"elite":
+			room.enemies.append(spawn_enemy(elite, _spot_in(room), elite_level))
+			_fill_room(room, 1, level, types)
+			if not def.is_empty():
+				notice(center, "Elite: %s!" % DataRegistry.get_def("enemies", elite).name)
+		_:
+			_fill_room(room, 3 + mini(1, int(room.depth / 3.0)), level, types)
+
+
+func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void:
 	for i in amount:
 		room.enemies.append(spawn_enemy(types[rng.randi_range(0, types.size() - 1)], _spot_in(room), level))
 

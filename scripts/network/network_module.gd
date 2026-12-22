@@ -8,6 +8,7 @@ extends GameModule
 ##   cliente: hello {game, proto, gen, player_id}, intent {intent}
 ##   host: welcome {host}, refuse {reason}, sheet {sheet}, area {area},
 ##         result {seq, result}, events {list}, state {...} (20 por segundo)
+## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
 signal changed
 
@@ -149,9 +150,9 @@ func tick(delta: float) -> void:
 		_state_wait -= delta
 		if _state_wait <= 0.0:
 			_state_wait = STATE_INTERVAL
-			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area,
+			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(),
 				"actors": _world().net_state(), "combat": _combat().net_state(),
-				"alchemy": _alchemy().net_state(), "companions": _companions().net_state()}, false)
+				"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "fishing": _fishing().net_state()}, false)
 	elif state == State.ONLINE:
 		_combat().events.append_array(_events)
 		_events.clear()
@@ -244,6 +245,9 @@ func _greet(from: int, hello: Dictionary) -> void:
 		return
 	GameSession.forget_player(pid)
 	_players[from] = pid
+	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
+	# o amigo pode ficar preso na tela de carregamento.
+	_peer.get_peer(from).throttle_configure(5000, 2, 0)
 	_sent[from] = {"area": null, "sheets": {}}
 	_sync_sheets(from)
 	_sync_area(from)
@@ -324,10 +328,12 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			# Um estado do mapa anterior pode chegar depois do mapa novo.
 			var map: VillageMap = _world().map
 			if map != null and packet.area == map.area and packet.seed == _world().map_seed:
+				_world().net_hold(packet.hold)
 				_world().net_apply(packet.actors)
 				_combat().net_apply(packet.combat)
 				_alchemy().net_apply(packet.alchemy)
 				_companions().net_apply(packet.companions)
+				_fishing().net_apply(packet.fishing)
 
 
 # --- Envio
@@ -365,6 +371,10 @@ func _combat() -> GameModule:
 
 func _alchemy() -> GameModule:
 	return ModuleRegistry.get_module("alchemy")
+
+
+func _fishing() -> GameModule:
+	return ModuleRegistry.get_module("fishing")
 
 
 func _companions() -> GameModule:

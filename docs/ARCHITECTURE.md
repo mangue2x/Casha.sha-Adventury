@@ -39,7 +39,8 @@ Base: GDD V1.2 §9 e §10.
 | `DataRegistry` | scripts/core/data_registry.gd | Carrega e valida `data/*.json`; consulta por ID |
 | `SaveManager` | scripts/save/save_manager.gd | Envelope versionado, gravação atômica, backup, migração |
 | `GameSession` | scripts/core/game_session.gd | Modo (SOLO/HOST/CLIENT), `player_id` local, roteamento de intenções |
-| `ModuleRegistry` | scripts/core/module_registry.gd | Carrega os 10 módulos, ordena por dependência, roda self-tests |
+| `ModuleRegistry` | scripts/core/module_registry.gd | Carrega os módulos, ordena por dependência, roda self-tests |
+| `Transitions` | scripts/core/transitions.gd | Troca de cena e de área: tela de carregamento, etapas por quadro, bloqueio de comandos |
 
 ### Módulos
 
@@ -53,6 +54,8 @@ estende `GameModule` e está listado em `ModuleRegistry.MANIFEST`.
 | character | 03 | scripts/character | core |
 | world | 04 | scripts/procedural | core, character |
 | alchemy | 05 | scripts/alchemy | core, character |
+| fishing | — | scripts/fishing | core, character, world, alchemy |
+| shops | — | scripts/shops | core, character, world, alchemy |
 | combat | 06 | scripts/combat | core, character, alchemy, world |
 | quests | 08 | scripts/quests | core, character, world |
 | companions | 07 | scripts/companions | core, combat, quests |

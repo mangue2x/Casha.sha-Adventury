@@ -1,0 +1,309 @@
+extends Node
+## Percorre as trocas de tela no jogo de verdade, quadro a quadro. Uso:
+##   godot --headless --path . res://tests/transicoes.tscn -- --papel=solo
+##   ... --papel=anfitriao   e, em outro processo com outra pasta de saves,
+##   ... --papel=amigo       para o cooperativo no mesmo computador
+## Com --fotos=/pasta (sem --headless) salva uma imagem de cada tela.
+## Sai com 0 se tudo deu certo.
+
+const LIMIT_MS := 55000
+
+var _role := "solo"
+var _photos := ""
+var _problems := PackedStringArray()
+var _was_busy := false
+var _shot := false
+var _last_progress := 0.0
+var _slowest := 0.0
+var _count := 0
+var _title := ""
+var _frame_start := 0
+@onready var _world: GameModule = ModuleRegistry.get_module("world")
+@onready var _network: GameModule = ModuleRegistry.get_module("network")
+@onready var _combat: GameModule = ModuleRegistry.get_module("combat")
+@onready var _pid: String = GameSession.local_player_id
+
+
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--papel="):
+			_role = arg.trim_prefix("--papel=")
+		elif arg.begins_with("--fotos="):
+			_photos = arg.trim_prefix("--fotos=")
+	if get_parent() == get_tree().root and get_tree().current_scene == self:
+		# Sai do lugar de cena atual para sobreviver às trocas.
+		var driver := Node.new()
+		driver.name = "Roteiro"
+		driver.set_script(get_script())
+		get_tree().root.add_child.call_deferred(driver)
+		get_tree().change_scene_to_file.call_deferred(LoadingJobs.LOBBY)
+		return
+	await _until(func() -> bool: return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY, "abertura")
+	await call("_play_" + _role)
+	_finish()
+
+
+## Vigia cada quadro de todas as trocas.
+func _process(_delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	var spent := (now - _frame_start) / 1000.0
+	_frame_start = now
+	if Time.get_ticks_msec() > LIMIT_MS:
+		_problems.append("tempo esgotado, rede %s" % _network.State.keys()[_network.state])
+		_finish()
+		return
+	if Transitions.busy:
+		if not _was_busy:
+			_shot = false
+			_last_progress = 0.0
+			_slowest = 0.0
+			_count += 1
+		else:
+			_slowest = maxf(_slowest, spent)
+		if Transitions.progress < _last_progress and Transitions.progress > 0.0:  # zero é outra troca emendada
+			_problems.append("progresso andou para trás")
+		_last_progress = Transitions.progress
+		_title = Transitions._screen._place.text
+		if _photos != "" and not _shot and Transitions._screen.visible and Transitions._black.modulate.a < 0.02:
+			_shot = true
+			_photo("carregando_%02d" % _count)
+	elif _was_busy:
+		print("TROCA %-28s quadro mais longo %3d ms, fim em %d%%" % [_title, _slowest, roundi(_last_progress * 100)])
+		if Transitions._black.modulate.a > 0.01 or Transitions._screen.visible:
+			_problems.append("tela coberta depois de " + _title)
+	_was_busy = Transitions.busy
+
+
+func _scene() -> Node:
+	return get_tree().current_scene
+
+
+func _photo(title: String) -> void:
+	if _photos != "":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [_photos, _role, title])
+
+
+func _check(ok: bool, text: String) -> void:
+	if not ok:
+		_problems.append(text)
+		print("FALHA ", text)
+
+
+func _until(done: Callable, what: String) -> void:
+	while not done.call():
+		if not _problems.is_empty() and Time.get_ticks_msec() > LIMIT_MS:
+			return
+		if not is_inside_tree():
+			return
+		await get_tree().process_frame
+	print("OK    ", what)
+
+
+func _settled(what: String) -> void:
+	await get_tree().process_frame
+	await _until(func() -> bool: return not Transitions.busy and not _world.waiting(), what)
+	await get_tree().process_frame
+
+
+func _create(lineage: String, name: String) -> void:
+	GameSession.request("character.perform_ritual", {"name": name, "lineage": lineage}, func(r: Dictionary) -> void:
+		_check(r.ok, "ritual"))
+	await _until(func() -> bool: return ModuleRegistry.get_module("character").has_character(_pid), "personagem")
+	_scene().show_origin()
+	_scene().enter_lobby()
+
+
+func _go_through_portal() -> void:
+	_scene().player_pos = _scene().PORTAL_POS + Vector2(0, 30)
+	_scene().interact()
+	_scene().interact()  # toque duplo
+
+
+## Encosta numa saída, usa e tenta mexer durante a troca.
+func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.exits[exit])
+	_scene().interact()
+	if exit == "masmorra":
+		_check(_scene().dialogue is ExpeditionPanel, "não abriu a escolha da expedição")
+		_scene().dialogue.chosen.emit(expedition)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var stick := InputEventKey.new()
+	stick.physical_keycode = KEY_A
+	stick.pressed = true
+	Input.parse_input_event(stick)
+	Input.action_press("dodge")
+	await _until(func() -> bool: return Transitions.busy and Transitions.progress > 0.9, "carregou")
+	var a: Dictionary = _world.actor(_pid)
+	_check(a.dir == Vector2.ZERO and a.dodge_left <= 0.0, "andou durante a troca")
+	Input.action_release("dodge")
+	stick = stick.duplicate()
+	stick.pressed = false
+	Input.parse_input_event(stick)
+	await _settled("chegou em " + str(_world.map.area))
+	_check_area()
+
+
+func _check_area() -> void:
+	var views := _scene().find_children("*", "AnimatedSprite2D", true, false).filter(func(n: Node) -> bool:
+		return n is PlayerView and not n.is_queued_for_deletion())
+	_check(views.size() == _world.player_ids().size(), "%d personagens para %d jogadores" % [views.size(), _world.player_ids().size()])
+	_check(get_tree().root.get_children().filter(func(n: Node) -> bool: return n.scene_file_path != "").size() == 1, "cena em dobro")
+	for pid: String in _world.player_ids():
+		_check(_world.map.is_free(VillageMap.cell_of(_world.actor(pid).position)), "jogador dentro da parede")
+	_photo("area_%02d" % _count)
+
+
+func _play_solo() -> void:
+	_photo("titulo")
+	_scene().create_campaign()
+	_scene().create_campaign()  # toque duplo
+	await _settled("nova aventura")
+	var cid: String = ModuleRegistry.get_module("save").campaign.campaign_id
+	await _create("taroba", "Tonho")
+	_go_through_portal()
+	await _settled("vila")
+	_check(_scene().scene_file_path == LoadingJobs.VILLAGE, "não entrou na vila")
+	_check_area()
+	ModuleRegistry.get_module("character").sheet(_pid).progression.coins = 7
+	await _leave_by("arredores")
+	await _leave_by("masmorra")
+	# De uma sala para outra: escurece por um instante, sem parar o jogo.
+	var rooms: Array = (_world.map as DungeonMap).rooms
+	for i in rooms.size():
+		if i > 0 and rooms[i].kind not in DungeonMap.FIGHTS:
+			_world.actor(_pid).position = VillageMap.center_of(rooms[i].rect.position + Vector2i(1, 1))
+			break
+	await _until(func() -> bool: return Transitions._black.modulate.a > 0.3, "escureceu entre salas")
+	_check(not Transitions.busy, "a passagem de sala parou o jogo")
+	await _until(func() -> bool: return Transitions._black.modulate.a < 0.01, "clareou")
+	await _leave_by("arredores")
+	await _leave_by("masmorra", "ruinas_fumaca")
+	await _clear_floor()
+	await _leave_by("descer")
+	_check((_world.map as DungeonMap).floor_number == 2, "não desceu a escada")
+	_combat.player(_pid).grace = 0.0
+	_combat._hurt_player(_pid, 1, 1.0e6, "")
+	_scene().recover()
+	await _settled("acordou na vila")
+	_check(_world.map.area == "vila", "não voltou à vila")
+	_check_area()
+	# Um lugar salvo dentro de uma casa não prende ninguém.
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.casa_zefinha + Vector2i.UP)
+	_check(not _world._fits(_world.actor(_pid).position), "a casa não bloqueia")
+	_world.check_spawns()
+	_check(_world._fits(_world.actor(_pid).position), "posição inválida aceita")
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.exits.salao)
+	_scene().interact()
+	await _settled("salão")
+	_check(_scene().scene_file_path == LoadingJobs.LOBBY and _scene().lobby, "não voltou ao salão")
+	# Uma cena que não existe não deixa a tela preta.
+	await Transitions.run({"owner": _scene(), "theme": "nenhum", "title": "Lugar nenhum", "scene": "res://nao_existe.tscn"})
+	_check(not Transitions.busy and _scene().lobby, "ficou preso depois da falha")
+	_scene().show_title()
+	_scene().open_campaign(cid)
+	await _settled("campanha aberta")
+	_check(int(ModuleRegistry.get_module("character").sheet(_pid).progression.get("coins", 0)) == 7, "perdeu progresso")
+	_go_through_portal()
+	await _settled("vila de novo")
+	_check_area()
+
+
+## Vence a última sala do andar, para a escada aparecer.
+func _clear_floor() -> void:
+	var last: Dictionary = (_world.map as DungeonMap).rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+	_combat.player(_pid).grace = 1.0e6
+	_world.actor(_pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 1))
+	await _until(func() -> bool: return not last.enemies.is_empty(), "luta da última sala")
+	for eid: String in last.enemies:
+		_combat.companion_hit(_pid, eid, 1.0e6, "")
+	await _until(func() -> bool: return _world.map.exits.has("descer"), "escada apareceu")
+	_combat.blessings.reset()  # a escolha da bênção pausa quem joga sozinho
+
+
+func _play_anfitriao() -> void:
+	_scene().create_campaign()
+	await _settled("nova aventura")
+	var cid: String = ModuleRegistry.get_module("save").campaign.campaign_id
+	await _create("clt", "Zefa")
+	_scene().host_room(cid)
+	await _settled("sala aberta")
+	_check(_network.state == _network.State.HOSTING, "sala não abriu")
+	_go_through_portal()
+	await _settled("vila")
+	await _until(func() -> bool: return _world.player_ids().size() == 2, "amigo entrou no mundo")
+	await _wait(0.5)
+	_check_area()
+	await _leave_by("arredores")
+	await _wait(0.4)
+	_check(_world.player_ids().size() == 2, "amigo ficou para trás")
+	await _leave_by("masmorra")
+	await _wait(0.4)
+	# Duas viagens seguidas: a segunda começa antes de o amigo terminar a primeira.
+	_world.travel_to("arredores")
+	await _wait(0.1)
+	_world.travel_to("masmorra")
+	await _settled("duas viagens seguidas")
+	_check_area()
+	_world.travel_to("vila")
+	await _settled("vila com o amigo")
+	_check(_world.player_ids().size() == 2 and _network.friend() != "", "amigo caiu da sala")
+	await _wait(0.5)
+	_scene().return_to_lobby()
+	await _settled("salão")
+	await _wait(1.0)
+	_check(_network.friend() != "", "amigo caiu ao voltar ao salão")
+	_go_through_portal()
+	await _settled("vila de novo")
+	await _until(func() -> bool: return _world.player_ids().size() == 2, "amigo voltou ao mundo")
+	await _wait(0.5)
+	# A sala fecha no meio de uma troca: o amigo não pode ficar preso.
+	_world.travel_to("arredores")
+	await _wait(0.1)
+	_network.close()
+
+
+func _play_amigo() -> void:
+	_scene().join_room("127.0.0.1")
+	await _settled("procurou a sala")
+	while _network.state != _network.State.ONLINE:  # o anfitrião ainda não abriu
+		await _wait(0.3)
+		_scene().join_room("127.0.0.1")
+		await _settled("procurou de novo")
+	await _create("crianca", "Tonha")
+	for visit in 2:
+		await _until(func() -> bool: return _world.map != null, "anfitrião no mundo")
+		_go_through_portal()
+		await _settled("entrei")
+		_check(not _world.actor(_pid).is_empty(), "sem personagem no mundo")
+		if visit == 0:
+			for area: String in ["arredores", "masmorra", "vila"]:
+				await _until(_is_playing_in.bind(area), area)
+				_check_area()
+		await _until(_is_in_lobby, "salão")
+	_check(_network.state == _network.State.OFF and _network.message != "", "queda sem aviso")
+	_check(_scene().framed, "deveria mostrar a tela da rede")
+	_photo("queda")
+	await _wait(0.2)
+
+
+func _is_playing_in(area: String) -> bool:
+	return _world.map != null and _world.map.area == area and not Transitions.busy and not _world.waiting() \
+		and _scene()._drawn_map == _world.map
+
+
+func _is_in_lobby() -> bool:
+	return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY and not Transitions.busy
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _finish() -> void:
+	set_process(false)
+	for problem in _problems:
+		printerr("TRANSICOES FALHA: " + problem)
+	print("TRANSICOES %s: %s, %d trocas" % [_role, "OK" if _problems.is_empty() else "FALHOU", _count])
+	get_tree().quit(0 if _problems.is_empty() else 1)

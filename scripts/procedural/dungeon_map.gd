@@ -3,17 +3,30 @@ extends VillageMap
 ## Módulo 04 — masmorra: salas ligadas por corredores numa grade de 4 x 3.
 ## Tudo que não é chão bloqueia. Salas de luta fecham as passagens até o fim
 ## do combate. Mesma região e semente geram sempre a mesma masmorra.
+## Uma expedição tem três andares, e cada andar é um mapa destes.
 
 const GRID := Vector2i(4, 3)
 const BLOCK := Vector2i(12, 10)
 const MIN_ROOMS := 7
 const MAX_ROOMS := 10
 const MIN_BOSS_DEPTH := 3
-const FIGHTS := ["combate", "elite", "chefe"]
+const FIGHTS := ["combate", "elite", "subchefe", "chefe"]
+const FLOOR_NAMES := ["Exploração", "Desafio", "Confronto final"]
+## Salas de cada andar, além da entrada. "last" fica sempre no fim do caminho, e
+## "extra" sorteia uma sala a mais. No último andar, a sala antes do chefe é de
+## descanso.
+const FLOORS: Array[Dictionary] = [
+	{"last": "combate", "rooms": ["tesouro", "combate", "combate", "combate"], "extra": ["tesouro", "descanso"]},
+	{"last": "subchefe", "rooms": ["tesouro", "descanso", "elite", "combate", "combate"], "extra": ["tesouro", "descanso"]},
+	{"last": "chefe", "rooms": ["tesouro", "elite", "combate", "combate"], "extra": []},
+]
 const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
-## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies}.
+## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies, last}.
 var rooms: Array[Dictionary] = []
+## Id em expeditions.json. Vazio na masmorra de um andar da campanha.
+var expedition := ""
+var floor_number := 1
 
 
 static func generate(region: String, world_seed: int) -> VillageMap:
@@ -30,6 +43,34 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	return m
 
 
+## Um andar de uma expedição. Não depende da região em que o grupo está.
+static func generate_floor(region: String, id: String, number: int, floor_seed: int) -> DungeonMap:
+	var m := DungeonMap.new()
+	m.region_id = region
+	m.area = "masmorra"
+	m.npcs = {}
+	m.expedition = id
+	m.floor_number = number
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("expedicao|%s|%d|%d|%d" % [id, number, floor_seed, Schema.GENERATOR_VERSION])
+	while not m._plan_floor(rng, FLOORS[number - 1]):
+		pass
+	m._carve(rng)
+	m._furnish()
+	return m
+
+
+## Definição da expedição, ou vazio na masmorra da campanha.
+func definition() -> Dictionary:
+	return {} if expedition == "" else DataRegistry.get_def("expeditions", expedition)
+
+
+## true se este andar continua a expedição do mapa anterior.
+func follows(before: VillageMap) -> bool:
+	var above := before as DungeonMap
+	return above != null and expedition != "" and above.expedition == expedition and floor_number == above.floor_number + 1
+
+
 func is_cleared(kind: String) -> bool:
 	return rooms.any(func(r: Dictionary) -> bool: return r.kind == kind and r.cleared)
 
@@ -40,22 +81,25 @@ func close_room(room: Dictionary) -> void:
 		blocked[cell] = true
 
 
-## Sala vencida. A do chefe ganha um baú e uma saída direta.
+## Sala vencida. A do chefe ganha um baú e uma saída direta; a última dos outros
+## andares, a escada.
 func open_room(room: Dictionary) -> void:
 	room.closed = false
 	room.cleared = true
 	for cell: Vector2i in room.doors:
 		blocked.erase(cell)
 	if room.kind == "chefe":
-		exits["atalho"] = room.rect.position + Vector2i(1, 1)
+		exits["atalho" if expedition == "" else "retorno"] = room.rect.position + Vector2i(1, 1)
 		features[room.rect.end - Vector2i(2, 2)] = {"kind": "bau", "used": false}
+	elif room.last:
+		exits["descer"] = room.rect.get_center()
 
 
-## Sorteia as salas e as ligações. Falha se o chefe ficar perto demais.
-func _plan(rng: RandomNumberGenerator) -> bool:
+## Sorteia as salas e as ligações. Retorna a sala sem saída mais funda, ou -1
+## se todas ficarem perto demais da entrada.
+func _layout(rng: RandomNumberGenerator, amount: int) -> int:
 	rooms.clear()
 	var at := {}
-	var amount := rng.randi_range(MIN_ROOMS, MAX_ROOMS)
 	_add_room(at, Vector2i(0, rng.randi_range(0, GRID.y - 1)))
 	while rooms.size() < amount:
 		var from := rng.randi_range(0, rooms.size() - 1)
@@ -76,24 +120,55 @@ func _plan(rng: RandomNumberGenerator) -> bool:
 	for i in rooms.size():
 		if rooms[i].links.size() == 1 and rooms[i].depth >= MIN_BOSS_DEPTH and (boss < 0 or rooms[i].depth > rooms[boss].depth):
 			boss = i
+	if boss >= 0:
+		rooms[0].kind = "entrada"
+		rooms[boss].last = true
+	return boss
+
+
+func _plan(rng: RandomNumberGenerator) -> bool:
+	var boss := _layout(rng, rng.randi_range(MIN_ROOMS, MAX_ROOMS))
 	if boss < 0:
 		return false
-	rooms[0].kind = "entrada"
 	rooms[boss].kind = "chefe"
 	# As salas afastadas e sem saída ganham tesouro e descanso; uma vira elite.
-	var others: Array = range(1, rooms.size()).filter(func(i: int) -> bool: return i != boss and rooms[i].depth >= 2)
-	others.sort_custom(func(a: int, b: int) -> bool:
-		return a < b if rooms[a].links.size() == rooms[b].links.size() else rooms[a].links.size() < rooms[b].links.size())
+	var others := _by_dead_end(func(i: int) -> bool: return i != boss and rooms[i].depth >= 2)
 	for kind: String in ["tesouro", "descanso", "elite"]:
 		if not others.is_empty():
 			rooms[others.pop_front()].kind = kind
 	return true
 
 
+func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
+	var kinds: Array = plan.rooms.duplicate()
+	if not plan.extra.is_empty():
+		kinds.push_front(plan.extra[rng.randi_range(0, plan.extra.size() - 1)])
+	var ready: bool = plan.last == "chefe"
+	var last := _layout(rng, kinds.size() + (3 if ready else 2))
+	if last < 0:
+		return false
+	rooms[last].kind = plan.last
+	var before: int = rooms[last].links[0] if ready else last
+	if ready:
+		rooms[before].kind = "descanso"
+	var others := _by_dead_end(func(i: int) -> bool: return i != last and i != before)
+	for kind: String in kinds:
+		rooms[others.pop_front()].kind = kind
+	return true
+
+
+## Índices das salas aceitas, fora a entrada, com as de menos ligações antes.
+func _by_dead_end(accepts: Callable) -> Array:
+	var out: Array = range(1, rooms.size()).filter(accepts)
+	out.sort_custom(func(a: int, b: int) -> bool:
+		return a < b if rooms[a].links.size() == rooms[b].links.size() else rooms[a].links.size() < rooms[b].links.size())
+	return out
+
+
 func _add_room(at: Dictionary, spot: Vector2i) -> void:
 	at[spot] = rooms.size()
 	rooms.append({"grid": spot, "rect": Rect2i(), "kind": "combate", "depth": 0, "links": [],
-		"doors": [], "closed": false, "cleared": false, "enemies": []})
+		"doors": [], "closed": false, "cleared": false, "enemies": [], "last": false})
 
 
 func _link(a: int, b: int) -> void:
@@ -138,26 +213,28 @@ func _carve(rng: RandomNumberGenerator) -> void:
 					room.doors.append(cell)
 
 
-## Corredor de duas células que dobra na divisa entre os dois blocos.
 func _corridor(a: Dictionary, b: Dictionary) -> void:
+	for part in corridor(a, b):
+		_fill(plaza, part)
+
+
+## Corredor de duas células que dobra na divisa entre os dois blocos.
+static func corridor(a: Dictionary, b: Dictionary) -> Array[Rect2i]:
 	var from: Vector2i = a.rect.get_center()
 	var to: Vector2i = b.rect.get_center()
 	var edge := Vector2i(maxi(a.grid.x, b.grid.x), maxi(a.grid.y, b.grid.y)) * BLOCK
 	if a.grid.y == b.grid.y:
 		var x := edge.x - 1
-		_strip(from, Vector2i(x, from.y))
-		_strip(Vector2i(x, from.y), Vector2i(x, to.y))
-		_strip(Vector2i(x, to.y), to)
-	else:
-		_strip(from, Vector2i(from.x, edge.y))
-		_strip(Vector2i(from.x, edge.y), Vector2i(to.x, edge.y))
-		_strip(Vector2i(to.x, edge.y), to)
+		return [_strip(from, Vector2i(x, from.y)), _strip(Vector2i(x, from.y), Vector2i(x, to.y)),
+			_strip(Vector2i(x, to.y), to)]
+	return [_strip(from, Vector2i(from.x, edge.y)), _strip(Vector2i(from.x, edge.y), Vector2i(to.x, edge.y)),
+		_strip(Vector2i(to.x, edge.y), to)]
 
 
-func _strip(from: Vector2i, to: Vector2i) -> void:
+static func _strip(from: Vector2i, to: Vector2i) -> Rect2i:
 	var low := Vector2i(mini(from.x, to.x), mini(from.y, to.y))
 	var high := Vector2i(maxi(from.x, to.x), maxi(from.y, to.y))
-	_fill(plaza, Rect2i(low, high - low + Vector2i(2, 2)))
+	return Rect2i(low, high - low + Vector2i(2, 2))
 
 
 func _furnish() -> void:

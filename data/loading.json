@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "category": "loading",
+  "owner_agent": 9,
+  "note": "Uma entrada por destino. art: fundo de 848x480; particle: linha de assets/ui/carregamento/particulas.png; drift: deslocamento das partículas em pixels por segundo. Uma região com entrada própria usa a dela; as outras usam a de vila.",
+  "entries": [
+    {"id": "salao", "name": "Salão da Casha", "art": "res://assets/inicio/piratobas.png", "particle": "fagulha", "drift": [4, -14]},
+    {"id": "conexao", "name": "Wi-Fi Local", "art": "res://assets/inicio/piratobas.png", "particle": "espuma", "drift": [10, -6]},
+    {"id": "vila", "name": "Vila Inicial", "art": "res://assets/ui/carregamento/fundo_vila.png", "particle": "folha", "drift": [-14, 16]},
+    {"id": "arredores", "name": "Arredores", "art": "res://assets/ui/carregamento/fundo_arredores.png", "particle": "poeira", "drift": [-18, -3]},
+    {"id": "masmorra", "name": "Masmorra", "art": "res://assets/ui/carregamento/fundo_masmorra.png", "particle": "fagulha", "drift": [4, -20]},
+    {"id": "woodlist_old_town", "name": "Woodlist Old Town", "art": "res://assets/ui/carregamento/fundo_woodlist_old_town.png", "particle": "poeira", "drift": [-10, -3]},
+    {"id": "tarabajira", "name": "Tarabajira", "art": "res://assets/ui/carregamento/fundo_tarabajira.png", "particle": "nevoa", "drift": [12, 0]},
+    {"id": "ingaratus", "name": "Ingaratus", "art": "res://assets/ui/carregamento/fundo_ingaratus.png", "particle": "folha", "drift": [-10, 18]},
+    {"id": "consetion", "name": "Consetion", "art": "res://assets/ui/carregamento/fundo_consetion.png", "particle": "espuma", "drift": [16, -4]},
+    {"id": "ohbela_city", "name": "Ohbela City", "art": "res://assets/ui/carregamento/fundo_ohbela_city.png", "particle": "confete", "drift": [6, 22]},
+    {"id": "hellcity", "name": "Hellcity", "art": "res://assets/ui/carregamento/fundo_hellcity.png", "particle": "raio", "drift": [0, 24]},
+    {"id": "jangateros", "name": "Jangateros", "art": "res://assets/ui/carregamento/fundo_jangateros.png", "particle": "nevoa", "drift": [-10, 0]},
+    {"id": "itaseaca", "name": "Itaseaca", "art": "res://assets/ui/carregamento/fundo_itaseaca.png", "particle": "luz_primordial", "drift": [0, -16]}
+  ]
+}
