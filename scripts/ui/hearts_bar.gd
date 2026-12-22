@@ -5,6 +5,7 @@ extends Control
 
 const HEART := ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"]
 const SHIELD := ["1111111", "1111111", "1111111", "0111110", "0111110", "0011100"]
+const STAR := ["0001000", "1111111", "0111110", "0011100", "0111110", "1100011"]
 const PIXEL := 1.5
 const PITCH := 13.0
 const MAX_WIDTH := 220.0  # com muita vida, os símbolos se sobrepõem

@@ -32,6 +32,7 @@ const ICONS := {
 	"masmorra": ["c9c4d4", ["1010101", "1111111", "0111110", "0110110", "0100010", "0100010", "1100011"]],
 	"entrada": ["f4e7c9", ["0111110", "1100011", "1000001", "1000001", "1000001", "1000001", "1000001"]],
 	"atalho": ["7fe3e0", ["0001000", "0011100", "0111110", "1111111", "0011100", "0011100", "0011100"]],
+	"escada": ["7fe3e0", ["1100000", "1100000", "1111000", "1111000", "1111110", "1111110", "1111111"]],
 	"bau": ["e0953a", ["0000000", "0111110", "1111111", "1110111", "1110111", "1111111", "1111111"]],
 	"fonte": ["6fd0ff", ["0001000", "0011100", "0111110", "1111111", "1111111", "1111111", "0111110"]],
 	"elite": ["ff9a3c", ["1000001", "1100011", "0110110", "0011100", "0110110", "1101011", "1000001"]],
@@ -44,7 +45,7 @@ const ICONS := {
 const NAMES := {
 	"jogador": "Você", "aliado": "Aliado", "caido": "Aliado caído", "morador": "Morador",
 	"comerciante": "Comerciante", "ponto": "Ponto de interesse", "portal": "Portal", "saida": "Saída",
-	"masmorra": "Masmorra", "entrada": "Entrada", "atalho": "Atalho", "bau": "Baú",
+	"masmorra": "Masmorra", "entrada": "Entrada", "atalho": "Atalho", "escada": "Escada", "bau": "Baú",
 	"fonte": "Descanso", "elite": "Elite", "chefe": "Chefe", "disponivel": "Missão nova",
 	"objetivo": "Objetivo", "entrega": "Entregar missão", "secundaria": "Secundária",
 }

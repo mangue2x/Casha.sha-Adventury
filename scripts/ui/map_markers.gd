@@ -11,9 +11,11 @@ const TITLES := {"vila": "Vila", "arredores": "Arredores", "masmorra": "Ruínas"
 ## Saída -> [ícone, nome]. Uma saída sem linha aqui usa o ícone comum.
 const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", "Saída para os arredores"],
 	"vila": ["saida", "Caminho da vila"], "masmorra": ["masmorra", "Entrada das ruínas"],
-	"atalho": ["atalho", "Atalho para fora"]}
+	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
+	"retorno": ["portal", "Portal para a vila"]}
 const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso"}
-const FIGHTS := {"elite": "Inimigo de elite", "chefe": "Sala do chefe"}
+## Sala de luta -> [ícone, nome].
+const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
 const GIVER_AREA := "vila"
 
@@ -42,7 +44,7 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 	if map is DungeonMap:
 		for room in (map as DungeonMap).rooms:
 			if FIGHTS.has(room.kind) and not room.cleared:
-				out.append(_marker(room.kind, room.rect.get_center(), FIGHTS[room.kind]))
+				out.append(_marker(FIGHTS[room.kind][0], room.rect.get_center(), FIGHTS[room.kind][1]))
 	out.assign(out.filter(func(m: Dictionary) -> bool: return MapDiscovery.is_seen(map, explored, m.cell)))
 	for entry: Dictionary in _mod("quests").tracked(player_id):
 		var quest := DataRegistry.get_def("quests", entry.quest)
@@ -155,8 +157,11 @@ static func _spirit_cells(map: VillageMap, species: String) -> Array:
 		return feature.kind == "primordial" and feature.species == species and not feature.used)
 
 
-## A sala do chefe só é apontada quando o grupo já conhece a porta dela.
+## A sala do chefe só é apontada quando o grupo já conhece a porta dela. As
+## missões pedem o chefe das Ruínas Antigas, que não está nas expedições.
 static func _boss_cells(map: DungeonMap) -> Array:
+	if map.expedition != "":
+		return []
 	for i in map.rooms.size():
 		if map.rooms[i].kind == "chefe" and not map.rooms[i].cleared \
 				and MapDiscovery.room_state(map, _mod("world").explored, i) != MapDiscovery.HIDDEN:

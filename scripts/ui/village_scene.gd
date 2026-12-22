@@ -13,7 +13,8 @@ const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1)]
 
 const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os arredores", "vila": "Voltar para a vila",
-	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas"}
+	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas", "descer": "Descer a escada",
+	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
 const WALL := preload("res://assets/lobby/parede.png")
@@ -167,6 +168,8 @@ func _process(delta: float) -> void:
 	_toast.visible = _toast_left > 0.0
 	if (inventory != null or map_panel != null) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o inventário e o mapa pausam o jogo
+	if dialogue is ExpeditionPanel and GameSession.mode == GameSession.Mode.SOLO:
+		return  # sozinho, a escolha da expedição pausa
 	_draw_offer()
 	if offer_panel != null and GameSession.mode == GameSession.Mode.SOLO:
 		_draw_hud()
@@ -185,7 +188,7 @@ func _process(delta: float) -> void:
 		_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 		_build_stage()
 	for portal in _portals:
-		portal.frame = int(_time * 6) % 4
+		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(delta)
 	_fishing_view.refresh(delta)
@@ -259,8 +262,12 @@ func interact() -> void:
 				elif r.error == "full":
 					toast("Sua bolsa não cabe mais disso."))
 		_:
-			if target.id in _world.map.exits:
-				GameSession.request("world.travel", {"to": target.id})
+			if target.id == "masmorra":
+				_show_expeditions()
+			elif target.id == "arredores" and _expedition() != null:
+				_show_confirm("Abandonar a expedição? As bênçãos se perdem, e o grupo todo sai.", _travel.bind(target.id))
+			elif target.id in _world.map.exits:
+				_travel(target.id)
 			else:
 				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
 					if r.ok:
@@ -349,6 +356,53 @@ func _hit_dummy(dummy: Sprite2D) -> void:
 	_dummies[dummy] = 0.35
 	var w: Dictionary = _combat.weapon(_pid)
 	toast("%s: dano %s, um golpe a cada %s s" % [w.name, w.damage, w.interval])
+
+
+func _travel(to: String) -> void:
+	_close_dialogue()
+	GameSession.request("world.travel", {"to": to}, func(r: Dictionary) -> void:
+		if r.get("error") == "ally_down":
+			toast("Levante seu aliado antes de descer."))
+
+
+## O andar atual, se o grupo estiver em uma expedição.
+func _expedition() -> DungeonMap:
+	var dungeon := _world.map as DungeonMap
+	return dungeon if dungeon != null and dungeon.expedition != "" else null
+
+
+func _show_expeditions() -> void:
+	_close_dialogue()
+	_hint.text = ""
+	_touch.hide()
+	var panel := ExpeditionPanel.new()
+	panel.closed.connect(_close_dialogue)
+	panel.chosen.connect(func(id: String) -> void:
+		_close_dialogue()
+		GameSession.request("world.expedition", {"id": id}))
+	_hud.add_child(panel)
+	dialogue = panel
+
+
+## Pergunta antes de uma ação que não tem volta.
+func _show_confirm(text: String, action: Callable) -> void:
+	_close_dialogue()
+	_hint.text = ""
+	_touch.hide()
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
+	_hud.add_child(panel)
+	var box := VBoxContainer.new()
+	panel.add_child(box)
+	var label := _label(text, box)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size.x = 420
+	_menu_button("Ficar", box, _close_dialogue).grab_focus()
+	_menu_button("Abandonar", box, action)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	dialogue = panel
 
 
 ## Levantar um aliado: vale enquanto o botão ficar apertado.
@@ -509,6 +563,9 @@ func _close_defeat() -> void:
 ## Tocar numa criatura faz dela o alvo prioritário; tocar nela de novo desfaz.
 ## Toques no vazio não contam, porque os botões da direita também passam por aqui.
 func _unhandled_input(event: InputEvent) -> void:
+	if dialogue is ExpeditionPanel and event.is_action_pressed("ui_cancel"):
+		_close_dialogue()
+		return
 	if inventory != null and event.is_action_pressed("ui_cancel"):
 		inventory.close()
 		return
@@ -585,7 +642,7 @@ func _target() -> Dictionary:
 		return found
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
-		return {"id": exit, "label": EXIT_LABELS[exit]}
+		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else EXIT_LABELS[exit]}
 	var feature: Dictionary = _world.near_feature(_pid)
 	match feature.get("kind", ""):
 		"bau":
@@ -703,6 +760,9 @@ func _wall_at(cell: Vector2i, parent: Node) -> Sprite2D:
 
 
 func _build_ground() -> void:
+	if _expedition() != null:
+		ExpeditionArt.build_ground(_expedition(), _stage)
+		return
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	var tiles: TileSet = load(folder + "terrenos.tres")
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
@@ -768,15 +828,16 @@ func _build_objects() -> void:
 		_add_prop(_variant(folder + "arvore", i), _world.map.trees[i], Vector2i(2, 2))
 	_build_village()
 	_portals.clear()
-	for exit: String in _world.map.exits:
-		if exit == "arredores" and _world.map.area == "vila":
+	for id: String in _world.map.exits:
+		if id == "arredores" and _world.map.area == "vila":
 			continue  # a saída da vila é o portão de madeira
-		var cell: Vector2i = _world.map.exits[exit]
 		var portal := Sprite2D.new()
 		portal.texture = PORTAL
 		portal.hframes = 4
 		portal.offset = Vector2(0, -24)
-		portal.position = VillageMap.center_of(cell)
+		portal.position = VillageMap.center_of(_world.map.exits[id])
+		if _expedition() != null:
+			ExpeditionArt.dress_exit(portal, id)
 		_objects.add_child(portal)
 		_portals.append(portal)
 	_features.clear()
@@ -787,6 +848,8 @@ func _build_objects() -> void:
 			if room.kind in DungeonMap.FIGHTS:
 				for cell: Vector2i in room.doors:
 					_gates[cell] = _wall_at(cell, _objects)
+					if _expedition() != null:
+						_gates[cell].texture = ExpeditionArt.piece(_expedition(), "porta_fechada")
 	_plants.clear()
 	for cell: Vector2i in _world.map.resources:
 		var plant := Sprite2D.new()
@@ -1021,6 +1084,9 @@ func _draw_hud() -> void:
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
 	place = AREA_NAMES.get(_world.map.area, "") + place
+	var floor_map := _expedition()
+	if floor_map != null:
+		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
 	_objective.text = _quests.objective(_pid)
 	_info.text = "%s  Nv %d\n%s" % [sheet.identity.name, level, place]
 	var p: Dictionary = _combat.player(_pid)

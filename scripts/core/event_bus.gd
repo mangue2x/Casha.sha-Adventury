@@ -43,6 +43,7 @@ signal fish_caught(player_id: String, fish_id: String)
 signal entity_damaged(target_id: String, amount: int, element: String)
 signal entity_defeated(target_id: String, by_player_id: String)
 signal player_defeated(player_id: String)
+signal expedition_completed(player_id: String, expedition_id: String)
 
 # --- Primordiais (emissor: Módulo 07)
 signal companion_bonded(player_id: String, species_id: String)

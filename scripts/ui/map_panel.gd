@@ -69,6 +69,8 @@ func refresh(delta: float) -> void:
 		return
 	var map: VillageMap = _world.map
 	_title.text = "%s de %s" % [MapMarkers.TITLES.get(map.area, "Mapa"), DataRegistry.get_def("regions", map.region_id).name]
+	if _expedition(map) != null:
+		_title.text = "%s, andar %d" % [_expedition(map).definition().name, _expedition(map).floor_number]
 	mission.text = _mission_text()
 	var done := MapDiscovery.progress(map, _world.explored)
 	_progress.text = "%d de %d salas exploradas" % [done.x, done.y] if map is DungeonMap \
@@ -83,6 +85,11 @@ func refresh(delta: float) -> void:
 	_refresh_legend(map)
 
 
+static func _expedition(map: VillageMap) -> DungeonMap:
+	var dungeon := map as DungeonMap
+	return dungeon if dungeon != null and dungeon.expedition != "" else null
+
+
 func _mission_text() -> String:
 	var text: String = _quests.objective(view.player_id)
 	if text == "":
@@ -92,6 +99,8 @@ func _mission_text() -> String:
 
 func _refresh_legend(map: VillageMap) -> void:
 	var kinds: Array = (LEGEND_DUNGEON if map is DungeonMap else LEGEND_OPEN).duplicate()
+	if _expedition(map) != null:  # sem atalho: a saída é a escada ou, no último andar, o portal
+		kinds[kinds.find("atalho")] = "portal" if _expedition(map).floor_number == DungeonMap.FLOORS.size() else "escada"
 	for kind: String in LEGEND_FUTURE:
 		if view.places.any(func(m: Dictionary) -> bool: return m.kind == kind):
 			kinds.append(kind)

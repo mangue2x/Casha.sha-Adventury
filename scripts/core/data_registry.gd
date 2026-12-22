@@ -28,6 +28,7 @@ const REQUIRED_FIELDS := {
 	"balance": [],
 	"weapons": ["name", "description", "category", "rarity", "min_level", "kind", "stat", "damage", "cost", "strength", "range", "interval", "element", "specialties", "sprite", "muzzle", "strike_frame"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
+	"expeditions": ["name", "text", "stars", "floors", "art", "enemies", "subboss", "boss"],
 	"ingredients": ["name", "element", "text", "mods"],
 	"fish": ["name", "rarity", "weight", "window_s", "price", "text"],
 	"foods": ["name", "text", "cost", "heal_pct", "duration_s", "mods"],

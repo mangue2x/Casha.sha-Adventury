@@ -15,7 +15,7 @@ const TALK_RANGE := 30.0
 const DOOR_RANGE := 20.0
 const SAFE_CHECKPOINT := "vila"
 ## Saídas que levam a um lugar com outro nome.
-const EXIT_AREAS := {"atalho": "arredores"}
+const EXIT_AREAS := {"atalho": "arredores", "retorno": "vila"}
 
 var map: VillageMap = null
 var _actors: Dictionary = {}
@@ -25,13 +25,15 @@ var map_seed := 0
 ## O que o grupo já descobriu do mapa atual (ver MapDiscovery).
 var explored := 0
 var _known: Dictionary = {}  # região -> {área: descobertas}; a masmorra não entra
+## Semente da expedição em curso; a de cada andar sai dela.
+var expedition_seed := 0
 
 
 func _init() -> void:
 	id = "world"
 	agent = 4
 	title = "Mundo procedural"
-	version = "0.16.0"
+	version = "0.30.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -40,6 +42,7 @@ func setup() -> void:
 	GameSession.register_handler("world.input", _on_input)
 	GameSession.register_handler("world.dodge", _on_dodge)
 	GameSession.register_handler("world.travel", _on_travel)
+	GameSession.register_handler("world.expedition", _on_expedition)
 	GameSession.register_handler("world.enter", _on_enter)
 	GameSession.register_handler("world.exit", _on_exit)
 
@@ -65,6 +68,29 @@ func travel_to(area: String) -> void:
 	explored = _known_of(region, area)
 	if from_dungeon and area == "arredores":
 		map.spawn = (map as WildMap).beside_ruins(2.0)
+	_arrive()
+
+
+## Leva o grupo ao primeiro andar de uma expedição. A mesma semente refaz os
+## mesmos andares.
+func start_expedition(id: String, from_seed := randi()) -> void:
+	expedition_seed = from_seed
+	_open_floor(id, 1)
+
+
+func _open_floor(id: String, number: int) -> void:
+	store_locations()
+	map_seed = floor_seed(expedition_seed, number)
+	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed)
+	explored = 0  # cada andar começa por explorar
+	_arrive()
+
+
+static func floor_seed(from_seed: int, number: int) -> int:
+	return hash("andar|%d|%d" % [from_seed, number])
+
+
+func _arrive() -> void:
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
@@ -314,8 +340,32 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	var to := str(intent.payload.get("to", ""))
 	if to in ["", "salao"] or near_exit(intent.player_id) != to:
 		return Intent.fail("too_far")
-	travel_to(EXIT_AREAS.get(to, to))
+	if to == "descer":
+		# Quem caiu precisa ser levantado antes: ninguém desce carregado.
+		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen):
+			return Intent.fail("ally_down")
+		_open_floor((map as DungeonMap).expedition, (map as DungeonMap).floor_number + 1)
+	else:
+		travel_to(EXIT_AREAS.get(to, to))
 	return Intent.ok({"area": map.area})
+
+
+## Começa uma expedição na entrada das ruínas. A semente é sempre do host.
+func _on_expedition(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if _actors[intent.player_id].frozen:
+		return Intent.fail("down")
+	var def := DataRegistry.get_def("expeditions", str(intent.payload.get("id", "")))
+	if def.is_empty():
+		return Intent.fail("unknown_expedition")
+	if near_exit(intent.player_id) != "masmorra":
+		return Intent.fail("too_far")
+	if def.get("classic", false):
+		travel_to("masmorra")
+	else:
+		start_expedition(def.id)
+	return Intent.ok({"id": def.id})
 
 
 ## Um amigo na sala entra no mapa em que o grupo está.
@@ -342,10 +392,12 @@ func net_area() -> Dictionary:
 	if map == null:
 		return {}
 	var rooms: Array = []
-	if map is DungeonMap:
-		for room in (map as DungeonMap).rooms:
+	var dungeon := map as DungeonMap
+	if dungeon != null:
+		for room in dungeon.rooms:
 			rooms.append([room.closed, room.cleared])
-	return {"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
+	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
+		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored}
 
 
@@ -358,7 +410,8 @@ func apply_area(data: Dictionary) -> bool:
 	var fresh: bool = map == null or map.region_id != data.region or map.area != data.area or map_seed != data.seed
 	if fresh:
 		map_seed = data.seed
-		map = _generate(data.region, data.area, map_seed)
+		map = _generate(data.region, data.area, map_seed) if data.expedition == "" \
+			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed)
 		_actors.clear()
 	map.features = data.features
 	map.exits = data.exits
