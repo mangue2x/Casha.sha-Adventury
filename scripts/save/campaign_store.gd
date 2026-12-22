@@ -47,9 +47,11 @@ static func open(campaign_id: String, player_id: String) -> Dictionary:
 
 
 ## Resumo das campanhas do jogador, da mais recente para a mais antiga.
-static func list(player_id: String) -> Array[Dictionary]:
+static func list(player_id: String, directory: String = Schema.CAMPAIGNS_DIR) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for cid in DirAccess.get_directories_at(Schema.CAMPAIGNS_DIR):
+	if not DirAccess.dir_exists_absolute(directory):
+		return out
+	for cid in DirAccess.get_directories_at(directory):
 		if not SaveManager.exists(Schema.campaign_path(cid)):
 			continue
 		var r := open(cid, player_id)

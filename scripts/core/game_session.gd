@@ -134,12 +134,17 @@ func _reject(intent: Dictionary, reason: String) -> Dictionary:
 
 
 ## ID estável do jogador neste dispositivo (GDD §9: não depende de IP).
-func _load_or_create_profile() -> void:
-	var res := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
+func _load_or_create_profile(path: String = Schema.PROFILE_PATH) -> void:
+	var res := SaveManager.read(path, Schema.KIND_PROFILE)
+	if res.error == "newer_version":
+		local_player_id = res.get("player_id", "")
+		if local_player_id.is_empty():
+			GameLog.error("session", "Perfil mais novo sem identidade válida")
+		return
 	if res.ok and Ids.is_instance_id(str(res.data.get("player_id", "")), Ids.PREFIX_PLAYER):
 		local_player_id = res.data.player_id
 	else:
 		local_player_id = Ids.new_id(Ids.PREFIX_PLAYER)
-		SaveManager.write(Schema.PROFILE_PATH, Schema.KIND_PROFILE, Schema.new_profile(local_player_id))
+		SaveManager.write(path, Schema.KIND_PROFILE, Schema.new_profile(local_player_id))
 		GameLog.info("session", "Novo perfil local criado")
 	GameLog.info("session", "Jogador local: %s" % local_player_id)
