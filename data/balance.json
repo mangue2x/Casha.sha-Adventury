@@ -257,14 +257,12 @@
     },
     {
       "id": "armas_achadas",
-      "first_groups": ["vila"],
-      "chest_pct": 30,
-      "groups": [
-        "iniciante",
-        "base",
-        "improvisada",
-        "disparador"
-      ]
+      "chances": {
+        "comum": 60,
+        "incomum": 30,
+        "rara": 10
+      },
+      "regions": {}
     },
     {
       "id": "evolucao",

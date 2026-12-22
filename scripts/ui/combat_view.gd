@@ -6,6 +6,7 @@ extends Node2D
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const EFFECTS := "res://assets/effects/%s.png"
 ## Elementos sem efeito próprio usam o mais parecido.
+const RARITY_COLORS := {"comum": Color("f4e7c9"), "incomum": Color("8fd66a"), "rara": Color("6fb7ee")}
 const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impacto", "luz_primordial": "luz"}
 
 ## Nó com ordenação por profundidade onde ficam os corpos das criaturas.
@@ -22,6 +23,7 @@ var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _nodes: Dictionary = {}
 var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
+var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 
 
 func refresh(delta: float) -> void:
@@ -47,6 +49,19 @@ func _draw_ground() -> void:
 	for t: Dictionary in _combat.perks.things:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
+	_draw_loot_glow()
+
+
+## Brilho no chão, da cor da raridade, embaixo das armas caídas.
+func _draw_loot_glow() -> void:
+	for cell: Vector2i in _world.map.features:
+		var f: Dictionary = _world.map.features[cell]
+		if f.kind != "arma" or not _world.is_available(f, GameSession.local_player_id):
+			continue
+		var color: Color = RARITY_COLORS[DataRegistry.get_def("weapons", f.weapon).rarity]
+		var beat := 0.5 + 0.5 * sin(_time * 4.0)
+		for ring: Array in [[13.0 + beat * 2.0, 0.18], [9.0, 0.3]]:
+			ground.draw_circle(VillageMap.center_of(cell), ring[0], Color(color, ring[1]))
 
 
 ## Poderes ativos e o círculo de aviso da pancada do chefe, que enche até o golpe.
@@ -72,6 +87,34 @@ func _draw() -> void:
 			var filled := 1.0 - clampf(e.timer / float(e.def.windup), 0.0, 1.0)
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
+	for shot: Dictionary in _combat.shots:
+		_draw_trail(shot)
+
+
+## Rastro, brilho e sombra de um tiro. Os das criaturas têm um halo vermelho que
+## pulsa, para serem vistos a tempo de esquivar; os dos jogadores têm a cor do elemento.
+func _draw_trail(shot: Dictionary) -> void:
+	var foe: bool = shot.owner == ""
+	var start := 0.0 if foe else float(shot.weapon.get("muzzle", 0.0))
+	if shot.flown < start:
+		return
+	var color: Color = WeaponArt.COLORS.get(shot.element, WeaponArt.COLORS[""])
+	var at: Vector2 = shot.pos + Vector2(0, -6)
+	var back: Vector2 = -shot.vel.normalized()
+	var length := minf(shot.flown - start, 26.0 if foe else 34.0)
+	var width := 4.0 if foe else 2.5
+	draw_circle(shot.pos + Vector2(0, 2), 3.0, Color(0, 0, 0, 0.25))
+	for i in 6:
+		draw_line(at + back * length * i / 6.0, at + back * length * (i + 1) / 6.0,
+			Color(color, 0.7 * (1.0 - i / 6.0)), maxf(1.0, width * (1.0 - i / 7.0)))
+	if foe:
+		var beat := 0.5 + 0.5 * sin(_time * 14.0)
+		draw_circle(at, 8.0 + beat, Color(0.95, 0.12, 0.15, 0.18))
+		draw_arc(at, 8.0 + beat, 0.0, TAU, 20, Color(1.0, 0.35, 0.3, 0.9), 1.0)
+	else:
+		draw_circle(at, 5.0, Color(color, 0.3))
+		if shot.flown - start < 12.0:  # clarão na ponta da arma
+			draw_circle(at + back * (shot.flown - start), 5.0, Color(1, 1, 1, 0.6))
 
 
 func _draw_enemy(e: Dictionary) -> void:
@@ -94,6 +137,8 @@ func _draw_enemy(e: Dictionary) -> void:
 		body.modulate = Color(0.7, 0.7, 1.0)
 	elif e.slow > 0.0:
 		body.modulate = Color(0.6, 0.9, 1.3)
+	if _time - _struck.get(e.id, -1.0) < 0.09:
+		body.modulate = Color(4, 4, 4)
 	var bar: ColorRect = body.get_child(0)
 	bar.visible = e.hp < e.max_hp
 	(bar.get_child(0) as ColorRect).size.x = 14.0 * e.hp / e.max_hp
@@ -138,7 +183,9 @@ func _draw_shots() -> void:
 			node.hframes = 4
 			node.rotation = 0.0
 			node.frame = 1 + int(_time * 10) % 2
+			node.scale = Vector2(1.2, 1.2)
 		else:
+			node.scale = Vector2.ONE
 			node.texture = WeaponArt.texture("projeteis", shot.weapon)
 			node.hframes = maxi(1, int(node.texture.get_width() / float(node.texture.get_height())))
 			node.frame = int(_time * 16) % node.hframes
@@ -153,11 +200,17 @@ static func effect_texture(element: String) -> Texture2D:
 func _show_fact(fact: Dictionary) -> void:
 	match fact.type:
 		"hit":
+			_struck[fact.get("id", "")] = _time
 			_effect(effect_texture(fact.element), fact.pos)
 			_text(CharacterRules.hearts_text(fact.amount) + ("!" if fact.crit else ""), fact.pos, Color("ffcb54") if fact.crit else Color.WHITE)
 		"hurt":
 			_effect(effect_texture(fact.element), fact.pos)
-			_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos, Color("ff6b6b"))
+			var mine: bool = fact.get("player", "") == GameSession.local_player_id
+			_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos,
+				Color("6fb7ee") if fact.get("shield", false) else Color("ff6b6b"), 16 if mine else 8)
+		"spark":
+			_effect(effect_texture(fact.element), fact.pos)
+			_ring(fact.pos + Vector2(0, -6), 7.0, WeaponArt.COLORS.get(fact.element, WeaponArt.COLORS[""]))
 		"drink":
 			_effect(effect_texture(fact.element), fact.pos)
 			_ring(fact.pos, fact.radius)
@@ -241,11 +294,11 @@ func _streak(points: Array, width: float, color: Color) -> void:
 		t.tween_callback(line.queue_free)
 
 
-func _text(text: String, pos: Vector2, color: Color) -> void:
+func _text(text: String, pos: Vector2, color: Color, size := 8) -> void:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", FONT)
-	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_shadow_color", Color("1b1424"))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

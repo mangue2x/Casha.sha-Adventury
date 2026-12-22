@@ -359,3 +359,51 @@ func test_settings_change_the_scene() -> void:
 				check_eq(s.visible, not before, key)
 		Settings.put(key, before)
 	_end(scene)
+
+
+func test_shortcuts_swap_persist_and_reset() -> void:
+	check_eq(Shortcuts.key("weapons"), KEY_T)
+	check_eq(Shortcuts.changes(), {})
+	check(not Shortcuts.bind("dodge", KEY_ESCAPE), "Esc é fixo")
+	check(Shortcuts.bind("dodge", KEY_J), "não trocou")
+	check_eq(Shortcuts.key("dodge"), KEY_J)
+	check_eq(Shortcuts.key("attack"), KEY_SPACE, "as duas deviam trocar")
+	Settings.put_keys(Shortcuts.changes())
+	check_eq(Settings.flush(), OK)
+	Shortcuts.apply({})
+	Settings.reload()
+	check_eq(Shortcuts.key("dodge"), KEY_J, "não guardou")
+	Shortcuts.apply({"dodge": "x", "nada": 5, "attack": KEY_ESCAPE})
+	check_eq(Shortcuts.changes(), {}, "aceitou arquivo estranho")
+	Settings.put_keys({})
+	Settings.flush()
+
+
+func test_keys_page_waits_for_a_key() -> void:
+	var page := KeysPage.new()
+	_root().add_child(page)
+	page.ask("map")
+	page.take(KEY_ESCAPE)
+	check_eq(Shortcuts.key("map"), KEY_M, "Esc devia desistir")
+	page.ask("map")
+	page.take(KEY_N)
+	check_eq(Shortcuts.key("map"), KEY_N)
+	page.reset()
+	check_eq(Shortcuts.key("map"), KEY_M)
+	page.free()
+	Settings.flush()
+
+
+func test_damage_lights_up_the_screen() -> void:
+	var scene := _scene()
+	scene._combat.events.append({"type": "hurt", "player": scene._pid, "shield": false, "pos": Vector2.ZERO,
+		"amount": 3, "crit": false, "element": ""})
+	scene._feel_hurt(0.01)
+	check(scene._hurt.modulate.a > 0.5, "borda apagada")
+	check(scene._shake > 0.0, "sem tremor")
+	check_eq(scene._player.hurt_at, scene._time)
+	scene._combat.events.clear()
+	for i in 40:
+		scene._feel_hurt(0.05)
+	check(scene._camera.offset == Vector2.ZERO, "continua tremendo")
+	_end(scene)

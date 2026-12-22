@@ -24,6 +24,8 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.device == InputEvent.DEVICE_ID_EMULATION and Shortcuts.visible():
+		return  # no computador, o mouse ataca em vez de andar
 	if event is InputEventScreenTouch:
 		if event.pressed and not event.canceled and _finger == -1 and _accepts(event.position):
 			_finger = event.index

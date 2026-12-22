@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.94.0 — Baús no chão, combate mais claro e teclado
+
+- Os baús soltam tudo no chão: três ingredientes e sempre uma arma, de raridade e tipo sorteados (60% comum, 30% incomum, 10% rara, e a sorte do grupo melhora). Cada jogador escolhe o que pegar da sua parte.
+- O que fica no chão some ao trocar de andar ou sair da masmorra. As armas pegas continuam na bolsa.
+- Perto de uma arma, a tela mostra o nome, a raridade e o dano dela ao lado do dano da arma na mão. O brilho no chão tem a cor da raridade.
+- Levar dano acende as bordas da tela (vermelho na vida, azul no escudo), treme a câmera, pisca o personagem e mostra em branco os corações perdidos. Com pouca vida, as bordas pulsam. O tremor pode ser desligado em Gráficos.
+- Tiros com rastro, brilho, sombra, clarão na saída e faísca na parede. Os das criaturas têm um halo vermelho. As criaturas piscam ao serem atingidas.
+- As criaturas nascem separadas e se afastam quando se encostam.
+- No computador, os botões mostram a tecla de cada ação, o botão esquerdo do mouse ataca para qualquer lado, o direito esquiva, T abre Armas e as teclas podem ser trocadas em Configurações > Controles.
+- `PROTOCOL_VERSION` 13: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Limitação: falta testar em celular e em dois aparelhos.
+
 ## v0.93.0 — Armas fáceis de achar
 
 - A primeira arma que o personagem já consegue usar vai sozinha para a mão, uma vez só, e os punhos ficam no outro espaço. Lutadores continuam com os punhos na mão e a arma no outro espaço.

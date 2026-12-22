@@ -24,6 +24,7 @@ const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe diss
 const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
 	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
+const WEAPON_RARITY_NAMES := {"comum": "Comum", "incomum": "Incomum", "rara": "Rara"}
 const VILLAGE_ART := "res://assets/vila/%s.png"
 const LAKE := preload("res://assets/vila/pesca/lago.png")
 ## Peças com mais de um quadro: [quadros, quadros por segundo]. Sem velocidade, o
@@ -83,6 +84,9 @@ var _hud := CanvasLayer.new()
 var _stick := TouchStick.new()
 var _touch := Node2D.new()
 var _hint: Label
+var _hurt := HurtOverlay.new()
+var _shake := 0.0
+var _key_tags: Array[Label] = []  # tecla de cada botão, no computador
 var _info: Label
 var _hearts: HeartsBar
 var _shields: HeartsBar
@@ -284,6 +288,26 @@ func _show_results() -> void:
 	_refresh_touch()
 
 
+## Dano que se vê e se sente: bordas acesas, corpo piscando e a câmera tremendo.
+func _feel_hurt(delta: float) -> void:
+	var p: Dictionary = _combat.player(_pid)
+	for fact: Dictionary in _combat.events:
+		if fact.type != "hurt":
+			continue
+		if fact.player != _pid:
+			if _friends.has(fact.player):
+				_friends[fact.player].hurt_at = _time
+			continue
+		_player.hurt_at = _time
+		var strength := float(fact.amount) / 4.0
+		_hurt.hit(strength, fact.shield)
+		if Settings.value("screen_shake"):
+			_shake = maxf(_shake, lerpf(3.0, 6.0, clampf(strength, 0.0, 1.0)))
+	_hurt.refresh(delta, p.get("hp", 0.0) / maxf(1.0, p.get("max_hp", 1)))
+	_shake = move_toward(_shake, 0.0, delta * 14.0)
+	_camera.offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake)).round()
+
+
 ## Passar de uma sala da masmorra para outra escurece a tela por um instante.
 func _track_room() -> void:
 	var dungeon := _world.map as DungeonMap
@@ -344,6 +368,7 @@ func _process(delta: float) -> void:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(delta)
+	_feel_hurt(delta)
 	_fishing_view.refresh(delta)
 	_watch_fishing()
 	_draw_player()
@@ -365,7 +390,7 @@ func _process(delta: float) -> void:
 		_open_page(MasterPanel.open(true))
 		return
 	var target := _target()
-	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
+	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
 	_hold_help(target)
 	_quiet -= delta
 	if _quiet > 0.0:
@@ -391,6 +416,8 @@ func _process(delta: float) -> void:
 			drink(i)
 	if Input.is_action_just_pressed("inventory"):
 		open_inventory()
+	elif Input.is_action_just_pressed("weapons"):
+		_open_page(WeaponsPanel.new())
 	elif Input.is_action_just_pressed("skills"):
 		open_skills()
 	elif Input.is_action_just_pressed("interact"):
@@ -728,15 +755,19 @@ func choose_blessing(option: int) -> void:
 
 func _on_used(r: Dictionary) -> void:
 	if not r.ok:
+		if r.error == "no_room":
+			toast("Sua bolsa de armas está cheia.")
+		elif r.error == "full":
+			toast("Sua bolsa não cabe mais disso.")
 		return
-	if r.changes.kind == "fonte":
-		toast("Vida recuperada!")
-		return
-	var names := PackedStringArray()
-	for item: String in r.changes.items:
-		names.append("+%d %s" % [r.changes.items[item], DataRegistry.get_def("ingredients", item).name])
-	var rarity: String = r.changes.rarity
-	toast(("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()) + ", ".join(names))
+	match r.changes.kind:
+		"fonte":
+			toast("Vida recuperada!")
+		"item":
+			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
+		"bau":
+			var rarity: String = r.changes.rarity
+			toast("%sPegue o que quiser!" % ("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()))
 
 
 func open_inventory() -> void:
@@ -887,10 +918,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("map"):
 		open_map()
 		return
-	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+	if not (event is InputEventMouseButton and event.pressed) or _is_busy():
 		return
-	if _is_busy() or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
+	var desktop: bool = Shortcuts.visible() and event.device != InputEvent.DEVICE_ID_EMULATION
+	if desktop and event.button_index == MOUSE_BUTTON_RIGHT:
+		if _world.actor(_pid).get("dodge_cooldown", 1.0) <= 0.0:
+			GameSession.submit_intent("world.dodge")
 		return
+	if event.button_index != MOUSE_BUTTON_LEFT or _over_button(event.position) \
+			or (not desktop and event.position.x < get_viewport_rect().size.x * _stick.width_ratio):
+		return
+	_mouse_attack = desktop  # no computador, o clique ataca até no vazio
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 	var best := ""
 	var best_distance := TAP_RADIUS
@@ -904,6 +942,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		var mouse := event.device != InputEvent.DEVICE_ID_EMULATION
 		_mouse_attack = mouse
 		GameSession.submit_intent("combat.target", {"id": "" if same and not mouse else best})
+
+
+## Os botões de toque não consomem o clique do mouse.
+func _over_button(point: Vector2) -> bool:
+	return _touch.get_children().any(func(b: Node) -> bool:
+		return b is TouchScreenButton and b.visible \
+			and Rect2(b.global_position, b.texture_normal.get_size() * b.scale).grow(4.0).has_point(point))
 
 
 ## Esc, Voltar do Android ou o botão de menu do controle: fecha a tela aberta ou,
@@ -981,6 +1026,12 @@ func _target() -> Dictionary:
 		return {"id": "pesca", "label": "Pescar"}
 	if not found.is_empty():
 		return found
+	var feature: Dictionary = _world.near_feature(_pid)
+	match feature.get("kind", ""):  # itens no chão vêm antes de trocar com o amigo ao lado
+		"item":
+			return {"id": "uso", "label": "Pegar %d %s" % [feature.amount, _alchemy.item_def(feature.item).name]}
+		"arma":
+			return {"id": "uso", "label": _weapon_offer(DataRegistry.get_def("weapons", feature.weapon))}
 	var partner: String = _deals.partner_near(_pid)
 	if partner != "":
 		var name: String = ModuleRegistry.get_module("character").sheet(partner).identity.name
@@ -988,7 +1039,6 @@ func _target() -> Dictionary:
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else EXIT_LABELS[exit]}
-	var feature: Dictionary = _world.near_feature(_pid)
 	match feature.get("kind", ""):
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
@@ -1004,6 +1054,13 @@ func _target() -> Dictionary:
 	if not resource.is_empty():
 		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
 	return {}
+
+
+## Texto de uma arma no chão, com o dano dela e o da arma na mão.
+func _weapon_offer(w: Dictionary) -> String:
+	var now: Dictionary = _combat.weapon(_pid)
+	return "Pegar %s\n%s   Dano %s (na mão: %s)" % [w.name, WEAPON_RARITY_NAMES[w.rarity],
+		ForgePanel.damage_text(float(w.damage) * int(w.pellets)), ForgePanel.damage_text(float(now.damage) * int(now.pellets))]
 
 
 func _draw_player() -> void:
@@ -1044,18 +1101,40 @@ func _draw_features() -> void:
 		if not _features.has(cell):
 			var s := Sprite2D.new()
 			var spirit: bool = feature.kind == "primordial"
-			s.texture = load("res://assets/primordiais/%s.png" % feature.species if spirit else FEATURE_ART[feature.kind])
+			match feature.kind:
+				"primordial":
+					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
+				"arma":
+					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
+				"item":
+					s.texture = _alchemy.item_icon(feature.item)
+				_:
+					s.texture = load(FEATURE_ART[feature.kind])
 			s.hframes = 7 if spirit else 1
-			s.offset = Vector2(0, -5 if spirit else -8)
+			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
 			s.position = VillageMap.center_of(cell)
 			_objects.add_child(s)
 			_features[cell] = s
+			if feature.has("from"):
+				_toss(s, VillageMap.center_of(feature.from))
 		var node: Sprite2D = _features[cell]
 		if feature.kind == "primordial":
 			node.frame = int(_time * 6) % 4
 			node.visible = _quests.species_to_bond(_pid) == feature.species
+		elif feature.has("taken"):
+			node.visible = _world.is_available(feature, _pid)
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
+
+
+## O item salta do baú até o lugar dele.
+func _toss(s: Sprite2D, from: Vector2) -> void:
+	var to := s.position
+	var rest := s.offset.y
+	s.create_tween().tween_property(s, "position", to, 0.35).from(from)
+	var hop := s.create_tween()
+	hop.tween_property(s, "offset:y", rest - 18.0, 0.17).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	hop.tween_property(s, "offset:y", rest, 0.18).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 
 func _draw_followers() -> void:
@@ -1354,6 +1433,8 @@ func _build_hud() -> void:
 	add_child(_hud)
 	add_child(_brega)
 	_stick.width_ratio = 0.5
+	_hud.add_child(_hurt)
+	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.add_child(_stick)
 	var margin := SafeArea.margins(get_viewport_rect().size)
 	var corner := Vector2(margin.x + 8, margin.y + 8)
@@ -1394,6 +1475,8 @@ func _build_hud() -> void:
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_hint.offset_left = margin.x + 16
 	_hint.offset_top = -28
+	_hint.offset_bottom = -8
+	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN  # duas linhas sobem
 	_hud.add_child(_touch)
 	var attack := _touch_button("toque_ataque", "attack", "Atacar")
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
@@ -1496,7 +1579,7 @@ func _draw_hud() -> void:
 	for i in _potion_buttons.size():
 		var potion: Dictionary = potions[i]
 		var wait: float = _alchemy.cooldown_left(_pid, i)
-		var icon: Sprite2D = _potion_buttons[i].get_child(1)
+		var icon: Sprite2D = _potion_buttons[i].get_child(-1)
 		icon.texture = FlaskArt.icon(potion.flask, Color(_alchemy.COLORS[int(potion.color)]))
 		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
 		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
@@ -1593,6 +1676,20 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 	l.position = Vector2(-8, 32)
 	l.size.x = 48
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if Shortcuts.visible():
+		var tag := _label("", b)
+		tag.add_theme_font_size_override("font_size", 8)
+		tag.add_theme_color_override("font_color", Color("1b1424"))
+		tag.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+		var plate := StyleBoxFlat.new()
+		plate.bg_color = Color("ffcb54")
+		plate.set_corner_radius_all(2)
+		plate.content_margin_left = 2
+		plate.content_margin_right = 2
+		tag.add_theme_stylebox_override("normal", plate)
+		tag.position = Vector2(-4, -4)
+		tag.set_meta("action", action)
+		_key_tags.append(tag)
 	return b
 
 
@@ -1639,6 +1736,8 @@ func _layout_touch() -> void:
 func _apply_settings() -> void:
 	_layout_touch()
 	_touch.modulate.a = Settings.value("button_opacity")
+	for tag in _key_tags:
+		tag.text = Shortcuts.label(tag.get_meta("action"))
 	_sync_minimap()
 	_toast.add_theme_font_size_override("font_size", Settings.value("toast_size"))
 	for c: CanvasItem in [_alcoholism_bar, _alcoholism, _xp_bar, _objective, _effects]:

@@ -112,9 +112,16 @@ func _arm(sheet: Dictionary, fists: String) -> void:
 	equipment["armed"] = true
 
 
-## true enquanto o jogador só tem os punhos, contando o baú das armas.
-func is_unarmed(player_id: String) -> bool:
-	return weapons(player_id).size() <= 1 and _character().sheet(player_id).inventory.get("stored", []).is_empty()
+## true se a arma pode sair de um baú. Ficam de fora os punhos, as recompensas de
+## missão e as que pedem material de uma região que ainda não abriu.
+func can_be_found(def_id: String) -> bool:
+	if def_id == FISTS:
+		return false
+	for r in DataRegistry.list_defs("recipes"):
+		if r.weapon == def_id:
+			return not r.has("quest") and r.source != "missao" and r.materials.keys().all(func(id: String) -> bool:
+				return DataRegistry.get_def("materials", id).available)
+	return true
 
 
 func _new_weapon(def_id: String, origin: String) -> Dictionary:

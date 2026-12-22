@@ -21,6 +21,8 @@ const ATTACK_ANIM := 0.3
 const ELITE_LEVELS := 3         # níveis a mais do elite de uma expedição
 const INSTINCT_TIME := 4.0
 const INSTINCT_MAX := 3
+const WEAPON_RARITIES := ["rara", "incomum", "comum"]  # da mais difícil para a mais fácil
+const SPREAD_SPEED := 40.0       # criaturas encostadas se afastam nesta velocidade
 const MAX_COST := 10             # Alcoolismo que uma arma pode gastar por ataque
 ## Sem Alcoolismo para atacar, a arma vira porrete: fraca, mas ninguém trava.
 const BUTT := {"kind": "corpo", "damage": 1, "cost": 0, "strength": 0, "range": 26, "interval": 0.8,
@@ -146,6 +148,7 @@ func tick(delta: float) -> void:
 	_impacts.clear()
 	for e: Dictionary in enemies.values():
 		_tick_enemy(e, dt)
+	_spread_enemies(dt)
 	specs.tick_turrets(dt)
 	skills.tick_zones(dt)
 	tricks.tick(dt)
@@ -311,16 +314,38 @@ func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void
 		room.enemies.append(spawn_enemy(types[rng.randi_range(0, types.size() - 1)], _spot_in(room), level))
 
 
-## Ponto da sala longe dos jogadores: o melhor de alguns sorteios.
+## Ponto da sala longe das outras criaturas e dos jogadores: o melhor de alguns
+## sorteios. Passado um limite, mais distância não conta.
 func _spot_in(room: Dictionary) -> Vector2:
 	var inner: Rect2i = room.rect.grow(-1)
-	var best := VillageMap.center_of(inner.position)
-	for i in 8:
+	var best := Vector2.ZERO
+	var best_score := -INF
+	for i in 24:
 		var point := VillageMap.center_of(inner.position
 			+ Vector2i(rng.randi_range(0, inner.size.x - 1), rng.randi_range(0, inner.size.y - 1)))
-		if _nearest_player(point).get("distance", 0.0) > _nearest_player(best).get("distance", 0.0):
+		var score := minf(_nearest_player(point).get("distance", 0.0), 90.0)
+		for eid: String in room.enemies:
+			score = minf(score, (point.distance_to(enemies[eid].pos) - _radius(enemies[eid]) - ENEMY_RADIUS) * 3.0)
+		if score > best_score:
 			best = point
+			best_score = score
 	return best
+
+
+## Criaturas vivas não ficam umas em cima das outras: as que se encostam se
+## afastam aos poucos, sem atravessar paredes.
+func _spread_enemies(dt: float) -> void:
+	var awake := enemies.values().filter(func(e: Dictionary) -> bool:
+		return e.state not in [State.DEFEATED, State.ATTACK] and e.held <= 0.0 \
+			and _nearest_player(e.pos).get("distance", INF) <= ACTIVE_DISTANCE)
+	for i in awake.size():
+		for j in range(i + 1, awake.size()):
+			var gap: Vector2 = awake[j].pos - awake[i].pos
+			if gap.length() >= (_radius(awake[i]) + _radius(awake[j])) * 0.9:
+				continue
+			var away := Vector2.from_angle(hash(awake[i].id) % 628 / 100.0) if gap.length() < 0.1 else gap.normalized()
+			awake[i].pos = _world().slide(awake[i].pos, -away * SPREAD_SPEED * dt)
+			awake[j].pos = _world().slide(awake[j].pos, away * SPREAD_SPEED * dt)
 
 
 func _party_level() -> int:
@@ -712,7 +737,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	e.hitters[pid] = true
 	e.target = pid
 	push(e, pid, hit.push)
-	events.append({"type": "hit", "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element})
+	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)
@@ -841,7 +866,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	p.shield -= blocked
 	p.hp = maxf(0.0, p.hp - (left - blocked))
 	p.grace = safe
-	events.append({"type": "hurt", "pos": pos, "amount": amount, "crit": false, "element": element})
+	events.append({"type": "hurt", "player": pid, "shield": left - blocked <= 0.0, "pos": pos, "amount": amount, "crit": false, "element": element})
 	EventBus.entity_damaged.emit(pid, amount, element)
 	if p.hp <= 0.0 and not _powers.survives(pid) and not perks.survives(pid):
 		if p.power != "":
@@ -1014,7 +1039,7 @@ func _enrage(e: Dictionary) -> void:
 	e.raged = true
 	notice(e.pos, "Agora ele se zangou!")
 	for i in int(e.def.summon_count):
-		var side := Vector2(28.0 if i % 2 == 0 else -28.0, 0)
+		var side := Vector2.from_angle(TAU * i / int(e.def.summon_count)) * 28.0
 		var eid := spawn_enemy(e.def.summon, _world().slide(e.pos, side), e.level)
 		if _map is DungeonMap:
 			for room in (_map as DungeonMap).rooms:
@@ -1098,6 +1123,8 @@ func _tick_shots(dt: float) -> void:
 				var returning: bool = s.get("back", false)
 				if not tricks.outlive(s, motion / steps):
 					flying = false
+					if s.left > 0.0:
+						events.append({"type": "spark", "pos": s.pos, "amount": 0, "crit": false, "element": s.element})
 					break
 				if not returning:
 					break  # mudou de rumo: o resto fica para o próximo tick
@@ -1401,27 +1428,23 @@ func net_clear() -> void:
 	tricks.reset()
 
 
-## Abre um baú ou bebe da fonte. Vale para o grupo todo, uma vez só.
+## Abre um baú ou bebe da fonte, para o grupo todo e uma vez só, ou pega um item
+## do chão, só para quem pediu.
 func _on_use(intent: Dictionary) -> Dictionary:
 	if not _players.has(intent.player_id):
 		return Intent.fail("not_in_world")
 	if _players[intent.player_id].down:
 		return Intent.fail("down")
 	var feature: Dictionary = _world().near_feature(intent.player_id)
-	var items := {}
 	var rarity := ""
 	match feature.get("kind", ""):
 		"bau":
-			var kinds := Array(DataRegistry.list_ids("ingredients"))
 			rarity = Blessings.roll_rarity(rng.randf(), party_luck())
-			for i in 3:
-				items[kinds.pop_at(rng.randi_range(0, kinds.size() - 1))] = perks.materials(int(DataRegistry.get_def("balance", "bencaos").chest_amount[rarity]))
 			for pid: String in _players:
 				specs.count(pid, "abrir")
-				_alchemy().potions(pid)
-				for item: String in items:
-					_alchemy().add_item(pid, item, items[item])
-				_find_weapon(pid, feature.get("pos", _world().actor(pid).position))
+			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity))
+		"arma", "item":
+			return _pick_up(intent.player_id, feature)
 		"fonte":
 			for p: Dictionary in _players.values():
 				if not p.down:
@@ -1431,29 +1454,55 @@ func _on_use(intent: Dictionary) -> Dictionary:
 		_:
 			return Intent.fail("too_far")
 	feature.used = true
-	return Intent.ok({"kind": feature.kind, "items": items, "rarity": rarity})
+	return Intent.ok({"kind": feature.kind, "rarity": rarity})
 
 
-## Um baú pode ter uma arma que o jogador já consiga usar. Para quem só tem os
-## punhos, sempre tem, e da classe de combate dele, se houver uma.
-func _find_weapon(pid: String, pos: Vector2) -> void:
+## O que sai de um baú: três ingredientes e sempre uma arma, de raridade e tipo
+## sorteados. Fica tudo no chão, e cada jogador escolhe o que pegar da sua parte.
+func _chest_loot(rarity: String) -> Array:
+	var loot: Array = [{"kind": "arma", "weapon": roll_weapon()}]
+	var kinds := Array(DataRegistry.list_ids("ingredients"))
+	for i in 3:
+		loot.append({"kind": "item", "item": kinds.pop_at(rng.randi_range(0, kinds.size() - 1)),
+			"amount": perks.materials(int(DataRegistry.get_def("balance", "bencaos").chest_amount[rarity]))})
+	return loot
+
+
+## Sorteia primeiro a raridade, que melhora com a sorte do grupo, e depois a
+## arma, entre todas que o grupo já consegue usar. Sem nenhuma, desce um degrau.
+func roll_weapon() -> String:
 	var rules := DataRegistry.get_def("balance", "armas_achadas")
-	var first: bool = _forge().is_unarmed(pid)
-	if (not first and rng.randf() * 100.0 >= float(rules.chest_pct)) or not _forge().has_room(pid):
-		return
-	var level := int(_character().sheet(pid).progression.level)
-	var groups: Array = rules.groups + rules.first_groups if first else rules.groups
-	var options := DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool:
-		return w.group in groups and int(w.min_level) <= level and _forge().find(pid, w.id).is_empty())
-	if first:
-		var domain := CombatClasses.def(str(_character().sheet(pid).progression.get("combat_class", "")))
-		var fitting := options.filter(func(w: Dictionary) -> bool: return CombatClasses.in_domain(domain, w))
-		options = options if fitting.is_empty() else fitting
-	if options.is_empty():
-		return
-	var found: Dictionary = options[rng.randi_range(0, options.size() - 1)]
-	_forge().add_weapon(pid, found.id, "achada")
-	notice(pos + Vector2(0, -14), "Arma: %s!" % found.name)
+	var chances: Dictionary = rules.chances
+	var pool: Array = rules.regions.get(_map.region_id, [])  # região sem lista aceita todas
+	var roll := rng.randf() * 100.0 - party_luck()
+	var at := 0
+	for i in WEAPON_RARITIES.size():
+		if roll < float(chances[WEAPON_RARITIES[i]]):
+			at = i
+			break
+		roll -= float(chances[WEAPON_RARITIES[i]])
+	for i in range(at, WEAPON_RARITIES.size()):
+		var options := DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool:
+			return (pool.is_empty() or w.id in pool) and w.rarity == WEAPON_RARITIES[i] and int(w.min_level) <= _party_level() and _forge().can_be_found(w.id))
+		if not options.is_empty():
+			return options[rng.randi_range(0, options.size() - 1)].id
+	return "espada"
+
+
+## Pega um item do chão. O que não cabe continua lá.
+func _pick_up(pid: String, feature: Dictionary) -> Dictionary:
+	var picked := feature.duplicate(true)
+	if feature.kind == "arma":
+		if not _forge().has_room(pid):
+			return Intent.fail("no_room")
+		_forge().add_weapon(pid, feature.weapon, "achada")
+	else:
+		_alchemy().potions(pid)
+		picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
+		if picked.amount < 1:
+			return Intent.fail("full")
+	feature.taken.append(pid)
+	return Intent.ok(picked)
 
 
 func _on_level_up(player_id: String, _level: int) -> void:

@@ -25,6 +25,7 @@ const OPTIONS := {
 	"button_opacity": [1.0, [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]],
 	"compact_hud": [false, SWITCH],
 	"minimap": [true, SWITCH],
+	"screen_shake": [true, SWITCH],
 	"toast_size": [16, [8, 16, 24]],
 }
 const BUSES := {"music_volume": "Musica", "sfx_volume": "Efeitos"}
@@ -61,6 +62,7 @@ func reload() -> void:
 		_values[key] = accept(key, saved.get(key) if saved is Dictionary else null)
 	for key: String in OPTIONS:
 		_apply(key)
+	Shortcuts.apply(saved.get("keys") if saved is Dictionary else null)
 
 
 func value(key: String) -> Variant:
@@ -89,6 +91,13 @@ func put(key: String, wanted: Variant) -> void:
 	changed.emit(key)
 
 
+## Teclas trocadas pela pessoa (ver Shortcuts).
+func put_keys(keys: Dictionary) -> void:
+	Shortcuts.apply(keys)
+	_timer.start()
+	changed.emit("keys")
+
+
 ## Grava já. O perfil guarda também a identidade do jogador: sem conseguir
 ## lê-lo, não mexe no arquivo.
 func flush() -> Error:
@@ -96,7 +105,7 @@ func flush() -> Error:
 	var r := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
 	if not r.ok:
 		return ERR_FILE_CANT_READ
-	r.data["settings"] = _values.duplicate()
+	r.data["settings"] = _values.merged({"keys": Shortcuts.changes()})
 	return SaveManager.write(Schema.PROFILE_PATH, Schema.KIND_PROFILE, r.data)
 
 

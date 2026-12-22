@@ -28,6 +28,8 @@ var head := Sprite2D.new()  # Cabeção: a parte de cima do quadro, ampliada
 var dancer := AnimatedSprite2D.new()  # cópia do Molejo
 var copies: Array[AnimatedSprite2D] = []
 
+var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
+
 var _punch := 10.0  # tempo desde o último golpe visto
 var _left_hand := false
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -186,6 +188,12 @@ func refresh(time: float) -> void:
 	var power := RacePowers.def(p.get("power", ""))
 	modulate = Color(str(power.get("tint", "ffffff"))) * PowerArt.tint(p)
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
+	# Clarão branco no golpe e, em seguida, um piscar vermelho.
+	var since := time - hurt_at
+	if since < 0.1:
+		modulate = Color(4, 4, 4, modulate.a)
+	elif since < 0.5 and int(since * 16.0) % 2 == 0:
+		modulate = Color(2.2, 0.5, 0.5, modulate.a)
 	var size: Array = power.get("scale", [1, 1])
 	scale = Vector2(size[0], size[1]) * (1.7 if _alchemy.has_visual(pid, "gigante") else 1.0)
 	_draw_head()

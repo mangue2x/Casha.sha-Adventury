@@ -13,7 +13,10 @@ O texto do pedido tem versões diferentes da mesma lista. Onde elas não combina
   e não contam no limite de armas.
 - A primeira arma que o personagem consegue usar vai sozinha para a mão, uma vez só (`equipment.armed`). Lutadores
   ficam com ela no outro espaço. Depois, a troca é na tela Armas do menu, em qualquer lugar.
-- Para quem só tem os punhos, o primeiro baú sempre traz uma arma, da classe de combate se houver.
+- Todo baú solta no chão três ingredientes e uma arma, de raridade (60% comum, 30% incomum, 10% rara) e tipo sorteados, entre as que o grupo já consegue usar.
+- Nada vai sozinho para a bolsa: cada jogador escolhe o que pegar da sua parte. O que fica no chão some ao trocar de andar ou sair; o que foi pego fica.
+- `armas_achadas.regions`, em `data/balance.json`, diz quais armas cada região sorteia (`{"ardor": ["espada", ...]}`). Região sem lista sorteia todas; por enquanto, nenhuma tem.
+- Não saem de baús os punhos, as recompensas de missão e as armas que pedem material de região fechada.
 - A missão "Bom Dia, Vila" dá 30 moedas ❓ para a primeira compra na ferraria.
 - Socar não gasta nada. Dano 1, alcance curto e o ataque mais rápido do começo ❓.
 
@@ -69,8 +72,8 @@ menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e o c
 | base | 16 | loja, receita e baús |
 | disparador | 12 | loja, receita e baús |
 | improvisada | 16 | loja, receita e baús |
-| especial | 16 | só receita: metade pelo nível de ferreiro 10, metade por pergaminho de expedição |
-| regional | 18 | receita com material da região; as de regiões fechadas esperam ela abrir |
+| especial | 16 | baús e receita: metade pelo nível de ferreiro 10, metade por pergaminho de expedição |
+| regional | 18 | baús e receita com material da região; as de regiões fechadas esperam ela abrir |
 
 - Pexera de Seu Toin: missão "Pé na estrada". Colher de Dona Zefinha: missão da horta. Quem já terminou recebe a receita.
 - Lâmina da Guilda e Martelo do Mestre Ferreiro são de Woodlist Old Town, que ainda não existe no jogo ❓. Por enquanto, vêm por pergaminho.
