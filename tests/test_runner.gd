@@ -1,17 +1,24 @@
 extends Node
 ## Executa todos os tests/unit/test_*.gd. Uso (na raiz do projeto):
 ##   godot --headless --path . res://tests/test_runner.tscn
-## Sai com código 0 (tudo passou) ou 1 (falhas).
+## Sai com código 0 (tudo passou) ou 1 (falhas). Com "-- --so=combat,village" roda só
+## test_combat.gd e test_village.gd, para dividir a suíte em processos paralelos.
 
 const UNIT_DIR := "res://tests/unit"
 
 
 func _ready() -> void:
+	var only := PackedStringArray()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--so="):
+			only = arg.trim_prefix("--so=").split(",")
 	var total := 0
 	var failures := PackedStringArray()
 	for file in DirAccess.get_files_at(UNIT_DIR):
 		file = file.trim_suffix(".remap")
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
+			continue
+		if not only.is_empty() and file.trim_prefix("test_").trim_suffix(".gd") not in only:
 			continue
 		# Script com erro de parse carrega como null: conta como falha em vez de travar.
 		var script: Variant = load("%s/%s" % [UNIT_DIR, file])

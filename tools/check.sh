@@ -4,7 +4,8 @@ set -euo pipefail
 GODOT="${GODOT:-godot}"
 cd "$(dirname "$0")/.."
 LOG="$(mktemp)"
-trap 'rm -f "$LOG"' EXIT
+SAVES="$(mktemp -d)"
+trap 'rm -rf "$LOG" "$SAVES"' EXIT
 
 # Erro de script em tempo de execução não muda o código de saída do Godot,
 # então a saída também é conferida.
@@ -24,4 +25,7 @@ echo "== Teste de fumaça da cena de integração"
 run -- --smoke
 echo "== Abertura do jogo"
 run --quit-after 60
+echo "== Trocas de tela"
+# O roteiro cria campanhas: usa uma pasta de saves separada.
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=solo
 echo "== TUDO OK"

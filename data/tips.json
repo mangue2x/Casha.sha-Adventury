@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "category": "tips",
+  "owner_agent": 9,
+  "note": "Dicas da tela de carregamento, com até duas linhas (cerca de 55 letras). in limita a dica a esses destinos.",
+  "entries": [
+    {"id": "alvo", "text": "Toque numa criatura para fazer dela o seu alvo."},
+    {"id": "esquiva", "text": "A esquiva vai para onde você anda ou, parado, olha."},
+    {"id": "coronhada", "text": "Sem Alcoolismo, a arma de longe vira porrete. Guarde um pouco."},
+    {"id": "visao", "text": "Árvores e paredes tapam a visão das criaturas. Use isso."},
+    {"id": "coleta", "text": "Os arredores têm todos os ingredientes da alquimia.", "in": ["salao", "vila", "arredores"]},
+    {"id": "elixires", "text": "Só dois elixires fazem efeito ao mesmo tempo."},
+    {"id": "sala_fechada", "text": "Salas de luta só abrem quando a última criatura cai.", "in": ["arredores", "masmorra"]},
+    {"id": "bencao", "text": "Vença duas salas de luta e escolha uma bênção.", "in": ["arredores", "masmorra"]},
+    {"id": "fonte", "text": "Procure a fonte da masmorra: ela recupera a sua vida.", "in": ["arredores", "masmorra"]},
+    {"id": "atalho", "text": "Vencer o chefe abre um baú e uma saída direta.", "in": ["masmorra"]},
+    {"id": "amigo_caiu", "text": "Um amigo caiu? Segure Usar perto dele para levantar.", "in": ["conexao", "arredores", "masmorra"]},
+    {"id": "wifi", "text": "Em dupla, usem o mesmo Wi-Fi e a mesma versão.", "in": ["conexao", "salao"]},
+    {"id": "forja", "text": "Na forja do salão, você escolhe as duas armas da aventura.", "in": ["salao", "vila"]},
+    {"id": "ponto_seguro", "text": "A vila é o ponto seguro: quem sai dos arredores recomeça nela."}
+  ]
+}

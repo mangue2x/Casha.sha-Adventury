@@ -38,6 +38,8 @@ const REQUIRED_FIELDS := {
 	"classes": ["name", "primary", "secondary"],
 	"regions": ["name", "element", "challenge", "is_origin"],
 	"companions": ["name", "element"],
+	"loading": ["name", "art", "particle", "drift"],
+	"tips": ["text"],
 }
 
 var _defs: Dictionary = {}  # categoria -> { id -> Dictionary }

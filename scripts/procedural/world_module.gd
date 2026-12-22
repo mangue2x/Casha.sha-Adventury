@@ -13,6 +13,8 @@ const MAX_STEP := 4.0        # maior avanço por checagem, para não atravessar 
 const BODY := Vector2(5, 3)  # metade da caixa de colisão, nos pés
 const TALK_RANGE := 30.0
 const SAFE_CHECKPOINT := "vila"
+## Tempo que o grupo espera, já carregado, por quem ainda não chegou à área.
+const FRIEND_WAIT := 15.0
 ## Saídas que levam a um lugar com outro nome.
 const EXIT_AREAS := {"atalho": "arredores"}
 
@@ -21,6 +23,9 @@ var _actors: Dictionary = {}
 var _seed := 0
 ## Semente do mapa atual. Com região e área, basta para refazê-lo igual.
 var map_seed := 0
+var _loading: Dictionary = {}  # host: quem ainda carrega a área atual
+var _held := false             # cliente: o anfitrião ainda espera alguém
+var _waited := 0.0
 
 
 func _init() -> void:
@@ -46,6 +51,7 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 	map = _generate(region_id, "vila", map_seed)
 	_actors.clear()
 	add_actor(player_id)
+	_expect_all()
 	EventBus.region_entered.emit(player_id, region_id)
 
 
@@ -62,6 +68,53 @@ func travel_to(area: String) -> void:
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
+	_expect_all()
+
+
+## Todos precisam avisar, com world.enter, que carregaram a área nova.
+func _expect_all() -> void:
+	_waited = 0.0
+	_loading.clear()
+	for pid: String in _actors:
+		_loading[pid] = true
+
+
+## true enquanto alguém do grupo ainda carrega a área. A cena não simula o
+## mundo nesse tempo.
+func waiting() -> bool:
+	return not _loading.is_empty() if GameSession.is_authority() else _held
+
+
+## O anfitrião não espera para sempre. Quem demora demais sai do mundo, para
+## não apanhar parado, e volta quando terminar de carregar.
+func wait_friends(delta: float) -> void:
+	if not GameSession.is_authority() or _loading.is_empty() or _loading.has(GameSession.local_player_id):
+		return
+	_waited += delta
+	if _waited > FRIEND_WAIT:
+		for pid: String in _loading.keys():
+			remove_actor(pid)
+
+
+## Ninguém começa dentro de uma parede: quem não cabe onde está vai para a
+## entrada ou para o chão livre mais próximo dela. Só o host chama.
+func check_spawns() -> void:
+	for pid: String in _actors:
+		var a: Dictionary = _actors[pid]
+		if a.position.is_finite() and _fits(a.position):
+			continue
+		GameLog.warn("world", "Posição inicial inválida: %s" % a.position)
+		a.position = _free_point_near(map.spawn)
+
+
+func _free_point_near(cell: Vector2i) -> Vector2:
+	for ring in 64:
+		for y in range(-ring, ring + 1):
+			for x in range(-ring, ring + 1):
+				var point := VillageMap.center_of(cell + Vector2i(x, y))
+				if maxi(absi(x), absi(y)) == ring and _fits(point):
+					return point
+	return VillageMap.center_of(cell)
 
 
 static func _generate(region: String, area: String, from_seed: int) -> VillageMap:
@@ -95,11 +148,13 @@ func add_actor(player_id: String) -> void:
 func remove_actor(player_id: String) -> void:
 	store_locations()
 	_actors.erase(player_id)
+	_loading.erase(player_id)
 
 
 func leave() -> void:
 	store_locations()
 	_actors.clear()
+	_loading.clear()
 	map = null
 
 
@@ -257,12 +312,16 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"area": map.area})
 
 
-## Um amigo na sala entra no mapa em que o grupo está.
+## Um jogador terminou de carregar a área. Um amigo que ainda não está no mundo
+## entra nela. O aviso de uma área que já ficou para trás não vale.
 func _on_enter(intent: Dictionary) -> Dictionary:
 	if map == null:
 		return Intent.fail("no_world")
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
+	if intent.payload.get("area", map.area) != map.area or intent.payload.get("seed", map_seed) != map_seed:
+		return Intent.fail("old_area")
+	_loading.erase(intent.player_id)
 	if not _actors.has(intent.player_id):
 		add_actor(intent.player_id)
 	return Intent.ok()
@@ -293,12 +352,15 @@ func apply_area(data: Dictionary) -> bool:
 	if data.is_empty():
 		map = null
 		_actors.clear()
+		_loading.clear()
+		_held = false
 		return true
 	var fresh: bool = map == null or map.region_id != data.region or map.area != data.area or map_seed != data.seed
 	if fresh:
 		map_seed = data.seed
 		map = _generate(data.region, data.area, map_seed)
 		_actors.clear()
+		_held = true  # até o anfitrião dizer que todos chegaram
 	map.features = data.features
 	map.exits = data.exits
 	for i: int in data.rooms.size():
@@ -331,6 +393,10 @@ func net_apply(state: Dictionary) -> void:
 			_actors[pid] = {"position": s[0], "frozen": false}
 		_actors[pid].merge({"net_position": s[0], "dir": s[1], "run": s[2], "facing": s[3],
 			"dodge_left": s[4], "dodge_cooldown": s[5]}, true)
+
+
+func net_hold(value: bool) -> void:
+	_held = value
 
 
 ## Suaviza o caminho entre dois estados recebidos.

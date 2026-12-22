@@ -19,7 +19,6 @@ const PORTAL := preload("res://assets/lobby/portal.png")
 const WALL := preload("res://assets/lobby/parede.png")
 const BANNER := preload("res://assets/lobby/estandarte.png")
 const MAIN_SCENE := "res://scenes/main/main.tscn"
-const VILLAGE_SCENE := "res://scenes/world/vila.tscn"
 const FLOORS := [
 	preload("res://assets/lobby/piso_0.png"), preload("res://assets/lobby/piso_1.png"),
 	preload("res://assets/lobby/piso_2.png")
@@ -71,6 +70,7 @@ var touch_group: Control
 var room: Label  # aviso da sala no salão
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
 var _note_left := 0.0
+var _network_news := false  # a rede mudou durante uma troca de tela
 static var last_address := ""
 var _lineage := ""  # personagem marcado na tela do ritual
 var _look := {}  # aparência em montagem do Personalizável
@@ -252,6 +252,25 @@ func show_network() -> void:
 
 
 func host_room(campaign_id: String) -> void:
+	_load("conexao", "Abrindo a sala", LoadingJobs.lobby_art(), [_host_room.bind(campaign_id)])
+
+
+## Troca de tela dentro da abertura, com a tela de carregamento.
+func _load(theme: String, title: String, art: PackedStringArray, steps: Array, more := {}) -> void:
+	Transitions.run({"owner": self, "theme": theme, "title": title, "resources": art, "steps": steps}.merged(more))
+
+
+## A passagem para o mundo não terminou.
+func load_failed() -> void:
+	if _network.message != "":
+		_network_news = false
+		show_network()
+	elif lobby and hint != null:
+		hint.text = "O portal falhou. Tente de novo."
+		_note_left = 2.0
+
+
+func _host_room(campaign_id: String) -> void:
 	if not _save().open_campaign(campaign_id).ok:
 		show_campaigns("Não foi possível abrir esta campanha.")
 	elif _network.host() == OK:
@@ -271,9 +290,19 @@ func join_room(address: String) -> void:
 	open_page("Wi-Fi Local")
 	center(caption("Procurando a sala...", Vector2(0, 150)))
 	button("Cancelar", Vector2(240, 284), Vector2(160, 36), show_title).grab_focus()
+	_load("conexao", "Conectando ao anfitrião", LoadingJobs.lobby_art(), [
+		[func() -> bool: return _network.state != _network.State.CONNECTING, "Procurando a sala..."],
+		_show_network_news], {"cancel": show_title})
 
 
 func _on_network_changed() -> void:
+	_network_news = true
+	if not Transitions.busy:  # numa troca, a tela muda no fim dela
+		_show_network_news()
+
+
+func _show_network_news() -> void:
+	_network_news = false
 	if _network.state == _network.State.ONLINE:
 		if _character().has_character(GameSession.local_player_id):
 			enter_lobby()
@@ -359,6 +388,10 @@ func show_campaigns(message: String = "") -> void:
 
 
 func create_campaign() -> void:
+	_load("salao", "Nova aventura", LoadingJobs.ritual_art(), [_create_campaign])
+
+
+func _create_campaign() -> void:
 	var r: Dictionary = _save().new_campaign()
 	if r.ok:
 		show_ritual()
@@ -367,6 +400,10 @@ func create_campaign() -> void:
 
 
 func open_campaign(campaign_id: String) -> void:
+	_load("salao", "Salão da Casha", LoadingJobs.lobby_art(), [_open_campaign.bind(campaign_id)])
+
+
+func _open_campaign(campaign_id: String) -> void:
 	var r: Dictionary = _save().open_campaign(campaign_id)
 	if not r.ok:
 		show_campaigns("Não foi possível abrir esta campanha.")
@@ -768,7 +805,9 @@ func enter_lobby() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	if not lobby:
+	if _network_news and not Transitions.busy:
+		_show_network_news()
+	if not lobby or Transitions.busy:
 		queue_redraw()
 		return
 	if popup == null:
@@ -844,14 +883,15 @@ func interact() -> void:
 ## O amigo só atravessa depois do anfitrião, que é quem abre o mundo.
 func enter_portal() -> void:
 	if GameSession.is_authority():
-		get_tree().change_scene_to_file(VILLAGE_SCENE)
+		Transitions.run(LoadingJobs.to_world(self, _sheet().identity.region))
 		return
-	GameSession.request("world.enter", {}, func(r: Dictionary) -> void:
-		if r.ok:
-			get_tree().change_scene_to_file(VILLAGE_SCENE)
-		else:
-			hint.text = "Espere o anfitrião atravessar o portal."
-			_note_left = 2.0)
+	var world := ModuleRegistry.get_module("world")
+	if world.map == null:
+		hint.text = "Espere o anfitrião atravessar o portal."
+		_note_left = 2.0
+		return
+	Transitions.run(LoadingJobs.to_world(self, world.map.region_id, world.map).merged(
+		{"valid": func() -> bool: return world.map != null}))
 
 
 ## Quadro de missões: etapas, Primordial ativo e Livro de Memórias.
