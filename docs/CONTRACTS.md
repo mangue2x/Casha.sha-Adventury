@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 34 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 35 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -70,6 +70,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | companions.json | 07 | 9 Primordiais (§6) |
 | pets.json | 07 | 20 espécies de pet |
 | arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
+| trophies.json | 04 | Troféus das expedições: título, moldura e visual da arma do chefe |
 | spots.json | 04 | Pontos de interação das vilas |
 | rooms.json | 09 | Lugares por dentro |
 | pet_league.json | 07 | Guerra de Pets, desligada |

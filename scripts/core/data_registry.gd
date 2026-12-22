@@ -35,6 +35,7 @@ const REQUIRED_FIELDS := {
 		"sell", "repair", "xp", "color"],
 	"combat_classes": ["name", "text", "categories", "groups", "weapons", "mods"],
 	"weapon_looks": ["part", "name"],
+	"trophies": ["name", "text", "need"],
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],

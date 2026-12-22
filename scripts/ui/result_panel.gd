@@ -43,6 +43,12 @@ static func create(summary: Dictionary) -> ResultPanel:
 		MenuKit.text(row[0], Rect2(168, y, 140, 20), window)
 		MenuKit.text(row[1], Rect2(292, y, 116, 20), window).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 28
+	var won: Array = summary.get("trophies", [])
+	if not won.is_empty():
+		var names := ", ".join(won.map(func(id: String) -> String: return DataRegistry.get_def("trophies", id).name))
+		var line := MenuKit.text("%s: %s" % ["Troféu novo" if won.size() == 1 else "Troféus novos", names], Rect2(16, 194, WINDOW.x - 32, 10), window, 8, MenuKit.GOLD)
+		line.name = "Trofeu"
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	MenuKit.text("O portal de volta está aberto.", Rect2(24, 208, WINDOW.x - 48, 10), window, 8, MenuKit.SOFT).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel._button = MenuKit.button("Continuar", Rect2(80, 236, WINDOW.x - 160, 40), panel.close, window)
 	for sound: String in ["rank_" + str(summary.rank).to_lower()] + (["novo_recorde"] if summary.record else []):

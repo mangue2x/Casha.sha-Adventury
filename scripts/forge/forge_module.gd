@@ -133,6 +133,7 @@ func add_weapon(player_id: String, def_id: String, origin: String, extra := {}) 
 	var w := _new_weapon(def_id, origin)
 	w.merge(extra)
 	weapons(player_id).append(w)
+	Trophies.dress(player_id)
 	return w
 
 
@@ -147,10 +148,14 @@ func is_equipped(player_id: String, instance_id: String) -> bool:
 ## Valores de combate: o modelo do catálogo com o que é próprio desta arma.
 func stats(w: Dictionary) -> Dictionary:
 	var def := DataRegistry.get_def("weapons", w.def_id)
+	var honor := Trophies.look_of(w)
 	if not w.get("fused", false):
-		return def
+		return def if honor.is_empty() else def.merged({"look": honor}, true)
 	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills,
 		"mastery": int(w.mastery), "look": w.get("look", {}), "rank": w.rank}
+	if not honor.is_empty():
+		own.look = own.look.merged(honor, true)
+		own.look.erase("modelo")  # o troféu é da forma do chefe
 	if SmithTrade.is_broken(w):
 		own.damage *= float(rules().broken_mult)
 	if w.element != "":

@@ -39,6 +39,13 @@ Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por q
 
 `data/room_rules.json` diz quantos espinhos cada dificuldade põe e as chances de runas, ambiente mudado, sobrevivência e subchefe extra. `scripts/combat/room_challenge.gd` executa. Tudo que machuca é um perigo de `EnemyCombat`, com aviso, e sai quando a sala abre.
 
+## Troféus
+
+`data/trophies.json` lista os desafios. Ter um troféu sai sempre dos recordes (`journal.records`), por isso não há
+nada para dessincronizar; `journal.honor` guarda só o que o jogador escolheu usar. `Trophies` responde por título,
+moldura e visual da arma, e `TrophyPanel` é a tela. As peças de `weapon_looks.json` com `trophy` não aparecem na
+ferraria, e o visual sai da arma quando ela troca de dono.
+
 ## Ainda falta
 
-Prêmios cosméticos.
+O Mago por dificuldade e o troféu dele.

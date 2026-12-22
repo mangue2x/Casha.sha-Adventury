@@ -859,7 +859,8 @@ func _pose(view: PlayerView) -> void:
 	view.rotation = 0.0
 	# O meu título só aparece parado, para não tapar o caminho.
 	var still: bool = view.pid != _pid or _world.actor(_pid).dir == Vector2.ZERO
-	view.show_title(_arcade.title_of(view.pid) if still and _world.map.area == "vila" and not _scenery.poses.has(view.pid) else "")
+	var title := Trophies.title_of(view.pid)
+	view.show_title((title if title != "" else _arcade.title_of(view.pid)) if still and _world.map.area == "vila" and not _scenery.poses.has(view.pid) else "")
 	if not _scenery.poses.has(view.pid):
 		return
 	var spot: Dictionary = _scenery.def(_scenery.poses[view.pid].spot)

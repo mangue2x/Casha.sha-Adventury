@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.116.0 — Troféus das expedições
+
+- A primeira vitória com Rank S no Destilado contra Renato, Rita ou Malucaca rende três coisas: um visual exclusivo da arma daquele chefe, uma moldura para o retrato e um título.
+- Três desafios a mais dão títulos: vencer as três masmorras no Cerveja, vencer as três no Destilado e tirar Rank A nas três no Chicletinho.
+- Tela "Troféus", aberta pela ficha: mostra o que falta e põe ou tira cada parte. Nada disso muda atributos.
+- O visual da arma vale para quem ganhou o troféu. Numa troca entre jogadores, ela volta ao desenho normal.
+- O resultado da masmorra avisa quando sai um troféu novo.
+- `PROTOCOL_VERSION` 35: pedido `world.trophy` e o campo `trophies` no resultado. O save só ganha `journal.honor`, opcional.
+- Limitações: o Mago e o Obelisco ainda não têm troféu; não foi testado em celular.
+
 ## v0.115.0 — Trocar de arma na luta
 
 - Segurar o botão Arma (ou a tecla dele) abre uma faixa com as armas que o personagem já consegue usar. Um toque põe a escolhida na mão. Sozinho, o jogo pausa enquanto a faixa está aberta, como na bolsa; em dupla, a luta continua.
