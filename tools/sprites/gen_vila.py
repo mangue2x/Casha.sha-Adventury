@@ -6,7 +6,7 @@ isso o gerador só cria o que falta: use --tudo para refazer por cima.
 import sys
 from PIL import Image, ImageDraw
 from sprite_utils import ROOT, OUTLINE, save_png, preview
-from gen_world import tile, MASKS
+from gen_world import tile, leaves, outlined, MASKS
 
 OUT = ROOT / "assets/vila"
 WOOD = ("#916444", "#63452f", "#bb8754")
@@ -293,10 +293,12 @@ def crops():
 def details():
     im, d = new(112, 16)
     for x in (0, 16):
-        d.ellipse((x + 1, 3, x + 14, 15), fill="#3f8a45", outline=OUTLINE)
-        d.ellipse((x + 3, 4, x + 9, 9), fill="#6cc05e")
-    for x, y in [(20, 8), (25, 5), (27, 10), (22, 12)]:
-        d.rectangle((x, y, x + 1, y + 1), fill="#ffffff")
+        bush = Image.new("RGBA", (16, 16))
+        leaves(bush, [(4.5, 10.5, 3.5), (11, 10.5, 3.5), (7.5, 7, 4), (7.5, 11, 3.5)], ["#24503a", "#3a7340", "#58994a", "#93c765"])
+        im.alpha_composite(outlined(bush), (x, 0))
+    for x, y in [(20, 8), (24, 4), (27, 9), (23, 12)]:
+        d.rectangle((x, y, x + 1, y + 1), fill="#fff0d0")
+        d.point((x + 1, y + 1), fill="#f0b83c")
     d.ellipse((34, 5, 45, 15), fill=STONE[0], outline=OUTLINE)
     d.line((37, 8, 40, 7), fill=STONE[2])
     d.ellipse((49, 8, 57, 15), fill=STONE[0], outline=OUTLINE)

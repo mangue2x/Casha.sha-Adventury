@@ -255,7 +255,21 @@
           5
         ]
       ],
-      "frames": 1
+      "frames": 1,
+      "variants": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ]
     },
     "terra": {
       "file": "terra.png",
@@ -449,7 +463,21 @@
           5
         ]
       ],
-      "frames": 1
+      "frames": 1,
+      "variants": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ]
     },
     "agua": {
       "file": "agua.png",
@@ -837,7 +865,21 @@
           5
         ]
       ],
-      "frames": 1
+      "frames": 1,
+      "variants": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ]
     },
     "pedra": {
       "file": "pedra.png",
@@ -1031,7 +1073,21 @@
           5
         ]
       ],
-      "frames": 1
+      "frames": 1,
+      "variants": [
+        [
+          0,
+          6
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          2,
+          6
+        ]
+      ]
     }
   },
   "props": {
@@ -1046,8 +1102,30 @@
         2
       ]
     },
+    "arvore_2": {
+      "file": "arvore_2.png",
+      "size": [
+        32,
+        32
+      ],
+      "tile_grid": [
+        2,
+        2
+      ]
+    },
     "casa": {
       "file": "casa.png",
+      "size": [
+        48,
+        48
+      ],
+      "tile_grid": [
+        3,
+        3
+      ]
+    },
+    "casa_2": {
+      "file": "casa_2.png",
       "size": [
         48,
         48

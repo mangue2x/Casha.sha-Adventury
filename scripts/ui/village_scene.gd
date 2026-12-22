@@ -902,8 +902,19 @@ func _add_layer(tiles: TileSet, terrain: String, cells: Dictionary, solid := fal
 	layer.tile_set = tiles
 	_stage.add_child(layer)
 	for cell: Vector2i in cells:
-		var i: int = _masks[255 if solid else mask_for(cells, cell)]
-		layer.set_cell(cell, TERRAIN[terrain], Vector2i(0, i) if terrain == "agua" else Vector2i(i % 8, floori(i / 8.0)))
+		var mask := 255 if solid else mask_for(cells, cell)
+		var i: int = _masks[mask]
+		var piece := Vector2i(0, i) if terrain == "agua" else Vector2i(i % 8, floori(i / 8.0))
+		if mask == 255 and terrain != "agua":
+			piece = _middle(cell, piece)
+		layer.set_cell(cell, TERRAIN[terrain], piece)
+
+
+## Um em cada quatro quadros do meio usa uma das três variações do terreno, na
+## linha 6 da folha. Depende só da célula: é igual para todos e não gasta sorteio.
+static func _middle(cell: Vector2i, plain: Vector2i) -> Vector2i:
+	var roll := posmod(hash(str(cell)), 12)
+	return Vector2i(roll, 6) if roll < 3 else plain
 
 
 ## Vizinhos iguais em bits. Um canto só conta se os dois lados dele contarem.

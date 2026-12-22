@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.42.0 — Cenário novo
+
+- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
+- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
+- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
+- Lago e arbustos da vila no mesmo estilo.
+- Colisões, mapas, missões, saves e rede não mudam.
+- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
+
 ## v0.41.0 — Tudo junto na main
 
 - Junta na `main` o minimapa (v0.22.0), a vila com pesca (v0.23.0 a v0.25.0), as expedições (v0.30.0) e as telas de carregamento (v0.40.0), mais as artes dos resultados das expedições.
