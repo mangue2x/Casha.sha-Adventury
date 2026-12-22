@@ -55,6 +55,8 @@ static func title_for(region: String, area: String, map: VillageMap = null) -> S
 	if dungeon != null and dungeon.expedition != "":
 		return "%s, andar %d" % [dungeon.definition().name, dungeon.floor_number]
 	var name := str(DataRegistry.get_def("regions", region).get("name", region))
+	if IslandMap.area_name(region, area) != "":
+		return IslandMap.area_name(region, area)
 	return name if theme_for(region, area) == region else AREA_PREFIX.get(area, "") + name
 
 

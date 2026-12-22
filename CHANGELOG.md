@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.99.0 — Trilha da mata, masmorra e o Mago
+
+- A trilha de Igarasselva abriu, pela saída norte da vila: igarapé, ponte, ervas para colher, um baú que paga uma vez por personagem e três criaturas novas (Cipoaldo, Mutucão e Jacarelho), mais fortes perto da masmorra.
+- Masmorra do Mago, com três andares, cenário próprio, Umbelino, Zerildo e Macaco Binário, e o subchefe Seu Bugio.
+- Chefe Mago. O Zero Um avisa com uma linha dourada no chão, que não muda mais de direção: saia do corredor antes do feixe. O pulso abre dois portais, um de cada lado, e traz dois macacos por vez, até três vezes por luta. Com metade da vida, ele atira três feixes.
+- Cada entrada mostra só as expedições da sua região: as quatro antigas na Vila Inicial, a do Mago em Igarasselva. Sair da masmorra leva de volta à trilha.
+- Missão nova de Tião da Mala, em Igarasselva: Zero ou Um. As Bagas Noturnas da Jurema agora também crescem na trilha, e o mapa aponta para lá.
+- O mapa-múndi, o mapa da ilha e o minimapa mostram a trilha e a masmorra.
+- Três materiais do Mago para as próximas armas. Como os dos outros chefes, eles ainda esperam a nota das expedições.
+- `PROTOCOL_VERSION` 20: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Provisórios: duas estrelas de dificuldade, vida, dano, quantidades, nomes das criaturas novas e recompensas. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.98.1 — Juntos dentro do arcade
 
 - Na dupla, os dois jogadores e os pets se veem dentro do Arcade, nas duas vilas, e na casa da Dona Zefinha. O nome do amigo aparece sobre ele, e o do jogo também, enquanto ele joga.

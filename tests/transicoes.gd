@@ -395,6 +395,7 @@ func _play_viagem() -> void:
 		_world.actor(_pid).position = VillageMap.center_of(_world.map.places[id])
 		await _wait(0.3)
 		await _photo(id)
+	await _play_mago()
 	# Sair e voltar ao jogo continua na ilha.
 	_scene().return_to_lobby()
 	await _settled("salão")
@@ -408,6 +409,55 @@ func _play_viagem() -> void:
 	await _settled("de volta à vila")
 	_check(_world.map.region_id != "igarasselva" and _world.map.area == "vila", "não voltou para casa")
 	_check_area()
+
+
+## Trilha da mata, masmorra e a luta com o Mago, com fotos.
+func _play_mago() -> void:
+	var combat := ModuleRegistry.get_module("combat")
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.trilha_igarasselva)
+	await _wait(0.2)
+	_scene().interact()
+	await _settled("trilha da mata")
+	_check(_world.map is IslandMap and _world.map.area == "arredores", "a trilha não abriu")
+	combat.player(_pid).hp = 1.0e6
+	await _photo("trilha")
+	_world.actor(_pid).position = VillageMap.center_of(Vector2i(22, 13))
+	await _wait(1.2)
+	await _photo("trilha_bichos")
+	_world.actor(_pid).position = Vector2(408, 110)
+	await _wait(0.4)
+	await _photo("trilha_bau")
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.exits.masmorra)
+	await _wait(0.4)
+	await _photo("trilha_arco")
+	_scene().interact()
+	await _wait(0.3)
+	_check(_scene().dialogue is ExpeditionPanel, "a entrada não abriu")
+	await _photo("masmorra_escolha")
+	_scene().dialogue.chosen.emit("masmorra_mago")
+	await _settled("masmorra do Mago")
+	await _wait(0.4)
+	await _photo("masmorra_andar1")
+	for floor_number: int in [2, 3]:
+		_world._open_floor("masmorra_mago", floor_number)
+		await _settled("andar %d" % floor_number)
+		combat.player(_pid).hp = 1.0e6
+		var last: Dictionary = (_world.map as DungeonMap).rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+		_world.actor(_pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(2, 1))
+		await _wait(0.8)
+		await _photo("sala_%d" % floor_number)
+		if floor_number == 2:
+			continue
+		var boss: Dictionary = combat.enemies[last.enemies[0]]
+		for part: Array in [["zero_um", false, "mago_aviso"], ["zero_um", false, "mago_feixe"], ["zero_um", true, "mago_furia"], ["pulso", true, "mago_pulso"]]:
+			boss.merge({"attack": part[0], "raged": part[1], "state": combat.State.PREPARE, "timer": 0.5,
+				"dir": boss.pos.direction_to(_world.actor(_pid).position)}, true)
+			await _wait(0.25 if part[2] in ["mago_aviso", "mago_pulso"] else 0.65)
+			await _photo(part[2])
+			await _wait(0.6)
+		await _photo("mago_macacos")
+		_world.travel_to("vila")
+		await _settled("vila de Igarasselva")
 
 
 ## Casa dos Companheiros, comandos e pet em campo, com fotos.

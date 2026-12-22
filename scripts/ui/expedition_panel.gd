@@ -15,6 +15,7 @@ const GREEN := Color("9ce6d1")
 var selected := ""
 
 var _quests: GameModule = ModuleRegistry.get_module("quests")
+var _here: Array = ModuleRegistry.get_module("world").expeditions_here()
 var _pid: String = GameSession.local_player_id
 var _page := Control.new()
 
@@ -25,7 +26,7 @@ func _ready() -> void:
 	add_child(_page)
 	resized.connect(_center)
 	_center()
-	select(DataRegistry.list_ids("expeditions")[0])
+	select(_here[0].id)
 
 
 ## A página tem 640x360; em telas mais largas ela fica no centro.
@@ -41,7 +42,7 @@ func select(id: String) -> void:
 	_text("Expedições", Rect2(16, 12, 400, 20), 16, GOLD)
 	_button("Voltar", Rect2(512, 8, 112, 32), func() -> void: closed.emit())
 	var y := 52
-	for def in DataRegistry.list_defs("expeditions"):
+	for def: Dictionary in _here:
 		var b := _button("", Rect2(16, y, 236, 56), select.bind(def.id), def.id == selected)
 		_text(def.name, Rect2(12, 10, 212, 10), 8, CREAM, b)
 		_stars(int(def.stars), Vector2(12, 32), b)

@@ -56,9 +56,9 @@ func found(player_id: String, spot: String) -> bool:
 
 ## Pontos da rua no mapa atual.
 func spots() -> Array:
-	if _world().map == null or _world().map.area != "vila":
+	if _world().map == null or _world().map.area == "masmorra":
 		return []
-	return VillageMap.spots_of(_world().map.region_id).filter(func(s: Dictionary) -> bool: return not s.has("room"))
+	return VillageMap.spots_of(_world().map.region_id, _world().map.area).filter(func(s: Dictionary) -> bool: return not s.has("room"))
 
 
 ## Ponto mais próximo que ainda serve para algo, ou {}.

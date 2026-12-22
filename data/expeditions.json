@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "expeditions",
   "owner_agent": 4,
-  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. O primeiro andar usa só as duas primeiras criaturas.",
+  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. O primeiro andar usa só as duas primeiras criaturas. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas.",
   "entries": [
     {
       "id": "ruinas_antigas",
@@ -60,6 +60,23 @@
       ],
       "subboss": "gorilson",
       "boss": "malucaca"
+    },
+    {
+      "id": "masmorra_mago",
+      "name": "Masmorra do Mago",
+      "text": "Cristais, ruínas numeradas e um mago que só fala em zero e um.",
+      "stars": 2,
+      "floors": 3,
+      "art": "masmorra_mago",
+      "enemies": [
+        "umbelino",
+        "zerildo",
+        "macaco_binario"
+      ],
+      "subboss": "seu_bugio",
+      "boss": "mago",
+      "region": "igarasselva",
+      "level": 2
     }
   ]
 }

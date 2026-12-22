@@ -129,7 +129,7 @@ func _place_waiting() -> void:
 			if room.kind == "chefe" and room.cleared:
 				cell = room.rect.get_center()
 	elif map is WildMap:
-		cell = (map as WildMap).beside_ruins(3.0)
+		cell = map.beside_ruins(3.0)
 	if cell.x < 0 or map.features.has(cell):
 		return
 	for pid: String in _world().player_ids():

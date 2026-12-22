@@ -5,6 +5,7 @@ A segunda etapa saiu na v0.95.0: terminal, viagem e a vila de Igarasselva (seç�
 A terceira saiu na v0.96.0: descoberta das regiões e mapa-múndi (seção 8).
 A quarta saiu na v0.97.0: pets e Casa dos Companheiros (seção 9).
 A quinta saiu na v0.98.0: arcade e interações do cenário (seção 10).
+Igarasselva ficou completa na v0.99.0: trilha, masmorra e Mago (seção 11).
 Mostra o que já existe em cada ambiente, o que falta e o que precisa de resposta antes de construir.
 
 Fontes: GDD V1.2 (seções 7 e 16), `data/regions.json`, `data/places.json`, `data/expeditions.json`, `data/loading.json` e o código.
@@ -40,7 +41,7 @@ Ordem do GDD. As estrelas são o campo `challenge`, que nenhuma regra do jogo us
 | Ambiente | Mapa | Chão, árvores e casas | Carregamento | Material | Armas | Criaturas e chefe |
 |---|---|---|---|---|---|---|
 | Vila Inicial | ✅ | ✅ três versões | ✅ | ✅ comuns | ✅ | ✅ |
-| Igarasselva | 🔨 vila; falta a trilha e a masmorra | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
+| Igarasselva | ✅ vila, trilha e masmorra | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Woodlist Old Town | ⬜ | ⬜ | ✅ | ⬜ | 🔨 duas, por pergaminho | ⬜ |
 | Tarabajira | ⬜ | ✅ | ✅ | ✅ Cristal Sombrio | ✅ Adaga do Beco, Corrente Sombria | ⬜ (há um sprite de rato sem uso) |
 | Ingaratus | ⬜ | ⬜ | ✅ | ✅ Madeira Ancestral | ✅ Garra de Aroeira, Arco das Raízes | ⬜ |
@@ -117,7 +118,8 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino. ✅ v0.96.0
 4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada. ✅ v0.97.0
 5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário. ✅ v0.98.0
-6. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
+6. **Igarasselva completa**: trilha, masmorra e Mago ✅ v0.99.0; divisão das armas na versão seguinte.
+7. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
 
 ## 7. Como a viagem funciona
 
@@ -157,3 +159,12 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Provisórios, para decidir: pontos das medalhas, moedas, títulos, decorações, moedas dos segredos, itens das frutas e os nomes Lourdes, Tião, Bite e Jurandir.
 - Na dupla, `scenery.room` conta ao anfitrião onde cada um está no cômodo, e o amigo aparece com o pet (v0.98.1).
 - Falta: o salão maior, que espera Woodlist.
+
+## 11. Trilha da mata, masmorra e Mago
+
+- Caminho: saída norte da vila, trilha, arco, masmorra de três andares. `IslandMap.generate_trail` lê `assets/tilesets/<região>/trilha.json`; criaturas, níveis e plantas ficam em `data/trails.json`.
+- Uma expedição com `region` só aparece na entrada daquela região. O anfitrião confere.
+- O Mago é um chefe com `beam` (o Zero Um), `pulse` (os macacos) e `fx` (pasta dos efeitos) em `data/enemies.json`. Qualquer chefe novo pode usar os mesmos campos.
+- A tela desenha o aviso com a mesma conta do dano (`beam_lines`), então a linha dourada é exatamente o corredor que fere.
+- Vieram do pacote: a trilha, o Mago, o macaco, o cenário e os efeitos. Foram desenhados para esta versão: Cipoaldo, Mutucão, Jacarelho, Umbelino, Zerildo, Seu Bugio, as peças da masmorra e os três materiais (`tools/sprites/gen_igarasselva.py`).
+- Provisórios: duas estrelas, vida, dano, quantidades, nomes novos e recompensas.

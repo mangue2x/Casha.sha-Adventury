@@ -37,13 +37,9 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	return m
 
 
-## Célula livre mais próxima das ruínas a pelo menos esta distância da entrada.
-func beside_ruins(distance: float) -> Vector2i:
-	var ruins: Vector2i = exits.masmorra
-	for cell: Vector2i in reachable_from(ruins):
-		if cell.distance_to(ruins) >= distance:
-			return cell
-	return ruins
+## O nível das criaturas sobe conforme a trilha se afasta da vila.
+func level_at(cell: Vector2i) -> int:
+	return 1 + int((ENTRY_CELL.x - cell.x) / 16.0)
 
 
 func _place_enemies(rng: RandomNumberGenerator) -> void:

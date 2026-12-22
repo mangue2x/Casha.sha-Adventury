@@ -437,6 +437,62 @@
         "S"
       ],
       "tier": 3
+    },
+    {
+      "id": "byte_perdido",
+      "name": "Byte Perdido",
+      "text": "Oito pedacinhos. Um deles discorda.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "eletricidade"
+      ],
+      "price": 25,
+      "buy": 0,
+      "available": true,
+      "boss": "mago",
+      "ranks": [
+        "D",
+        "C"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "lente_do_mago",
+      "name": "Lente do Mago",
+      "text": "Com ela, tudo parece zero ou um.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "eletricidade"
+      ],
+      "price": 60,
+      "buy": 0,
+      "available": true,
+      "boss": "mago",
+      "ranks": [
+        "B",
+        "A"
+      ],
+      "tier": 2
+    },
+    {
+      "id": "codigo_fonte",
+      "name": "Código-Fonte",
+      "text": "Funciona. Ninguém sabe por quê.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "eletricidade"
+      ],
+      "price": 150,
+      "buy": 0,
+      "available": true,
+      "boss": "mago",
+      "ranks": [
+        "S"
+      ],
+      "tier": 3
     }
   ]
 }

@@ -139,11 +139,16 @@ func test_entrance_rules() -> void:
 	_leave()
 
 
-## As três expedições do começo ao fim, com as criaturas de cada uma.
+## As expedições de três andares do começo ao fim, com as criaturas de cada uma.
 func test_whole_expeditions() -> void:
 	for def: Dictionary in _expeditions():
 		var pid := _arrive()
 		var combat := _mod("combat")
+		if def.has("region"):
+			_mod("world").travel_region(def.region)
+			_mod("world").travel_to("arredores")
+			_put(pid, _mod("world").map.exits.masmorra)
+			combat.tick(0.0)
 		check(_send(pid, "world.expedition", {"id": def.id}).ok, def.id)
 		combat.tick(0.0)
 		var picks := 0

@@ -173,11 +173,10 @@ func _enter_map(map: VillageMap) -> void:
 		_players.clear()
 		_powers.reset()
 		_end_expedition()
-	var types := _types_for(map.area)
+	var types: Array = IslandMap.trail_of(map.region_id).enemies if map is IslandMap and map.area == "arredores" else _types_for(map.area)
 	for i in map.enemy_cells.size():
 		var cell: Vector2i = map.enemy_cells[i]
-		var level := 1 + int((WildMap.ENTRY_CELL.x - cell.x) / 16.0)
-		spawn_enemy(types[i % types.size()], VillageMap.center_of(cell), level)
+		spawn_enemy(types[i % types.size()], VillageMap.center_of(cell), map.level_at(cell))
 
 
 ## Todos os bônus temporários acabam aqui.
@@ -205,6 +204,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
 		"attack": "", "raged": false, "wounds": {}, "rank": "", "hen": 0.0,
 		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "marks": {},
+		"casts": 0, "pulses": 0, "struck": [],  # só para chefes com feixe e pulso
 	}
 	return eid
 
@@ -290,7 +290,7 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	if not def.is_empty():
 		# O primeiro andar apresenta a masmorra com menos variedade.
 		types = def.enemies.slice(0, 2) if dungeon.floor_number == 1 else def.enemies
-		level = dungeon.floor_number + int(room.depth / 3.0)
+		level = int(def.get("level", 0)) + dungeon.floor_number + int(room.depth / 3.0)
 		elite = types[rng.randi_range(0, types.size() - 1)]
 		elite_level = level + ELITE_LEVELS
 	match room.kind:
@@ -985,6 +985,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			if e.timer <= 0.0:
 				_start_attack(e, foe)
 		State.ATTACK:
+			if e.attack == "zero_um":
+				_burn(e)
 			if e.def.behavior == "investida":
 				e.pos = _world().slide(e.pos, e.dir * (0.0 if e.held > 0.0 else float(e.def.dash_speed)) * dt)
 				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, _radius(e)):
@@ -1027,7 +1029,7 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 		_enrage(e)
 	if foe.distance <= float(e.def.reach) and e.cooldown <= 0.0 and sight and e.blind <= 0.0:
 		if e.def.behavior == "chefe":
-			e.attack = "pancada" if foe.distance <= float(e.def.slam_radius) * 0.9 else "tiros"
+			e.attack = _boss_choice(e, foe.distance)
 		_set_state(e, State.PREPARE, float(e.def.windup) * _rage(e))
 		return
 	if e.def.behavior == "atirador" and sight:
@@ -1043,13 +1045,66 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 func _enrage(e: Dictionary) -> void:
 	e.raged = true
 	notice(e.pos, "Agora ele se zangou!")
+	if e.def.has("pulse"):
+		e.casts = int(e.def.pulse.every)  # a ajuda vem no próximo pulso, pelos portais
+		return
 	for i in int(e.def.summon_count):
 		var side := Vector2.from_angle(TAU * i / int(e.def.summon_count)) * 28.0
-		var eid := spawn_enemy(e.def.summon, _world().slide(e.pos, side), e.level)
-		if _map is DungeonMap:
-			for room in (_map as DungeonMap).rooms:
-				if e.id in room.enemies:
-					room.enemies.append(eid)
+		_summon(e, _world().slide(e.pos, side))
+
+
+## Uma criatura chamada pelo chefe. A sala só abre quando ela também cair.
+func _summon(e: Dictionary, pos: Vector2) -> void:
+	var eid := spawn_enemy(e.def.summon, pos, e.level)
+	if _map is DungeonMap:
+		for room in (_map as DungeonMap).rooms:
+			if e.id in room.enemies:
+				room.enemies.append(eid)
+
+
+## Golpe do chefe: perto, a pancada; longe, tiros ou o feixe. Quem tem pulso
+## chama ajuda de tempos em tempos, desde que a anterior já tenha caído.
+func _boss_choice(e: Dictionary, distance: float) -> String:
+	if e.def.has("pulse") and e.casts >= int(e.def.pulse.every) and e.pulses < int(e.def.pulse.max) \
+			and not enemies.values().any(func(o: Dictionary) -> bool: return o.type == e.def.summon and o.state != State.DEFEATED):
+		return "pulso"
+	if distance <= float(e.def.slam_radius) * 0.9:
+		return "pancada"
+	return "zero_um" if e.def.has("beam") else "tiros"
+
+
+## Trechos [de, até] do feixe Zero Um, até a parede. A direção trava no começo do
+## aviso, e a tela usa a mesma conta para desenhar a linha dourada.
+func beam_lines(e: Dictionary) -> Array:
+	var beam: Dictionary = e.def.beam
+	var amount := int(beam.rage_beams) if e.raged else 1
+	var out: Array = []
+	for i in amount:
+		var angle := 0.0 if amount == 1 else deg_to_rad(float(beam.rage_deg)) * (float(i) / (amount - 1) - 0.5)
+		var dir: Vector2 = e.dir.rotated(angle)
+		var length := 0.0
+		while length < float(beam.length) and _map.is_free(VillageMap.cell_of(e.pos + dir * (length + 4.0))):
+			length += 4.0
+		out.append([e.pos, e.pos + dir * length])
+	return out
+
+
+## Portais dos macacos, um de cada lado do chefe.
+func portal_points(e: Dictionary) -> Array:
+	var side := Vector2(float(e.def.pulse.side_px), 0)
+	return [_world().slide(e.pos, -side), _world().slide(e.pos, side)]
+
+
+## O feixe aceso fere uma vez cada jogador que estiver no corredor dele.
+func _burn(e: Dictionary) -> void:
+	for line: Array in beam_lines(e):
+		for pid: String in _players:
+			if pid in e.struck or _players[pid].down:
+				continue
+			var at: Vector2 = _world().actor(pid).position
+			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[1])) <= float(e.def.beam.width) / 2.0 + 3.0:
+				e.struck.append(pid)
+				_hurt_player(pid, e.level, _enemy_damage(e), e.def.element)
 
 
 func _rage(e: Dictionary) -> float:
@@ -1057,6 +1112,17 @@ func _rage(e: Dictionary) -> float:
 
 
 func _boss_attack(e: Dictionary) -> void:
+	if e.attack == "zero_um":
+		e.casts += 1
+		e.struck = []
+		e.timer = float(e.def.beam.time)
+		return
+	if e.attack == "pulso":
+		e.casts = 0
+		e.pulses += 1
+		for point: Vector2 in portal_points(e):
+			_summon(e, point)
+		return
 	if e.attack == "pancada":
 		events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": e.def.element,
 			"radius": float(e.def.slam_radius)})
