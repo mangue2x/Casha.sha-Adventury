@@ -23,6 +23,9 @@ const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
 const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
 	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
+const TRIP_ERRORS := {"host_only": "Quem escolhe o destino é o anfitrião.", "too_far": "Chegue mais perto do ônibus.",
+	"busy": "Ainda falta gente responder.", "not_enough_coins": "Faltam moedas para a passagem.", "down": "Levante seu aliado antes de embarcar."}
+const DRIVER_CALL := 7.0  # segundos entre um chamado e outro de Seu Silvestre
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const VILLAGE_ART := "res://assets/vila/%s.png"
 const LAKE := preload("res://assets/vila/pesca/lago.png")
@@ -105,6 +108,10 @@ var _tech: TouchScreenButton
 var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
 var _wear: ColorRect
+var _transport: GameModule = ModuleRegistry.get_module("transport")
+var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
+var _trip_played := 0     # última viagem já animada
+var _driver: AnimatedSprite2D
 var _deals: PlayerTrade = ModuleRegistry.get_module("forge").deals
 var _deal_seen := ""
 var _sent_attack := false
@@ -147,7 +154,8 @@ func enter_world() -> void:
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var campaign: Dictionary = ModuleRegistry.get_module("save").campaign
 	if GameSession.is_authority():  # o amigo já recebeu o mapa do anfitrião
-		_world.enter_village(_pid, sheet.identity.region, int(campaign.seed))
+		_world.enter_village(_pid, _transport.start_region(_pid), int(campaign.seed))
+	_trip_played = _transport.trip.get("id", 0)
 	EventBus.toast_requested.connect(toast)
 	_camera.zoom = Vector2(2, 2)
 	_camera.limit_left = 0
@@ -175,7 +183,12 @@ func _change_area() -> void:
 	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 	_close_menu()
 	_combat.tick(0.0)  # o combate já sai do mapa antigo
-	Transitions.run(LoadingJobs.to_area(self, _world.map))
+	var job := LoadingJobs.to_area(self, _world.map)
+	var trip: Dictionary = _transport.trip
+	if trip.get("state", "") == "viajando" and trip.id != _trip_played and _pid in trip.riders and trip.region == _world.map.region_id:
+		_trip_played = trip.id
+		job["cover"] = TravelView.create(trip, _pid)
+	Transitions.run(job)
 
 
 func clear_stage() -> void:
@@ -332,6 +345,7 @@ func _process(delta: float) -> void:
 	_fishing.tick(delta)
 	_combat.tick(delta)
 	_companions.tick(delta)
+	_transport.tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
 		_on_hold(0.0)
@@ -348,6 +362,7 @@ func _process(delta: float) -> void:
 	_draw_player()
 	_draw_hud()
 	_watch_deal()
+	_watch_trip()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
 		if defeat_panel == null:
@@ -401,6 +416,9 @@ func interact() -> void:
 		return
 	if target.id == Fists.MASTER:
 		_open_page(MasterPanel.open())
+		return
+	if target.id == _transport.DRIVER:
+		_show_driver()
 		return
 	if target.id == "salao":
 		return_to_lobby()
@@ -476,6 +494,69 @@ func _watch_deal() -> void:
 		toast("A troca foi cancelada.")
 
 
+# --- Terminal
+
+
+## Conversa com Seu Silvestre. A fala muda a cada vez.
+func _show_driver(text := "") -> void:
+	if _driver != null:
+		_driver.play("chamar")
+	_open_panel(DataRegistry.get_def("npcs", _transport.DRIVER).name, _transport.greeting(_pid) if text == "" else text, [
+		["Ver os destinos", open_terminal],
+		["Conte uma história", func() -> void: _show_driver(_transport.line("historia"))],
+		["Até mais", _close_dialogue]])
+
+
+func open_terminal() -> void:
+	_close_dialogue()
+	var panel := TerminalPanel.new()
+	panel.chosen.connect(_board_bus)
+	_open_page(panel)
+
+
+func _board_bus(stop: String) -> void:
+	if inventory != null:
+		inventory.close()
+	GameSession.request("transport.board", {"to": stop}, func(r: Dictionary) -> void:
+		if r.ok:
+			if r.changes.state == "convite":
+				toast("Seu Silvestre está chamando o grupo...")
+			return
+		var lines := {"already_here": "aqui", "closed": "obras", "locked": "bloqueado"}
+		if lines.has(r.error):
+			_show_driver(_transport.line(lines[r.error]))
+		elif TRIP_ERRORS.has(r.error):
+			toast(TRIP_ERRORS[r.error]))
+
+
+func _answer_trip(yes: bool) -> void:
+	_close_dialogue()
+	GameSession.request("transport.answer", {"id": _transport.trip.get("id", 0), "yes": yes})
+
+
+## Em grupo, o convite do anfitrião abre para os outros, e a recusa avisa a todos.
+func _watch_trip() -> void:
+	var trip: Dictionary = _transport.trip
+	var now := "%s %s" % [trip.get("id", 0), trip.get("state", "")]
+	if now == _trip_seen:
+		return
+	var invited: bool = trip.get("state", "") == "convite" and not trip.votes.has(_pid)
+	if invited and _is_busy():
+		return  # espera a janela aberta fechar
+	var was_invited := _trip_seen.ends_with("convite")
+	_trip_seen = now
+	if invited:
+		var name: String = ModuleRegistry.get_module("character").sheet(trip.by).identity.name
+		_open_panel(DataRegistry.get_def("npcs", _transport.DRIVER).name, "%s quer ir para %s. %s" % [name,
+			DataRegistry.get_def("routes", trip.to).name, _transport.line("saida", trip.to)],
+			[["Embarcar", _answer_trip.bind(true)], ["Agora não", _answer_trip.bind(false)]])
+	elif trip.get("state", "") == "recusada" and was_invited:
+		if dialogue != null and trip.by != _pid:
+			_close_dialogue()
+		var who: Dictionary = ModuleRegistry.get_module("character").sheet(trip.by) if trip.by != "" else {}
+		toast("A viagem ficou para depois." if who.is_empty() else "%s preferiu ficar." % who.identity.name)
+
+
 ## Avisos de quando a fase da minha linha muda.
 func _watch_fishing() -> void:
 	var c: Dictionary = _fishing.casts.get(_pid, {})
@@ -496,6 +577,9 @@ func _watch_fishing() -> void:
 func enter_place(id: String) -> void:
 	GameSession.request("quests.visit", {"place": id})
 	var place := DataRegistry.get_def("places", id)
+	if place.kind == "terminal":
+		open_terminal()
+		return
 	if place.kind == "alquimia":
 		open_inventory()
 		return
@@ -1082,6 +1166,12 @@ func _build_ground() -> void:
 		ExpeditionArt.build_ground(_expedition(), _stage)
 		return
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
+	if _world.map is IslandMap:
+		var painted := Sprite2D.new()
+		painted.texture = load(folder + "chao.png")
+		painted.centered = false
+		_stage.add_child(painted)
+		return
 	var tiles: TileSet = load(folder + "terrenos.tres")
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
 	for i in manifest.masks.size():
@@ -1148,6 +1238,7 @@ func _build_objects() -> void:
 	_objects.y_sort_enabled = true
 	_stage.add_child(_objects)
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
+	_driver = null
 	_animated.clear()
 	_buildings.clear()
 	_dummies.clear()
@@ -1155,6 +1246,8 @@ func _build_objects() -> void:
 		_buildings.append(_add_prop(_variant(folder + "casa", i), _world.map.houses[i], Vector2i(3, 3)))
 	for i: int in _world.map.trees.size():
 		_add_prop(_variant(folder + "arvore", i), _world.map.trees[i], Vector2i(2, 2))
+	if _world.map is IslandMap:
+		_build_island(folder)
 	_build_village()
 	_portals.clear()
 	for id: String in _world.map.exits:
@@ -1191,8 +1284,13 @@ func _build_objects() -> void:
 		_plants[cell] = plant
 	for npc_id: String in _world.map.npcs:
 		var npc := AnimatedSprite2D.new()
-		npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(npc_id))
-		npc.offset = Vector2(0, -6)
+		if npc_id == _transport.DRIVER:
+			_driver = npc
+			npc.sprite_frames = DriverArt.frames()
+			npc.offset = DriverArt.OFFSET
+		else:
+			npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(npc_id))
+			npc.offset = Vector2(0, -6)
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)
 		npc.play("idle_down")
@@ -1239,8 +1337,8 @@ func _build_village() -> void:
 	_fish = null
 	for id: String in _world.map.places:
 		var place := DataRegistry.get_def("places", id)
-		if place.art == "casa":
-			continue
+		if place.art in ["casa", ""]:
+			continue  # casas e peças de ilha já foram desenhadas
 		var corner := VillageMap.to_cell(place.cell)
 		_buildings.append(_add_piece(place.art, corner, VillageMap.to_cell(place.size), 0, _objects))
 		if SMOKE.has(id):
@@ -1264,6 +1362,24 @@ func _build_village() -> void:
 		_find_fish_runs()
 		_fish = _loose("pesca/sombra_peixe", 4)
 		_fish.hide()
+
+
+## Peças soltas de uma vila de desenho pronto, na posição exata delas.
+func _build_island(folder: String) -> void:
+	for piece in (_world.map as IslandMap).pieces:
+		var s := Sprite2D.new()
+		s.texture = load(folder + piece.art + ".png")
+		s.centered = false
+		var flat: bool = piece.art == IslandMap.BRIDGE
+		s.offset = Vector2.ZERO if flat else Vector2(0, -s.texture.get_height())
+		s.position = piece.position - s.offset
+		(_stage if flat else _objects).add_child(s)
+		if flat:
+			_stage.move_child(s, _objects.get_index())
+		if s.texture.get_width() > 100:
+			_buildings.append(s)
+		elif piece.art == "poste":
+			Glow.add(s, Vector2(16, 14.0 - s.texture.get_height()))
 
 
 func _loose(art: String, frames: int) -> Sprite2D:
@@ -1298,6 +1414,10 @@ func _find_fish_runs() -> void:
 func _animate_village(delta: float) -> void:
 	for a: Array in _animated:
 		a[0].frame = int(_time * a[2]) % int(a[1])
+	if _driver != null and dialogue == null:
+		var call := "chamar" if fmod(_time, DRIVER_CALL) < 1.6 else "idle_down"
+		if _driver.animation != call:
+			_driver.play(call)
 	for dummy: Sprite2D in _dummies:
 		_dummies[dummy] = maxf(0.0, _dummies[dummy] - delta)
 		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0

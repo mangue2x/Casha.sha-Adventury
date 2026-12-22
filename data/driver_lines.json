@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "category": "driver_lines",
+  "owner_agent": 8,
+  "note": "Falas de Seu Silvestre. when diz a ocasião; to limita a um destino.",
+  "entries": [
+    {"id": "ola_1", "when": "ola", "text": "Bora, meu patrão! Vai ficar aí olhando?"},
+    {"id": "ola_2", "when": "ola", "text": "Pra onde é a viagem de hoje?"},
+    {"id": "ola_3", "when": "ola", "text": "Suba logo, que o ônibus não espera ninguém!"},
+    {"id": "manha_1", "when": "manha", "text": "Bom dia! Saí antes do galo e ele ficou ofendido."},
+    {"id": "tarde_1", "when": "tarde", "text": "Boa tarde! Com esse calor, o banco da janela é disputado no par ou ímpar."},
+    {"id": "noite_1", "when": "noite", "text": "De noite eu só dirijo com o farol aceso e o galho de arruda no painel."},
+    {"id": "novidade_1", "when": "novidade", "text": "A estrada para Igarasselva abriu! Bora ver se aquela mata é tudo isso."},
+    {"id": "historia_1", "when": "historia", "text": "Uma vez dei carona a uma assombração. Desceu sem pagar, mas foi educada."},
+    {"id": "historia_2", "when": "historia", "text": "Esse ônibus já atravessou enchente boiando. Eu dirigi com um remo."},
+    {"id": "historia_3", "when": "historia", "text": "Meu avô, Pelopedas, dizia: quem buzina três vezes na curva não encontra alma penada. Eu buzino quatro."},
+    {"id": "historia_4", "when": "historia", "text": "Já perdi uma mala que voltou sozinha, com roupa lavada. Nunca perguntei nada."},
+    {"id": "historia_5", "when": "historia", "text": "Conheço um atalho que chega antes de sair. Só não uso porque dá dor de cabeça."},
+    {"id": "aqui_1", "when": "aqui", "text": "Tu já tá aqui, meu patrão!"},
+    {"id": "bloqueado_1", "when": "bloqueado", "text": "Tu ainda não resolveu as broncas daqui, não posso te levar pra lá."},
+    {"id": "bloqueado_2", "when": "bloqueado", "text": "Ainda falta resolver umas broncas pra chegar lá, visse?"},
+    {"id": "obras_1", "when": "obras", "text": "Essa estrada tá em obra. Quando abrir, tu é o primeiro a saber."},
+    {"id": "saida_1", "when": "saida", "text": "Bora simbora, que a estrada é longa!"},
+    {"id": "saida_2", "when": "saida", "text": "Se aperreie não, que eu conheço um atalho."},
+    {"id": "saida_3", "when": "saida", "text": "Essa estrada aí é meio esquisita, visse?"},
+    {"id": "saida_igarasselva_1", "when": "saida", "text": "Bora pra Igarasselva? Leve repelente e suba logo!", "to": "igarasselva"},
+    {"id": "saida_vila_inicial_1", "when": "saida", "text": "Bora pra casa, que o cuscuz tá na mesa!", "to": "vila_inicial"},
+    {"id": "saida_woodlist_old_town_1", "when": "saida", "text": "Bora pra Woodlist? Suba logo!", "to": "woodlist_old_town"}
+  ]
+}

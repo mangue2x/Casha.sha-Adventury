@@ -1141,6 +1141,7 @@
           ]
         }
       }
-    }
+    },
+    {"id": "silvestre", "name": "Seu Silvestre", "race": "humano", "role": "motorista", "sheet": "res://assets/viagem/silvestre.png", "appearance": {}, "start": "ola", "return": "ola", "nodes": {"ola": {"text": "Bora, meu patrão! Vai ficar aí olhando?", "options": [{"text": "Até mais.", "goto": ""}]}}}
   ]
 }

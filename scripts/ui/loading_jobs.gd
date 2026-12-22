@@ -64,6 +64,7 @@ static func area_art(region: String, area: String, map: VillageMap = null) -> Pa
 	if area == "vila":
 		out.append_array(_folder("res://assets/vila/"))
 		out.append_array(_folder("res://assets/vila/pesca/"))
+		out.append_array(_folder("res://assets/vila/viagem/"))
 	else:
 		for folder: String in ["creatures", "effects", "ingredients", "weapons/ataque", "weapons/projeteis"]:
 			out.append_array(_folder("res://assets/%s/" % folder))

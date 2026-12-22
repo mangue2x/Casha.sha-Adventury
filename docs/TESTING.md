@@ -13,10 +13,12 @@ Isso executa:
 3. `-- --smoke` — a abertura passa para a cena de integração e percorre o caminho completo autoload → módulos → intenção → save → load.
 
 4. `res://tests/transicoes.tscn -- --papel=solo` — percorre as trocas de tela quadro a quadro.
+   `--papel=viagem` faz a ida e a volta de ônibus até Igarasselva.
    `res://tests/saidas.tscn` faz o mesmo com o menu e todas as saídas, com os mesmos papéis.
 
 Para o cooperativo, abra dois processos com pastas de saves diferentes (no Windows,
-outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`. Com
+outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`.
+A viagem em dupla usa `--papel=viagem_anfitriao` e `--papel=viagem_amigo`. Com
 `--fotos=/pasta` e sem `--headless`, o roteiro salva uma imagem de cada tela.
 
 A suíte pode ser dividida em processos: `res://tests/test_runner.tscn -- --so=combat,village`.

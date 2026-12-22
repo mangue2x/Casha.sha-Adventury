@@ -16,7 +16,7 @@ const GATE_TOP := 9                 # acima disso a estrada some na mata
 const NPC_CELLS := {
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
-	"mestre_lutas": Vector2i(46, 8),
+	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),
 }
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
@@ -30,6 +30,7 @@ const STONE_ROAD := Rect2i(29, 4, 3, 12)
 const TRAINING := Rect2i(43, 5, 7, 5)
 const GARDEN := Rect2i(38, 20, 4, 5)  # jardim da Dona Zefinha, encostado na casa
 const FARM := Rect2i(23, 29, 9, 7)    # horta comunitária
+const BUS_STOP := Rect2i(17, 28, 6, 3)  # vaga do ônibus, em frente ao terminal
 const PIER := Rect2i(44, 32, 3, 2)
 const LAKE_CENTER := Vector2(50.5, 32.9)
 const LAKE_RADIUS := Vector2(6.2, 4.4)
@@ -77,6 +78,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	for road in ROADS:
 		m._fill(m.paths, road)
 	m._fill(m.paths, TRAINING)
+	m._fill(m.paths, BUS_STOP)
 	m._block(Rect2i(PORTAL_CELL - Vector2i(1, 1), Vector2i(3, 1)))
 	m._place_buildings()
 	m._add_lake(LAKE_CENTER, LAKE_RADIUS)
@@ -146,9 +148,16 @@ func _path(from: Vector2i, to: Vector2i) -> void:
 	_fill(paths, Rect2i(low.x, to.y, high.x - low.x + 2, 2))
 
 
+## Estabelecimentos de uma região. Os sem o campo region são da Vila Inicial, que
+## é igual nas três regiões natais.
+static func places_of(region: String) -> Array:
+	var own := region if IslandMap.exists(region) else ""
+	return DataRegistry.list_defs("places").filter(func(p: Dictionary) -> bool: return p.get("region", "") == own)
+
+
 ## Constrói o que está em data/places.json e guarda a célula em frente a cada porta.
 func _place_buildings() -> void:
-	for place in DataRegistry.list_defs("places"):
+	for place: Dictionary in places_of(region_id):
 		var corner := to_cell(place.cell)
 		var extent := to_cell(place.size)
 		var solid := Rect2i(int(place.solid[0]), int(place.solid[1]), int(place.solid[2]), int(place.solid[3]))
@@ -180,6 +189,12 @@ func _furnish_village() -> void:
 	for cell: Vector2i in [Vector2i(25, 16), Vector2i(35, 16), Vector2i(25, 22), Vector2i(35, 22)]:
 		_solid_prop("lanterna", cell, Vector2i(1, 2))
 	_solid_prop("banco", Vector2i(20, 21), Vector2i(2, 1))
+	# Terminal: placa, banco de espera, lampião e o ônibus na vaga
+	_solid_prop("viagem/rota", Vector2i(21, 23), Vector2i(2, 2))
+	_solid_prop("viagem/banco", Vector2i(14, 28), Vector2i(2, 2))
+	_solid_prop("viagem/poste", Vector2i(16, 28), Vector2i(1, 2))
+	_prop("viagem/onibus_parado", BUS_STOP.position, BUS_STOP.size)
+	_block(Rect2i(BUS_STOP.position + Vector2i(0, 1), BUS_STOP.size - Vector2i(0, 1)))
 	# Portão: só os postes bloqueiam, e a mata fecha a estrada depois dele.
 	_prop("portao_arredores", Vector2i(4, 8), Vector2i(4, 3))
 	_block(Rect2i(4, 10, 1, 1))

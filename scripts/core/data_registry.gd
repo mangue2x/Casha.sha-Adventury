@@ -52,6 +52,8 @@ const REQUIRED_FIELDS := {
 	"classes": ["name", "primary", "secondary"],
 	"regions": ["name", "element", "challenge", "is_origin"],
 	"companions": ["name", "element"],
+	"routes": ["name", "region", "order", "stars", "open", "cost", "needs", "bosses", "resources", "art", "map", "sky", "text"],
+	"driver_lines": ["when", "text"],
 	"loading": ["name", "art", "particle", "drift"],
 	"tips": ["text"],
 }

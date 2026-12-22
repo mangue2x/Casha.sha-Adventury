@@ -55,8 +55,8 @@ func self_test() -> PackedStringArray:
 			errs.append("família %s com raridade inexistente %s" % [fam.id, fam.rarity])
 	if DataRegistry.list_ids("families").size() != 20:
 		errs.append("esperadas 20 famílias, há %d" % DataRegistry.list_ids("families").size())
-	if DataRegistry.list_ids("regions").size() != 10:
-		errs.append("esperadas 10 regiões, há %d" % DataRegistry.list_ids("regions").size())
+	if DataRegistry.list_ids("regions").size() != 11:
+		errs.append("esperadas 11 regiões, há %d" % DataRegistry.list_ids("regions").size())
 	return errs
 
 

@@ -945,7 +945,7 @@ func interact() -> void:
 ## O amigo só atravessa depois do anfitrião, que é quem abre o mundo.
 func enter_portal() -> void:
 	if GameSession.is_authority():
-		Transitions.run(LoadingJobs.to_world(self, _sheet().identity.region))
+		Transitions.run(LoadingJobs.to_world(self, ModuleRegistry.get_module("transport").start_region(GameSession.local_player_id)))
 		return
 	var world := ModuleRegistry.get_module("world")
 	if world.map == null:

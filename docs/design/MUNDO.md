@@ -1,6 +1,7 @@
 # Expansão do mundo: levantamento dos ambientes
 
 Primeira etapa da expansão V2 (mundo, transporte e companheiros), feita em 22/12/2026 sobre a v0.92.0.
+A segunda etapa saiu na v0.95.0: terminal, viagem e a vila de Igarasselva (seção 7).
 Mostra o que já existe em cada ambiente, o que falta e o que precisa de resposta antes de construir.
 
 Fontes: GDD V1.2 (seções 7 e 16), `data/regions.json`, `data/places.json`, `data/expeditions.json`, `data/loading.json` e o código.
@@ -12,7 +13,7 @@ Estados: ✅ pronto, 🔨 só uma parte, ⬜ não existe, ❓ espera resposta.
 - Ardor, Ludegreens e Piratobas já estão unificadas: usam o mesmo mapa de vila, e a região natal do personagem só troca chão, árvores e casas.
 - As outras sete regiões têm nome, elemento, dificuldade, nome do chefe, material e armas, mas nenhuma tem mapa, moradores, criaturas nem masmorra própria.
 - Woodlist Old Town só tem a tela de carregamento e a regra de saída do menu.
-- Não existe viagem entre regiões, mapa-múndi nem bloqueio por progresso.
+- Até a v0.92.0 não havia viagem entre regiões nem bloqueio por progresso. Os dois entraram na v0.95.0; falta o mapa-múndi.
 
 ## 2. Os ambientes
 
@@ -21,20 +22,22 @@ Ordem do GDD. As estrelas são o campo `challenge`, que nenhuma regra do jogo us
 | # | Ambiente | Habitat | Elemento | Estrelas | Chefe |
 |---|---|---|---|---|---|
 | 1 | Vila Inicial (Ardor, Ludegreens, Piratobas) | vulcânica, verde ou pesqueira | fogo, natureza ou água | 1 | os das expedições |
+| 2 | Igarasselva | mata fechada e igarapés | natureza | ❓ | Mago |
 | ❓ | Woodlist Old Town | cidade antiga de madeira, com mercado | ⬜ | ⬜ | ⬜ |
-| 2 | Tarabajira | becos dos ratos e ladrões | sombra | 2 | Ratão, o Usurpador |
-| 3 | Ingaratus | floresta selvagem | natureza | 3 | Aratus, o Guardião Ancestral |
-| 4 | Consetion | praia das naveganças | água e vento | 3 | Capitão Sem Rumo |
-| 5 | Ohbela City | cidade festeira | luz e som | 3 | Mestre do Frevo Caótico |
-| 6 | Hellcity | manguezal tecnológico e enchentes | eletricidade e água | 4 | Aratu.exe |
-| 7 | Jangateros | porta do Abatedouro (masmorra) | sombra e metal | 5, passa a 4 | O Carcereiro |
-| 8 | Itaseaca | ilha do paraíso e templos antigos | luz primordial | 5 | Guardião do Paraíso |
+| 3 | Tarabajira | becos dos ratos e ladrões | sombra | 2 | Ratão, o Usurpador |
+| 4 | Ingaratus | floresta selvagem | natureza | 3 | Aratus, o Guardião Ancestral |
+| 5 | Consetion | praia das naveganças | água e vento | 3 | Capitão Sem Rumo |
+| 6 | Ohbela City | cidade festeira | luz e som | 3 | Mestre do Frevo Caótico |
+| 7 | Hellcity | manguezal tecnológico e enchentes | eletricidade e água | 4 | Aratu.exe |
+| 8 | Jangateros | porta do Abatedouro (masmorra) | sombra e metal | 4 | O Carcereiro |
+| 9 | Itaseaca | ilha do paraíso e templos antigos | luz primordial | 5 | Guardião do Paraíso |
 
 ### O que cada um já tem
 
 | Ambiente | Mapa | Chão, árvores e casas | Carregamento | Material | Armas | Criaturas e chefe |
 |---|---|---|---|---|---|---|
 | Vila Inicial | ✅ | ✅ três versões | ✅ | ✅ comuns | ✅ | ✅ |
+| Igarasselva | 🔨 vila; falta a trilha e a masmorra | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Woodlist Old Town | ⬜ | ⬜ | ✅ | ⬜ | 🔨 duas, por pergaminho | ⬜ |
 | Tarabajira | ⬜ | ✅ | ✅ | ✅ Cristal Sombrio | ✅ Adaga do Beco, Corrente Sombria | ⬜ (há um sprite de rato sem uso) |
 | Ingaratus | ⬜ | ⬜ | ✅ | ✅ Madeira Ancestral | ✅ Garra de Aroeira, Arco das Raízes | ⬜ |
@@ -68,7 +71,8 @@ Os materiais das regiões fechadas têm `available: false`. Eles passam a cair q
 | Missões | ✅ dez missões |
 | Masmorras | ✅ Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, todas de uma estrela |
 | Torres de Artur Ludgreen, Nobre e Piratobas | 🔨 estão de pé, trancadas; a missão Bom Dia, Vila passa pelas três portas |
-| Terminal, Casa dos Companheiros e arcade | ⬜ |
+| Terminal | ✅ |
+| Casa dos Companheiros e arcade | ⬜ |
 | Passagens secretas, eventos e segredos colecionáveis | ⬜ |
 | Banco | 🔨 um, só de enfeite |
 
@@ -85,7 +89,7 @@ Os materiais das regiões fechadas têm `available: false`. Eles passam a cair q
 | Interações | portas, conversa, coleta, pesca e baús | sentar, deitar, carinho, placas, lampiões e as demais |
 | Música | volume separado já existe nas configurações | músicas por região |
 
-Os desbloqueios por personagem mudam o save individual: sobe de 3 para 4, com migração. Quem já joga mantém tudo e recebe o que o próprio progresso já liberaria.
+Os desbloqueios ficam no diário do personagem e não mudam o formato do save. Quem já joga mantém tudo e recebe o que o próprio progresso já liberaria.
 
 ## 5. Onde os textos se contradizem
 
@@ -94,10 +98,10 @@ Os desbloqueios por personagem mudam o save individual: sobe de 3 para 4, com mi
 | Estrelas de Jangateros | GDD e dados dizem 5; o pedido diz para manter 4 | **4**, porque o pedido é mais novo. Nada mais muda |
 | Ordem das regiões | o GDD diz que a ordem não impede explorar; o pedido bloqueia por progresso | **bloqueio**, com volta livre ao que já abriu |
 | Onde fica o desbloqueio | o GDD salva na campanha; o pedido diz por personagem | **por personagem**; a exploração do mapa continua na campanha |
-| Igarasselva | está na arte nova, mas não no GDD nem no jogo; o pedido proíbe regiões inventadas no lugar das aprovadas | ❓ |
-| As três torres | o pedido diz para não adicionar de novo; elas estão na vila desde a v0.23.0, a pedido | ❓ nada foi removido |
+| Igarasselva | não está no GDD; veio no pacote e no resumo de 22/12/2026 | **segunda parada**, logo depois da Vila Inicial, sem tirar nenhuma região aprovada |
+| As três torres | o pedido diz para não adicionar de novo; elas estão na vila desde a v0.23.0, a pedido | **ficam como estão**; nada foi removido |
 | Woodlist Old Town | é a vila central no pedido, mas não está na lista de regiões do GDD | entra como centro, sem estrelas e sem chefe, como na prévia de destinos |
-| Distribuição das armas | o texto do pacote fala em 225 armas e 50 até o Mago; o jogo tem 191 já distribuídas | **fica a do jogo**; o pedido proíbe mexer no balanceamento |
+| Distribuição das armas | o texto do pacote fala em 225 armas e 50 até o Mago; o jogo tem 191 já distribuídas | resumo de 22/12/2026: 30 na região inicial, mais 20 em Igarasselva e 175 guardadas. Entra em outra versão, sem tirar arma de quem já tem |
 | Pets e Primordiais | são dois sistemas de companheiro, e os dois falam em um ativo | ❓ decidir na etapa dos pets: vaga única ou uma para cada |
 
 ## 6. Etapas
@@ -105,10 +109,18 @@ Os desbloqueios por personagem mudam o save individual: sobe de 3 para 4, com mi
 Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos abrindo.
 
 1. **Levantamento**: este documento.
-2. **Terminal e viagem**: Terminal Pelopedas Silvestre na Vila Inicial, Seu Silvestre, o Expresso Silvestre, escolha de destino, animação da viagem e viagem em grupo. Inclui o primeiro mapa de Woodlist Old Town, para a linha ter aonde chegar.
+2. **Terminal e viagem**: Terminal Pelopedas Silvestre na Vila Inicial, Seu Silvestre, o Expresso Silvestre, escolha de destino, animação da viagem e viagem em grupo. A linha chega a Igarasselva. ✅ v0.95.0
 3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino.
 4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada.
 5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário.
 6. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
 
-Requisito para sair da Vila Inicial ❓: vencer uma vez a Fumaça, os Fios e a Gosma. Fica em arquivo de dados, fácil de mudar.
+## 7. Como a viagem funciona
+
+- Paradas em `data/routes.json`: ordem, região, estrelas, requisitos (`needs`), custo e se está `open`. A arte é provisória nas que estão fechadas e não aparece no jogo.
+- Requisito para sair da Vila Inicial: vencer uma vez a Fumaça, os Fios e a Gosma.
+- A primeira viagem e a volta para casa são de graça. As outras usam `cost`, hoje 0.
+- Regras em `scripts/transport/transport_module.gd`, só no anfitrião. A visita fica em `journal.stops` da ficha.
+- Falas de Seu Silvestre em `data/driver_lines.json`.
+- Ilha de desenho pronto: `assets/tilesets/<região>/vila.json` e as peças da pasta, lidos por `scripts/procedural/island_map.gd`. As portas ficam em `data/places.json`, com o campo `region`.
+- Para abrir uma parada: criar a pasta da ilha, as portas, o fundo de carregamento e trocar `open` para `true`.

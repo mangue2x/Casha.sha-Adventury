@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 12 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 14 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -109,6 +109,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
+`journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais.
 `journal.reputation` (opcional) guarda a reputação por região.
 Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.
 A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
@@ -132,4 +133,5 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - O cliente se apresenta com `hello` e só depois envia intenções. Versão diferente é recusada.
 - O `player_id` de uma intenção é sempre o da conexão.
 - Telas que usam o resultado de uma ação chamam `GameSession.request(tipo, dados, retorno)`, que funciona nos dois lados.
+- Viagem de ônibus: `transport.board {to}` (na dupla, só o anfitrião) e `transport.answer {id, yes}`. O host manda `trip` com o convite ou a viagem sempre antes da área nova.
 - Módulos com estado de mundo têm `net_state()` no host e `net_apply()` e `net_advance()` no cliente.

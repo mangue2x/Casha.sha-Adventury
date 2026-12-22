@@ -3,6 +3,8 @@ extends Node
 ##   godot --headless --path . res://tests/transicoes.tscn -- --papel=solo
 ##   ... --papel=anfitriao   e, em outro processo com outra pasta de saves,
 ##   ... --papel=amigo       para o cooperativo no mesmo computador
+##   ... --papel=viagem      o ônibus até Igarasselva, sozinho
+##   ... --papel=viagem_anfitriao e --papel=viagem_amigo, a mesma viagem em dupla
 ## Com --fotos=/pasta (sem --headless) salva uma imagem de cada tela.
 ## Sai com 0 se tudo deu certo.
 
@@ -290,6 +292,159 @@ func _play_amigo() -> void:
 	_check(_scene().framed, "deveria mostrar a tela da rede")
 	_photo("queda")
 	await _wait(0.2)
+
+
+# --- Ônibus
+
+
+func _clear_first_region() -> void:
+	for id: String in DataRegistry.get_def("routes", "igarasselva").needs:
+		ModuleRegistry.get_module("quests")._on_expedition_completed(_pid, id)
+
+
+func _walk_to_terminal() -> void:
+	for id: String in _world.map.places:
+		if DataRegistry.get_def("places", id).kind == "terminal":
+			_world.actor(_pid).position = VillageMap.center_of(_world.map.places[id])
+	await _wait(0.3)
+
+
+## Abre o quadro pela porta do terminal e escolhe a parada.
+func _choose_stop(stop: String) -> void:
+	await _walk_to_terminal()
+	_scene().interact()
+	_check(_scene().inventory is TerminalPanel, "o quadro de destinos não abriu")
+	_scene().inventory.select(stop)
+	await _wait(0.2)
+	await _photo("quadro_" + stop)
+	_scene().inventory.show_tab("requisitos")
+	await _wait(0.2)
+	await _photo("requisitos_" + stop)
+	_scene().inventory.chosen.emit(stop)
+
+
+## Acompanha a animação até o fim. Retorna quanto ela durou.
+func _ride(name: String, skip := false) -> float:
+	await _until(func() -> bool: return Transitions._cover != null, "ônibus na tela")
+	var start := Time.get_ticks_msec()
+	var phase := -1
+	while Transitions._cover != null:
+		var cover: TravelView = Transitions._cover
+		if skip and cover.phase == TravelView.DRIVE:
+			var tap := InputEventAction.new()
+			tap.action = "ui_accept"
+			tap.pressed = true
+			Input.parse_input_event(tap)
+		if _photos != "" and cover.phase != phase and cover._phase_time > (1.0 if cover.phase != TravelView.DRIVE else 1.3):
+			phase = cover.phase
+			await _photo("%s_%d" % [name, phase])
+		await get_tree().process_frame
+	return (Time.get_ticks_msec() - start) / 1000.0
+
+
+func _play_viagem() -> void:
+	_scene().create_campaign()
+	await _settled("nova aventura")
+	await _create("taroba", "Tonho")
+	_go_through_portal()
+	await _settled("vila")
+	await _until(func() -> bool: return _scene().inventory is MasterPanel, "escolha da classe")
+	_scene().inventory.choose("lutador")
+	await _walk_to_terminal()
+	await _photo("terminal")
+	await _choose_stop("igarasselva")
+	await get_tree().process_frame
+	_check(_world.map.region_id != "igarasselva" and _scene().dialogue != null, "viajou sem os requisitos")
+	await _photo("silvestre")
+	_scene()._close_dialogue()
+	_clear_first_region()
+	await _choose_stop("igarasselva")
+	var time := await _ride("ida")
+	print("OK    primeira viagem em %.1f s" % time)
+	await _settled("Igarasselva")
+	_check(_world.map is IslandMap and _world.map.region_id == "igarasselva", "não chegou a Igarasselva")
+	_check_area()
+	await _photo("igarasselva")
+	_scene().open_map()
+	await _wait(0.4)
+	await _photo("mapa_igarasselva")
+	_scene()._close_map()
+	for id: String in _world.map.places:
+		_world.actor(_pid).position = VillageMap.center_of(_world.map.places[id])
+		await _wait(0.3)
+		await _photo(id)
+	# Sair e voltar ao jogo continua na ilha.
+	_scene().return_to_lobby()
+	await _settled("salão")
+	_go_through_portal()
+	await _settled("Igarasselva de novo")
+	_check(_world.map.region_id == "igarasselva", "voltou ao jogo fora da ilha")
+	await _choose_stop("vila_inicial")
+	time = await _ride("volta", true)
+	print("OK    volta pulada em %.1f s" % time)
+	_check(time < 5.0, "o toque não pulou a viagem")
+	await _settled("de volta à vila")
+	_check(_world.map.region_id != "igarasselva" and _world.map.area == "vila", "não voltou para casa")
+	_check_area()
+
+
+func _play_viagem_anfitriao() -> void:
+	_scene().create_campaign()
+	await _settled("nova aventura")
+	var cid: String = ModuleRegistry.get_module("save").campaign.campaign_id
+	await _create("clt", "Zefa")
+	_scene().host_room(cid)
+	await _settled("sala aberta")
+	_go_through_portal()
+	await _settled("vila")
+	await _until(func() -> bool: return _world.player_ids().size() == 2 and not _world.waiting(), "amigo entrou no mundo")
+	_scene().inventory.choose("lutador")
+	var friend: String = _world.player_ids().filter(func(pid: String) -> bool: return pid != _pid)[0]
+	_clear_first_region()
+	await _choose_stop("igarasselva")
+	_check(ModuleRegistry.get_module("transport").trip.get("state", "") != "convite", "saiu sem o amigo ter liberado")
+	_scene()._close_dialogue()
+	for id: String in DataRegistry.get_def("routes", "igarasselva").needs:
+		ModuleRegistry.get_module("quests")._on_expedition_completed(friend, id)
+	for turn in 2:  # na primeira o amigo recusa
+		await _choose_stop("igarasselva")
+		await _until(func() -> bool: return ModuleRegistry.get_module("transport").trip.state != "convite", "resposta do amigo")
+		_check(ModuleRegistry.get_module("transport").trip.state == ["recusada", "viajando"][turn], "resposta errada")
+		await _wait(0.2)
+	await _ride("dupla")
+	await _settled("Igarasselva")
+	_check(_world.player_ids().size() == 2, "amigo ficou para trás")
+	_check_area()
+	await _wait(4.0)  # o amigo pode chegar depois
+	_network.close()
+
+
+func _play_viagem_amigo() -> void:
+	_scene().join_room("127.0.0.1")
+	await _settled("procurou a sala")
+	while _network.state != _network.State.ONLINE:
+		await _wait(0.3)
+		_scene().join_room("127.0.0.1")
+		await _settled("procurou de novo")
+	await _create("crianca", "Tonha")
+	await _until(func() -> bool: return _world.map != null, "anfitrião no mundo")
+	_go_through_portal()
+	await _settled("entrei")
+	await _until(func() -> bool: return _scene().inventory is MasterPanel, "escolha da classe")
+	_scene().inventory.choose("lutador")
+	await _until(func() -> bool: return _scene().inventory == null, "classe escolhida")
+	var transport := ModuleRegistry.get_module("transport")
+	for yes: bool in [false, true]:
+		await _until(func() -> bool: return transport.trip.get("state", "") == "convite" and _scene().dialogue != null, "convite")
+		await _photo("convite")
+		_scene()._answer_trip(yes)
+		if not yes:
+			await _until(func() -> bool: return transport.trip.state == "recusada", "recusa chegou")
+	await _ride("amigo")
+	await _until(_is_playing_in.bind("vila"), "Igarasselva")
+	_check(_world.map.region_id == "igarasselva" and _world.player_ids().size() == 2, "amigo em outro lugar")
+	_check_area()
+	await _until(_is_in_lobby, "sala fechada")
 
 
 func _is_playing_in(area: String) -> bool:

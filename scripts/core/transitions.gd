@@ -13,6 +13,8 @@ extends Node
 ##   entry      nomes de métodos da cena nova, chamados como tarefas
 ##   valid      false cancela a troca antes de a cena mudar (opcional)
 ##   cancel     mostra o botão Cancelar (opcional)
+##   cover      TravelView no lugar da tela de carregamento (opcional): a troca só
+##              termina quando a animação dela também acabou
 ##
 ## A cena pode ter load_valid() -> bool, para interromper a troca, e
 ## load_failed(), chamado quando ela não termina.
@@ -40,6 +42,7 @@ var _tween: Tween
 var _blink: Tween
 var _kept: Dictionary = {}  # caminho -> recurso, até a próxima troca
 var _cancel := Callable()
+var _cover: TravelView = null
 
 
 func _ready() -> void:
@@ -66,6 +69,10 @@ func _input(event: InputEvent) -> void:
 			_on_cancelled()
 		elif event is InputEventMouse or event is InputEventScreenTouch or event.is_action("ui_accept"):
 			return
+	if _cover != null and event.is_pressed() and not event.is_echo() \
+			and (event is InputEventMouseButton or event is InputEventScreenTouch or event.is_action("ui_accept") \
+			or event.is_action("ui_cancel") or event.is_action("interact")):
+		_cover.skip()
 	get_viewport().set_input_as_handled()
 
 
@@ -75,6 +82,8 @@ func run(job: Dictionary) -> bool:
 	if busy:
 		return false
 	if not _is_current(job.owner):
+		if job.has("cover"):
+			job.cover.free()
 		return _run_at_once(job)
 	busy = true
 	progress = 0.0
@@ -91,7 +100,13 @@ func run(job: Dictionary) -> bool:
 		ResourceLoader.load_threaded_request(path)
 	await _fade(1.0)
 	_cancel = job.get("cancel", Callable())
-	_screen.open(theme, str(job.title), ResourceLoader.load_threaded_get(art) as Texture2D, _cancel.is_valid())
+	var picture := ResourceLoader.load_threaded_get(art) as Texture2D
+	if job.has("cover"):
+		_cover = job.cover
+		_layer.add_child(_cover)
+		_layer.move_child(_cover, _black.get_index())
+	else:
+		_screen.open(theme, str(job.title), picture, _cancel.is_valid())
 	await _fade(0.0)
 
 	var ok := await _load_all(job, paths, fresh)
@@ -99,7 +114,12 @@ func run(job: Dictionary) -> bool:
 	if ok:
 		ok = await _run_steps(job, paths.size())
 	_cancel = Callable()
+	if ok and _cover != null:
+		_cover.land()
+		while not _cover.done:
+			await get_tree().process_frame
 	if not ok:
+		_drop_cover()
 		GameLog.warn("transitions", "Troca interrompida: %s" % job.title)
 		busy = false
 		var scene := get_tree().current_scene
@@ -110,10 +130,17 @@ func run(job: Dictionary) -> bool:
 		busy = true
 	await get_tree().process_frame  # o lugar novo é desenhado uma vez por baixo
 	await _fade(1.0)
+	_drop_cover()
 	_screen.close()
 	await _fade(0.0)
 	busy = false
 	return ok
+
+
+func _drop_cover() -> void:
+	if _cover != null:
+		_cover.queue_free()
+		_cover = null
 
 
 ## Escurecimento breve, sem parar o jogo: passagem entre salas da masmorra.

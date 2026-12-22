@@ -19,7 +19,7 @@ func test_family_rarity_bonuses() -> void:
 
 
 func test_regions_and_origins() -> void:
-	check_eq(DataRegistry.list_ids("regions").size(), 10)
+	check_eq(DataRegistry.list_ids("regions").size(), 11)
 	var origins := DataRegistry.list_defs("regions").filter(func(r): return r.is_origin)
 	var ids := origins.map(func(r): return r.id)
 	ids.sort()

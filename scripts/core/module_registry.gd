@@ -14,6 +14,7 @@ const MANIFEST := [
 	"res://scripts/combat/combat_module.gd",
 	"res://scripts/companions/companions_module.gd",
 	"res://scripts/quests/quests_module.gd",
+	"res://scripts/transport/transport_module.gd",
 	"res://scripts/ui/ui_module.gd",
 	"res://scripts/save/save_module.gd",
 ]

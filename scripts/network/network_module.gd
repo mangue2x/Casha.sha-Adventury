@@ -7,6 +7,7 @@ extends GameModule
 ## Mensagens (dicionários em var_to_bytes, sem objetos):
 ##   cliente: hello {game, proto, gen, player_id}, intent {intent}
 ##   host: welcome {host}, refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
+##         trip {trip} (convite ou viagem de ônibus, sempre antes da área nova),
 ##         result {seq, result}, events {list}, state {...} (20 por segundo)
 ## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
@@ -208,6 +209,7 @@ func poll(delta: float) -> void:
 			for peer_id: int in _players:
 				_sync_sheets(peer_id)
 		for peer_id: int in _players:
+			_sync_trip(peer_id)
 			_sync_area(peer_id)
 			_sync_deal(peer_id)
 	elif _peer != null:
@@ -270,7 +272,7 @@ func _greet(from: int, hello: Dictionary) -> void:
 	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
 	# o amigo pode ficar preso na tela de carregamento.
 	_peer.get_peer(from).throttle_configure(5000, 2, 0)
-	_sent[from] = {"area": null, "deal": {}, "sheets": {}}
+	_sent[from] = {"area": null, "deal": {}, "trip": {}, "sheets": {}}
 	_sync_sheets(from)
 	_sync_area(from)
 	_send(from, {"t": "welcome", "host": host_id})
@@ -318,6 +320,16 @@ func _sync_area(peer_id: int) -> void:
 
 
 
+## A viagem vai antes do mapa novo, para o amigo ver a mesma animação.
+func _sync_trip(peer_id: int) -> void:
+	var transport := ModuleRegistry.get_module("transport")
+	transport.refresh()
+	if _sent[peer_id].trip != transport.trip:
+		_sent[peer_id].trip = transport.trip.duplicate(true)
+		_sync_sheets(peer_id)
+		_send(peer_id, {"t": "trip", "trip": transport.trip})
+
+
 ## Troca em andamento. As fichas vão antes, para a troca feita já mostrar o resultado.
 func _sync_deal(peer_id: int) -> void:
 	var deals: PlayerTrade = _forge().deals
@@ -341,6 +353,8 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			_character().load_sheet(packet.sheet)
 		"deal":
 			_forge().deals.deal = packet.deal
+		"trip":
+			ModuleRegistry.get_module("transport").trip = packet.trip
 		"area":
 			if _world().apply_area(packet.area):
 				_combat().net_clear()

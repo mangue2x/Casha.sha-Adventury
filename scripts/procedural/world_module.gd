@@ -86,6 +86,19 @@ func travel_to(area: String) -> void:
 	_arrive()
 
 
+## Leva o grupo de ônibus até a vila de outra região. Todos descem no terminal.
+func travel_region(region: String) -> void:
+	store_locations()
+	map_seed = _seed
+	map = _generate(region, SAFE_CHECKPOINT, map_seed)
+	explored = _known_of(region, SAFE_CHECKPOINT)
+	_begin_trip()
+	for id: String in map.places:
+		if DataRegistry.get_def("places", id).kind == "terminal":
+			map.spawn = map.places[id]
+	_arrive()
+
+
 ## Leva o grupo ao primeiro andar de uma expedição. A mesma semente refaz os
 ## mesmos andares.
 func start_expedition(id: String, from_seed := randi()) -> void:
@@ -185,6 +198,8 @@ static func _generate(region: String, area: String, from_seed: int) -> VillageMa
 			return DungeonMap.generate(region, from_seed)
 		"arredores":
 			return WildMap.generate(region, from_seed)
+	if IslandMap.exists(region):
+		return IslandMap.generate(region, from_seed)
 	return VillageMap.generate(region, from_seed)
 
 
@@ -313,6 +328,22 @@ func _explore() -> void:
 
 func _known_of(region: String, area: String) -> int:
 	return _known.get(region, {}).get(area, 0)
+
+
+## Quanto da vila e dos arredores de uma região o grupo já viu, de 0 a 100. O
+## cliente só conhece o mapa em que está.
+func explored_pct(region: String) -> int:
+	var sizes := {"vila": VillageMap.VILLAGE_SIZE, "arredores": VillageMap.SIZE}
+	if IslandMap.exists(region):
+		sizes = {"vila": IslandMap.generate(region, 0).size}
+	var seen := 0
+	var total := 0
+	for area: String in sizes:
+		var parts := ceili(float(sizes[area].x) / MapDiscovery.SECTOR) * ceili(float(sizes[area].y) / MapDiscovery.SECTOR)
+		total += parts
+		for i in parts:
+			seen += (_known_of(region, area) >> i) & 1
+	return floori(100.0 * seen / total)
 
 
 ## Lê as regiões descobertas de uma campanha. Campanhas antigas não têm nada

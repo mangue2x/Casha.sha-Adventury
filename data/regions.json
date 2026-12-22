@@ -49,7 +49,7 @@
       ],
       "challenge": 2,
       "is_origin": false,
-      "story_order": 3,
+      "story_order": 4,
       "boss": "Ratão, o Usurpador"
     },
     {
@@ -61,7 +61,7 @@
       ],
       "challenge": 3,
       "is_origin": false,
-      "story_order": 4,
+      "story_order": 5,
       "boss": "Aratus, o Guardião Ancestral"
     },
     {
@@ -74,7 +74,7 @@
       ],
       "challenge": 3,
       "is_origin": false,
-      "story_order": 5,
+      "story_order": 6,
       "boss": "Capitão Sem Rumo"
     },
     {
@@ -87,7 +87,7 @@
       ],
       "challenge": 3,
       "is_origin": false,
-      "story_order": 6,
+      "story_order": 7,
       "boss": "Mestre do Frevo Caótico"
     },
     {
@@ -100,7 +100,7 @@
       ],
       "challenge": 4,
       "is_origin": false,
-      "story_order": 7,
+      "story_order": 8,
       "boss": "Aratu.exe"
     },
     {
@@ -111,9 +111,9 @@
         "sombra",
         "metal"
       ],
-      "challenge": 5,
+      "challenge": 4,
       "is_origin": false,
-      "story_order": 8,
+      "story_order": 9,
       "boss": "O Carcereiro"
     },
     {
@@ -125,8 +125,9 @@
       ],
       "challenge": 5,
       "is_origin": false,
-      "story_order": 9,
+      "story_order": 10,
       "boss": "Guardião do Paraíso"
-    }
+    },
+    {"id": "igarasselva", "name": "Igarasselva", "habitat": "Mata fechada, igarapés e código antigo", "element": ["natureza"], "challenge": 0, "is_origin": false, "story_order": 3, "boss": "Mago"}
   ]
 }

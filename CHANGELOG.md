@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.95.0 — Terminal Pelopedas Silvestre e a viagem até Igarasselva
+
+- O Terminal Pelopedas Silvestre abre na Vila Inicial, com placa, banco, poste, rota e o Expresso Silvestre estacionado. Seu Silvestre atende ao lado, com falas que mudam com a hora e com o seu progresso.
+- Quadro de destinos: mapa ilustrado com dez paradas, estrada pontilhada, estrelas, exploração, chefes, missões, recursos, requisitos e passagem. O que não abriu aparece em silhueta, com cadeado.
+- Igarasselva é a segunda parada. A estrada abre depois de vencer as Ruínas da Fumaça, a Masmorra dos Fios e o Templo da Gosma. O desbloqueio é de cada personagem e não fecha mais. Quem já venceu as três nas versões antigas viaja na hora.
+- Animação da viagem: Seu Silvestre chama, o personagem embarca, o ônibus cruza a paisagem da origem até a do destino e chega. A primeira chegada apresenta a região; as repetidas podem ser puladas com um toque.
+- Em dupla, o anfitrião escolhe e o amigo confirma. O ônibus só sai se os dois cumprirem os requisitos, e quem falta é avisado. Sem resposta em 30 segundos, a viagem é cancelada.
+- Vila de Igarasselva com a arte nova: terminal, água, ponte e mata. Sair do jogo e voltar mantém o personagem na ilha.
+- Jangateros passa a ter 4 estrelas.
+- Correção: a primeira escolha de classe agora fecha sozinha também para o amigo da dupla.
+- `PROTOCOL_VERSION` 14: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Limitação: em Igarasselva, a Casa dos Companheiros, a Feira, o Arcade e a trilha até a masmorra do Mago ainda estão fechados. As estrelas da região estão por definir. Falta a música da viagem, e os testes em dupla foram feitos em um computador só.
+
 ## v0.92.0 — Tudo junto e estatísticas das armas
 
 - Entram juntos na `main`: Fusão Arcana, arsenal, menu e pausa, perks das expedições e Evoluir Habilidades.

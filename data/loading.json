@@ -16,6 +16,7 @@
     {"id": "ohbela_city", "name": "Ohbela City", "art": "res://assets/ui/carregamento/fundo_ohbela_city.png", "particle": "confete", "drift": [6, 22]},
     {"id": "hellcity", "name": "Hellcity", "art": "res://assets/ui/carregamento/fundo_hellcity.png", "particle": "raio", "drift": [0, 24]},
     {"id": "jangateros", "name": "Jangateros", "art": "res://assets/ui/carregamento/fundo_jangateros.png", "particle": "nevoa", "drift": [-10, 0]},
-    {"id": "itaseaca", "name": "Itaseaca", "art": "res://assets/ui/carregamento/fundo_itaseaca.png", "particle": "luz_primordial", "drift": [0, -16]}
+    {"id": "itaseaca", "name": "Itaseaca", "art": "res://assets/ui/carregamento/fundo_itaseaca.png", "particle": "luz_primordial", "drift": [0, -16]},
+    {"id": "igarasselva", "name": "Igarasselva", "art": "res://assets/ui/carregamento/fundo_igarasselva.png", "particle": "folha", "drift": [-10, 14]}
   ]
 }

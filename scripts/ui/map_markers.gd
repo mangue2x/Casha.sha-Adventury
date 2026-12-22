@@ -102,6 +102,9 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary) -> Array:
 	var world := _mod("world")
 	var map: VillageMap = world.map
 	var area := _quest_area(entry)
+	if map is IslandMap:  # as missões de hoje são todas da Vila Inicial: o caminho é o ônibus
+		return map.places.keys().filter(func(id: String) -> bool: return DataRegistry.get_def("places", id).kind == "terminal") \
+			.map(func(id: String) -> Vector2i: return map.places[id])
 	if area != map.area:
 		var next := next_area(map.area, area)
 		return map.exits.keys().filter(func(id: String) -> bool: return world.EXIT_AREAS.get(id, id) == next) \

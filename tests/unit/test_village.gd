@@ -43,7 +43,7 @@ func test_everything_is_reachable() -> void:
 			var where := "%s seed %d: " % [region, s]
 			for t: Vector2i in [VillageMap.PORTAL_CELL + Vector2i.DOWN, VillageMap.GATE_CELL, VillageMap.PIER.position]:
 				check(seen.has(t), where + "%s inalcançável" % t)
-			check_eq(m.places.size(), DataRegistry.list_ids("places").size())
+			check_eq(m.places.size(), VillageMap.places_of(region).size())
 			for id: String in m.places:
 				check(seen.has(m.places[id]), where + "porta de %s inalcançável" % id)
 			for npc: String in m.npcs:
@@ -63,7 +63,7 @@ func test_nobody_leaves_through_the_forest() -> void:
 func test_buildings_do_not_overlap() -> void:
 	var m := VillageMap.generate("ardor", 1)
 	var taken := {}
-	for place in DataRegistry.list_defs("places"):
+	for place: Dictionary in VillageMap.places_of("ardor"):
 		var corner := VillageMap.to_cell(place.cell)
 		for y: int in int(place.size[1]):
 			for x: int in int(place.size[0]):
@@ -75,7 +75,7 @@ func test_buildings_do_not_overlap() -> void:
 
 func test_village_art_exists() -> void:
 	for place in DataRegistry.list_defs("places"):
-		if place.art != "casa":
+		if place.art not in ["casa", ""]:
 			check(ResourceLoader.exists("res://assets/vila/%s.png" % place.art), "sem arte: " + str(place.id))
 	for prop: Dictionary in VillageMap.generate("ardor", 1).props:
 		check(ResourceLoader.exists("res://assets/vila/%s.png" % prop.art), "sem arte: " + str(prop.art))
@@ -204,7 +204,7 @@ func test_scene_draws_and_talks() -> void:
 		for id: String in _world().map.places:
 			_world().actor(pid).position = VillageMap.center_of(_world().map.places[id])
 			scene.interact()
-			if id == SmithTrade.CHEST_PLACE or DataRegistry.get_def("places", id).kind in ["alquimia", "pesca", "ferraria"]:
+			if id == SmithTrade.CHEST_PLACE or DataRegistry.get_def("places", id).kind in ["alquimia", "pesca", "ferraria", "terminal"]:
 				check(scene.inventory != null, "o balcão de %s não abriu" % id)
 				scene.inventory.close()
 			else:

@@ -40,9 +40,9 @@ func _class_rows() -> Array:
 
 func choose(id: String) -> void:
 	order("combat.set_class", {"id": id}, func(_r: Dictionary) -> String:
+		if _first:  # na dupla, a resposta do anfitrião chega depois
+			close()
 		return "Agora você é %s." % CombatClasses.def(id).name, ERRORS)
-	if _first and _combat.classes.current(_pid) != "":
-		close()
 
 
 static func domain_text(c: Dictionary) -> String:
