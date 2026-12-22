@@ -8,6 +8,8 @@ const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
+const BIG_HEAD := 1.7    # Cabeção
+const HEAD_PART := 0.56  # parte do quadro que é cabeça
 const OFFSET := Vector2(0, -6)
 const SKIN_OFFSET := Vector2(0, -9)  # quadro de 24, com os pés na linha 23
 
@@ -18,6 +20,8 @@ var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
 var fire := Sprite2D.new()  # telefone e fogo da Hora Extra de quem não tem folha própria
 var speech := Label.new()  # fala da chefia
 var own_skins := true
+var head := Sprite2D.new()  # Cabeção: a parte de cima do quadro, ampliada
+var dancer := AnimatedSprite2D.new()  # cópia do Molejo
 var copies: Array[AnimatedSprite2D] = []
 
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -67,6 +71,10 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 		copy.modulate.a = 0.6
 		parent.add_child(copy)
 		view.copies.append(copy)
+	view.dancer.sprite_frames = view.sprite_frames
+	parent.add_child(view.dancer)
+	view.head.region_enabled = true
+	view.add_child(view.head)
 	view.cry.texture = load("res://assets/effects/choro.png")
 	view.cry.hframes = 4
 	view.cry.scale = Vector2(2, 2)
@@ -114,6 +122,7 @@ func _style(l: Label, color: String) -> void:
 func remove() -> void:
 	for copy in copies:
 		copy.queue_free()
+	dancer.queue_free()
 	queue_free()
 
 
@@ -153,7 +162,7 @@ func refresh(time: float) -> void:
 		play(p.after + "_volta")
 	elif _posing(p) and not moving and not attacking:
 		play("pose")
-		frame = mini(3, int((float(RacePowers.def(p.power).duration) - p.power_left) * 1000.0 / float(RacePowers.def(p.power).pose.frame_ms)))
+		frame = mini(3, int((RacePowers.time_of(p) - p.power_left) * 1000.0 / float(RacePowers.def(p.power).pose.frame_ms)))
 	elif on_phone:
 		play("ligacao")
 		frame = _call_frame(RacePowers.def(p.power).call, calling)
@@ -172,6 +181,8 @@ func refresh(time: float) -> void:
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
 	var size: Array = power.get("scale", [1, 1])
 	scale = Vector2(size[0], size[1]) * (1.7 if _alchemy.has_visual(pid, "gigante") else 1.0)
+	_draw_head()
+	_draw_dancer(time)
 	var show_copies: bool = _alchemy.has_visual(pid, "copias")
 	for i in copies.size():
 		copies[i].visible = show_copies
@@ -179,6 +190,32 @@ func refresh(time: float) -> void:
 		if show_copies:
 			copies[i].position = a.position + Vector2.from_angle(time * 1.5 + TAU * i / copies.size()) * 26.0
 			copies[i].play(animation)
+
+
+func _draw_head() -> void:
+	var art: AtlasTexture = null
+	if _combat.blessings.has("cabecao") and not String(animation).begins_with("queda"):
+		art = sprite_frames.get_frame_texture(animation, frame) as AtlasTexture
+	head.visible = art != null
+	if art == null:
+		return
+	var tall := art.region.size.y * HEAD_PART
+	head.texture = art.atlas
+	head.region_rect = Rect2(art.region.position, Vector2(art.region.size.x, tall))
+	head.scale = Vector2(BIG_HEAD, BIG_HEAD)
+	# A base da cabeça ampliada fica no pescoço.
+	head.position = offset + Vector2(0, tall - art.region.size.y / 2.0 - tall * BIG_HEAD / 2.0 + 1.0)
+
+
+func _draw_dancer(time: float) -> void:
+	var mine: Array = _combat.perks.things.filter(func(t: Dictionary) -> bool: return t.kind == "copia" and t.owner == pid)
+	dancer.visible = not mine.is_empty()
+	if mine.is_empty():
+		return
+	dancer.position = mine[0].pos + Vector2(sin(time * 9.0) * 4.0, 0)
+	dancer.offset = OFFSET + Vector2(0, -absf(sin(time * 9.0)) * 3.0)
+	dancer.modulate = Color(1.0, 0.8, 1.0, 0.75)
+	dancer.play("walk_" + ["down", "left", "up", "right"][int(time * 5.0) % 4])
 
 
 ## Mariapolus ergue o cálice durante a Invocação, enquanto está parada.
@@ -244,7 +281,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 	if not d.has("call"):
 		return
 	speech.text = d.call.line
-	speech.visible = _call_frame(d.call, calling) >= int(d.call.line_from) and p.power_left > float(d.duration) - 0.6
+	speech.visible = _call_frame(d.call, calling) >= int(d.call.line_from) and p.power_left > RacePowers.time_of(p) - 0.6
 	fire.show_behind_parent = calling <= 0.0
 	fire.texture = load("res://assets/effects/%s.png" % ("hora_extra" if calling > 0.0 else "aura"))
 	fire.position = Vector2(0, -22) if calling > 0.0 else SKIN_OFFSET

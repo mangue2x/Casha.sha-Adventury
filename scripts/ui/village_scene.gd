@@ -19,8 +19,7 @@ const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://asset
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
-const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
-const RARITY_COLORS := {"comum": Color("f4e7c9"), "raro": Color("6fb7ee"), "epico": Color("b98cff"), "lendario": Color("ffcb54")}
+const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
@@ -77,6 +76,7 @@ var _sent_run := false
 var _time := 0.0
 var _sent_help := false
 var _offer_note: Label
+var _offer_votes: Array[Label] = []
 
 
 func _ready() -> void:
@@ -220,7 +220,7 @@ func interact() -> void:
 			if target.id == "masmorra":
 				_show_expeditions()
 			elif target.id == "arredores" and _expedition() != null:
-				_show_confirm("Abandonar a expedição? As bênçãos se perdem, e o grupo todo sai.", _travel.bind(target.id))
+				_show_confirm("Abandonar a expedição? As perks se perdem, e o grupo todo sai.", _travel.bind(target.id))
 			elif target.id in _world.map.exits:
 				_travel(target.id)
 			else:
@@ -281,7 +281,7 @@ func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
 	var p: Dictionary = _combat.player(_pid)
 	if p.get("helping", false):
-		_hint.text = "Segure... %d s" % ceili(float(DataRegistry.get_def("balance", "combate").help_s) - p.help_time)
+		_hint.text = "Segure... %d s" % ceili(_combat.help_time(_pid) - p.help_time)
 	elif not target.is_empty() and target.id == "ajudar":
 		_hint.text = "Segure " + _hint.text
 	if holding != _sent_help:
@@ -289,7 +289,7 @@ func _hold_help(target: Dictionary) -> void:
 		GameSession.request("combat.help", {"hold": holding})
 
 
-## Escolha da bênção: abre com a oferta e fecha quando o grupo decide.
+## Escolha da perk: abre com a oferta e fecha quando o grupo decide.
 func _draw_offer() -> void:
 	var offer: Dictionary = _combat.blessings.offer
 	if offer.is_empty():
@@ -300,9 +300,18 @@ func _draw_offer() -> void:
 		return
 	if offer_panel == null:
 		_show_offer(offer)
-	var voted: bool = offer.votes.has(_pid)
-	var others := maxi(0, _world.player_ids().size() - offer.votes.size())
-	_offer_note.text = "Esperando o grupo... %d s" % ceili(offer.left) if voted and others > 0 else "Vale até o fim da expedição."
+	var mine: int = offer.votes.get(_pid, -1)
+	var group: int = _world.player_ids().size()
+	for i in _offer_votes.size():
+		var count: int = offer.votes.values().count(i)
+		_offer_votes[i].text = "" if group < 2 or count == 0 else \
+			"%d voto%s%s" % [count, "" if count == 1 else "s", ", com o seu" if mine == i else ""]
+	if group < 2:
+		_offer_note.text = "Vale até o fim da expedição."
+	elif offer.votes.is_empty():
+		_offer_note.text = "O grupo vota. No empate, vale o voto do anfitrião."
+	else:
+		_offer_note.text = ("Falta o seu voto: %d s" if mine < 0 else "Esperando o grupo: %d s") % ceili(offer.left)
 
 
 func _show_offer(offer: Dictionary) -> void:
@@ -310,20 +319,21 @@ func _show_offer(offer: Dictionary) -> void:
 	_touch.hide()
 	_hint.text = ""
 	offer_panel = ColorRect.new()
-	(offer_panel as ColorRect).color = Color(0.08, 0.05, 0.12, 0.8)
+	(offer_panel as ColorRect).color = Color(0.08, 0.05, 0.12, 0.88)
 	_hud.add_child(offer_panel)
 	offer_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6)
 	offer_panel.add_child(column)
-	_label("Escolha uma bênção", column).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label("Escolha um elixir", column).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.add_child(row)
+	_offer_votes.clear()
+	var looks := ElixirArt.seeds(offer.get("looks", range(offer.options.size())))
 	for i: int in offer.options.size():
-		var pick: Array = offer.options[i]
-		var b := _menu_button("%s (%s)\n%s" % [DataRegistry.get_def("blessings", pick[0]).name, RARITY_NAMES[pick[1]],
-			Blessings.tier(pick).text], column, choose_blessing.bind(i))
-		b.custom_minimum_size = Vector2(460, 56)
-		for state: String in ["font_color", "font_focus_color", "font_hover_color"]:
-			b.add_theme_color_override(state, RARITY_COLORS[pick[1]])
+		var b := _perk_card(Blessings.info(offer.options[i]), looks[i], row, choose_blessing.bind(i))
 		if i == 0:
 			b.grab_focus()
 	_offer_note = _label("", column)
@@ -331,6 +341,33 @@ func _show_offer(offer: Dictionary) -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
+
+
+## Cartão de uma opção: elixir, nome, raridade, descrição, vantagem e penalidade.
+func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> Button:
+	var b := _menu_button("", row, action)
+	b.custom_minimum_size = CARD
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 5)
+	b.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	var art := ElixirArt.create(look)
+	art.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(art)
+	var tint: Color = PerksPage.COLORS[info.rarity]
+	PerksPage.text(info.name, box, 16, tint)
+	PerksPage.text(PerksPage.RARITIES[info.rarity], box, 8, tint)
+	if info.text != "":
+		PerksPage.text(info.text, box)
+	PerksPage.text(info.gain, box, 8, PerksPage.GAIN)
+	if info.loss != "":
+		PerksPage.text("Penalidade: " + info.loss, box, 8, PerksPage.LOSS)
+	_offer_votes.append(PerksPage.text("", box, 8, Color("ffcb54")))
+	for child in box.get_children():
+		if child is Label:
+			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return b
 
 
 func choose_blessing(option: int) -> void:
@@ -350,7 +387,7 @@ func _on_used(r: Dictionary) -> void:
 	for item: String in r.changes.items:
 		names.append("+%d %s" % [r.changes.items[item], DataRegistry.get_def("ingredients", item).name])
 	var rarity: String = r.changes.rarity
-	toast(("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()) + ", ".join(names))
+	toast(("" if rarity == "comum" else "Baú %s!\n" % PerksPage.RARITIES[rarity].to_lower()) + ", ".join(names))
 
 
 func open_inventory() -> void:
@@ -817,11 +854,12 @@ func _draw_hud() -> void:
 		(_tech.get_child(0) as Label).text = "%ds" % ceili(tech_rest) if tech_rest > 0.0 else "Técnica"
 		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
 	if active:
-		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(minf(p.power_left, float(RacePowers.def(p.power).duration)))])
+		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(minf(p.power_left, RacePowers.time_of(p)))])
 	if p.get("after", "") != "":
 		lines.append("%s %ds" % [RacePowers.def(p.after).after.name, ceili(p.after_left)])
 	for pick: Array in _combat.blessings.picks:
-		lines.append(Blessings.tier(pick).text)
+		var info := Blessings.info(pick)
+		lines.append(info.name if Blessings.is_perk(pick) else info.gain)
 	_brega.refresh(_world.player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("copied", false)))
 	for effect: Dictionary in _alchemy.effects(_pid):
 		lines.append("%s %ds" % [effect.name, ceili(float(effect.left))])

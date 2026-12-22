@@ -8,7 +8,7 @@ signal closed
 
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const SCREEN := Vector2(640, 360)
-const TABS := {"pocoes": "Poções", "ingredientes": "Ingredientes", "grimorio": "Grimório"}
+const TABS := {"pocoes": "Poções", "ingredientes": "Ingredientes", "grimorio": "Grimório", "perks": "Perks"}
 const GOLD := Color("ffcb54")
 const ERRORS := {
 	"not_enough_ingredients": "Faltam ingredientes.",
@@ -75,9 +75,10 @@ func refresh() -> void:
 		_page.remove_child(child)
 		child.queue_free()
 	var x := 16
+	var step := floori(494.0 / TABS.size())
 	for id: String in TABS:
-		_button(TABS[id], Rect2(x, 8, 162, 32), show_tab.bind(id), id == tab)
-		x += 165
+		_button(TABS[id], Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
+		x += step
 	_button("Fechar", Rect2(512, 8, 112, 32), close)
 	match tab:
 		"pocoes":
@@ -86,6 +87,8 @@ func refresh() -> void:
 			_draw_ingredients()
 		"grimorio":
 			_draw_grimoire()
+		"perks":
+			_page.add_child(PerksPage.create(Rect2(16, 48, 608, 304)))
 
 
 # --- Poções

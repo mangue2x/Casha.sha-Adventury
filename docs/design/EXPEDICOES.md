@@ -1,6 +1,6 @@
 # Expedições
 
-Como as masmorras de três andares funcionam e o que falta. Regras de bênçãos: [HABILIDADES.md](HABILIDADES.md) §8 e C10.
+Como as masmorras de três andares funcionam e o que falta. Regras das escolhas temporárias: [PERKS.md](PERKS.md).
 
 ## Como funciona
 
@@ -12,7 +12,7 @@ Como as masmorras de três andares funcionam e o que falta. Regras de bênçãos
 
 ## Decisões
 
-- "A cada dois andares" (briefing) e "andar = sala de luta" (HABILIDADES C10) não batem agora que existem andares de verdade. Por enquanto vale a regra das salas, e o fim do segundo andar sempre dá uma bênção: são cinco por expedição completa.
+- "A cada dois andares" vale para andares de verdade, como pede o design das perks: uma escolha por expedição de três andares. A regra antiga, por salas, volta trocando `unit` em `data/balance.json`.
 - A masmorra antiga continua como Ruínas Antigas, porque O Último Cuscuz depende do Obelisco Rabugento.
 
 ## Etapas

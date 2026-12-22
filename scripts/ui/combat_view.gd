@@ -41,6 +41,9 @@ func _draw_ground() -> void:
 		var p: Dictionary = _combat.player(pid)
 		if p.get("power", "") != "":
 			PowerArt.draw_floor(ground, p)
+	for t: Dictionary in _combat.perks.things:
+		if t.kind == "sabao":
+			PerkArt.draw(ground, t, _time)
 
 
 ## Poderes ativos e o círculo de aviso da pancada do chefe, que enche até o golpe.
@@ -51,7 +54,12 @@ func _draw() -> void:
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 	for t: Dictionary in _combat.specs.turrets:
 		PowerArt.turret(self, t.kind, t.pos, _time)
+	for t: Dictionary in _combat.perks.things:
+		if t.kind not in ["sabao", "copia"]:
+			PerkArt.draw(self, t, _time)
 	for e: Dictionary in _combat.enemies.values():
+		if e.hen > 0.0 and e.state != _combat.State.DEFEATED:
+			PerkArt.hen(self, e.pos, e.dir.x < 0.0, _time)
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
 			var filled := 1.0 - clampf(e.timer / float(e.def.windup), 0.0, 1.0)
@@ -64,7 +72,7 @@ func _draw_enemy(e: Dictionary) -> void:
 		_nodes[e.id] = _new_enemy(e)
 	var body: Sprite2D = _nodes[e.id]
 	var state: int = e.state
-	body.visible = state != _combat.State.DEFEATED
+	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0
 	body.position = e.pos
 	if absf(e.dir.x) > 0.1:
 		body.flip_h = e.dir.x < 0.0

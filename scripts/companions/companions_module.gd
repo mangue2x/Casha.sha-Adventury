@@ -49,7 +49,7 @@ func tick(delta: float) -> void:
 	var dt := clampf(delta, 0.0, 0.1)
 	for pid: String in _world().player_ids():
 		var species := active(pid)
-		if species == "":
+		if species == "" or _combat().perks.companion_off():
 			followers.erase(pid)
 			continue
 		var goal: Vector2 = _world().actor(pid).position
@@ -108,6 +108,7 @@ func _attack(pid: String, species: String, f: Dictionary) -> void:
 	if _alchemy().effects(pid).any(func(e: Dictionary) -> bool: return e.element == element):
 		power *= float(rules.synergy_mult)
 	power *= 1.0 + _combat().specs.mod(pid, "companion_pct") / 100.0
+	power *= _combat().perks.companion_mult(pid)
 	f.cooldown = float(rules.interval)
 	f.since_attack = 0.0
 	f.facing_left = _combat().enemies[target].pos.x < f.pos.x

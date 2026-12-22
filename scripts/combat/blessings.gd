@@ -1,45 +1,77 @@
 class_name Blessings
 extends RefCounted
-## Módulo 06 — Bênçãos da masmorra (docs/design/HABILIDADES.md §8 e C10).
-## A cada duas salas de luta vencidas o grupo escolhe uma de três, e o fim do
-## segundo andar de uma expedição sempre dá uma. As escolhas
-## valem para todos e só até o fim da expedição. Só o host decide.
+## Módulo 06 — Perks temporárias da expedição: sorteio, votação, consulta e
+## remoção (docs/design/PERKS.md). Reúne as bênçãos de blessings.json, com uma
+## raridade por versão, e as perks de perks.json. A frequência fica em
+## balance.json (bencaos.every e bencaos.unit). As escolhas valem para todos e só
+## até o fim da expedição. Só o host decide. Os efeitos ficam em PerkEffects.
 
 const RARITIES := ["comum", "raro", "epico", "lendario"]
+const PENDING := "pendente"  # raridade ainda sem classificação
 const OPTIONS := 3
+## O que muda atributos do grupo, somado em CharacterModule.stats().
+const SUMS := ["hearts", "shield", "alcoholism", "damage", "crit_pct", "speed_pct", "attributes", "xp_pct", "kill_heal", "burn"]
 
 var picks: Array = []        # [id, raridade] na ordem escolhida
-## Oferta aberta: {options: [[id, raridade] x3], votes: {player_id: opção}, left}. Vazia se não houver.
+## Oferta aberta: {options: [[id, raridade] x3], votes: {player_id: opção}, left,
+## looks: semente do visual de cada opção}. Vazia se não houver.
 var offer: Dictionary = {}
 
 var _combat: GameModule
-var _rooms := 0
+var _done := 0
 var _due := 0
+## O visual dos frascos nunca gasta os sorteios do jogo.
+var _look_rng := RandomNumberGenerator.new()
 
 
 func _init(combat: GameModule) -> void:
 	_combat = combat
+	_look_rng.randomize()
 
 
+## Fim da expedição: nada do que foi escolhido continua.
 func reset() -> void:
 	picks.clear()
 	offer = {}
-	_rooms = 0
+	_done = 0
 	_due = 0
-	_character().set_blessing({})
+	_apply()
 
 
+static func is_perk(pick: Array) -> bool:
+	return DataRegistry.has_def("perks", pick[0])
+
+
+## O que a tela mostra de uma escolha: {name, rarity, text, gain, loss, mods}.
+static func info(pick: Array) -> Dictionary:
+	if is_perk(pick):
+		return DataRegistry.get_def("perks", pick[0])
+	var def := DataRegistry.get_def("blessings", pick[0])
+	var t: Dictionary = def.tiers[pick[1]]
+	return {"name": def.name, "rarity": pick[1], "text": "", "gain": t.text, "loss": "", "mods": t.mods}
+
+
+## {text, mods} dos dois tipos, para quem só quer uma linha.
 static func tier(pick: Array) -> Dictionary:
-	return DataRegistry.get_def("blessings", pick[0]).tiers[pick[1]]
+	var i := info(pick)
+	return {"text": i.gain if i.loss == "" else "%s %s" % [i.gain, i.loss], "mods": i.mods}
 
 
-## Soma das bênçãos escolhidas.
+func has(id: String) -> bool:
+	return picks.any(func(pick: Array) -> bool: return pick[0] == id)
+
+
+## Soma das escolhas. `life` guarda, na ordem, o que mexe na vida máxima:
+## dobrar ou cortar vale para a vida daquele momento.
 func mods() -> Dictionary:
-	var out := {}
+	var out := {"life": []}
 	for pick: Array in picks:
-		var extra: Dictionary = tier(pick).mods
+		var extra: Dictionary = info(pick).mods
 		for key: String in extra:
-			out[key] = float(out.get(key, 0.0)) + float(extra[key])
+			if key in ["hearts", "hearts_mult"]:
+				out.life.append([key, float(extra[key])])
+			if key in SUMS:
+				out[key] = float(out.get(key, 0.0)) + float(extra[key])
 	return out
 
 
@@ -54,16 +86,14 @@ static func roll_rarity(roll: float, luck: float) -> String:
 	return "lendario"
 
 
-func room_cleared() -> void:
-	_rooms += 1
-	if _rooms % int(_rules().rooms) == 0:
+## Uma sala de luta ("sala") ou um andar ("andar") terminou. Só conta a unidade
+## escolhida em balance.json.
+func cleared(unit: String) -> void:
+	if unit != str(_rules().unit):
+		return
+	_done += 1
+	if _done % int(_rules().every) == 0:
 		_due += 1
-
-
-## Fim de andar com bênção garantida: completa a conta se faltar sala.
-func floor_cleared() -> void:
-	while _rooms % int(_rules().rooms) != 0:
-		room_cleared()
 
 
 func tick(dt: float) -> void:
@@ -94,19 +124,90 @@ func _open() -> void:
 		if not pool.is_empty():
 			options.append(pool[_combat.rng.randi_range(0, pool.size() - 1)])
 	if not options.is_empty():
-		offer = {"options": options, "votes": {}, "left": float(_rules().vote_s)}
+		offer = {"options": options, "votes": {}, "left": float(_rules().vote_s),
+			"looks": options.map(func(_o: Array) -> int: return _look_rng.randi())}
 
 
-## Bênçãos ainda não escolhidas, sem repetir o tipo na mesma oferta.
+## O que ainda pode aparecer, sem repetir o tipo na mesma oferta. As perks sem
+## raridade definida entram em qualquer sorteio; as classificadas, só no delas.
 func _pool(options: Array, rarities: Array) -> Array:
 	var out: Array = []
 	for d in DataRegistry.list_defs("blessings"):
-		if options.any(func(o: Array) -> bool: return o[0] == d.id):
+		if options.any(func(o: Array) -> bool: return o[0] == d.id) or _excluded(d.id):
 			continue
 		for rarity: String in rarities:
 			if d.tiers.has(rarity) and [d.id, rarity] not in picks:
 				out.append([d.id, rarity])
+	for d in DataRegistry.list_defs("perks"):
+		if (d.rarity in rarities or d.rarity == PENDING) and not options.any(func(o: Array) -> bool: return o[0] == d.id) and allowed(d):
+			out.append([d.id, d.rarity])
 	return out
+
+
+## true se a perk pode aparecer agora: funciona nesta versão, ainda não foi
+## escolhida, não briga com outra e serve para alguém do grupo.
+func allowed(d: Dictionary) -> bool:
+	if d.has("waits") or has(d.id) or _excluded(d.id):
+		return false
+	var needs: Dictionary = d.needs
+	var group: Array = _world().player_ids()
+	if needs.has("coop") and group.size() < 2:
+		return false
+	if needs.has("ahead") and not _ahead(needs.ahead):
+		return false
+	return group.any(func(pid: String) -> bool: return _serves(needs, pid))
+
+
+func _excluded(id: String) -> bool:
+	for pick: Array in picks:
+		if id in info(pick).get("excludes", []) or (DataRegistry.has_def("perks", id) and pick[0] in DataRegistry.get_def("perks", id).get("excludes", [])):
+			return true
+	return false
+
+
+## true se este jogador tem o que a perk pede. Vale para o sorteio.
+func _serves(needs: Dictionary, pid: String) -> bool:
+	if not is_owner(needs, pid):
+		return false
+	if needs.has("weapon") and not _combat.loadout(pid).weapons.any(func(w: String) -> bool:
+			return DataRegistry.get_def("weapons", w).kind == needs.weapon):
+		return false
+	if needs.has("companion") and ModuleRegistry.get_module("companions").active(pid) == "":
+		return false
+	# Com a vida presa em um coração, esta perk não teria efeito ou não teria preço.
+	if needs.has("life") and _character().is_mixed(pid):
+		return false
+	if needs.has("coins") and _character().trait_of(pid, "coin_pct") <= 0.0 and not (needs.coins == "todas" and has("mao_de_vaca")):
+		return false
+	if needs.has("revive") and _world().player_ids().size() < 2 and not _combat.perks.can_revive(pid):
+		return false
+	return true
+
+
+## Perk racial: só funciona para quem tem o poder, a passiva ou a linhagem dela.
+## O Personalizável vale pelo que equipou.
+static func is_owner(needs: Dictionary, pid: String) -> bool:
+	var character := ModuleRegistry.get_module("character")
+	return (not needs.has("power") or character.power(pid) == needs.power) \
+		and (not needs.has("passive") or character.passive(pid).get("id", "") == needs.passive) \
+		and (not needs.has("lineage") or character.lineage(pid).get("id", "") == needs.lineage)
+
+
+## true se ainda vem uma sala deste tipo. A última da expedição não conta,
+## porque nada continua depois dela.
+func _ahead(kind: String) -> bool:
+	var dungeon := _world().map as DungeonMap
+	if dungeon == null:
+		return false
+	var floors := DungeonMap.FLOORS.size() if dungeon.expedition != "" else 1
+	var here := dungeon.floor_number if dungeon.expedition != "" else 1
+	if dungeon.rooms.any(func(r: Dictionary) -> bool: return r.kind == kind and not r.cleared and not (r.last and here == floors)):
+		return true
+	for number in range(here + 1, floors + 1):
+		var plan: Dictionary = DungeonMap.FLOORS[number - 1]
+		if kind in plan.rooms or (plan.last == kind and number < floors):
+			return true
+	return false
 
 
 ## A mais votada. No empate vale o voto do anfitrião, se for de uma das empatadas.
@@ -134,11 +235,24 @@ func vote(pid: String, option: Variant) -> Dictionary:
 ## Vida e escudo extras chegam cheios; o Alcoolismo extra chega vazio.
 func _grant(pick: Array) -> void:
 	picks.append(pick)
+	_apply()
+	for pid: String in _world().player_ids():
+		_combat.perks.granted(pid, pick[0])
+		_combat.notice(_world().actor(pid).position, info(pick).name if is_perk(pick) else info(pick).gain)
+
+
+## Tira uma escolha antes do fim da expedição.
+func remove(id: String) -> void:
+	picks.assign(picks.filter(func(pick: Array) -> bool: return pick[0] != id))
+	_apply()
+
+
+## Leva a soma atual para as fichas e refaz os limites de cada jogador.
+func _apply() -> void:
 	_character().set_blessing(mods())
 	for pid: String in _world().player_ids():
 		_world().refresh_stats(pid)
 		_combat.grow(pid)
-		_combat.notice(_world().actor(pid).position, tier(pick).text)
 
 
 func _rules() -> Dictionary:

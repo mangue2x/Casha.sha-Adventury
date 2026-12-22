@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.30.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.60.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -84,8 +84,10 @@ para 1 coração.
 - **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
   para descobrir, misturas caóticas e um grimório de receitas.
 - **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
-  sorteados, elites, subchefe, chefe, baús, descanso e bênçãos. As Ruínas Antigas, de um
+  sorteados, elites, subchefe, chefe, baús e descanso. As Ruínas Antigas, de um
   andar, guardam o Obelisco Rabugento da campanha.
+- **Perks:** a cada dois andares o grupo escolhe um de três elixires mágicos, com bônus que
+  duram até o fim da expedição. São 86 perks, algumas com penalidade.
 - **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
   Brask, que segue e luta ao seu lado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
@@ -132,7 +134,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.30.0 são 156 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.60.0 são 184 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -147,7 +149,7 @@ scripts/network/       cooperação no Wi-Fi
 scripts/character/     personagens, ritual e atributos
 scripts/procedural/    vila, arredores e masmorra
 scripts/alchemy/       alquimia e inventário
-scripts/combat/        combate, poderes, bênçãos e especializações
+scripts/combat/        combate, poderes, perks e especializações
 scripts/companions/    Primordiais
 scripts/quests/        missões e diálogos
 scripts/ui/            telas, controles e desenho dos personagens

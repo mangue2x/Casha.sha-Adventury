@@ -115,11 +115,7 @@ func _ready() -> void:
 	await _shot("tecnica")
 	world.travel_to("masmorra")
 	combat.tick(0.0)
-	for i in 2:
-		combat.blessings.room_cleared()
-	combat.blessings.tick(0.0)
-	await _shot("bencao")
-	combat.blessings.reset()
+	await _shoot_perks(world, combat, pid)
 	await _shoot_expeditions(world, combat, pid)
 	get_tree().quit()
 
@@ -159,3 +155,37 @@ func _shot(title: String) -> void:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_folder, title])
+
+
+func _shoot_perks(world: GameModule, combat: GameModule, pid: String) -> void:
+	var scene: Node = get_child(-1)
+	for seed_value in 3:
+		combat.rng.seed = seed_value
+		for i in 2:
+			combat.blessings.cleared("andar")
+		combat.blessings.tick(0.0)
+		await _shot("perks_%d" % seed_value)
+		combat.blessings.offer = {}
+		await get_tree().create_timer(0.1).timeout
+	combat.blessings.offer = {"options": [["imortalidade_imperfeita", "pendente"], ["galinha", "pendente"], ["pacto_abismo", "pendente"]],
+		"votes": {}, "left": 30.0, "looks": [11, 12, 13]}
+	await _shot("perks_textos")
+	combat.blessings.offer = {}
+	for id: String in ["pacto_abismo", "cabecao", "alma_blindada", "imortalidade_imperfeita", "galinha"]:
+		combat.blessings._grant([id, "pendente"])
+	var here: Vector2 = world.actor(pid).position
+	var kinds := ["sombra", "caranguejo", "esfera", "sabao", "copia", "banana", "cuscuz"]
+	combat.enemies.clear()
+	combat.enemies[combat.spawn_enemy("slime", here + Vector2(-40, -20))].hen = 9.0
+	for i in kinds.size():
+		combat.perks.things.append({"kind": kinds[i], "owner": pid, "pos": here + Vector2(-72 + 24 * i, 28), "from": here,
+			"to": here + Vector2(60, 0), "left": 0.3 if i > 4 else 9.0, "beat": 9.0, "points": 0.0, "hit": {}})
+	combat.perks.things[5].from = here + Vector2(20, 0)
+	await _shot("perks_campo")
+	scene.open_inventory()
+	scene.inventory.show_tab("perks")
+	await _shot("perks_aba")
+	scene.inventory.close()
+	combat.enemies.clear()
+	combat.blessings.reset()
+	combat.perks.reset()

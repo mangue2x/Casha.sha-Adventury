@@ -1,0 +1,1421 @@
+{
+  "schema_version": 1,
+  "category": "perks",
+  "owner_agent": 6,
+  "note": "Perks temporárias das expedições (docs/design/PERKS.md). rarity: comum, raro, epico, lendario ou pendente. mods somam nos atributos do grupo; params são os números do efeito, com pontos em meios corações e distâncias em pixels. needs: o que alguém do grupo precisa ter para a perk aparecer. waits: por que ela ainda não pode aparecer. pending: números provisórios, que o design não definiu.",
+  "entries": [
+    {
+      "id": "furia_crescente",
+      "name": "Fúria Crescente",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Quanto mais cai, mais você esquenta.",
+      "gain": "+5% de dano por eliminação, até 25%. Zera ao trocar de sala.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 5,
+        "max": 5
+      },
+      "needs": {}
+    },
+    {
+      "id": "ultimo_suspiro",
+      "name": "Último Suspiro",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "No aperto é que a mão pesa.",
+      "gain": "+50% de dano com um coração ou menos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 50,
+        "hp_points": 2
+      },
+      "needs": {}
+    },
+    {
+      "id": "carrasco",
+      "name": "Carrasco",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Quem começou, termina.",
+      "gain": "+30% de dano em inimigos com menos de 25% da vida.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 30,
+        "below_pct": 25
+      },
+      "needs": {}
+    },
+    {
+      "id": "casca_grossa",
+      "name": "Casca Grossa",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Couro curtido no sol.",
+      "gain": "Recebe 15% menos dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "taken_pct": -15
+      },
+      "needs": {}
+    },
+    {
+      "id": "escudo_emergencia",
+      "name": "Escudo de Emergência",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Quebrou? Respira.",
+      "gain": "Ao perder o escudo, 2 s sem levar dano. Recarga de 30 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 2,
+        "recharge_s": 30
+      },
+      "needs": {}
+    },
+    {
+      "id": "contra_ataque",
+      "name": "Contra-Ataque",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Bateu, levou.",
+      "gain": "Receber dano solta uma onda de impacto.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "radius": 48,
+        "points": 2,
+        "push": 18
+      },
+      "needs": {},
+      "pending": [
+        "dano, alcance e empurrão da onda"
+      ]
+    },
+    {
+      "id": "efeito_domino",
+      "name": "Efeito Dominó",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Um cai, o outro vai junto.",
+      "gain": "Críticos têm 50% de chance de atingir um inimigo próximo com metade do dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 50,
+        "part_pct": 50,
+        "radius": 56
+      },
+      "needs": {},
+      "pending": [
+        "chance, alcance e parte do dano"
+      ]
+    },
+    {
+      "id": "combustao",
+      "name": "Combustão",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Crítico no ponto, bem passado.",
+      "gain": "Críticos incendeiam por 3 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 3
+      },
+      "needs": {},
+      "excludes": [
+        "brasa"
+      ]
+    },
+    {
+      "id": "precisao_mortal",
+      "name": "Precisão Mortal",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "No olho, na mosca.",
+      "gain": "Críticos causam 2,5 vezes o dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "crit_mult": 2.5
+      },
+      "needs": {}
+    },
+    {
+      "id": "vampirismo",
+      "name": "Vampirismo",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Só um golinho.",
+      "gain": "Recupera um coração a cada 10 eliminações.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "kills": 10,
+        "points": 2
+      },
+      "needs": {}
+    },
+    {
+      "id": "folego_renovado",
+      "name": "Fôlego Renovado",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Senta, respira e segue.",
+      "gain": "Recupera um coração ao concluir uma sala de combate.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "points": 2
+      },
+      "needs": {}
+    },
+    {
+      "id": "segunda_chance",
+      "name": "Segunda Chance",
+      "group": "combate",
+      "rarity": "pendente",
+      "text": "Hoje não.",
+      "gain": "Sobrevive uma vez a um golpe fatal, com um coração.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "points": 2
+      },
+      "needs": {}
+    },
+    {
+      "id": "pe_de_vento",
+      "name": "Pé de Vento",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Nem a poeira acompanha.",
+      "gain": "+20% de movimento.",
+      "loss": "",
+      "mods": {
+        "speed_pct": 20
+      },
+      "params": {},
+      "needs": {}
+    },
+    {
+      "id": "passo_fantasma",
+      "name": "Passo Fantasma",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Passou por dentro e nem pediu licença.",
+      "gain": "A esquiva atravessa inimigos sem sofrer dano.",
+      "loss": "",
+      "mods": {},
+      "params": {},
+      "needs": {},
+      "waits": "A esquiva do jogo já atravessa inimigos sem sofrer dano para todos."
+    },
+    {
+      "id": "sem_freio",
+      "name": "Sem Freio",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Embalou, ninguém segura.",
+      "gain": "+35% de movimento por 3 s após uma eliminação.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "speed_pct": 35,
+        "seconds": 3
+      },
+      "needs": {}
+    },
+    {
+      "id": "tiro_duplo",
+      "name": "Tiro Duplo",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Leve dois, pague um.",
+      "gain": "20% de chance de disparar um projétil adicional.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 20
+      },
+      "needs": {
+        "weapon": "projetil"
+      }
+    },
+    {
+      "id": "ricochete",
+      "name": "Ricochete",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "A parede também joga.",
+      "gain": "Projéteis ricocheteiam uma vez nas paredes.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "bounces": 1
+      },
+      "needs": {
+        "weapon": "projetil"
+      }
+    },
+    {
+      "id": "lamina_longa",
+      "name": "Lâmina Longa",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Alcança até o vizinho.",
+      "gain": "+40% de alcance corpo a corpo.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "range_pct": 40
+      },
+      "needs": {
+        "weapon": "corpo"
+      }
+    },
+    {
+      "id": "sangue_divino",
+      "name": "Sangue Divino",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Corre depressa nas veias.",
+      "gain": "Recarga do Poder de Raça 20% menor.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "recharge_pct": -20
+      },
+      "needs": {}
+    },
+    {
+      "id": "ascensao",
+      "name": "Ascensão",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Mais um pouquinho lá em cima.",
+      "gain": "Poder de Raça dura 25% mais.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "duration_pct": 25
+      },
+      "needs": {}
+    },
+    {
+      "id": "despertar",
+      "name": "Despertar",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Acorda que tem mais.",
+      "gain": "Derrotar um subchefe zera a recarga do Poder de Raça.",
+      "loss": "",
+      "mods": {},
+      "params": {},
+      "needs": {
+        "ahead": "subchefe"
+      }
+    },
+    {
+      "id": "elo_espiritual",
+      "name": "Elo Espiritual",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Um só coração, duas patadas.",
+      "gain": "+30% de dano do Primordial.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "companion_pct": 30
+      },
+      "needs": {
+        "companion": true
+      },
+      "excludes": [
+        "reino_sombras"
+      ]
+    },
+    {
+      "id": "guardiao_fiel",
+      "name": "Guardião Fiel",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Ele entra na frente.",
+      "gain": "O Primordial intercepta um ataque a cada 30 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "recharge_s": 30
+      },
+      "needs": {
+        "companion": true
+      },
+      "excludes": [
+        "reino_sombras"
+      ]
+    },
+    {
+      "id": "conexao_ancestral",
+      "name": "Conexão Ancestral",
+      "group": "movimento",
+      "rarity": "pendente",
+      "text": "Sangue antigo chama sangue antigo.",
+      "gain": "+50% de potência do Primordial durante o Poder de Raça.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "companion_pct": 50
+      },
+      "needs": {
+        "companion": true
+      },
+      "excludes": [
+        "reino_sombras"
+      ]
+    },
+    {
+      "id": "inferno",
+      "name": "Inferno",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Ardor manda lembranças.",
+      "gain": "15% de chance de queimar por 4 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 15,
+        "seconds": 4
+      },
+      "needs": {}
+    },
+    {
+      "id": "congelamento",
+      "name": "Congelamento",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Gelou até a alma.",
+      "gain": "15% de chance de congelar por 2 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 15,
+        "seconds": 2
+      },
+      "needs": {}
+    },
+    {
+      "id": "corrente_eletrica",
+      "name": "Corrente Elétrica",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Gambiarra de alta tensão.",
+      "gain": "15% de chance de um raio atingir até três inimigos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 15,
+        "targets": 3,
+        "radius": 72,
+        "points": 2
+      },
+      "needs": {},
+      "pending": [
+        "dano e alcance do raio"
+      ]
+    },
+    {
+      "id": "cacador_tesouros",
+      "name": "Caçador de Tesouros",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Faro para coisa boa.",
+      "gain": "+20% de chance de encontrar equipamentos raros.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "rare_pct": 20
+      },
+      "needs": {},
+      "waits": "Falta a queda de equipamentos nas expedições."
+    },
+    {
+      "id": "mao_de_ouro",
+      "name": "Mão de Ouro",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Tudo que cai, tilinta.",
+      "gain": "+30% de moedas deixadas por inimigos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "coins_pct": 30
+      },
+      "needs": {
+        "coins": "inimigos"
+      }
+    },
+    {
+      "id": "aprendizado_rapido",
+      "name": "Aprendizado Rápido",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Apanhou, aprendeu.",
+      "gain": "+25% de experiência.",
+      "loss": "",
+      "mods": {
+        "xp_pct": 25
+      },
+      "params": {},
+      "needs": {}
+    },
+    {
+      "id": "buraco_negro",
+      "name": "Buraco Negro",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Puxa conversa e puxa tudo.",
+      "gain": "A cada 15 eliminações, cria uma esfera que atrai inimigos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "kills": 15,
+        "seconds": 4,
+        "radius": 90,
+        "pull": 55
+      },
+      "needs": {},
+      "pending": [
+        "duração, alcance e força da esfera"
+      ]
+    },
+    {
+      "id": "explosao_cadeia",
+      "name": "Explosão em Cadeia",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Um estoura, os outros que lutem.",
+      "gain": "Inimigos têm 20% de chance de explodir ao serem derrotados.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 20,
+        "radius": 42,
+        "points": 4
+      },
+      "needs": {},
+      "pending": [
+        "dano e alcance da explosão"
+      ]
+    },
+    {
+      "id": "exercito_sombras",
+      "name": "Exército das Sombras",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Amigos de quem já foi.",
+      "gain": "10% de chance de gerar uma sombra aliada por 8 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 10,
+        "seconds": 8,
+        "points": 2
+      },
+      "needs": {},
+      "pending": [
+        "dano da sombra"
+      ]
+    },
+    {
+      "id": "midas",
+      "name": "Midas",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Encostou, virou moeda.",
+      "gain": "Dobra as moedas obtidas.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "coins_mult": 2
+      },
+      "needs": {
+        "coins": "todas"
+      }
+    },
+    {
+      "id": "coracao_divino",
+      "name": "Coração Divino",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Cabe todo mundo dentro.",
+      "gain": "Dobra a vida máxima atual e recupera toda a vida.",
+      "loss": "",
+      "mods": {
+        "hearts_mult": 2
+      },
+      "params": {},
+      "needs": {
+        "life": true
+      }
+    },
+    {
+      "id": "frenesi",
+      "name": "Frenesi",
+      "group": "elementos",
+      "rarity": "pendente",
+      "text": "Não para, não para.",
+      "gain": "Cada eliminação tira 1 s da recarga do Poder de Raça.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 1
+      },
+      "needs": {}
+    },
+    {
+      "id": "pacto_abismo",
+      "name": "Pacto do Abismo",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Leu as letras miúdas?",
+      "gain": "+100% de dano.",
+      "loss": "Metade da vida máxima.",
+      "mods": {
+        "hearts_mult": 0.5
+      },
+      "params": {
+        "damage_pct": 100
+      },
+      "needs": {
+        "life": true
+      }
+    },
+    {
+      "id": "corpo_vidro",
+      "name": "Corpo de Vidro",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Bonito, afiado e frágil.",
+      "gain": "+25 pontos percentuais de crítico.",
+      "loss": "Recebe 30% mais dano.",
+      "mods": {
+        "crit_pct": 25
+      },
+      "params": {
+        "taken_pct": 30
+      },
+      "needs": {}
+    },
+    {
+      "id": "alma_blindada",
+      "name": "Alma Blindada",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Ferro por fora, vazio por dentro.",
+      "gain": "+5 de escudo.",
+      "loss": "-2 corações, com mínimo de um.",
+      "mods": {
+        "shield": 5,
+        "hearts": -2
+      },
+      "params": {},
+      "needs": {
+        "life": true
+      }
+    },
+    {
+      "id": "sobrecarga_divina",
+      "name": "Sobrecarga Divina",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Potência demais para um corpo só.",
+      "gain": "Dobra a potência do Poder de Raça.",
+      "loss": "Recarga 50% maior.",
+      "mods": {},
+      "params": {
+        "power_mult": 2,
+        "recharge_pct": 50
+      },
+      "needs": {}
+    },
+    {
+      "id": "eterno_cansaco",
+      "name": "Eterno Cansaço",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Dura o dobro e pesa o triplo.",
+      "gain": "Dobra a duração do Poder de Raça.",
+      "loss": "-20% de movimento.",
+      "mods": {
+        "speed_pct": -20
+      },
+      "params": {
+        "duration_pct": 100
+      },
+      "needs": {}
+    },
+    {
+      "id": "instinto_berserker",
+      "name": "Instinto Berserker",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Escudo é para quem tem medo.",
+      "gain": "+50% de dano sem escudo.",
+      "loss": "Escudo regenera 50% mais devagar.",
+      "mods": {},
+      "params": {
+        "damage_pct": 50,
+        "regen_pct": -50
+      },
+      "needs": {}
+    },
+    {
+      "id": "canhao_vidro",
+      "name": "Canhão de Vidro",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Atira muito, aguenta pouco.",
+      "gain": "+75% de dano à distância.",
+      "loss": "-2 de escudo máximo.",
+      "mods": {
+        "shield": -2
+      },
+      "params": {
+        "damage_pct": 75
+      },
+      "needs": {
+        "weapon": "projetil"
+      }
+    },
+    {
+      "id": "colosso",
+      "name": "Colosso",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Grande, forte e atrasado.",
+      "gain": "+50% de dano corpo a corpo e +2 de escudo.",
+      "loss": "-25% de movimento.",
+      "mods": {
+        "shield": 2,
+        "speed_pct": -25
+      },
+      "params": {
+        "damage_pct": 50
+      },
+      "needs": {
+        "weapon": "corpo"
+      }
+    },
+    {
+      "id": "veloz_fragil",
+      "name": "Veloz e Frágil",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Correu, mas foi por pouco.",
+      "gain": "+50% de movimento.",
+      "loss": "-1 coração, com mínimo de um.",
+      "mods": {
+        "speed_pct": 50,
+        "hearts": -1
+      },
+      "params": {},
+      "needs": {
+        "life": true
+      }
+    },
+    {
+      "id": "imortalidade_imperfeita",
+      "name": "Imortalidade Imperfeita",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Voltou, mas voltou faltando peça.",
+      "gain": "Revive uma vez com a vida cheia.",
+      "loss": "Ao reviver, perde todo o escudo máximo até o fim da expedição.",
+      "mods": {},
+      "params": {},
+      "needs": {}
+    },
+    {
+      "id": "reino_sombras",
+      "name": "Reino das Sombras",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Lá só entra quem já caiu.",
+      "gain": "30% de chance de invocar uma sombra ao derrotar inimigos.",
+      "loss": "Desativa o Primordial.",
+      "mods": {},
+      "params": {
+        "chance": 30,
+        "seconds": 8,
+        "points": 2
+      },
+      "needs": {
+        "companion": true
+      },
+      "excludes": [
+        "elo_espiritual",
+        "guardiao_fiel",
+        "conexao_ancestral"
+      ],
+      "pending": [
+        "dano e duração da sombra"
+      ]
+    },
+    {
+      "id": "calamidade",
+      "name": "Calamidade",
+      "group": "amaldicoadas",
+      "rarity": "pendente",
+      "text": "Todos os elementos, todos de mau humor.",
+      "gain": "Explosão elemental a cada 10 eliminações.",
+      "loss": "Cada explosão gasta um ponto de escudo.",
+      "mods": {},
+      "params": {
+        "kills": 10,
+        "shield_points": 2,
+        "radius": 70,
+        "points": 6
+      },
+      "needs": {},
+      "pending": [
+        "dano e alcance da explosão"
+      ]
+    },
+    {
+      "id": "irmaos_guerra",
+      "name": "Irmãos de Guerra",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Ombro a ombro, cotovelo a cotovelo.",
+      "gain": "Jogadores próximos causam 15% mais dano e recebem 15% menos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 15,
+        "taken_pct": -15,
+        "radius": 80
+      },
+      "needs": {
+        "coop": true
+      },
+      "pending": [
+        "distância que conta como próximo"
+      ]
+    },
+    {
+      "id": "medico_campo",
+      "name": "Médico de Campo",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Levanta, foi nada.",
+      "gain": "Levantar um aliado leva 1,5 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 1.5
+      },
+      "needs": {
+        "coop": true
+      }
+    },
+    {
+      "id": "ate_o_fim",
+      "name": "Até o Fim",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Ninguém fica para trás.",
+      "gain": "+40% de dano enquanto um aliado estiver caído.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 40
+      },
+      "needs": {
+        "coop": true
+      }
+    },
+    {
+      "id": "olho_aguia",
+      "name": "Olho de Águia",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Essa parede está estranha.",
+      "gain": "Revela salas secretas no minimapa.",
+      "loss": "",
+      "mods": {},
+      "params": {},
+      "needs": {},
+      "waits": "Faltam as salas secretas e o minimapa nesta versão."
+    },
+    {
+      "id": "chave_mestra",
+      "name": "Chave Mestra",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Abre tudo, menos o coração.",
+      "gain": "Abre de graça um baú trancado por andar.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "per_floor": 1
+      },
+      "needs": {},
+      "waits": "Faltam os baús trancados."
+    },
+    {
+      "id": "mochileiro",
+      "name": "Mochileiro",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Sempre cabe mais um.",
+      "gain": "+30% de materiais encontrados.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "materials_pct": 30
+      },
+      "needs": {}
+    },
+    {
+      "id": "gravidade_pesada",
+      "name": "Gravidade Pesada",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "O ar ficou grosso.",
+      "gain": "Inimigos próximos ficam 20% mais lentos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "slow_pct": 20,
+        "radius": 90
+      },
+      "needs": {},
+      "pending": [
+        "alcance"
+      ]
+    },
+    {
+      "id": "intimidacao",
+      "name": "Intimidação",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Vieram em bando e tremeram em bando.",
+      "gain": "Grupos de cinco ou mais inimigos causam 15% menos dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "taken_pct": -15,
+        "group": 5
+      },
+      "needs": {},
+      "waits": "As salas têm no máximo quatro inimigos."
+    },
+    {
+      "id": "rebote",
+      "name": "Rebote",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Sinuca de monstro.",
+      "gain": "Inimigos empurrados ferem os outros em que batem.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "points": 2
+      },
+      "needs": {},
+      "pending": [
+        "dano da batida"
+      ]
+    },
+    {
+      "id": "fenix",
+      "name": "Fênix",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Das cinzas, com juros.",
+      "gain": "Ao reviver, solta uma explosão de fogo e fica 5 s sem levar dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "radius": 70,
+        "points": 6,
+        "seconds": 5
+      },
+      "needs": {
+        "revive": true
+      },
+      "pending": [
+        "dano e alcance da explosão"
+      ]
+    },
+    {
+      "id": "escudo_vampirico",
+      "name": "Escudo Vampírico",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Suga lataria.",
+      "gain": "Recupera um ponto de escudo a cada cinco eliminações.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "kills": 5,
+        "points": 2
+      },
+      "needs": {}
+    },
+    {
+      "id": "reflexo_perfeito",
+      "name": "Reflexo Perfeito",
+      "group": "cooperacao",
+      "rarity": "pendente",
+      "text": "Viu antes de acontecer.",
+      "gain": "Esquivar de um golpe dá +30% de dano no próximo ataque.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 30
+      },
+      "needs": {}
+    },
+    {
+      "id": "balao_papai",
+      "name": "Balão Papai",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Papai trouxe!",
+      "gain": "Derrotar uma elite restaura todo o escudo.",
+      "loss": "",
+      "mods": {},
+      "params": {},
+      "needs": {
+        "ahead": "elite"
+      }
+    },
+    {
+      "id": "arretado",
+      "name": "Arretado",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Agora a peste pegou.",
+      "gain": "A cada 20 eliminações, +40% de dano por 10 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "kills": 20,
+        "damage_pct": 40,
+        "seconds": 10
+      },
+      "needs": {}
+    },
+    {
+      "id": "visse",
+      "name": "Visse?!",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Chega pra lá, visse?!",
+      "gain": "Receber dano empurra os inimigos próximos. Recarga de 20 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "radius": 60,
+        "push": 45,
+        "recharge_s": 20
+      },
+      "needs": {},
+      "pending": [
+        "alcance e força do empurrão"
+      ]
+    },
+    {
+      "id": "pe_de_sabao",
+      "name": "Pé de Sabão",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Cuidado, piso molhado.",
+      "gain": "A esquiva deixa um rastro que derruba inimigos.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 4,
+        "stun_s": 1,
+        "radius": 10
+      },
+      "needs": {},
+      "pending": [
+        "duração do rastro e do tombo"
+      ]
+    },
+    {
+      "id": "galinha",
+      "name": "Meu Deus, É Uma Galinha!",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Có?",
+      "gain": "5% de chance de transformar um inimigo comum em galinha por 5 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 5,
+        "seconds": 5
+      },
+      "needs": {}
+    },
+    {
+      "id": "banana_cosmica",
+      "name": "Banana Cósmica",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Madura e instável.",
+      "gain": "A cada 10 ataques, arremessa uma banana explosiva.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "attacks": 10,
+        "radius": 40,
+        "points": 5
+      },
+      "needs": {},
+      "pending": [
+        "dano e alcance da banana"
+      ]
+    },
+    {
+      "id": "cabecao",
+      "name": "Cabeção",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Cabe muita ideia aí.",
+      "gain": "+30% de experiência e uma cabeça enorme.",
+      "loss": "",
+      "mods": {
+        "xp_pct": 30
+      },
+      "params": {},
+      "needs": {}
+    },
+    {
+      "id": "mao_de_vaca",
+      "name": "Mão de Vaca",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Doeu no bolso, mas voltou.",
+      "gain": "20% de chance de receber cinco moedas ao sofrer dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "chance": 20,
+        "coins": 5
+      },
+      "needs": {}
+    },
+    {
+      "id": "molejo",
+      "name": "Molejo",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Vai no passinho.",
+      "gain": "A esquiva cria uma cópia dançante que distrai inimigos por 3 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 3,
+        "radius": 120
+      },
+      "needs": {},
+      "pending": [
+        "alcance da distração"
+      ]
+    },
+    {
+      "id": "chuva_cuscuz",
+      "name": "Chuva de Cuscuz",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Quentinho e do alto.",
+      "gain": "Cuscuzes mágicos caem sobre os inimigos a cada 30 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "every_s": 30,
+        "amount": 3,
+        "radius": 34,
+        "points": 4
+      },
+      "needs": {},
+      "pending": [
+        "quantidade, dano e alcance"
+      ]
+    },
+    {
+      "id": "caranguejao",
+      "name": "Caranguejão",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Do mangue, com carinho.",
+      "gain": "Ao perder o escudo, chama um caranguejo aliado por 10 s. Recarga de 60 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 10,
+        "recharge_s": 60,
+        "points": 3
+      },
+      "needs": {},
+      "pending": [
+        "dano do caranguejo"
+      ]
+    },
+    {
+      "id": "oxe_voltei",
+      "name": "Oxe, Voltei!",
+      "group": "caoticas",
+      "rarity": "pendente",
+      "text": "Já ia, mas esqueci a chave.",
+      "gain": "Derrotar um chefe restaura vida, escudo e recarga do poder.",
+      "loss": "",
+      "mods": {},
+      "params": {},
+      "needs": {
+        "ahead": "chefe"
+      }
+    },
+    {
+      "id": "birra",
+      "name": "Birra",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Do tamanho do berreiro.",
+      "gain": "O empurrão do Choro alcança 50% mais longe.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "range_pct": 50
+      },
+      "needs": {
+        "power": "choro"
+      }
+    },
+    {
+      "id": "chororo",
+      "name": "Chororô",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "E não para.",
+      "gain": "O Choro dura 3 s a mais.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 3
+      },
+      "needs": {
+        "power": "choro"
+      }
+    },
+    {
+      "id": "sucata_reforcada",
+      "name": "Sucata Reforçada",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Lata dupla, amassado simples.",
+      "gain": "O Robô de Lixo recebe 25% menos dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "taken_pct": -25
+      },
+      "needs": {
+        "power": "robo_lixo"
+      }
+    },
+    {
+      "id": "reciclagem",
+      "name": "Reciclagem",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Peça boa não se joga fora.",
+      "gain": "Cada eliminação prolonga o Robô de Lixo em 1 s, até 5 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 1,
+        "max_s": 5
+      },
+      "needs": {
+        "power": "robo_lixo"
+      }
+    },
+    {
+      "id": "decimo_terceiro",
+      "name": "Décimo Terceiro",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Caiu na conta!",
+      "gain": "Recupera dois corações ao concluir uma sala de elite.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "points": 4
+      },
+      "needs": {
+        "lineage": "clt",
+        "ahead": "elite"
+      }
+    },
+    {
+      "id": "promocao",
+      "name": "Promoção",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Mais trabalho, mesmo salário.",
+      "gain": "Um ataque adicional durante a Hora Extra.",
+      "loss": "",
+      "mods": {},
+      "params": {},
+      "needs": {
+        "power": "hora_extra"
+      }
+    },
+    {
+      "id": "hexu_supremo",
+      "name": "Hexu Supremo",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "O além responde em ondas.",
+      "gain": "O Hexu solta ondas de energia.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "every_s": 2,
+        "radius": 60,
+        "points": 3
+      },
+      "needs": {
+        "power": "hexu"
+      },
+      "pending": [
+        "dano, alcance e intervalo das ondas"
+      ]
+    },
+    {
+      "id": "furia_absoluta",
+      "name": "Fúria Absoluta",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Agora é pessoal.",
+      "gain": "Dobra o dano máximo da Fúria Interior.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "fury_mult": 2
+      },
+      "needs": {
+        "passive": "furia_interior"
+      }
+    },
+    {
+      "id": "alfa_horda",
+      "name": "Alfa da Horda",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Quem manda uiva primeiro.",
+      "gain": "+30% de dano durante o Estouro da Horda.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "damage_pct": 30
+      },
+      "needs": {
+        "power": "estouro"
+      }
+    },
+    {
+      "id": "cacada_selvagem",
+      "name": "Caçada Selvagem",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Sentiu o cheiro, não larga.",
+      "gain": "Cada eliminação prolonga o Estouro da Horda em 1 s, até 5 s.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "seconds": 1,
+        "max_s": 5
+      },
+      "needs": {
+        "power": "estouro"
+      }
+    },
+    {
+      "id": "milagre",
+      "name": "Milagre",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Cabe mais gente na bênção.",
+      "gain": "As runas da Invocação alcançam 50% mais longe.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "range_pct": 50
+      },
+      "needs": {
+        "power": "invocacao"
+      }
+    },
+    {
+      "id": "protecao_celestial",
+      "name": "Proteção Celestial",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "O anjo cobre as costas.",
+      "gain": "Aliados dentro das runas recebem 25% menos dano.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "taken_pct": -25
+      },
+      "needs": {
+        "power": "invocacao",
+        "coop": true
+      }
+    },
+    {
+      "id": "malandro_nato",
+      "name": "Malandro Nato",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "A cópia saiu quase original.",
+      "gain": "Poderes copiados sobem de 70% para 90% da potência.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "copy_pct": 90
+      },
+      "needs": {
+        "power": "mao_leve"
+      }
+    },
+    {
+      "id": "brega_supremo",
+      "name": "Brega Funk Supremo",
+      "group": "raciais",
+      "rarity": "pendente",
+      "text": "Aumenta o som!",
+      "gain": "Aliados ganham +20% de movimento durante a Mão Leve.",
+      "loss": "",
+      "mods": {},
+      "params": {
+        "speed_pct": 20
+      },
+      "needs": {
+        "power": "mao_leve",
+        "coop": true
+      }
+    }
+  ]
+}

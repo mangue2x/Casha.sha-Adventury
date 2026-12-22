@@ -40,14 +40,16 @@ func sheet(player_id: String) -> Dictionary:
 func stats(player_id: String) -> Dictionary:
 	var s := sheet(player_id)
 	var attributes: Dictionary = s.get("progression", {}).get("attributes", {})
-	var gift: Dictionary = {} if ModuleRegistry.get_module("world").actor(player_id).is_empty() else _blessing
+	var gift := _gift(player_id)
 	if gift.has("attributes"):
 		attributes = attributes.duplicate()
 		for a: String in attributes:
 			attributes[a] = int(attributes[a]) + int(gift.attributes)
 	var out := CharacterRules.derived(attributes, lineage(player_id))
-	out.max_hp += 2 * int(gift.get("hearts", 0))
-	out.max_shield += 2 * int(gift.get("shield", 0))
+	for step: Array in gift.get("life", []):
+		# A vida é sempre em corações inteiros, arredondada para cima, e nunca menos de um.
+		out.max_hp = maxi(2, out.max_hp + 2 * int(step[1]) if step[0] == "hearts" else 2 * ceili(out.max_hp * step[1] / 2.0))
+	out.max_shield = maxi(0, out.max_shield + 2 * int(gift.get("shield", 0)))
 	out.max_alcoholism += int(gift.get("alcoholism", 0))
 	out.damage_bonus += 2 * int(gift.get("damage", 0))
 	out.crit_pct = minf(float(CharacterRules.balance().crit_max), out.crit_pct + float(gift.get("crit_pct", 0.0)))
@@ -63,12 +65,18 @@ func stats(player_id: String) -> Dictionary:
 	return out
 
 
+## Quem está fora do mundo não leva os bônus da expedição.
+func _gift(player_id: String) -> Dictionary:
+	return {} if ModuleRegistry.get_module("world").actor(player_id).is_empty() else _blessing
+
+
 ## Mistura de Deuses: poder de outra linhagem, ao preço de viver com 1 coração.
 func is_mixed(player_id: String) -> bool:
 	return has_character(player_id) and power(player_id) != str(lineage(player_id).get("power", ""))
 
 
-## Bônus das bênçãos da masmorra. Só o host chama.
+## Bônus temporários da expedição, à parte das evoluções permanentes da ficha.
+## Nunca vão para o save. Só o host chama.
 func set_blessing(mods: Dictionary) -> void:
 	_blessing = mods
 
@@ -113,7 +121,7 @@ func grant_xp(player_id: String, amount: int) -> int:
 		return 0
 	var s := sheet(player_id)
 	var gained := CharacterRules.grant_xp(s.progression, amount,
-		int(s.identity.bonus.learning_pct) + int(trait_of(player_id, "xp_pct")),
+		int(s.identity.bonus.learning_pct) + int(trait_of(player_id, "xp_pct")) + int(_gift(player_id).get("xp_pct", 0.0)),
 		str(s.identity.lineage))
 	if gained > 0:
 		EventBus.player_leveled_up.emit(player_id, int(s.progression.level))

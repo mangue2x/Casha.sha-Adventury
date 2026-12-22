@@ -157,6 +157,8 @@ Regras gerais:
 
 ## 8. Buffs da masmorra (✅ aprovado)
 
+> As perks da expedição entraram neste sorteio. Regras atuais: [PERKS.md](PERKS.md).
+
 - A cada 2 andares aparecem 3 opções. Solo: o jogador escolhe 1. Coop: o grupo vota e o anfitrião desempata.
 - Duram até o fim da expedição. Um buff já escolhido não reaparece. Buffs diferentes acumulam.
 - A raridade de cada opção é sorteada independentemente: Comum 40% · Raro 35% · Épico 20% · Lendário 5%.
@@ -247,7 +249,7 @@ Aprovado pelo Julio. Itens com ⚖️ ou ❓ continuam pendentes de balanceament
 | C7 | Defesa vem de armaduras e acessórios. Ressaca do Hexu tira 30% da Defesa de equipamento. |
 | C8 | Penalidade vale enquanto o poder de outra linhagem estiver equipado; só dá para trocar na cidade. |
 | C9 | Raro de Dano vira +1 de dano e +5% de crítico. |
-| C10 | Andar = 1 sala concluída de combate. Expedição de 5–12 salas → 2 a 6 escolhas de buff. |
+| C10 | Andar = 1 sala concluída de combate. Expedição de 5–12 salas → 2 a 6 escolhas de buff. Substituído em [PERKS.md](PERKS.md): andar é o andar da expedição. |
 | C11 | Dano e vida em **meios corações** internamente (1 coração = 2 pontos), exibido em corações. |
 | C12 | Teto técnico de movimento: +150%. Acima disso o bônus vira +1% de crítico por 10% excedente. |
 | C13 | Nível máximo 50. |
