@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.98.1 — Juntos dentro do arcade
+
+- Na dupla, os dois jogadores e os pets se veem dentro do Arcade, nas duas vilas, e na casa da Dona Zefinha. O nome do amigo aparece sobre ele, e o do jogo também, enquanto ele joga.
+- Quem entra num cômodo some da rua para o amigo e volta quando sai. Só cabe um na cama.
+- Cada um joga a sua partida e tem os seus recordes e decorações.
+- Teste do pet que falhava às vezes corrigido.
+- `PROTOCOL_VERSION` 19: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Testado com duas cópias do jogo no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.98.0 — Arcade e interações do cenário
 
 - Arcade aberto na Vila Inicial e em Igarasselva, com salão, música própria, NPCs, quadro de recordes e estante de conquistas.
@@ -11,7 +20,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Nas vilas: sentar em bancos, deitar na rede, puxar água do poço, apagar e acender lampiões, colher caju e açaí, ler placas, ver o mapa da linha no terminal, bater em portas fechadas e achar coisas escondidas. Lourdes e Tião, passageiros, conversam nos terminais.
 - A casa da Dona Zefinha abre por dentro: cama, livros e gavetas.
 - `PROTOCOL_VERSION` 18: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
-- Provisórios: pontos de cada medalha, moedas, conquistas, nomes dos NPCs novos e o que cada fruta dá. O salão maior fica para Woodlist. Na dupla, quem entra num cômodo não vê o amigo lá dentro. Ainda não foi testado em celular.
+- Provisórios: pontos de cada medalha, moedas, conquistas, nomes dos NPCs novos e o que cada fruta dá. O salão maior fica para Woodlist. Ainda não foi testado em celular.
 
 ## v0.97.0 — Pets e Casa dos Companheiros
 

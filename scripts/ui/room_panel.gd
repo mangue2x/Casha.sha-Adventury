@@ -8,6 +8,7 @@ const CORNER := Vector2(16, 40)
 const REACH := 26.0
 const WALK := 95.0
 const TALK_S := 6.0
+const SHARE_S := 0.1  # de quanto em quanto tempo o amigo fica sabendo onde estou
 
 var room: Dictionary
 var place_id := ""
@@ -19,6 +20,9 @@ var _pieces: Array[Dictionary] = []  # {item, sprite, says}
 var _stage: Node2D
 var _player: AnimatedSprite2D
 var _pet: PetView
+var _guests := {}     # player_id -> {body, pet, tag}: quem mais está aqui
+var _shared := {}     # o que já contei aos outros
+var _share_wait := 0.0
 var _goal := Vector2.INF
 var _tapped := {}      # peça tocada, para usar ao chegar
 var _facing := "down"
@@ -54,6 +58,7 @@ func _ready() -> void:
 func refresh() -> void:
 	super()
 	_pieces.clear()
+	_guests.clear()
 	_text(room.name, Rect2(16, 12, 460, 20), _page, 16, GOLD)
 	_button("Sair", Rect2(530, 6, 94, 28), leave)
 	var wall := _icon(load(room.art), Rect2(CORNER, Vector2(304, 140) * ZOOM))
@@ -67,19 +72,30 @@ func refresh() -> void:
 		_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
 	if room.music:
 		_show_decor()
-	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(_pid).identity
-	_player = AnimatedSprite2D.new()
-	_player.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
-	_player.offset = PlayerView.OFFSET
-	_stage.add_child(_player)
-	var pets := ModuleRegistry.get_module("pets")
-	_pet = null
-	if pets.walking(_pid) != "":
-		_pet = PetView.create(pets.walking(_pid), pets.entry(_pid, pets.walking(_pid)), _stage)
-		_pet.position = me + Vector2(18, 2)
+	_player = _body(_pid)
+	_pet = _pet_of(_pid, me)
 	_hint = _text("", Rect2(16, 326, 600, 20), _page, 16)
 	_speech = _text("", Rect2(16, 324, 608, 34), _page, 8, GOLD)
 	_draw()
+
+
+func _body(pid: String) -> AnimatedSprite2D:
+	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(pid).identity
+	var body := AnimatedSprite2D.new()
+	body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
+	body.offset = PlayerView.OFFSET
+	_stage.add_child(body)
+	return body
+
+
+func _pet_of(pid: String, at: Vector2) -> PetView:
+	var pets := ModuleRegistry.get_module("pets")
+	var species: String = pets.walking(pid)
+	if species == "":
+		return null
+	var view := PetView.create(species, pets.entry(pid, species), _stage)
+	view.position = at + Vector2(18, 2)
+	return view
 
 
 func _piece(item: Dictionary) -> Node2D:
@@ -136,6 +152,8 @@ func _process(delta: float) -> void:
 			p.sprite.get_node("Trofeu").frame = _arcade.medal(_pid, p.item.game)
 		elif p.item.kind == "pessoa":
 			p.sprite.offset.y = PlayerView.OFFSET.y - (1.0 if int(_time * 3.0 + p.item.at[0]) % 4 == 0 else 0.0)
+	_share(delta)
+	_draw_guests(delta)
 	if child != null:
 		return
 	_walk(delta)
@@ -173,30 +191,104 @@ func _walk(delta: float) -> void:
 	var step := "walk_" if dir != Vector2.ZERO else "idle_"
 	if _player.animation != step + _facing:
 		_player.play(step + _facing)
-	if _pet != null:
-		var spot := me + Vector2(18, 2)
-		var moving := _pet.position.distance_to(spot) > 20.0
-		if moving:
-			_pet.flip_h = spot.x < _pet.position.x
-			_pet.position = _pet.position.move_toward(spot, WALK * delta)
-		_pet.pose(1 if moving else 0, _time)
+	_lead(_pet, me, delta)
+
+
+## O pet anda atrás do dono.
+func _lead(pet: PetView, owner_at: Vector2, delta: float) -> void:
+	if pet == null:
+		return
+	var spot := owner_at + Vector2(18, 2)
+	var moving := pet.position.distance_to(spot) > 20.0
+	if moving:
+		pet.flip_h = spot.x < pet.position.x
+		pet.position = pet.position.move_toward(spot, WALK * delta)
+	pet.pose(1 if moving else 0, _time)
 
 
 func _inside(point: Vector2) -> Vector2:
-	return point.clamp(Vector2(room.floor[0], room.floor[1]), Vector2(room.floor[0] + room.floor[2], room.floor[1] + room.floor[3]))
+	return _scenery.clamp_to_floor(place_id, point)
+
+
+# --- Os dois no mesmo cômodo
+
+
+## Conta aos outros onde estou, só quando algo muda.
+func _share(delta: float) -> void:
+	_share_wait -= delta
+	if _share_wait > 0.0:
+		return
+	var now := {"room": place_id, "x": roundf(me.x), "y": roundf(me.y), "facing": _facing, "lying": lying,
+		"game": child.id if child is ArcadeGamePanel else ""}
+	if now != _shared and GameSession.submit_intent("scenery.room", now).ok:
+		_shared = now
+		_share_wait = SHARE_S
+
+
+func _draw_guests(delta: float) -> void:
+	var here: Array = _scenery.guests(_pid, place_id)
+	for pid: String in _guests.keys():
+		if pid not in here:
+			_guests[pid].body.queue_free()
+			if _guests[pid].pet != null:
+				_guests[pid].pet.queue_free()
+			_guests.erase(pid)
+	for pid: String in here:
+		if not ModuleRegistry.get_module("character").has_character(pid):
+			continue
+		var info: Dictionary = _scenery.inside[pid]
+		if not _guests.has(pid):
+			var made := _body(pid)
+			made.position = info.at
+			_guests[pid] = {"body": made, "pet": _pet_of(pid, info.at), "tag": _tag(made), "at": info.at}
+		var g: Dictionary = _guests[pid]
+		var walking: bool = g.at.distance_to(info.at) > 0.5
+		g.at = g.at.move_toward(info.at, WALK * 1.2 * delta)
+		var step := ("walk_" if walking else "idle_") + str(info.facing)
+		_place(g.body, g.at, info.lying)
+		if not info.lying and g.body.animation != step:
+			g.body.play(step)
+		var who: String = ModuleRegistry.get_module("character").sheet(pid).identity.name
+		g.tag.text = who if info.game == "" else "%s\n%s" % [who, DataRegistry.get_def("arcade_games", info.game).name]
+		g.tag.position.y = -28.0 if info.game == "" else -38.0
+		_lead(g.pet, g.at, delta)
+
+
+func _tag(body: Node2D) -> Label:
+	var l := Label.new()
+	l.add_theme_font_override("font", FONT)
+	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_color_override("font_color", Color("9ce6d1"))
+	l.add_theme_color_override("font_outline_color", Color("1b1424"))
+	l.add_theme_constant_override("outline_size", 2)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size.x = 100
+	l.position = Vector2(-50, -28)
+	l.z_index = 5
+	body.add_child(l)
+	return l
+
+
+func _exit_tree() -> void:
+	if not _shared.is_empty():
+		_shared = {}
+		GameSession.submit_intent("scenery.room", {"room": ""})
 
 
 func _draw() -> void:
 	if _player == null:
 		return
-	_player.position = me
-	_player.rotation = 0.0
-	_player.offset = PlayerView.OFFSET
-	if lying:
+	_place(_player, me, lying)
+
+
+func _place(body: AnimatedSprite2D, at: Vector2, in_bed: bool) -> void:
+	body.position = at
+	body.offset = PlayerView.OFFSET
+	if in_bed:
 		var bed := _bed()
-		_player.position = Vector2(bed.at[0], bed.at[1]) + Vector2(0, 1)
-		_player.play("idle_down")
-		_player.offset = Vector2(0, -31)
+		body.position = Vector2(bed.at[0], bed.at[1]) + Vector2(0, 1)
+		body.play("idle_down")
+		body.offset = Vector2(0, -31)
 
 
 func _bed() -> Dictionary:
@@ -247,6 +339,9 @@ func use(piece: Dictionary) -> void:
 		"recordes", "trofeus":
 			_open(ArcadeBoard.create("Recordes" if item.kind == "recordes" else "Conquistas"))
 		"cama":
+			if _scenery.guests(_pid, place_id).any(func(pid: String) -> bool: return _scenery.inside[pid].lying):
+				say("Já tem gente nesta cama.")
+				return
 			lying = true
 			say("Colchão de palha, travesseiro de verdade. Ande para levantar.")
 		"gaveta":

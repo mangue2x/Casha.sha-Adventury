@@ -10,6 +10,7 @@ const SNORE_S := 2.4
 var poses: Dictionary = {}  # player_id -> {spot, time}
 var dark: Dictionary = {}   # lampião apagado -> true
 var picked: Dictionary = {} # fruteira -> segundos até dar de novo
+var inside: Dictionary = {} # player_id -> {room, at, facing, lying, game}: quem está num cômodo
 
 var _map: VillageMap = null
 var _knocks: Array[Vector2] = []  # portas batidas, que soam no próximo quadro
@@ -27,6 +28,7 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("scenery.use", _on_use)
 	GameSession.register_handler("scenery.knock", _on_knock)
+	GameSession.register_handler("scenery.room", _on_room)
 
 
 static func rules() -> Dictionary:
@@ -45,6 +47,7 @@ func clear() -> void:
 	poses.clear()
 	dark.clear()
 	picked.clear()
+	inside.clear()
 
 
 func found(player_id: String, spot: String) -> bool:
@@ -102,6 +105,9 @@ func tick(delta: float) -> void:
 	for door in _knocks:
 		_combat().notice(door, "Toc, toc!")
 	_knocks.clear()
+	for pid: String in inside.keys():  # saiu da porta ou da sala de jogo
+		if _world().near_place(pid) != inside[pid].room:
+			inside.erase(pid)
 	for spot: String in picked.keys():
 		picked[spot] -= delta
 		if picked[spot] <= 0.0:
@@ -154,6 +160,38 @@ func _on_use(intent: Dictionary) -> Dictionary:
 	return Intent.ok(changes)
 
 
+## Onde o jogador está dentro de um cômodo (data/rooms.json). room "" sai.
+func _on_room(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var p: Dictionary = intent.payload
+	var room := str(p.get("room", ""))
+	if room == "":
+		inside.erase(pid)
+		return Intent.ok()
+	if not DataRegistry.has_def("rooms", room):
+		return Intent.fail("bad_room")
+	if _world().near_place(pid) != room:
+		return Intent.fail("too_far")
+	for key: String in ["x", "y"]:
+		if (p.get(key) is not float and p.get(key) is not int) or not is_finite(p[key]):
+			return Intent.fail("bad_position")
+	var game := str(p.get("game", ""))
+	inside[pid] = {"room": room, "at": clamp_to_floor(room, Vector2(p.x, p.y)),
+		"facing": p.facing if p.get("facing") in ["up", "down", "left", "right"] else "down",
+		"lying": p.get("lying") is bool and p.lying, "game": game if DataRegistry.has_def("arcade_games", game) else ""}
+	return Intent.ok()
+
+
+static func clamp_to_floor(room: String, point: Vector2) -> Vector2:
+	var f: Array = DataRegistry.get_def("rooms", room).floor
+	return point.clamp(Vector2(f[0], f[1]), Vector2(f[0] + f[2], f[1] + f[3]))
+
+
+## Os outros jogadores que estão no mesmo cômodo.
+func guests(player_id: String, room: String) -> Array:
+	return inside.keys().filter(func(pid: String) -> bool: return pid != player_id and inside[pid].room == room)
+
+
 ## Bater numa porta fechada: todos ouvem.
 func _on_knock(intent: Dictionary) -> Dictionary:
 	var place: String = _world().near_place(intent.player_id)
@@ -167,13 +205,14 @@ func net_state() -> Dictionary:
 	var sitting := {}
 	for pid: String in poses:
 		sitting[pid] = poses[pid].spot
-	return {"poses": sitting, "dark": dark.keys(), "picked": picked.keys()}
+	return {"poses": sitting, "dark": dark.keys(), "picked": picked.keys(), "inside": inside.duplicate(true)}
 
 
 func net_apply(state: Dictionary) -> void:
 	clear()
 	for pid: String in state.get("poses", {}):
 		poses[pid] = {"spot": state.poses[pid], "time": 0.0}
+	inside = state.get("inside", {})
 	for spot: String in state.get("dark", []):
 		dark[spot] = true
 	for spot: String in state.get("picked", []):

@@ -241,7 +241,7 @@ func _host_receive(from: int, bytes: PackedByteArray) -> void:
 		return
 	# Quem fala é definido pela conexão, nunca pelo pacote.
 	var result := GameSession.receive_remote_intent(intent, _players[from])
-	if intent.get("type") is String and intent.type in ["world.input", "combat.target"]:
+	if intent.get("type") is String and intent.type in ["world.input", "combat.target", "scenery.room"]:
 		return  # ninguém espera por estas respostas
 	_sync_sheets(from)
 	_sync_deal(from)

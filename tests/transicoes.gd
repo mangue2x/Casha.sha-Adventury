@@ -561,7 +561,13 @@ func _play_viagem_anfitriao() -> void:
 	await _settled("Igarasselva")
 	_check(_world.player_ids().size() == 2, "amigo ficou para trás")
 	_check_area()
-	await _wait(4.0)  # o amigo pode chegar depois
+	await _wait(1.0)
+	for pid: String in _world.player_ids():
+		_world.actor(pid).position = VillageMap.center_of(_world.map.places.arcade_igarasselva)
+	await _meet("arcade_igarasselva", friend)
+	await _until(func() -> bool: return _scene().inventory._guests.is_empty(), "o amigo saiu do salão")
+	_scene().inventory.leave()
+	await _wait(1.0)
 	_network.close()
 
 
@@ -591,7 +597,34 @@ func _play_viagem_amigo() -> void:
 	_check(_world.map.region_id == "igarasselva" and _world.player_ids().size() == 2, "amigo em outro lugar")
 	_check(ModuleRegistry.get_module("pets").out.size() == 2 and _scene()._pet_nodes.size() == 2, "faltam os pets da dupla")
 	_check_area()
+	await _until(func() -> bool: return _world.near_place(_pid) == "arcade_igarasselva", "porta do arcade")
+	var host: String = _world.player_ids().filter(func(pid: String) -> bool: return pid != _pid)[0]
+	await _meet("arcade_igarasselva", host)
+	_scene().inventory.leave()
 	await _until(_is_in_lobby, "sala fechada")
+
+
+## Os dois dentro do mesmo cômodo: corpo, pet, passos e o jogo de cada um.
+func _meet(place: String, friend: String) -> void:
+	var is_host: bool = _role == "viagem_anfitriao"
+	await _until(func() -> bool: return not _scene()._is_busy(), "tela livre")
+	_scene().enter_place(place)
+	var room: RoomPanel = _scene().inventory
+	await _until(func() -> bool: return room._guests.has(friend), "o amigo apareceu no salão")
+	_check(room._guests[friend].pet != null, "o pet do amigo não entrou")
+	var spot := Vector2(110, 100) if is_host else Vector2(190, 100)
+	var other := Vector2(190, 100) if is_host else Vector2(110, 100)
+	room._goal = spot
+	await _until(func() -> bool: return room._guests[friend].at.distance_to(other) < 3.0, "o amigo andou")
+	await _wait(0.5)
+	_check(not _scene()._friends[friend].visible, "o amigo continua na rua")
+	await _photo("salao_dupla")
+	room.use(room._pieces.filter(func(p: Dictionary) -> bool: return p.item.kind == "maquina")[1 if is_host else 5])
+	await _until(func() -> bool: return ModuleRegistry.get_module("scenery").inside.get(friend, {}).get("game", "") != "", "o amigo joga")
+	await _wait(0.5)
+	room.close()
+	await _wait(0.3 if is_host else 1.0)
+	await _photo("salao_jogando")
 
 
 func _is_playing_in(area: String) -> bool:

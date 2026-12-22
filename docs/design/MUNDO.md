@@ -155,4 +155,5 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - A ficha ganhou `arcade` (recordes, medalhas, título e decorações guardadas) e `secrets`. As duas são opcionais.
 - Desenhos por `python tools/sprites/gen_arcade.py`.
 - Provisórios, para decidir: pontos das medalhas, moedas, títulos, decorações, moedas dos segredos, itens das frutas e os nomes Lourdes, Tião, Bite e Jurandir.
-- Falta: o salão maior, que espera Woodlist, e ver o amigo dentro do cômodo.
+- Na dupla, `scenery.room` conta ao anfitrião onde cada um está no cômodo, e o amigo aparece com o pet (v0.98.1).
+- Falta: o salão maior, que espera Woodlist.

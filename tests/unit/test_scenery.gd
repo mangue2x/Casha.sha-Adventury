@@ -26,6 +26,34 @@ func _use(spot: String) -> Dictionary:
 	return GameSession.submit_intent("scenery.use", {"spot": spot})
 
 
+## Quem entra num cômodo é visto pelo amigo, e só vale perto da porta.
+func test_friends_share_a_room() -> void:
+	var pid := _enter()
+	var scenery := _mod("scenery")
+	var world := _mod("world")
+	for room: String in ["arcade", "casa_zefinha"]:
+		var here := {"room": room, "x": 9999, "y": 90.0, "facing": "left", "lying": false, "game": "pescaria"}
+		world.actor(pid).position = VillageMap.center_of(world.map.spawn)
+		check(not GameSession.submit_intent("scenery.room", here).ok, "entrou de longe: " + room)
+		world.actor(pid).position = VillageMap.center_of(world.map.places[room])
+		check(GameSession.submit_intent("scenery.room", here).ok, "não entrou: " + room)
+		check_eq(scenery.guests("plr_outro", room), [pid])
+		check_eq(scenery.guests(pid, room), [], "vejo a mim mesmo")
+		check(scenery.inside[pid].at.x < 304.0, "saiu pela parede")
+		var state: Dictionary = bytes_to_var(var_to_bytes(scenery.net_state()))
+		scenery.net_apply(state)
+		check_eq(scenery.net_state().inside, state.inside)
+		scenery.tick(0.1)
+		check(scenery.inside.has(pid), "sumiu sem sair")
+		for bad: Dictionary in [{"x": "a"}, {"y": NAN}, {"room": "nada"}]:
+			check(not GameSession.submit_intent("scenery.room", here.merged(bad, true)).ok, str(bad))
+		if room == "arcade":
+			check(GameSession.submit_intent("scenery.room", {"room": ""}).ok and scenery.inside.is_empty(), "não saiu")
+	world.actor(pid).position = VillageMap.center_of(world.map.spawn)
+	scenery.tick(0.1)
+	check(scenery.inside.is_empty(), "ficou no cômodo depois de ir embora")
+
+
 func test_every_spot_can_be_reached() -> void:
 	check(_mod("scenery").self_test().is_empty(), str(_mod("scenery").self_test()))
 	for s in [1, 7, 99]:

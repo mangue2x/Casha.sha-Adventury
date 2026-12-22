@@ -1373,6 +1373,7 @@ func _draw_friends() -> void:
 		if not _friends.has(pid):
 			_friends[pid] = PlayerView.create(pid, _objects)
 		_friends[pid].refresh(_time)
+		_friends[pid].visible = not _scenery.inside.has(pid)  # está dentro de um cômodo
 
 
 func _draw_features() -> void:
@@ -1421,7 +1422,7 @@ func _toss(s: Sprite2D, from: Vector2) -> void:
 
 func _draw_followers() -> void:
 	for pid: String in _follower_nodes:
-		_follower_nodes[pid].visible = _companions.followers.has(pid)
+		_follower_nodes[pid].visible = _companions.followers.has(pid) and (pid == _pid or not _scenery.inside.has(pid))
 	for pid: String in _companions.followers:
 		var species: String = _companions.active(pid)
 		if species == "":
@@ -1454,6 +1455,7 @@ func _draw_pets() -> void:
 			_pet_nodes[pid] = PetView.create(f.species, e, _objects)
 		_pet_nodes[pid].set_meta("life", f.hp / maxf(1.0, f.max_hp))
 		_pet_nodes[pid].refresh(f, e, _time)
+		_pet_nodes[pid].visible = pid == _pid or not _scenery.inside.has(pid)
 
 
 ## Chão de pedra sobre fundo escuro, com parede em volta de tudo que é pisável.
