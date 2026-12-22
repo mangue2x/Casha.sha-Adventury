@@ -7,6 +7,8 @@ extends RefCounted
 const SECTOR := 8
 const SIGHT := Vector2i(10, 5)  # meia tela, em células
 
+const EAGLE := "olho_aguia"  # perk que mostra as salas secretas
+
 enum { HIDDEN, KNOWN, VISITED, CLEARED }
 
 
@@ -35,7 +37,7 @@ static func is_seen(map: VillageMap, explored: int, cell: Vector2i) -> bool:
 ## Partes já vistas e o total do mapa.
 static func progress(map: VillageMap, explored: int) -> Vector2i:
 	var dungeon := map as DungeonMap
-	var total := dungeon.rooms.size() if dungeon != null else _columns(map) * ceili(float(map.size.y) / SECTOR)
+	var total := dungeon.rooms.filter(func(r: Dictionary) -> bool: return r.found).size() if dungeon != null else _columns(map) * ceili(float(map.size.y) / SECTOR)
 	var seen := 0
 	for i in total:
 		if room_state(dungeon, explored, i) >= VISITED if dungeon != null else (explored >> i) & 1 == 1:
@@ -45,6 +47,8 @@ static func progress(map: VillageMap, explored: int) -> Vector2i:
 
 ## Uma sala vizinha de outra já visitada é conhecida, mas não diz o que guarda.
 static func room_state(map: DungeonMap, explored: int, i: int) -> int:
+	if not map.rooms[i].found:
+		return KNOWN if ModuleRegistry.get_module("combat").blessings.has(EAGLE) else HIDDEN
 	if map.rooms[i].cleared:
 		return CLEARED
 	if _visited(map, explored, i):

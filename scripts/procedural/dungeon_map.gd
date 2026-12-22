@@ -22,7 +22,9 @@ const FLOORS: Array[Dictionary] = [
 ]
 const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
-## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies, last}.
+## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies,
+## last, found, cells}. Só a sala secreta começa com found falso: até lá ela é
+## parede, e `cells` guarda o chão dela e do corredor.
 var rooms: Array[Dictionary] = []
 ## Id em expeditions.json. Vazio na masmorra de um andar da campanha.
 var expedition := ""
@@ -154,7 +156,36 @@ func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
 	var others := _by_dead_end(func(i: int) -> bool: return i != last and i != before)
 	for kind: String in kinds:
 		rooms[others.pop_front()].kind = kind
+	return _hide_room(rng)
+
+
+## Põe a sala secreta num bloco vazio ao lado de qualquer sala, menos a última.
+## Prefere ficar acima, onde a parede rachada aparece de frente.
+func _hide_room(rng: RandomNumberGenerator) -> bool:
+	var taken := rooms.map(func(r: Dictionary) -> Vector2i: return r.grid)
+	var above: Array = []
+	var beside: Array = []
+	for i in rooms.size():
+		for step in STEPS:
+			var spot: Vector2i = rooms[i].grid + step
+			if not rooms[i].last and spot not in taken and Rect2i(Vector2i.ZERO, GRID).has_point(spot):
+				(above if step == Vector2i.UP else beside).append([i, spot])
+	var options := beside if above.is_empty() else above
+	if options.is_empty():
+		return false
+	var pick: Array = options[rng.randi_range(0, options.size() - 1)]
+	_add_room({}, pick[1])
+	_link(rooms.size() - 1, pick[0])
+	rooms[-1].merge({"kind": "secreta", "found": false, "depth": rooms[pick[0]].depth + 1}, true)
 	return true
+
+
+## Abre a passagem da sala secreta para sempre.
+func reveal_room(room: Dictionary) -> void:
+	room.found = true
+	for cell: Vector2i in room.cells:
+		plaza[cell] = true
+		blocked.erase(cell)
 
 
 ## Índices das salas aceitas, fora a entrada, com as de menos ligações antes.
@@ -168,7 +199,7 @@ func _by_dead_end(accepts: Callable) -> Array:
 func _add_room(at: Dictionary, spot: Vector2i) -> void:
 	at[spot] = rooms.size()
 	rooms.append({"grid": spot, "rect": Rect2i(), "kind": "combate", "depth": 0, "links": [],
-		"doors": [], "closed": false, "cleared": false, "enemies": [], "last": false})
+		"doors": [], "closed": false, "cleared": false, "enemies": [], "last": false, "found": true, "cells": {}})
 
 
 func _link(a: int, b: int) -> void:
@@ -195,16 +226,25 @@ func _carve(rng: RandomNumberGenerator) -> void:
 		var slack := BLOCK - extent - Vector2i(1, 1)
 		var corner: Vector2i = room.grid * BLOCK + Vector2i(rng.randi_range(1, slack.x), rng.randi_range(1, slack.y) + 1)
 		room.rect = Rect2i(corner, extent)
-		_fill(plaza, room.rect)
+		if room.found:
+			_fill(plaza, room.rect)
 	for a in rooms.size():
 		for b: int in rooms[a].links:
-			if a < b:
+			if a < b and rooms[a].found and rooms[b].found:
 				_corridor(rooms[a], rooms[b])
 	for y in SIZE.y:
 		for x in SIZE.x:
 			if not plaza.has(Vector2i(x, y)):
 				blocked[Vector2i(x, y)] = true
 	for room in rooms:
+		if not room.found:
+			_fill(room.cells, room.rect)
+			for part in corridor(rooms[room.links[0]], room):
+				_fill(room.cells, part)
+			for cell: Vector2i in room.cells.keys():
+				if plaza.has(cell):
+					room.cells.erase(cell)
+			continue
 		var around: Rect2i = room.rect.grow(1)
 		for y in range(around.position.y, around.end.y):
 			for x in range(around.position.x, around.end.x):
@@ -246,3 +286,16 @@ func _furnish() -> void:
 			features[room.rect.get_center()] = {"kind": "bau", "used": false}
 		elif room.kind == "descanso":
 			features[room.rect.get_center()] = {"kind": "fonte", "used": false}
+		elif room.kind == "secreta":
+			_crack_wall(room)
+
+
+## A parede rachada fica onde o corredor escondido encosta na sala vizinha. O
+## objeto ocupa o chão em frente, e `wall` diz qual parede desenhar rachada.
+func _crack_wall(room: Dictionary) -> void:
+	var beside: Rect2i = rooms[room.links[0]].rect
+	for cell: Vector2i in room.cells:
+		for step in STEPS:
+			if beside.has_point(cell + step):
+				features[cell + step] = {"kind": "rachadura", "used": false, "wall": cell, "room": rooms.find(room)}
+				return

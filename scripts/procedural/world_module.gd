@@ -626,7 +626,7 @@ func net_area() -> Dictionary:
 	var dungeon := map as DungeonMap
 	if dungeon != null:
 		for room in dungeon.rooms:
-			rooms.append([room.closed, room.cleared])
+			rooms.append([room.closed, room.cleared, room.found])
 	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
@@ -661,6 +661,8 @@ func apply_area(data: Dictionary) -> bool:
 		var room: Dictionary = (map as DungeonMap).rooms[i]
 		room.closed = data.rooms[i][0]
 		room.cleared = data.rooms[i][1]
+		if data.rooms[i][2] and not room.found:
+			(map as DungeonMap).reveal_room(room)
 		for cell: Vector2i in room.doors:
 			if room.closed:
 				map.blocked[cell] = true

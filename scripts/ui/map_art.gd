@@ -134,7 +134,7 @@ static func _draw_rooms(image: Image, map: DungeonMap, explored: int) -> void:
 	for a in map.rooms.size():
 		for b: int in map.rooms[a].links:
 			# Uma ligação só aparece depois que alguém esteve numa das pontas.
-			if a < b and maxi(states[a], states[b]) >= MapDiscovery.VISITED:
+			if a < b and maxi(states[a], states[b]) >= MapDiscovery.VISITED and mini(states[a], states[b]) != MapDiscovery.HIDDEN:
 				for part in DungeonMap.corridor(map.rooms[a], map.rooms[b]):
 					image.fill_rect(part, CORRIDOR)
 	for i in map.rooms.size():

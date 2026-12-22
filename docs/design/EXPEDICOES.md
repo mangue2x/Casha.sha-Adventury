@@ -8,6 +8,7 @@ Como as masmorras de três andares funcionam e o que falta. Regras das escolhas 
 - `DungeonMap.FLOORS` define as salas de cada andar. `generate_floor()` sorteia o lugar delas.
 - O anfitrião sorteia `expedition_seed`. A semente de cada andar sai dela, então a mesma seed refaz a expedição inteira.
 - O cliente recebe expedição, andar e semente, e refaz o mesmo mapa.
+- Cada andar esconde uma sala secreta (`found` falso): ela só vira chão em `reveal_room()`. `DungeonFinds` cuida da parede rachada, do baú trancado e dos recursos.
 - Cada andar tem quatro lutas. A última guarda a escada ou o portal.
 
 ## Decisões
@@ -18,9 +19,9 @@ Como as masmorras de três andares funcionam e o que falta. Regras das escolhas 
 ## Etapas
 
 1. Expedições, três andares e escolha na entrada (v0.30.0)
-2. Salas secretas, comerciante, armadilhas e recursos coletáveis
-3. Golpes próprios das criaturas e chefes, uma masmorra por vez
+2. Salas secretas, baús trancados e recursos coletáveis (v0.120.0). Armadilhas: v0.114.0. O comerciante fica com a expansão de bebidas
+3. Golpes próprios das criaturas (v0.110.0) e dos chefes (v0.113.0 e v0.119.0)
 4. Recompensas: equipamentos, minérios e materiais
-5. HUD da masmorra, barra do chefe e abandonar pelo menu
-6. Rank de desempenho e tela de resultados
-7. Integração com o minimapa e as telas de carregamento
+5. HUD da masmorra: barra do chefe (v0.120.0) e abandonar pelo menu (v0.70.0). Falta mostrar quantos inimigos restam na sala
+6. Rank e tela de resultados (v0.111.0), numa versão mais simples que a do briefing do rank
+7. Integração com o minimapa e as telas de carregamento (v0.41.0)

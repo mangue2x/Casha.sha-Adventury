@@ -37,9 +37,6 @@ Estão no catálogo, com o motivo em `waits`, e não aparecem nas ofertas.
 | Perk | O que falta |
 |---|---|
 | Passo Fantasma | A esquiva do jogo já atravessa inimigos sem dano para todos |
-| Caçador de Tesouros | Queda de equipamentos nas expedições |
-| Olho de Águia | Salas secretas (o minimapa já existe) |
-| Chave Mestra | Baús trancados |
 | Intimidação | Salas com cinco inimigos ou mais (hoje são até quatro) |
 
 Despertar e Oxe, Voltei! funcionam, mas só aparecem se ainda houver um subchefe ou um chefe no meio do

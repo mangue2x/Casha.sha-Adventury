@@ -53,6 +53,7 @@ var run := DungeonRun.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
 var challenge := RoomChallenge.new(self)
+var finds := DungeonFinds.new(self)
 
 
 func _init() -> void:
@@ -191,6 +192,7 @@ func _enter_map(map: VillageMap) -> void:
 	for i in map.enemy_cells.size():
 		var cell: Vector2i = map.enemy_cells[i]
 		spawn_enemy(types[i % types.size()], VillageMap.center_of(cell), map.level_at(cell))
+	finds.enter(map)
 
 
 ## Todos os bônus temporários acabam aqui.
@@ -1658,8 +1660,22 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			for pid: String in _players:
 				specs.count(pid, "abrir")
 			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity))
+		"bau_trancado":
+			var err := finds.unlock(intent.player_id, feature)
+			if err != "":
+				return Intent.fail(err)
+			var least := Blessings.RARITIES.find(str(DungeonFinds.rules().lock_rarity))
+			rarity = Blessings.RARITIES[maxi(least, Blessings.RARITIES.find(Blessings.roll_rarity(rng.randf(), party_luck())))]
+			for pid: String in _players:
+				specs.count(pid, "abrir")
+			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity, "incomum") + [{"kind": "item",
+				"item": "ferro_bruto", "amount": perks.materials(int(DungeonFinds.rules().lock_ore))}])
 		"arma", "item":
 			return _pick_up(intent.player_id, feature)
+		"recurso":
+			return finds.gather(intent.player_id, feature)
+		"rachadura":
+			return finds.break_wall(feature)
 		"fonte":
 			for p: Dictionary in _players.values():
 				if not p.down:
@@ -1674,8 +1690,8 @@ func _on_use(intent: Dictionary) -> Dictionary:
 
 ## O que sai de um baú: três ingredientes e sempre uma arma, de raridade e tipo
 ## sorteados. Fica tudo no chão, e cada jogador escolhe o que pegar da sua parte.
-func _chest_loot(rarity: String) -> Array:
-	var loot: Array = [{"kind": "arma", "weapon": roll_weapon()}]
+func _chest_loot(rarity: String, least := "comum") -> Array:
+	var loot: Array = [{"kind": "arma", "weapon": roll_weapon(least)}]
 	var kinds := Array(DataRegistry.list_ids("ingredients"))
 	for i in 3:
 		loot.append({"kind": "item", "item": kinds.pop_at(rng.randi_range(0, kinds.size() - 1)),
@@ -1691,15 +1707,17 @@ func fits_party(def_id: String) -> bool:
 ## Sorteia primeiro a raridade, que melhora com a sorte do grupo, e depois a
 ## arma, entre as dos baús desta parada que o grupo já consegue usar. Sem
 ## nenhuma da raridade, desce um degrau. Sem nenhuma mesmo, sai uma das lojas.
-func roll_weapon() -> String:
+## `least` é a raridade mais baixa que serve, se houver arma dela.
+func roll_weapon(least := "comum") -> String:
 	var chances: Dictionary = DataRegistry.get_def("balance", "armas_achadas").chances
-	var roll := rng.randf() * 100.0 - party_luck()
+	var roll := rng.randf() * 100.0 - party_luck() - perks.treasure_pct()
 	var at := 0
 	for i in WEAPON_RARITIES.size():
 		if roll < float(chances[WEAPON_RARITIES[i]]):
 			at = i
 			break
 		roll -= float(chances[WEAPON_RARITIES[i]])
+	at = mini(at, WEAPON_RARITIES.find(least))
 	var stop: String = _forge().stop_here()
 	for pool: Array in [WeaponStock.from(stop, "bau"), WeaponStock.from(stop, "loja"), WeaponStock.from("vila_inicial", "loja")]:
 		for i in range(at, WEAPON_RARITIES.size()):

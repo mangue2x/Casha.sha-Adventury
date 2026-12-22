@@ -2,6 +2,11 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.161.1 — Junta com as salas secretas
+
+- Traz a v0.120.0 das masmorras: sala secreta, baú trancado, recursos no chão e a barra de vida do chefe.
+- `PROTOCOL_VERSION` 62. O formato do save não muda.
+
 ## v0.161.0 — Bora Bora, Ronaldo e Cleitinho
 
 - Todo mapa aberto tem um Bora Bora: as vilas, os arredores, Igarasselva e a trilha da mata. A placa traz um aratu vermelho entre dois B, e o telhado muda com o lugar: palha, folhas ou cobre. Onde o bar não cabe, entra um quiosque.
@@ -25,6 +30,17 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 60, com o pedido `alchemy.equip`. O formato do save continua 3, só com campos opcionais.
 - Testes: cada conjunto começa com a contagem de pedidos zerada, para a ordem deles não importar.
 - Limitações: por enquanto os selos só vêm do preparo; as lojas chegam na próxima versão. Não foi testado em celular.
+
+## v0.120.0 — Salas secretas, baús trancados e recursos
+
+- Cada andar das expedições esconde uma sala secreta. A pista é uma parede rachada: chegue perto e use para derrubar. Se ela fica numa sala de luta, vença a sala antes. Dentro há um baú e recursos.
+- A sala do tesouro ganhou um baú trancado, que custa 40 moedas. Ele sai pelo menos raro, dá preferência a armas incomuns ou raras e inclui Ferro Bruto.
+- Quatro recursos por andar, entre minério e ingredientes. Em grupo, cada jogador colhe a sua parte.
+- Barra de vida com o nome do chefe ou subchefe no alto da tela. As cópias dele não aparecem nela.
+- Três perks que esperavam por isto agora entram nas ofertas: Olho de Águia, Chave Mestra e Caçador de Tesouros (20 pontos a mais no sorteio da raridade das armas dos baús).
+- Os testes passam em qualquer ordem: cada suíte numera os pedidos do zero.
+- `PROTOCOL_VERSION` 38: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: preços e quantidades são provisórios (`achados` em `balance.json`). O vendedor das masmorras vem com a expansão de bebidas. Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.119.0 — Mago por dificuldade
 
