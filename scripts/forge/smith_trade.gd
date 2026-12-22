@@ -189,9 +189,8 @@ func _on_dismantle(intent: Dictionary) -> Dictionary:
 	var back := scrap(w)
 	if back.materials.is_empty():
 		return Intent.fail("worthless")
-	var limit := int(DataRegistry.get_def("balance", "alquimia").max_stack)
 	for item: String in back.materials:
-		if _forge._alchemy().count(pid, item) + int(back.materials[item]) > limit:
+		if _forge._alchemy().count(pid, item) + int(back.materials[item]) > _forge._alchemy().stack_limit(pid, item):
 			return Intent.fail("full")
 	_forge.weapons(pid).erase(w)
 	for item: String in back.materials:

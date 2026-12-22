@@ -424,10 +424,10 @@ def rod():
     return im
 
 
-def rod_icon():
+def rod_icon(pole="#bb8754", grip="#63452f"):
     im, d = new(16, 16)
-    d.line((2, 14, 13, 2), fill="#bb8754", width=2)
-    d.line((2, 14, 6, 10), fill="#63452f", width=2)
+    d.line((2, 14, 13, 2), fill=pole, width=2)
+    d.line((2, 14, 6, 10), fill=grip, width=2)
     d.line((14, 2, 14, 10), fill="#f4e7c9")
     d.rectangle((13, 10, 15, 12), fill="#d1404f", outline=OUTLINE)
     return im
@@ -490,6 +490,51 @@ def fish_plate(color, soup=False):
     return im
 
 
+def bait(special=False):
+    im, d = new(16, 16)
+    if special:
+        d.ellipse((3, 3, 12, 12), fill="#8a5bb8", outline=OUTLINE)
+        d.ellipse((5, 5, 8, 8), fill="#f4b3ff")
+        for x, y in ((13, 2), (2, 13), (13, 13)):
+            d.rectangle((x, y, x + 1, y + 1), fill="#ffcb54")
+    else:
+        d.line([(3, 12), (5, 8), (8, 11), (11, 6), (13, 3)], fill=OUTLINE, width=4)
+        d.line([(3, 12), (5, 8), (8, 11), (11, 6), (13, 3)], fill="#e08a8a", width=2)
+    return im
+
+
+def elixir(liquid, shine):
+    im, d = new(16, 16)
+    d.rectangle((6, 1, 9, 3), fill="#bb8754", outline=OUTLINE)
+    d.rectangle((6, 4, 9, 6), fill="#d8f1fb", outline=OUTLINE)
+    d.ellipse((2, 5, 13, 15), fill="#d8f1fb", outline=OUTLINE)
+    d.pieslice((3, 6, 12, 14), 0, 180, fill=liquid)
+    d.rectangle((3, 9, 12, 10), fill=liquid)
+    d.rectangle((5, 11, 6, 12), fill=shine)
+    return im
+
+
+def fruit(kind):
+    im, d = new(16, 16)
+    if kind == "cuscuz":
+        d.ellipse((1, 9, 14, 15), fill="#b8b4c8", outline=OUTLINE)
+        d.pieslice((3, 2, 12, 18), 180, 360, fill="#f0c341", outline=OUTLINE)
+        d.point([(6, 5), (9, 6), (5, 8), (8, 9), (10, 8)], fill="#fff0a8")
+    elif kind == "manga":
+        d.ellipse((2, 4, 13, 14), fill="#f0a030", outline=OUTLINE)
+        d.ellipse((8, 5, 12, 10), fill="#d9503c")
+        d.line((8, 4, 10, 1), fill="#58ad4a", width=2)
+    elif kind == "banana":
+        d.arc((-3, -5, 13, 13), 5, 95, fill=OUTLINE, width=6)
+        d.arc((-2, -4, 12, 12), 8, 92, fill="#ffd84a", width=4)
+    else:
+        d.ellipse((2, 3, 13, 14), fill="#6fae4a", outline=OUTLINE)
+        for x, y in ((5, 6), (9, 6), (4, 9), (7, 9), (11, 9), (6, 12), (9, 12)):
+            d.rectangle((x, y, x + 1, y), fill="#b8dc7a")
+        d.line((8, 3, 8, 1), fill="#63452f")
+    return im
+
+
 PIECES = {
     "torre_ludgreen": lambda: tower("ludgreen"), "torre_piratobas": lambda: tower("piratobas"),
     "torre_nobre": lambda: tower("nobre"), "ferraria": smithy, "laboratorio": lab, "casa_zefinha": zefinha,
@@ -502,6 +547,13 @@ PIECES = {
     "pesca/tilapia": lambda: fish("#c79a98", "#8a6a72", 4), "pesca/cara_dourado": lambda: fish("#f0b93a", "#b87a24", 5),
     "pesca/traira_sombria": lambda: fish("#6a4a94", "#3d2a5c", 3, teeth=True),
     "pesca/peixe_luminoso": lambda: fish("#8fe3f2", "#4a9ac0", 4, glow="#4a9ac0"),
+    "pesca/vara_reforcada": lambda: rod_icon("#c9d3de", "#3f5a8a"), "pesca/vara_encantada": lambda: rod_icon("#c78af0", "#ffcb54"),
+    "pesca/isca_comum": bait, "pesca/isca_especial": lambda: bait(True),
+    "../foods/cuscuz": lambda: fruit("cuscuz"), "../foods/manga": lambda: fruit("manga"),
+    "../foods/banana": lambda: fruit("banana"), "../foods/pinha": lambda: fruit("pinha"),
+    "../foods/elixir_cura": lambda: elixir("#e2583e", "#ffb09a"), "../foods/elixir_escudo": lambda: elixir("#a9744a", "#e8c79a"),
+    "../foods/elixir_velocidade": lambda: elixir("#6fc7bd", "#d8fff8"), "../foods/elixir_forca": lambda: elixir("#e08a2a", "#ffe0a0"),
+    "../foods/elixir_elemental": lambda: elixir("#8a5bb8", "#f4b3ff"),
     "../foods/piabinha_frita": lambda: fish_plate("#d9a441"), "../foods/caldo_de_tilapia": lambda: fish_plate("#e8c07a", True),
     "../foods/cara_assado": lambda: fish_plate("#e07a30"), "../foods/traira_na_brasa": lambda: fish_plate("#7a4a5a"),
     "../foods/sopa_luminosa": lambda: fish_plate("#8fe3f2", True),

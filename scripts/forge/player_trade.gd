@@ -143,9 +143,8 @@ func offer_error(player_id: String, offer: Dictionary) -> String:
 func _room_error(player_id: String, gives: Dictionary, gets: Dictionary) -> String:
 	if _forge.weapons(player_id).size() - gives.weapons.size() + gets.weapons.size() > int(DataRegistry.get_def("balance", "ferraria").max_weapons):
 		return "no_room"
-	var limit := int(DataRegistry.get_def("balance", "alquimia").max_stack)
 	for item: String in gets.materials:
-		if _forge._alchemy().count(player_id, item) - int(gives.materials.get(item, 0)) + int(gets.materials[item]) > limit:
+		if _forge._alchemy().count(player_id, item) - int(gives.materials.get(item, 0)) + int(gets.materials[item]) > _forge._alchemy().stack_limit(player_id, item):
 			return "full"
 	return ""
 

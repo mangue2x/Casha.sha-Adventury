@@ -180,7 +180,7 @@ func _on_store(intent: Dictionary) -> Dictionary:
 		return Intent.fail("not_enough_items")
 	if keep and stored(pid, item) + amount > int(rules().chest_stack):
 		return Intent.fail("no_room")
-	if not keep and here + amount > int(DataRegistry.get_def("balance", "alquimia").max_stack):
+	if not keep and here + amount > _alchemy().stack_limit(pid, item):
 		return Intent.fail("full")
 	var chest: Dictionary = _write(pid).get_or_add("chest", {})
 	if keep:
@@ -215,7 +215,7 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 		return Intent.fail("not_sold_here")
 	if amount < 1:
 		return Intent.fail("bad_amount")
-	if _alchemy().count(pid, item) + amount > int(DataRegistry.get_def("balance", "alquimia").max_stack):
+	if _alchemy().count(pid, item) + amount > _alchemy().stack_limit(pid, item):
 		return Intent.fail("full")
 	var price := amount * int(_alchemy().item_def(item).buy)
 	if not _character().spend_coins(pid, price):

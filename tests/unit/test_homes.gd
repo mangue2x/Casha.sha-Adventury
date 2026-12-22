@@ -220,6 +220,73 @@ func test_market_buys_and_sells() -> void:
 	check_eq(_ask("shops.sell", {"item": "tilapia", "amount": 4}).changes.coins, 12)
 
 
+func test_elixirs_food_and_bag() -> void:
+	var pid := _enter()
+	var alchemy := _mod("alchemy")
+	var progress: Dictionary = _mod("character").sheet(pid).progression
+	alchemy.potions(pid)
+	progress.coins = 400
+	_door(pid, "mercado")
+	check(not _ask("homes.buy", {"item": "elixir_cura", "amount": 1}).ok, "o mercado vendeu elixir")
+	check(_ask("homes.buy", {"item": "cuscuz", "amount": 2}).ok, "cuscuz")
+	_door(pid, "laboratorio")
+	check(_ask("homes.buy", {"item": "elixir_elemental", "amount": 1}).ok and _ask("homes.buy", {"item": "elixir_escudo", "amount": 2}).ok, "elixir")
+	check_eq(int(progress.coins), 150)
+	check(not _ask("shops.cook", {"food": "elixir_cura"}).ok, "cozinhou elixir de graça")
+	_door(pid, "cabana_pesca")
+	check_eq(_ask("shops.cook", {"food": "elixir_cura"}).error, "unknown_food", "cozinhou elixir de graça")
+	_mod("combat").tick(0.0)
+	check(_ask("alchemy.eat", {"food": "elixir_elemental"}).ok, "não tomou")
+	check_eq(alchemy.infusion(pid), _mod("character").sheet(pid).identity.affinity)
+	check_eq(_ask("alchemy.eat", {"food": "elixir_escudo"}).error, "cooldown")
+	check_eq(alchemy.count(pid, "elixir_escudo"), 2, "gastou sem tomar")
+	# O elixir pronto conta no limite de elixires; a comida, não.
+	check(_ask("alchemy.drink", {"slot": 0}).ok, "poção")
+	check_eq(_ask("alchemy.drink", {"slot": 1}).error, "too_many_effects")
+	check(_ask("alchemy.eat", {"food": "cuscuz"}).ok, "cuscuz")
+	alchemy.clear_effects(pid)
+	alchemy._cooldowns.clear()
+	check(_ask("alchemy.drink", {"slot": 1}).ok and _ask("alchemy.drink", {"slot": 2}).ok, "poções")
+	check_eq(_ask("alchemy.eat", {"food": "elixir_escudo"}).error, "too_many_effects")
+	alchemy.clear_effects(pid)
+	check(_ask("alchemy.eat", {"food": "elixir_escudo"}).ok and alchemy.absorb(pid, 0.5) == 0.0, "escudo")
+	alchemy.clear_effects(pid)
+	alchemy._cooldowns.clear()
+	# Bolsa: uma ampliação por vez, com moedas.
+	check_eq(_ask("alchemy.expand", {"level": 0}).error, "too_far")
+	_door(pid, "mercado")
+	check_eq(_ask("alchemy.expand", {"level": 0}).error, "not_enough_coins")
+	progress.coins = 5000
+	check(_ask("alchemy.expand", {"level": 0}).ok, "ampliação")
+	check_eq(_ask("alchemy.expand", {"level": 0}).error, "old_offer", "dois toques compraram duas")
+	check_eq([int(progress.coins), alchemy.stack_limit(pid, "piabinha"), alchemy.stack_limit(pid, "vara_de_pesca")], [4800, 150, 1])
+	alchemy.add_item(pid, "piabinha", 999)
+	check_eq(alchemy.count(pid, "piabinha"), 150)
+	check(_ask("alchemy.expand", {"level": 1}).ok and _ask("alchemy.expand", {"level": 2}).ok, "ampliações")
+	check_eq(_ask("alchemy.expand", {"level": 3}).error, "old_offer")
+	check_eq(alchemy.stack_limit(pid, "piabinha"), 400)
+
+
+func test_store_asks_before_spending() -> void:
+	var pid := _enter()
+	_mod("alchemy").potions(pid)
+	_mod("character").sheet(pid).progression.coins = 100
+	_door(pid, "mercado")
+	var panel := StorePanel.market("mercado")
+	ModuleRegistry.add_child(panel)
+	panel.select("cuscuz")
+	var row: Dictionary = panel.tabs[panel.tab].call().filter(func(s: Dictionary) -> bool: return s.id == "cuscuz")[0]
+	panel.press(row)
+	check(panel.asking and _mod("alchemy").count(pid, "cuscuz") == 0, "comprou no primeiro toque")
+	panel.change(1)
+	check(not panel.asking, "mudou a quantidade e continuou confirmando")
+	panel.press(row)
+	panel.press(row)
+	check_eq([_mod("alchemy").count(pid, "cuscuz"), int(_mod("character").sheet(pid).progression.coins)], [2, 70])
+	check_eq(panel.tabs.keys(), ["Comprar", "Vender", "Serviços"])
+	panel.free()
+
+
 func test_orders_pay_once() -> void:
 	var pid := _enter()
 	_door(pid, "cabana_pesca")
@@ -275,9 +342,19 @@ func test_wardrobe_only_changes_on_confirm() -> void:
 	panel.free()
 	check(not _ask("character.set_look", {"look": {"hat": "elmo"}}).ok, "mudou o desenho de um personagem fixo")
 	character.sheet(pid).identity["custom"] = true
+	character.sheet(pid).identity.appearance.merge({"hat": "capuz", "outfit": "tunica", "accessory": "nenhum"}, true)
+	character.sheet(pid).progression.coins = 299
+	check_eq(_ask("character.set_look", {"look": {"hat": "elmo", "cloth": "azul"}}).error, "not_enough_coins")
+	check_eq(character.sheet(pid).identity.appearance.hat, "capuz", "trocou sem pagar")
+	character.sheet(pid).progression.coins = 400
 	check(_ask("character.set_look", {"look": {"hat": "elmo", "cloth": "azul"}}).ok, "roupa do Personalizável")
 	check(not _ask("character.set_look", {"look": {"hat": "nenhum", "cloth": "xadrez"}}).ok, "aceitou cor que não existe")
 	check_eq(character.sheet(pid).identity.appearance.hat, "elmo", "mudou só metade")
+	check_eq(int(character.sheet(pid).progression.coins), 100)
+	# O que já usava e o que comprou continuam seus.
+	check(_ask("character.set_look", {"look": {"hat": "capuz"}}).ok and _ask("character.set_look", {"look": {"hat": "elmo"}}).ok, "cobrou de novo")
+	check(_ask("character.set_look", {"look": {"hat": "nenhum", "hair": "coque"}}).ok, "cobrou o que é de graça")
+	check_eq(int(character.sheet(pid).progression.coins), 100)
 	for bad: Variant in [{}, null, {"skin": "sylvan"}, {"nada": 1}]:
 		check(not _ask("character.set_look", {"look": bad}).ok, str(bad))
 

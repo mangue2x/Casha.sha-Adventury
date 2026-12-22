@@ -51,7 +51,7 @@ func _on_cook(intent: Dictionary) -> Dictionary:
 	if not _place_of(pid).get("cooks", false):
 		return Intent.fail("too_far")
 	var food := DataRegistry.get_def("foods", str(intent.payload.get("food", "")))
-	if food.is_empty():
+	if food.is_empty() or food.cost.is_empty():
 		return Intent.fail("unknown_food")
 	if not _alchemy().can_pay(pid, food.cost):
 		return Intent.fail("not_enough_items")

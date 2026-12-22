@@ -55,6 +55,14 @@ func undo() -> void:
 	refresh()
 
 
+## Preço das peças da prova que o personagem ainda não tem.
+func total() -> int:
+	var sum := 0
+	for part: String in trial:
+		sum += _character.look_price(_pid, part, trial[part])
+	return sum
+
+
 func confirm() -> void:
 	if trial.is_empty():
 		return
@@ -65,7 +73,7 @@ func confirm() -> void:
 			return
 		if r.ok:
 			trial = {}
-		message = "Ficou com a sua cara." if r.ok else "Agora não dá para trocar."
+		message = "Ficou com a sua cara." if r.ok else "Moedas insuficientes." if r.error == "not_enough_coins" else "Agora não dá para trocar."
 		refresh())
 
 
@@ -95,12 +103,19 @@ func refresh() -> void:
 		var value := str(trial.get(part, worn.get(part, Ritual.LOOK[part][0])))
 		_text(NAMES[part], Rect2(262, y + 10, 100, 12), _page, 8)
 		_button("-", Rect2(366, y, 40, 30), turn_part.bind(part, -1))
-		var label := _text(VALUES.get(value, value.capitalize()), Rect2(410, y + 10, 166, 12), _page, 8, GOLD if trial.has(part) else Color("f4e7c9"))
+		var price: int = _character.look_price(_pid, part, value)
+		var label := _text(VALUES.get(value, value.capitalize()) + ("" if price == 0 else ": %d" % price), Rect2(410, y + 10, 166, 12), _page, 8, GOLD if trial.has(part) else Color("f4e7c9"))
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_button("+", Rect2(580, y, 40, 30), turn_part.bind(part, 1))
 		y += 34
 	if not _character.sheet(_pid).identity.get("custom", false):
 		_text("Seu personagem tem desenho próprio, então aqui se troca a cor da roupa.", Rect2(262, y + 6, 356, 30), _page, 8, MenuKit.SOFT)
 	_button("Desfazer", Rect2(16, 298, 112, 36), undo).disabled = trial.is_empty()
-	_button("Confirmar", Rect2(134, 298, 112, 36), confirm).disabled = trial.is_empty()
+	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+	var cost := total()
+	_button("Confirmar" if cost == 0 else "Comprar", Rect2(134, 298, 112, 36), confirm).disabled = trial.is_empty() or cost > coins
+	_text("Moedas: %d" % coins, Rect2(262, 304, 120, 12), _page, 8, GOLD)
+	if cost > 0:
+		_text("Total: %d moedas. %s" % [cost, "Faltam %d." % (cost - coins) if cost > coins else "A peça fica sua nesta campanha."],
+			Rect2(262, 320, 360, 12), _page, 8, Color("ff8f7a") if cost > coins else GOLD)
 	_text(message if message != "" else "Prove à vontade: só vale quando confirmar.", Rect2(16, 342, 600, 14), _page, 8, GOLD)

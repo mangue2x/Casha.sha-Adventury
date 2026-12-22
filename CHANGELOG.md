@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.140.0 — Economia e comércio
+
+- Estufa do alquimista: prateleira com cinco elixires prontos (cura, escudo, velocidade, força e elemental, de 40 a 120 moedas) e os ingredientes. Eles ficam na bolsa, em Comidas. Contam no limite de dois elixires ativos e têm descanso de 30 segundos.
+- Mercado: cuscuz, manga, banana e pinha, além das essências e do ferro. A aba Serviços amplia a bolsa três vezes: 150, 250 e 400 de cada item.
+- Oficina do pescador: vara básica, reforçada e encantada, isca comum e especial. A melhor vara da bolsa é usada sozinha, e cada lançamento gasta uma isca, a especial primeiro. A missão do Pescador continua dando a vara básica de graça.
+- Provador: chapéus, roupas e acessórios custam moedas e ficam na campanha. O que o personagem já usa continua dele. Cores, cabelo e detalhes são de graça.
+- Balcões: retrato e nome de quem atende, raridade do item e um segundo toque para confirmar a compra. O anfitrião confere tudo.
+- Preços em `data/foods.json`, `data/tools.json` e `data/balance.json` (`alquimia.bag_steps` e `provador`).
+- `PROTOCOL_VERSION` 45: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `inventory.bag` e `wardrobe` são opcionais.
+- Arte provisória dos itens novos, em `tools/sprites/gen_vila.py`. Faltam os acessórios para Primordiais, que esperam desenho.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.104.0 — A Igreja dos Mariapolus
 
 - A igreja fica na clareira entre a vila e a lagoa e aparece no mapa depois de descoberta. A fachada tem azulejos, sino e asas douradas, e não dá para andar atrás dela.
