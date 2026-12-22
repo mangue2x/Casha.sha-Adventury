@@ -28,6 +28,10 @@
             {
               "text": "Posso ajudar em alguma coisa?",
               "goto": "ajuda"
+            },
+            {
+              "text": "Me apresente a vila.",
+              "goto": "missao_nova_boas_vindas"
             }
           ]
         },
@@ -92,8 +96,20 @@
           "text": "{nome}! Continue andando por {regiao}. Quem fica parado aqui vira ponto de referência.",
           "options": [
             {
-              "text": "Me conte de novo do Grande Esvaziamento.",
-              "goto": "resumo"
+              "text": "Quem é quem na vila?",
+              "goto": "vila"
+            },
+            {
+              "text": "E essas três torres?",
+              "goto": "torres"
+            },
+            {
+              "text": "O que tem lá fora?",
+              "goto": "arredores"
+            },
+            {
+              "text": "Tem alguma dica?",
+              "goto": "dica"
             },
             {
               "text": "Até logo.",
@@ -106,6 +122,214 @@
           "options": [
             {
               "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "vila": {
+          "text": "Ferreiro e Mercador ficam a oeste da praça, o Alquimista a leste. Dona Zefinha mora ali embaixo, de telhado vermelho, e o Pescador não sai do píer.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Me conte do Grande Esvaziamento.",
+              "goto": "resumo"
+            },
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "torres": {
+          "text": "Artur Ludgreen é a da hera, perto da ferraria. A Nobre brilha do outro lado da rua. A de Piratobas é o farol lá no canto. As três seguem trancadas, por enquanto.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Vou ficar de olho.",
+              "goto": ""
+            }
+          ]
+        },
+        "arredores": {
+          "text": "O portão fica a oeste. Lá fora tem erva para colher, bicho mal-humorado e, no fim da trilha, umas ruínas. Volte pelo mesmo caminho para descansar.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Obrigado.",
+              "goto": ""
+            }
+          ]
+        },
+        "dica": {
+          "text": "Colha tudo que brilhar no chão. Ingrediente parado na bolsa não cura ninguém, então prepare poção antes de sair.",
+          "options": [
+            {
+              "text": "Outra dica?",
+              "goto": "dica_treino"
+            },
+            {
+              "text": "Boa.",
+              "goto": ""
+            }
+          ]
+        },
+        "dica_treino": {
+          "text": "Bata nos bonecos perto do farol antes de brigar. Eles mostram a força da sua arma e não revidam. Quase nunca.",
+          "options": [
+            {
+              "text": "Outra dica?",
+              "goto": "dica_esquiva"
+            },
+            {
+              "text": "Boa.",
+              "goto": ""
+            }
+          ]
+        },
+        "dica_esquiva": {
+          "text": "Quando o bicho se armar para bater, esquive. Eu esquivava muito. Hoje eu sento.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Boa.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_boas_vindas": {
+          "text": "Quer conhecer {regiao}? Então passe na porta das três torres e dê bom dia ao Ferreiro, ao Alquimista, ao Mercador e ao Pescador. Depois me conte.",
+          "options": [
+            {
+              "text": "Combinado.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Antes, umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_torres": {
+          "text": "Já viu as três torres? Chegue até a porta de cada uma. Uma tem hera, uma brilha e a outra é um farol.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_vizinhos": {
+          "text": "Falta dar bom dia a alguém: Ferreiro, Alquimista, Mercador e Pescador. Cada um no seu canto.",
+          "options": [
+            {
+              "text": "Onde eles ficam?",
+              "goto": "vila"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_relato": {
+          "text": "E então? Viu as torres, falou com todo mundo e ninguém correu. Já é mais que muita visita.",
+          "options": [
+            {
+              "text": "Gostei da vila.",
+              "goto": "missao_relato_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_relato_fim": {
+          "text": "Pois agora ela é sua também. Tome umas ervas para a bolsa e passe aqui depois, que tenho outro pedido.",
+          "options": [
+            {
+              "text": "Obrigado, Seu Toin.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_pe_na_estrada": {
+          "text": "Os slimes estão entupindo a trilha lá fora. Saia pelo portão a oeste, tire três do caminho e volte inteiro.",
+          "options": [
+            {
+              "text": "Pode deixar.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Antes, umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_portao": {
+          "text": "O portão é a oeste, no alto da rua de terra. Tem duas espadas na placa, não tem erro.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_trilha": {
+          "text": "Ainda tem slime na trilha. Três já resolvem, o resto pega o recado.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Volto já.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_inteiro": {
+          "text": "Voltou inteiro! E a trilha está uma beleza. Escorregadia, mas uma beleza.",
+          "options": [
+            {
+              "text": "Foi fácil. Mais ou menos.",
+              "goto": "missao_inteiro_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_inteiro_fim": {
+          "text": "Quem limpa a trilha já pode olhar as ruínas. Só leve poção, e não diga que fui eu que mandei.",
+          "options": [
+            {
+              "text": "Combinado.",
               "goto": ""
             }
           ]
@@ -268,6 +492,52 @@
           "options": [
             {
               "text": "Sim, senhora.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_horta": {
+          "text": "Agora que o fogão voltou, falta o que pôr na panela. A horta da vila está fraquinha. Me traga 3 Cogumelos Âmbar para adubar a terra?",
+          "options": [
+            {
+              "text": "Trago, sim.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não posso.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_adubo": {
+          "text": "E os 3 Cogumelos Âmbar? Nascem nos arredores. Com eles a horta desperta.",
+          "options": [
+            {
+              "text": "Estou procurando.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_adubo_pronto": {
+          "text": "Que cogumelo bonito! Dá até pena de enterrar. Passe para cá.",
+          "options": [
+            {
+              "text": "Entregar 3 Cogumelos Âmbar.",
+              "goto": "missao_adubo_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Ainda vou usar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_adubo_fim": {
+          "text": "Pronto. Daqui a pouco tem alface do tamanho de guarda-chuva. Seu Toin vai querer vender.",
+          "options": [
+            {
+              "text": "Quero ver isso.",
               "goto": ""
             }
           ]

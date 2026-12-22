@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.24.0 — Vila nova, etapa 2: conversas e missões
+
+- Seu Toin apresenta a vila e responde sobre os moradores, as três torres, os arredores e dá dicas.
+- Missões novas: a de boas-vindas e a dos arredores, com o Seu Toin, e a da horta, com a Dona Zefinha. O Último Cuscuz continua igual.
+- As missões agora aceitam visitar um lugar, conversar com alguém, chegar a uma área e vencer uma quantidade de inimigos. Uma missão pode depender de outra (`requires`).
+- O quadro da vila mostra as duas primeiras missões abertas.
+
 ## v0.23.0 — Vila nova, etapa 1: o mapa
 
 - A vila passou de 48x32 para 60x40 quadros, com desenho fixo: praça com monumento, ruas, floresta fechada em volta e portão para os arredores. A semente da campanha muda as árvores e os enfeites soltos.

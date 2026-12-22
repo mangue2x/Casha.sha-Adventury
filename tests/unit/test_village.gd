@@ -215,6 +215,52 @@ func test_scene_draws_and_talks() -> void:
 	character.unload_all()
 
 
+func _talk(pid: String, npc: String) -> Dictionary:
+	_world().actor(pid).position = VillageMap.center_of(_world().map.npcs[npc] + Vector2i.DOWN)
+	return _send(pid, "quests.talk", {"npc": npc})
+
+
+func test_welcome_quests() -> void:
+	var pid := _enter()
+	var quests := ModuleRegistry.get_module("quests")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check(_talk(pid, "seu_tonho").changes.text.begins_with("Quer conhecer"), "convite não apareceu")
+	check(_send(pid, "quests.choose", {"option": 0}).ok, "não aceitou")
+	check("(0/3)" in quests.objective(pid), quests.objective(pid))
+	check_eq(_send(pid, "quests.visit", {"place": "torre_nobre"}).get("error"), "too_far")
+	for place: String in ["torre_nobre", "torre_nobre", "ferraria", "torre_ludgreen", "torre_piratobas"]:
+		_world().actor(pid).position = VillageMap.center_of(_world().map.places[place])
+		check(_send(pid, "quests.visit", {"place": place}).ok, place)
+		if place == "ferraria":
+			check("(1/3)" in quests.objective(pid), "contou duas vezes: " + quests.objective(pid))
+	check_eq(quests.current_step(pid, "boas_vindas").get("id"), "vizinhos")
+	for npc: String in ["ferreiro", "alquimista", "mercador", "pescador"]:
+		check(_talk(pid, npc).ok, npc)
+	check_eq(quests.current_step(pid, "boas_vindas").get("id"), "relato")
+	check(not quests.is_open(pid, DataRegistry.get_def("quests", "pe_na_estrada")), "a segunda abriu cedo")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check(quests.is_done(pid, "boas_vindas"), "não terminou")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "portao")
+	_world().travel_to("arredores")
+	check("(0/3)" in quests.objective(pid), quests.objective(pid))
+	var combat := ModuleRegistry.get_module("combat")
+	combat.tick(0.0)
+	for i in 3:
+		var id: String = combat.spawn_enemy("slime", _world().actor(pid).position + Vector2(40, 0))
+		combat.companion_hit(pid, id, 1.0e6, "")
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "inteiro")
+	_world().travel_to("vila")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check(quests.is_done(pid, "pe_na_estrada"), "não terminou")
+	check_eq(_talk(pid, "seu_tonho").changes.options.size(), 5, "sem as perguntas sobre a vila")
+	_world().leave()
+
+
 func test_tile_masks() -> void:
 	var cells := {}
 	for y in 3:

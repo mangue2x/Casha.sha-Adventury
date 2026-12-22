@@ -3,7 +3,8 @@ extends GameModule
 ## Diálogos com escolhas. O host guarda em que ponto da conversa cada jogador
 ## está, então a resposta enviada é só o número da opção.
 ## Missões: o progresso fica em journal.quests, {id: {step, done}}. Cada etapa
-## vencida vale para quem está no grupo e já chegou nela.
+## vencida vale para quem está no grupo e já chegou nela. Etapas com vários alvos
+## guardam o que já foi feito em `seen` (nomes) ou `count` (quantidade).
 
 const MAX_REPUTATION := 100
 
@@ -14,7 +15,7 @@ func _init() -> void:
 	id = "quests"
 	agent = 8
 	title = "História e quests"
-	version = "0.5.0"
+	version = "0.6.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "world"]
 
@@ -22,6 +23,8 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("quests.talk", _on_talk)
 	GameSession.register_handler("quests.choose", _on_choose)
+	GameSession.register_handler("quests.visit", _on_visit)
+	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 
 
@@ -52,18 +55,42 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 	return DataRegistry.get_def("quests", quest_id).steps[int(progress.step)]
 
 
+## Ainda não terminou e a missão anterior, se houver, já terminou.
+func is_open(player_id: String, quest: Dictionary) -> bool:
+	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires))
+
+
+## Missões por fazer: primeiro as que estão em andamento, depois as que esperam
+## uma conversa.
+func open_quests(player_id: String) -> Array:
+	var open: Array = DataRegistry.list_defs("quests").filter(func(q: Dictionary) -> bool: return is_open(player_id, q))
+	var started: Array = open.filter(func(q: Dictionary) -> bool: return not current_step(player_id, q.id).is_empty())
+	return started + open.filter(func(q: Dictionary) -> bool: return q not in started)
+
+
+## O que fazer agora nesta missão, com a contagem da etapa.
+func step_text(player_id: String, quest: Dictionary) -> String:
+	var step := current_step(player_id, quest.id)
+	if step.is_empty():
+		return "Converse com %s." % DataRegistry.get_def("npcs", quest.giver).name
+	var progress: Dictionary = _quests_of(player_id)[quest.id]
+	var made := 0
+	var total := int(step.get("amount", 1))
+	match step.kind:
+		"entregar":
+			made = mini(_alchemy().count(player_id, step.item), total)
+		"visitar", "conversar":
+			made = progress.get("seen", []).size()
+			total = step.targets.size()
+		"derrotar":
+			made = int(progress.get("count", 0))
+	return str(step.text) + (" (%d/%d)" % [made, total] if total > 1 else "")
+
+
 ## Frase curta com o que fazer agora.
 func objective(player_id: String) -> String:
-	for quest in DataRegistry.list_defs("quests"):
-		var step := current_step(player_id, quest.id)
-		if not step.is_empty():
-			var text: String = step.text
-			if step.kind == "entregar":
-				text += " (%d/%d)" % [mini(_alchemy().count(player_id, step.item), int(step.amount)), int(step.amount)]
-			return text
-		if not is_done(player_id, quest.id):
-			return "Converse com %s." % DataRegistry.get_def("npcs", quest.giver).name
-	return ""
+	var open := open_quests(player_id)
+	return "" if open.is_empty() else step_text(player_id, open[0])
 
 
 ## Espécie que o jogador pode vincular agora, ou "".
@@ -91,12 +118,38 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 		for quest_id in DataRegistry.list_ids("quests"):
 			var step := current_step(pid, quest_id)
 			if step.get("kind", "") == "derrotar" and step.target == enemy.type:
-				_advance(pid, quest_id)
+				var progress: Dictionary = _quests_of(pid)[quest_id]
+				progress["count"] = int(progress.get("count", 0)) + 1
+				if progress.count >= int(step.get("amount", 1)):
+					_advance(pid, quest_id)
+
+
+func _on_region_entered(player_id: String, _region_id: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "chegar" and _world().map != null and step.area == _world().map.area:
+			_advance(player_id, quest_id)
+
+
+## Marca um alvo de "visitar" ou "conversar". A ordem não importa.
+func _mark(player_id: String, kind: String, target: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") != kind or target not in step.targets:
+			continue
+		var progress: Dictionary = _quests_of(player_id)[quest_id]
+		var seen: Array = progress.get_or_add("seen", [])
+		if target not in seen:
+			seen.append(target)
+			if seen.size() >= step.targets.size():
+				_advance(player_id, quest_id)
 
 
 func _advance(player_id: String, quest_id: String) -> void:
 	var progress: Dictionary = _quests_of(player_id)[quest_id]
 	progress.step = int(progress.step) + 1
+	progress.erase("seen")
+	progress.erase("count")
 	if progress.step >= DataRegistry.get_def("quests", quest_id).steps.size():
 		progress.done = true
 		_reward(player_id, DataRegistry.get_def("quests", quest_id))
@@ -117,20 +170,25 @@ func _reward(player_id: String, quest: Dictionary) -> void:
 ## Conversa de missão do morador, ou "" quando ele não tem nada a tratar.
 func _quest_node(player_id: String, npc_id: String) -> String:
 	for quest in DataRegistry.list_defs("quests"):
-		if quest.giver != npc_id or is_done(player_id, quest.id):
+		if quest.giver != npc_id or not is_open(player_id, quest):
 			continue
 		var step := current_step(player_id, quest.id)
 		if step.is_empty():
-			return "missao_nova"
+			return _invite_node(quest)
 		var ready: bool = step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)
 		return "missao_%s%s" % [step.id, "_pronto" if ready else ""]
 	return ""
 
 
+func _invite_node(quest: Dictionary) -> String:
+	var own := "missao_nova_" + str(quest.id)
+	return own if DataRegistry.get_def("npcs", quest.giver).get("nodes", {}).has(own) else "missao_nova"
+
+
 ## Executa a ação de missão de uma opção. Retorna "" ou um código de erro.
 func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 	for quest in DataRegistry.list_defs("quests"):
-		if quest.giver != npc_id or is_done(player_id, quest.id):
+		if quest.giver != npc_id or not is_open(player_id, quest):
 			continue
 		var step := current_step(player_id, quest.id)
 		match action:
@@ -172,7 +230,19 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 	if known:
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else npc["return"]
+	_mark(pid, "conversar", npc.id)
 	return Intent.ok(_view(pid))
+
+
+## O jogador chegou à porta de um estabelecimento.
+func _on_visit(intent: Dictionary) -> Dictionary:
+	var place := str(intent.payload.get("place", ""))
+	if not _character().has_character(intent.player_id):
+		return Intent.fail("no_character")
+	if place == "" or _world().near_place(intent.player_id) != place:
+		return Intent.fail("too_far")
+	_mark(intent.player_id, "visitar", place)
+	return Intent.ok({"place": place})
 
 
 func _on_choose(intent: Dictionary) -> Dictionary:
@@ -262,13 +332,19 @@ func self_test() -> PackedStringArray:
 					errs.append("%s/%s leva a %s, que não existe" % [npc.id, node_id, o.goto])
 	for quest in DataRegistry.list_defs("quests"):
 		var nodes: Dictionary = DataRegistry.get_def("npcs", quest.giver).get("nodes", {})
-		if not nodes.has("missao_nova"):
+		if quest.has("requires") and not DataRegistry.has_def("quests", quest.requires):
+			errs.append("missão %s depende de uma que não existe" % quest.id)
+		if not nodes.has(_invite_node(quest)):
 			errs.append("missão %s sem conversa inicial" % quest.id)
 		for step: Dictionary in quest.steps:
 			if not nodes.has("missao_" + step.id):
 				errs.append("missão %s sem conversa para a etapa %s" % [quest.id, step.id])
 			if step.kind == "entregar" and not (nodes.has("missao_%s_pronto" % step.id) and DataRegistry.has_def("ingredients", step.item)):
 				errs.append("missão %s com entrega inválida" % quest.id)
+			if step.kind in ["visitar", "conversar"]:
+				for target: String in step.targets:
+					if not DataRegistry.has_def("places" if step.kind == "visitar" else "npcs", target):
+						errs.append("missão %s com alvo inexistente: %s" % [quest.id, target])
 			if step.kind == "derrotar" and not DataRegistry.has_def("enemies", step.target):
 				errs.append("missão %s com alvo inexistente" % quest.id)
 			if step.kind == "vincular" and not DataRegistry.has_def("companions", step.species):

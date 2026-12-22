@@ -56,6 +56,15 @@ func _ready() -> void:
 	for id: String in world.map.places:
 		world.actor(pid).position = VillageMap.center_of(world.map.places[id])
 		await _shot("vila_" + id)
+	world.actor(pid).position = VillageMap.center_of(VillageMap.NPC_CELLS.seu_tonho + Vector2i.DOWN)
+	for i in 2:  # na segunda conversa, as perguntas sobre a vila
+		scene.interact()
+		scene.choose(1 if i == 1 else 0)
+		if i == 0:
+			scene.choose(1)
+			scene.choose(0)
+	await _shot("vila_toin")
+	scene._close_dialogue()
 	world.actor(pid).position = VillageMap.center_of(VillageMap.PIER.end - Vector2i.ONE)
 	await _shot("vila_pier")
 	world.travel_to("arredores")

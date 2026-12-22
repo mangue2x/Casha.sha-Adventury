@@ -2,8 +2,51 @@
   "schema_version": 1,
   "category": "quests",
   "owner_agent": 8,
-  "note": "steps.kind: entregar (item, amount), derrotar (target), vincular (species) ou falar. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>.",
+  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area) ou falar com quem deu a missão. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova.",
   "entries": [
+    {
+      "id": "boas_vindas",
+      "name": "Bom Dia, Vila",
+      "type": "introducao",
+      "giver": "seu_tonho",
+      "steps": [
+        {
+          "id": "torres",
+          "kind": "visitar",
+          "targets": [
+            "torre_ludgreen",
+            "torre_nobre",
+            "torre_piratobas"
+          ],
+          "text": "Vá até a porta das três torres."
+        },
+        {
+          "id": "vizinhos",
+          "kind": "conversar",
+          "targets": [
+            "ferreiro",
+            "alquimista",
+            "mercador",
+            "pescador"
+          ],
+          "text": "Dê bom dia ao Ferreiro, ao Alquimista, ao Mercador e ao Pescador."
+        },
+        {
+          "id": "relato",
+          "kind": "falar",
+          "text": "Conte a Seu Toin o que achou da vila."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "folha_lunar": 3,
+          "concha_azul": 3
+        },
+        "reputation": 2
+      },
+      "memory": "O dia em que a vila inteira ganhou um bom dia, até quem não queria."
+    },
     {
       "id": "ultimo_cuscuz",
       "name": "O Último Cuscuz",
@@ -45,6 +88,66 @@
         "reputation": 5
       },
       "memory": "O dia em que o fogão de Dona Zefinha voltou a acender, e o cuscuz também."
+    },
+    {
+      "id": "pe_na_estrada",
+      "name": "Pé na Estrada",
+      "type": "introducao",
+      "giver": "seu_tonho",
+      "requires": "boas_vindas",
+      "steps": [
+        {
+          "id": "portao",
+          "kind": "chegar",
+          "area": "arredores",
+          "text": "Saia pelo portão a oeste da vila."
+        },
+        {
+          "id": "trilha",
+          "kind": "derrotar",
+          "target": "slime",
+          "amount": 3,
+          "text": "Vença slimes nos arredores."
+        },
+        {
+          "id": "inteiro",
+          "kind": "falar",
+          "text": "Volte e avise Seu Toin que a trilha está livre."
+        }
+      ],
+      "rewards": {
+        "xp": 100,
+        "items": {
+          "sal_de_vento": 3,
+          "mineral_cinza": 3
+        },
+        "reputation": 2
+      },
+      "memory": "A trilha ficou livre. As botas, nunca mais."
+    },
+    {
+      "id": "horta",
+      "name": "A Horta Dorminhoca",
+      "type": "vila",
+      "giver": "dona_zefinha",
+      "requires": "ultimo_cuscuz",
+      "steps": [
+        {
+          "id": "adubo",
+          "kind": "entregar",
+          "item": "cogumelo_ambar",
+          "amount": 3,
+          "text": "Leve 3 Cogumelos Âmbar para Dona Zefinha."
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "items": {
+          "folha_lunar": 4
+        },
+        "reputation": 3
+      },
+      "memory": "A horta acordou, e Seu Toin já queria vender a alface."
     }
   ]
 }

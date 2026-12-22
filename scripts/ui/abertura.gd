@@ -854,18 +854,21 @@ func enter_portal() -> void:
 			_note_left = 2.0)
 
 
-## Quadro de missões: etapas, Primordial ativo e Livro de Memórias.
+## Quadro de missões: as duas primeiras em aberto, Primordial ativo e Livro de Memórias.
 func show_quests() -> void:
 	var pid := GameSession.local_player_id
 	var quests := ModuleRegistry.get_module("quests")
 	var companions := ModuleRegistry.get_module("companions")
 	var y := 20
-	for quest in DataRegistry.list_defs("quests"):
+	var open: Array = quests.open_quests(pid)
+	if open.is_empty():
+		paragraph("Nenhuma missão em aberto.", Vector2(40, y), Vector2(560, 20), popup)
+		y += 30
+	for quest: Dictionary in open.slice(0, 2):
 		paragraph(quest.name, Vector2(40, y), Vector2(560, 20), popup).add_theme_color_override("font_color", Color("ffcb54"))
 		y += 22
-		var done: bool = quests.is_done(pid, quest.id)
 		var step: Dictionary = quests.current_step(pid, quest.id)
-		var text := "Concluída!" if done else str(step.get("text", "Converse com %s na vila." % DataRegistry.get_def("npcs", quest.giver).name))
+		var text: String = quests.step_text(pid, quest)
 		if not step.is_empty():
 			text = "Etapa %d de %d. %s" % [quest.steps.find(step) + 1, quest.steps.size(), text]
 		paragraph(text, Vector2(40, y), Vector2(560, 52), popup)

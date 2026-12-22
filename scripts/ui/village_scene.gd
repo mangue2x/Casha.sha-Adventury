@@ -249,6 +249,7 @@ func interact() -> void:
 ## Porta de um estabelecimento. O laboratório já abre a bancada de poções; os
 ## outros balcões chegam com cada oficina.
 func enter_place(id: String) -> void:
+	GameSession.request("quests.visit", {"place": id})
 	var place := DataRegistry.get_def("places", id)
 	if place.kind == "alquimia":
 		open_inventory()
