@@ -196,9 +196,11 @@ func _on_store(intent: Dictionary) -> Dictionary:
 ## O que este lugar vende, pelas categorias de `sells`.
 static func goods(place: String) -> Array:
 	var out: Array = []
-	for kind: String in DataRegistry.get_def("places", place).get("sells", []):
+	var shop := DataRegistry.get_def("places", place)
+	var only: Array = shop.get("sells_only", [])  # o que a terra dá; vazio é tudo
+	for kind: String in shop.get("sells", []):
 		out += DataRegistry.list_defs(kind).filter(func(d: Dictionary) -> bool:
-			return int(d.get("buy", 0)) > 0 and d.get("available", true))
+			return int(d.get("buy", 0)) > 0 and d.get("available", true) and (only.is_empty() or only.has(d.id)))
 	return out
 
 

@@ -167,6 +167,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Quem fica na rua continua na rua: Nalva, Zefinha, o ferreiro, Lourdes, Silvestre e Tião não aparecem dentro das salas, para ninguém estar em dois lugares.
 - Os móveis vieram das artes do pacote de interiores, recortados e reduzidos. Paredes, pisos e peças pequenas saem de `python tools/sprites/gen_interiores.py`.
 - Conferir no jogo: `res://tests/interiores.tscn`, com `--pasta` para as fotos e `--servicos` para abrir cada tela.
+- Igarasselva (v0.102.0): terminal, refúgio da Jurema, feira e Arcade com a Sala 01. A feira só vende o que a mata dá (`sells_only`). Os pets aparecem nas peças com `pet`, e o 01 do emblema segue a missão em `glow`.
 - Provisórios, para decidir: preços da mercearia, pedidos do quadro de encomendas e o limite de 999 por pilha no baú.
 
 ## 11. Trilha da mata, masmorra e Mago

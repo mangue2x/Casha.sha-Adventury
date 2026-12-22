@@ -18,6 +18,14 @@ func _enter(lineage := "taroba") -> String:
 	return pid
 
 
+## Igarasselva, com as condições da estrada cumpridas.
+func _forest() -> String:
+	var pid := _enter()
+	_mod("world").enter_village(pid, "igarasselva", 99)
+	_mod("scenery").tick(0.0)
+	return pid
+
+
 func _door(pid: String, place: String) -> void:
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places[place])
 
@@ -66,8 +74,7 @@ func test_every_piece_can_be_reached() -> void:
 
 
 ## Toda peça responde quando se chega perto dela, e não outra no lugar.
-func test_every_piece_answers() -> void:
-	var pid := _enter()
+func _check_every_piece_answers(pid: String) -> void:
 	for room in DataRegistry.list_defs("rooms"):
 		var place: String = _mod("scenery").place_of(room.id)
 		if not _mod("world").map.places.has(place):
@@ -83,8 +90,12 @@ func test_every_piece_answers() -> void:
 		panel.free()
 
 
-func test_services_open_and_close() -> void:
-	var pid := _enter()
+func test_every_piece_answers() -> void:
+	_check_every_piece_answers(_enter())
+	_check_every_piece_answers(_forest())
+
+
+func _check_services_open_and_close(pid: String) -> void:
 	for room in DataRegistry.list_defs("rooms"):
 		var place: String = _mod("scenery").place_of(room.id)
 		if not _mod("world").map.places.has(place):
@@ -104,6 +115,11 @@ func test_services_open_and_close() -> void:
 				panel.close()
 			check(panel.child == null, "não fechou: " + label)
 		panel.free()
+
+
+func test_services_open_and_close() -> void:
+	_check_services_open_and_close(_enter())
+	_check_services_open_and_close(_forest())
 
 
 func test_inner_doors_go_both_ways() -> void:
@@ -264,3 +280,28 @@ func test_wardrobe_only_changes_on_confirm() -> void:
 	check_eq(character.sheet(pid).identity.appearance.hat, "elmo", "mudou só metade")
 	for bad: Variant in [{}, null, {"skin": "sylvan"}, {"nada": 1}]:
 		check(not _ask("character.set_look", {"look": bad}).ok, str(bad))
+
+
+func test_forest_rooms() -> void:
+	var pid := _forest()
+	_mod("alchemy").potions(pid)
+	_mod("character").sheet(pid).progression.coins = 1000
+	_door(pid, "feira_igarasselva")
+	var goods: Array = _mod("homes").goods("feira_igarasselva").map(func(d: Dictionary) -> String: return d.id)
+	goods.sort()
+	check_eq(goods, ["baga_noturna", "cogumelo_ambar", "cristal_violeta", "folha_lunar", "raiz_carmim"], "a feira vende o que a mata não dá")
+	check(_ask("homes.buy", {"item": "cristal_violeta", "amount": 1}).ok, "compra na feira")
+	check(not _ask("homes.buy", {"item": "concha_azul", "amount": 1}).ok, "vendeu o que não é da mata")
+	_door(pid, "arcade_igarasselva")
+	check(not _be("sala_01").ok, "pulou o salão")
+	check(_be("arcade_igarasselva").ok and _be("sala_01").ok, "sala 01")
+	# O 01 acompanha a missão do Mago.
+	var panel := RoomPanel.create("sala_01")
+	ModuleRegistry.add_child(panel)
+	check_eq(panel.mission_level("zero_ou_um"), 0)
+	var quests: Dictionary = _mod("quests")._quests_of(pid)
+	quests["zero_ou_um"] = {"step": 0, "count": 0, "done": false}
+	check_eq(panel.mission_level("zero_ou_um"), 1)
+	quests["zero_ou_um"].done = true
+	check_eq(panel.mission_level("zero_ou_um"), 2)
+	panel.free()

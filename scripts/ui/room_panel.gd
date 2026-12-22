@@ -204,7 +204,10 @@ func _sprite(item: Dictionary) -> Sprite2D:
 		s.frame = int(item.get("frame", 0))
 	s.offset = Vector2(0, -s.texture.get_height() / float(s.vframes) / 2.0)
 	s.position = Vector2(item.at[0], item.at[1])
+	s.flip_h = item.get("flip", false)
 	_stage.add_child(s)
+	if item.has("glow"):
+		_moving.append({"node": s, "anim": "missao", "level": mission_level(item.glow)})
 	if item.has("anim"):
 		_moving.append({"node": s, "anim": item.anim, "home": s.offset})
 		if item.anim in ["borbulha", "peixes"]:
@@ -248,9 +251,16 @@ func _show_pet(item: Dictionary, at: Vector2) -> void:
 	var pets := ModuleRegistry.get_module("pets")
 	if pets.owned(_pid).has(item.pet) and pets.walking(_pid) != item.pet:
 		var view := PetView.create(item.pet, pets.entry(_pid, item.pet), _stage)
+		var spot: Array = item.get("pet_at", [0, -12])
 		view.position = at + Vector2(0, 1)
-		view.offset.y -= 12.0
-		_moving.append({"node": view, "anim": "pet"})
+		view.offset += Vector2(spot[0], spot[1])
+		_moving.append({"node": view, "anim": "pet", "home": view.offset, "walk": float(item.get("pet_walk", 0))})
+
+
+## 0: missão por começar; 1: aceita; 2: concluída.
+func mission_level(quest: String) -> int:
+	var quests := ModuleRegistry.get_module("quests")
+	return 2 if quests.is_done(_pid, quest) else (0 if quests.current_step(_pid, quest).is_empty() else 1)
 
 
 ## Hora do aparelho, com o ponteiro dos segundos aos saltos.
@@ -280,10 +290,26 @@ func _animate() -> void:
 					node.get_child(i).position = Vector2(-3 + i * 3, -26 - rise) if m.anim == "borbulha" else Vector2(-16 + i * 11, -14 - rise)
 			"relogio":
 				node.queue_redraw()
+			"missao":
+				var light: float = [0.55, 0.8 + 0.2 * sin(_time * 3.0), 1.15 + 0.1 * sin(_time * 1.5)][m.level]
+				node.self_modulate = Color(light, light, light)
 			"pet":
-				node.pose(5, _time)
+				_animate_pet(node, m)
 	for i in _lights.size():  # chama e lampião tremem um pouco
 		_lights[i].modulate.a = 0.22 + 0.04 * sin(_time * 5.0 + i * 2.0) + 0.02 * sin(_time * 13.0 + i)
+
+
+## Parado, dorme. Com caminho, vai e volta e descansa nas pontas; a ponte cede
+## um pouco no meio.
+func _animate_pet(view: PetView, m: Dictionary) -> void:
+	if m.walk <= 0.0:
+		view.pose(5, _time)
+		return
+	var part := fposmod(_time / 6.0, 2.0)
+	var way := clampf((part if part < 1.0 else 2.0 - part) * 1.4 - 0.2, 0.0, 1.0)
+	view.flip_h = part >= 1.0
+	view.offset = m.home + Vector2(m.walk * way, 7.0 * (1.0 - pow(way * 2.0 - 1.0, 2.0)))
+	view.pose(1 if way > 0.0 and way < 1.0 else 0, _time)
 
 
 func _show_decor() -> void:
@@ -524,6 +550,8 @@ func use(piece: Dictionary) -> void:
 				_open(panel)
 		"nota":
 			_read_note(piece)
+		"emblema":
+			say(item.lines[mission_level(item.glow)])
 		"vitrine":
 			_open(ArcadeBoard.create("Recordes"))
 		"relogio":

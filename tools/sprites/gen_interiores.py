@@ -27,6 +27,10 @@ ROOMS = {
     "pesca": ("#9c6440", "#865335", "#5a3426", "#452720", "#ad7048", "#8e5838", "tabua"),
     "companheiros": ("#f0cfb0", "#e2ba98", "#8b5138", "#643a2a", "#b7764b", "#97603c", "tabua"),
     "galeria": ("#4a2f6e", "#3d2560", "#6a3f94", "#2a1842", "#4a3466", "#3a2752", "ladrilho"),
+    "terminal_mata": ("#8a5a38", "#744a2d", "#4f3020", "#4a2d1e", "#a5673d", "#84502f", "tabua"),
+    "companheiros_mata": ("#5d6b3c", "#4d5a31", "#6b4226", "#4a2d1e", "#aa6c40", "#885432", "tabua"),
+    "feira_mata": ("#7d5534", "#69462a", "#4a2e1e", "#4a2d1e", "#a86a3f", "#865231", "tabua"),
+    "sala_01": ("#4c4a4e", "#3e3d42", "#2f4a3c", "#3a2a22", "#8f5a3a", "#70452c", "tabua"),
     "terminal": ("#e6d3b4", "#d3bd9b", "#2f6aa0", "#5e3829", "#b08a63", "#96724f", "ladrilho"),
 }
 
@@ -50,7 +54,7 @@ def background(name, spec):
     rng = random.Random(name)
     im, d = new(W, H)
     d.rectangle((0, 0, W, WALL), fill=wall)
-    if name in ("pesca", "mercearia", "galeria"):  # parede de tábuas
+    if name in ("pesca", "mercearia", "galeria") or name.endswith("_mata"):  # parede de tábuas
         for x in range(0, W, 13):
             d.line((x, 0, x, WALL), fill=wall2)
             d.point((x + 6, rng.randrange(12, WALL - 8)), fill=shade(wall, 0.72))
@@ -114,7 +118,21 @@ def background(name, spec):
     d.rectangle((138, H - 5, 166, H), fill=shade(floor, 1.1))
     for x in (134, 166):
         box(d, x, H - 8, 5, 8, shade(base, 1.2))
+    if name.endswith("_mata") or name == "sala_01":
+        vines(d, rng)
     im.save(f"{OUT}/fundo_{name}.png")
+
+
+def vines(d, rng):
+    """Cipós pendurados na viga, com folhas dos dois lados."""
+    for x in range(8, W - 6, 11):
+        size = rng.choice([4, 7, 9, 13, 18, 26]) if x < 40 or x > W - 44 else rng.choice([3, 4, 6, 8])
+        for y in range(5, 5 + size, 3):
+            wave = x + rng.randrange(-1, 2)
+            leaf = rng.choice(["#3f7a2e", "#5a9a35", "#7fbf3f"])
+            d.line((wave, y, wave, y + 3), fill="#2c4a24")
+            d.rectangle((wave - 3, y, wave - 1, y + 1), fill=leaf)
+            d.rectangle((wave + 1, y + 1, wave + 3, y + 2), fill=shade(leaf, 0.8))
 
 
 def door(name, frame, leaf, mark):
@@ -175,6 +193,16 @@ def small_pieces():
         d.line((x, 12, x, 36 - x % 3 * 3), fill="#8a4fc0")
     d.rectangle((3, 41, 12, 44), fill="#ffcb54")
     im.save(f"{OUT}/passagem_galeria.png")
+    # Ponte de corda do macaquinho
+    im, d = new(104, 20)
+    sag = [round(8 * (1 - ((x - 51.5) / 51.5) ** 2)) for x in range(104)]
+    for x in range(104):
+        d.point((x, 1 + sag[x]), fill="#e0b068"); d.point((x, 2 + sag[x]), fill="#8a5a2c")
+        d.rectangle((x, 9 + sag[x], x, 11 + sag[x]), fill="#6b3f22" if x % 6 == 0 else "#c98a4a")
+        d.point((x, 8 + sag[x]), fill=INK); d.point((x, 12 + sag[x] if sag[x] < 8 else 19), fill=INK)
+    for x in range(3, 104, 14):
+        d.line((x, 2 + sag[x], x, 9 + sag[x]), fill="#b07a40")
+    im.save(f"{OUT}/ponte_corda.png")
     # Mural de cortiça
     im, d = new(44, 30)
     box(d, 0, 0, 44, 30, "#8a5433"); box(d, 3, 3, 38, 24, "#c99a63", "#6b3f22")

@@ -33,10 +33,11 @@
         {"kind": "maquina", "game": "ritmo", "art": "res://assets/arcade/maquinas.png", "grid": [8, 2], "frame": 6, "at": [240, 72]},
         {"kind": "maquina", "game": "obstaculos", "art": "res://assets/arcade/maquinas.png", "grid": [8, 2], "frame": 7, "at": [276, 72]},
         {"kind": "recordes", "label": "Quadro de recordes", "art": "res://assets/arcade/quadro.png", "at": [24, 118]},
-        {"kind": "trofeus", "label": "Estante de troféus", "art": "res://assets/arcade/estante.png", "at": [280, 118]},
+        {"kind": "trofeus", "label": "Estante de troféus", "art": "res://assets/arcade/estante.png", "at": [256, 124]},
         {"kind": "fala", "label": "Mesa de desafio", "art": "res://assets/arcade/mesa.png", "at": [210, 116], "lines": ["Dama sem damas: as peças vermelhas fugiram para a máquina do aratu.", "Um bilhete: quem perder lava a louça. Ninguém assinou."]},
         {"kind": "pessoa", "npc": "bite", "label": "Bite", "at": [66, 112], "lines": ["Aqui ninguém paga e ninguém aposta. Você joga, melhora e leva o prêmio marcado na máquina.", "Bronze, prata e ouro pagam uma vez cada. Depois disso é pela honra, que não enche barriga.", "O recorde do aratu é da minha avó. Ela jogava com os cotovelos."]},
-        {"kind": "pessoa", "npc": "jurandir", "label": "Jurandir", "at": [238, 108], "lines": ["Eu não estou perdendo. Estou estudando a máquina.", "No labirinto, a parede da direita sempre leva a algum lugar. Quase sempre é outra parede."]},
+        {"kind": "pessoa", "npc": "jurandir", "label": "Jurandir", "at": [180, 112], "lines": ["Eu não estou perdendo. Estou estudando a máquina.", "No labirinto, a parede da direita sempre leva a algum lugar. Quase sempre é outra parede."]},
+        {"kind": "porta", "label": "Ir para a Sala 01", "to": "sala_01", "arrive": [228, 78], "art": "res://assets/interiores/passagem_galeria.png", "at": [297, 116]},
         {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
       ]},
     {"id": "casa_zefinha", "name": "Casa da Dona Zefinha", "art": "res://assets/interiores/fundo_zefinha.png", "start": [152, 130], "floor": [10, 70, 284, 62], "music": false,
@@ -184,6 +185,47 @@
         {"kind": "fala", "label": "Banco de espera", "solid": [38, 14], "lines": ["Quem espera sentado cansa menos. É a segunda regra do terminal.", "A primeira regra ninguém lembra. O ônibus dela já saiu."], "art": "res://assets/interiores/banco_verde.png", "at": [272, 112]},
         {"kind": "fala", "label": "Malas esquecidas", "solid": [22, 8], "lines": ["Uma etiqueta: volto já. A data é de outro ano."], "art": "res://assets/interiores/malas.png", "at": [236, 80]},
         {"kind": "saida", "label": "Sair para o ônibus", "at": [152, 134]}
+      ]},
+    {"id": "terminal_igarasselva", "name": "Terminal da mata", "art": "res://assets/interiores/fundo_terminal_mata.png", "start": [152, 130], "floor": [10, 66, 284, 66], "music": false,
+      "decor": [{"art": "res://assets/interiores/janela_onibus_mata.png", "at": [50, 34], "on": "parede"}, {"art": "res://assets/interiores/bandeirinhas.png", "at": [196, 15], "on": "parede", "anim": "balanco"}, {"art": "res://assets/interiores/lanterna.png", "at": [168, 24], "on": "parede", "anim": "pulso"}, {"art": "res://assets/interiores/tapete_terminal_mata.png", "at": [152, 138], "on": "piso"}, {"art": "res://assets/interiores/vaso_mata.png", "at": [90, 68], "on": "movel"}, {"art": "res://assets/interiores/vaso_mata.png", "at": [286, 70], "on": "movel"}],
+      "lights": [[168, 26, "ffcf87", 70], [250, 50, "ffcf87", 50]],
+      "items": [
+        {"kind": "servico", "label": "Guichê: passagens", "service": "terminal", "solid": [38, 12], "art": "res://assets/interiores/guiche_mata.png", "at": [250, 72]},
+        {"kind": "servico", "label": "Mural das rotas na mata", "service": "trilhas", "art": "res://assets/interiores/mural_mata.png", "at": [130, 56]},
+        {"kind": "servico", "label": "Recado do motorista", "service": "motorista", "art": "res://assets/interiores/mural.png", "at": [200, 56]},
+        {"kind": "fala", "label": "Banco da espera", "solid": [32, 18], "lines": ["O banco guarda o calor de quem esperou antes.", "Alguém riscou na madeira: volto na próxima chuva."], "art": "res://assets/interiores/banco_mata.png", "at": [38, 112]},
+        {"kind": "fala", "label": "Malas esquecidas", "solid": [42, 16], "lines": ["Três malas e nenhum dono. A roxa cheira a banana.", "A etiqueta diz só: cuidado, morde."], "art": "res://assets/interiores/malas_mata.png", "at": [272, 124]},
+        {"kind": "saida", "label": "Sair para o ônibus", "at": [152, 134]}
+      ]},
+    {"id": "companheiros_igarasselva", "name": "Refúgio da Jurema", "art": "res://assets/interiores/fundo_companheiros_mata.png", "start": [152, 130], "floor": [10, 66, 284, 66], "music": false,
+      "decor": [{"art": "res://assets/interiores/janela_mata.png", "at": [94, 38], "on": "parede"}, {"art": "res://assets/interiores/ponte_corda.png", "at": [94, 40], "on": "parede"}, {"art": "res://assets/interiores/torre_macaco.png", "at": [150, 88], "on": "movel", "flip": true}, {"art": "res://assets/interiores/lanterna.png", "at": [228, 24], "on": "parede", "anim": "pulso"}, {"art": "res://assets/interiores/tapete_pata_mata.png", "at": [152, 138], "on": "piso"}, {"art": "res://assets/interiores/bromelia.png", "at": [272, 72], "on": "movel"}, {"art": "res://assets/interiores/bromelia.png", "at": [224, 70], "on": "movel"}],
+      "lights": [[228, 26, "ffcf87", 60], [256, 92, "6fe0ff", 60]],
+      "items": [
+        {"kind": "servico", "label": "Passarela do Macaquinho", "service": "pets:macaco", "solid": [28, 10], "pet": "macaco", "pet_at": [0, -49], "pet_walk": 112, "art": "res://assets/interiores/torre_macaco.png", "at": [38, 88]},
+        {"kind": "servico", "label": "Tanque do Sapo Curandeiro", "service": "pets:sapo", "solid": [50, 28], "anim": "peixes", "pet": "sapo", "pet_at": [0, -10], "art": "res://assets/interiores/tanque_sapo.png", "at": [256, 118]},
+        {"kind": "servico", "label": "Caderno da Jurema", "service": "jurema", "solid": [14, 6], "art": "res://assets/interiores/caderno.png", "at": [196, 78]},
+        {"kind": "servico", "label": "Cesto de bananas", "service": "carinho", "solid": [20, 8], "art": "res://assets/interiores/cesto_bananas.png", "at": [26, 130]},
+        {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
+      ]},
+    {"id": "feira_igarasselva", "name": "Feira coberta", "art": "res://assets/interiores/fundo_feira_mata.png", "start": [152, 130], "floor": [10, 66, 284, 66], "music": false,
+      "decor": [{"art": "res://assets/interiores/lanterna.png", "at": [84, 24], "on": "parede", "anim": "pulso"}, {"art": "res://assets/interiores/tapete_feira.png", "at": [152, 138], "on": "piso"}, {"art": "res://assets/interiores/planta_vermelha.png", "at": [206, 82], "on": "movel"}],
+      "lights": [[84, 26, "ffcf87", 60], [136, 56, "c78bff", 70]],
+      "items": [
+        {"kind": "servico", "label": "Banca de cacau e frutas", "service": "mercado:Comprar", "solid": [46, 14], "art": "res://assets/interiores/banca_frutas_mata.png", "at": [40, 94]},
+        {"kind": "servico", "label": "Banca de cristais: vender", "service": "mercado:Vender", "solid": [54, 12], "anim": "pulso", "art": "res://assets/interiores/banca_cristais.png", "at": [136, 76]},
+        {"kind": "servico", "label": "Mesa do Tião da Mala", "service": "armas", "solid": [52, 14], "art": "res://assets/interiores/mesa_trilheiro.png", "at": [256, 80]},
+        {"kind": "fala", "label": "Cestos de cacau", "solid": [46, 16], "lines": ["Cacau maduro tem cor de fim de tarde.", "As bananas estão contadas. O macaco também sabe contar."], "art": "res://assets/interiores/cestos_cacau.png", "at": [268, 132]},
+        {"kind": "fala", "label": "Mapa do trilheiro", "lines": ["O caminho até a mata está marcado. Dali em diante, só um rabisco e a palavra: escute."], "art": "res://assets/interiores/pergaminho_mata.png", "at": [176, 48]},
+        {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
+      ]},
+    {"id": "sala_01", "name": "Sala 01", "place": "arcade_igarasselva", "art": "res://assets/interiores/fundo_sala_01.png", "start": [152, 130], "floor": [10, 66, 284, 66], "music": false,
+      "decor": [{"art": "res://assets/interiores/lanterna.png", "at": [84, 28], "on": "parede", "anim": "pulso"}, {"art": "res://assets/interiores/tapete_mata.png", "at": [152, 134], "on": "piso"}, {"art": "res://assets/interiores/planta_mata.png", "at": [100, 70], "on": "movel"}, {"art": "res://assets/interiores/planta_mata.png", "at": [202, 70], "on": "movel"}, {"art": "res://assets/interiores/planta_mata.png", "at": [24, 134], "on": "movel"}, {"art": "res://assets/interiores/planta_mata.png", "at": [282, 134], "on": "movel"}],
+      "lights": [[84, 30, "ffcf87", 60]],
+      "items": [
+        {"kind": "emblema", "label": "Emblema do macaco", "solid": [40, 8], "glow": "zero_ou_um", "lines": ["O 01 está quase apagado. Os olhos da estátua, não.", "O 01 pisca no ritmo de quem conta. Alguém na mata está contando também.", "O 01 brilha inteiro. O macaco de pedra parece que ganhou um amigo."], "art": "res://assets/interiores/macaco_01.png", "at": [152, 68]},
+        {"kind": "servico", "label": "Máquinas gêmeas: recordes", "service": "arcade:Recordes", "solid": [38, 22], "art": "res://assets/interiores/maquinas_mata.png", "at": [38, 112]},
+        {"kind": "servico", "label": "Máquinas gêmeas: conquistas", "service": "arcade:Conquistas", "solid": [38, 22], "flip": true, "art": "res://assets/interiores/maquinas_mata.png", "at": [266, 112]},
+        {"kind": "porta", "label": "Voltar ao salão", "to": "arcade_igarasselva", "arrive": [276, 118], "art": "res://assets/interiores/porta_galeria.png", "at": [228, 60]}
       ]}
   ]
 }

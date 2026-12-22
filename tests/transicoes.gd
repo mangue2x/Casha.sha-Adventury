@@ -418,7 +418,7 @@ func _play_mago() -> void:
 	await _wait(0.2)
 	_scene().enter_place("feira_igarasselva")
 	await _wait(0.2)
-	_check(_scene().inventory is ForgePanel, "a feira não abriu")
+	_check(_scene().inventory is RoomPanel, "a feira não abriu")
 	await _photo("feira")
 	_scene().inventory.close()
 	var forge := ForgePanel.new()

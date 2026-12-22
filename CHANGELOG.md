@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.102.0 — Igarasselva por dentro
+
+- Os quatro lugares de Igarasselva abrem: terminal, refúgio da Jurema, feira coberta e Arcade.
+- Terminal: guichê com a volta para a vila, mural das rotas na mata e recado do motorista.
+- Refúgio: o Macaquinho Travesso anda pela ponte de corda e o Sapo Curandeiro fica no tanque, quando já são seus e não saíram com você.
+- Feira: essências da mata para comprar, balcão para vender materiais e peixes, e a mesa do Tião da Mala com as mesmas armas e os mesmos níveis de antes.
+- Sala 01, atrás do Arcade: recordes, conquistas e o emblema do macaco. O 01 acende conforme a missão Zero ou Um avança.
+- `PROTOCOL_VERSION` 22: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.101.0 — Vila Inicial por dentro
 
 - As 12 casas da Vila Inicial abrem. Cada uma tem móveis com colisão, luz, uma peça que se mexe, falas e um serviço. A Dona Zefinha ganhou a cozinha e o Arcade ganhou a galeria, atrás de portas internas.

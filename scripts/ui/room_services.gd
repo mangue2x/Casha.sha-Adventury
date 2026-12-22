@@ -34,6 +34,12 @@ static func open(service: String, room: RoomPanel) -> PagePanel:
 			return counter("O mapa cresce conforme você anda.", {"Pistas": note_rows, "Regiões": region_rows, "Chefes": boss_rows})
 		"linhas":
 			return counter("As passagens saem no guichê.", {"Linhas": line_rows})
+		"trilhas":
+			return counter("As rotas da mata, até onde você já foi.", {"Rotas": trail_rows})
+		"jurema":
+			return counter("A Jurema atende na porta. Aqui ficam as anotações dela.", {"Cuidados": care_rows})
+		"motorista":
+			room.say("Seu Silvestre deixou escrito: %s" % ModuleRegistry.get_module("transport").greeting(pid))
 		"trofeu":
 			return counter("Só entra o que você conquistou.", {"Troféus": trophy_rows})
 		"luneta":
@@ -50,7 +56,7 @@ static func open(service: String, room: RoomPanel) -> PagePanel:
 			forge.tab = detail
 			return forge
 		"armas":
-			return ForgePanel.market(place, detail)
+			return ForgePanel.market(place, "tiao")
 		"alquimia":
 			var potions := InventoryPanel.new()
 			potions.tab = detail
@@ -213,6 +219,30 @@ static func line_rows(_panel: CounterPanel) -> Array:
 	return stops.map(func(s: Dictionary) -> Dictionary:
 		var state: String = transport.status_of(GameSession.local_player_id, s.id)
 		return {"title": s.name if state != "obras" else "Estrada em obras", "text": "%s. %s" % [TerminalPanel.STATES[state][0], s.text if state in ["aqui", "aberta"] else ""]})
+
+
+static func trail_rows(_panel: CounterPanel) -> Array:
+	var world := ModuleRegistry.get_module("world")
+	var quests := ModuleRegistry.get_module("quests")
+	return DataRegistry.get_def("routes", world.map.region_id).areas.map(func(a: Dictionary) -> Dictionary:
+		var state := "Você está aqui." if a.id == world.map.area else ""
+		if a.has("expedition"):
+			var times: int = quests.expeditions_done(GameSession.local_player_id, a.expedition)
+			state = "Vencida %d vez%s." % [times, "" if times == 1 else "es"] if times > 0 else "Ainda não vencida."
+		return {"title": a.name, "text": "%s\n%s" % [a.text, state]})
+
+
+## O que falta para cada bicho que a cuidadora daqui apresenta.
+static func care_rows(_panel: CounterPanel) -> Array:
+	var quests := ModuleRegistry.get_module("quests")
+	var pid := GameSession.local_player_id
+	return DataRegistry.list_defs("quests").filter(func(q: Dictionary) -> bool: return q.get("giver", "") == "jurema").map(func(q: Dictionary) -> Dictionary:
+		var text := "Converse com a Jurema, do lado de fora."
+		if quests.is_done(pid, q.id):
+			text = q.memory
+		elif not quests.current_step(pid, q.id).is_empty():
+			text = quests.step_text(pid, q)
+		return {"title": q.name, "text": text})
 
 
 static func trophy_rows(panel: CounterPanel) -> Array:
