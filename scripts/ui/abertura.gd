@@ -64,6 +64,8 @@ var moving := false
 var ui := CanvasLayer.new()
 var root := Control.new()
 var popup: Control
+var panel: Control  # configurações ou pergunta, por cima do título
+var menu: GameMenu
 var hint: Label
 var touch_dir := Vector2.ZERO
 var touch_group: Control
@@ -126,6 +128,11 @@ func clear_ui() -> void:
 	for child in root.get_children():
 		root.remove_child(child)
 		child.queue_free()
+	if panel != null:
+		panel.queue_free()
+		panel = null
+	if menu != null:
+		menu.dismiss()
 	popup = null
 	hint = null
 	room = null
@@ -183,11 +190,13 @@ func show_title() -> void:
 	_network.close()
 	clear_ui()
 	var last := _last_campaign()
-	var resume := art_button("continuar", 145, open_campaign.bind(last))
+	var resume := art_button("continuar", 0, open_campaign.bind(last))
 	resume.disabled = last.is_empty()
-	var fresh := art_button("nova", 181, create_campaign)
-	art_button("rede", 217, show_network)
-	art_button("opcoes", 253, show_options)
+	var fresh := art_button("nova", 1, create_campaign)
+	art_button("campanhas", 2, show_campaigns)
+	art_button("rede", 3, show_network)
+	art_button("configuracoes", 4, show_settings)
+	art_button("creditos", 5, show_credits)
 	for b: TextureButton in root.get_children():
 		_shade(b)
 	caption("v" + Schema.GAME_VERSION, Vector2(12, 344), 8)
@@ -203,11 +212,11 @@ func _last_campaign() -> String:
 	return ""
 
 
-## Botão do título: o texto já faz parte da imagem.
-func art_button(id: String, y: float, action: Callable) -> TextureButton:
+## Botão do título, em duas colunas: o texto já faz parte da imagem.
+func art_button(id: String, i: int, action: Callable) -> TextureButton:
 	var b := TextureButton.new()
 	b.texture_normal = load("res://assets/inicio/%s.png" % id)
-	b.position = Vector2(232, y)
+	b.position = Vector2(140 + 184 * (i % 2), 153 + 38 * int(i / 2.0))
 	if action.is_valid():
 		b.pressed.connect(action)
 	for changed: Signal in [b.focus_entered, b.focus_exited, b.button_down, b.button_up]:
@@ -326,17 +335,54 @@ func room_text() -> String:
 	return ""
 
 
-func show_options() -> void:
-	open_page("Opções")
-	button("Escolher campanha", Vector2(190, 110), Vector2(260, 36), show_campaigns)
-	if not OS.has_feature("mobile"):
-		button("Tela cheia", Vector2(190, 156), Vector2(260, 36), toggle_fullscreen)
+## Configurações, por cima do título.
+func show_settings() -> void:
+	clear_ui()
+	panel = SettingsPanel.new()
+	(panel as SettingsPanel).closed.connect(show_title)
+	ui.add_child(panel)
+
+
+func show_credits() -> void:
+	open_page("Créditos")
+	for row: Array in [["Manguex Development", 84, 16], ["Criação, arte e programação", 106, 8],
+			["Feito com Godot Engine", 144, 16], ["godotengine.org/license", 166, 8],
+			["Obrigado por jogar!", 214, 16], ["Casha.sha Adventury v" + Schema.GAME_VERSION, 240, 8]]:
+		center(caption(row[0], Vector2(0, row[1]), row[2]))
 	button("Voltar", Vector2(260, 284), Vector2(120, 36), show_title).grab_focus()
 
 
-func toggle_fullscreen() -> void:
-	var w := get_window()
-	w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+func ask_quit() -> void:
+	if panel != null or not ExitRules.can_quit():
+		return
+	panel = ConfirmBox.create({"icon": MenuKit.icon("salvar"), "title": "Encerrar o jogo?",
+		"text": "Suas campanhas já estão salvas."}).on(func() -> void: Transitions.quit(_network.gone, _network.close),
+		func() -> void: panel = null)
+	ui.add_child(panel)
+
+
+# --- Menu do salão
+
+
+func open_menu() -> void:
+	if not lobby or popup != null or menu != null or Transitions.busy:
+		return
+	menu = GameMenu.create(ExitRules.facts.bind("salao"))
+	menu.closed.connect(func() -> void: menu = null)
+	menu.leave.connect(_on_leave)
+	add_child(menu)
+
+
+## O menu já perguntou e já salvou.
+func _on_leave(kind: String) -> void:
+	if Transitions.busy:
+		return
+	menu.dismiss()
+	_network.dismiss()
+	if kind == ExitRules.QUIT:
+		Transitions.quit(_network.gone, _network.close)
+	else:
+		_load("salao", "Tela inicial", PackedStringArray(), [LoadingJobs.goodbye(), show_title])
 
 
 ## Tela de texto: limpa tudo e escreve o título no topo.
@@ -533,14 +579,7 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 	var l := DataRegistry.get_def("lineages", id)
 	details.text = l.text
 	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
-		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + _traits_text(l, l.passive, l.power)
-
-
-func _traits_text(lineage: Dictionary, passive_id: String, power_id: String) -> String:
-	var passive := DataRegistry.get_def("passives", passive_id)
-	var power := DataRegistry.get_def("powers", power_id)
-	return "Passiva %s: %s\nPoder %s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text,
-		power.name, power.text, lineage.strength, lineage.weakness]
+		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + SheetPanel.traits_text(l, l.passive, l.power)
 
 
 func show_origin() -> void:
@@ -548,16 +587,9 @@ func show_origin() -> void:
 	open_page(d.name)
 	_portrait(Vector2(60, 76), root, d)
 	_crest(Vector2(532, 76), root)
-	paragraph(_origin_text(d), Vector2(180, 72), Vector2(410, 90))
+	paragraph(SheetPanel.origin_text(d), Vector2(180, 72), Vector2(410, 90))
 	paragraph(_sheet().journal.biography, Vector2(60, 168), Vector2(530, 134))
 	button("Entrar no salão", Vector2(210, 304), Vector2(220, 36), enter_lobby).grab_focus()
-
-
-func _origin_text(d: Dictionary) -> String:
-	return "Família %s (%s)\n%s, classe %s\nTerra natal: %s\nTalento: %s\nAfinidade: %s" % [
-		_name_of("families", d.family), _name_of("family_rarities", d.rarity),
-		_name_of("lineages", d.lineage), _name_of("classes", d["class"]), _name_of("regions", d.region),
-		_name_of("talents", d.talent), _name_of("elements", d.affinity)]
 
 
 func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96) -> void:
@@ -590,7 +622,7 @@ func show_sheet() -> void:
 	_portrait(Vector2(40, 24), popup, s.identity)
 	_crest(Vector2(536, 24), popup)
 	paragraph(s.identity.name, Vector2(150, 20), Vector2(200, 20), popup)
-	paragraph(_origin_text(s.identity), Vector2(150, 44), Vector2(450, 90), popup)
+	paragraph(SheetPanel.origin_text(s.identity), Vector2(150, 44), Vector2(450, 90), popup)
 	var extra := "   Pontos %d" % int(p.points) if int(p.points) > 0 else ""
 	paragraph("Nível %d   Experiência %d/%d   Moedas %d%s" % [int(p.level), int(p.xp),
 		CharacterRules.xp_goal(int(p.level)), int(p.get("coins", 0)), extra], Vector2(40, 142), Vector2(560, 20), popup)
@@ -607,16 +639,13 @@ func show_sheet() -> void:
 	else:
 		button("Cor", Vector2(520, 92), Vector2(80, 32), next_cloth, popup)
 	var pid := GameSession.local_player_id
-	var traits := paragraph(_traits_text(_character().lineage(pid), _character().passive(pid).id, _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
+	var traits := paragraph(SheetPanel.traits_text(_character().lineage(pid), _character().passive(pid).id, _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
 	traits.add_theme_font_size_override("font_size", 8)
 	var badge := TextureRect.new()
 	badge.texture = PowerArt.passive_icon(_character().passive(pid).id)
 	badge.position = Vector2(140, 246)
 	popup.add_child(badge)
-	var stats: Dictionary = _character().stats(GameSession.local_player_id)
-	paragraph("Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
-		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)],
-		Vector2(40, 300), Vector2(430, 40), popup)
+	paragraph(SheetPanel.stats_text(_character().stats(pid)), Vector2(40, 300), Vector2(430, 40), popup)
 	button("Fechar", Vector2(488, 308), Vector2(112, 36), close_popup, popup).grab_focus()
 
 
@@ -786,7 +815,7 @@ func enter_lobby() -> void:
 	player_pos = Vector2(320, 280)
 	clear_ui()
 	caption("Salão da Casha", Vector2(12, 8))
-	button("Voltar", Vector2(552, 8), Vector2(80, 28), show_title)
+	button("Menu", Vector2(552, 8), Vector2(80, 32), open_menu)
 	hint = caption("", Vector2(12, 336))
 	room = caption("", Vector2(12, 28), 8)
 	room.add_theme_color_override("font_color", Color("ffcb54"))
@@ -810,7 +839,7 @@ func _process(delta: float) -> void:
 	if not lobby or Transitions.busy:
 		queue_redraw()
 		return
-	if popup == null:
+	if popup == null and menu == null:
 		var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if dir == Vector2.ZERO:
 			dir = touch_dir
@@ -853,7 +882,7 @@ func traveler_line() -> String:
 
 
 func interact() -> void:
-	if not lobby or popup != null:
+	if not lobby or popup != null or menu != null:
 		return
 	var target := nearby()
 	if target.is_empty():
@@ -871,13 +900,11 @@ func interact() -> void:
 	if target.id == "forja":
 		show_weapons()
 		return
-	if target.id in ["bau", "alquimia"]:
-		var panel := InventoryPanel.new()
-		panel.tab = "ingredientes" if target.id == "bau" else "pocoes"
-		panel.closed.connect(close_popup)
-		popup.add_child(panel)
-		return
-	show_quests()
+	var page: PagePanel = QuestsPanel.new() if target.id == "missoes" else InventoryPanel.new()
+	if target.id != "missoes":
+		page.set("tab", "ingredientes" if target.id == "bau" else "pocoes")
+	page.closed.connect(close_popup)
+	popup.add_child(page)
 
 
 ## O amigo só atravessa depois do anfitrião, que é quem abre o mundo.
@@ -894,38 +921,6 @@ func enter_portal() -> void:
 		{"valid": func() -> bool: return world.map != null}))
 
 
-## Quadro de missões: as duas primeiras em aberto, Primordial ativo e Livro de Memórias.
-func show_quests() -> void:
-	var pid := GameSession.local_player_id
-	var quests := ModuleRegistry.get_module("quests")
-	var companions := ModuleRegistry.get_module("companions")
-	var y := 20
-	var open: Array = quests.open_quests(pid)
-	if open.is_empty():
-		paragraph("Nenhuma missão em aberto.", Vector2(40, y), Vector2(560, 20), popup)
-		y += 30
-	for quest: Dictionary in open.slice(0, 2):
-		paragraph(quest.name, Vector2(40, y), Vector2(560, 20), popup).add_theme_color_override("font_color", Color("ffcb54"))
-		y += 22
-		var step: Dictionary = quests.current_step(pid, quest.id)
-		var text: String = quests.step_text(pid, quest)
-		if not step.is_empty():
-			text = "Etapa %d de %d. %s" % [quest.steps.find(step) + 1, quest.steps.size(), text]
-		paragraph(text, Vector2(40, y), Vector2(560, 52), popup)
-		y += 60
-	var species: String = companions.active(pid)
-	var bond: Dictionary = companions.bonded(pid, species)
-	paragraph("Primordial: %s" % ("nenhum ainda" if bond.is_empty() else "%s, nível %d" % [_name_of("companions", species), int(bond.level)]),
-		Vector2(40, y), Vector2(560, 20), popup)
-	y += 30
-	paragraph("Livro de Memórias", Vector2(40, y), Vector2(560, 20), popup).add_theme_color_override("font_color", Color("ffcb54"))
-	var memories := PackedStringArray()
-	for memory: Dictionary in _sheet().journal.memories.slice(-3):
-		memories.append(memory.text)
-	paragraph("\n".join(memories) if not memories.is_empty() else "Em branco, por enquanto.", Vector2(40, y + 22), Vector2(560, 100), popup)
-	button("Fechar", Vector2(264, 304), Vector2(112, 36), close_popup, popup).grab_focus()
-
-
 func close_popup() -> void:
 	if popup:
 		popup.queue_free()
@@ -933,14 +928,20 @@ func close_popup() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			if popup:
-				close_popup()
-			elif lobby or framed:
-				show_title()
-		elif event.keycode == KEY_E and lobby:
-			interact()
+	if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
+		if panel is PagePanel:
+			(panel as PagePanel).close()
+		elif popup:
+			close_popup()
+		elif lobby:
+			if event.is_action_pressed("menu"):
+				open_menu()
+		elif framed:
+			show_title()
+		else:
+			ask_quit()
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E and lobby:
+		interact()
 
 
 func _draw() -> void:

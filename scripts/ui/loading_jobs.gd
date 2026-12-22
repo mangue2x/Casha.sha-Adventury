@@ -25,6 +25,17 @@ static func to_lobby(owner: Node) -> Dictionary:
 		"valid": func() -> bool: return true}
 
 
+## Da exploração direto para o título. show_title() fecha a campanha e a sala.
+static func to_title(owner: Node) -> Dictionary:
+	return {"owner": owner, "scene": LOBBY, "entry": ["show_title"], "theme": "salao", "title": "Tela inicial",
+		"steps": [goodbye()], "valid": func() -> bool: return true}
+
+
+## Passo que espera o amigo receber o aviso de fim da sessão.
+static func goodbye() -> Array:
+	return [ModuleRegistry.get_module("network").gone, "Avisando o outro jogador..."]
+
+
 ## Mudança de mapa sem trocar de cena.
 static func to_area(owner: Node, map: VillageMap) -> Dictionary:
 	return {"owner": owner, "entry": STAGE, "steps": [], "theme": theme_for(map.region_id, map.area),

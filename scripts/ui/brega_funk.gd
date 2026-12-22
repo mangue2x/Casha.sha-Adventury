@@ -17,6 +17,7 @@ func refresh(active: bool) -> void:
 		if stream == null:
 			stream = compose()
 			volume_db = -10.0
+			bus = "Musica"
 		play()
 	elif not active and playing:
 		stop()

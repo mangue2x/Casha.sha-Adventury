@@ -127,6 +127,32 @@ func blink() -> void:
 	_blink.tween_property(_black, "modulate:a", 0.0, 0.2)
 
 
+## Escurece e fecha o jogo. ready() diz quando já dá para fechar.
+func quit(ready: Callable, last: Callable) -> void:
+	if busy:
+		return
+	busy = true
+	await _fade(1.0)
+	while not ready.call():
+		await get_tree().process_frame
+	last.call()
+	get_tree().quit()
+
+
+## O botão Voltar do Android funciona como a tecla Esc.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
+		return
+	if busy:
+		_on_cancelled()
+		return
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = "menu"
+		event.pressed = pressed
+		Input.parse_input_event(event)
+
+
 func _is_current(node: Node) -> bool:
 	return node.is_inside_tree() and get_tree().current_scene == node
 

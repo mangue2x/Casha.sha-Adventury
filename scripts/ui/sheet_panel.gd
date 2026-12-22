@@ -1,0 +1,54 @@
+class_name SheetPanel
+extends PagePanel
+## Módulo 09 — ficha do personagem para consulta durante a aventura. Cor da
+## roupa, pontos e poderes continuam sendo escolhidos na ficha do salão.
+
+
+static func origin_text(d: Dictionary) -> String:
+	return "Família %s (%s)\n%s, classe %s\nTerra natal: %s\nTalento: %s\nAfinidade: %s" % [
+		_name_of("families", d.family), _name_of("family_rarities", d.rarity),
+		_name_of("lineages", d.lineage), _name_of("classes", d["class"]), _name_of("regions", d.region),
+		_name_of("talents", d.talent), _name_of("elements", d.affinity)]
+
+
+static func traits_text(lineage: Dictionary, passive_id: String, power_id: String) -> String:
+	var passive := DataRegistry.get_def("passives", passive_id)
+	var power := DataRegistry.get_def("powers", power_id)
+	return "Passiva %s: %s\nPoder %s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text,
+		power.name, power.text, lineage.strength, lineage.weakness]
+
+
+static func stats_text(stats: Dictionary) -> String:
+	return "Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
+		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)]
+
+
+static func _name_of(category: String, id: String) -> String:
+	return str(DataRegistry.get_def(category, id).get("name", id))
+
+
+func refresh() -> void:
+	super()
+	var character := ModuleRegistry.get_module("character")
+	var combat := ModuleRegistry.get_module("combat")
+	var sheet: Dictionary = character.sheet(_pid)
+	var p: Dictionary = sheet.progression
+	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page).grab_focus()
+	_icon(CharacterComposer.detail(sheet.identity), Rect2(24, 24, 96, 96))
+	_icon(load("res://assets/ui/brasoes/%s.png" % sheet.identity.family), Rect2(544, 52, 64, 48))
+	_text(sheet.identity.name, Rect2(136, 20, 360, 20), _page, 16, GOLD)
+	_text(origin_text(sheet.identity), Rect2(136, 44, 400, 100), _page)
+	_text("Nível %d   Experiência %d/%d   Moedas %d" % [int(p.level), int(p.xp), CharacterRules.xp_goal(int(p.level)),
+		int(p.get("coins", 0))], Rect2(24, 146, 592, 20), _page)
+	var i := 0
+	for a in DataRegistry.list_defs("attributes"):
+		_text("%s %d" % [a.name, int(p.attributes[a.id])], Rect2(24 + i % 4 * 150, 174 + int(i / 4.0) * 18, 148, 12), _page, 8)
+		i += 1
+	_text(stats_text(character.stats(_pid)), Rect2(24, 214, 592, 40), _page)
+	_icon(PowerArt.passive_icon(character.passive(_pid).id), Rect2(24, 260, 16, 16))
+	_text(traits_text(character.lineage(_pid), character.passive(_pid).id, character.power(_pid)),
+		Rect2(48, 260, 568, 48), _page, 8)
+	var weapons := PackedStringArray()
+	for id: String in combat.loadout(_pid).weapons:
+		weapons.append(DataRegistry.get_def("weapons", id).name)
+	_text("Armas: %s" % " e ".join(weapons), Rect2(24, 326, 592, 12), _page, 8, GOLD)

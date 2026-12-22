@@ -1,0 +1,238 @@
+class_name GameMenu
+extends CanvasLayer
+## Módulo 09 — menu de pausa, usado no salão e na exploração. Abre as telas do
+## personagem por cima de si mesmo e, antes de cada saída, pergunta e salva. Quem
+## troca de lugar e pausa o mundo é a cena, que ouve `leave` e `closed`.
+
+signal closed
+signal leave(kind: String)
+
+const SCREEN := Vector2(640, 360)
+const WINDOW := Rect2(4, 0, 632, 0)  # a altura vem do que couber dentro
+const BUTTON := Vector2(304, 38)
+const ANSWER_TIME := 6.0  # segundos esperando o anfitrião
+
+## Devolve os fatos do momento (ver ExitRules).
+var facts: Callable
+## Tela ou caixa aberta por cima do menu.
+var page: Control = null
+## Uma saída já foi confirmada: nada mais responde.
+var busy := false
+
+var _shade := ColorRect.new()
+var _base := Control.new()
+var _window := Control.new()
+var _note: Label
+var _asked := ""      # saída confirmada que espera resposta
+var _patience := 0.0
+var _turn := 0
+var _last: Button
+var _state := ""
+var _top := 0.0
+
+
+static func create(from: Callable) -> GameMenu:
+	var menu := GameMenu.new()
+	menu.facts = from
+	return menu
+
+
+func _ready() -> void:
+	layer = 5
+	_shade.color = MenuKit.SHADE
+	add_child(_shade)
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shade.modulate.a = 0.0
+	create_tween().tween_property(_shade, "modulate:a", 1.0, MenuKit.OPEN_TIME)
+	add_child(_base)
+	_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_base.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_base.resized.connect(_center)
+	_base.add_child(_window)
+	_center()
+	_build()
+	MenuKit.slide_in(_window, Vector2(0, 16), MenuKit.OPEN_TIME)
+
+
+## O menu tem 640x360; em telas mais largas ele fica no centro.
+func _center() -> void:
+	_window.position = ((_base.size - SCREEN) / 2.0).floor().max(Vector2.ZERO) + Vector2(0, _top)
+
+
+func _build() -> void:
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", load("res://assets/ui/janela.tres"))
+	frame.position = WINDOW.position
+	_window.add_child(frame)
+	var now: Dictionary = facts.call()
+	MenuKit.text("Menu", Rect2(20, 14, 200, 20), _window, 16, MenuKit.GOLD)
+	_state = "O jogo está pausado."
+	if now.role != "solo" and now.place != "salao":
+		_state = "Com a sala aberta, o jogo não pausa."
+	elif now.place == "salao":
+		_state = "Salão da Casha"
+	_note = MenuKit.text(_state, Rect2(240, 18, 380, 12), _window, 8, MenuKit.SOFT)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var y := _grid(ExitRules.pages(now), 40.0, open)
+	y = _grid(ExitRules.exits(now), y + 10.0, ask) + 6.0
+	frame.size = Vector2(WINDOW.size.x, y)
+	_top = floorf((SCREEN.y - y) / 2.0)
+	_center()
+	var first: Button = _window.find_child("continuar", true, false)
+	first.grab_focus()
+
+
+## Duas colunas de botões. Retorna onde a última linha termina.
+func _grid(ids: Array[String], top: float, action: Callable) -> float:
+	for i in ids.size():
+		var at := Vector2(12 + i % 2 * (BUTTON.x + 8), top + int(i / 2.0) * (BUTTON.y + 4))
+		var b := MenuKit.button(ExitRules.LABELS[ids[i]], Rect2(at, BUTTON), Callable(), _window, ExitRules.icon(ids[i]))
+		b.name = ids[i]
+		b.add_theme_constant_override("icon_max_width", 16)
+		b.pressed.connect(func() -> void:
+			_last = b
+			action.call(ids[i]))
+	return top + ceilf(ids.size() / 2.0) * (BUTTON.y + 4)
+
+
+## Abre uma tela do personagem por cima do menu.
+func open(id: String) -> void:
+	if busy or page != null:
+		return
+	var panel: Control = null
+	match id:
+		"continuar":
+			close()
+			return
+		"ficha":
+			panel = SheetPanel.new()
+		"inventario":
+			panel = InventoryPanel.new()
+		"habilidades":
+			panel = (load(ExitRules.SKILLS) as GDScript).new()
+		"missoes":
+			panel = QuestsPanel.new()
+		"perks":
+			panel = ActivePerksPanel.new()
+		"mapa":
+			panel = MapPanel.new()
+		"configuracoes":
+			panel = SettingsPanel.new()
+	panel.connect("closed", _back)
+	_show(panel)
+
+
+## Pergunta antes de uma saída.
+func ask(kind: String) -> void:
+	if busy or page != null:
+		return
+	var now: Dictionary = facts.call()
+	if kind not in ExitRules.exits(now, true):
+		return
+	_show(ConfirmBox.create(ExitRules.question(kind, now)).on(_go.bind(kind), _back))
+
+
+func _go(kind: String, force := false) -> void:
+	busy = true
+	page = null
+	_window.show()
+	_window.modulate = Color(0.6, 0.6, 0.65)
+	_note.text = "Salvando..."
+	_asked = kind
+	_patience = ANSWER_TIME
+	if force or kind == ExitRules.LEAVE_DUNGEON:
+		leave.emit(kind)
+		return
+	_turn += 1
+	ModuleRegistry.get_module("save").save_now(_on_saved.bind(kind, _turn))
+
+
+## Uma resposta que chega depois da desistência não vale mais.
+func _on_saved(ok: bool, kind: String, turn: int) -> void:
+	if not busy or turn != _turn or is_queued_for_deletion():
+		return
+	if ok:
+		leave.emit(kind)
+	else:
+		save_failed(kind)
+
+
+## Sem resposta do anfitrião, a pessoa não fica presa no menu.
+func _process(delta: float) -> void:
+	if not busy or Transitions.busy:
+		return
+	_patience -= delta
+	if _patience <= 0.0:
+		if _asked == ExitRules.LEAVE_DUNGEON:
+			refused("O anfitrião não respondeu.")
+		else:
+			save_failed(_asked)
+
+
+## Não deu para salvar: a pessoa decide o que fazer.
+func save_failed(kind: String) -> void:
+	_wake()
+	_show(ConfirmBox.create(ExitRules.save_error()).on(_go.bind(kind), _back, _go.bind(kind, true)))
+
+
+## O anfitrião recusou a saída.
+func refused(reason: String) -> void:
+	_wake()
+	_back()
+	_note.text = reason
+
+
+func _wake() -> void:
+	busy = false
+	_window.modulate = Color.WHITE
+	_note.text = _state
+
+
+func _show(panel: Control) -> void:
+	page = panel
+	_window.hide()  # escondido, o foco do teclado não escapa para trás da tela
+	_base.add_child(panel)
+	if not panel is ConfirmBox:
+		panel.modulate.a = 0.0
+		panel.create_tween().tween_property(panel, "modulate:a", 1.0, MenuKit.TAB_TIME)
+
+
+func _back() -> void:
+	page = null
+	_window.show()
+	if _last != null:
+		_last.grab_focus()
+
+
+## Volta um passo: da tela para o menu, do menu para o jogo.
+func back() -> void:
+	if busy:
+		return
+	if page is ConfirmBox:
+		(page as ConfirmBox).cancel()
+	elif page != null:
+		page.call("close")
+	else:
+		close()
+
+
+func close() -> void:
+	if busy:
+		return
+	dismiss()
+
+
+## Fecha sem perguntar: o mundo mudou por baixo do menu.
+func dismiss() -> void:
+	if is_queued_for_deletion():
+		return
+	queue_free()
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if is_queued_for_deletion():
+		return
+	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("menu"):
+		get_viewport().set_input_as_handled()
+		back()

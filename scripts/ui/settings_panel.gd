@@ -1,0 +1,118 @@
+class_name SettingsPanel
+extends PagePanel
+## Módulo 09 — configurações por categoria. Cada linha muda uma preferência de
+## Settings, que grava sozinho. Uma preferência nova é uma linha em TABS.
+
+const ON_OFF := ["Desligado", "Ligado"]
+const PERCENTS := "%"
+## Categoria -> linhas [preferência, nome, como mostrar o valor]. O valor é uma
+## lista de textos, na ordem das opções, ou PERCENTS.
+const TABS := {
+	"Geral": [
+		["language", "Idioma", ["Português"]],
+		["fullscreen", "Tela cheia", ON_OFF],
+		["pause_on_leave", "Pausar ao minimizar", ON_OFF],
+	],
+	"Áudio": [
+		["master_volume", "Volume geral", PERCENTS],
+		["music_volume", "Música", PERCENTS],
+		["sfx_volume", "Efeitos", PERCENTS],
+		["muted", "Silenciar tudo", ON_OFF],
+	],
+	"Gráficos": [
+		["particles", "Partículas", ON_OFF],
+		["lights", "Iluminação", ON_OFF],
+		["fps_limit", "Quadros por segundo", ["30", "60", "Sem limite"]],
+	],
+	"Controles": [
+		["button_size", "Tamanho dos botões", PERCENTS],
+		["button_side", "Distância da borda", ["0", "1", "2", "3", "4", "5", "6"]],
+		["button_height", "Altura", ["0", "1", "2", "3", "4", "5", "6"]],
+		["button_opacity", "Opacidade", PERCENTS],
+	],
+	"Interface": [
+		["compact_hud", "HUD reduzida", ON_OFF],
+		["minimap", "Minimapa", ON_OFF],
+		["toast_size", "Tamanho dos alertas", ["Pequeno", "Médio", "Grande"]],
+	],
+}
+const NOTES := {
+	"Geral": "O jogo ainda só existe em português.",
+	"Áudio": "Os volumes valem para todos os sons do jogo.",
+	"Gráficos": "Em aparelhos mais simples, 30 quadros por segundo economizam bateria.",
+	"Controles": "Vale para os botões de toque da exploração.",
+	"Interface": "A HUD reduzida mostra só nome, vida e escudo.",
+}
+## Só fazem sentido em um tipo de aparelho.
+const DESKTOP_ONLY := ["fullscreen"]
+const MOBILE_ONLY := ["pause_on_leave"]
+
+var tab := "Geral"
+
+var _content: Control
+
+
+func refresh() -> void:
+	super()
+	MenuKit.text("Configurações", Rect2(16, 14, 300, 20), _page, 16, GOLD)
+	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page)
+	var x := 16
+	for id: String in TABS:
+		var b := MenuKit.button(id, Rect2(x, 48, id.length() * 12 + 28, 32), show_tab.bind(id), _page, null, id == tab)
+		if id == tab and is_inside_tree():
+			b.grab_focus()
+		x += id.length() * 12 + 32
+	_draw_rows()
+
+
+func show_tab(id: String) -> void:
+	if id == tab:
+		return
+	tab = id
+	refresh()
+	MenuKit.slide_in(_content, Vector2(12, 0), MenuKit.TAB_TIME)
+
+
+static func rows(id: String) -> Array:
+	var hidden := DESKTOP_ONLY if OS.has_feature("mobile") else MOBILE_ONLY
+	return TABS[id].filter(func(row: Array) -> bool: return row[0] not in hidden)
+
+
+func _draw_rows() -> void:
+	_content = Control.new()
+	_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_page.add_child(_content)
+	var y := 96
+	for row: Array in rows(tab):
+		var frame := Panel.new()
+		frame.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
+		frame.position = Vector2(16, y)
+		frame.size = Vector2(608, 48)
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_content.add_child(frame)
+		MenuKit.text(row[1], Rect2(32, y + 15, 280, 20), _content)
+		var shown := MenuKit.text(value_text(row), Rect2(380, y + 15, 180, 20), _content, 16, GOLD)
+		shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var fixed: bool = Settings.OPTIONS[row[0]][1].size() < 2
+		for step: int in [-1, 1]:
+			var b := MenuKit.button("", Rect2(338 if step < 0 else 562, y + 6, 40, 36), _turn.bind(row, step, shown), _content,
+				load("res://assets/ui/seta_%s.png" % ("esquerda" if step < 0 else "direita")))
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.disabled = fixed
+		y += 54
+	MenuKit.text(NOTES[tab], Rect2(20, 324, 600, 16), _content, 8, GOLD)
+
+
+static func value_text(row: Array) -> String:
+	var now: Variant = Settings.value(row[0])
+	if row[2] is String:
+		return "%d%%" % roundi(float(now) * 100.0)
+	return row[2][Settings.OPTIONS[row[0]][1].find(now)]
+
+
+## Chaves dão a volta; as outras param no fim da lista.
+func _turn(row: Array, step: int, shown: Label) -> void:
+	var choices: Array = Settings.OPTIONS[row[0]][1]
+	var at := choices.find(Settings.value(row[0])) + step
+	Settings.put(row[0], choices[posmod(at, choices.size()) if choices.size() == 2 else clampi(at, 0, choices.size() - 1)])
+	shown.text = value_text(row)

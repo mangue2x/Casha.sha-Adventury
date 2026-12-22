@@ -54,6 +54,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Mapa | Tocar no minimapa | M | |
+| Menu e voltar | Menu, ou Voltar no Android | Esc | Start |
 
 O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
@@ -140,7 +141,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.42.0 são 204 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.70.0 são 219 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -174,4 +175,5 @@ docs/                  documentação
 - [docs/CONTRACTS.md](docs/CONTRACTS.md): formatos de dados, IDs e saves
 - [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração
 - [docs/CELULAR.md](docs/CELULAR.md): instalação no iPhone e no Android
+- [docs/design/MENU.md](docs/design/MENU.md): menu, saídas e configurações
 - [docs/TESTING.md](docs/TESTING.md): testes feitos e pendentes

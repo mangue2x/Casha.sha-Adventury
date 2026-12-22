@@ -89,8 +89,8 @@ if __name__=='__main__':
     put('piratobas',bg.copy(),(0,0))
     bg.alpha_composite(logo,(154,27))
     layers.append(dict(file='logo.png',position=(154,27),size=(332,102),scale=0.25,frame=0))
-    for i,(id,label) in enumerate([('continuar','CONTINUAR'),('nova','NOVA AVENTURA'),('rede','WI-FI LOCAL'),('opcoes','OPÇÕES')]):
-        put(id,button(label,i==0),(232,145+36*i))
+    for i,(id,label) in enumerate([('continuar','CONTINUAR'),('nova','NOVA AVENTURA'),('campanhas','CAMPANHAS'),('rede','WI-FI LOCAL'),('configuracoes','CONFIGURAÇÕES'),('creditos','CRÉDITOS')]):
+        put(id,button(label,i==0),(140+184*(i%2),153+38*(i//2)))
     for k,xy in [(0,(255,288)),(2,(304,291)),(5,(352,287))]:
         bg.alpha_composite(spirit(k,0).resize((32,32),0),xy)
         layers.append(dict(file='../primordiais/'+['brask','','mossu','','','bluum'][k]+'.png',frame=0,frame_size=[16,16],scale=2,position=xy))

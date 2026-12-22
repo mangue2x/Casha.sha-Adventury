@@ -1,0 +1,339 @@
+extends TestCase
+## Módulo 09: menu de pausa, saídas e configurações. As saídas inteiras, com
+## telas de carregamento e dois jogos, ficam em res://tests/saidas.tscn.
+
+var _seq := 0
+
+
+func _mod(id: String) -> GameModule:
+	return ModuleRegistry.get_module(id)
+
+
+func _world() -> GameModule:
+	return _mod("world")
+
+
+func _root() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_child(-1)
+
+
+func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
+	_seq += 1
+	return GameSession.receive_remote_intent(Intent.make(type, pid, _seq, payload), pid)
+
+
+func _hero(pid: String, name: String) -> void:
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	_send(pid, "character.perform_ritual", {"name": name, "lineage": "crianca"})
+
+
+func _scene() -> Node:
+	var pid := GameSession.local_player_id
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
+	_mod("save").campaign = {"seed": 12, "participants": []}
+	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
+	_root().add_child(scene)
+	_mod("save").campaign = {}
+	scene._process(0.016)
+	return scene
+
+
+func _end(scene: Node) -> void:
+	scene.free()
+	_mod("character").unload_all()
+
+
+func _facts(place: String, role := "solo", friend := "") -> Dictionary:
+	var trip := {"name": "Ruínas da Fumaça", "floor": 2, "floors": 3, "time": 125.0, "rooms": 4, "done": false} if place == "masmorra" else {}
+	return {"place": place, "role": role, "friend": friend, "trip": trip}
+
+
+func test_exits_of_each_place() -> void:
+	for place: String in ["vila", "arredores", "woodlist_old_town"]:
+		check_eq(",".join(ExitRules.exits(_facts(place), false)), "mundo,titulo", place)
+	check_eq(",".join(ExitRules.exits(_facts("masmorra"), false)), "masmorra,mundo,titulo")
+	check_eq(",".join(ExitRules.exits(_facts("salao"), false)), "titulo")
+	check_eq(",".join(ExitRules.exits(_facts("vila"), true)), "mundo,titulo,jogo")
+	check("mapa" not in ExitRules.pages(_facts("salao")), "mapa no salão")
+	check("mapa" in ExitRules.pages(_facts("vila")), "sem mapa na vila")
+	check("perks" not in ExitRules.pages(_facts("vila")), "perks fora da masmorra")
+	check_eq("habilidades" in ExitRules.pages(_facts("vila")), ResourceLoader.exists(ExitRules.SKILLS))
+	check_eq("perks" in ExitRules.pages(_facts("masmorra")), ResourceLoader.exists(ExitRules.PERKS))
+	for id: String in ExitRules.LABELS:
+		check(ExitRules.icon(id) != null, "%s sem ícone" % id)
+
+
+func test_questions_tell_the_consequences() -> void:
+	var q := ExitRules.question("masmorra", _facts("masmorra"))
+	for part: String in ["Ruínas da Fumaça", "andar 2 de 3", "2:05", "Salas concluídas: 4", "perks"]:
+		check(part in q.text, "faltou %s em: %s" % [part, q.text])
+	check_eq(q.title, "Abandonar a masmorra?")
+	check("Tonha" in ExitRules.question("masmorra", _facts("masmorra", "anfitriao", "Tonha")).text, "não diz que o grupo sai junto")
+	q = ExitRules.question("titulo", _facts("vila", "anfitriao", "Tonha"))
+	check_eq(q.title, "Encerrar sessão cooperativa?")
+	check("Tonha será desconectado" in q.text, q.text)
+	q = ExitRules.question("titulo", _facts("vila", "convidado", "Zefa"))
+	check("A partida de Zefa continua" in q.text, q.text)
+	check("perks se perdem" in ExitRules.question("mundo", _facts("masmorra")).text, "sem aviso da masmorra")
+	check("perks" not in ExitRules.question("mundo", _facts("vila")).text, "aviso de masmorra na vila")
+
+
+func test_every_question_fits_the_screen() -> void:
+	for place: String in ExitRules.EXITS:
+		for role: Array in [["solo", ""], ["anfitriao", "Nome Bem Comprido"], ["convidado", "Nome Bem Comprido"]]:
+			for kind: String in ExitRules.exits(_facts(place, role[0], role[1]), true):
+				var box := ConfirmBox.create(ExitRules.question(kind, _facts(place, role[0], role[1])))
+				_root().add_child(box)
+				var extent := (box.get_node("Janela") as Control).get_combined_minimum_size()
+				check(extent.x <= 640 and extent.y <= 350, "%s em %s: %s" % [kind, place, extent])
+				box.free()
+
+
+func test_box_answers_once_and_starts_on_cancel() -> void:
+	var heard := []
+	var box := ConfirmBox.create({"title": "Sair?", "text": "Fim."}).on(heard.append.bind("sim"), heard.append.bind("não"))
+	_root().add_child(box)
+	check((box.find_child("Cancelar", true, false) as Button).has_focus(), "o foco não está em Cancelar")
+	box.confirm()
+	box.confirm()
+	box.cancel()
+	check_eq(heard, ["sim"])
+
+
+func test_menu_pauses_solo_and_blocks_commands() -> void:
+	var scene := _scene()
+	var pid := GameSession.local_player_id
+	scene.open_menu()
+	var menu: GameMenu = scene.menu
+	check(menu != null and not scene._touch.visible and not scene.minimap.visible, "menu não abriu")
+	scene.open_menu()
+	check(scene.menu == menu, "abriu dois menus")
+	var before: Vector2 = _world().actor(pid).position
+	Input.action_press("move_down")
+	Input.action_press("dodge")
+	for i in 10:
+		scene._process(0.05)
+	Input.action_release("move_down")
+	Input.action_release("dodge")
+	check_eq(_world().actor(pid).position, before, "andou")
+	check(not _world().is_dodging(pid), "esquivou")
+	scene.open_inventory()
+	check(scene.inventory == null, "abriu a bolsa por baixo do menu")
+	menu.back()
+	check(scene.menu == null and scene._touch.visible and scene.minimap.visible, "não voltou ao jogo")
+	_end(scene)
+
+
+func test_menu_pages_return_to_the_menu() -> void:
+	var scene := _scene()
+	scene.open_menu()
+	var menu: GameMenu = scene.menu
+	for id: String in ExitRules.pages(_facts("vila")):
+		if id == "continuar":
+			continue
+		menu.open(id)
+		var page := menu.page
+		check(page != null, "%s não abriu" % id)
+		menu.open("ficha")
+		check(menu.page == page, "duas telas ao mesmo tempo")
+		menu.back()
+		check(menu.page == null and scene.menu == menu, "%s não voltou ao menu" % id)
+	menu.ask("masmorra")
+	check(menu.page == null, "sair da masmorra fora dela")
+	menu.open("continuar")
+	check(scene.menu == null, "continuar não fechou")
+	_end(scene)
+
+
+func test_buttons_never_overlap() -> void:
+	var scene := _scene()
+	var keys := ["button_size", "button_side", "button_height", "minimap"]
+	var before := keys.map(func(key: String) -> Variant: return Settings.value(key))
+	var view: Rect2 = scene.get_viewport_rect()
+	for size: float in [0.8, 1.0, 1.2]:
+		for shift: int in [0, 60]:
+			for mini: bool in [true, false]:
+				for i in 4:
+					Settings.put(keys[i], [size, shift, shift, mini][i])
+				check_eq(scene.minimap.visible, mini)
+				var used: Array[Rect2] = []
+				if mini:
+					used.append(Rect2(scene.minimap.position, scene.minimap.size))
+				for b: TouchScreenButton in scene._touch.get_children():
+					var area := Rect2(b.position, b.texture_normal.get_size() * b.scale)
+					for other in used:
+						check(not area.intersects(other), "%s %s cobre %s (%s %s %s)" % [b.action, area, other, size, shift, mini])
+					used.append(area)
+					check(view.encloses(area), "%s fora da tela" % b.action)
+				for pad: Array in scene._pads:
+					check(pad[0].position.x >= view.size.x * 0.5, "%s em cima do analógico" % pad[0].action)
+	for i in 4:
+		Settings.put(keys[i], before[i])
+	_end(scene)
+
+
+func test_abandon_keeps_items_and_shows_the_summary() -> void:
+	var scene := _scene()
+	var pid := GameSession.local_player_id
+	_mod("character").sheet(pid).progression.coins = 7
+	_mod("alchemy").add_item(pid, DataRegistry.list_ids("ingredients")[0], 2)
+	check_eq(GameSession.submit_intent("world.abandon", {"seed": _world().map_seed}).get("error"), "not_in_dungeon")
+	_world().start_expedition("ruinas_fumaca", 7)
+	scene._process(0.016)
+	_mod("combat").blessings.picks.append([DataRegistry.list_ids("blessings")[0], "comum"])
+	for i in 5:
+		_world().tick(0.1)
+	check(_world().trip().time > 0.4, "o tempo não corre")
+	var before := JSON.stringify(_mod("character").sheet(pid))
+	check_eq(GameSession.submit_intent("world.abandon", {"seed": 1}).get("error"), "old_area", "aceitou pedido atrasado")
+	check(_world().map is DungeonMap, "saiu com pedido inválido")
+	scene.open_menu()
+	scene.menu.ask("masmorra")
+	(scene.menu.page as ConfirmBox).confirm()
+	check_eq(_world().map.area, "vila")
+	check_eq(_world().interrupted.get("name"), "Ruínas da Fumaça")
+	scene._process(0.016)
+	check(scene.results_panel != null and scene.menu == null, "sem a tela de resultado")
+	check(_mod("combat").blessings.picks.is_empty(), "as perks não acabaram")
+	scene._process(0.016)
+	check(scene._drawn_map is DungeonMap, "não esperou o jogador")
+	check_eq(JSON.stringify(_mod("character").sheet(pid)), before, "mudou a ficha")
+	scene.results_panel.close()
+	scene._process(0.016)
+	check(scene.results_panel == null and scene._drawn_map == _world().map, "não chegou à vila")
+	_world().travel_to("arredores")
+	check(_world().interrupted.is_empty(), "o resumo não acabou")
+	_end(scene)
+
+
+func test_finished_expedition_is_not_interrupted() -> void:
+	var scene := _scene()
+	_world().start_expedition("ruinas_fumaca", 7)
+	_world()._open_floor("ruinas_fumaca", 3)
+	for room in (_world().map as DungeonMap).rooms:
+		if room.kind == "chefe":
+			_world().map.open_room(room)
+	check(_world().trip().done, "chefe vencido e não concluída")
+	check(GameSession.submit_intent("world.abandon", {"seed": _world().map_seed}).ok, "não saiu")
+	check(_world().interrupted.is_empty(), "expedição concluída virou interrompida")
+	_end(scene)
+
+
+func test_friend_abandons_for_the_group() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var host := GameSession.local_player_id
+	var friend := Ids.new_id(Ids.PREFIX_PLAYER)
+	_hero(host, "Zefa")
+	_hero(friend, "Tonha")
+	_world().enter_village(host, "ludegreens", 12)
+	check_eq(_send(friend, "world.abandon", {"seed": 12}).get("error"), "not_in_world")
+	_world().add_actor(friend)
+	_world().start_expedition("ruinas_fumaca", 7)
+	for bad: Variant in [null, "7", 1.5, 3]:
+		check(not _send(friend, "world.abandon", {"seed": bad}).ok, "aceitou %s" % bad)
+	_world().set_frozen(friend, true)
+	check_eq(_send(friend, "world.abandon", {"seed": _world().map_seed}).get("error"), "down")
+	_world().set_frozen(friend, false)
+	check(_send(friend, "world.abandon", {"seed": _world().map_seed}).ok, "amigo não conseguiu")
+	check_eq(_world().map.area, "vila")
+	check_eq(_world().player_ids().size(), 2, "alguém ficou")
+	check_eq(_world().net_area().interrupted.get("floors"), 3, "o amigo não recebe o resumo")
+	_world().leave()
+	_mod("character").unload_all()
+
+
+func _open_menu(kinds: Array) -> GameMenu:
+	var menu := GameMenu.create(_facts.bind("vila"))
+	menu.leave.connect(func(kind: String) -> void: kinds.append(kind))
+	_root().add_child(menu)
+	return menu
+
+
+func test_save_error_lets_the_player_choose() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var save := _mod("save")
+	var kinds := []
+	var menu := _open_menu(kinds)
+	# No lugar da pasta da campanha há um arquivo: não dá para gravar.
+	var cid := Ids.new_id(Ids.PREFIX_CAMPAIGN)
+	var dir := Schema.campaign_dir(cid)
+	DirAccess.make_dir_recursive_absolute(dir.get_base_dir())
+	FileAccess.open(dir, FileAccess.WRITE).store_string("ocupado")
+	save.campaign = Schema.new_campaign_save(cid, 12, GameSession.local_player_id)
+	menu.ask("mundo")
+	(menu.page as ConfirmBox).confirm()
+	check(kinds.is_empty(), "saiu sem salvar e sem perguntar")
+	check(menu.page is ConfirmBox and menu.page.find_child("Outro", true, false) != null, "sem a caixa de erro")
+	(menu.page as ConfirmBox).cancel()
+	check(menu.page == null and not menu.busy, "não voltou ao menu")
+	menu.ask("mundo")
+	(menu.page as ConfirmBox).confirm()
+	(menu.page.find_child("Outro", true, false) as Button).pressed.emit()
+	check_eq(kinds, ["mundo"], "sair sem salvar")
+	menu.free()
+	save.campaign = {}
+	DirAccess.remove_absolute(dir)
+
+
+func test_menu_gives_up_waiting_for_the_host() -> void:
+	var menu := _open_menu([])
+	menu._go("masmorra")
+	menu.back()
+	check(menu.busy, "fechou no meio da saída")
+	menu._process(GameMenu.ANSWER_TIME + 1.0)
+	check(not menu.busy and menu.page == null, "ficou preso esperando")
+	menu.free()
+
+
+func test_settings_validate_and_persist() -> void:
+	var before: Variant = Settings.value("button_size")
+	check_eq(Settings.accept("button_size", 99), 1.0)
+	check_eq(Settings.accept("muted", "sim"), false)
+	check_eq(Settings.accept("fps_limit", 30.0), 30)
+	check_eq(Settings.accept("language", null), "pt_BR")
+	Settings.put("button_size", 1.2)
+	check_eq(Settings.flush(), OK)
+	var r := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
+	check_eq(r.data.player_id, GameSession.local_player_id, "o perfil perdeu o jogador")
+	Settings.reload()
+	check_eq(Settings.value("button_size"), 1.2, "não guardou")
+	Settings.put("button_size", before)
+	Settings.flush()
+
+
+func test_settings_page_shows_every_option() -> void:
+	var shown := []
+	for tab: String in SettingsPanel.TABS:
+		for row: Array in SettingsPanel.TABS[tab]:
+			shown.append(row[0])
+			check(SettingsPanel.value_text(row) != "", "%s sem valor" % row[0])
+			if row[2] is Array:
+				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
+	var all := Settings.OPTIONS.keys()
+	shown.sort()
+	all.sort()
+	check_eq(shown, all)
+	var panel := SettingsPanel.new()
+	_root().add_child(panel)
+	for tab: String in SettingsPanel.TABS:
+		panel.show_tab(tab)
+	panel.free()
+
+
+func test_settings_change_the_scene() -> void:
+	var scene := _scene()
+	for key: String in ["compact_hud", "lights", "particles"]:
+		var before: Variant = Settings.value(key)
+		Settings.put(key, not before)
+		if key == "compact_hud":
+			check_eq(scene._xp_bar.visible, before, key)
+		else:
+			var group: String = Glow.GROUP if key == "lights" else scene.PARTICLES
+			var nodes: Array = scene.get_tree().get_nodes_in_group(group)
+			check(not nodes.is_empty(), "nada em " + group)
+			for s: Node in nodes:
+				check_eq(s.visible, not before, key)
+		Settings.put(key, before)
+	_end(scene)

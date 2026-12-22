@@ -170,6 +170,8 @@ func _show_fact(fact: Dictionary) -> void:
 
 
 func _effect(texture: Texture2D, pos: Vector2) -> void:
+	if not Settings.value("particles"):
+		return
 	var s := Sprite2D.new()
 	s.texture = texture
 	s.hframes = 4
