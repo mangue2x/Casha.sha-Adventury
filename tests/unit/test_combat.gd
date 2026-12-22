@@ -234,6 +234,7 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 		GameSession.submit_intent("combat.equip", {"weapon": w, "slot": 0})
 		_combat().spawn_enemy("morcego", _world().actor(pid).position + Vector2(-20, 0))
 		for i in 60:
+			_combat().player(pid).grace = 1.0  # quem cai no mesmo instante do golpe solta a arma
 			scene._process(0.05)
 			if _combat().player(pid).since_attack == 0.0:
 				check(scene._player.held.visible, "arma invisível no ataque")
