@@ -2,6 +2,22 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.103.0 — Igarasselva cresce
+
+- O mapa de Igarasselva passa de 32x20 para 96x64 células. A vila antiga continua igual, no centro de baixo, com os quatro lugares e a trilha da mata.
+- Noroeste: duas cachoeiras ligadas por pontes e uma gruta atrás da água. O som da água aumenta perto dela.
+- Oeste: acampamento com barracas, fogueira e tocos para sentar.
+- Sudoeste: baú escondido na árvore ancestral. O Caramelo fareja, ou basta seguir os cogumelos acesos.
+- Nordeste: nas passarelas, os macacos ensinam o sinal do pulo. O círculo enche, e só então eles caem. Ali ninguém se machuca.
+- Sudeste: a lagoa cresceu e tem um santuário, com pedras para chegar dos dois lados.
+- Norte: três arcos de pedra levam ao portal 01. Ele leva quem já venceu o Mago até a entrada da masmorra. Quem ainda não venceu continua indo pela trilha da mata.
+- Os lugares aparecem no mapa depois de descobertos.
+- Vila Inicial: as três torres deram lugar às passagens da Gosma, dos Fios e da Fumaça, que levam à entrada das ruínas. Os ids e a missão Bom Dia, Vila continuam valendo.
+- Fichas antigas voltam ao mesmo ponto da vila, e o que já tinha sido explorado continua conhecido.
+- O terreno é editável em `tools/sprites/gen_mapa_igarasselva.py`.
+- `PROTOCOL_VERSION` 23: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `location.map` e `explored.mapa` são opcionais.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.102.0 — Igarasselva por dentro
 
 - Os quatro lugares de Igarasselva abrem: terminal, refúgio da Jurema, feira coberta e Arcade.

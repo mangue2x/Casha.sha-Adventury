@@ -104,7 +104,7 @@ Os desbloqueios ficam no diário do personagem e não mudam o formato do save. Q
 | Ordem das regiões | o GDD diz que a ordem não impede explorar; o pedido bloqueia por progresso | **bloqueio**, com volta livre ao que já abriu |
 | Onde fica o desbloqueio | o GDD salva na campanha; o pedido diz por personagem | **por personagem**; a exploração do mapa continua na campanha |
 | Igarasselva | não está no GDD; veio no pacote e no resumo de 22/12/2026 | **segunda parada**, logo depois da Vila Inicial, sem tirar nenhuma região aprovada |
-| As três torres | o pedido diz para não adicionar de novo; elas estão na vila desde a v0.23.0, a pedido | **ficam como estão**; nada foi removido |
+| As três torres | o pedido diz para não adicionar de novo; elas estavam na vila desde a v0.23.0 | desde a v0.103.0 são **três passagens temáticas** para as ruínas, com os mesmos ids; a missão Bom Dia, Vila continua valendo |
 | Woodlist Old Town | é a vila central no pedido, mas não está na lista de regiões do GDD | entra como centro, sem estrelas e sem chefe, como na prévia de destinos |
 | Distribuição das armas | o texto do pacote fala em 225 armas e 50 até o Mago; o jogo tem 191 já distribuídas | resumo de 22/12/2026: 30 na região inicial, mais 20 em Igarasselva e 175 guardadas. Feito na v0.100.0: 30 e 20 liberadas; das 191 do jogo, 141 reservadas (34 do pacote ainda não existem aqui) |
 | Pets e Primordiais | são dois sistemas de companheiro, e os dois falam em um ativo | ❓ decidir na etapa dos pets: vaga única ou uma para cada |

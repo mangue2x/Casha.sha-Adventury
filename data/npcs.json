@@ -100,7 +100,7 @@
               "goto": "vila"
             },
             {
-              "text": "E essas três torres?",
+              "text": "E essas três passagens?",
               "goto": "torres"
             },
             {
@@ -209,7 +209,7 @@
           ]
         },
         "missao_nova_boas_vindas": {
-          "text": "Quer conhecer {regiao}? Então passe na porta das três torres e dê bom dia ao Ferreiro, ao Alquimista, ao Mercador e ao Pescador. Depois me conte.",
+          "text": "Quer conhecer {regiao}? Então passe nas três passagens antigas e dê bom dia ao Ferreiro, ao Alquimista, ao Mercador e ao Pescador. Depois me conte.",
           "options": [
             {
               "text": "Combinado.",
@@ -227,7 +227,7 @@
           ]
         },
         "missao_torres": {
-          "text": "Já viu as três torres? Chegue até a porta de cada uma. Uma tem hera, uma brilha e a outra é um farol.",
+          "text": "Já viu as três passagens? Chegue até cada uma. Uma tem cipó e gosma, uma tem fios roxos e a outra solta fumaça.",
           "options": [
             {
               "text": "Tenho umas perguntas.",
@@ -253,7 +253,7 @@
           ]
         },
         "missao_relato": {
-          "text": "E então? Viu as torres, falou com todo mundo e ninguém correu. Já é mais que muita visita.",
+          "text": "E então? Viu as passagens, falou com todo mundo e ninguém correu. Já é mais que muita visita.",
           "options": [
             {
               "text": "Gostei da vila.",

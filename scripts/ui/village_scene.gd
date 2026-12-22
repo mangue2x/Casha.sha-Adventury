@@ -21,6 +21,11 @@ const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty"
 	"too_many_effects": "Só dois elixires por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
+const WATER_SOUND := preload("res://assets/audio/cachoeira.wav")
+const WATER_REACH := 420.0  # pixels
+## Peças que acendem: centro da luz, cor e alcance.
+const PIECE_LIGHTS := {"cogumelo": [Vector2(20, 12), Color("e07bff"), 34.0], "cristal": [Vector2(16, 16), Color("b98cff"), 44.0],
+	"fogueira": [Vector2(22, 20), Color("ff9a4a"), 72.0]}
 const TRIP_ERRORS := {"host_only": "Quem escolhe o destino é o anfitrião.", "too_far": "Chegue mais perto do ônibus.",
 	"busy": "Ainda falta gente responder.", "not_enough_coins": "Faltam moedas para a passagem.", "down": "Levante seu aliado antes de embarcar."}
 const DRIVER_CALL := 7.0  # segundos entre um chamado e outro de Seu Silvestre
@@ -44,6 +49,10 @@ const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
 const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
 const PARTICLES := "particulas"
 
+var _access := ""  # expedição escolhida num acesso da vila, até o grupo chegar às ruínas
+var _falls: Array[Vector2] = []  # pés das cachoeiras do mapa
+var _water: AudioStreamPlayer = null
+var _lesson: MonkeyLesson = null
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
@@ -393,6 +402,10 @@ func _process(delta: float) -> void:
 	if _world.map.exits.size() != _drawn_exits:
 		_build_stage()  # uma saída nova no mesmo mapa
 	_track_room()
+	_follow_access()
+	if _lesson != null:
+		_lesson.update(delta, _world.actor(_pid).get("position", Vector2.INF))
+	_sound_water()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
@@ -705,6 +718,9 @@ func enter_place(id: String) -> void:
 	if place.kind == IslandMap.DOOR:
 		_travel("arredores")
 		return
+	if place.kind == _world.ACCESS:
+		_open_access(place.expedition)
+		return
 	if DataRegistry.has_def("rooms", id):
 		open_room(id)
 		return
@@ -860,13 +876,42 @@ func _travel(to: String) -> void:
 			toast("Levante seu aliado antes de descer."))
 
 
+## Todo acesso temático passa por aqui, só com o id da expedição. O grupo vai até
+## a entrada das ruínas, e a escolha abre lá já nela.
+func _open_access(expedition: String) -> void:
+	var place := DataRegistry.get_def("places", _world.near_place(_pid))
+	var leave := ["Sair", _close_dialogue]
+	if not place.get("after", false):
+		_open_panel(place.name, place.text, [["Ir até as ruínas", _take_access.bind(expedition)], leave])
+	elif _quests.expeditions_done(_pid, expedition) > 0:
+		_open_panel(place.name, place.open_text, [["Atravessar", _take_access.bind(expedition)], leave])
+	else:
+		_open_panel(place.name, place.text, [leave])
+
+
+func _take_access(expedition: String) -> void:
+	_close_dialogue()
+	GameSession.request("world.access", {"id": expedition}, func(r: Dictionary) -> void:
+		if r.ok:
+			_access = expedition)
+
+
+func _follow_access() -> void:
+	if _access == "" or _is_busy() or _world.waiting() or Transitions.busy:
+		return
+	var expedition := _access
+	_access = ""
+	if _world.near_exit(_pid) == "masmorra":
+		_show_expeditions(expedition)
+
+
 ## O andar atual, se o grupo estiver em uma expedição.
 func _expedition() -> DungeonMap:
 	var dungeon := _world.map as DungeonMap
 	return dungeon if dungeon != null and dungeon.expedition != "" else null
 
 
-func _show_expeditions() -> void:
+func _show_expeditions(first := "") -> void:
 	_close_dialogue()
 	_hint.text = ""
 	_touch.hide()
@@ -875,6 +920,7 @@ func _show_expeditions() -> void:
 	panel.chosen.connect(func(id: String) -> void:
 		_close_dialogue()
 		GameSession.request("world.expedition", {"id": id}))
+	panel.selected = first
 	_hud.add_child(panel)
 	dialogue = panel
 
@@ -1681,13 +1727,21 @@ func _build_village() -> void:
 
 ## Peças soltas de uma vila de desenho pronto, na posição exata delas.
 func _build_island(folder: String) -> void:
+	_falls.clear()
+	_lesson = null
 	for piece in (_world.map as IslandMap).pieces:
 		if piece.art == IslandMap.ARCH:
 			continue  # o arco é a própria entrada, animada
 		var s := Sprite2D.new()
 		s.texture = load(folder + piece.art + ".png")
 		s.centered = false
-		var flat: bool = IslandMap.BRIDGES.has(piece.art)
+		var flat: bool = piece.art in IslandMap.FLAT
+		var moving: Array = IslandMap.MOVING.get(piece.art, [1, 0])
+		s.hframes = moving[0]
+		if moving[1] > 0:
+			_animated.append([s, moving[0], moving[1]])
+		if str(piece.art).begins_with("cachoeira"):
+			_falls.append(piece.position + Vector2(s.texture.get_width() / 8.0, s.texture.get_height()))
 		s.offset = Vector2.ZERO if flat else Vector2(0, -s.texture.get_height())
 		s.position = piece.position - s.offset
 		(_stage if flat else _objects).add_child(s)
@@ -1697,6 +1751,41 @@ func _build_island(folder: String) -> void:
 			_buildings.append(s)
 		elif piece.art == "poste":
 			Glow.add(s, Vector2(16, 14.0 - s.texture.get_height()))
+		elif PIECE_LIGHTS.has(piece.art):
+			var light: Array = PIECE_LIGHTS[piece.art]
+			Glow.add(s, light[0] - Vector2(0, s.texture.get_height()), light[1], light[2])
+	for light: Array in (_world.map as IslandMap).lights:
+		var lamp := Node2D.new()
+		lamp.position = Vector2(light[0], light[1])
+		_objects.add_child(lamp)
+		Glow.add(lamp, Vector2.ZERO, Color(str(light[2])), float(light[3]))
+	if _world.map.area == "vila":
+		_lesson = MonkeyLesson.create(_stage, _objects, toast)
+
+
+## A água avisa da gruta: quanto mais perto das cachoeiras, mais alto.
+func _sound_water() -> void:
+	if _falls.is_empty() or inventory != null:
+		if _water != null:
+			_water.stop()
+		return
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.INF)
+	var near := INF
+	for fall in _falls:
+		near = minf(near, me.distance_to(fall))
+	if _water == null:
+		_water = AudioStreamPlayer.new()
+		var sound: AudioStreamWAV = WATER_SOUND.duplicate()
+		sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		sound.loop_end = int(sound.get_length() * sound.mix_rate)
+		_water.stream = sound
+		add_child(_water)
+	if near > WATER_REACH:
+		_water.stop()
+		return
+	_water.volume_db = lerpf(-8.0, -38.0, near / WATER_REACH)
+	if not _water.playing:
+		_water.play()
 
 
 func _loose(art: String, frames: int) -> Sprite2D:

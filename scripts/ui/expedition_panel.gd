@@ -26,7 +26,7 @@ func _ready() -> void:
 	add_child(_page)
 	resized.connect(_center)
 	_center()
-	select(_here[0].id)
+	select(selected if _here.any(func(d: Dictionary) -> bool: return d.id == selected) else _here[0].id)
 
 
 ## A página tem 640x360; em telas mais largas ela fica no centro.

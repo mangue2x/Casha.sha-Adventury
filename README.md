@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.102.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.103.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -101,7 +101,7 @@ para 1 coração.
   andar, guardam o Obelisco Rabugento da campanha.
 - **Perks:** a cada dois andares o grupo escolhe um de três elixires mágicos, com bônus que
   duram até o fim da expedição. São 86 perks, algumas com penalidade.
-- **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. A
+- **Vila:** praça, três passagens para as ruínas, oficinas, casas e lago, com moradores e bonecos de treino. A
   ferraria e o armazém estão abertos; as torres e o mercado, ainda não.
 - **Ferraria:** comprar, fabricar, fundir, vender, reparar e desmontar armas, com o minigame da forja.
 - **Evoluir Habilidades:** doze aprimoramentos permanentes, com um ponto a cada cinco níveis.
@@ -156,7 +156,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.102.0 são 430 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.103.0 são 441 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
