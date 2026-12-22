@@ -54,6 +54,15 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 21: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; a ficha ganhou `home`, opcional.
 - Provisórios: preços da mercearia, encomendas e limite do baú. Ainda não foi testado em celular nem em dois aparelhos.
 
+## v0.100.2 — Caranguejo na logo
+
+- O caranguejo é o novo ícone do jogo no Windows, no Android e no iPhone. No Windows ele aparece no executável, na janela e na barra de tarefas.
+- A tela de abertura mostra o caranguejo sobre fundo roxo, no lugar da marca do Godot.
+- No menu principal ele fica ao lado dos botões, respirando e balançando de leve. O título com o nome do jogo continua igual.
+- Os arquivos saem de `art/logo_original.png` com `python tools/sprites/gen_logo.py`.
+- `PROTOCOL_VERSION` e fichas não mudam.
+- Conferido num executável do Windows. Os ícones do Android e do iPhone ainda não foram vistos num aparelho.
+
 ## v0.100.1 — Primeira arma de Invocador e Engenheiro
 
 - Cristal Rachado (nível 3) e Chave Inglesa do Mecânico (nível 5) entram na ferraria da Vila Inicial, para Invocador e Engenheiro terem arma da própria classe desde o começo.
