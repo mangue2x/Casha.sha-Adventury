@@ -906,7 +906,7 @@ func _reward_kill(pid: String, pos: Vector2) -> void:
 
 func _hurt_player(pid: String, e_level: int, base_damage: float, element: String) -> void:
 	var p: Dictionary = _players.get(pid, {})
-	if p.is_empty() or p.down or p.grace > 0.0:
+	if p.is_empty() or p.down or p.grace > 0.0 or _indoors(pid):
 		return
 	var safe: float = float(_rules().hurt_grace_s) + _character().trait_of(pid, "hurt_grace_s")
 	var pos: Vector2 = _world().actor(pid).position
@@ -979,12 +979,17 @@ func _set_state(e: Dictionary, state: State, time := 0.0) -> void:
 	e.span = time  # quanto dura: a animação e o aviso no chão se guiam por ele
 
 
+## Quem está dentro de um cômodo não é visto nem ferido por quem ficou na rua.
+func _indoors(pid: String) -> bool:
+	return ModuleRegistry.get_module("scenery").inside.has(pid)
+
+
 ## Jogador de pé mais próximo: {id, pos, distance}. Vazio se não houver.
 func _nearest_player(pos: Vector2) -> Dictionary:
 	var best := {}
 	for pid: String in _players:
 		var a: Dictionary = _world().actor(pid)
-		if _players[pid].down or _players[pid].mist_left > 0.0 or a.is_empty():
+		if _players[pid].down or _players[pid].mist_left > 0.0 or a.is_empty() or _indoors(pid):
 			continue
 		var distance := pos.distance_to(a.position)
 		if best.is_empty() or distance < best.distance:
@@ -1013,7 +1018,7 @@ func _foe_of(e: Dictionary) -> Dictionary:
 		return best
 	for pid: String in _players:
 		var pos: Vector2 = _world().actor(pid).get("position", Vector2.INF)
-		if not _players[pid].down and _players[pid].mist_left <= 0.0 and _character().trait_of(pid, "hunted") > 0.0 \
+		if not _players[pid].down and _players[pid].mist_left <= 0.0 and not _indoors(pid) and _character().trait_of(pid, "hunted") > 0.0 \
 				and e.pos.distance_to(pos) <= _sight(e, pid) and _map.has_sight(e.pos, pos):
 			return {"id": pid, "pos": pos, "distance": e.pos.distance_to(pos)}
 	return best

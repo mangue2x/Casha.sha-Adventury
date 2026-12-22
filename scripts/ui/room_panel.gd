@@ -53,6 +53,8 @@ func _ready() -> void:
 		_music.bus = "Musica"
 		add_child(_music)
 		_music.play()
+	if room.get("chime", false):
+		add_child(BoraPanel.chime())
 
 
 func refresh() -> void:
@@ -115,7 +117,9 @@ func _piece(item: Dictionary) -> Node2D:
 		s.vframes = int(item.grid[1])
 		s.frame = int(item.frame)
 	s.offset = Vector2(0, -s.texture.get_height() / float(s.vframes) / 2.0)
-	s.position = at
+	var lift := float(item.get("lift", 0))  # peça alta: ordena por uma linha acima da base
+	s.position = at - Vector2(0, lift)
+	s.offset.y += lift
 	_stage.add_child(s)
 	if item.kind == "maquina":
 		var cup := Sprite2D.new()  # medalha que o jogador já tem nesta máquina
@@ -302,6 +306,8 @@ func near_piece() -> Dictionary:
 	var best := {}
 	var reach := REACH
 	for p in _pieces:
+		if p.item.kind == "movel":
+			continue
 		var distance := me.distance_to(_inside(Vector2(p.item.at[0], p.item.at[1])))
 		if distance <= reach:
 			best = p
@@ -322,6 +328,8 @@ func _gui_input(event: InputEvent) -> void:
 	_tapped = {}
 	for p in _pieces:
 		var at := Vector2(p.item.at[0], p.item.at[1])
+		if p.item.kind == "movel":
+			continue
 		if Rect2(at + Vector2(-17, -44), Vector2(34, 48)).has_point(point):
 			_tapped = p
 			_goal = _inside(at + Vector2(0, 2))
@@ -338,6 +346,10 @@ func use(piece: Dictionary) -> void:
 			_open(ArcadeGamePanel.create(item.game))
 		"recordes", "trofeus":
 			_open(ArcadeBoard.create("Recordes" if item.kind == "recordes" else "Conquistas"))
+		"vendedor":
+			_open(BoraPanel.create(item.seller))
+		"saida":
+			leave()
 		"cama":
 			if _scenery.guests(_pid, place_id).any(func(pid: String) -> bool: return _scenery.inside[pid].lying):
 				say("Já tem gente nesta cama.")

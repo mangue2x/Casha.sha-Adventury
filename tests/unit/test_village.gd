@@ -43,7 +43,7 @@ func test_everything_is_reachable() -> void:
 			var where := "%s seed %d: " % [region, s]
 			for t: Vector2i in [VillageMap.PORTAL_CELL + Vector2i.DOWN, VillageMap.GATE_CELL, VillageMap.PIER.position]:
 				check(seen.has(t), where + "%s inalcançável" % t)
-			check_eq(m.places.size(), VillageMap.places_of(region).size())
+			check_eq(m.places.size(), VillageMap.places_of(region).size() + 1)  # e o Bora Bora
 			for id: String in m.places:
 				check(seen.has(m.places[id]), where + "porta de %s inalcançável" % id)
 			for npc: String in m.npcs:

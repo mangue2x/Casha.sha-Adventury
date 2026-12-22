@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.161.0 — Bora Bora, Ronaldo e Cleitinho
+
+- Todo mapa aberto tem um Bora Bora: as vilas, os arredores, Igarasselva e a trilha da mata. A placa traz um aratu vermelho entre dois B, e o telhado muda com o lugar: palha, folhas ou cobre. Onde o bar não cabe, entra um quiosque.
+- O salão tem saída à vista, balcão em L e varanda. Entrar toca duas notas, e só quem entra muda de tela.
+- Ronaldo traz 12 selos comuns, incomuns e raros. Cleitinho tem 4 épicos e 1 lendário, que só ele vende. O saldo aparece antes da prateleira, e a compra pede confirmação.
+- Cada compra vale 3 cargas. A remessa muda depois de uma expedição concluída, nunca pelo relógio. Sair, voltar ou fechar o jogo não repõe o que acabou, e um rótulo só volta depois que a fila inteira passou.
+- No cooperativo o estoque é um só, guardado por quem criou a partida: de dois pedidos pela última unidade, só o primeiro paga. Pedido repetido não cobra de novo.
+- Quem está dentro de um cômodo não é visto nem ferido pelas criaturas da rua.
+- O lugar do bar nos mapas fixos fica em `data/bars.json`; os vendedores, em `data/sellers.json`. Um mapa novo ganha o bar sozinho.
+- `PROTOCOL_VERSION` 61, com `bora.visit`, `bora.buy` e `bora.leave`. O formato do save continua 3: o estoque fica em `world_changes.bora`.
+- Limitações: José Delivery chega na próxima versão. Não foi testado em celular.
+
 ## v0.160.0 — Selos no lugar das poções
 
 - As poções viraram 95 selos de coleção. Cada rótulo leva a receita de uma poção antiga, com o mesmo efeito, a mesma duração e a mesma recarga. Os 22 épicos e lendários mudam só o visual: raridade e preço nunca dão mais força.

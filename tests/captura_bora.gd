@@ -20,6 +20,7 @@ func _ready() -> void:
 	add_child(scene)
 	await _shot("hud")
 	await _seals(scene, pid)
+	await _bar(scene, pid)
 	get_tree().quit()
 
 
@@ -37,6 +38,33 @@ func _seals(scene: Node, pid: String) -> void:
 	scene.inventory.label_id = "selo_45"
 	scene.inventory.refresh()
 	await _shot("album_detalhe")
+	scene.inventory.close()
+
+
+func _bar(scene: Node, pid: String) -> void:
+	var world := ModuleRegistry.get_module("world")
+	ModuleRegistry.get_module("character").sheet(pid).progression["coins"] = 90
+	for stop: Array in [["ardor", "vila"], ["ardor", "arredores"], ["igarasselva", "vila"], ["igarasselva", "arredores"]]:
+		world.map = world._generate(stop[0], stop[1], 5)
+		world.add_actor(pid)
+		world.actor(pid).position = VillageMap.center_of(world.map.places[BarSite.PLACE])
+		world.tick(0.01)
+		scene._drawn_map = world.map
+		scene._build_stage()
+		await _shot("bar_%s_%s" % stop)
+	scene.enter_place(BarSite.PLACE)
+	await _shot("salao")
+	for seller: String in ["ronaldo", "cleitinho"]:
+		scene.inventory.me = ModuleRegistry.get_module("bora").counter_of(seller)
+		await get_tree().create_timer(0.2).timeout
+		await _shot("salao_" + seller)
+		scene.inventory._open(BoraPanel.create(seller))
+		await _shot("saudacao_" + seller)
+		scene.inventory.child.browse()
+		await _shot("loja_" + seller)
+		scene.inventory.child.compare()
+		await _shot("comparar_" + seller)
+		scene.inventory.child.close()
 	scene.inventory.close()
 
 

@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 60 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 61 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -65,6 +65,8 @@ Mudança incompatível = incrementar versão + migração + teste.
 | weapons.json | 06 | Armas, números e requisitos |
 | enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
 | ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores dos selos |
+| sellers.json | 05 | Vendedores do Bora Bora: fala, quantos rótulos de cada raridade por remessa e o estoque de cada um |
+| bars.json | 04 | Marcador do Bora Bora nos mapas de desenho fixo; sem marcador, `BarSite` procura o lugar |
 | seals.json | 05 | Os 95 selos: rótulo, raridade, preço, vendedores e a receita que cada um leva. Gerado por `tools/gera_selos.py` |
 | quests.json | 08 | Missões, etapas e recompensas |
 | elements.json | 05 | Elementos base |

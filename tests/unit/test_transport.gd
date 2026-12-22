@@ -241,7 +241,7 @@ func test_island_is_walkable() -> void:
 	check(m is IslandMap, "não é o mapa pronto")
 	check(m.is_free(m.spawn), "entrada bloqueada")
 	var seen := m.reachable_from(m.spawn)
-	check_eq(m.places.size(), VillageMap.places_of(ISLAND).size())
+	check_eq(m.places.size(), VillageMap.places_of(ISLAND).size() + 1)  # e o Bora Bora
 	for id: String in m.places:
 		check(seen.has(m.places[id]), "porta de %s inalcançável" % id)
 	check(seen.has(m.npcs.silvestre + Vector2i.DOWN) or seen.has(m.npcs.silvestre + Vector2i.RIGHT), "Seu Silvestre inalcançável")

@@ -26,6 +26,7 @@ const ICONS := {
 	"caido": ["ff5a6e", ["1100011", "1110111", "0111110", "0011100", "0111110", "1110111", "1100011"]],
 	"morador": ["f4e7c9", ["0011100", "0011100", "0011100", "0001000", "0111110", "0111110", "0111110"]],
 	"comerciante": ["f0a63c", ["0011100", "0001000", "0011100", "0111110", "1111111", "1111111", "0111110"]],
+	"bar": ["ff5a3c", ["1000001", "1101011", "0111110", "1111111", "0111110", "1010101", "1000001"]],
 	"ponto": ["f4e7c9", ["0111100", "0111110", "0111100", "0100000", "0100000", "0100000", "1110000"]],
 	"portal": ["b98cff", ["0011100", "0110110", "1100011", "1101011", "1100011", "0110110", "0011100"]],
 	"saida": ["f4e7c9", ["0001000", "0001100", "1111110", "1111111", "1111110", "0001100", "0001000"]],
@@ -44,7 +45,7 @@ const ICONS := {
 }
 const NAMES := {
 	"jogador": "Você", "aliado": "Aliado", "caido": "Aliado caído", "morador": "Morador",
-	"comerciante": "Comerciante", "ponto": "Ponto de interesse", "portal": "Portal", "saida": "Saída",
+	"comerciante": "Comerciante", "ponto": "Ponto de interesse", "bar": "Bora Bora", "portal": "Portal", "saida": "Saída",
 	"masmorra": "Masmorra", "entrada": "Entrada", "atalho": "Atalho", "escada": "Escada", "bau": "Baú",
 	"fonte": "Descanso", "elite": "Elite", "chefe": "Chefe", "disponivel": "Missão nova",
 	"objetivo": "Objetivo", "entrega": "Entregar missão", "secundaria": "Secundária",
@@ -155,7 +156,11 @@ static func _draw_land(image: Image, map: VillageMap, explored: int) -> void:
 		image.fill_rect(Rect2i(corner, Vector2i(2, 2)), colors.tree)
 	for corner in map.houses:
 		image.fill_rect(Rect2i(corner, Vector2i(3, 3)), colors.house)
+	if not map.bar.is_empty():
+		image.fill_rect(BarSite.solid_of(map.bar.cell, map.bar.kind), colors.house)
 	for id: String in map.places:
+		if id == BarSite.PLACE:
+			continue
 		var place := DataRegistry.get_def("places", id)
 		var solid := Rect2i(int(place.solid[0]), int(place.solid[1]), int(place.solid[2]), int(place.solid[3]))
 		image.fill_rect(Rect2i(VillageMap.to_cell(place.cell) + solid.position, solid.size), colors.house)

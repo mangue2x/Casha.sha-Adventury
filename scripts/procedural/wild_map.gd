@@ -31,6 +31,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	for x: int in [15, 28]:
 		m._add_lake(Vector2(x, 7 if rng.randf() < 0.5 else 25),
 			Vector2(rng.randf_range(2.5, 4.0), rng.randf_range(2.0, 3.2)))
+	BarSite.place(m, world_seed)
 	m._place_trees(rng, WILD_TREES)
 	m._place_enemies(rng)
 	m._place_resources(world_seed)

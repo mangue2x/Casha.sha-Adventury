@@ -63,6 +63,7 @@ var blocked := {}
 var reserved := {}  # células em que nada pode ser sorteado
 var fishing: Array = []  # pontos de pesca, no formato de FISHING_SPOTS
 var places := {}    # id em places.json -> célula da frente da porta
+var bar := {}       # o Bora Bora deste mapa: {cell, size, kind, art, path} (ver BarSite)
 var houses: Array[Vector2i] = []  # canto superior esquerdo, 3x3
 var trees: Array[Vector2i] = []   # canto superior esquerdo, 2x2
 ## Peças avulsas: {art, cell (canto superior esquerdo), size (células), frame, flat (no chão)}.
@@ -91,6 +92,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m._place_spots()
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
+	BarSite.place(m, world_seed)
 	m._plant_forest()
 	m._place_trees(rng, VILLAGE_TREES)
 	m._place_details(rng)

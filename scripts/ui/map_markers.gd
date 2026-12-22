@@ -39,6 +39,8 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 	for id: String in map.npcs:
 		var npc := DataRegistry.get_def("npcs", id)
 		out.append(_marker(npc_kind(npc), map.npcs[id], npc.name))
+	if map.places.has(BarSite.PLACE):
+		out.append(_marker("bar", map.places[BarSite.PLACE], "Bora Bora"))
 	for cell: Vector2i in map.landmarks:
 		out.append(_marker("ponto", cell, map.landmarks[cell]))
 	for cell: Vector2i in map.features:

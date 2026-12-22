@@ -396,6 +396,7 @@ func _process(delta: float) -> void:
 	_pets.tick(delta)
 	_scenery.tick(delta)
 	_transport.tick(delta)
+	ModuleRegistry.get_module("bora").tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
 		_on_hold(0.0)
@@ -1617,6 +1618,17 @@ func _build_ground() -> void:
 		painted.texture = load(folder + IslandMap.GROUNDS[_world.map.area] + ".png")
 		painted.centered = false
 		_stage.add_child(painted)
+		# O chão é uma pintura só: o caminho do bar copia pedaços da terra dela.
+		var earth: Array = _world.map.paths.keys().filter(func(c: Vector2i) -> bool: return c not in _world.map.bar.path)
+		for cell: Vector2i in _world.map.bar.path:
+			var patch := AtlasTexture.new()
+			patch.atlas = painted.texture
+			patch.region = Rect2(earth[posmod(hash(cell), earth.size())] * VillageMap.TILE, Vector2(VillageMap.TILE, VillageMap.TILE))
+			var step := Sprite2D.new()
+			step.texture = patch
+			step.centered = false
+			step.position = cell * VillageMap.TILE
+			_stage.add_child(step)
 		return
 	var tiles: TileSet = load(folder + "terrenos.tres")
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder + "manifest.json"))
@@ -1801,6 +1813,9 @@ func _build_village() -> void:
 	_fish = null
 	for id: String in _world.map.places:
 		var place := DataRegistry.get_def("places", id)
+		if id == BarSite.PLACE:
+			_buildings.append(_add_piece(_world.map.bar.art, _world.map.bar.cell, _world.map.bar.size, 0, _objects))
+			continue
 		if place.art in ["casa", ""]:
 			continue  # casas e peças de ilha já foram desenhadas
 		var corner := VillageMap.to_cell(place.cell)

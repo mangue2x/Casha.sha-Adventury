@@ -124,11 +124,16 @@ func count(player_id: String, def_id: String) -> int:
 	return 0
 
 
+## Quanto cabe de um item na bolsa deste jogador.
+func stack_limit(_player_id: String, _def_id: String) -> int:
+	return int(_rules().max_stack)
+
+
 ## Só o host chama. Retorna quanto coube na pilha.
 func add_item(player_id: String, def_id: String, amount: int) -> int:
 	if amount <= 0 or item_kind(def_id) == "":
 		return 0
-	var limit := int(_rules().max_stack)
+	var limit := stack_limit(player_id, def_id)
 	for item: Dictionary in _items(player_id):
 		if item.def_id == def_id:
 			var added := clampi(limit - int(item.qty), 0, amount)

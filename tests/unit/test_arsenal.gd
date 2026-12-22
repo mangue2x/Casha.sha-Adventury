@@ -99,7 +99,8 @@ func test_boomerang_hits_going_and_coming_back() -> void:
 func test_bouncing_and_chained_shots_find_others() -> void:
 	for id: String in ["disco_arremessavel", "coco_voador", "disco_eletrico"]:
 		var pid := _enter(id)
-		var foes: Array = [_foe(pid, Vector2(-40, 0)), _foe(pid, Vector2(-70, 24)), _foe(pid, Vector2(-70, -24))]
+		_mod("world").map.blocked.clear()  # campo aberto: antes, uma árvore segurava o empurrão do último alvo
+		var foes: Array = [_foe(pid, Vector2(-40, 0)), _foe(pid, Vector2(-64, 24)), _foe(pid, Vector2(-64, -24))]
 		_combat()._attack(pid, foes[0])
 		_fly(3.0)
 		check_eq(foes.filter(func(e: Dictionary) -> bool: return e.hp < 1000).size(), 3, id)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "places",
   "owner_agent": 4,
-  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão.",
+  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão. region \"*\" fica em qualquer mapa aberto, no lugar que BarSite achar.",
   "entries": [
     {
       "id": "torre_ludgreen",
@@ -148,6 +148,18 @@
     {"id": "companheiros_igarasselva", "name": "Casa dos Companheiros", "kind": "companheiros", "cell": [21, 3], "size": [6, 6], "solid": [0, 2, 6, 4], "door": 2, "art": "", "text": "Tem um cartaz com uma pata na porta.", "region": "igarasselva"},
     {"id": "feira_igarasselva", "name": "Feira de Igarasselva", "kind": "feira", "cell": [17, 12], "size": [6, 6], "solid": [0, 2, 6, 4], "door": 3, "art": "", "text": "Entre as frutas, Tião da Mala vende armas que alguém esqueceu na mata.", "region": "igarasselva"},
     {"id": "arcade_igarasselva", "name": "Arcade", "kind": "arcade", "cell": [4, 13], "size": [6, 5], "solid": [0, 1, 6, 4], "door": 2, "art": "", "text": "As máquinas estão ligadas e a porta, aberta.", "region": "igarasselva"},
-    {"id": "trilha_igarasselva", "name": "Trilha da mata", "kind": "trilha", "cell": [15, 2], "size": [2, 3], "solid": [0, 0, 2, 3], "door": 0, "art": "", "text": "Zeros e uns piscam no arco de pedra. A trilha da mata começa aqui.", "region": "igarasselva"}
+    {"id": "trilha_igarasselva", "name": "Trilha da mata", "kind": "trilha", "cell": [15, 2], "size": [2, 3], "solid": [0, 0, 2, 3], "door": 0, "art": "", "text": "Zeros e uns piscam no arco de pedra. A trilha da mata começa aqui.", "region": "igarasselva"},
+    {
+      "id": "bora_bora",
+      "name": "Bora Bora",
+      "kind": "bar",
+      "region": "*",
+      "cell": [0, 0],
+      "size": [5, 4],
+      "solid": [0, 1, 5, 3],
+      "door": 2,
+      "art": "",
+      "text": "Uma placa com um aratu vermelho entre dois B. Lá dentro, rótulos lacrados até o teto."
+    }
   ]
 }
