@@ -138,6 +138,54 @@ func test_bad_address_is_refused() -> void:
 	_net().close()
 
 
+## A troca vista por quem está do outro lado da conexão.
+func test_friend_trades_over_the_network() -> void:
+	_open_room()
+	var host := GameSession.local_player_id
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	var peer := _connect()
+	_send(peer, _hello(pid))
+	_receive(peer)
+	var forge := _mod("forge")
+	forge.deals.deal = {}
+	_mod("world").enter_village(host, "ardor", 5)
+	var seq := [0]
+	var ask := func(type: String, payload := {}) -> Array:
+		seq[0] += 1
+		_send(peer, {"t": "intent", "intent": Intent.make(type, pid, seq[0], payload)})
+		return _receive(peer)
+	ask.call("character.perform_ritual", {"name": "Tonho"})
+	ask.call("world.enter")
+	_mod("world").actor(pid).position = _mod("world").actor(host).position + Vector2(12, 0)
+	var w: Dictionary = forge.add_weapon(host, "rifle", "compra")
+	_mod("character").add_coins(pid, 40)
+	check(GameSession.submit_intent("trade.open").ok, "convite")
+	var seen := _of(ask.call("trade.open"), "deal")
+	check(not seen.is_empty() and seen[-1].deal.state == "aberta", "o amigo não viu a troca abrir")
+	check(GameSession.submit_intent("trade.offer", {"weapons": [w.instance_id], "materials": {}, "coins": 0}).ok, "oferta")
+	seen = _of(ask.call("trade.offer", {"weapons": [], "materials": {}, "coins": 40}), "deal")
+	check(GameSession.submit_intent("trade.confirm", {"rev": forge.deals.deal.rev}).ok, "host confirma")
+	var packets: Array = ask.call("trade.confirm", {"rev": forge.deals.deal.rev})
+	var done := packets.map(func(p: Dictionary) -> String: return p.t)
+	check(done.find("sheet") >= 0 and done.find("sheet") < done.find("deal"), "a ficha chega antes do aviso: " + str(done))
+	check_eq(_of(packets, "deal")[-1].deal.state, "feita")
+	var mine: Dictionary = _of(packets, "sheet").filter(func(p: Dictionary) -> bool: return p.sheet.player_id == pid)[-1].sheet
+	check(mine.inventory.weapons.any(func(o: Dictionary) -> bool: return o.instance_id == w.instance_id), "a arma não chegou na ficha do amigo")
+	check_eq([_mod("shops").coins(host), _mod("shops").coins(pid)], [40, 0])
+	# Se o amigo cai no meio de outra troca, ela acaba e ninguém perde nada.
+	GameSession.submit_intent("trade.open")
+	ask.call("trade.open")
+	GameSession.submit_intent("trade.offer", {"weapons": [], "materials": {}, "coins": 40})
+	peer.close()
+	_pump([], 40)
+	forge.deals.refresh()
+	check_eq([forge.deals.deal.state, _mod("shops").coins(host)], ["cancelada", 40])
+	_mod("world").leave()
+	_mod("combat").tick(0.0)
+	forge.deals.deal = {}
+	_close_room()
+
+
 func test_fallen_friend_waits_for_help() -> void:
 	var combat := _mod("combat")
 	var world := _mod("world")
@@ -183,10 +231,11 @@ func test_fallen_friend_waits_for_help() -> void:
 
 
 ## Dois jogos ligados de verdade: este é o anfitrião e o outro processo roda
-## tests/lan_client.gd. Só no Linux, onde dá para separar as pastas de save.
+## tests/lan_client.gd, com a própria pasta de save.
 func test_two_games_play_together() -> void:
-	if OS.get_name() != "Linux":
-		print("  (pulado: precisa de Linux)")
+	var home: String = {"Linux": "XDG_DATA_HOME", "Windows": "APPDATA"}.get(OS.get_name(), "")
+	if home == "":
+		print("  (pulado: precisa de Linux ou Windows)")
 		return
 	_open_room()
 	var pid := GameSession.local_player_id
@@ -194,14 +243,14 @@ func test_two_games_play_together() -> void:
 	var world := _mod("world")
 	_host_scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(_host_scene)
-	var old_home := OS.get_environment("XDG_DATA_HOME")
-	OS.set_environment("XDG_DATA_HOME", OS.get_user_data_dir().path_join("amigo_%d" % Time.get_ticks_usec()))
+	var old_home := OS.get_environment(home)
+	OS.set_environment(home, OS.get_user_data_dir().path_join("amigo_%d" % Time.get_ticks_usec()))
 	var game := OS.create_process(OS.get_executable_path(),
 		["--headless", "--path", ProjectSettings.globalize_path("res://"), "res://tests/lan_client.tscn"])
 	if old_home == "":
-		OS.unset_environment("XDG_DATA_HOME")
+		OS.unset_environment(home)
 	else:
-		OS.set_environment("XDG_DATA_HOME", old_home)
+		OS.set_environment(home, old_home)
 	check(game > 0, "segundo jogo não abriu")
 
 	check(_play_until(func() -> bool: return world.player_ids().size() == 2), "amigo não entrou no mundo")

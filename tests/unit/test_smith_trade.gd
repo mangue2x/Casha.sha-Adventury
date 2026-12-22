@@ -49,7 +49,7 @@ func _fused(pid: String, rarity := "comum", durability := 300.0) -> Dictionary:
 
 func test_each_attack_wears_the_weapon_down_to_a_quarter_of_the_damage() -> void:
 	var pid := _enter()
-	var w := _fused(pid, "comum", 61.0)
+	var w := _fused(pid, "comum", 60.1)
 	check(_send(pid, "combat.equip", {"weapon": w.instance_id, "slot": 0}).ok, "não equipou")
 	var combat := _mod("combat")
 	_mod("world").travel_to("arredores")
@@ -58,10 +58,10 @@ func test_each_attack_wears_the_weapon_down_to_a_quarter_of_the_damage() -> void
 	combat.player(pid).attacking = true
 	check_eq(SmithTrade.condition(w), "Usada")
 	combat.tick(0.05)
-	check_eq([w.durability, SmithTrade.condition(w)], [60.0, "Gasta"], "um ataque gasta um ponto")
+	check_eq([w.durability, SmithTrade.condition(w)], [60.1 - SmithTrade.wear_of(w), "Gasta"], "um ataque, um gasto")
 	check(combat.events.any(func(e: Dictionary) -> bool: return "quase quebrando" in str(e.get("text", ""))), "sem aviso")
 	check_eq(combat.weapon(pid).damage, 4.0, "gasta ainda bate inteiro")
-	w.durability = 1.0
+	w.durability = 0.1
 	combat.player(pid).cooldown = 0.0
 	combat.tick(0.05)
 	check_eq([w.durability, combat.weapon(pid).damage], [0.0, 1.0], "quebrada bate com 25%")
@@ -70,6 +70,12 @@ func test_each_attack_wears_the_weapon_down_to_a_quarter_of_the_damage() -> void
 	combat.tick(0.05)
 	check_eq([combat.player(pid).swings, w.durability], [before + 1, 0.0], "quebrada ainda ataca")
 	_leave()
+
+
+func test_fast_weapons_wear_less_per_attack() -> void:
+	var fast := SmithTrade.wear_of({"def_id": "submetralhadora"})
+	check(is_equal_approx(fast, 0.25), "submetralhadora: %s" % fast)
+	check_eq(SmithTrade.wear_of({"def_id": "canhao_gravitacional"}), 1.0, "as lentas gastam no máximo um ponto")
 
 
 func test_common_weapons_never_wear() -> void:

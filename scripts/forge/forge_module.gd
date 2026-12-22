@@ -10,6 +10,7 @@ const PLACE := "ferraria"
 var rng := RandomNumberGenerator.new()
 var fusion := Fusion.new(self)
 var trade := SmithTrade.new(self)
+var deals := PlayerTrade.new(self)
 
 
 func _init() -> void:
@@ -28,6 +29,7 @@ func setup() -> void:
 	GameSession.register_handler("forge.refine", _on_refine)
 	fusion.setup()
 	trade.setup()
+	deals.setup()
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.expedition_completed.connect(_on_expedition_completed)
 	EventBus.expedition_ranked.connect(_on_expedition_ranked)

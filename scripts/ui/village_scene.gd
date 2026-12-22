@@ -93,6 +93,8 @@ var _skill_icon: Sprite2D
 ## Botões de luta: [botão, distância até o canto de baixo à direita].
 var _fight_buttons: Array[Array] = []
 var _wear: ColorRect
+var _deals: PlayerTrade = ModuleRegistry.get_module("forge").deals
+var _deal_seen := ""
 var _sent_attack := false
 var _mouse_attack := false  # segurando o clique numa criatura
 var _brega := BregaFunk.new()
@@ -307,6 +309,7 @@ func _process(delta: float) -> void:
 	_watch_fishing()
 	_draw_player()
 	_draw_hud()
+	_watch_deal()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
 		if defeat_panel == null:
@@ -365,6 +368,10 @@ func interact() -> void:
 			enter_place(target.place)
 		"treino":
 			_hit_dummy(target.dummy)
+		"trocar":
+			GameSession.request("trade.open", {}, func(r: Dictionary) -> void:
+				if r.ok and r.changes.state == "convite":
+					toast("Convite enviado. Espere a resposta."))
 		"pesca":
 			GameSession.request("fishing.cast", {}, func(r: Dictionary) -> void:
 				if FISH_ERRORS.has(r.get("error")):
@@ -396,6 +403,27 @@ func _pull_line() -> void:
 			toast("Cedo demais! Puxe quando a boia afundar.")
 		elif r.ok:
 			ModuleRegistry.get_module("save").checkpoint())
+
+
+## Convites e fim de uma troca, e a mesa quando os dois aceitam.
+func _watch_deal() -> void:
+	if GameSession.is_authority():
+		_deals.refresh()
+	var d: Dictionary = _deals.deal
+	var state: String = d.get("state", "") if _pid in [d.get("from"), d.get("to")] else ""
+	if state == "aberta" and not _is_busy():
+		_open_page(TradePanel.new())
+	var now := "%s %s" % [d.get("id", 0), state]
+	if now == _deal_seen:
+		return
+	var was_open := _deal_seen.ends_with("aberta")
+	_deal_seen = now
+	if state == "convite" and d.to == _pid:
+		toast("%s quer trocar!\nAperte Usar." % ModuleRegistry.get_module("character").sheet(d.from).identity.name)
+	elif state == "feita":
+		toast("Troca feita!")
+	elif state == "cancelada" and was_open:
+		toast("A troca foi cancelada.")
 
 
 ## Avisos de quando a fase da minha linha muda.
@@ -776,6 +804,10 @@ func _target() -> Dictionary:
 		return {"id": "pesca", "label": "Pescar"}
 	if not found.is_empty():
 		return found
+	var partner: String = _deals.partner_near(_pid)
+	if partner != "":
+		var name: String = ModuleRegistry.get_module("character").sheet(partner).identity.name
+		return {"id": "trocar", "label": ("Aceitar a troca de " if _deals.invited_by(_pid) == partner else "Trocar com ") + name}
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else EXIT_LABELS[exit]}

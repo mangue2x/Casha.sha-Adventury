@@ -6,7 +6,7 @@ extends GameModule
 ##
 ## Mensagens (dicionários em var_to_bytes, sem objetos):
 ##   cliente: hello {game, proto, gen, player_id}, intent {intent}
-##   host: welcome {host}, refuse {reason}, sheet {sheet}, area {area},
+##   host: welcome {host}, refuse {reason}, sheet {sheet}, area {area}, deal {deal},
 ##         result {seq, result}, events {list}, state {...} (20 por segundo)
 ## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
@@ -37,7 +37,7 @@ var host_id := ""
 var _peer: ENetMultiplayerPeer = null
 var _players: Dictionary = {}   # host: conexão -> player_id
 var _greeting: Dictionary = {}  # host: conexão -> segundos sem se apresentar
-var _sent: Dictionary = {}      # host: conexão -> {area, sheets: {player_id: ficha}}
+var _sent: Dictionary = {}      # host: conexão -> {area, deal, sheets: {player_id: ficha}}
 var _events: Array = []         # cliente: fatos do combate ainda não desenhados
 var _wait := 0.0
 var _state_wait := 0.0
@@ -191,6 +191,7 @@ func poll(delta: float) -> void:
 				_sync_sheets(peer_id)
 		for peer_id: int in _players:
 			_sync_area(peer_id)
+			_sync_deal(peer_id)
 	elif _peer != null:
 		_wait += delta
 		if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
@@ -222,6 +223,7 @@ func _host_receive(from: int, bytes: PackedByteArray) -> void:
 	if intent.get("type") is String and intent.type in ["world.input", "combat.target"]:
 		return  # ninguém espera por estas respostas
 	_sync_sheets(from)
+	_sync_deal(from)
 	_send(from, {"t": "result", "seq": intent.seq, "result": result})
 
 
@@ -248,7 +250,7 @@ func _greet(from: int, hello: Dictionary) -> void:
 	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
 	# o amigo pode ficar preso na tela de carregamento.
 	_peer.get_peer(from).throttle_configure(5000, 2, 0)
-	_sent[from] = {"area": null, "sheets": {}}
+	_sent[from] = {"area": null, "deal": {}, "sheets": {}}
 	_sync_sheets(from)
 	_sync_area(from)
 	_send(from, {"t": "welcome", "host": host_id})
@@ -295,6 +297,17 @@ func _sync_area(peer_id: int) -> void:
 		_send(peer_id, {"t": "area", "area": area})
 
 
+
+## Troca em andamento. As fichas vão antes, para a troca feita já mostrar o resultado.
+func _sync_deal(peer_id: int) -> void:
+	var deals: PlayerTrade = _forge().deals
+	deals.refresh()
+	if _sent[peer_id].deal != deals.deal:
+		_sent[peer_id].deal = deals.deal.duplicate(true)
+		_sync_sheets(peer_id)
+		_send(peer_id, {"t": "deal", "deal": deals.deal})
+
+
 # --- Cliente
 
 
@@ -306,6 +319,8 @@ func _client_receive(bytes: PackedByteArray) -> void:
 	match packet.get("t"):
 		"sheet":
 			_character().load_sheet(packet.sheet)
+		"deal":
+			_forge().deals.deal = packet.deal
 		"area":
 			if _world().apply_area(packet.area):
 				_combat().net_clear()
@@ -359,6 +374,10 @@ func _set_state(value: State) -> void:
 
 func _character() -> GameModule:
 	return ModuleRegistry.get_module("character")
+
+
+func _forge() -> GameModule:
+	return ModuleRegistry.get_module("forge")
 
 
 func _world() -> GameModule:

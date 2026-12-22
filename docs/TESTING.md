@@ -61,7 +61,7 @@ nova, migração, campos do save coletivo, perfil estável.
 | Mesma seed em duas instâncias, 10 regiões, 3 origens, pontos conectados | 2–3 | pendente |
 | Personagem reaberto sem mudar identidade; acesso universal; bônus | 2 | contrato pronto (seção `identity`), lógica pendente |
 | Criar/editar/consumir/expirar poção sem recurso negativo ou duplicação | 3 | `tests/unit/test_alchemy.gd` |
-| Ataque automático, companheiro, raridades, compatibilidade de arma | 3 | pendente |
+| Ataque manual, companheiro, raridades, compatibilidade de arma | 3 | pendente |
 | Salvar, fechar, reabrir, reconectar amigo sem perda | 2–5 | save base pronto; rede em `tests/unit/test_network.gd` |
 | iPhone↔iPhone, Android↔Android, iPhone↔Android; permissões; perda de host | 2, 5 | pendente |
 | Controles, áreas seguras, legibilidade, FPS, bateria, memória | 2, 5 | pendente |

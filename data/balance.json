@@ -168,6 +168,7 @@
       ],
       "restyle_coins": 100,
       "wear": 1,
+      "wear_pace_s": 0.8,
       "low_pct": 20,
       "broken_mult": 0.25,
       "weapon_sell_pct": 30,

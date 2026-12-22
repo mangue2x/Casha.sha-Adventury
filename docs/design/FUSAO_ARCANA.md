@@ -96,7 +96,7 @@ chefe não podem ser feitas. O Obelisco não tem material próprio na especifica
 
 ## 12. Durabilidade e reparos ✅
 
-- Só as armas fundidas se gastam: 1 ponto ❓ por ataque, acertando ou não.
+- Só as armas fundidas se gastam: até 1 ponto ❓ por ataque, acertando ou não. Armas mais rápidas que um golpe a cada 0,8 s ❓ gastam menos por golpe.
 - Estados: Inteira, Usada, Gasta (20% ou menos ❓) e Quebrada. Quebrada ainda ataca, com 25% do dano.
 - O botão da arma mostra uma barra e fica vermelho quando ela está gasta. O jogo avisa ao gastar e ao quebrar.
 - Conserto por ponto perdido ❓: comum 0,1 moeda, rara 0,2, épica 0,3 e lendária 0,5. Não muda a maestria.
@@ -110,6 +110,18 @@ chefe não podem ser feitas. O Obelisco não tem material próprio na especifica
 - A verificação do jogo falha se algum ciclo de comprar, fabricar, fundir, vender e desmontar der lucro.
 - O baú fica no salão e no armazém da vila: até 200 armas ❓, em `inventory.stored`.
 
-## 14. Em construção
+## 14. Trocas entre jogadores ✅
 
-Trocas entre jogadores. Cada parte entra nesta página quando ficar pronta.
+- Na vila, lado a lado: um aperta Usar para convidar e o outro aperta Usar para aceitar. O convite vale 30 segundos.
+- Vale trocar armas, materiais e moedas, até 7 tipos de peça por lado.
+- Cada mudança na oferta desfaz as duas confirmações, e ninguém confirma uma versão que não viu.
+- O host confere tudo de novo na hora e só então move as peças, nos dois lados de uma vez, e salva as duas fichas juntas. Se algo falhar, nada sai do lugar.
+- A arma chega igual: mesmo id, ferreiro, data, maestria, durabilidade e recarga.
+- Sair da vila ou da sala cancela a troca sem perda.
+
+## 15. O que ainda espera por outras partes
+
+- A nota das expedições, que libera material de chefe e a raridade lendária (seção 7).
+- Os materiais de regiões que ainda não abriram: os dados estão prontos.
+- Material de chefe do Obelisco, que a especificação não define.
+- A aprovação dos valores marcados com ❓, a começar pelas notas B (+10%) e A (+15%).

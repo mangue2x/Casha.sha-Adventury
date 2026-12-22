@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.84.0 — Trocas entre jogadores
+
+- Na vila, chegue perto do amigo e aperte Usar para trocar armas, materiais e moedas. Os dois precisam confirmar a mesma oferta, e qualquer mudança desfaz as confirmações.
+- O anfitrião confere tudo na hora e move os dois lados de uma vez. A arma chega igual, com o nome do ferreiro, a data, a maestria e a durabilidade.
+- Se alguém sai no meio, a troca é cancelada e ninguém perde nada.
+- Armas rápidas gastam menos durabilidade por golpe, para não quebrarem muito antes das lentas.
+- O teste com dois jogos ligados em rede agora também roda no Windows.
+- `PROTOCOL_VERSION` 10: os dois aparelhos precisam da mesma versão.
+- Limitação: raridade lendária e armas de chefe esperam a nota das expedições.
+
 ## v0.83.0 — Durabilidade, venda, desmontagem e baú
 
 - As armas fundidas se gastam a cada ataque. Com 0 de durabilidade ainda funcionam, com 25% do dano. O botão da arma mostra o estado e avisa quando está acabando.

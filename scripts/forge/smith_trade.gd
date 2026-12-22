@@ -49,12 +49,19 @@ static func condition(w: Dictionary) -> String:
 	return "Usada" if float(w.durability) < float(w.max_durability) else "Inteira"
 
 
+## Pontos que um ataque gasta. Armas rápidas gastam menos por golpe, para não
+## quebrarem muito antes das lentas.
+static func wear_of(w: Dictionary) -> float:
+	var interval := float(DataRegistry.get_def("weapons", w.def_id).interval)
+	return float(_rules().wear) * minf(1.0, interval / float(_rules().wear_pace_s))
+
+
 ## Gasto de um ataque. Retorna o aviso, quando a arma muda de estado.
 static func wear(w: Dictionary) -> String:
 	if not w.get("fused", false) or is_broken(w):
 		return ""
 	var before := condition(w)
-	w.durability = maxf(0.0, float(w.durability) - float(_rules().wear))
+	w.durability = maxf(0.0, float(w.durability) - wear_of(w))
 	var now := condition(w)
 	if now == before or now == "Usada":
 		return ""
