@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.150.0 — Regras da Expansão de Território
+
+- O núcleo preserva carga e penalidades ao atualizar a ficha. Trata desconexões e devolve a carga ao desafiante quando a sala encerra a disputa.
+- Limite provisório de 15 toques por segundo por jogador. Chefes elegíveis têm uma tentativa por batalha e ficam atordoados por 5 s se perderem a disputa.
+- O README e a referência de habilidades passam a exibir Cachorro Ouvido. O ID continua `peludinho`.
+- Oito testes novos para o núcleo. Combate, Mestre e multiplayer ficam para uma integração posterior. Protocolo 20 e save 3 preservados.
+
 ## v0.100.2 — Caranguejo na logo
 
 - O caranguejo é o novo ícone do jogo no Windows, no Android e no iPhone. No Windows ele aparece no executável, na janela e na barra de tarefas.

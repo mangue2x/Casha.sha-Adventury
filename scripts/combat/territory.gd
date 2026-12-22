@@ -4,7 +4,16 @@ signal penalty(pid: String, lost_clash: bool)
 signal started(pid: String)
 signal pulse(pid: String, second: int)
 
+const TAP_LIMIT := 15
+const BOSS_THRESHOLD := 0.25
+const BOSS_STUN := 5.0
+const CLASH_SECONDS := 5.0
+
 var players := {}
+var boss_id := ""
+var boss_used := false
+var boss_stun := 0.0
+var _tap_times := {}
 var owner := ""
 var challenger := ""
 var left := 0.0
@@ -16,9 +25,14 @@ var elapsed_seconds := 0
 
 
 func register(pid: String, level: int, unlocked: bool) -> void:
-	if pid.is_empty() or players.has(pid):
+	if pid.is_empty() or pid == boss_id:
 		return
-	players[pid] = {"level": level, "unlocked": unlocked, "charge": 0.0, "cool": 0.0, "fatigue": 0.0}
+	if players.has(pid):
+		players[pid].level = level
+		players[pid].unlocked = unlocked
+		players[pid].connected = true
+		return
+	players[pid] = {"level": level, "unlocked": unlocked, "connected": true, "charge": 0.0, "cool": 0.0, "fatigue": 0.0}
 
 
 func frozen() -> bool:
@@ -29,7 +43,7 @@ func damage(pid: String, amount: float, gain_per_point: float) -> void:
 	if frozen() or pid == owner or not players.has(pid) or amount <= 0 or gain_per_point <= 0:
 		return
 	var p: Dictionary = players[pid]
-	if p.unlocked and p.level >= 10:
+	if p.connected and pid != boss_id and p.unlocked and p.level >= 10:
 		p.charge = minf(100.0, p.charge + amount * gain_per_point)
 
 
@@ -37,9 +51,14 @@ func activate(pid: String, room_has_enemies: bool) -> bool:
 	if not room_has_enemies or frozen() or pid == owner or not players.has(pid):
 		return false
 	var p: Dictionary = players[pid]
-	if not p.unlocked or p.level < 10 or p.charge < 100 or p.cool > 0:
+	if pid == boss_id or not p.connected or not p.unlocked or p.level < 10 or p.charge < 100 or p.cool > 0:
 		return false
 	p.charge = 0.0
+	_start(pid)
+	return true
+
+
+func _start(pid: String) -> void:
 	if owner.is_empty():
 		owner = pid
 		intro = 2.0
@@ -47,12 +66,20 @@ func activate(pid: String, room_has_enemies: bool) -> bool:
 		challenger = pid
 		round_id += 1
 		taps = {owner: 0, challenger: 0}
-		clash = 5.0
-	return true
+		_tap_times = {owner: [], challenger: []}
+		clash = CLASH_SECONDS
 
 
 func tap(pid: String, request_round: int) -> void:
-	if clash > 0 and request_round == round_id and taps.has(pid):
+	if clash <= 0 or request_round != round_id or not taps.has(pid):
+		return
+	# Janela móvel de um segundo do relógio da disputa, sem depender do FPS.
+	var now := CLASH_SECONDS - clash
+	var times: Array = _tap_times[pid]
+	while not times.is_empty() and now - float(times[0]) >= 1.0 - 1e-9:
+		times.pop_front()
+	if times.size() < TAP_LIMIT:
+		times.append(now)
 		taps[pid] += 1
 
 
@@ -66,32 +93,95 @@ func _begin() -> void:
 	left = 60.0
 	elapsed_seconds = 0
 	started.emit(owner)
+	if owner != boss_id:
+		_try_boss(true)
 
 
 func _end(pid: String, lost: bool) -> void:
 	var p: Dictionary = players[pid]
 	p.cool = clampf(120.0 - 1.5 * (p.level - 10), 60.0, 120.0)
 	p.fatigue = 20.0
+	if lost and pid == boss_id:
+		boss_stun = BOSS_STUN
 	penalty.emit(pid, lost)
+
+
+func _close_clash() -> void:
+	challenger = ""
+	clash = 0.0
+	taps.clear()
+	_tap_times.clear()
 
 
 func clear_room() -> void:
 	var old := owner
-	var rival := challenger
+	if challenger != "" and challenger != boss_id:
+		players[challenger].charge = 100.0
+	_close_clash()
 	owner = ""
-	challenger = ""
-	intro = 0
-	left = 0
-	clash = 0
-	taps.clear()
-	if not old.is_empty():
+	intro = 0.0
+	left = 0.0
+	elapsed_seconds = 0
+	if old != "":
 		_end(old, false)
-	if not rival.is_empty():
-		_end(rival, false)
+
+
+## Mantém a ficha até o fim da partida. register() reconecta o mesmo ID.
+func player_left(pid: String) -> void:
+	if not players.has(pid) or pid == boss_id or not players[pid].connected:
+		return
+	players[pid].connected = false
+	if pid != owner and pid != challenger:
+		return
+	players[pid].charge = 0.0
+	var takeover := pid == owner and challenger != ""
+	if pid == owner:
+		owner = challenger
+		left = 0.0
+		intro = 0.0
+		elapsed_seconds = 0
+	var disputed := clash > 0
+	_close_clash()
+	_end(pid, disputed)
+	if takeover:
+		_begin()
+
+
+## Chamado uma vez no início de cada batalha elegível, antes do primeiro domínio.
+func register_boss(pid: String, level: int) -> bool:
+	if pid.is_empty() or boss_id != "" or players.has(pid) or owner != "":
+		return false
+	register(pid, level, true)
+	boss_id = pid
+	boss_used = false
+	boss_stun = 0.0
+	return true
+
+
+func end_battle() -> void:
+	clear_room()
+	players.erase(boss_id)
+	boss_id = ""
+	boss_used = false
+	boss_stun = 0.0
+
+
+func boss_health(hp: float, maximum: float) -> bool:
+	if hp <= 0 or maximum <= 0 or hp > maximum * BOSS_THRESHOLD:
+		return false
+	return _try_boss(false)
+
+
+func _try_boss(response: bool) -> bool:
+	if boss_id.is_empty() or boss_used or frozen() or (not response and owner != ""):
+		return false
+	boss_used = true
+	_start(boss_id)
+	return true
 
 
 func finish_trip() -> void:
-	clear_room()
+	end_battle()
 	for p: Dictionary in players.values():
 		p.charge = 0.0
 
@@ -122,12 +212,12 @@ func tick(dt: float) -> void:
 			var loser := owner if takeover else challenger
 			if takeover:
 				owner = challenger
-			challenger = ""
-			taps.clear()
+			_close_clash()
 			_end(loser, true)
 			if takeover:
 				_begin()
 		return
+	boss_stun = maxf(0.0, boss_stun - dt)
 	for p: Dictionary in players.values():
 		p.cool = maxf(0, p.cool - dt)
 		p.fatigue = maxf(0, p.fatigue - dt)
