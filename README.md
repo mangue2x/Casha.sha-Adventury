@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.30.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.40.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -91,6 +91,8 @@ para 1 coração.
   Brask, que segue e luta ao seu lado.
 - **Mapa:** minimapa na tela e mapa grande, com salas descobertas, missões e aliado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
+- **Telas de carregamento:** tema por destino, progresso real e dicas. No cooperativo, o
+  mundo espera os dois jogadores.
 - **Campanhas:** salvas no aparelho, com cópia de segurança contra arquivo corrompido.
 
 ### Jogar com um amigo
@@ -134,7 +136,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.30.0 são 156 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.40.0 são 153 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

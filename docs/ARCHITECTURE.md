@@ -40,6 +40,7 @@ Base: GDD V1.2 §9 e §10.
 | `SaveManager` | scripts/save/save_manager.gd | Envelope versionado, gravação atômica, backup, migração |
 | `GameSession` | scripts/core/game_session.gd | Modo (SOLO/HOST/CLIENT), `player_id` local, roteamento de intenções |
 | `ModuleRegistry` | scripts/core/module_registry.gd | Carrega os 10 módulos, ordena por dependência, roda self-tests |
+| `Transitions` | scripts/core/transitions.gd | Troca de cena e de área: tela de carregamento, etapas por quadro, bloqueio de comandos |
 
 ### Módulos
 

@@ -12,6 +12,14 @@ Isso executa:
 2. `res://tests/test_runner.tscn` — testes em `tests/unit/test_*.gd`;
 3. `-- --smoke` — a abertura passa para a cena de integração e percorre o caminho completo autoload → módulos → intenção → save → load.
 
+4. `res://tests/transicoes.tscn -- --papel=solo` — percorre as trocas de tela quadro a quadro.
+
+Para o cooperativo, abra dois processos com pastas de saves diferentes (no Windows,
+outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`. Com
+`--fotos=/pasta` e sem `--headless`, o roteiro salva uma imagem de cada tela.
+
+A suíte pode ser dividida em processos: `res://tests/test_runner.tscn -- --so=combat,village`.
+
 Para criar testes: arquivo `tests/unit/test_<algo>.gd` que `extends TestCase`,
 com métodos `test_*` usando `check()` / `check_eq()`.
 
@@ -42,6 +50,8 @@ nova, migração, campos do save coletivo, perfil estável.
 - [ ] Exportar APK e abrir em Android (Módulo 10, Fase 2+).
 - [x] Exportar para iOS e abrir em um iPhone com iOS 18.1 (2026-12-21, IPA do GitHub Actions instalado pelo Sideloadly).
 - [ ] Testes de rede local em dois aparelhos (dois jogos no mesmo computador já passam em `test_network.gd`).
+- [ ] Telas de carregamento em Android e iPhone: todas as trocas, dica legível, botão Cancelar no toque, sair e voltar ao jogo no meio do carregamento.
+- [ ] Telas de carregamento em dupla com dois aparelhos, incluindo desligar o Wi-Fi durante a troca.
 - [ ] Medir FPS, memória e bateria em aparelho real (Módulo 10).
 
 ## Checklist obrigatório do GDD §12 (acompanhamento)

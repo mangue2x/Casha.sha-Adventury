@@ -1,13 +1,17 @@
 extends Node
 ## Executa todos os tests/unit/test_*.gd. Uso (na raiz do projeto):
 ##   godot --headless --path . res://tests/test_runner.tscn
-## Só alguns arquivos: acrescente -- --so=village,dungeon
-## Sai com código 0 (tudo passou) ou 1 (falhas).
+## Sai com código 0 (tudo passou) ou 1 (falhas). Com "-- --so=combat,village" roda só
+## test_combat.gd e test_village.gd, para dividir a suíte em processos paralelos.
 
 const UNIT_DIR := "res://tests/unit"
 
 
 func _ready() -> void:
+	var only := PackedStringArray()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--so="):
+			only = arg.trim_prefix("--so=").split(",")
 	var total := 0
 	var failures := PackedStringArray()
 	var only := PackedStringArray()

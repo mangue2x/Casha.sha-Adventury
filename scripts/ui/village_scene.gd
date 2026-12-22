@@ -3,7 +3,6 @@ extends Node2D
 ## direção do jogador ao host, mostra conversas e o estado do combate.
 ## Nenhuma regra de jogo fica aqui.
 
-const LOBBY_SCENE := "res://scenes/menus/abertura.tscn"
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
 const MINIMAP := preload("res://scenes/world/minimapa.tscn")
@@ -61,6 +60,9 @@ var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
 var _recover_button: Button
 var _leaving := false
+var _entered := false
+var _asked := false  # já avisou o anfitrião que terminou de carregar
+var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
 var _portals: Array[Sprite2D] = []
 var _drawn_exits := 0
@@ -106,7 +108,20 @@ var _sent_help := false
 var _offer_note: Label
 
 
+## Numa troca com tela de carregamento, o Transitions chama os passos, um por
+## quadro. Fora dela, a cena se monta de uma vez.
 func _ready() -> void:
+	if not Transitions.staging:
+		_call_all(LoadingJobs.VILLAGE_ENTRY)
+
+
+func _call_all(steps: Array) -> void:
+	for step: Variant in steps:
+		call(step[0] if step is Array else step)
+
+
+func enter_world() -> void:
+	_entered = true
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var campaign: Dictionary = ModuleRegistry.get_module("save").campaign
 	if GameSession.is_authority():  # o amigo já recebeu o mapa do anfitrião
@@ -117,17 +132,31 @@ func _ready() -> void:
 	_camera.limit_top = 0
 	add_child(_camera)
 	_camera.make_current()
-	_build_stage()
+	_combat.tick(0.0)
+
+
+func build_interface() -> void:
 	_build_hud()
 	get_viewport().size_changed.connect(_layout_touch)
 	_layout_touch()
-	_combat.tick(0.0)
-	_draw_player()
-	_draw_hud()
 
 
-## Monta o cenário do mapa atual. Refeito quando o grupo muda de área.
+## Monta o cenário do mapa atual de uma vez, sem tela de carregamento.
 func _build_stage() -> void:
+	_call_all(LoadingJobs.STAGE)
+
+
+## O grupo mudou de área: a tela de carregamento cobre a montagem da nova.
+func _change_area() -> void:
+	_drawn_map = _world.map
+	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
+	_combat.tick(0.0)  # o combate já sai do mapa antigo
+	Transitions.run(LoadingJobs.to_area(self, _world.map))
+
+
+func clear_stage() -> void:
+	_asked = false
+	_room = -1
 	if _stage != null:
 		_stage.free()
 	_drawn_map = _world.map
@@ -136,10 +165,12 @@ func _build_stage() -> void:
 	_camera.limit_bottom = _world.map.size.y * VillageMap.TILE
 	_stage = Node2D.new()
 	add_child(_stage)
-	_build_ground()
+
+
+func finish_stage() -> void:
 	var ground := Node2D.new()
 	_stage.add_child(ground)
-	_build_objects()
+	_stage.move_child(ground, _objects.get_index())
 	_view = CombatView.new()
 	_view.ground = ground
 	_view.bodies = _objects
@@ -147,6 +178,78 @@ func _build_stage() -> void:
 	_fishing_view = FishingView.new()
 	_fishing_view.bodies = _objects
 	_stage.add_child(_fishing_view)
+
+
+func check_spawn() -> void:
+	if GameSession.is_authority():
+		_world.check_spawns()
+
+
+## Avisa o anfitrião que esta área está pronta. O jogo só recomeça quando todos
+## chegarem; até lá retorna false.
+func arrive() -> bool:
+	if not _asked:
+		_asked = true
+		GameSession.request("world.enter", {"area": _world.map.area, "seed": _world.map_seed})
+	if _world.actor(_pid).is_empty() or _world.waiting():
+		return false
+	_sent_dir = Vector2.ZERO  # o mundo novo começa com todos parados
+	_sent_run = false
+	_view.refresh(0.0)
+	_draw_player()
+	_draw_hud()
+	return true
+
+
+## O Transitions pergunta antes de cada passo da troca.
+func load_valid() -> bool:
+	return not _entered or (_world.map != null and (_drawn_map == null or _drawn_map == _world.map))
+
+
+## A troca parou no meio: o mapa mudou de novo, a conexão caiu ou algo travou.
+func load_failed() -> void:
+	if _leaving:
+		get_tree().change_scene_to_file(LoadingJobs.LOBBY)
+	elif load_valid() and GameSession.is_authority():
+		_build_stage()
+	elif load_valid():
+		_network.close("O anfitrião não respondeu.")
+		return_to_lobby()
+	elif _world.map == null:
+		return_to_lobby()
+	else:
+		_change_area()
+
+
+## true enquanto uma troca acontece ou alguém do grupo ainda carrega. O mundo
+## fica parado, mas a rede continua.
+func _on_hold(delta: float) -> bool:
+	if not Transitions.busy and not _leaving:
+		if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
+			return_to_lobby()
+		elif _world.map != _drawn_map:
+			_change_area()
+	if not (Transitions.busy or _leaving or _world.waiting()):
+		return false
+	if _world.map != null:
+		_combat.events.clear()
+		_network.tick(delta)
+		_world.wait_friends(delta)
+	return true
+
+
+## Passar de uma sala da masmorra para outra escurece a tela por um instante.
+func _track_room() -> void:
+	var dungeon := _world.map as DungeonMap
+	if dungeon == null:
+		return
+	var cell := VillageMap.cell_of(_world.actor(_pid).get("position", Vector2.ZERO))
+	for i in dungeon.rooms.size():
+		if i != _room and dungeon.rooms[i].rect.has_point(cell):
+			if _room >= 0:
+				Transitions.blink()
+			_room = i
+			return
 
 
 func _exit_tree() -> void:
@@ -164,6 +267,8 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _on_hold(delta):
+		return
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
 	if (inventory != null or map_panel != null) and GameSession.mode == GameSession.Mode.SOLO:
@@ -181,12 +286,12 @@ func _process(delta: float) -> void:
 	_combat.tick(delta)
 	_companions.tick(delta)
 	_network.tick(delta)
-	if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
-		return_to_lobby()
+	if _world.map != _drawn_map:
+		_on_hold(0.0)
 		return
-	if _world.map != _drawn_map or _world.map.exits.size() != _drawn_exits:
-		_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
-		_build_stage()
+	if _world.map.exits.size() != _drawn_exits:
+		_build_stage()  # uma saída nova no mesmo mapa
+	_track_room()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
@@ -593,11 +698,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func return_to_lobby() -> void:
-	if _leaving:
+	if _leaving or Transitions.busy:
 		return
 	_leaving = true
 	ModuleRegistry.get_module("save").checkpoint()
-	get_tree().change_scene_to_file(LOBBY_SCENE)
+	Transitions.run(LoadingJobs.to_lobby(self))
 
 
 ## Só envia quando a direção muda; o host repete o último valor.

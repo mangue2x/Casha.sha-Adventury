@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.40.0 — Telas de carregamento e transições
+
+- Tela de carregamento com logo, fundo do destino, barra e porcentagem reais, nome do lugar, o seu personagem andando, partículas e uma dica. Aparece ao criar e abrir campanha, entrar na vila, nos arredores e nas Ruínas, conectar a um amigo e voltar ao salão.
+- Não há espera artificial: em aparelho rápido a tela passa depressa.
+- Mudar de sala dentro da masmorra dá só um escurecimento curto, sem parar o jogo.
+- Comandos de andar e lutar ficam bloqueados durante a troca, e um toque duplo não dispara duas trocas.
+- A posição inicial é conferida: ninguém começa dentro de uma parede.
+- No cooperativo, o mundo espera os dois carregarem. Quem passa de 15 s sai do mundo e volta quando terminar. Conexão parada por 30 s volta ao salão com aviso, e dá para cancelar.
+- O protocolo de rede mudou: os dois precisam da v0.40.0.
+- Os oito outros destinos (de Woodlist Old Town a Itaseaca) já têm tema em `data/loading.json`, mas os lugares ainda não existem. Os andares da masmorra também estão só preparados.
+- Limitação: os fundos são cores lisas provisórias em `assets/ui/carregamento/`. Trocar o arquivo pelo mesmo nome basta.
+- Testes: seis novos na suíte e um roteiro com todas as trocas (`tests/transicoes.tscn`), sozinho e em dupla no mesmo PC com Windows. Falta testar em Android e iPhone.
+
 ## v0.30.0 — Expedições de três andares
 
 - A entrada das ruínas abre a escolha de expedições, com dificuldade, chefe, andares e quantas vezes cada uma foi concluída.
