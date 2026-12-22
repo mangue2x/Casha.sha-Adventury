@@ -1,0 +1,699 @@
+{
+ "situacao": "provisório; a arte final mantém nomes e tamanhos",
+ "destino": "assets/masmorras/<masmorra>/, assets/masmorras/comum/, assets/creatures/ e assets/effects/",
+ "masmorras": [
+  "ruinas_fumaca",
+  "masmorra_fios",
+  "templo_gosma"
+ ],
+ "cenario": {
+  "piso.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "tamanho": [
+    128,
+    112
+   ],
+   "nota": "47 encaixes na ordem de masks dos manifestos; linha 6, colunas 0 a 2: variações do meio"
+  },
+  "parede_topo.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1
+  },
+  "parede_topo_2.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1
+  },
+  "parede_frente.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "uso": "parede com chão na célula de baixo"
+  },
+  "parede_frente_2.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1
+  },
+  "parede_secreta.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1,
+   "uso": "parede_frente rachada, que esconde a passagem da sala secreta"
+  },
+  "porta_fechada.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 1
+  },
+  "luz.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "fps": 6,
+   "uso": "enfeite animado sobre parede_frente"
+  },
+  "armadilha.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 4,
+   "ordem": [
+    "parada",
+    "aviso",
+    "ativa",
+    "ativa"
+   ]
+  },
+  "objetos.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 3
+  },
+  "entrada.png": {
+   "quadro": [
+    48,
+    48
+   ],
+   "quadros": 1
+  }
+ },
+ "comum": {
+  "escada.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 1
+  },
+  "bau_chefe.png": {
+   "quadro": [
+    32,
+    32
+   ],
+   "quadros": 1
+  },
+  "portal_retorno.png": {
+   "quadro": [
+    48,
+    48
+   ],
+   "quadros": 4,
+   "fps": 6
+  },
+  "comerciante.png": {
+   "quadro": [
+    48,
+    48
+   ],
+   "quadros": 1
+  },
+  "placa_pressao.png": {
+   "quadro": [
+    16,
+    16
+   ],
+   "quadros": 2,
+   "ordem": [
+    "solta",
+    "apertada"
+   ]
+  }
+ },
+ "animacoes_21_quadros": {
+  "parado": [
+   0,
+   3,
+   5
+  ],
+  "andar": [
+   4,
+   7,
+   8
+  ],
+  "atacar": [
+   8,
+   13,
+   10
+  ],
+  "dano": [
+   14,
+   15,
+   9
+  ],
+  "cair": [
+   16,
+   20,
+   8
+  ],
+  "nota": "primeiro quadro, último quadro, fps; o golpe acerta no quadro 10"
+ },
+ "sete_quadros": "0 a 3 andar, 4 a 6 atacar: o formato que combat_view.gd já lê",
+ "criaturas": {
+  "fumacito": {
+   "nome": "Fumacito",
+   "masmorra": "ruinas_fumaca",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/fumacito.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/fumacito.png",
+   "icone_ataque": "criaturas/fumacito_icone.png",
+   "efeitos": {
+    "tiro_fumaca": {
+     "arquivo": "efeitos/tiro_fumaca.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    }
+   }
+  },
+  "carvoaldo": {
+   "nome": "Carvoaldo",
+   "masmorra": "ruinas_fumaca",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/carvoaldo.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/carvoaldo.png",
+   "icone_ataque": "criaturas/carvoaldo_icone.png",
+   "efeitos": {
+    "soco_carvao": {
+     "arquivo": "efeitos/soco_carvao.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      16,
+      16
+     ]
+    },
+    "estouro_fumaca": {
+     "arquivo": "efeitos/estouro_fumaca.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "corvo_nebuloso": {
+   "nome": "Corvo Nebuloso",
+   "masmorra": "ruinas_fumaca",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/corvo_nebuloso.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/corvo_nebuloso.png",
+   "icone_ataque": "criaturas/corvo_nebuloso_icone.png",
+   "efeitos": {
+    "investida_corvo": {
+     "arquivo": "efeitos/investida_corvo.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "seu_neblino": {
+   "nome": "Seu Neblino",
+   "masmorra": "ruinas_fumaca",
+   "tipo": "subchefe",
+   "quadro": [
+    32,
+    32
+   ],
+   "arquivo": "criaturas/seu_neblino.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/seu_neblino.png",
+   "icone_ataque": "criaturas/seu_neblino_icone.png",
+   "efeitos": {
+    "parede_fumaca": {
+     "arquivo": "efeitos/parede_fumaca.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "area_persistente",
+     "centro": [
+      24,
+      24
+     ]
+    },
+    "lanterna_orbe": {
+     "arquivo": "efeitos/lanterna_orbe.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    }
+   }
+  },
+  "renato": {
+   "nome": "Renato: The Father",
+   "masmorra": "ruinas_fumaca",
+   "tipo": "boss",
+   "quadro": [
+    32,
+    32
+   ],
+   "arquivo": "criaturas/renato.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/renato.png",
+   "icone_ataque": "criaturas/renato_icone.png",
+   "efeitos": {
+    "orbe_fumaca": {
+     "arquivo": "efeitos/orbe_fumaca.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    },
+    "cortina_fumaca": {
+     "arquivo": "efeitos/cortina_fumaca.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "area_persistente",
+     "centro": [
+      24,
+      24
+     ]
+    },
+    "clone_fumaca": {
+     "arquivo": "efeitos/clone_fumaca.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      24,
+      24
+     ]
+    }
+   }
+  },
+  "cabeludo": {
+   "nome": "Cabeludo",
+   "masmorra": "masmorra_fios",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/cabeludo.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/cabeludo.png",
+   "icone_ataque": "criaturas/cabeludo_icone.png",
+   "efeitos": {
+    "laco_cabelo": {
+     "arquivo": "efeitos/laco_cabelo.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "marionete_rita": {
+   "nome": "Marionete da Rita",
+   "masmorra": "masmorra_fios",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/marionete_rita.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/marionete_rita.png",
+   "icone_ataque": "criaturas/marionete_rita_icone.png",
+   "efeitos": {
+    "braco_extensivel": {
+     "arquivo": "efeitos/braco_extensivel.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "tapaldo": {
+   "nome": "Tapaldo",
+   "masmorra": "masmorra_fios",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/tapaldo.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/tapaldo.png",
+   "icone_ataque": "criaturas/tapaldo_icone.png",
+   "efeitos": {
+    "onda_tapa": {
+     "arquivo": "efeitos/onda_tapa.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "dona_trancuda": {
+   "nome": "Dona Trançuda",
+   "masmorra": "masmorra_fios",
+   "tipo": "subchefe",
+   "quadro": [
+    32,
+    32
+   ],
+   "arquivo": "criaturas/dona_trancuda.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/dona_trancuda.png",
+   "icone_ataque": "criaturas/dona_trancuda_icone.png",
+   "efeitos": {
+    "chicote_tranca": {
+     "arquivo": "efeitos/chicote_tranca.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      24,
+      24
+     ]
+    },
+    "armadilha_fios": {
+     "arquivo": "efeitos/armadilha_fios.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "area_persistente",
+     "centro": [
+      24,
+      24
+     ]
+    }
+   }
+  },
+  "rita": {
+   "nome": "Rita the Black",
+   "masmorra": "masmorra_fios",
+   "tipo": "boss",
+   "quadro": [
+    32,
+    32
+   ],
+   "arquivo": "criaturas/rita.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/rita.png",
+   "icone_ataque": "criaturas/rita_icone.png",
+   "efeitos": {
+    "chicote_cabelo": {
+     "arquivo": "efeitos/chicote_cabelo.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      24,
+      24
+     ]
+    },
+    "tapa_terremoto": {
+     "arquivo": "efeitos/tapa_terremoto.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      24,
+      24
+     ]
+    }
+   },
+   "fase_2": "criaturas/rita_fase_2.png"
+  },
+  "bananildo": {
+   "nome": "Bananildo",
+   "masmorra": "templo_gosma",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/bananildo.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/bananildo.png",
+   "icone_ataque": "criaturas/bananildo_icone.png",
+   "efeitos": {
+    "banana": {
+     "arquivo": "efeitos/banana.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    }
+   }
+  },
+  "seboso": {
+   "nome": "Seboso",
+   "masmorra": "templo_gosma",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/seboso.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/seboso.png",
+   "icone_ataque": "criaturas/seboso_icone.png",
+   "efeitos": {
+    "poca_sebo": {
+     "arquivo": "efeitos/poca_sebo.png",
+     "quadro": [
+      32,
+      32
+     ],
+     "quadros": 8,
+     "tipo": "area_persistente",
+     "centro": [
+      16,
+      16
+     ]
+    }
+   }
+  },
+  "mucacao": {
+   "nome": "Mucacão",
+   "masmorra": "templo_gosma",
+   "tipo": "mob",
+   "quadro": [
+    16,
+    16
+   ],
+   "arquivo": "criaturas/mucacao.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/mucacao.png",
+   "icone_ataque": "criaturas/mucacao_icone.png",
+   "efeitos": {
+    "bola_gosma": {
+     "arquivo": "efeitos/bola_gosma.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    }
+   }
+  },
+  "gorilson": {
+   "nome": "Gorilson",
+   "masmorra": "templo_gosma",
+   "tipo": "subchefe",
+   "quadro": [
+    32,
+    32
+   ],
+   "arquivo": "criaturas/gorilson.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/gorilson.png",
+   "icone_ataque": "criaturas/gorilson_icone.png",
+   "efeitos": {
+    "cacho_bananas": {
+     "arquivo": "efeitos/cacho_bananas.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    },
+    "salto_impacto": {
+     "arquivo": "efeitos/salto_impacto.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      24,
+      24
+     ]
+    }
+   }
+  },
+  "malucaca": {
+   "nome": "Malucaca, a Rainha Macaca",
+   "masmorra": "templo_gosma",
+   "tipo": "boss",
+   "quadro": [
+    32,
+    32
+   ],
+   "arquivo": "criaturas/malucaca.png",
+   "arquivo_7_quadros": "criaturas_7_quadros/malucaca.png",
+   "icone_ataque": "criaturas/malucaca_icone.png",
+   "efeitos": {
+    "banana_real": {
+     "arquivo": "efeitos/banana_real.png",
+     "quadro": [
+      16,
+      16
+     ],
+     "quadros": 8,
+     "tipo": "projetil",
+     "centro": [
+      8,
+      8
+     ]
+    },
+    "jato_gosma": {
+     "arquivo": "efeitos/jato_gosma.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "impacto_ou_golpe",
+     "centro": [
+      24,
+      24
+     ]
+    },
+    "poca_sebo_real": {
+     "arquivo": "efeitos/poca_sebo_real.png",
+     "quadro": [
+      48,
+      48
+     ],
+     "quadros": 8,
+     "tipo": "area_persistente",
+     "centro": [
+      24,
+      24
+     ]
+    }
+   }
+  }
+ }
+}
