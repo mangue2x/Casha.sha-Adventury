@@ -151,7 +151,7 @@ func tick(delta: float) -> void:
 			_state_wait = STATE_INTERVAL
 			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area,
 				"actors": _world().net_state(), "combat": _combat().net_state(),
-				"alchemy": _alchemy().net_state(), "companions": _companions().net_state()}, false)
+				"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "fishing": _fishing().net_state()}, false)
 	elif state == State.ONLINE:
 		_combat().events.append_array(_events)
 		_events.clear()
@@ -328,6 +328,7 @@ func _client_receive(bytes: PackedByteArray) -> void:
 				_combat().net_apply(packet.combat)
 				_alchemy().net_apply(packet.alchemy)
 				_companions().net_apply(packet.companions)
+				_fishing().net_apply(packet.fishing)
 
 
 # --- Envio
@@ -365,6 +366,10 @@ func _combat() -> GameModule:
 
 func _alchemy() -> GameModule:
 	return ModuleRegistry.get_module("alchemy")
+
+
+func _fishing() -> GameModule:
+	return ModuleRegistry.get_module("fishing")
 
 
 func _companions() -> GameModule:

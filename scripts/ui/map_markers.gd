@@ -108,7 +108,17 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary) -> Array:
 		return [map.npcs[quest.giver]] if map.npcs.has(quest.giver) else []
 	var step: Dictionary = entry.step
 	match step.kind:
+		"visitar":
+			return step.targets.filter(func(id: String) -> bool: return id not in entry.seen and map.places.has(id)) \
+				.map(func(id: String) -> Vector2i: return map.places[id])
+		"conversar":
+			return step.targets.filter(func(id: String) -> bool: return id not in entry.seen and map.npcs.has(id)) \
+				.map(func(id: String) -> Vector2i: return map.npcs[id])
+		"pescar":
+			return _fishing_cells(map)
 		"entregar":
+			if DataRegistry.has_def("fish", step.item):
+				return _fishing_cells(map)
 			return map.resources.keys().filter(func(cell: Vector2i) -> bool:
 				return map.resources[cell] == step.item and _mod("alchemy").is_grown(cell))
 		"derrotar":
@@ -122,12 +132,20 @@ static func _quest_area(entry: Dictionary) -> String:
 	if entry.state != "ativa":
 		return GIVER_AREA
 	var step: Dictionary = entry.step
+	if step.kind in ["visitar", "conversar", "pescar"] or (step.kind == "entregar" and DataRegistry.has_def("fish", step.item)):
+		return "vila"
+	if step.kind == "chegar":
+		return step.area
 	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":
 		return "masmorra"
 	var map: VillageMap = _mod("world").map
 	if step.kind == "vincular" and not _spirit_cells(map, step.species).is_empty():
 		return map.area
 	return "arredores"
+
+
+static func _fishing_cells(map: VillageMap) -> Array:
+	return map.fishing.map(func(spot: Array) -> Vector2i: return spot[0])
 
 
 ## O Primordial só entra no mapa depois que o módulo dele o coloca lá.

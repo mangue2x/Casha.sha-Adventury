@@ -91,7 +91,7 @@ static func _stamp(rows: Array, color: Color) -> Image:
 
 ## O mapa parado, com um pixel por célula. O que está oculto fica transparente.
 static func terrain(map: VillageMap, explored: int) -> Image:
-	var image := Image.create_empty(VillageMap.SIZE.x, VillageMap.SIZE.y, false, Image.FORMAT_RGBA8)
+	var image := Image.create_empty(map.size.x, map.size.y, false, Image.FORMAT_RGBA8)
 	if map is DungeonMap:
 		_draw_rooms(image, map as DungeonMap, explored)
 	else:
@@ -154,8 +154,12 @@ static func _draw_land(image: Image, map: VillageMap, explored: int) -> void:
 		image.fill_rect(Rect2i(corner, Vector2i(2, 2)), colors.tree)
 	for corner in map.houses:
 		image.fill_rect(Rect2i(corner, Vector2i(3, 3)), colors.house)
-	for y in VillageMap.SIZE.y:
-		for x in VillageMap.SIZE.x:
+	for id: String in map.places:
+		var place := DataRegistry.get_def("places", id)
+		var solid := Rect2i(int(place.solid[0]), int(place.solid[1]), int(place.solid[2]), int(place.solid[3]))
+		image.fill_rect(Rect2i(VillageMap.to_cell(place.cell) + solid.position, solid.size), colors.house)
+	for y in map.size.y:
+		for x in map.size.x:
 			if not MapDiscovery.is_seen(map, explored, Vector2i(x, y)):
 				image.set_pixel(x, y, image.get_pixel(x, y).darkened(UNSEEN))
 

@@ -25,7 +25,7 @@ func setup(area: Vector2, icons := 1.0) -> MapView:
 	size = area
 	icon_scale = icons
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_projection = MapProjection.new(VillageMap.SIZE, Rect2(Vector2.ZERO, area))
+	_fit(VillageMap.SIZE)
 	for layer: Control in [_places_layer, _people_layer]:
 		layer.size = area
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -33,6 +33,11 @@ func setup(area: Vector2, icons := 1.0) -> MapView:
 	_places_layer.draw.connect(_draw_places)
 	_people_layer.draw.connect(_draw_people)
 	return self
+
+
+## A vila é maior que os outros mapas; todos cabem na mesma área.
+func _fit(map_cells: Vector2i) -> void:
+	_projection = MapProjection.new(map_cells, Rect2(Vector2.ZERO, size))
 
 
 func _ready() -> void:
@@ -77,6 +82,9 @@ func _refresh_ground() -> bool:
 	if state == _drawn:
 		return false
 	_drawn = state
+	if _projection.cells != _world.map.size:
+		_fit(_world.map.size)
+		_places_layer.queue_redraw()
 	ground = ImageTexture.create_from_image(MapArt.terrain(_world.map, _world.explored))
 	queue_redraw()
 	return true

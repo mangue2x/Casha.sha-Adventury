@@ -2,6 +2,34 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.25.0 — Vila nova, etapa 3: pesca
+
+- Quatro pontos de pesca no lago, marcados pela água borbulhando. Lance, espere a boia afundar e puxe na hora; andar larga a vara. Os amigos na sala veem a linha uns dos outros.
+- Cinco peixes: Piabinha, Tilápia, Cará Dourado, Traíra Sombria e Peixe Luminoso. Quanto mais raro, menor o tempo para puxar. Números em `data/fish.json`.
+- A vara vem da missão Linha e Anzol, do Pescador. A Peixada de Sexta, da Dona Zefinha, pede tilápias.
+- A bolsa ganhou o registro de peixes e as comidas. A cabana do pescador compra peixe e tem fogareiro: cinco receitas, com cura e um efeito leve que não ocupa a vaga dos elixires.
+- Módulos novos: `fishing` e `shops`. Os itens da bolsa agora podem vir de ingredientes, peixes, comidas e ferramentas.
+- O aviso de interação foi para a esquerda da tela, fora dos botões de toque.
+- Limitação: arte provisória na pesca (`assets/vila/pesca`) e nas comidas (`assets/foods`).
+
+## v0.24.0 — Vila nova, etapa 2: conversas e missões
+
+- Seu Toin apresenta a vila e responde sobre os moradores, as três torres, os arredores e dá dicas.
+- Missões novas: a de boas-vindas e a dos arredores, com o Seu Toin, e a da horta, com a Dona Zefinha. O Último Cuscuz continua igual.
+- As missões agora aceitam visitar um lugar, conversar com alguém, chegar a uma área e vencer uma quantidade de inimigos. Uma missão pode depender de outra (`requires`).
+- O quadro da vila mostra as duas primeiras missões abertas.
+
+## v0.23.0 — Vila nova, etapa 1: o mapa
+
+- A vila passou de 48x32 para 60x40 quadros, com desenho fixo: praça com monumento, ruas, floresta fechada em volta e portão para os arredores. A semente da campanha muda as árvores e os enfeites soltos.
+- Três torres (Artur Ludgreen, Nobre e Piratobas), ferraria, laboratório, mercado, armazém, casa da Dona Zefinha, cabana de pesca, três casas, horta comunitária, campo de treinamento e lago com píer.
+- Toda porta responde. A do laboratório abre a bancada de poções; as torres, a ferraria, o mercado e o armazém avisam que ainda não abriram.
+- Moradores novos: ferreiro, alquimista, mercador e pescador. Seu Tonho agora se chama Seu Toin; o id `seu_tonho` é o mesmo.
+- Os bonecos de treino mostram o dano e a cadência da arma equipada. Quem passa atrás de uma construção continua visível.
+- Os estabelecimentos ficam em `data/places.json`. A arte é provisória, em `assets/vila`, nos nomes e tamanhos finais (`tools/sprites/gen_vila.py`).
+- `GENERATOR_VERSION` 3: arredores e masmorras mudam de desenho. Quem salvou num ponto que virou parede ou mata aparece perto do portal.
+- Limitação: os desafios das torres ainda não existem.
+
 ## v0.22.0 — Minimapa
 
 - Minimapa no canto superior direito, abaixo das poções, na vila, nos arredores e nas ruínas. Tocar nele ou apertar M abre o mapa grande, com legenda, missão, exploração e pontos descobertos.

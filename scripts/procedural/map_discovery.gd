@@ -16,11 +16,11 @@ static func reveal(map: VillageMap, explored: int, point: Vector2) -> int:
 	if map is DungeonMap:
 		var i := room_at(map as DungeonMap, cell)
 		return explored if i < 0 else explored | (1 << i)
-	var low := (cell - SIGHT).clamp(Vector2i.ZERO, VillageMap.SIZE - Vector2i.ONE) / SECTOR
-	var high := (cell + SIGHT).clamp(Vector2i.ZERO, VillageMap.SIZE - Vector2i.ONE) / SECTOR
+	var low := (cell - SIGHT).clamp(Vector2i.ZERO, map.size - Vector2i.ONE) / SECTOR
+	var high := (cell + SIGHT).clamp(Vector2i.ZERO, map.size - Vector2i.ONE) / SECTOR
 	for y in range(low.y, high.y + 1):
 		for x in range(low.x, high.x + 1):
-			explored |= 1 << (y * _columns() + x)
+			explored |= 1 << (y * _columns(map) + x)
 	return explored
 
 
@@ -29,13 +29,13 @@ static func is_seen(map: VillageMap, explored: int, cell: Vector2i) -> bool:
 		var i := room_at(map as DungeonMap, cell)
 		return i >= 0 and room_state(map as DungeonMap, explored, i) >= VISITED
 	var sector := cell / SECTOR
-	return (explored >> (sector.y * _columns() + sector.x)) & 1 == 1
+	return (explored >> (sector.y * _columns(map) + sector.x)) & 1 == 1
 
 
 ## Partes já vistas e o total do mapa.
 static func progress(map: VillageMap, explored: int) -> Vector2i:
 	var dungeon := map as DungeonMap
-	var total := dungeon.rooms.size() if dungeon != null else _columns() * ceili(float(VillageMap.SIZE.y) / SECTOR)
+	var total := dungeon.rooms.size() if dungeon != null else _columns(map) * ceili(float(map.size.y) / SECTOR)
 	var seen := 0
 	for i in total:
 		if room_state(dungeon, explored, i) >= VISITED if dungeon != null else (explored >> i) & 1 == 1:
@@ -67,5 +67,5 @@ static func _visited(map: DungeonMap, explored: int, i: int) -> bool:
 	return (explored >> i) & 1 == 1 or map.rooms[i].closed or map.rooms[i].cleared
 
 
-static func _columns() -> int:
-	return ceili(float(VillageMap.SIZE.x) / SECTOR)
+static func _columns(map: VillageMap) -> int:
+	return ceili(float(map.size.x) / SECTOR)

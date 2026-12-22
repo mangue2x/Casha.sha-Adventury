@@ -40,16 +40,69 @@ func test_everything_is_reachable() -> void:
 			var m := VillageMap.generate(region, s)
 			check(m.is_free(VillageMap.SPAWN_CELL), "entrada bloqueada")
 			var seen := m.reachable_from(VillageMap.SPAWN_CELL)
-			var targets: Array = [VillageMap.PORTAL_CELL + Vector2i.DOWN]
-			for house in m.houses:
-				targets.append(house + Vector2i(1, 3))
-			for t: Vector2i in targets:
-				check(seen.has(t), "%s seed %d: %s inalcançável" % [region, s, t])
-			for npc: String in VillageMap.NPC_CELLS:
+			var where := "%s seed %d: " % [region, s]
+			for t: Vector2i in [VillageMap.PORTAL_CELL + Vector2i.DOWN, VillageMap.GATE_CELL, VillageMap.PIER.position]:
+				check(seen.has(t), where + "%s inalcançável" % t)
+			check_eq(m.places.size(), DataRegistry.list_ids("places").size())
+			for id: String in m.places:
+				check(seen.has(m.places[id]), where + "porta de %s inalcançável" % id)
+			for npc: String in m.npcs:
 				var near := false
 				for step: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
-					near = near or seen.has(VillageMap.NPC_CELLS[npc] + step)
-				check(near, "%s seed %d: %s inalcançável" % [region, s, npc])
+					near = near or seen.has(m.npcs[npc] + step)
+				check(near, where + "%s inalcançável" % npc)
+
+
+func test_nobody_leaves_through_the_forest() -> void:
+	var m := VillageMap.generate("ludegreens", 7)
+	for cell: Vector2i in m.reachable_from(VillageMap.SPAWN_CELL):
+		var inside := Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).has_point(cell)
+		check(inside and (cell.y >= VillageMap.GATE_TOP or cell.x > 12), "saída pela mata em %s" % cell)
+
+
+func test_buildings_do_not_overlap() -> void:
+	var m := VillageMap.generate("ardor", 1)
+	var taken := {}
+	for place in DataRegistry.list_defs("places"):
+		var corner := VillageMap.to_cell(place.cell)
+		for y: int in int(place.size[1]):
+			for x: int in int(place.size[0]):
+				var cell := corner + Vector2i(x, y)
+				check(not taken.has(cell), "%s e %s no mesmo lugar" % [place.id, taken.get(cell)])
+				check(not m.water.has(cell), "%s dentro do lago" % place.id)
+				taken[cell] = place.id
+
+
+func test_village_art_exists() -> void:
+	for place in DataRegistry.list_defs("places"):
+		if place.art != "casa":
+			check(ResourceLoader.exists("res://assets/vila/%s.png" % place.art), "sem arte: " + str(place.id))
+	for prop: Dictionary in VillageMap.generate("ardor", 1).props:
+		check(ResourceLoader.exists("res://assets/vila/%s.png" % prop.art), "sem arte: " + str(prop.art))
+
+
+func test_doors_answer() -> void:
+	var pid := _enter()
+	check_eq(_world().near_place(pid), "")
+	for id: String in _world().map.places:
+		_world().actor(pid).position = VillageMap.center_of(_world().map.places[id])
+		check_eq(_world().near_place(pid), id)
+	_world().leave()
+
+
+## Um ponto salvo na vila antiga pode cair numa parede ou no meio da mata.
+func test_old_position_never_traps_the_player() -> void:
+	var pid := _enter()
+	var character := ModuleRegistry.get_module("character")
+	var seen: Dictionary = _world().map.reachable_from(VillageMap.SPAWN_CELL)
+	for x in range(0, 48, 3):
+		for y in range(0, 32, 3):
+			var p := VillageMap.center_of(Vector2i(x, y))
+			character.sheet(pid).location = {"region_id": "ardor", "position": [p.x, p.y], "checkpoint_id": "vila"}
+			_world().add_actor(pid)
+			var cell := VillageMap.cell_of(_world().actor(pid).position)
+			check(seen.has(cell), "preso em %s" % cell)
+	_world().leave()
 
 
 func test_walk_run_and_input_validation() -> void:
@@ -101,10 +154,10 @@ func test_dodge_moves_and_has_cooldown() -> void:
 
 func test_position_is_stored_for_saving() -> void:
 	var pid := _enter()
-	_world().actor(pid).position = VillageMap.center_of(Vector2i(24, 10))
+	_world().actor(pid).position = VillageMap.center_of(Vector2i(30, 12))
 	_world().leave()
 	_world().enter_village(pid, "ardor", 99)
-	check_eq(VillageMap.cell_of(_world().actor(pid).position), Vector2i(24, 10))
+	check_eq(VillageMap.cell_of(_world().actor(pid).position), Vector2i(30, 12))
 	_world().leave()
 
 
@@ -147,9 +200,65 @@ func test_scene_draws_and_talks() -> void:
 		scene.choose(0)
 		scene.choose(1)
 		check(scene.dialogue == null, "conversa não fechou")
+		for id: String in _world().map.places:
+			_world().actor(pid).position = VillageMap.center_of(_world().map.places[id])
+			scene.interact()
+			if DataRegistry.get_def("places", id).kind in ["alquimia", "pesca"]:
+				check(scene.inventory != null, "o balcão de %s não abriu" % id)
+				scene.inventory.close()
+			else:
+				check(scene.dialogue != null, "a porta de %s não respondeu" % id)
+				scene._close_dialogue()
+		scene._process(0.016)
 		scene.free()
 		check(_world().map == null, "vila continuou carregada")
 	character.unload_all()
+
+
+func _talk(pid: String, npc: String) -> Dictionary:
+	_world().actor(pid).position = VillageMap.center_of(_world().map.npcs[npc] + Vector2i.DOWN)
+	return _send(pid, "quests.talk", {"npc": npc})
+
+
+func test_welcome_quests() -> void:
+	var pid := _enter()
+	var quests := ModuleRegistry.get_module("quests")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check(_talk(pid, "seu_tonho").changes.text.begins_with("Quer conhecer"), "convite não apareceu")
+	check(_send(pid, "quests.choose", {"option": 0}).ok, "não aceitou")
+	check("(0/3)" in quests.objective(pid), quests.objective(pid))
+	check_eq(_send(pid, "quests.visit", {"place": "torre_nobre"}).get("error"), "too_far")
+	for place: String in ["torre_nobre", "torre_nobre", "ferraria", "torre_ludgreen", "torre_piratobas"]:
+		_world().actor(pid).position = VillageMap.center_of(_world().map.places[place])
+		check(_send(pid, "quests.visit", {"place": place}).ok, place)
+		if place == "ferraria":
+			check("(1/3)" in quests.objective(pid), "contou duas vezes: " + quests.objective(pid))
+	check_eq(quests.current_step(pid, "boas_vindas").get("id"), "vizinhos")
+	for npc: String in ["ferreiro", "alquimista", "mercador", "pescador"]:
+		check(_talk(pid, npc).ok, npc)
+	check_eq(quests.current_step(pid, "boas_vindas").get("id"), "relato")
+	check(not quests.is_open(pid, DataRegistry.get_def("quests", "pe_na_estrada")), "a segunda abriu cedo")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check(quests.is_done(pid, "boas_vindas"), "não terminou")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "portao")
+	_world().travel_to("arredores")
+	check("(0/3)" in quests.objective(pid), quests.objective(pid))
+	var combat := ModuleRegistry.get_module("combat")
+	combat.tick(0.0)
+	for i in 3:
+		var id: String = combat.spawn_enemy("slime", _world().actor(pid).position + Vector2(40, 0))
+		combat.companion_hit(pid, id, 1.0e6, "")
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "inteiro")
+	_world().travel_to("vila")
+	_talk(pid, "seu_tonho")
+	_send(pid, "quests.choose", {"option": 0})
+	check(quests.is_done(pid, "pe_na_estrada"), "não terminou")
+	check_eq(_talk(pid, "seu_tonho").changes.options.size(), 5, "sem as perguntas sobre a vila")
+	_world().leave()
 
 
 func test_tile_masks() -> void:
