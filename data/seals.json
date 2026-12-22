@@ -1,0 +1,1791 @@
+{
+  "schema_version": 1,
+  "category": "seals",
+  "owner_agent": 5,
+  "note": "Gerado por tools/gera_selos.py. Preço e vendedor vêm de bora_bora/catalogo_bora.json; a receita é a da poção antiga. look_of: selo de mesmo efeito, só a arte muda.",
+  "entries": [
+    {
+      "id": "selo_01",
+      "number": 1,
+      "frame": 0,
+      "name": "Pitú",
+      "file": "01_pitu.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 10,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "raiz_carmim",
+      "primary": "raiz_carmim",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_07",
+      "number": 7,
+      "frame": 6,
+      "name": "Famosinha de Itambé",
+      "file": "07_famosinha_de_itambe.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 11,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "concha_azul",
+      "primary": "concha_azul",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_09",
+      "number": 9,
+      "frame": 8,
+      "name": "Engenho Praia",
+      "file": "09_engenho_praia.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 12,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "sal_de_vento",
+      "primary": "sal_de_vento",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_11",
+      "number": 11,
+      "frame": 10,
+      "name": "Matuta",
+      "file": "11_matuta.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 13,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "cogumelo_ambar",
+      "primary": "cogumelo_ambar",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_17",
+      "number": 17,
+      "frame": 16,
+      "name": "Jureminha",
+      "file": "17_jureminha.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 14,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "semente_faisca",
+      "primary": "semente_faisca",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_19",
+      "number": 19,
+      "frame": 18,
+      "name": "Gregório",
+      "file": "19_gregorio.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 15,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "raiz_carmim",
+      "primary": "raiz_carmim",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_21",
+      "number": 21,
+      "frame": 20,
+      "name": "São Paulo",
+      "file": "21_sao_paulo.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 16,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "raiz_carmim",
+      "primary": "raiz_carmim",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_25",
+      "number": 25,
+      "frame": 24,
+      "name": "D'dil",
+      "file": "25_d_dil.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 17,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "concha_azul",
+      "primary": "concha_azul",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_27",
+      "number": 27,
+      "frame": 26,
+      "name": "Colonial",
+      "file": "27_colonial.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 18,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "concha_azul",
+      "primary": "concha_azul",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_33",
+      "number": 33,
+      "frame": 32,
+      "name": "Engenho Bahia",
+      "file": "33_engenho_bahia.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 19,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "folha_lunar",
+      "primary": "folha_lunar",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_39",
+      "number": 39,
+      "frame": 38,
+      "name": "Mangueira",
+      "file": "39_mangueira.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 20,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "folha_lunar",
+      "primary": "folha_lunar",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_41",
+      "number": 41,
+      "frame": 40,
+      "name": "51",
+      "file": "41_51.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 21,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "folha_lunar",
+      "primary": "folha_lunar",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_43",
+      "number": 43,
+      "frame": 42,
+      "name": "Corote",
+      "file": "43_corote.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 22,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "baga_noturna",
+      "primary": "baga_noturna",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_51",
+      "number": 51,
+      "frame": 50,
+      "name": "Catuaba Selvagem",
+      "file": "51_catuaba_selvagem.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 23,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "baga_noturna",
+      "primary": "baga_noturna",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_53",
+      "number": 53,
+      "frame": 52,
+      "name": "Cynar",
+      "file": "53_cynar.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 24,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "flor_dourada",
+      "primary": "flor_dourada",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_57",
+      "number": 57,
+      "frame": 56,
+      "name": "Presidente",
+      "file": "57_presidente.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 25,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "flor_dourada",
+      "primary": "flor_dourada",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_59",
+      "number": 59,
+      "frame": 58,
+      "name": "São João da Barra",
+      "file": "59_sao_joao_da_barra.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 26,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "sal_de_vento",
+      "primary": "sal_de_vento",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_67",
+      "number": 67,
+      "frame": 66,
+      "name": "Skol",
+      "file": "67_skol.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 27,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "sal_de_vento",
+      "primary": "sal_de_vento",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_71",
+      "number": 71,
+      "frame": 70,
+      "name": "Devassa",
+      "file": "71_devassa.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 28,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "semente_faisca",
+      "primary": "semente_faisca",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_73",
+      "number": 73,
+      "frame": 72,
+      "name": "Cantina da Serra",
+      "file": "73_cantina_da_serra.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 29,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "semente_faisca",
+      "primary": "semente_faisca",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_77",
+      "number": 77,
+      "frame": 76,
+      "name": "Daboa",
+      "file": "77_daboa.png",
+      "collection": "Engenhos",
+      "rarity": "Comum",
+      "price": 30,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "mineral_cinza",
+      "primary": "mineral_cinza",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_79",
+      "number": 79,
+      "frame": 78,
+      "name": "Slova Tradicional",
+      "file": "79_slova_tradicional.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 31,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "mineral_cinza",
+      "primary": "mineral_cinza",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_81",
+      "number": 81,
+      "frame": 80,
+      "name": "Slova Maracujá",
+      "file": "81_slova_maracuja.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 32,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "mineral_cinza",
+      "primary": "mineral_cinza",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_83",
+      "number": 83,
+      "frame": 82,
+      "name": "Slova Kiwi",
+      "file": "83_slova_kiwi.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 33,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "cogumelo_ambar",
+      "primary": "cogumelo_ambar",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_91",
+      "number": 91,
+      "frame": 90,
+      "name": "Valoff",
+      "file": "91_valoff.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 34,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "cogumelo_ambar",
+      "primary": "cogumelo_ambar",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_93",
+      "number": 93,
+      "frame": 92,
+      "name": "Bolvana",
+      "file": "93_bolvana.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 35,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "cristal_violeta",
+      "primary": "cristal_violeta",
+      "secondary": "",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_95",
+      "number": 95,
+      "frame": 94,
+      "name": "Natasha",
+      "file": "95_natasha.png",
+      "collection": "Outros",
+      "rarity": "Comum",
+      "price": 36,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "cristal_violeta",
+      "primary": "cristal_violeta",
+      "secondary": "",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_08",
+      "number": 8,
+      "frame": 7,
+      "name": "Tapera",
+      "file": "08_tapera.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 40,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "baga_noturna",
+      "primary": "baga_noturna",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_18",
+      "number": 18,
+      "frame": 17,
+      "name": "Maribondo",
+      "file": "18_maribondo.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 41,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "flor_dourada",
+      "primary": "flor_dourada",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_22",
+      "number": 22,
+      "frame": 21,
+      "name": "Cigana",
+      "file": "22_cigana.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 42,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "cristal_violeta",
+      "primary": "cristal_violeta",
+      "secondary": "",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_26",
+      "number": 26,
+      "frame": 25,
+      "name": "Ypióca",
+      "file": "26_ypioca.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 43,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "regeneracao",
+      "primary": "concha_azul",
+      "secondary": "folha_lunar",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_42",
+      "number": 42,
+      "frame": 41,
+      "name": "Velho Barreiro",
+      "file": "42_velho_barreiro.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 44,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "regeneracao",
+      "primary": "concha_azul",
+      "secondary": "folha_lunar",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_52",
+      "number": 52,
+      "frame": 51,
+      "name": "Jurupinga",
+      "file": "52_jurupinga.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 45,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "regeneracao",
+      "primary": "concha_azul",
+      "secondary": "folha_lunar",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_56",
+      "number": 56,
+      "frame": 55,
+      "name": "Dreher",
+      "file": "56_dreher.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 46,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_58",
+      "number": 58,
+      "frame": 57,
+      "name": "Domus",
+      "file": "58_domus.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 47,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_60",
+      "number": 60,
+      "frame": 59,
+      "name": "Old Eight",
+      "file": "60_old_eight.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 48,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_66",
+      "number": 66,
+      "frame": 65,
+      "name": "Brahma",
+      "file": "66_brahma.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 49,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "magma",
+      "primary": "raiz_carmim",
+      "secondary": "cogumelo_ambar",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_68",
+      "number": 68,
+      "frame": 67,
+      "name": "Antarctica",
+      "file": "68_antarctica.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 50,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "magma",
+      "primary": "raiz_carmim",
+      "secondary": "cogumelo_ambar",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_70",
+      "number": 70,
+      "frame": 69,
+      "name": "Itaipava",
+      "file": "70_itaipava.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 51,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "magma",
+      "primary": "raiz_carmim",
+      "secondary": "cogumelo_ambar",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_72",
+      "number": 72,
+      "frame": 71,
+      "name": "Original",
+      "file": "72_original.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 52,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_gigante",
+      "primary": "raiz_carmim",
+      "secondary": "folha_lunar",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_74",
+      "number": 74,
+      "frame": 73,
+      "name": "Sangue de Boi",
+      "file": "74_sangue_de_boi.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 53,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_gigante",
+      "primary": "raiz_carmim",
+      "secondary": "folha_lunar",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_76",
+      "number": 76,
+      "frame": 75,
+      "name": "Caranguejo",
+      "file": "76_caranguejo.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 54,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_gigante",
+      "primary": "raiz_carmim",
+      "secondary": "folha_lunar",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_78",
+      "number": 78,
+      "frame": 77,
+      "name": "Gostosa",
+      "file": "78_gostosa.png",
+      "collection": "Engenhos",
+      "rarity": "Incomum",
+      "price": 55,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_fantasma",
+      "primary": "raiz_carmim",
+      "secondary": "concha_azul",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_80",
+      "number": 80,
+      "frame": 79,
+      "name": "Slova Limão",
+      "file": "80_slova_limao.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 56,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_fantasma",
+      "primary": "raiz_carmim",
+      "secondary": "concha_azul",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_82",
+      "number": 82,
+      "frame": 81,
+      "name": "Slova Blueberry",
+      "file": "82_slova_blueberry.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 57,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_fantasma",
+      "primary": "raiz_carmim",
+      "secondary": "concha_azul",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_84",
+      "number": 84,
+      "frame": 83,
+      "name": "Slova Frutas Vermelhas",
+      "file": "84_slova_frutas_vermelhas.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 58,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_copias",
+      "primary": "concha_azul",
+      "secondary": "baga_noturna",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_92",
+      "number": 92,
+      "frame": 91,
+      "name": "Russov",
+      "file": "92_russov.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 59,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_copias",
+      "primary": "concha_azul",
+      "secondary": "baga_noturna",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_94",
+      "number": 94,
+      "frame": 93,
+      "name": "Orloff",
+      "file": "94_orloff.png",
+      "collection": "Outros",
+      "rarity": "Incomum",
+      "price": 60,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "caos_copias",
+      "primary": "concha_azul",
+      "secondary": "baga_noturna",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_06",
+      "number": 6,
+      "frame": 5,
+      "name": "Triumpho",
+      "file": "06_triumpho.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 65,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "choque_termico",
+      "primary": "raiz_carmim",
+      "secondary": "cristal_violeta",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_13",
+      "number": 13,
+      "frame": 12,
+      "name": "Serra Limpa",
+      "file": "13_serra_limpa.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 67,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "choque_termico",
+      "primary": "raiz_carmim",
+      "secondary": "cristal_violeta",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_14",
+      "number": 14,
+      "frame": 13,
+      "name": "Serra Preta",
+      "file": "14_serra_preta.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 69,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "choque_termico",
+      "primary": "raiz_carmim",
+      "secondary": "cristal_violeta",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_16",
+      "number": 16,
+      "frame": 15,
+      "name": "Turmalina da Serra",
+      "file": "16_turmalina_da_serra.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 71,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "tempestade",
+      "primary": "concha_azul",
+      "secondary": "semente_faisca",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_20",
+      "number": 20,
+      "frame": 19,
+      "name": "Boa do Brejo",
+      "file": "20_boa_do_brejo.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 73,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "tempestade",
+      "primary": "concha_azul",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_24",
+      "number": 24,
+      "frame": 23,
+      "name": "Vitória",
+      "file": "24_vitoria.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 75,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "tempestade",
+      "primary": "concha_azul",
+      "secondary": "semente_faisca",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_29",
+      "number": 29,
+      "frame": 28,
+      "name": "Abaíra",
+      "file": "29_abaira.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 77,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "eclipse",
+      "primary": "flor_dourada",
+      "secondary": "baga_noturna",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_30",
+      "number": 30,
+      "frame": 29,
+      "name": "Serra das Almas",
+      "file": "30_serra_das_almas.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 79,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "eclipse",
+      "primary": "flor_dourada",
+      "secondary": "baga_noturna",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_31",
+      "number": 31,
+      "frame": 30,
+      "name": "Rio do Engenho",
+      "file": "31_rio_do_engenho.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 81,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "eclipse",
+      "primary": "flor_dourada",
+      "secondary": "baga_noturna",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_34",
+      "number": 34,
+      "frame": 33,
+      "name": "Samanaú",
+      "file": "34_samanau.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 83,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "armadura_viva",
+      "primary": "cogumelo_ambar",
+      "secondary": "folha_lunar",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_35",
+      "number": 35,
+      "frame": 34,
+      "name": "Extrema",
+      "file": "35_extrema.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 85,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "armadura_viva",
+      "primary": "cogumelo_ambar",
+      "secondary": "folha_lunar",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_36",
+      "number": 36,
+      "frame": 35,
+      "name": "Gogó da Ema",
+      "file": "36_gogo_da_ema.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 87,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "armadura_viva",
+      "primary": "cogumelo_ambar",
+      "secondary": "folha_lunar",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_40",
+      "number": 40,
+      "frame": 39,
+      "name": "Vale do Riachão",
+      "file": "40_vale_do_riachao.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 89,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "tornado",
+      "primary": "sal_de_vento",
+      "secondary": "raiz_carmim",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_44",
+      "number": 44,
+      "frame": 43,
+      "name": "Sagatiba",
+      "file": "44_sagatiba.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 91,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "tornado",
+      "primary": "sal_de_vento",
+      "secondary": "raiz_carmim",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_45",
+      "number": 45,
+      "frame": 44,
+      "name": "Salinas",
+      "file": "45_salinas.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 93,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "tornado",
+      "primary": "sal_de_vento",
+      "secondary": "raiz_carmim",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_46",
+      "number": 46,
+      "frame": 45,
+      "name": "Seleta",
+      "file": "46_seleta.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 95,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "nevasca",
+      "primary": "cristal_violeta",
+      "secondary": "sal_de_vento",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_47",
+      "number": 47,
+      "frame": 46,
+      "name": "Germana",
+      "file": "47_germana.png",
+      "collection": "Engenhos",
+      "rarity": "Raro",
+      "price": 97,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "nevasca",
+      "primary": "cristal_violeta",
+      "secondary": "sal_de_vento",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_54",
+      "number": 54,
+      "frame": 53,
+      "name": "Campari",
+      "file": "54_campari.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 99,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "nevasca",
+      "primary": "cristal_violeta",
+      "secondary": "sal_de_vento",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_55",
+      "number": 55,
+      "frame": 54,
+      "name": "Underberg",
+      "file": "55_underberg.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 101,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "magnetismo",
+      "primary": "mineral_cinza",
+      "secondary": "semente_faisca",
+      "catalyst": "ambar",
+      "look_of": ""
+    },
+    {
+      "id": "selo_61",
+      "number": 61,
+      "frame": 60,
+      "name": "Red Label",
+      "file": "61_red_label.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 103,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "magnetismo",
+      "primary": "mineral_cinza",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": ""
+    },
+    {
+      "id": "selo_65",
+      "number": 65,
+      "frame": 64,
+      "name": "Smirnoff",
+      "file": "65_smirnoff.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 105,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "magnetismo",
+      "primary": "mineral_cinza",
+      "secondary": "semente_faisca",
+      "catalyst": "sereno",
+      "look_of": ""
+    },
+    {
+      "id": "selo_69",
+      "number": 69,
+      "frame": 68,
+      "name": "Heineken",
+      "file": "69_heineken.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 107,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "regeneracao",
+      "primary": "concha_azul",
+      "secondary": "folha_lunar",
+      "catalyst": "ambar",
+      "look_of": "selo_26"
+    },
+    {
+      "id": "selo_75",
+      "number": 75,
+      "frame": 74,
+      "name": "Quinta do Morgado",
+      "file": "75_quinta_do_morgado.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 109,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "armadura_viva",
+      "primary": "cogumelo_ambar",
+      "secondary": "folha_lunar",
+      "catalyst": "ambar",
+      "look_of": "selo_34"
+    },
+    {
+      "id": "selo_85",
+      "number": 85,
+      "frame": 84,
+      "name": "Absolut",
+      "file": "85_absolut.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 111,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "eclipse",
+      "primary": "flor_dourada",
+      "secondary": "baga_noturna",
+      "catalyst": "brasa",
+      "look_of": "selo_30"
+    },
+    {
+      "id": "selo_88",
+      "number": 88,
+      "frame": 87,
+      "name": "Bacardí",
+      "file": "88_bacardi.png",
+      "collection": "Outros",
+      "rarity": "Raro",
+      "price": 113,
+      "sellers": [
+        "Ronaldo",
+        "José Delivery"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": "selo_58"
+    },
+    {
+      "id": "selo_02",
+      "number": 2,
+      "frame": 1,
+      "name": "Pitú Gold",
+      "file": "02_pitu_gold.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 140,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": "selo_58"
+    },
+    {
+      "id": "selo_04",
+      "number": 4,
+      "frame": 3,
+      "name": "Carvalheira",
+      "file": "04_carvalheira.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 145,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "magma",
+      "primary": "raiz_carmim",
+      "secondary": "cogumelo_ambar",
+      "catalyst": "brasa",
+      "look_of": "selo_68"
+    },
+    {
+      "id": "selo_05",
+      "number": 5,
+      "frame": 4,
+      "name": "Sanhaçu",
+      "file": "05_sanhacu.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 150,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "choque_termico",
+      "primary": "raiz_carmim",
+      "secondary": "cristal_violeta",
+      "catalyst": "brasa",
+      "look_of": "selo_13"
+    },
+    {
+      "id": "selo_12",
+      "number": 12,
+      "frame": 11,
+      "name": "Triunfo",
+      "file": "12_triunfo.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 155,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "tempestade",
+      "primary": "concha_azul",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": "selo_20"
+    },
+    {
+      "id": "selo_15",
+      "number": 15,
+      "frame": 14,
+      "name": "Volúpia",
+      "file": "15_volupia.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 160,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "regeneracao",
+      "primary": "concha_azul",
+      "secondary": "folha_lunar",
+      "catalyst": "brasa",
+      "look_of": "selo_42"
+    },
+    {
+      "id": "selo_23",
+      "number": 23,
+      "frame": 22,
+      "name": "Baraúna",
+      "file": "23_barauna.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 165,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "eclipse",
+      "primary": "flor_dourada",
+      "secondary": "baga_noturna",
+      "catalyst": "brasa",
+      "look_of": "selo_30"
+    },
+    {
+      "id": "selo_28",
+      "number": 28,
+      "frame": 27,
+      "name": "Ypióca 150",
+      "file": "28_ypioca_150.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 170,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "armadura_viva",
+      "primary": "cogumelo_ambar",
+      "secondary": "folha_lunar",
+      "catalyst": "brasa",
+      "look_of": "selo_35"
+    },
+    {
+      "id": "selo_32",
+      "number": 32,
+      "frame": 31,
+      "name": "Matriarca",
+      "file": "32_matriarca.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 175,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "tornado",
+      "primary": "sal_de_vento",
+      "secondary": "raiz_carmim",
+      "catalyst": "brasa",
+      "look_of": "selo_44"
+    },
+    {
+      "id": "selo_37",
+      "number": 37,
+      "frame": 36,
+      "name": "Caraçuípe",
+      "file": "37_caracuipe.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 180,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "nevasca",
+      "primary": "cristal_violeta",
+      "secondary": "sal_de_vento",
+      "catalyst": "brasa",
+      "look_of": "selo_47"
+    },
+    {
+      "id": "selo_38",
+      "number": 38,
+      "frame": 37,
+      "name": "Reserva do Barão",
+      "file": "38_reserva_do_barao.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 185,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "magnetismo",
+      "primary": "mineral_cinza",
+      "secondary": "semente_faisca",
+      "catalyst": "brasa",
+      "look_of": "selo_61"
+    },
+    {
+      "id": "selo_50",
+      "number": 50,
+      "frame": 49,
+      "name": "Nêga Fulô",
+      "file": "50_nega_fulo.png",
+      "collection": "Engenhos",
+      "rarity": "Épico",
+      "price": 190,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "sereno",
+      "look_of": "selo_60"
+    },
+    {
+      "id": "selo_63",
+      "number": 63,
+      "frame": 62,
+      "name": "White Horse",
+      "file": "63_white_horse.png",
+      "collection": "Outros",
+      "rarity": "Épico",
+      "price": 195,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "magma",
+      "primary": "raiz_carmim",
+      "secondary": "cogumelo_ambar",
+      "catalyst": "sereno",
+      "look_of": "selo_70"
+    },
+    {
+      "id": "selo_64",
+      "number": 64,
+      "frame": 63,
+      "name": "Jack Daniel's",
+      "file": "64_jack_daniel_s.png",
+      "collection": "Outros",
+      "rarity": "Épico",
+      "price": 200,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "choque_termico",
+      "primary": "raiz_carmim",
+      "secondary": "cristal_violeta",
+      "catalyst": "sereno",
+      "look_of": "selo_14"
+    },
+    {
+      "id": "selo_86",
+      "number": 86,
+      "frame": 85,
+      "name": "Tanqueray",
+      "file": "86_tanqueray.png",
+      "collection": "Outros",
+      "rarity": "Épico",
+      "price": 205,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "tempestade",
+      "primary": "concha_azul",
+      "secondary": "semente_faisca",
+      "catalyst": "sereno",
+      "look_of": "selo_24"
+    },
+    {
+      "id": "selo_87",
+      "number": 87,
+      "frame": 86,
+      "name": "Beefeater",
+      "file": "87_beefeater.png",
+      "collection": "Outros",
+      "rarity": "Épico",
+      "price": 210,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "regeneracao",
+      "primary": "concha_azul",
+      "secondary": "folha_lunar",
+      "catalyst": "sereno",
+      "look_of": "selo_52"
+    },
+    {
+      "id": "selo_89",
+      "number": 89,
+      "frame": 88,
+      "name": "José Cuervo",
+      "file": "89_jose_cuervo.png",
+      "collection": "Outros",
+      "rarity": "Épico",
+      "price": 215,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "eclipse",
+      "primary": "flor_dourada",
+      "secondary": "baga_noturna",
+      "catalyst": "sereno",
+      "look_of": "selo_31"
+    },
+    {
+      "id": "selo_90",
+      "number": 90,
+      "frame": 89,
+      "name": "Ballantine's",
+      "file": "90_ballantine_s.png",
+      "collection": "Outros",
+      "rarity": "Épico",
+      "price": 220,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "armadura_viva",
+      "primary": "cogumelo_ambar",
+      "secondary": "folha_lunar",
+      "catalyst": "sereno",
+      "look_of": "selo_36"
+    },
+    {
+      "id": "selo_03",
+      "number": 3,
+      "frame": 2,
+      "name": "Pitú Vitoriosa",
+      "file": "03_pitu_vitoriosa.png",
+      "collection": "Engenhos",
+      "rarity": "Lendário",
+      "price": 300,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "tornado",
+      "primary": "sal_de_vento",
+      "secondary": "raiz_carmim",
+      "catalyst": "sereno",
+      "look_of": "selo_45"
+    },
+    {
+      "id": "selo_10",
+      "number": 10,
+      "frame": 9,
+      "name": "Carvalheira Extra Premium",
+      "file": "10_carvalheira_extra_premium.png",
+      "collection": "Engenhos",
+      "rarity": "Lendário",
+      "price": 325,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "nevasca",
+      "primary": "cristal_violeta",
+      "secondary": "sal_de_vento",
+      "catalyst": "sereno",
+      "look_of": "selo_54"
+    },
+    {
+      "id": "selo_48",
+      "number": 48,
+      "frame": 47,
+      "name": "Havana",
+      "file": "48_havana.png",
+      "collection": "Engenhos",
+      "rarity": "Lendário",
+      "price": 350,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "magnetismo",
+      "primary": "mineral_cinza",
+      "secondary": "semente_faisca",
+      "catalyst": "sereno",
+      "look_of": "selo_65"
+    },
+    {
+      "id": "selo_49",
+      "number": 49,
+      "frame": 48,
+      "name": "Anísio Santiago",
+      "file": "49_anisio_santiago.png",
+      "collection": "Engenhos",
+      "rarity": "Lendário",
+      "price": 375,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "plasma",
+      "primary": "raiz_carmim",
+      "secondary": "semente_faisca",
+      "catalyst": "ambar",
+      "look_of": "selo_56"
+    },
+    {
+      "id": "selo_62",
+      "number": 62,
+      "frame": 61,
+      "name": "Black Label",
+      "file": "62_black_label.png",
+      "collection": "Outros",
+      "rarity": "Lendário",
+      "price": 400,
+      "sellers": [
+        "Cleitinho"
+      ],
+      "family": "magma",
+      "primary": "raiz_carmim",
+      "secondary": "cogumelo_ambar",
+      "catalyst": "ambar",
+      "look_of": "selo_66"
+    }
+  ]
+}

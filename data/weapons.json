@@ -631,7 +631,7 @@
     {
       "id": "catalisador",
       "name": "Catalisador de Garrafa",
-      "description": "Cada elixir ativo em você dobra a força do tiro.",
+      "description": "Cada selo ativo em você dobra a força do tiro.",
       "category": "catalisadores",
       "rarity": "comum",
       "min_level": 1,

@@ -62,13 +62,13 @@
       "name": "Mestre dos Frascos",
       "element": "",
       "instructor": "Dona Zefinha",
-      "passive": "Elixires devolvem 20% mais Alcoolismo.",
+      "passive": "Selos devolvem 20% mais Alcoolismo.",
       "mods": {
         "drink_pct": 20
       },
       "technique": {
         "name": "Frasco Arremessado",
-        "text": "lança o primeiro elixir equipado, sem gastar dose",
+        "text": "lança a magia do primeiro selo, sem gastar carga",
         "cost": 30,
         "recharge": 8,
         "radius": 46,

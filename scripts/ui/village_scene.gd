@@ -17,8 +17,8 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
 const WALL := preload("res://assets/lobby/parede.png")
-const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
-	"too_many_effects": "Só dois elixires por vez."}
+const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
+	"too_many_effects": "Só dois selos por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
 const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
@@ -2083,7 +2083,7 @@ func _draw_hud() -> void:
 		var potion: Dictionary = potions[i]
 		var wait: float = _alchemy.cooldown_left(_pid, i)
 		var icon: Sprite2D = _potion_buttons[i].get_child(-1)
-		icon.texture = FlaskArt.icon(potion.flask, Color(_alchemy.COLORS[int(potion.color)]))
+		icon.texture = Seals.icon(Seals.of(potion))
 		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
 		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
 	var lines := PackedStringArray()

@@ -3,6 +3,9 @@ extends RefCounted
 ## Módulo 10 — campanhas em disco: criar, listar, abrir e gravar.
 ## Só lida com arquivos; quem guarda o estado da sessão é o SaveModule.
 
+## Final do nome da cópia de uma ficha com poções, feita antes de trocá-las por selos.
+const SEALS_COPY := ".antes_dos_selos"
+
 
 ## Grava uma campanha nova. Retorna { ok, campaign, player, error }.
 static func create(player_id: String, world_seed: int) -> Dictionary:
@@ -28,7 +31,7 @@ static func save(campaign: Dictionary, players: Array) -> Error:
 
 ## Abre a campanha e a ficha do jogador. Uma ficha ilegível é erro: nunca é
 ## trocada por uma nova, para não apagar o personagem.
-static func open(campaign_id: String, player_id: String) -> Dictionary:
+static func open(campaign_id: String, player_id: String, backup := true) -> Dictionary:
 	if not Ids.is_instance_id(campaign_id, Ids.PREFIX_CAMPAIGN):
 		return {"ok": false, "error": "bad_campaign_id"}
 	var c := SaveManager.read(Schema.campaign_path(campaign_id), Schema.KIND_CAMPAIGN)
@@ -41,9 +44,21 @@ static func open(campaign_id: String, player_id: String) -> Dictionary:
 		if not p.ok:
 			return {"ok": false, "error": p.error}
 		player = p.data
+		var before: Dictionary = player.duplicate(true)
+		var problems := Seals.migrate(player)
+		for problem in problems:
+			GameLog.error("save", "Poção sem selo correspondente, mantida como estava: %s" % problem)
+		if backup and player != before and not before.inventory.get("shortcuts", []).is_empty() and _keep_copy(path) != OK:
+			return {"ok": false, "error": "backup_failed"}
 	else:
 		player = Schema.new_player_save(campaign_id, player_id)
 	return {"ok": true, "campaign": c.data, "player": player, "error": ""}
+
+
+## Cópia da ficha como era antes dos selos. A primeira nunca é trocada.
+static func _keep_copy(path: String) -> Error:
+	var source := path if FileAccess.file_exists(path) else path + SaveManager.BAK_SUFFIX
+	return OK if FileAccess.file_exists(path + SEALS_COPY) else DirAccess.copy_absolute(source, path + SEALS_COPY)
 
 
 ## Resumo das campanhas do jogador, da mais recente para a mais antiga.
@@ -54,7 +69,7 @@ static func list(player_id: String, directory: String = Schema.CAMPAIGNS_DIR) ->
 	for cid in DirAccess.get_directories_at(directory):
 		if not SaveManager.exists(Schema.campaign_path(cid)):
 			continue
-		var r := open(cid, player_id)
+		var r := open(cid, player_id, false)
 		var item := {"campaign_id": cid, "ok": r.ok, "error": r.error, "name": "",
 			"level": 1, "region_id": "", "at_unix": 0}
 		if r.ok:

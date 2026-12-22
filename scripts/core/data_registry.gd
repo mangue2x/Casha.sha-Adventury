@@ -46,6 +46,7 @@ const REQUIRED_FIELDS := {
 	"fish": ["name", "rarity", "weight", "window_s", "price", "text"],
 	"foods": ["name", "text", "cost", "heal_pct", "duration_s", "mods"],
 	"tools": ["name", "text", "icon"],
+	"seals": ["number", "frame", "name", "file", "collection", "rarity", "price", "sellers", "family", "primary", "secondary", "catalyst", "look_of"],
 	"combos": ["name", "elements", "text", "mods", "burst", "heal_pct", "visual"],
 	"catalysts": ["name", "text", "power", "duration", "cooldown"],
 	"quests": ["name", "type", "giver", "steps", "rewards", "memory"],

@@ -4,13 +4,13 @@
 
 ![Tela inicial do Casha.sha Adventury](docs/img/inicio.png)
 
-RPG em pixel art 8-bit, visto de cima, com combate em tempo real, elixires fictícios,
+RPG em pixel art 8-bit, visto de cima, com combate em tempo real, selos mágicos fictícios,
 masmorra sorteada a cada entrada e cooperação para dois jogadores no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.119.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.160.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -33,7 +33,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
    sorteia família, terra natal, classe, talento e afinidade.
-2. No salão, prepare elixires na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
+2. No salão, carregue os selos na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
    noroeste para os arredores.
@@ -53,10 +53,10 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Técnica | Técnica | F | Botão superior direito |
 | Habilidade da arma fundida | Magia | K | Apertar o analógico esquerdo |
 | Trocar de arma | Arma | R | Y |
-| Elixires | Botões das poções | 1 a 5 | |
+| Selos | Botões dos selos | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Armas | Menu | T | |
-| Evoluir Habilidades | Seta ao lado das poções | H | |
+| Evoluir Habilidades | Seta ao lado dos selos | H | |
 | Comandos do pet | Pata no alto da tela | C | |
 | Habilidade do pet | Pata, depois Habilidade | V | |
 | Mapa | Tocar no minimapa | M | |
@@ -94,8 +94,9 @@ para 1 coração.
 - **Combate:** 191 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
   e dez especializações com passiva e técnica. Cada arma tem Alcoolismo gasto (0 a 10), velocidade
   de ataque, dano e taxa de crítico. O nível máximo é 50.
-- **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
-  para descobrir, misturas caóticas e um grimório de receitas.
+- **Alquimia:** cinco atalhos de selos, um álbum com 95 rótulos, dez ingredientes, dez combinações
+  elementais para descobrir, misturas caóticas e um grimório de receitas. Os rótulos são peças de
+  coleção lacradas: a magia vem do selo, e ninguém bebe nada.
 - **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
   sorteados, elites, subchefe, chefe, baús e descanso. As Ruínas Antigas, de um
   andar, guardam o Obelisco Rabugento da campanha.
@@ -156,7 +157,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.119.0 são 480 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.160.0 são 489 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

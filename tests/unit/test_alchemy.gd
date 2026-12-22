@@ -109,13 +109,11 @@ func test_brew_spends_ingredients_and_discovers() -> void:
 
 func test_edit_changes_only_the_look() -> void:
 	var pid := _enter()
-	check(_send(pid, "alchemy.edit", {"slot": 3, "name": "  Mel\n de Engenho com nome enorme ", "color": 2, "flask": "alto"}).ok, "não editou")
+	check(_send(pid, "alchemy.edit", {"slot": 3, "name": "  Mel\n de Engenho com nome enorme "}).ok, "não editou")
 	var potion: Dictionary = _alchemy().potions(pid)[3]
 	check(potion.name.length() <= 18 and not "\n" in potion.name and potion.name.begins_with("Mel de Engenho"), "nome: " + potion.name)
-	check_eq([potion.color, potion.flask, potion.primary, int(potion.doses)], [2, "alto", "cogumelo_ambar", 3])
+	check_eq([potion.seal, potion.primary, int(potion.doses)], ["selo_11", "cogumelo_ambar", 3])
 	check_eq(_send(pid, "alchemy.edit", {"slot": 3, "name": "   "}).get("error"), "bad_name")
-	check_eq(_send(pid, "alchemy.edit", {"slot": 3, "color": 99}).get("error"), "bad_color")
-	check_eq(_send(pid, "alchemy.edit", {"slot": 3, "flask": "../x"}).get("error"), "bad_flask")
 	_leave()
 
 
@@ -257,8 +255,6 @@ func test_scene_inventory_and_potions() -> void:
 	panel.pick_primary("raiz_carmim")
 	panel.pick_secondary("cristal_violeta")
 	check("desconhecida" in panel.preview_text(), "revelou a receita antes da hora")
-	panel.next_flask()
-	panel.next_color()
 	panel.edit({"name": "Tapa na Cara"})
 	check_eq(panel.primary, "raiz_carmim", "editar a aparência perdeu a receita")
 	panel.brew()
@@ -268,7 +264,7 @@ func test_scene_inventory_and_potions() -> void:
 		panel.show_tab(tab)
 	panel.toggle_favorite("choque_termico")
 	panel.use_recipe("choque_termico")
-	check_eq(panel.tab, "pocoes")
+	check_eq(panel.tab, "selos")
 	for a in DataRegistry.list_ids("ingredients"):
 		panel.pick_primary(a)
 		check(panel.preview_text() != "", a)

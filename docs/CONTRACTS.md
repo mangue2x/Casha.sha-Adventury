@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 37 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 60 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -64,7 +64,8 @@ Mudança incompatível = incrementar versão + migração + teste.
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
 | enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
-| ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores das poções |
+| ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores dos selos |
+| seals.json | 05 | Os 95 selos: rótulo, raridade, preço, vendedores e a receita que cada um leva. Gerado por `tools/gera_selos.py` |
 | quests.json | 08 | Missões, etapas e recompensas |
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
@@ -110,9 +111,11 @@ Envelope de todo arquivo:
 | `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
 
 Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
-`inventory.items` são pilhas `{instance_id, def_id, qty}`; `inventory.shortcuts` são as cinco poções
-`{name, flask, color, primary, secondary, catalyst, doses}`. `grimoire` guarda `recipes`, `history` e `favorites`.
-`active_effects` são os elixires em uso `{id, slot, name, element, mods, visual, shield, left}`.
+`inventory.items` são pilhas `{instance_id, def_id, qty}`; `inventory.shortcuts` são os cinco atalhos
+`{name, seal, primary, secondary, catalyst, doses}`. `seal` é o rótulo em seals.json; fichas antigas ainda podem trazer `flask` e `color`, que ninguém lê.
+`inventory.album` (opcional) lista os rótulos já conseguidos, e `inventory.seals_version` marca a ficha que já passou pelo mapa de
+`data/bora_bora/migracao_v1.json`. Antes da primeira passagem, o save fica copiado em `<plr>.json.antes_dos_selos`. Na bolsa, cada unidade de `selo_XX` é uma carga. `grimoire` guarda `recipes`, `history` e `favorites`.
+`active_effects` são os selos em uso `{id, slot, name, element, mods, visual, shield, left}`.
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `pets` (opcional nas fichas antigas) guarda `{active, team, owned: {especie: {instance_id, name, level, xp, affinity, personality, form, wear, spec, cuddle_at, history}}}`. `form` -1 mostra a aparência mais nova.

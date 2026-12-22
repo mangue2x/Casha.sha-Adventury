@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.160.0 — Selos no lugar das poções
+
+- As poções viraram 95 selos de coleção. Cada rótulo leva a receita de uma poção antiga, com o mesmo efeito, a mesma duração e a mesma recarga. Os 22 épicos e lendários mudam só o visual: raridade e preço nunca dão mais força.
+- Os rótulos são peças lacradas. A magia vem do selo: ninguém bebe, e não há embriaguez nem bônus por álcool. As moedas são só do jogo.
+- A bolsa ganhou o Álbum, com os rótulos já conseguidos, o efeito de cada um e quem vende. Dali o selo vai para um dos cinco atalhos.
+- Atalho sem cargas se completa sozinho com as da bolsa. Dois rótulos com o mesmo efeito dividem a recarga.
+- Saves antigos passam sozinhos: receita, cargas, apelido e efeitos ativos ficam iguais. Antes da passagem, o jogo guarda uma cópia da ficha. Uma poção que ele não reconheça fica guardada, sem uso, em vez de sumir.
+- O mapa das 300 receitas está em `docs/bora_bora/RELATORIO_POCOES.md`.
+- `PROTOCOL_VERSION` 60, com o pedido `alchemy.equip`. O formato do save continua 3, só com campos opcionais.
+- Testes: cada conjunto começa com a contagem de pedidos zerada, para a ordem deles não importar.
+- Limitações: por enquanto os selos só vêm do preparo; as lojas chegam na próxima versão. Não foi testado em celular.
+
 ## v0.119.0 — Mago por dificuldade
 
 - O Mago muda com a escolha. Cerveja: rajada de Zero Um e 2 macacos. Chicletinho: feixes cruzados, 4 macacos e troca de portal. Destilado: tempestade binária, clones, macacos de elite e a fase final ERRO 404, em que o chão falha em xadrez.

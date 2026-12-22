@@ -1,31 +1,24 @@
 extends GameModule
 ## Módulo 05 — Alquimia e inventário.
-## O host guarda os itens, as cinco poções e os efeitos ativos de cada
+## O host guarda os itens, os cinco selos dos atalhos e os efeitos ativos de cada
 ## jogador. O combate lê mods() e perde o escudo por absorb().
 
 const SLOTS := 5
 ## Vaga do efeito da comida, que não conta como elixir.
 const FOOD_SLOT := SLOTS
 ## Categorias de data/ que cabem na bolsa. Os ids não se repetem entre elas.
-const ITEM_KINDS := ["ingredients", "fish", "foods", "tools", "materials"]
+const ITEM_KINDS := ["ingredients", "fish", "foods", "tools", "materials", "seals"]
 const NAME_MAX := 18
 const GATHER_RANGE := 26.0
-const FLASKS := ["redondo", "alto", "quadrado"]
-const COLORS := ["e2583e", "3f8fd6", "58ad4a", "8a5bb8", "f0c341", "6fc7bd", "ee7fae", "a9744a"]
 ## Modificadores que não crescem com a potência.
 const FLAT_MODS := ["infuse", "slow_s"]
-## Poções de partida: nome, frasco, cor, essência, catalisador.
-const STARTERS := [
-	["Brasa na Goela", "redondo", 0, "raiz_carmim", "brasa"],
-	["Água de Moringa", "quadrado", 1, "concha_azul", "ambar"],
-	["Pé de Vento", "alto", 5, "sal_de_vento", "sereno"],
-	["Casca de Siri", "quadrado", 7, "cogumelo_ambar", "ambar"],
-	["Gambiarra", "redondo", 4, "semente_faisca", "brasa"],
-]
+## Selos de partida, nos cinco atalhos.
+const STARTERS := ["selo_01", "selo_07", "selo_09", "selo_11", "selo_17"]
 
 var rng := RandomNumberGenerator.new()
 
-var _cooldowns: Dictionary = {}  # player_id -> segundos restantes por poção
+var _cooldowns: Dictionary = {}  # player_id -> segundos restantes por atalho
+var _families: Dictionary = {}   # player_id -> {família de efeito: segundos restantes}
 var _gathered: Dictionary = {}   # célula -> segundos até nascer de novo
 var _map: VillageMap = null
 
@@ -34,7 +27,7 @@ func _init() -> void:
 	id = "alchemy"
 	agent = 5
 	title = "Alquimia e inventário"
-	version = "0.5.0"
+	version = "0.6.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -44,6 +37,7 @@ func setup() -> void:
 	GameSession.register_handler("alchemy.edit", _on_edit)
 	GameSession.register_handler("alchemy.brew", _on_brew)
 	GameSession.register_handler("alchemy.drink", _on_drink)
+	GameSession.register_handler("alchemy.equip", _on_equip)
 	GameSession.register_handler("alchemy.gather", _on_gather)
 	GameSession.register_handler("alchemy.eat", _on_eat)
 	GameSession.register_handler("alchemy.favorite", _on_favorite)
@@ -53,19 +47,46 @@ func setup() -> void:
 # --- Inventário
 
 
-## As cinco poções do jogador. Na primeira vez entrega o kit inicial.
+## Os cinco selos nos atalhos do jogador. Na primeira vez entrega o kit inicial.
 func potions(player_id: String) -> Array:
 	var sheet: Dictionary = _character().sheet(player_id)
 	if sheet.is_empty():
 		return []
 	var inventory: Dictionary = sheet.inventory
 	if inventory.shortcuts.is_empty():
-		for s: Array in STARTERS:
-			inventory.shortcuts.append({"name": s[0], "flask": s[1], "color": s[2], "primary": s[3],
-				"secondary": "", "catalyst": s[4], "doses": int(_rules().doses)})
+		inventory["seals_version"] = Seals.MIGRATION_VERSION
+		for seal_id: String in STARTERS:
+			var potion := {}
+			_load_seal(potion, seal_id)
+			potion["doses"] = int(_rules().doses)
+			inventory.shortcuts.append(potion)
+			register(player_id, seal_id)
 		for ingredient in DataRegistry.list_ids("ingredients"):
 			add_item(player_id, ingredient, int(_rules().start_items))
 	return inventory.shortcuts
+
+
+## Põe o rótulo e a receita dele num atalho. O apelido volta a ser o do rótulo.
+func _load_seal(potion: Dictionary, seal_id: String) -> void:
+	var seal := Seals.def(seal_id)
+	potion.merge({"seal": seal_id, "name": str(seal.name).left(NAME_MAX), "primary": seal.primary, "secondary": seal.secondary,
+		"catalyst": seal.catalyst}, true)
+
+
+## Rótulos que o jogador já teve. Ativar o selo não tira nada daqui.
+func album(player_id: String) -> Array:
+	return _character().sheet(player_id).get("inventory", {}).get("album", [])
+
+
+## Só o host chama. Retorna true se o rótulo é novo no álbum.
+func register(player_id: String, seal_id: String) -> bool:
+	var inventory: Dictionary = _character().sheet(player_id).get("inventory", {})
+	if not inventory.has("album"):
+		inventory["album"] = []
+	if seal_id in inventory.album:
+		return false
+	inventory.album.append(seal_id)
+	return true
 
 
 ## Categoria do item, ou "" se ele não existe.
@@ -81,6 +102,8 @@ static func item_def(def_id: String) -> Dictionary:
 
 
 static func item_icon(def_id: String) -> Texture2D:
+	if item_kind(def_id) == "seals":
+		return Seals.icon(def_id, 64)
 	var path := "ingredients/" + def_id
 	match item_kind(def_id):
 		"fish":
@@ -178,7 +201,7 @@ func cost(primary: String, secondary: String) -> Dictionary:
 	return {primary: total} if secondary == "" else {primary: total - 1, secondary: 1}
 
 
-## Tudo que a poção faz nas mãos deste jogador.
+## Tudo que o selo faz nas mãos deste jogador.
 func recipe_info(player_id: String, potion: Dictionary) -> Dictionary:
 	var rules := _rules()
 	var base := DataRegistry.get_def("ingredients", potion.primary)
@@ -279,16 +302,21 @@ func _apply_speed(player_id: String) -> void:
 	_world().set_boost(player_id, 1.0 + _combat().speed_pct(player_id) / 100.0 / _character().stats(player_id).speed)
 
 
+## Selos com o mesmo efeito dividem a recarga, seja qual for o rótulo.
 func cooldown_left(player_id: String, slot: int) -> float:
-	return _cooldowns[player_id][slot] if _cooldowns.has(player_id) else 0.0
+	if not _cooldowns.has(player_id):
+		return 0.0
+	var family: String = Seals.def(Seals.of(potions(player_id)[slot])).get("family", "")
+	return maxf(_cooldowns[player_id][slot], _families[player_id].get(family, 0.0))
 
 
 func net_state() -> Dictionary:
-	return {"cooldowns": _cooldowns, "gathered": _gathered}
+	return {"cooldowns": _cooldowns, "families": _families, "gathered": _gathered}
 
 
 func net_apply(state: Dictionary) -> void:
 	_cooldowns = state.cooldowns
+	_families = state.families
 	_gathered = state.gathered
 
 
@@ -309,6 +337,10 @@ func tick(delta: float) -> void:
 		if _cooldowns.has(pid):
 			for i in SLOTS:
 				_cooldowns[pid][i] = maxf(0.0, _cooldowns[pid][i] - dt)
+			for family: String in _families[pid].keys():
+				_families[pid][family] -= dt
+				if _families[pid][family] <= 0.0:
+					_families[pid].erase(family)
 		for effect: Dictionary in effects(pid).duplicate():
 			effect.left = float(effect.left) - dt
 			if effect.left <= 0.0:
@@ -360,7 +392,7 @@ func _slot_of(intent: Dictionary) -> int:
 	return int(raw)
 
 
-## Muda só a aparência: nome, frasco e cor. Não gasta nada.
+## Muda só o apelido. Não gasta nada.
 func _on_edit(intent: Dictionary) -> Dictionary:
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
@@ -368,19 +400,10 @@ func _on_edit(intent: Dictionary) -> Dictionary:
 	if slot < 0:
 		return Intent.fail("bad_slot")
 	var potion: Dictionary = potions(intent.player_id)[slot]
-	var p: Dictionary = intent.payload
-	var color: Variant = p.get("color", potion.color)
-	if typeof(color) not in [TYPE_INT, TYPE_FLOAT] or int(color) < 0 or int(color) >= COLORS.size():
-		return Intent.fail("bad_color")
-	var flask := str(p.get("flask", potion.flask))
-	if flask not in FLASKS:
-		return Intent.fail("bad_flask")
-	var name := clean_name(str(p.get("name", potion.name)))
+	var name := clean_name(str(intent.payload.get("name", potion.name)))
 	if name == "":
 		return Intent.fail("bad_name")
 	potion.name = name
-	potion.flask = flask
-	potion.color = int(color)
 	return Intent.ok({"player_id": intent.player_id, "slot": slot, "potion": potion.duplicate(true)})
 
 
@@ -392,7 +415,8 @@ static func clean_name(raw: String) -> String:
 	return name.strip_edges().left(NAME_MAX).strip_edges()
 
 
-## Prepara a poção: gasta ingredientes, troca a receita e enche o frasco.
+## Carrega o selo na bancada: gasta ingredientes, troca a receita e o rótulo e
+## enche as cargas. O apelido só muda quando o rótulo muda.
 func _on_brew(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	if not _character().has_character(pid):
@@ -401,6 +425,8 @@ func _on_brew(intent: Dictionary) -> Dictionary:
 	if slot < 0:
 		return Intent.fail("bad_slot")
 	var potion: Dictionary = potions(pid)[slot]
+	if Seals.of(potion) == "":
+		return Intent.fail("unknown_seal")  # o original fica guardado
 	var primary := str(intent.payload.get("primary", potion.primary))
 	var secondary := str(intent.payload.get("secondary", potion.secondary))
 	var catalyst := str(intent.payload.get("catalyst", potion.catalyst))
@@ -412,12 +438,20 @@ func _on_brew(intent: Dictionary) -> Dictionary:
 	if primary == potion.primary and secondary == potion.secondary and catalyst == potion.catalyst \
 			and int(potion.doses) >= int(_rules().doses):
 		return Intent.fail("already_full")
+	# Um apelido dado pelo jogador continua; o nome do rótulo acompanha o rótulo.
+	var named: bool = potion.name != str(Seals.def(Seals.of(potion)).get("name", "")).left(NAME_MAX)
 	var price := cost(primary, secondary)
 	for ingredient: String in price:
 		if count(pid, ingredient) < price[ingredient]:
 			return Intent.fail("not_enough_ingredients")
 	for ingredient: String in price:
 		_take(pid, ingredient, price[ingredient])
+	var seal_id := Seals.for_recipe(primary, secondary, catalyst)
+	if Seals.def(Seals.of(potion)).get("family", "") != Seals.def(seal_id).family or potion.catalyst != catalyst:
+		potion.seal = seal_id
+		if not named:
+			potion.name = str(Seals.def(seal_id).name).left(NAME_MAX)
+	register(pid, Seals.of(potion))
 	potion.primary = primary
 	potion.secondary = secondary
 	potion.catalyst = catalyst
@@ -434,6 +468,50 @@ func _on_brew(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"player_id": pid, "slot": slot, "potion": potion.duplicate(true), "combo": combo, "discovered": discovered})
 
 
+## Põe no atalho um selo da bolsa e enche as cargas com as que há nela. As
+## cargas que sobravam no atalho voltam para a bolsa quando são de um rótulo.
+func _on_equip(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid):
+		return Intent.fail("no_character")
+	var slot := _slot_of(intent)
+	if slot < 0:
+		return Intent.fail("bad_slot")
+	var seal_id := str(intent.payload.get("seal", ""))
+	if not DataRegistry.has_def("seals", seal_id):
+		return Intent.fail("unknown_seal")
+	if count(pid, seal_id) < 1:
+		return Intent.fail("not_enough_items")
+	var potion: Dictionary = potions(pid)[slot]
+	if Seals.of(potion) == "":
+		return Intent.fail("unknown_seal")
+	if Seals.of(potion) != seal_id or not Seals.is_pure(potion):
+		if int(potion.doses) > 0:
+			if not Seals.is_pure(potion):
+				return Intent.fail("mixed_charges")
+			if count(pid, Seals.of(potion)) + int(potion.doses) > int(_rules().max_stack):
+				return Intent.fail("full")
+			add_item(pid, Seals.of(potion), int(potion.doses))
+			potion.doses = 0
+		_load_seal(potion, seal_id)
+	elif int(potion.doses) >= int(_rules().doses):
+		return Intent.fail("already_full")
+	_refill(pid, potion)
+	EventBus.inventory_changed.emit(pid)
+	return Intent.ok({"player_id": pid, "slot": slot, "potion": potion.duplicate(true)})
+
+
+## Completa as cargas do atalho com as da bolsa.
+func _refill(pid: String, potion: Dictionary) -> void:
+	if not Seals.is_pure(potion):
+		return
+	var amount := mini(int(_rules().doses) - int(potion.doses), count(pid, Seals.of(potion)))
+	if amount > 0:
+		_take(pid, Seals.of(potion), amount)
+		potion.doses = int(potion.doses) + amount
+
+
+## Ativa o selo do atalho: gasta uma carga. O rótulo continua no álbum.
 func _on_drink(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	if _world().actor(pid).is_empty():
@@ -444,6 +522,8 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 	if slot < 0:
 		return Intent.fail("bad_slot")
 	var potion: Dictionary = potions(pid)[slot]
+	if Seals.of(potion) == "":
+		return Intent.fail("unknown_seal")
 	if cooldown_left(pid, slot) > 0.0:
 		return Intent.fail("cooldown")
 	if int(potion.doses) <= 0:
@@ -456,12 +536,16 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 		_end_effect(pid, old)
 	var info := recipe_info(pid, potion)
 	potion.doses = int(potion.doses) - 1
+	if int(potion.doses) == 0:
+		_refill(pid, potion)
 	if not _cooldowns.has(pid):
 		var fresh: Array[float] = []
 		fresh.resize(SLOTS)
 		fresh.fill(0.0)
 		_cooldowns[pid] = fresh
+		_families[pid] = {}
 	_cooldowns[pid][slot] = info.cooldown
+	_families[pid][Seals.def(Seals.of(potion)).family] = info.cooldown
 	var shield: float = _combat().max_hp(pid) * float(info.mods.get("shield_pct", 0.0)) / 100.0
 	var effect := {"id": info.combo if info.combo != "" else info.element, "slot": slot, "name": potion.name,
 		"element": info.element, "mods": info.mods, "visual": info.visual, "shield": shield, "left": info.duration}
@@ -563,10 +647,7 @@ func self_test() -> PackedStringArray:
 		for element: String in c.elements:
 			if not DataRegistry.has_def("elements", element):
 				errs.append("combinação %s com elemento inexistente" % c.id)
-	for s: Array in STARTERS:
-		if not DataRegistry.has_def("ingredients", s[3]) or not DataRegistry.has_def("catalysts", s[4]) or s[1] not in FLASKS:
-			errs.append("poção inicial inválida: %s" % s[0])
-	for flask: String in FLASKS:
-		if not ResourceLoader.exists("res://assets/potions/frascos/%s_vidro.png" % flask):
-			errs.append("frasco %s sem sprite" % flask)
+	for seal_id: String in STARTERS:
+		if not DataRegistry.has_def("seals", seal_id):
+			errs.append("selo inicial inválido: %s" % seal_id)
 	return errs

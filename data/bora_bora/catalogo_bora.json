@@ -1,0 +1,1405 @@
+[
+  {
+    "id": 1,
+    "frame": 0,
+    "rotulo": "Pitú",
+    "arquivo": "01_pitu.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 10,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_01"
+  },
+  {
+    "id": 7,
+    "frame": 6,
+    "rotulo": "Famosinha de Itambé",
+    "arquivo": "07_famosinha_de_itambe.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 11,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_07"
+  },
+  {
+    "id": 9,
+    "frame": 8,
+    "rotulo": "Engenho Praia",
+    "arquivo": "09_engenho_praia.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 12,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_09"
+  },
+  {
+    "id": 11,
+    "frame": 10,
+    "rotulo": "Matuta",
+    "arquivo": "11_matuta.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 13,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_11"
+  },
+  {
+    "id": 17,
+    "frame": 16,
+    "rotulo": "Jureminha",
+    "arquivo": "17_jureminha.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 14,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_17"
+  },
+  {
+    "id": 19,
+    "frame": 18,
+    "rotulo": "Gregório",
+    "arquivo": "19_gregorio.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 15,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_19"
+  },
+  {
+    "id": 21,
+    "frame": 20,
+    "rotulo": "São Paulo",
+    "arquivo": "21_sao_paulo.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 16,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_21"
+  },
+  {
+    "id": 25,
+    "frame": 24,
+    "rotulo": "D'dil",
+    "arquivo": "25_d_dil.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 17,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_25"
+  },
+  {
+    "id": 27,
+    "frame": 26,
+    "rotulo": "Colonial",
+    "arquivo": "27_colonial.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 18,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_27"
+  },
+  {
+    "id": 33,
+    "frame": 32,
+    "rotulo": "Engenho Bahia",
+    "arquivo": "33_engenho_bahia.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 19,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_33"
+  },
+  {
+    "id": 39,
+    "frame": 38,
+    "rotulo": "Mangueira",
+    "arquivo": "39_mangueira.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 20,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_39"
+  },
+  {
+    "id": 41,
+    "frame": 40,
+    "rotulo": "51",
+    "arquivo": "41_51.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 21,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_41"
+  },
+  {
+    "id": 43,
+    "frame": 42,
+    "rotulo": "Corote",
+    "arquivo": "43_corote.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 22,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_43"
+  },
+  {
+    "id": 51,
+    "frame": 50,
+    "rotulo": "Catuaba Selvagem",
+    "arquivo": "51_catuaba_selvagem.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 23,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_51"
+  },
+  {
+    "id": 53,
+    "frame": 52,
+    "rotulo": "Cynar",
+    "arquivo": "53_cynar.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 24,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_53"
+  },
+  {
+    "id": 57,
+    "frame": 56,
+    "rotulo": "Presidente",
+    "arquivo": "57_presidente.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 25,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_57"
+  },
+  {
+    "id": 59,
+    "frame": 58,
+    "rotulo": "São João da Barra",
+    "arquivo": "59_sao_joao_da_barra.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 26,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_59"
+  },
+  {
+    "id": 67,
+    "frame": 66,
+    "rotulo": "Skol",
+    "arquivo": "67_skol.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 27,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_67"
+  },
+  {
+    "id": 71,
+    "frame": 70,
+    "rotulo": "Devassa",
+    "arquivo": "71_devassa.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 28,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_71"
+  },
+  {
+    "id": 73,
+    "frame": 72,
+    "rotulo": "Cantina da Serra",
+    "arquivo": "73_cantina_da_serra.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 29,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_73"
+  },
+  {
+    "id": 77,
+    "frame": 76,
+    "rotulo": "Daboa",
+    "arquivo": "77_daboa.png",
+    "colecao": "Engenhos",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 30,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_77"
+  },
+  {
+    "id": 79,
+    "frame": 78,
+    "rotulo": "Slova Tradicional",
+    "arquivo": "79_slova_tradicional.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 31,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_79"
+  },
+  {
+    "id": 81,
+    "frame": 80,
+    "rotulo": "Slova Maracujá",
+    "arquivo": "81_slova_maracuja.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 32,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_81"
+  },
+  {
+    "id": 83,
+    "frame": 82,
+    "rotulo": "Slova Kiwi",
+    "arquivo": "83_slova_kiwi.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 33,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_83"
+  },
+  {
+    "id": 91,
+    "frame": 90,
+    "rotulo": "Valoff",
+    "arquivo": "91_valoff.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 34,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_91"
+  },
+  {
+    "id": 93,
+    "frame": 92,
+    "rotulo": "Bolvana",
+    "arquivo": "93_bolvana.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 35,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_93"
+  },
+  {
+    "id": 95,
+    "frame": 94,
+    "rotulo": "Natasha",
+    "arquivo": "95_natasha.png",
+    "colecao": "Outros",
+    "raridade": "Comum",
+    "nivel": 1,
+    "moedas": 36,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_95"
+  },
+  {
+    "id": 8,
+    "frame": 7,
+    "rotulo": "Tapera",
+    "arquivo": "08_tapera.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 40,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_08"
+  },
+  {
+    "id": 18,
+    "frame": 17,
+    "rotulo": "Maribondo",
+    "arquivo": "18_maribondo.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 41,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_18"
+  },
+  {
+    "id": 22,
+    "frame": 21,
+    "rotulo": "Cigana",
+    "arquivo": "22_cigana.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 42,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_22"
+  },
+  {
+    "id": 26,
+    "frame": 25,
+    "rotulo": "Ypióca",
+    "arquivo": "26_ypioca.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 43,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_26"
+  },
+  {
+    "id": 42,
+    "frame": 41,
+    "rotulo": "Velho Barreiro",
+    "arquivo": "42_velho_barreiro.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 44,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_42"
+  },
+  {
+    "id": 52,
+    "frame": 51,
+    "rotulo": "Jurupinga",
+    "arquivo": "52_jurupinga.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 45,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_52"
+  },
+  {
+    "id": 56,
+    "frame": 55,
+    "rotulo": "Dreher",
+    "arquivo": "56_dreher.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 46,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_56"
+  },
+  {
+    "id": 58,
+    "frame": 57,
+    "rotulo": "Domus",
+    "arquivo": "58_domus.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 47,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_58"
+  },
+  {
+    "id": 60,
+    "frame": 59,
+    "rotulo": "Old Eight",
+    "arquivo": "60_old_eight.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 48,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_60"
+  },
+  {
+    "id": 66,
+    "frame": 65,
+    "rotulo": "Brahma",
+    "arquivo": "66_brahma.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 49,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_66"
+  },
+  {
+    "id": 68,
+    "frame": 67,
+    "rotulo": "Antarctica",
+    "arquivo": "68_antarctica.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 50,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_68"
+  },
+  {
+    "id": 70,
+    "frame": 69,
+    "rotulo": "Itaipava",
+    "arquivo": "70_itaipava.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 51,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_70"
+  },
+  {
+    "id": 72,
+    "frame": 71,
+    "rotulo": "Original",
+    "arquivo": "72_original.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 52,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_72"
+  },
+  {
+    "id": 74,
+    "frame": 73,
+    "rotulo": "Sangue de Boi",
+    "arquivo": "74_sangue_de_boi.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 53,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_74"
+  },
+  {
+    "id": 76,
+    "frame": 75,
+    "rotulo": "Caranguejo",
+    "arquivo": "76_caranguejo.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 54,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_76"
+  },
+  {
+    "id": 78,
+    "frame": 77,
+    "rotulo": "Gostosa",
+    "arquivo": "78_gostosa.png",
+    "colecao": "Engenhos",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 55,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_78"
+  },
+  {
+    "id": 80,
+    "frame": 79,
+    "rotulo": "Slova Limão",
+    "arquivo": "80_slova_limao.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 56,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_80"
+  },
+  {
+    "id": 82,
+    "frame": 81,
+    "rotulo": "Slova Blueberry",
+    "arquivo": "82_slova_blueberry.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 57,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_82"
+  },
+  {
+    "id": 84,
+    "frame": 83,
+    "rotulo": "Slova Frutas Vermelhas",
+    "arquivo": "84_slova_frutas_vermelhas.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 58,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_84"
+  },
+  {
+    "id": 92,
+    "frame": 91,
+    "rotulo": "Russov",
+    "arquivo": "92_russov.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 59,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_92"
+  },
+  {
+    "id": 94,
+    "frame": 93,
+    "rotulo": "Orloff",
+    "arquivo": "94_orloff.png",
+    "colecao": "Outros",
+    "raridade": "Incomum",
+    "nivel": 2,
+    "moedas": 60,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_94"
+  },
+  {
+    "id": 6,
+    "frame": 5,
+    "rotulo": "Triumpho",
+    "arquivo": "06_triumpho.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 65,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_06"
+  },
+  {
+    "id": 13,
+    "frame": 12,
+    "rotulo": "Serra Limpa",
+    "arquivo": "13_serra_limpa.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 67,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_13"
+  },
+  {
+    "id": 14,
+    "frame": 13,
+    "rotulo": "Serra Preta",
+    "arquivo": "14_serra_preta.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 69,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_14"
+  },
+  {
+    "id": 16,
+    "frame": 15,
+    "rotulo": "Turmalina da Serra",
+    "arquivo": "16_turmalina_da_serra.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 71,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_16"
+  },
+  {
+    "id": 20,
+    "frame": 19,
+    "rotulo": "Boa do Brejo",
+    "arquivo": "20_boa_do_brejo.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 73,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_20"
+  },
+  {
+    "id": 24,
+    "frame": 23,
+    "rotulo": "Vitória",
+    "arquivo": "24_vitoria.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 75,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_24"
+  },
+  {
+    "id": 29,
+    "frame": 28,
+    "rotulo": "Abaíra",
+    "arquivo": "29_abaira.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 77,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_29"
+  },
+  {
+    "id": 30,
+    "frame": 29,
+    "rotulo": "Serra das Almas",
+    "arquivo": "30_serra_das_almas.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 79,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_30"
+  },
+  {
+    "id": 31,
+    "frame": 30,
+    "rotulo": "Rio do Engenho",
+    "arquivo": "31_rio_do_engenho.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 81,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_31"
+  },
+  {
+    "id": 34,
+    "frame": 33,
+    "rotulo": "Samanaú",
+    "arquivo": "34_samanau.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 83,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_34"
+  },
+  {
+    "id": 35,
+    "frame": 34,
+    "rotulo": "Extrema",
+    "arquivo": "35_extrema.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 85,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_35"
+  },
+  {
+    "id": 36,
+    "frame": 35,
+    "rotulo": "Gogó da Ema",
+    "arquivo": "36_gogo_da_ema.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 87,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_36"
+  },
+  {
+    "id": 40,
+    "frame": 39,
+    "rotulo": "Vale do Riachão",
+    "arquivo": "40_vale_do_riachao.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 89,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_40"
+  },
+  {
+    "id": 44,
+    "frame": 43,
+    "rotulo": "Sagatiba",
+    "arquivo": "44_sagatiba.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 91,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_44"
+  },
+  {
+    "id": 45,
+    "frame": 44,
+    "rotulo": "Salinas",
+    "arquivo": "45_salinas.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 93,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_45"
+  },
+  {
+    "id": 46,
+    "frame": 45,
+    "rotulo": "Seleta",
+    "arquivo": "46_seleta.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 95,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_46"
+  },
+  {
+    "id": 47,
+    "frame": 46,
+    "rotulo": "Germana",
+    "arquivo": "47_germana.png",
+    "colecao": "Engenhos",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 97,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_47"
+  },
+  {
+    "id": 54,
+    "frame": 53,
+    "rotulo": "Campari",
+    "arquivo": "54_campari.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 99,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_54"
+  },
+  {
+    "id": 55,
+    "frame": 54,
+    "rotulo": "Underberg",
+    "arquivo": "55_underberg.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 101,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_55"
+  },
+  {
+    "id": 61,
+    "frame": 60,
+    "rotulo": "Red Label",
+    "arquivo": "61_red_label.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 103,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_61"
+  },
+  {
+    "id": 65,
+    "frame": 64,
+    "rotulo": "Smirnoff",
+    "arquivo": "65_smirnoff.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 105,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_65"
+  },
+  {
+    "id": 69,
+    "frame": 68,
+    "rotulo": "Heineken",
+    "arquivo": "69_heineken.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 107,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_69"
+  },
+  {
+    "id": 75,
+    "frame": 74,
+    "rotulo": "Quinta do Morgado",
+    "arquivo": "75_quinta_do_morgado.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 109,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_75"
+  },
+  {
+    "id": 85,
+    "frame": 84,
+    "rotulo": "Absolut",
+    "arquivo": "85_absolut.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 111,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_85"
+  },
+  {
+    "id": 88,
+    "frame": 87,
+    "rotulo": "Bacardí",
+    "arquivo": "88_bacardi.png",
+    "colecao": "Outros",
+    "raridade": "Raro",
+    "nivel": 3,
+    "moedas": 113,
+    "vendedores": [
+      "Ronaldo",
+      "José Delivery"
+    ],
+    "selo": "selo_88"
+  },
+  {
+    "id": 2,
+    "frame": 1,
+    "rotulo": "Pitú Gold",
+    "arquivo": "02_pitu_gold.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 140,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_02"
+  },
+  {
+    "id": 4,
+    "frame": 3,
+    "rotulo": "Carvalheira",
+    "arquivo": "04_carvalheira.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 145,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_04"
+  },
+  {
+    "id": 5,
+    "frame": 4,
+    "rotulo": "Sanhaçu",
+    "arquivo": "05_sanhacu.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 150,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_05"
+  },
+  {
+    "id": 12,
+    "frame": 11,
+    "rotulo": "Triunfo",
+    "arquivo": "12_triunfo.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 155,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_12"
+  },
+  {
+    "id": 15,
+    "frame": 14,
+    "rotulo": "Volúpia",
+    "arquivo": "15_volupia.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 160,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_15"
+  },
+  {
+    "id": 23,
+    "frame": 22,
+    "rotulo": "Baraúna",
+    "arquivo": "23_barauna.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 165,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_23"
+  },
+  {
+    "id": 28,
+    "frame": 27,
+    "rotulo": "Ypióca 150",
+    "arquivo": "28_ypioca_150.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 170,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_28"
+  },
+  {
+    "id": 32,
+    "frame": 31,
+    "rotulo": "Matriarca",
+    "arquivo": "32_matriarca.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 175,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_32"
+  },
+  {
+    "id": 37,
+    "frame": 36,
+    "rotulo": "Caraçuípe",
+    "arquivo": "37_caracuipe.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 180,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_37"
+  },
+  {
+    "id": 38,
+    "frame": 37,
+    "rotulo": "Reserva do Barão",
+    "arquivo": "38_reserva_do_barao.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 185,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_38"
+  },
+  {
+    "id": 50,
+    "frame": 49,
+    "rotulo": "Nêga Fulô",
+    "arquivo": "50_nega_fulo.png",
+    "colecao": "Engenhos",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 190,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_50"
+  },
+  {
+    "id": 63,
+    "frame": 62,
+    "rotulo": "White Horse",
+    "arquivo": "63_white_horse.png",
+    "colecao": "Outros",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 195,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_63"
+  },
+  {
+    "id": 64,
+    "frame": 63,
+    "rotulo": "Jack Daniel's",
+    "arquivo": "64_jack_daniel_s.png",
+    "colecao": "Outros",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 200,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_64"
+  },
+  {
+    "id": 86,
+    "frame": 85,
+    "rotulo": "Tanqueray",
+    "arquivo": "86_tanqueray.png",
+    "colecao": "Outros",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 205,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_86"
+  },
+  {
+    "id": 87,
+    "frame": 86,
+    "rotulo": "Beefeater",
+    "arquivo": "87_beefeater.png",
+    "colecao": "Outros",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 210,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_87"
+  },
+  {
+    "id": 89,
+    "frame": 88,
+    "rotulo": "José Cuervo",
+    "arquivo": "89_jose_cuervo.png",
+    "colecao": "Outros",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 215,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_89"
+  },
+  {
+    "id": 90,
+    "frame": 89,
+    "rotulo": "Ballantine's",
+    "arquivo": "90_ballantine_s.png",
+    "colecao": "Outros",
+    "raridade": "Épico",
+    "nivel": 4,
+    "moedas": 220,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_90"
+  },
+  {
+    "id": 3,
+    "frame": 2,
+    "rotulo": "Pitú Vitoriosa",
+    "arquivo": "03_pitu_vitoriosa.png",
+    "colecao": "Engenhos",
+    "raridade": "Lendário",
+    "nivel": 5,
+    "moedas": 300,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_03"
+  },
+  {
+    "id": 10,
+    "frame": 9,
+    "rotulo": "Carvalheira Extra Premium",
+    "arquivo": "10_carvalheira_extra_premium.png",
+    "colecao": "Engenhos",
+    "raridade": "Lendário",
+    "nivel": 5,
+    "moedas": 325,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_10"
+  },
+  {
+    "id": 48,
+    "frame": 47,
+    "rotulo": "Havana",
+    "arquivo": "48_havana.png",
+    "colecao": "Engenhos",
+    "raridade": "Lendário",
+    "nivel": 5,
+    "moedas": 350,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_48"
+  },
+  {
+    "id": 49,
+    "frame": 48,
+    "rotulo": "Anísio Santiago",
+    "arquivo": "49_anisio_santiago.png",
+    "colecao": "Engenhos",
+    "raridade": "Lendário",
+    "nivel": 5,
+    "moedas": 375,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_49"
+  },
+  {
+    "id": 62,
+    "frame": 61,
+    "rotulo": "Black Label",
+    "arquivo": "62_black_label.png",
+    "colecao": "Outros",
+    "raridade": "Lendário",
+    "nivel": 5,
+    "moedas": 400,
+    "vendedores": [
+      "Cleitinho"
+    ],
+    "selo": "selo_62"
+  }
+]
