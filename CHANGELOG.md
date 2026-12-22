@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.41.0 — Tudo junto na main
+
+- Junta na `main` o minimapa (v0.22.0), a vila com pesca (v0.23.0 a v0.25.0), as expedições (v0.30.0) e as telas de carregamento (v0.40.0), mais as artes dos resultados das expedições.
+- O mapa mostra a vila nova inteira e aponta torres, moradores, lago e portão das missões novas.
+- Cada andar das expedições começa por explorar. O mapa mostra o nome da expedição, o andar, a escada e o portal de volta.
+- Descer a escada também passa pela tela de carregamento, com o nome da expedição e o andar.
+- Correção: no cooperativo, o amigo podia ficar preso na tela de carregamento quando um dos aparelhos engasgava.
+- O teste de fumaça conta os 12 módulos.
+- `PROTOCOL_VERSION` 4: os dois aparelhos precisam da v0.41.0. As campanhas antigas abrem sem migração.
+- Limitação: torres, ferraria, mercado e armazém ainda só avisam que não abriram.
+
 ## v0.40.0 — Telas de carregamento e transições
 
 - Tela de carregamento com logo, fundo do destino, barra e porcentagem reais, nome do lugar, o seu personagem andando, partículas e uma dica. Aparece ao criar e abrir campanha, entrar na vila, nos arredores e nas Ruínas, conectar a um amigo e voltar ao salão.

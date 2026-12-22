@@ -121,9 +121,12 @@ func _go_through_portal() -> void:
 
 
 ## Encosta numa saída, usa e tenta mexer durante a troca.
-func _leave_by(exit: String) -> void:
+func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
 	_world.actor(_pid).position = VillageMap.center_of(_world.map.exits[exit])
 	_scene().interact()
+	if exit == "masmorra":
+		_check(_scene().dialogue is ExpeditionPanel, "não abriu a escolha da expedição")
+		_scene().dialogue.chosen.emit(expedition)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var stick := InputEventKey.new()
@@ -176,7 +179,10 @@ func _play_solo() -> void:
 	_check(not Transitions.busy, "a passagem de sala parou o jogo")
 	await _until(func() -> bool: return Transitions._black.modulate.a < 0.01, "clareou")
 	await _leave_by("arredores")
-	await _leave_by("masmorra")
+	await _leave_by("masmorra", "ruinas_fumaca")
+	await _clear_floor()
+	await _leave_by("descer")
+	_check((_world.map as DungeonMap).floor_number == 2, "não desceu a escada")
 	_combat.player(_pid).grace = 0.0
 	_combat._hurt_player(_pid, 1, 1.0e6, "")
 	_scene().recover()
@@ -184,7 +190,8 @@ func _play_solo() -> void:
 	_check(_world.map.area == "vila", "não voltou à vila")
 	_check_area()
 	# Um lugar salvo dentro de uma casa não prende ninguém.
-	_world.actor(_pid).position = VillageMap.center_of(_world.map.houses[0] + Vector2i(1, 1))
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.casa_zefinha + Vector2i.UP)
+	_check(not _world._fits(_world.actor(_pid).position), "a casa não bloqueia")
 	_world.check_spawns()
 	_check(_world._fits(_world.actor(_pid).position), "posição inválida aceita")
 	_world.actor(_pid).position = VillageMap.center_of(_world.map.exits.salao)
@@ -201,6 +208,18 @@ func _play_solo() -> void:
 	_go_through_portal()
 	await _settled("vila de novo")
 	_check_area()
+
+
+## Vence a última sala do andar, para a escada aparecer.
+func _clear_floor() -> void:
+	var last: Dictionary = (_world.map as DungeonMap).rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+	_combat.player(_pid).grace = 1.0e6
+	_world.actor(_pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 1))
+	await _until(func() -> bool: return not last.enemies.is_empty(), "luta da última sala")
+	for eid: String in last.enemies:
+		_combat.companion_hit(_pid, eid, 1.0e6, "")
+	await _until(func() -> bool: return _world.map.exits.has("descer"), "escada apareceu")
+	_combat.blessings.reset()  # a escolha da bênção pausa quem joga sozinho
 
 
 func _play_anfitriao() -> void:

@@ -28,10 +28,20 @@ func _join(pid: String, name: String) -> void:
 func _enter() -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	_join(pid, "Zefa")
+	_only_cuscuz(pid)
 	_world().load_discoveries({})
 	_world().enter_village(pid, "ardor", 5)
 	_run()
 	return pid
+
+
+## As outras missões ficam concluídas, para só O Último Cuscuz ter marcadores.
+func _only_cuscuz(pid: String) -> void:
+	var quests := {}
+	for id in DataRegistry.list_ids("quests"):
+		if id != QUEST:
+			quests[id] = {"step": 0, "done": true}
+	_mod("character").sheet(pid).journal["quests"] = quests
 
 
 func _run() -> void:
@@ -66,7 +76,11 @@ func _state(i: int) -> int:
 
 
 func _step(pid: String, step: int) -> void:
-	_mod("character").sheet(pid).journal["quests"] = {QUEST: {"step": step, "done": false}}
+	_begin(pid, QUEST, step)
+
+
+func _begin(pid: String, quest: String, step: int) -> void:
+	_mod("character").sheet(pid).journal.quests[quest] = {"step": step, "done": false}
 
 
 func _cells(markers: Array, kind: String) -> Array:
@@ -265,7 +279,8 @@ func test_open_picture_shows_the_land() -> void:
 	var land := MapArt.palette("ardor")
 	check(_same(image, VillageMap.PLAZA.position, land.plaza), "praça")
 	check(_same(image, m.houses[0] + Vector2i(1, 1), land.house), "casa")
-	check(_same(image, m.trees[0], land.tree), "árvore")
+	var inside := m.trees.filter(func(c: Vector2i) -> bool: return c.x >= 0 and c.y >= 0)
+	check(_same(image, inside[0], land.tree), "árvore")
 	check(_same(image, m.water.keys()[0], land.water), "lago")
 	check(not _same(MapArt.terrain(m, 0), VillageMap.PLAZA.position, land.plaza), "sem diferença no que falta explorar")
 
@@ -397,10 +412,55 @@ func test_quest_markers_follow_every_step() -> void:
 	_leave()
 
 
+func test_village_quests_point_to_doors_people_and_lake() -> void:
+	var pid := _enter()
+	var map: VillageMap = _world().map
+	var steps: Array = DataRegistry.get_def("quests", "boas_vindas").steps
+	_begin(pid, "boas_vindas", 0)
+	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), steps[0].targets.map(func(id: String) -> Vector2i: return map.places[id]))
+	_mod("character").sheet(pid).journal.quests.boas_vindas["seen"] = [steps[0].targets[0]]
+	check_eq(_cells(MapMarkers.fixed(pid), "objetivo").size(), steps[0].targets.size() - 1, "torre já visitada")
+	_begin(pid, "boas_vindas", 1)
+	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), steps[1].targets.map(func(id: String) -> Vector2i: return map.npcs[id]))
+	_only_cuscuz(pid)
+	_mod("character").sheet(pid).journal.quests[QUEST] = {"step": 0, "done": true}
+	_begin(pid, "linha_e_anzol", 1)
+	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), map.fishing.map(func(s: Array) -> Vector2i: return s[0]), "pesca")
+	_begin(pid, "linha_e_anzol", 0)
+	_mod("character").sheet(pid).journal.quests.linha_e_anzol.done = true
+	_begin(pid, "pe_na_estrada", 0)
+	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), [VillageMap.GATE_CELL], "ir aos arredores")
+	_leave()
+
+
+func test_expedition_floors_start_hidden_and_show_the_stairs() -> void:
+	var pid := _enter()
+	_step(pid, 1)
+	_world().start_expedition("ruinas_fumaca", 7)
+	_run()
+	check_eq(MapDiscovery.progress(_dungeon(), _world().explored).x, 1, "entrada")
+	for room in _dungeon().rooms:
+		_put(pid, room.rect.position)
+	check(_cells(MapMarkers.fixed(pid), "objetivo").is_empty(), "o chefe da missão não está nas expedições")
+	var panel := MapPanel.new()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(panel)
+	check_eq(panel._title.text, "Ruínas da Fumaça, andar 1")
+	check(panel._legend_kinds.has("escada") and not panel._legend_kinds.has("atalho"), "legenda")
+	panel.free()
+	_world().map.exits["descer"] = _dungeon().rooms[0].rect.get_center()
+	check_eq(_cells(MapMarkers.fixed(pid), "escada").size(), 1, "escada sem marcador")
+	_world()._open_floor("ruinas_fumaca", 2)
+	_run()
+	check_eq(MapDiscovery.progress(_dungeon(), _world().explored).x, 1, "guardou o andar de cima")
+	check(_world().net_area().explored == _world().explored and _world().net_area().floor == 2, "o amigo não recebe o andar")
+	_leave()
+
+
 func test_each_player_has_their_own_objective() -> void:
 	var pid := _enter()
 	var friend := Ids.new_id(Ids.PREFIX_PLAYER)
 	_join(friend, "Tonho")
+	_only_cuscuz(friend)
 	_world().add_actor(friend)
 	_step(pid, 1)
 	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), [VillageMap.GATE_CELL])
@@ -443,7 +503,7 @@ func test_minimap_follows_the_player_and_the_area() -> void:
 	var before: Vector2 = mini.view.people[-1].point
 	_world().actor(pid).position += Vector2(64, 0)
 	mini.refresh(0.016)
-	check_eq(mini.view.people[-1].point - before, Vector2(8, 0))
+	check_eq(mini.view.people[-1].point - before, Vector2(4, 0), "4 células na vila, que é maior")
 	check("Vila" in mini.caption.text, mini.caption.text)
 	var picture := mini.view.ground
 	mini.refresh(1.0)
@@ -498,7 +558,7 @@ func test_map_opens_with_key_and_touch_and_closes() -> void:
 	scene._unhandled_input(key)
 	check(scene.map_panel != null, "M não abriu")
 	check(not scene.minimap.visible, "minimapa por cima do mapa")
-	check("Dona Zefinha" in scene.map_panel.mission.text, scene.map_panel.mission.text)
+	check("Seu Toin" in scene.map_panel.mission.text, scene.map_panel.mission.text)
 	scene.open_inventory()
 	check(scene.inventory == null, "bolsa por cima do mapa")
 	scene._unhandled_input(key)
@@ -516,6 +576,7 @@ func test_map_opens_with_key_and_touch_and_closes() -> void:
 func test_big_map_pauses_only_when_alone() -> void:
 	var scene := _scene()
 	var pid: String = GameSession.local_player_id
+	GameSession.set_mode(GameSession.Mode.SOLO)
 	scene.open_map()
 	_world().actor(pid).dodge_cooldown = 0.5
 	scene._process(0.1)

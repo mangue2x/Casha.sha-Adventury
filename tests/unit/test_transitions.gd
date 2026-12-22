@@ -55,6 +55,11 @@ func test_theme_and_title_of_each_area() -> void:
 	check_eq(LoadingJobs.theme_for("ludegreens", "masmorra"), "masmorra")
 	check_eq(LoadingJobs.title_for("ludegreens", "vila"), "Vila de Ludegreens")
 	check_eq(LoadingJobs.title_for("ludegreens", "masmorra"), "Ruínas de Ludegreens")
+	check_eq(LoadingJobs.title_for("ludegreens", "masmorra", DungeonMap.generate("ludegreens", 5)), "Ruínas de Ludegreens")
+	var level := DungeonMap.generate_floor("ludegreens", "templo_gosma", 2, 5)
+	check_eq(LoadingJobs.title_for("ludegreens", "masmorra", level), "Templo da Gosma, andar 2")
+	check(LoadingJobs.area_art("ludegreens", "masmorra", level).has("res://assets/masmorras/templo_gosma/piso.png"), "arte da expedição")
+	check(LoadingJobs.area_art("ludegreens", "vila").has("res://assets/vila/ferraria.png"), "arte da vila")
 
 
 func test_group_waits_for_everyone() -> void:

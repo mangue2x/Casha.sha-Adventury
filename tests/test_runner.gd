@@ -8,10 +8,6 @@ const UNIT_DIR := "res://tests/unit"
 
 
 func _ready() -> void:
-	var only := PackedStringArray()
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--so="):
-			only = arg.trim_prefix("--so=").split(",")
 	var total := 0
 	var failures := PackedStringArray()
 	var only := PackedStringArray()

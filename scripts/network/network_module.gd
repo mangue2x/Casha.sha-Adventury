@@ -245,6 +245,9 @@ func _greet(from: int, hello: Dictionary) -> void:
 		return
 	GameSession.forget_player(pid)
 	_players[from] = pid
+	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
+	# o amigo pode ficar preso na tela de carregamento.
+	_peer.get_peer(from).throttle_configure(5000, 2, 0)
 	_sent[from] = {"area": null, "sheets": {}}
 	_sync_sheets(from)
 	_sync_area(from)

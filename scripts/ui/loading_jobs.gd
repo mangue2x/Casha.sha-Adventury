@@ -17,7 +17,7 @@ const VILLAGE_ENTRY := ["enter_world", "build_interface"] + STAGE
 static func to_world(owner: Node, region: String, map: VillageMap = null) -> Dictionary:
 	var area := "vila" if map == null else map.area
 	return {"owner": owner, "scene": VILLAGE, "entry": VILLAGE_ENTRY, "theme": theme_for(region, area),
-		"title": title_for(region, area, map), "resources": area_art(region, area)}
+		"title": title_for(region, area, map), "resources": area_art(region, area, map)}
 
 
 static func to_lobby(owner: Node) -> Dictionary:
@@ -28,7 +28,7 @@ static func to_lobby(owner: Node) -> Dictionary:
 ## Mudança de mapa sem trocar de cena.
 static func to_area(owner: Node, map: VillageMap) -> Dictionary:
 	return {"owner": owner, "entry": STAGE, "steps": [], "theme": theme_for(map.region_id, map.area),
-		"title": title_for(map.region_id, map.area, map), "resources": area_art(map.region_id, map.area)}
+		"title": title_for(map.region_id, map.area, map), "resources": area_art(map.region_id, map.area, map)}
 
 
 static func theme_for(region: String, area: String) -> String:
@@ -40,19 +40,26 @@ static func theme_for(region: String, area: String) -> String:
 
 
 static func title_for(region: String, area: String, map: VillageMap = null) -> String:
+	var dungeon := map as DungeonMap
+	if dungeon != null and dungeon.expedition != "":
+		return "%s, andar %d" % [dungeon.definition().name, dungeon.floor_number]
 	var name := str(DataRegistry.get_def("regions", region).get("name", region))
-	var text: String = name if theme_for(region, area) == region else AREA_PREFIX.get(area, "") + name
-	# As masmorras ainda têm um andar só; com mais, o mapa diz em qual está.
-	var level: Variant = null if map == null else map.get("floor_number")
-	return text + (", andar %d" % level if level is int else "")
+	return name if theme_for(region, area) == region else AREA_PREFIX.get(area, "") + name
 
 
-static func area_art(region: String, area: String) -> PackedStringArray:
+static func area_art(region: String, area: String, map: VillageMap = null) -> PackedStringArray:
 	var out := _folder("res://assets/tilesets/%s/" % region)
 	out.append("res://assets/lobby/portal.png")
-	if area != "vila":
+	if area == "vila":
+		out.append_array(_folder("res://assets/vila/"))
+		out.append_array(_folder("res://assets/vila/pesca/"))
+	else:
 		for folder: String in ["creatures", "effects", "ingredients", "weapons/ataque", "weapons/projeteis"]:
 			out.append_array(_folder("res://assets/%s/" % folder))
+	var dungeon := map as DungeonMap
+	if dungeon != null and dungeon.expedition != "":
+		out.append_array(_folder("res://assets/masmorras/comum/"))
+		out.append_array(_folder("res://assets/masmorras/%s/" % dungeon.definition().art))
 	return out
 
 

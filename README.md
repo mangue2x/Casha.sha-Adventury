@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.40.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.41.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -35,8 +35,8 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
    sorteia família, terra natal, classe, talento e afinidade.
 2. No salão, prepare elixires na **Alquimia**, escolha duas armas na **Forja** e veja
    a ficha, o baú e as missões.
-3. Entre no portal para a vila, converse com os moradores e saia pelo oeste para os
-   arredores.
+3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
+   noroeste para os arredores.
 4. No fim da trilha ficam as **Ruínas**. Escolha uma expedição, desça três andares e vença o
    chefe.
 
@@ -87,8 +87,11 @@ para 1 coração.
 - **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
   sorteados, elites, subchefe, chefe, baús, descanso e bênçãos. As Ruínas Antigas, de um
   andar, guardam o Obelisco Rabugento da campanha.
-- **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
-  Brask, que segue e luta ao seu lado.
+- **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. As
+  torres, a ferraria, o mercado e o armazém ainda não abriram.
+- **Pesca e comida:** cinco peixes para pescar no lago, vender ou cozinhar em cinco receitas.
+- **Missões e Primordial:** seis missões na vila. *O Último Cuscuz*, dada por Dona Zefinha,
+  traz o Primordial Brask, que segue e luta ao seu lado.
 - **Mapa:** minimapa na tela e mapa grande, com salas descobertas, missões e aliado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
 - **Telas de carregamento:** tema por destino, progresso real e dicas. No cooperativo, o
@@ -103,8 +106,9 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 ## O que ainda falta
 
-- As outras regiões, chefes, missões e Primordiais. Por enquanto há só uma
-  missão e um Primordial para conquistar.
+- As outras regiões, chefes, missões e Primordiais. Por enquanto só dá para
+  conquistar um Primordial.
+- Os desafios das torres e os balcões da ferraria, do mercado e do armazém.
 - Os golpes próprios dos chefes das expedições, salas secretas, comerciante e armadilhas.
 - Sons (hoje só a Mão Leve toca música), compra e venda e troca de itens entre jogadores.
 - Busca automática de salas no Wi-Fi.
@@ -136,7 +140,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.40.0 são 153 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.41.0 são 204 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -151,6 +155,8 @@ scripts/network/       cooperação no Wi-Fi
 scripts/character/     personagens, ritual e atributos
 scripts/procedural/    vila, arredores e masmorra
 scripts/alchemy/       alquimia e inventário
+scripts/fishing/       pesca
+scripts/shops/         venda e cozinha
 scripts/combat/        combate, poderes, bênçãos e especializações
 scripts/companions/    Primordiais
 scripts/quests/        missões e diálogos
