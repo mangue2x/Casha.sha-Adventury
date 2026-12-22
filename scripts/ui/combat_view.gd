@@ -57,6 +57,9 @@ func _draw_ground() -> void:
 	for t: Dictionary in _combat.perks.things:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
+	for e: Dictionary in _combat.enemies.values():
+		if not e.elite.is_empty() and e.state != _combat.State.DEFEATED and e.hen <= 0.0:
+			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h)
 	for e: Dictionary in _combat.enemies.values():
@@ -156,7 +159,12 @@ func _draw_enemy(e: Dictionary) -> void:
 		body.modulate = Color(4, 4, 4)
 	var bar: ColorRect = body.get_child(0)
 	bar.visible = e.hp < e.max_hp and e.hp > 0
-	(bar.get_child(0) as ColorRect).size.x = 14.0 * e.hp / e.max_hp
+	(bar.get_child(0) as ColorRect).size.x = (bar.size.x - 2.0) * e.hp / e.max_hp
+	if e.fades > 0.0 and state != _combat.State.DEFEATED:
+		body.modulate.a = 0.55 + 0.1 * sin(_time * 9.0)  # cópia de um Duplicador
+	if not e.elite.is_empty():
+		EliteArt.dress(body, bar, e, _time)
+		bar.visible = e.hp > 0
 
 
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:

@@ -55,6 +55,8 @@
     {
       "id": "inimigos",
       "attackers": 2,
+      "elite_hp": 1.5,
+      "elite_damage": 1.15,
       "party_count_pct": 25,
       "party_hp_pct": 15,
       "party_boss_hp_pct": 40,

@@ -23,3 +23,5 @@ skill = 1.35
 xp = 2.0
 coins = 2.0
 materials = 1.75
+elite_mods = 2
+elite_max = 3

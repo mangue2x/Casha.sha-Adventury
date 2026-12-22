@@ -50,6 +50,7 @@ var classes := CombatClasses.new(self)
 var tricks := WeaponTricks.new(self)
 var brain := EnemyStateMachine.new(self)
 var run := DungeonRun.new(self)
+var elites := EliteModifier.new(self)
 
 
 func _init() -> void:
@@ -156,6 +157,7 @@ func tick(delta: float) -> void:
 	_spread_enemies(dt)
 	specs.tick_turrets(dt)
 	skills.tick_zones(dt)
+	elites.tick(dt)
 	brain.combat.tick(dt)
 	tricks.tick(dt)
 	_tick_shots(dt)
@@ -217,6 +219,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "marks": {},
 	}
 	enemies[eid].merge(EnemyBase.blank())
+	enemies[eid].merge(EliteModifier.blank())
 	return eid
 
 
@@ -342,6 +345,8 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 		"elite":
 			room.enemies.append(spawn_enemy(elite, _spot_in(room), elite_level))
 			enemies[room.enemies[-1]].rank = "elite"
+			if difficulty().id != "":
+				elites.crown(enemies[room.enemies[-1]], elites.roll(), false)
 			_fill_room(room, room_amount(1), level, types)
 			if not def.is_empty():
 				notice(center, "Elite: %s!" % DataRegistry.get_def("enemies", elite).name)
@@ -355,6 +360,9 @@ func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void
 		var e: Dictionary = enemies[room.enemies[-1]]
 		if EnemyBase.is_one(e):
 			_set_state(e, State.SPAWN, EnemyBase.APPEAR_TIME)
+		var crowned: int = room.enemies.filter(func(eid: String) -> bool: return not enemies[eid].elite.is_empty()).size()
+		if crowned < difficulty().elite_max and rng.randf() * 100.0 < difficulty().elite_pct:
+			elites.crown(e, elites.roll())
 
 
 ## Sorteia sem encher a sala de quem atira ou cura: no máximo dois à distância,
@@ -788,11 +796,12 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 		raw *= float(rules.weakness_mult) + (0.0 if hit.category == "vinculo" else _character().trait_of(pid, "weakness_pct") / 100.0)
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
-	raw *= brain.combat.guard_mult(e, pid, hit)
+	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e)
 	var amount := CharacterRules.round_damage(raw, rng.randf())
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
 	e.target = pid
+	elites.struck(e)
 	push(e, pid, hit.push)
 	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element})
 	EventBus.entity_damaged.emit(e.id, amount, element)
@@ -825,6 +834,8 @@ func daze(e: Dictionary, seconds: float) -> void:
 func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	_set_state(e, State.DEFEATED, float(_rules().respawn_s))
 	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
+	if e.fades > 0.0:
+		return  # a cópia de um Duplicador não vale prêmio
 	_learn_weapon(pid, category, e)
 	specs.on_defeat(pid, e, category)
 	fists.on_defeat(pid, e, category)
@@ -1108,11 +1119,15 @@ func _enrage(e: Dictionary) -> void:
 	notice(e.pos, "Agora ele se zangou!")
 	for i in int(e.def.summon_count):
 		var side := Vector2.from_angle(TAU * i / int(e.def.summon_count)) * 28.0
-		var eid := spawn_enemy(e.def.summon, _world().slide(e.pos, side), e.level)
-		if _map is DungeonMap:
-			for room in (_map as DungeonMap).rooms:
-				if e.id in room.enemies:
-					room.enemies.append(eid)
+		join_room(spawn_enemy(e.def.summon, _world().slide(e.pos, side), e.level), e.id)
+
+
+## Quem chega no meio da luta entra na conta da sala de `of`.
+func join_room(eid: String, of: String) -> void:
+	if _map is DungeonMap:
+		for room in (_map as DungeonMap).rooms:
+			if of in room.enemies:
+				room.enemies.append(eid)
 
 
 func _rage(e: Dictionary) -> float:
@@ -1413,7 +1428,7 @@ func net_state() -> Dictionary:
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
-				e.span, e.side])
+				e.span, e.side, e.elite, e.fades])
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
 	out["hazards"] = brain.combat.hazards.map(func(h: Dictionary) -> Array:
@@ -1453,7 +1468,7 @@ func net_apply(data: Dictionary) -> void:
 			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
 		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
 			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11],
-			"span": n[12], "side": n[13]}, true)
+			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15]}, true)
 	for eid: String in enemies.keys():
 		if not seen.has(eid):
 			enemies.erase(eid)

@@ -27,6 +27,10 @@ Cerveja (leve), Vinho (intermediária) e Destilado (extrema). A escolha é obrig
 
 Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por queda (até 40) e 1 a cada 15 segundos além de 5 minutos por andar (até 20). S pede 90, A 75, B 55 e C 35. A dificuldade não entra na conta: ela muda a quantidade de prêmio.
 
+## Elites
+
+`data/elites.json` guarda os modificadores, `scripts/enemies/elite_modifier.gd` as regras e `scripts/ui/elite_art.gd` o visual. A chance (`elite_pct`), o teto por sala (`elite_max`) e quantos modificadores se juntam (`elite_mods`) ficam em `data/difficulty`. O reforço de vida e dano fica em `balance.json`, `inimigos`. Os símbolos e a coroa saem de `tools/sprites/gerar_elites.py`, na ordem de `elites.json`.
+
 ## Ainda falta
 
-Elites com modificadores, golpes e fases dos chefes por dificuldade, armadilhas, salas de sobrevivência e prêmios cosméticos.
+Golpes e fases dos chefes por dificuldade, armadilhas, salas de sobrevivência e prêmios cosméticos.

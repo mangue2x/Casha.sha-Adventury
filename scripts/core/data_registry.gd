@@ -37,6 +37,7 @@ const REQUIRED_FIELDS := {
 	"weapon_looks": ["part", "name"],
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
+	"elites": ["name", "color", "text", "clash"],
 	"expeditions": ["name", "text", "stars", "floors", "art", "enemies", "subboss", "boss"],
 	"ingredients": ["name", "element", "text", "mods"],
 	"fish": ["name", "rarity", "weight", "window_s", "price", "text"],

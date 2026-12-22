@@ -22,6 +22,9 @@ const MIN_WINDUP := 0.4   # nenhum golpe avisa por menos tempo que isto
 @export var windup := 1.0
 @export var boss_hp := 1.0
 @export var elite_pct := 0.0
+## Quantos modificadores um elite pode juntar, e quantos elites cabem numa sala.
+@export var elite_mods := 1
+@export var elite_max := 1
 ## Quantos atacam o mesmo jogador ao mesmo tempo. Zero usa balance.json.
 @export var attackers := 0
 ## Somado à agressividade, que encurta a espera entre os golpes.
@@ -87,7 +90,7 @@ func _warning(seconds: float) -> float:
 func modifiers() -> Array:
 	return [["Vida dos inimigos", _pct(enemy_hp)], ["Dano dos inimigos", _pct(enemy_damage)],
 		["Velocidade", _pct(enemy_speed)], ["Quantidade", _pct(enemy_count)], ["Tempo de aviso", _pct(windup)],
-		["Vida dos chefes", _pct(boss_hp)], ["Atacam juntos", "até %d" % attackers]]
+		["Vida dos chefes", _pct(boss_hp)], ["Chance de elite", "%d%%" % roundi(elite_pct)], ["Atacam juntos", "até %d" % attackers]]
 
 
 func rewards() -> Array:

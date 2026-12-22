@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.112.0 — Inimigos de elite
+
+- Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Vinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.
+- Oito modificadores: Frenético, Blindado, Elétrico, Congelante, Duplicador, Regenerador, Sombrio e Guardião. No Destilado, um elite pode juntar dois que combinem.
+- Dá para reconhecer de longe: contorno brilhante, coroa, faíscas, nome colorido, barra de vida maior e o símbolo de cada modificador. Auras e pulsos aparecem no chão, e o pulso elétrico avisa antes.
+- Elites têm mais vida e dano e deixam mais moedas e materiais. A cópia do Duplicador some sozinha e não vale prêmio.
+- `PROTOCOL_VERSION` 32: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.111.0 — Cerveja, Vinho e Destilado
 
 - Toda masmorra pede uma dificuldade antes de ser gerada, inclusive as Ruínas Antigas. A tela mostra as três cartas, os modificadores, as recompensas, o melhor rank e quantas vezes você venceu. Tocar numa carta não começa nada: só Confirmar expedição.
