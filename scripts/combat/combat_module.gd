@@ -3,7 +3,8 @@ extends GameModule
 ## Tudo roda no host, em tick(): ataques pedidos, projéteis e a máquina de
 ## estados das criaturas. A cena lê player(), enemies, shots e events.
 
-enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEFEATED }
+enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEFEATED,
+	RECOVERY, POSITIONING, INVESTIGATE, BLOCK, DODGE, SUPPORT, SPAWN}
 
 ## Criaturas mais longe que isto de todos os jogadores não vão para a rede.
 const NET_DISTANCE := 320.0
@@ -18,6 +19,8 @@ const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são proces
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
 const ATTACK_ANIM := 0.3
+const RECOVERY_TIME := 0.3      # depois do golpe, a criatura fica aberta
+const SNARE_PCT := -45.0        # lentidão de quem foi preso por raízes
 const ELITE_LEVELS := 3         # níveis a mais do elite de uma expedição
 const INSTINCT_TIME := 4.0
 const INSTINCT_MAX := 3
@@ -45,6 +48,7 @@ var skills := WeaponSkills.new(self)
 var fists := Fists.new(self)
 var classes := CombatClasses.new(self)
 var tricks := WeaponTricks.new(self)
+var brain := EnemyStateMachine.new(self)
 
 
 func _init() -> void:
@@ -151,6 +155,7 @@ func tick(delta: float) -> void:
 	_spread_enemies(dt)
 	specs.tick_turrets(dt)
 	skills.tick_zones(dt)
+	brain.combat.tick(dt)
 	tricks.tick(dt)
 	_tick_shots(dt)
 	perks.tick(dt)
@@ -163,6 +168,7 @@ func _enter_map(map: VillageMap) -> void:
 	_map = map
 	enemies.clear()
 	shots.clear()
+	brain.combat.hazards.clear()
 	_impacts.clear()
 	specs.reset()
 	skills.reset()
@@ -206,7 +212,16 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 		"attack": "", "raged": false, "wounds": {}, "rank": "", "hen": 0.0,
 		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "marks": {},
 	}
+	enemies[eid].merge(EnemyBase.blank())
 	return eid
+
+
+## Quem pode aparecer neste andar. O primeiro apresenta a masmorra com menos variedade.
+func _room_types(def: Dictionary, floor_number: int) -> Array:
+	var people: Array = def.get("humanoids", [])
+	if floor_number == 1:
+		return def.enemies.slice(0, 2) + people.slice(0, 2)
+	return def.enemies + people
 
 
 ## Criaturas que aparecem por sorteio numa área.
@@ -288,8 +303,7 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	var elite_level := level
 	var def := dungeon.definition()
 	if not def.is_empty():
-		# O primeiro andar apresenta a masmorra com menos variedade.
-		types = def.enemies.slice(0, 2) if dungeon.floor_number == 1 else def.enemies
+		types = _room_types(def, dungeon.floor_number)
 		level = dungeon.floor_number + int(room.depth / 3.0)
 		elite = types[rng.randi_range(0, types.size() - 1)]
 		elite_level = level + ELITE_LEVELS
@@ -311,7 +325,21 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 
 func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void:
 	for i in amount:
-		room.enemies.append(spawn_enemy(types[rng.randi_range(0, types.size() - 1)], _spot_in(room), level))
+		room.enemies.append(spawn_enemy(_pick_type(room, types), _spot_in(room), level))
+		var e: Dictionary = enemies[room.enemies[-1]]
+		if EnemyBase.is_one(e):
+			_set_state(e, State.SPAWN, EnemyBase.APPEAR_TIME)
+
+
+## Sorteia sem encher a sala de quem atira ou cura: no máximo dois à distância,
+## e um deles de apoio.
+func _pick_type(room: Dictionary, types: Array) -> String:
+	var roles: Array = room.enemies.map(func(eid: String) -> String: return enemies[eid].def.get("role", ""))
+	var far := roles.filter(func(role: String) -> bool: return role in EnemyBase.RANGED).size()
+	var fits := types.filter(func(type: String) -> bool:
+		var role: String = DataRegistry.get_def("enemies", type).get("role", "")
+		return role not in EnemyBase.RANGED or (far < 2 and (role != "apoio" or "apoio" not in roles)))
+	return fits[rng.randi_range(0, fits.size() - 1)]
 
 
 ## Ponto da sala longe das outras criaturas e dos jogadores: o melhor de alguns
@@ -366,7 +394,7 @@ func _new_player(pid: String) -> Dictionary:
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
-		"combo": 0, "parry_left": 0.0, "hand": 1.0,
+		"combo": 0, "parry_left": 0.0, "hand": 1.0, "snare": 0.0,
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank())
 
 
@@ -375,7 +403,8 @@ func speed_pct(pid: String) -> float:
 	if not _players.has(pid):
 		return 0.0
 	return float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
-		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid) + _pets().speed_pct(pid)
+		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid) + _pets().speed_pct(pid) \
+		+ (SNARE_PCT if float(player(pid).get("snare", 0.0)) > 0.0 else 0.0)
 
 
 ## Multiplicador do dano causado: linhagem, tipo de arma e Fúria Interior.
@@ -496,6 +525,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	var p: Dictionary = _players[pid]
 	p.cooldown = maxf(0.0, p.cooldown - dt)
 	p.grace = maxf(0.0, p.grace - dt)
+	p.snare = maxf(0.0, p.snare - dt)
 	p.attack_left = maxf(0.0, p.attack_left - dt)
 	p.calm += dt
 	p.since_attack += dt
@@ -714,7 +744,7 @@ func _tick_wounds(e: Dictionary, dt: float) -> void:
 		cut.sum += dt * float(rules.burn_points) / float(rules.burn_s)
 		if cut.sum >= 0.999:
 			cut.sum -= 1.0
-			strike(e, cut.by, {"raw": 1.0, "crit": false, "element": cut.element, "push": Vector2.ZERO, "stun": 0.0, "category": category})
+			strike(e, cut.by, {"raw": 1.0, "crit": false, "element": cut.element, "push": Vector2.ZERO, "stun": 0.0, "category": category, "wound": true})
 		if cut.left <= 0.0:
 			e.wounds.erase(category)
 
@@ -732,6 +762,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 		raw *= float(rules.weakness_mult) + (0.0 if hit.category == "vinculo" else _character().trait_of(pid, "weakness_pct") / 100.0)
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
+	raw *= brain.combat.guard_mult(e, pid, hit)
 	var amount := CharacterRules.round_damage(raw, rng.randf())
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
@@ -744,7 +775,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 		skills.on_defeat(pid, hit.get("instance", ""))
 	elif hit.stun > 0.0:
 		_set_state(e, State.STUNNED, hit.stun * float(e.def.get("stun_pct", 100)) / 100.0)
-	elif e.state in [State.IDLE, State.PATROL, State.RETREAT]:
+	elif e.state in [State.IDLE, State.PATROL, State.INVESTIGATE] or (e.state == State.RETREAT and not EnemyBase.is_one(e)):
 		_set_state(e, State.CHASE)
 
 
@@ -890,6 +921,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 func _set_state(e: Dictionary, state: State, time := 0.0) -> void:
 	e.state = state
 	e.timer = time
+	e.span = time  # quanto dura: a animação e o aviso no chão se guiam por ele
 
 
 ## Jogador de pé mais próximo: {id, pos, distance}. Vazio se não houver.
@@ -959,10 +991,13 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	if distance > ACTIVE_DISTANCE and e.state in [State.IDLE, State.PATROL]:
 		return
 	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) and _map.has_sight(e.pos, foe.pos)
+	if EnemyBase.is_one(e) and e.state not in [State.IDLE, State.PATROL]:
+		brain.tick(e, foe, sees, dt)
+		return
 	match e.state:
 		State.IDLE, State.PATROL:
 			if sees:
-				_set_state(e, State.DETECT, DETECT_TIME)
+				_set_state(e, State.DETECT, float(e.def.get("ai", {}).get("reaction", DETECT_TIME)))
 				events.append({"type": "alert", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
 			elif e.state == State.IDLE and e.timer <= 0.0:
 				var away: bool = e.pos.distance_to(e.home) > 40.0
@@ -972,7 +1007,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 				e.pos = _world().slide(e.pos, e.dir * _speed(e) * 0.4 * dt)
 				if e.timer <= 0.0:
 					_set_state(e, State.IDLE, rng.randf_range(0.8, 2.2))
-		State.DETECT, State.STUNNED:
+		State.DETECT, State.STUNNED, State.RECOVERY:
 			if e.timer <= 0.0:
 				_set_state(e, State.CHASE)
 		State.CHASE:
@@ -991,7 +1026,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 					e.landed = true
 					_hurt_player(foe.id, e.level, _enemy_damage(e), "")
 			if e.timer <= 0.0:
-				_set_state(e, State.CHASE)
+				_set_state(e, State.RECOVERY, RECOVERY_TIME)
 		State.RETREAT:
 			_walk(e, e.pos.direction_to(e.home), dt)
 			if e.timer <= 0.0:
@@ -1036,7 +1071,7 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 		elif foe.distance > float(e.def.reach) * 0.85:
 			_walk(e, to, dt)
 	elif foe.distance > _radius(e) + 5.0:
-		_walk(e, to, dt)
+		_walk(e, brain.coordinator.steer(e, to) if e.def.behavior != "chefe" and foe.distance > float(e.def.reach) else to, dt)
 
 
 ## Segunda fase do chefe: chama ajuda, ataca mais rápido e atira em círculo.
@@ -1349,9 +1384,12 @@ func net_state() -> Dictionary:
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
-			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen])
+			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
+				e.span, e.side])
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
+	out["hazards"] = brain.combat.hazards.map(func(h: Dictionary) -> Array:
+		return [h.kind, h.pos, h.radius, h.delay, h.warn, h.left, h.span, h.element])
 	return out
 
 
@@ -1378,13 +1416,16 @@ func net_apply(data: Dictionary) -> void:
 	blessings.picks = data.picks
 	specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})
 	perks.things.assign(data.things.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2], "owner": t[3]}))
+	brain.combat.hazards = data.hazards.map(func(h: Array) -> Dictionary:
+		return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7]})
 	var seen := {}
 	for n: Array in data.enemies:
 		seen[n[0]] = true
 		if not enemies.has(n[0]):
 			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
 		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
-			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11]}, true)
+			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11],
+			"span": n[12], "side": n[13]}, true)
 	for eid: String in enemies.keys():
 		if not seen.has(eid):
 			enemies.erase(eid)
@@ -1413,6 +1454,8 @@ func net_advance(delta: float) -> void:
 			p.down_time += delta
 	for z: Dictionary in skills.zones:
 		z.left -= delta
+	for h: Dictionary in brain.combat.hazards:
+		h["delay" if h.delay > 0.0 else "left"] -= delta
 	for e: Dictionary in enemies.values():
 		e.timer -= delta
 		e.pos = _world().net_glide(e.pos, e.net_pos, delta)
@@ -1424,6 +1467,7 @@ func net_advance(delta: float) -> void:
 func net_clear() -> void:
 	enemies.clear()
 	shots.clear()
+	brain.combat.hazards.clear()
 	_players.clear()
 	blessings.offer = {}
 	blessings.picks = []
@@ -1567,7 +1611,9 @@ func self_test() -> PackedStringArray:
 				or not c.weapons.all(func(id: String) -> bool: return DataRegistry.has_def("weapons", id)):
 			errs.append("classe %s com domínio que não existe" % c.id)
 	for e in DataRegistry.list_defs("enemies"):
-		if not ResourceLoader.exists("res://assets/creatures/%s.png" % e.sprite):
+		if e.behavior == EnemyBase.BEHAVIOR:
+			errs.append_array(EnemyBase.problems(e))
+		elif not ResourceLoader.exists("res://assets/creatures/%s.png" % e.sprite):
 			errs.append("criatura %s sem sprite" % e.id)
 		for element: String in [e.element, e.weakness]:
 			if not DataRegistry.has_def("elements", element):

@@ -156,9 +156,9 @@ func test_whole_expeditions() -> void:
 					for type: String in _win(pid, room):
 						met[type] = true
 			for type: String in met:
-				check(type in def.enemies, "%s não é desta masmorra" % type)
+				check(type in def.enemies + def.humanoids, "%s não é desta masmorra" % type)
 			if number == 1:
-				check(def.enemies[2] not in met, "variedade completa já no primeiro andar")
+				check(def.enemies[2] not in met and def.humanoids[2] not in met, "variedade completa já no primeiro andar")
 			var last := _last()
 			check_eq(_map().exits.size(), 1, "saída aberta antes da hora")
 			var types := _win(pid, last)

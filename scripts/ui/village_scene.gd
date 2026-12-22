@@ -46,6 +46,9 @@ const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
 const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
 const PARTICLES := "particulas"
 
+## Golpes que tremem a câmera, em pixels.
+const SHAKES := {"slam": 2.0, "guard_break": 2.0}
+
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
@@ -316,6 +319,8 @@ func _show_results() -> void:
 func _feel_hurt(delta: float) -> void:
 	var p: Dictionary = _combat.player(_pid)
 	for fact: Dictionary in _combat.events:
+		if fact.type in SHAKES and Settings.value("screen_shake") and fact.pos.distance_to(_world.actor(_pid).position) < 150.0:
+			_shake = maxf(_shake, SHAKES[fact.type])
 		if fact.type != "hurt":
 			continue
 		if fact.player != _pid:

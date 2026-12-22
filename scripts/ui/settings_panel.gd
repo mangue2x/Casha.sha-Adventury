@@ -23,7 +23,7 @@ const TABS := {
 		["particles", "Partículas", ON_OFF],
 		["lights", "Iluminação", ON_OFF],
 		["fps_limit", "Quadros por segundo", ["30", "60", "Sem limite"]],
-		["screen_shake", "Tremor ao levar dano", ON_OFF],
+		["screen_shake", "Tremor da câmera", ON_OFF],
 	],
 	"Controles": [
 		["button_size", "Tamanho dos botões", PERCENTS],

@@ -655,6 +655,12 @@ static func net_glide(from: Vector2, to: Vector2, delta: float) -> Vector2:
 	return to if from.distance_to(to) > 48.0 else from.lerp(to, 1.0 - exp(-20.0 * delta))
 
 
+## Empurrão de um golpe pesado. Só o host chama.
+func shove(player_id: String, motion: Vector2) -> void:
+	if _actors.has(player_id) and not _actors[player_id].frozen:
+		_move(_actors[player_id], motion)
+
+
 func _move(a: Dictionary, motion: Vector2) -> void:
 	a.position = slide(a.position, motion, a.body)
 

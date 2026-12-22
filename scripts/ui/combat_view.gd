@@ -24,10 +24,17 @@ var _nodes: Dictionary = {}
 var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
 var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
+var _delta := 0.0
+var _sounds := CombatSounds.new()
+
+
+func _ready() -> void:
+	add_child(_sounds)
 
 
 func refresh(delta: float) -> void:
 	_time += delta
+	_delta = delta
 	for eid: String in _nodes:
 		_nodes[eid].visible = false  # quem saiu do alcance da rede some até voltar
 	for e: Dictionary in _combat.enemies.values():
@@ -36,6 +43,7 @@ func refresh(delta: float) -> void:
 	queue_redraw()
 	ground.queue_redraw()
 	for fact: Dictionary in _combat.events:
+		_sounds.hear(fact)
 		_show_fact(fact)
 
 
@@ -49,6 +57,11 @@ func _draw_ground() -> void:
 	for t: Dictionary in _combat.perks.things:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
+	for h: Dictionary in _combat.brain.combat.hazards:
+		EnemyArt.hazard(ground, h)
+	for e: Dictionary in _combat.enemies.values():
+		if e.state == _combat.State.PREPARE and EnemyBase.is_one(e) and e.hen <= 0.0:
+			EnemyArt.warn(ground, e)
 	_draw_loot_glow()
 
 
@@ -82,6 +95,8 @@ func _draw() -> void:
 	for e: Dictionary in _combat.enemies.values():
 		if e.hen > 0.0 and e.state != _combat.State.DEFEATED:
 			PerkArt.hen(self, e.pos, e.dir.x < 0.0, _time)
+		elif EnemyBase.is_one(e):
+			EnemyArt.over(self, e, _combat.State, _time)
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
 			var filled := 1.0 - clampf(e.timer / float(e.def.windup), 0.0, 1.0)
@@ -120,15 +135,15 @@ func _draw_trail(shot: Dictionary) -> void:
 func _draw_enemy(e: Dictionary) -> void:
 	if not _nodes.has(e.id):
 		_nodes[e.id] = _new_enemy(e)
-	var body: Sprite2D = _nodes[e.id]
+	var body: Node2D = _nodes[e.id]
 	var state: int = e.state
 	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0
-	body.position = e.pos
-	if absf(e.dir.x) > 0.1:
-		body.flip_h = e.dir.x < 0.0
-	var attacking: bool = state == _combat.State.ATTACK
-	var still: bool = state in [_combat.State.IDLE, _combat.State.STUNNED]
-	body.frame = 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+	if body is EnemyAnimationController:
+		var person: EnemyAnimationController = body
+		person.refresh(e, _combat.State, _time, _delta, _struck.get(e.id, -1.0))
+		person.visible = e.hen <= 0.0 and not person.gone(_time)
+	else:
+		_pose_creature(body, e)
 	# O aviso de ataque pisca em laranja antes do golpe.
 	body.modulate = Color.WHITE
 	if state == _combat.State.PREPARE and int(_time * 12) % 2 == 0:
@@ -140,16 +155,31 @@ func _draw_enemy(e: Dictionary) -> void:
 	if _time - _struck.get(e.id, -1.0) < 0.09:
 		body.modulate = Color(4, 4, 4)
 	var bar: ColorRect = body.get_child(0)
-	bar.visible = e.hp < e.max_hp
+	bar.visible = e.hp < e.max_hp and e.hp > 0
 	(bar.get_child(0) as ColorRect).size.x = 14.0 * e.hp / e.max_hp
 
 
-func _new_enemy(e: Dictionary) -> Sprite2D:
-	var body := Sprite2D.new()
-	body.texture = load("res://assets/creatures/%s.png" % e.def.sprite)
-	body.hframes = 7
-	var tall := body.texture.get_height()
-	body.offset = Vector2(0, 3 - tall / 2.0)
+func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
+	body.position = e.pos
+	if absf(e.dir.x) > 0.1:
+		body.flip_h = e.dir.x < 0.0
+	var attacking: bool = e.state == _combat.State.ATTACK
+	var still: bool = e.state in [_combat.State.IDLE, _combat.State.STUNNED, _combat.State.RECOVERY]
+	body.frame = 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+
+
+func _new_enemy(e: Dictionary) -> Node2D:
+	var body: Node2D
+	var tall := 30
+	if EnemyBase.is_one(e):
+		body = EnemyAnimationController.new().setup(e.def.sprite)
+	else:
+		var creature := Sprite2D.new()
+		creature.texture = load("res://assets/creatures/%s.png" % e.def.sprite)
+		creature.hframes = 7
+		tall = creature.texture.get_height()
+		creature.offset = Vector2(0, 3 - tall / 2.0)
+		body = creature
 	var back := ColorRect.new()
 	back.color = Color("1b1424")
 	back.size = Vector2(16, 3)
@@ -202,6 +232,9 @@ func _show_fact(fact: Dictionary) -> void:
 		"hit":
 			_struck[fact.get("id", "")] = _time
 			_effect(effect_texture(fact.element), fact.pos)
+			if fact.crit:
+				_ring(fact.pos + Vector2(0, -8), 18.0, Color("ffcb54"))
+				_bits(fact.pos + Vector2(0, -8), Color("ffe9a8"), 8, 26.0)
 			_text(CharacterRules.hearts_text(fact.amount) + ("!" if fact.crit else ""), fact.pos, Color("ffcb54") if fact.crit else Color.WHITE)
 		"hurt":
 			_effect(effect_texture(fact.element), fact.pos)
@@ -232,6 +265,22 @@ func _show_fact(fact: Dictionary) -> void:
 				fact.pos + Vector2(0, -10), Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))
+		"guard":
+			_bits(fact.pos + Vector2(0, -9), Color("ffe9a8"), 6, 18.0)
+		"guard_break":
+			_bits(fact.pos + Vector2(0, -9), Color("6fb7ee"), 12, 30.0, 3.0)
+			_text("Defesa quebrada!", fact.pos + Vector2(0, -8), Color("6fb7ee"))
+		"dust":
+			_bits(fact.pos, Color("b8a68c"), 6, 14.0)
+		"swing":
+			if fact.kind in ["investida", "estocada", "arco"]:
+				_bits(fact.pos + Vector2(0, 2), Color("b8a68c"), 3, 9.0)
+		"puff":
+			_effect(load(EFFECTS % "fumaca"), fact.pos)
+		"pulse":
+			_ring(fact.pos, fact.radius, EnemyArt.HEAL)
+		"mend":
+			_text("+" + CharacterRules.hearts_text(fact.amount), fact.pos + Vector2(0, -10), EnemyArt.HEAL)
 		"immune":
 			_text("Nem doeu!", fact.pos, Color("b98cff"))
 		"dodge":
@@ -256,6 +305,23 @@ func _effect(texture: Texture2D, pos: Vector2) -> void:
 	var t := s.create_tween()
 	t.tween_property(s, "frame", 3, 0.3)
 	t.tween_callback(s.queue_free)
+
+
+## Fagulhas, poeira ou lascas que saltam de um ponto.
+func _bits(pos: Vector2, color: Color, amount: int, reach: float, size := 2.0) -> void:
+	if not Settings.value("particles"):
+		return
+	for i in amount:
+		var bit := ColorRect.new()
+		bit.color = color
+		bit.size = Vector2(size, size)
+		bit.position = pos
+		bit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(bit)
+		var t := bit.create_tween().set_parallel()
+		t.tween_property(bit, "position", pos + Vector2.from_angle(randf() * TAU) * reach * randf_range(0.5, 1.0), 0.3).set_ease(Tween.EASE_OUT)
+		t.tween_property(bit, "modulate:a", 0.0, 0.3)
+		t.chain().tween_callback(bit.queue_free)
 
 
 ## Mostra até onde a explosão da poção chegou.

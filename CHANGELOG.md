@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.110.0 — Inimigos humanoides e combate em três tempos
+
+- Quinze inimigos humanoides, cinco em cada masmorra inicial, com arte própria, quatro direções e doze ações animadas. Eles se juntam às criaturas que já existiam.
+- Cada um luta do seu jeito: combos, chicote, investida, arco, magia com teletransporte, escudo, martelo com onda de choque, cura e raízes.
+- Todo golpe deles tem aviso, execução e recuperação. A área aparece no chão antes, o dano só vale nos quadros em que a arma passa, e cada golpe acerta uma vez.
+- Em grupo, só dois atacam cada jogador ao mesmo tempo. Os outros cercam, procuram espaço, protegem quem atira ou curam.
+- Bloqueio pela frente, defesa que quebra e dano maior pelas costas. As reações deles levam um tempo, e nenhuma lê o seu comando.
+- Efeitos novos: poeira, fagulhas no escudo, lascas ao quebrar a defesa, onda de choque, brilho de conjuração, pausa de impacto e acerto crítico mais visível. O tremor da câmera segue a opção das Configurações.
+- Sons curtos para golpes, bloqueios, ondas e curas, no volume Efeitos.
+- As criaturas antigas também ficam abertas por um instante depois de atacar.
+- `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+
 ## v0.98.1 — Juntos dentro do arcade
 
 - Na dupla, os dois jogadores e os pets se veem dentro do Arcade, nas duas vilas, e na casa da Dona Zefinha. O nome do amigo aparece sobre ele, e o do jogo também, enquanto ele joga.

@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.41.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 19 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 30 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -63,7 +63,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe e pasta da arte |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
-| enemies.json | 06 | Criaturas e comportamentos |
+| enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
 | ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores das poções |
 | quests.json | 08 | Missões, etapas e recompensas |
 | elements.json | 05 | Elementos base |

@@ -53,6 +53,10 @@
       "help_s": 3
     },
     {
+      "id": "inimigos",
+      "attackers": 2
+    },
+    {
       "id": "alquimia",
       "doses": 3,
       "brew_cost": 2,

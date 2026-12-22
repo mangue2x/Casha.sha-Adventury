@@ -1,0 +1,76 @@
+# Inimigos humanoides
+
+Módulo 06. Arte do pacote Humanoides, trazida por `tools/sprites/importar_humanoides.py`.
+
+## Onde fica cada coisa
+
+| Arquivo | Papel |
+|---|---|
+| `scripts/enemies/enemy_base.gd` | Campos extras de um humanoide e conferência da ficha |
+| `scripts/enemies/enemy_state_machine.gd` | Decisões: aproximar, posicionar, bloquear, esquivar, curar, procurar |
+| `scripts/enemies/enemy_combat.gd` | Golpes, área de dano por quadro, ondas e áreas no chão, escudo |
+| `scripts/enemies/enemy_coordinator.gd` | Quantos atacam por vez, lugar em volta do alvo, separação |
+| `scripts/enemies/enemy_animation_controller.gd` | Escolhe a animação pelo estado |
+| `scripts/ui/enemy_art.gd` | Avisos no chão, brilho de conjuração, escudo e tontura |
+| `scripts/ui/combat_sounds.gd` | Sons curtos, feitos por código |
+| `data/enemies.json` | Ficha: `role`, `ai`, `guard` e `moves` |
+| `data/expeditions.json` | `humanoids`: os cinco de cada masmorra |
+
+O estado continua no dicionário de `CombatModule.enemies`, como o das outras
+criaturas, e só o host decide. As criaturas antigas seguem com o comportamento
+delas e ganharam uma recuperação curta depois do golpe.
+
+## Quem é quem
+
+Os nomes e a arte vêm do pacote. Os comportamentos pedidos para os inimigos da
+região inicial foram distribuídos pela arma de cada um.
+
+| Masmorra | Inimigo | Função | Comportamento |
+|---|---|---|---|
+| Fumaça | Espadachim da Bruma | frente | Combo de três golpes, pode bloquear |
+| Fumaça | Vigia da Chaminé | guarda | Estocada longa e varrida, fica à frente de quem atira |
+| Fumaça | Besteira de Fuligem | distância | Mira antes do tiro, leque de perto |
+| Fumaça | Incensário Errante | distância | Brasas mágicas, some e reaparece longe |
+| Fumaça | Carrasco do Breu | pesado | Machadada que empurra, onda de choque |
+| Fios | Duelista de Cetim | flanco | Dois cortes, recua e esquiva |
+| Fios | Punho de Granada | frente | Socos seguidos e investida |
+| Fios | Trancista Rubra | frente | Chicote longo e redemoinho |
+| Fios | Guarda da Juba | guarda | Bloqueia, empurra, frágil pelas costas |
+| Fios | Quebra-Lajes | pesado | Marretada e tremor |
+| Gosma | Batedor da Casca | flanco | Procura as costas, esquiva muito |
+| Gosma | Arremessador Real | distância | Banana reta ou três no chão, recarga longa |
+| Gosma | Lanceira do Cacho | frente | Estocada e carga |
+| Gosma | Guarda da Coroa | guarda | Armadura pela frente e bloqueio |
+| Gosma | Xamã do Sebo | apoio | Cura os feridos e prende com raízes |
+
+Os cinco do Mago já estão em `assets/enemies/humanoids/mago`, sem ficha. Entram
+com a masmorra de Igarasselva.
+
+## Um golpe
+
+1. **Aviso** (`PREPARE`): nunca menos de 0,4 s. A área aparece no chão e enche. Na
+   primeira metade o inimigo ainda acompanha o alvo; depois a direção trava.
+2. **Execução** (`ATTACK`): 12 quadros. A área de dano vale só nos quadros 6 a 8 e
+   varre o mesmo caminho da arma. Cada alvo leva um acerto por golpe.
+3. **Recuperação** (`RECOVERY`): o inimigo fica aberto e não pode atacar.
+
+Um combo emenda execuções; cada uma tem o seu próprio começo de movimento.
+
+Tipos de golpe: `arco`, `estocada`, `investida`, `tiro`, `onda`, `area`, `cura` e
+`teleporte`. `near` e `far` dizem de que distância ele começa, e `weight`, a chance.
+
+## Grupo
+
+- `balance.json`, `inimigos.attackers`: quantos humanoides atacam cada jogador ao
+  mesmo tempo. Os outros rodeiam e esperam a vez.
+- Uma sala tem no máximo dois inimigos à distância, e um deles de apoio.
+- Bloqueio e esquiva respondem ao que já se vê (golpe em andamento ou tiro no ar),
+  depois do tempo de reação. O comando do jogador nunca é lido.
+
+## Provisório
+
+Vida, dano, velocidade e intervalos são os primeiros valores, à espera de jogo de
+verdade. O pacote não traz animação própria de bloquear, recarregar, sacar ou
+guardar a arma: o bloqueio usa os quadros de preparo com o arco do escudo por cima,
+e a recarga, os de recuperação. Os brilhos e fumaças do pacote têm transparência
+parcial, mantida como veio. O contorno foi ajustado para `#1b1424`.
