@@ -156,10 +156,10 @@ func test_overtime_doubles_shots_then_tires() -> void:
 	_p(pid).cooldown = 1.0e6
 	_run(1.7)
 	check(_p(pid).power_left > 4.5, "a ligação gastou o tempo do poder")
-	var before: float = _p(pid).alcoholism
+	var before: float = _p(pid).energy
 	_mod("combat")._attack(pid, target)
 	check_eq(_mod("combat").shots.size(), 2, "disparo em dobro")
-	check_eq(before - _p(pid).alcoholism, float(_mod("combat").weapon(pid).cost), "gastou em dobro")
+	check_eq(before - _p(pid).energy, float(_mod("combat").weapon(pid).cost), "gastou em dobro")
 	_mod("combat").enemies.clear()
 	_p(pid).cooldown = 1.0e6
 	_run(5.1)

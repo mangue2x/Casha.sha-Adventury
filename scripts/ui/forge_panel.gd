@@ -7,7 +7,7 @@ extends PagePanel
 
 const COLUMNS := 6
 const ROWS := 5
-const SOURCES := {"nivel": "nível %d de ferreiro", "pergaminho": "pergaminho de expedição", "missao": "missão do Ferreiro"}
+const SOURCES := {"nivel": "nível %d de ferreiro", "pergaminho": "pergaminho de expedição", "missao": "missão na vila", "regiao": "missão de uma região que ainda não abriu"}
 const ERRORS := {
 	"not_enough_coins": "Moedas insuficientes.", "not_enough_items": "Faltam materiais.",
 	"level_too_low": "Você ainda não tem nível para essa arma.", "smith_level_too_low": "Seu ofício ainda não chega lá.",
@@ -164,7 +164,10 @@ func _buy_pieces() -> Array:
 				"text": "%s\n\nVocê tem %d.\n\nPreço: %d moedas%s" % [m.text, _alchemy.count(_pid, m.id), int(m.buy), _short(coins, int(m.buy))],
 				"button": "Comprar por %d" % int(m.buy), "ready": coins >= int(m.buy), "intent": "forge.buy", "payload": {"id": m.id},
 				"done": func(_r: Dictionary) -> String: return "%s na bolsa." % m.name})
-	for w in DataRegistry.list_defs("weapons"):
+	var shelf := DataRegistry.list_defs("weapons")
+	shelf.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return [int(a.min_level), int(a.price)] < [int(b.min_level), int(b.price)])
+	for w in shelf:
 		if int(w.price) < 1:
 			continue
 		var locked := int(w.min_level) > level
@@ -590,7 +593,7 @@ static func weapon_text(w: Dictionary, other := {}) -> String:
 	lines.append("Alcance %d%s" % [int(w.range), "" if other.is_empty() else versus % int(other.range)])
 	lines.append("Um golpe a cada %.2f s%s" % [float(w.interval), "" if other.is_empty() else versus % ("%.2f s" % float(other.interval))])
 	if int(w.cost) > 0:
-		lines.append("Gasta %d de Alcoolismo" % int(w.cost))
+		lines.append("Gasta %d de energia" % int(w.cost))
 	return "\n".join(lines)
 
 

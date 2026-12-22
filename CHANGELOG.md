@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.91.0 — O arsenal
+
+- 129 armas novas com a arte do kit: 51 de iniciante, 16 básicas, 12 disparadores, 16 improvisadas, 16 especiais e 18 regionais. O jogo passa a ter 191 com os punhos.
+- Efeitos próprios: armas que voltam para a mão, quicam, perseguem, saltam entre alvos, disparam em rajada, atrasam, prendem, puxam, fazem ondas em volta, defendem e devolvem tiros.
+- Torreta, totem, dragãozinho e marionete lutam sozinhos por alguns segundos.
+- Energia de combate: uma reserva de 30 que volta sozinha. As armas gastam dela por ataque, e o Alcoolismo fica só para as técnicas.
+- Duas categorias novas na maestria: escudos, do Guardião, e totens, do Invocador.
+- Loja em ordem de nível, receitas para todas as armas novas e baús que às vezes trazem uma arma que você já consegue usar.
+- A Pexera de Seu Toin e a Colher de Dona Zefinha vêm das missões deles, até para quem já as terminou.
+- `PROTOCOL_VERSION` 11: os dois aparelhos precisam da mesma versão. O save não muda.
+- Limitação: os números são provisórios. As armas de regiões fechadas esperam a região abrir, e as míticas esperam o texto completo.
+
 ## v0.90.0 — Punhos, classes de combate e Mestre de Lutas
 
 - Personagens novos começam só com os punhos: socos alternados, rápidos e de graça. Quem já jogava mantém todas as armas e ganha os punhos.

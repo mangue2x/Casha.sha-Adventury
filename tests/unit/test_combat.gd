@@ -27,11 +27,11 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 
 ## Jogador nos arredores, segurando o ataque, sem as criaturas do mapa e com a
 ## arma pedida.
-func _enter(weapon := "espada") -> String:
+func _enter(weapon := "espada", level := 10) -> String:
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	ModuleRegistry.get_module("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	_send(pid, "character.perform_ritual", {"name": "Tonho", "lineage": "crianca"})
-	_sheet(pid).progression.level = 10  # libera todas as armas
+	_sheet(pid).progression.level = level  # 10 libera as armas da vila
 	_world().enter_village(pid, "ardor", 99)
 	_world().travel_to("arredores")
 	_combat().rng.seed = 7
@@ -85,7 +85,7 @@ func test_village_gate_leads_out_and_back() -> void:
 
 func test_every_weapon_defeats_an_enemy_and_gives_xp() -> void:
 	for w in DataRegistry.list_ids("weapons"):
-		var pid := _enter(w)
+		var pid := _enter(w, 30)
 		var reach := float(DataRegistry.get_def("weapons", w).range)
 		var eid: String = _combat().spawn_enemy("slime", _pos(pid) + Vector2(-minf(reach, 60.0) * 0.8, 0))
 		_run(8.0)
@@ -171,14 +171,15 @@ func test_shield_takes_damage_first_and_comes_back() -> void:
 	_leave()
 
 
-func test_shots_spend_alcoholism() -> void:
+func test_shots_spend_energy() -> void:
 	var pid := _enter("besta")
 	var p: Dictionary = _combat().player(pid)
 	var eid: String = _combat().spawn_enemy("golem", _pos(pid) + Vector2(-70, 0))
 	_combat().enemies[eid].hp = 100000
 	_combat().tick(0.05)
-	check_eq([_combat().shots.size(), p.alcoholism], [1, p.max_alcoholism - 2.0], "o tiro custa 2")
+	check_eq([_combat().shots.size(), p.energy], [1, p.max_energy - 2.0], "o tiro custa 2")
 	_combat().shots.clear()
+	p.energy = 1.0
 	p.alcoholism = 1.0
 	p.cooldown = 0.0
 	_combat().enemies[eid].pos = _pos(pid) + Vector2(-20, 0)
@@ -231,7 +232,7 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 	var pid: String = GameSession.local_player_id
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
-	character.sheet(pid).progression.level = 10
+	character.sheet(pid).progression.level = 30
 	save.campaign = {"seed": 12, "participants": []}
 	ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
@@ -245,6 +246,7 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 	for w in DataRegistry.list_ids("weapons"):
 		_forge().add_weapon(pid, w, "compra")
 		GameSession.submit_intent("combat.equip", {"weapon": w, "slot": 0})
+		_combat().enemies.clear()
 		_combat().spawn_enemy("morcego", _world().actor(pid).position + Vector2(-20, 0))
 		for i in 60:
 			scene._process(0.05)

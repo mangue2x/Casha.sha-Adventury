@@ -148,7 +148,7 @@ func test_slipper_stuns_and_intern_staff_surprises() -> void:
 	var astray := 0
 	for i in 1500:
 		_combat().shots.clear()
-		_combat().player(pid).alcoholism = 100.0
+		_combat().player(pid).energy = 30.0
 		_combat()._attack(pid, e)
 		strong += int(_combat().shots[0].strength == 10.0)
 		astray += int(_combat().shots[0].vel.x > -80.0 or absf(_combat().shots[0].vel.y) > 80.0)

@@ -161,10 +161,11 @@ func best_rarity(player_id: String) -> Dictionary:
 	return best
 
 
-## Receita aprendida por pergaminho ou missão, ou pelo nível do ofício.
+## Receita aprendida por pergaminho, por uma missão já cumprida ou pelo nível do ofício.
 func knows(player_id: String, recipe: Dictionary) -> bool:
 	return recipe.id in smith(player_id).recipes \
-		or (recipe.source == "nivel" and smith_level(player_id) >= int(recipe.smith_level))
+		or (recipe.source == "nivel" and smith_level(player_id) >= int(recipe.smith_level)) \
+		or (recipe.has("quest") and ModuleRegistry.get_module("quests").is_done(player_id, recipe.quest))
 
 
 func learn(player_id: String, recipe_id: String) -> bool:
@@ -387,6 +388,8 @@ func self_test() -> PackedStringArray:
 	for r in DataRegistry.list_defs("recipes"):
 		if not DataRegistry.has_def("weapons", r.weapon):
 			errs.append("receita %s de uma arma que não existe" % r.id)
+		if r.has("quest") and not DataRegistry.has_def("quests", r.quest):
+			errs.append("receita %s de uma missão que não existe" % r.id)
 		for item: String in r.materials:
 			if not DataRegistry.has_def("materials", item):
 				errs.append("receita %s pede %s, que não existe" % [r.id, item])

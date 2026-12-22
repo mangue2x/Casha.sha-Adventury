@@ -80,7 +80,9 @@
       "id": "guardiao",
       "name": "Guardião",
       "text": "Com escudo ou arma defensiva na mão, bloqueia mais.",
-      "categories": [],
+      "categories": [
+        "escudos"
+      ],
       "groups": [],
       "weapons": [
         "panela"
@@ -108,7 +110,8 @@
       "name": "Invocador",
       "text": "Com totem ou artefato na mão, Primordiais e invocações batem mais forte.",
       "categories": [
-        "catalisadores"
+        "catalisadores",
+        "totens"
       ],
       "groups": [],
       "weapons": [],
@@ -124,7 +127,17 @@
       "groups": [
         "tecnologica"
       ],
-      "weapons": [],
+      "weapons": [
+        "torreta_de_bolso",
+        "luva_magnetica",
+        "cubo_de_plasma",
+        "disco_eletrico",
+        "joaninha_mecanica",
+        "chave_inglesa_do_mecanico",
+        "garra_de_aratu_mecanica",
+        "serra_de_energia_ficticia",
+        "canhao_de_pulsos"
+      ],
       "mods": {
         "haste_pct": 8,
         "device_pct": 25

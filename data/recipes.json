@@ -707,6 +707,1492 @@
       },
       "xp": 40,
       "source": "missao"
+    },
+    {
+      "id": "receita_espada_enferrujada",
+      "weapon": "espada_enferrujada",
+      "smith_level": 1,
+      "coins": 10,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espada_curta",
+      "weapon": "espada_curta",
+      "smith_level": 1,
+      "coins": 22,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espada_de_treinamento",
+      "weapon": "espada_de_treinamento",
+      "smith_level": 1,
+      "coins": 7,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_adaga_do_aprendiz",
+      "weapon": "adaga_do_aprendiz",
+      "smith_level": 1,
+      "coins": 12,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_bastao_de_madeira",
+      "weapon": "bastao_de_madeira",
+      "smith_level": 1,
+      "coins": 6,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cajado_de_bambu",
+      "weapon": "cajado_de_bambu",
+      "smith_level": 1,
+      "coins": 15,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_machado_do_campones",
+      "weapon": "machado_do_campones",
+      "smith_level": 1,
+      "coins": 27,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_martelo_de_carpinteiro",
+      "weapon": "martelo_de_carpinteiro",
+      "smith_level": 1,
+      "coins": 17,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_lanca_de_madeira",
+      "weapon": "lanca_de_madeira",
+      "smith_level": 1,
+      "coins": 20,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_foice_do_agricultor",
+      "weapon": "foice_do_agricultor",
+      "smith_level": 1,
+      "coins": 22,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espada_de_bronze",
+      "weapon": "espada_de_bronze",
+      "smith_level": 2,
+      "coins": 40,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espada_da_guarda",
+      "weapon": "espada_da_guarda",
+      "smith_level": 5,
+      "coins": 45,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistola_do_recruta",
+      "weapon": "pistola_do_recruta",
+      "smith_level": 2,
+      "coins": 37,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistola_de_sucata",
+      "weapon": "pistola_de_sucata",
+      "smith_level": 1,
+      "coins": 20,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistola_dupla",
+      "weapon": "pistola_dupla",
+      "smith_level": 2,
+      "coins": 50,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_revolver_antigo",
+      "weapon": "revolver_antigo",
+      "smith_level": 2,
+      "coins": 60,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_do_recruta",
+      "weapon": "rifle_do_recruta",
+      "smith_level": 2,
+      "coins": 55,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_de_assalto_da_guarda",
+      "weapon": "rifle_de_assalto_da_guarda",
+      "smith_level": 5,
+      "coins": 95,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_enferrujado",
+      "weapon": "rifle_enferrujado",
+      "smith_level": 1,
+      "coins": 30,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_carabina_da_vila",
+      "weapon": "carabina_da_vila",
+      "smith_level": 2,
+      "coins": 70,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_submetralhadora_de_sucata",
+      "weapon": "submetralhadora_de_sucata",
+      "smith_level": 2,
+      "coins": 75,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_escopeta_do_fazendeiro",
+      "weapon": "escopeta_do_fazendeiro",
+      "smith_level": 2,
+      "coins": 80,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_escopeta_de_bolso",
+      "weapon": "escopeta_de_bolso",
+      "smith_level": 2,
+      "coins": 45,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_lancador_de_bolinhas",
+      "weapon": "lancador_de_bolinhas",
+      "smith_level": 1,
+      "coins": 35,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistola_de_cristal",
+      "weapon": "pistola_de_cristal",
+      "smith_level": 2,
+      "coins": 75,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_de_plasma_antigo",
+      "weapon": "rifle_de_plasma_antigo",
+      "smith_level": 5,
+      "coins": 105,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_faixas_de_treinamento",
+      "weapon": "faixas_de_treinamento",
+      "smith_level": 1,
+      "coins": 10,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_luvas_de_couro",
+      "weapon": "luvas_de_couro",
+      "smith_level": 1,
+      "coins": 17,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_luvas_de_boxe",
+      "weapon": "luvas_de_boxe",
+      "smith_level": 1,
+      "coins": 30,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_manoplas_de_bronze",
+      "weapon": "manoplas_de_bronze",
+      "smith_level": 2,
+      "coins": 45,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_punhos_de_ferro",
+      "weapon": "punhos_de_ferro",
+      "smith_level": 5,
+      "coins": 70,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_luvas_do_lutador",
+      "weapon": "luvas_do_lutador",
+      "smith_level": 5,
+      "coins": 90,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_manoplas_do_aprendiz",
+      "weapon": "manoplas_do_aprendiz",
+      "smith_level": 2,
+      "coins": 55,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_graveto_encantado",
+      "weapon": "graveto_encantado",
+      "smith_level": 1,
+      "coins": 10,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_varinha_de_madeira",
+      "weapon": "varinha_de_madeira",
+      "smith_level": 1,
+      "coins": 30,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_livro_de_feiticos_velho",
+      "weapon": "livro_de_feiticos_velho",
+      "smith_level": 2,
+      "coins": 50,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cajado_do_iniciante",
+      "weapon": "cajado_do_iniciante",
+      "smith_level": 2,
+      "coins": 45,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cristal_rachado",
+      "weapon": "cristal_rachado",
+      "smith_level": 1,
+      "coins": 27,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_sino_de_bronze",
+      "weapon": "sino_de_bronze",
+      "smith_level": 2,
+      "coins": 65,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pergaminho_arcano",
+      "weapon": "pergaminho_arcano",
+      "smith_level": 2,
+      "coins": 70,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_caneta_magica",
+      "weapon": "caneta_magica",
+      "smith_level": 1,
+      "coins": 20,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_regua_do_professor",
+      "weapon": "regua_do_professor",
+      "smith_level": 1,
+      "coins": 7,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_sandalia_de_couro",
+      "weapon": "sandalia_de_couro",
+      "smith_level": 1,
+      "coins": 12,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_colher_de_pau",
+      "weapon": "colher_de_pau",
+      "smith_level": 1,
+      "coins": 10,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cabo_de_vassoura",
+      "weapon": "cabo_de_vassoura",
+      "smith_level": 1,
+      "coins": 7,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_violao_desafinado",
+      "weapon": "violao_desafinado",
+      "smith_level": 1,
+      "coins": 30,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_guarda_sol_do_janga",
+      "weapon": "guarda_sol_do_janga",
+      "smith_level": 1,
+      "coins": 35,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_tamborete_de_plastico",
+      "weapon": "tamborete_de_plastico",
+      "smith_level": 1,
+      "coins": 12,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_leque_de_palha",
+      "weapon": "leque_de_palha",
+      "smith_level": 1,
+      "coins": 15,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_almofada_da_vovo",
+      "weapon": "almofada_da_vovo",
+      "smith_level": 1,
+      "coins": 10,
+      "materials": {
+        "ferro_bruto": 1
+      },
+      "xp": 6,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_bola_de_futebol_encantada",
+      "weapon": "bola_de_futebol_encantada",
+      "smith_level": 1,
+      "coins": 40,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espada_bastarda",
+      "weapon": "espada_bastarda",
+      "smith_level": 5,
+      "coins": 115,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espadao_de_ferro",
+      "weapon": "espadao_de_ferro",
+      "smith_level": 5,
+      "coins": 150,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rapieira",
+      "weapon": "rapieira",
+      "smith_level": 5,
+      "coins": 140,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_foice_de_ferro",
+      "weapon": "foice_de_ferro",
+      "smith_level": 5,
+      "coins": 145,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_clava_de_madeira",
+      "weapon": "clava_de_madeira",
+      "smith_level": 2,
+      "coins": 85,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_maca_de_ferro",
+      "weapon": "maca_de_ferro",
+      "smith_level": 5,
+      "coins": 145,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_martelo_de_guerra",
+      "weapon": "martelo_de_guerra",
+      "smith_level": 5,
+      "coins": 170,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_manoplas_de_pedra",
+      "weapon": "manoplas_de_pedra",
+      "smith_level": 5,
+      "coins": 155,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_bumerangue_de_madeira",
+      "weapon": "bumerangue_de_madeira",
+      "smith_level": 2,
+      "coins": 90,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_estilingue",
+      "weapon": "estilingue",
+      "smith_level": 1,
+      "coins": 45,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_disco_arremessavel",
+      "weapon": "disco_arremessavel",
+      "smith_level": 5,
+      "coins": 105,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_arco_composto_ficticio",
+      "weapon": "arco_composto_ficticio",
+      "smith_level": 5,
+      "coins": 160,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_orbe_de_cristal",
+      "weapon": "orbe_de_cristal",
+      "smith_level": 5,
+      "coins": 165,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_grimorio_antigo",
+      "weapon": "grimorio_antigo",
+      "smith_level": 5,
+      "coins": 175,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cetro_de_madeira",
+      "weapon": "cetro_de_madeira",
+      "smith_level": 5,
+      "coins": 120,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_lanterna_encantada",
+      "weapon": "lanterna_encantada",
+      "smith_level": 5,
+      "coins": 125,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistola_leve",
+      "weapon": "pistola_leve",
+      "smith_level": 2,
+      "coins": 75,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistola_pesada",
+      "weapon": "pistola_pesada",
+      "smith_level": 5,
+      "coins": 155,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pistolas_gemeas",
+      "weapon": "pistolas_gemeas",
+      "smith_level": 5,
+      "coins": 165,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_revolver_arcano",
+      "weapon": "revolver_arcano",
+      "smith_level": 5,
+      "coins": 180,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_de_assalto_ficticio",
+      "weapon": "rifle_de_assalto_ficticio",
+      "smith_level": 8,
+      "coins": 215,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_de_energia",
+      "weapon": "rifle_de_energia",
+      "smith_level": 8,
+      "coins": 205,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rifle_de_precisao_ficticio",
+      "weapon": "rifle_de_precisao_ficticio",
+      "smith_level": 8,
+      "coins": 240,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_carabina_arcana",
+      "weapon": "carabina_arcana",
+      "smith_level": 5,
+      "coins": 150,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_disparador_de_rajada",
+      "weapon": "disparador_de_rajada",
+      "smith_level": 5,
+      "coins": 185,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_submetralhadora_de_plasma",
+      "weapon": "submetralhadora_de_plasma",
+      "smith_level": 8,
+      "coins": 210,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_escopeta_de_energia",
+      "weapon": "escopeta_de_energia",
+      "smith_level": 8,
+      "coins": 220,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_canhao_de_pulsos",
+      "weapon": "canhao_de_pulsos",
+      "smith_level": 8,
+      "coins": 300,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_rolo_de_massa",
+      "weapon": "rolo_de_massa",
+      "smith_level": 1,
+      "coins": 30,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_frigideira_da_vovo",
+      "weapon": "frigideira_da_vovo",
+      "smith_level": 2,
+      "coins": 80,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_espatula_gigante",
+      "weapon": "espatula_gigante",
+      "smith_level": 1,
+      "coins": 45,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_tampa_de_panela",
+      "weapon": "tampa_de_panela",
+      "smith_level": 1,
+      "coins": 55,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_mochila_do_estudante",
+      "weapon": "mochila_do_estudante",
+      "smith_level": 1,
+      "coins": 60,
+      "materials": {
+        "ferro_bruto": 2
+      },
+      "xp": 8,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_guarda_chuva",
+      "weapon": "guarda_chuva",
+      "smith_level": 2,
+      "coins": 85,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_travesseiro_encantado",
+      "weapon": "travesseiro_encantado",
+      "smith_level": 2,
+      "coins": 80,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_chave_inglesa_do_mecanico",
+      "weapon": "chave_inglesa_do_mecanico",
+      "smith_level": 2,
+      "coins": 95,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_triangulo_do_forro",
+      "weapon": "triangulo_do_forro",
+      "smith_level": 2,
+      "coins": 115,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_coco_voador",
+      "weapon": "coco_voador",
+      "smith_level": 2,
+      "coins": 75,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cajado_de_mandacaru",
+      "weapon": "cajado_de_mandacaru",
+      "smith_level": 5,
+      "coins": 130,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_zabumba_de_guerra",
+      "weapon": "zabumba_de_guerra",
+      "smith_level": 5,
+      "coins": 165,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_ioio_do_caos",
+      "weapon": "ioio_do_caos",
+      "smith_level": 2,
+      "coins": 105,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_joaninha_mecanica",
+      "weapon": "joaninha_mecanica",
+      "smith_level": 5,
+      "coins": 135,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_raquete_encantada",
+      "weapon": "raquete_encantada",
+      "smith_level": 5,
+      "coins": 140,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 1
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_pato_de_borracha",
+      "weapon": "pato_de_borracha",
+      "smith_level": 2,
+      "coins": 120,
+      "materials": {
+        "ferro_bruto": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_luva_magnetica",
+      "weapon": "luva_magnetica",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_cubo_de_plasma",
+      "weapon": "cubo_de_plasma",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_disco_eletrico",
+      "weapon": "disco_eletrico",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_torreta_de_bolso",
+      "weapon": "torreta_de_bolso",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_espelho_mistico",
+      "weapon": "espelho_mistico",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_relogio_arcano",
+      "weapon": "relogio_arcano",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_pincel_feiticeiro",
+      "weapon": "pincel_feiticeiro",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_sino_dos_espiritos",
+      "weapon": "sino_dos_espiritos",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_totem_da_floresta",
+      "weapon": "totem_da_floresta",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_ovo_de_dragao_encantado",
+      "weapon": "ovo_de_dragao_encantado",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_marionete_arcana",
+      "weapon": "marionete_arcana",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_ninho_de_vespas_magicas",
+      "weapon": "ninho_de_vespas_magicas",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_leque_de_bambu",
+      "weapon": "leque_de_bambu",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_ancora_fantasma",
+      "weapon": "ancora_fantasma",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_carretel_encantado",
+      "weapon": "carretel_encantado",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_bussola_gravitacional",
+      "weapon": "bussola_gravitacional",
+      "smith_level": 10,
+      "coins": 280,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 3
+      },
+      "xp": 26,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_pexera_de_seu_toin",
+      "weapon": "pexera_de_seu_toin",
+      "smith_level": 1,
+      "coins": 80,
+      "materials": {
+        "ferro_bruto": 4
+      },
+      "xp": 12,
+      "source": "missao",
+      "quest": "pe_na_estrada"
+    },
+    {
+      "id": "receita_colher_de_dona_zefinha",
+      "weapon": "colher_de_dona_zefinha",
+      "smith_level": 1,
+      "coins": 80,
+      "materials": {
+        "ferro_bruto": 4
+      },
+      "xp": 12,
+      "source": "missao",
+      "quest": "horta"
+    },
+    {
+      "id": "receita_lamina_da_guilda",
+      "weapon": "lamina_da_guilda",
+      "smith_level": 8,
+      "coins": 260,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_martelo_do_mestre_ferreiro",
+      "weapon": "martelo_do_mestre_ferreiro",
+      "smith_level": 8,
+      "coins": 260,
+      "materials": {
+        "ferro_bruto": 4,
+        "aco_da_vila": 2
+      },
+      "xp": 22,
+      "source": "pergaminho"
+    },
+    {
+      "id": "receita_adaga_do_beco",
+      "weapon": "adaga_do_beco",
+      "smith_level": 12,
+      "coins": 640,
+      "materials": {
+        "aco_da_vila": 3,
+        "cristal_sombrio": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_corrente_sombria",
+      "weapon": "corrente_sombria",
+      "smith_level": 12,
+      "coins": 660,
+      "materials": {
+        "aco_da_vila": 3,
+        "cristal_sombrio": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_garra_de_aroeira",
+      "weapon": "garra_de_aroeira",
+      "smith_level": 12,
+      "coins": 680,
+      "materials": {
+        "aco_da_vila": 3,
+        "madeira_ancestral": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_arco_das_raizes",
+      "weapon": "arco_das_raizes",
+      "smith_level": 12,
+      "coins": 700,
+      "materials": {
+        "aco_da_vila": 3,
+        "madeira_ancestral": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_sabre_da_mare",
+      "weapon": "sabre_da_mare",
+      "smith_level": 12,
+      "coins": 720,
+      "materials": {
+        "aco_da_vila": 3,
+        "perola_abissal": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_tridente_abissal",
+      "weapon": "tridente_abissal",
+      "smith_level": 12,
+      "coins": 740,
+      "materials": {
+        "aco_da_vila": 3,
+        "perola_abissal": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_sombrinha_dourada",
+      "weapon": "sombrinha_dourada",
+      "smith_level": 12,
+      "coins": 760,
+      "materials": {
+        "aco_da_vila": 3,
+        "pedra_ressonancia": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_trombone_encantado",
+      "weapon": "trombone_encantado",
+      "smith_level": 12,
+      "coins": 780,
+      "materials": {
+        "aco_da_vila": 3,
+        "pedra_ressonancia": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_garra_de_aratu_mecanica",
+      "weapon": "garra_de_aratu_mecanica",
+      "smith_level": 12,
+      "coins": 800,
+      "materials": {
+        "aco_da_vila": 3,
+        "nucleo_eletrico": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_serra_de_energia_ficticia",
+      "weapon": "serra_de_energia_ficticia",
+      "smith_level": 12,
+      "coins": 820,
+      "materials": {
+        "aco_da_vila": 3,
+        "nucleo_eletrico": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_espada_do_sentinela",
+      "weapon": "espada_do_sentinela",
+      "smith_level": 12,
+      "coins": 840,
+      "materials": {
+        "aco_da_vila": 3,
+        "metal_corrompido": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_mangual_do_abismo",
+      "weapon": "mangual_do_abismo",
+      "smith_level": 12,
+      "coins": 860,
+      "materials": {
+        "aco_da_vila": 3,
+        "metal_corrompido": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_lamina_do_primeiro_sol",
+      "weapon": "lamina_do_primeiro_sol",
+      "smith_level": 12,
+      "coins": 900,
+      "materials": {
+        "aco_da_vila": 3,
+        "fragmento_primordial": 4
+      },
+      "xp": 40,
+      "source": "regiao"
+    },
+    {
+      "id": "receita_cetro_dos_primordiais",
+      "weapon": "cetro_dos_primordiais",
+      "smith_level": 12,
+      "coins": 920,
+      "materials": {
+        "aco_da_vila": 3,
+        "fragmento_primordial": 4
+      },
+      "xp": 40,
+      "source": "regiao"
     }
   ]
 }

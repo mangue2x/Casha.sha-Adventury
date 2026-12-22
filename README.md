@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.90.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.91.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -84,9 +84,9 @@ para 1 coração.
 - **Começo com os punhos:** todo personagem novo começa só com eles, e dá para jogar a campanha
   inteira assim. Punhos evoluem em cinco níveis, com vitórias e aulas do Mestre de Lutas.
 - **Classes de combate:** nove, escolhidas na vila, com bônus nas armas do domínio.
-- **Combate:** 27 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
-  e dez especializações com passiva e técnica. Armas de distância e mágicas gastam
-  Alcoolismo. O nível máximo é 50.
+- **Combate:** 191 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
+  e dez especializações com passiva e técnica. As armas gastam energia, que volta
+  sozinha, e as técnicas gastam Alcoolismo. O nível máximo é 50.
 - **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
   para descobrir, misturas caóticas e um grimório de receitas.
 - **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
@@ -145,7 +145,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.90.0 são 263 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.91.0 são 275 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

@@ -54,13 +54,41 @@ do domínio, que também batem 10% mais forte.
 Fica no campo de treino, entre os bonecos. Mostra as classes, dá aulas de punhos e mostra a maestria de cada
 tipo de arma. Os bonecos dizem o dano e o ritmo de cada golpe, para experimentar armas.
 
-## 5. Armas novas 🔨
+## 5. Armas novas ✅
 
-Próxima versão. Entram com a arte do kit enviado, preço, receita e nível.
+129 armas com a arte do kit enviado, em `data/weapons.json`. Dano, preço, nível e intervalo são provisórios ❓,
+menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e a energia de cada arma).
+
+| Grupo | Quantas | De onde vêm |
+|---|---|---|
+| iniciante | 51 | loja, receita e baús |
+| base | 16 | loja, receita e baús |
+| disparador | 12 | loja, receita e baús |
+| improvisada | 16 | loja, receita e baús |
+| especial | 16 | só receita: metade pelo nível de ferreiro 10, metade por pergaminho de expedição |
+| regional | 18 | receita com material da região; as de regiões fechadas esperam ela abrir |
+
+- Pexera de Seu Toin: missão "Pé na estrada". Colher de Dona Zefinha: missão da horta. Quem já terminou recebe a receita.
+- Lâmina da Guilda e Martelo do Mestre Ferreiro são de Woodlist Old Town, que ainda não existe no jogo ❓. Por enquanto, vêm por pergaminho.
+- Disparadores: os 12 com arte no kit, com o nome e a energia da última lista ❓.
+- As categorias `escudos` e `totens` são novas. O Guardião domina a primeira e o Invocador, a segunda.
+
+### Energia de combate ❓
+
+- Reserva de 30, volta 2,5 por segundo (`combate` em `data/balance.json`). Não tem relação com o Alcoolismo.
+- O custo é por ataque: um leque ou uma rajada gasta uma vez só.
+- Sem energia, a arma vira porrete, como antes acontecia sem Alcoolismo.
+- As técnicas das especializações continuam gastando Alcoolismo.
+
+### Efeitos próprios
+
+Campos de cada arma, em `scripts/combat/weapon_tricks.gd`: `returns`, `bounce`, `homing`, `chain`, `burst`, `alternate`,
+`slow`, `hold`, `pull`, `ring`, `guard`, `reflect` e `summon`. Chefes resistem a prisão e puxão.
 
 ## 6. Perguntas em aberto
 
 - São 9 classes, como na última lista, ou 10, como nos ícones do kit (Bárbaro, Lanceiro e Suporte)?
-- Qual das duas listas de disparadores vale?
+- Qual das duas listas de disparadores vale? Por enquanto, a última.
 - As 61 armas que já existem ficam com a arte atual ou passam para a do kit? Por enquanto, a atual.
 - O texto das armas míticas chegou cortado. Elas esperam o resto; nenhuma habilidade foi inventada.
+  As híbridas e as secretas do kit também não têm descrição no pedido e ficaram de fora.

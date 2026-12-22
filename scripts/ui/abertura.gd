@@ -714,7 +714,7 @@ func show_weapons(selected := "", page := -1) -> void:
 		paragraph("%s%s\n%s\nDano %s  Alcance %d  Tempo %.1f s%s\nMaestria em %s: %d de %d (+%d%%)" % [w.name,
 			"   (nível %d)" % int(w.min_level) if locked else "", w.description,
 			damage, int(w.range), float(w.interval),
-			"  Alcoolismo %d" % int(w.cost) if int(w.cost) > 0 else "",
+			"  Energia %d" % int(w.cost) if int(w.cost) > 0 else "",
 			skill.names[w.category], mastery, skill.wins.size(), mastery * int(skill.pct)],
 			Vector2(40, 196), Vector2(560, 100), popup)
 	for slot in 2:

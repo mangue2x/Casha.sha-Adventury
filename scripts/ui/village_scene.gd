@@ -82,6 +82,8 @@ var _hearts: HeartsBar
 var _shields: HeartsBar
 var _alcoholism_bar: TextureProgressBar
 var _alcoholism: Label
+var _energy_bar: TextureProgressBar
+var _energy: Label
 var _xp_bar: TextureProgressBar
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
@@ -1196,11 +1198,16 @@ func _build_hud() -> void:
 	_alcoholism = _label("", _hud)
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
-	_xp_bar = _bar("xp", corner + Vector2(0, 84))
+	_energy_bar = _bar("energia", corner + Vector2(0, 84))
+	_energy_bar.tint_progress = Color("ffe14a")
+	_energy = _label("", _hud)
+	_energy.position = corner + Vector2(100, 84)
+	_energy.add_theme_font_size_override("font_size", 8)
+	_xp_bar = _bar("xp", corner + Vector2(0, 98))
 	_effects = _label("", _hud)
-	_effects.position = corner + Vector2(0, 122)
+	_effects.position = corner + Vector2(0, 136)
 	_objective = _label("", _hud)
-	_objective.position = corner + Vector2(0, 100)
+	_objective.position = corner + Vector2(0, 114)
 	_objective.size = Vector2(250, 20)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_objective.add_theme_font_size_override("font_size", 8)
@@ -1294,6 +1301,8 @@ func _draw_hud() -> void:
 	_shields.show_points(p.get("shield", 0.0), int(p.get("max_shield", 0)))
 	_alcoholism_bar.value = p.get("alcoholism", 0.0) / float(p.get("max_alcoholism", 1))
 	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
+	_energy_bar.value = p.get("energy", 0.0) / float(p.get("max_energy", 1))
+	_energy.text = "Energia %d/%d" % [int(p.get("energy", 0.0)), int(p.get("max_energy", 0))]
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
 	_swap_icon.texture = WeaponArt.texture("mao", _combat.weapon(_pid))
 	_draw_wear(_combat.held(_pid))

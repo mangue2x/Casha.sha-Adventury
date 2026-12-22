@@ -50,7 +50,7 @@ static func domain_text(c: Dictionary) -> String:
 	var parts := PackedStringArray(c.categories.map(func(id: String) -> String: return str(names[id]).to_lower()))
 	if "tecnologica" in c.groups:
 		parts.append("armas tecnológicas")
-	for id: String in c.weapons:
+	for id: String in c.weapons if c.groups.is_empty() else []:
 		parts.append(DataRegistry.get_def("weapons", id).name)
 	return ", ".join(parts)
 

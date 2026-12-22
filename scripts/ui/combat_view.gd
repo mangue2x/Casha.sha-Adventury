@@ -56,6 +56,8 @@ func _draw() -> void:
 		PowerArt.turret(self, t.kind, t.pos, _time)
 	for z: Dictionary in _combat.skills.zones:
 		WeaponArt.draw_zone(self, z, _time)
+	for a: Dictionary in _combat.tricks.allies:
+		WeaponArt.draw_ally(self, a, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
@@ -130,8 +132,8 @@ func _draw_shots() -> void:
 			node.frame = 1 + int(_time * 10) % 2
 		else:
 			node.texture = WeaponArt.texture("projeteis", shot.weapon)
-			node.hframes = 6
-			node.frame = int(_time * 16) % 6
+			node.hframes = maxi(1, int(node.texture.get_width() / float(node.texture.get_height())))
+			node.frame = int(_time * 16) % node.hframes
 			# O tiro nasce no jogador, mas só aparece depois da ponta da arma.
 			node.visible = shot.flown >= float(shot.weapon.muzzle)
 
@@ -157,9 +159,11 @@ func _show_fact(fact: Dictionary) -> void:
 		"burst":
 			_ring(fact.pos, fact.radius, WeaponArt.palette(fact.skill)[0])
 		"beam":
-			_streak([fact.pos, fact.to], fact.width, fact.skill)
+			_streak([fact.pos, fact.to], fact.width, WeaponArt.palette(fact.skill)[0])
 		"chain":
-			_streak(fact.points, 3.0, fact.skill)
+			_streak(fact.points, 3.0, WeaponArt.palette(fact.skill)[0])
+		"arc":
+			_streak(fact.points, 3.0, WeaponArt.COLORS.get(fact.element, WeaponArt.COLORS[""]))
 		"notice":
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
@@ -211,9 +215,8 @@ func _ring(pos: Vector2, radius: float, color := Color("ffcb54")) -> void:
 
 
 ## Raio de uma habilidade: uma faixa larga com o miolo claro, que some depressa.
-func _streak(points: Array, width: float, skill: String) -> void:
-	var colors := WeaponArt.palette(skill)
-	for layer: Array in [[width, colors[0]], [maxf(1.0, width * 0.4), Color.WHITE]]:
+func _streak(points: Array, width: float, color: Color) -> void:
+	for layer: Array in [[width, color], [maxf(1.0, width * 0.4), Color.WHITE]]:
 		var line := Line2D.new()
 		line.width = layer[0]
 		line.default_color = layer[1]

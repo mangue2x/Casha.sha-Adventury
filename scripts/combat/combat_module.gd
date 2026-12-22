@@ -21,9 +21,9 @@ const ATTACK_ANIM := 0.3
 const ELITE_LEVELS := 3         # níveis a mais do elite de uma expedição
 const INSTINCT_TIME := 4.0
 const INSTINCT_MAX := 3
-## Sem Alcoolismo para atirar, a arma vira porrete: fraca, mas ninguém trava.
+## Sem energia para atacar, a arma vira porrete: fraca, mas ninguém trava.
 const BUTT := {"kind": "corpo", "damage": 1, "cost": 0, "strength": 0, "range": 26, "interval": 0.8,
-	"arc": 90, "knockback": 6, "crit_stun": 0, "element": ""}
+	"arc": 90, "knockback": 6, "crit_stun": 0, "element": "", "ring": false, "slow": 0, "hold": 0, "pull": 0}
 
 var enemies: Dictionary = {}  # entity_id -> estado
 var shots: Array = []
@@ -40,6 +40,7 @@ var specs := Specs.new(self)
 var skills := WeaponSkills.new(self)
 var fists := Fists.new(self)
 var classes := CombatClasses.new(self)
+var tricks := WeaponTricks.new(self)
 
 
 func _init() -> void:
@@ -108,13 +109,13 @@ func weapon(player_id: String) -> Dictionary:
 	return classes.shape(player_id, w)
 
 
-## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
+## Arma do próximo golpe: a da mão ou, sem energia, a coronhada.
 func _striking_weapon(pid: String) -> Dictionary:
 	var w := weapon(pid)
 	var farther := specs.mod(pid, "range_pct")
 	if farther > 0.0 and w.kind == "projetil":
 		w = w.merged({"range": float(w.range) * (1.0 + farther / 100.0)}, true)
-	return w if float(w.cost) <= _players[pid].alcoholism else w.merged(BUTT, true)
+	return w if float(w.cost) <= _players[pid].energy else w.merged(BUTT, true)
 
 
 func tick(delta: float) -> void:
@@ -140,6 +141,7 @@ func tick(delta: float) -> void:
 		_tick_enemy(e, dt)
 	specs.tick_turrets(dt)
 	skills.tick_zones(dt)
+	tricks.tick(dt)
 	_tick_shots(dt)
 	_tick_rooms()
 	blessings.tick(dt)
@@ -153,6 +155,7 @@ func _enter_map(map: VillageMap) -> void:
 	_impacts.clear()
 	specs.reset()
 	skills.reset()
+	tricks.reset()
 	if onward:
 		_keep_players()
 	else:
@@ -320,7 +323,8 @@ func _new_player(pid: String) -> Dictionary:
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
-		"combo": 0, "parry_left": 0.0,
+		"combo": 0, "parry_left": 0.0, "hand": 1.0,
+		"energy": float(_rules().energy), "max_energy": int(_rules().energy),
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank())
 
 
@@ -349,7 +353,8 @@ func _stats(pid: String) -> Dictionary:
 	var p: Dictionary = player(pid)
 	if not p.is_empty():
 		stats.defense *= 1.0 + _powers.mod(p, "defense_pct") / 100.0
-	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid))
+	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid)) \
+		+ float(weapon(pid).get("guard", 0.0))
 	stats.max_shield += 2 * int(specs.mod(pid, "shield"))
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + float(mods.get("crit_pct", 0.0)))
 	# Movimento acima do teto vira crítico: 1% a cada 10%.
@@ -447,6 +452,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.since_attack += dt
 	p.instinct_left -= dt
 	p.parry_left = maxf(0.0, p.parry_left - dt)
+	p.energy = minf(p.max_energy, p.energy + float(_rules().energy_per_s) * dt)
 	if p.instinct_left <= 0.0:
 		p.instinct = 0
 	_powers.tick(pid, dt)
@@ -502,9 +508,9 @@ func _pick_target(pid: String) -> Dictionary:
 func _attack(pid: String, target: Dictionary) -> void:
 	var p: Dictionary = _players[pid]
 	var w := _striking_weapon(pid)
-	p.alcoholism -= float(w.cost)
+	p.energy -= float(w.cost)
 	if w.cost == 0 and float(weapon(pid).cost) > 0.0:
-		notice(_world().actor(pid).position, "Sem Alcoolismo!")
+		notice(_world().actor(pid).position, "Sem energia!")
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
@@ -537,15 +543,10 @@ func _attack(pid: String, target: Dictionary) -> void:
 
 func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, dir: Vector2, strength: float) -> void:
 	if w.kind == "projetil":
-		var element := _weapon_element(pid, w)
-		var pellets := int(w.pellets)
-		var spread := deg_to_rad(float(w.spread))
-		for i in pellets:
-			# Um disparo só oscila dentro da abertura; vários formam um leque.
-			var angle := rng.randf_range(-0.5, 0.5) * spread if pellets == 1 else (float(i) / (pellets - 1) - 0.5) * spread
-			shots.append({"pos": pos, "vel": dir.rotated(angle) * float(w.speed), "left": float(w.range) + 20.0, "flown": 0.0,
-				"owner": pid, "weapon": w, "damage": 0.0, "element": element, "strength": strength})
+		tricks.fire(pid, w, pos, dir, _weapon_element(pid, w), strength)
 		return
+	if w.get("ring", false):  # onda em volta: o anel mostra até onde ela vai
+		events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": _weapon_element(pid, w), "radius": float(w.range)})
 	var chosen: String = target.get("id", "")
 	var struck: Array = enemies.values().filter(func(e: Dictionary) -> bool:
 		if e.state == State.DEFEATED or pos.distance_to(e.pos) > float(w.range) + _radius(e):
@@ -558,7 +559,9 @@ func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, 
 			return a.id == chosen or (b.id != chosen and pos.distance_to(a.pos) < pos.distance_to(b.pos)))
 		struck.resize(mini(struck.size(), int(w.pierce)))
 	for e: Dictionary in struck:
-		_hit_enemy(e, pid, w, dir, strength)
+		_hit_enemy(e, pid, w, dir if not w.get("ring", false) else pos.direction_to(e.pos), strength)
+	if float(w.get("pull", 0)) > 0.0:
+		tricks.pull(pos, float(w.pull))
 
 
 ## Nível de maestria (0 a 5) de uma categoria de arma.
@@ -607,6 +610,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	if crit:
 		raw *= float(rules.crit_mult)
 	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))
+	tricks.on_hit(w, e)
 	if crit and (blessings.mods().has("burn") or specs.mod(pid, "burn") > 0.0):
 		wound(e, pid, "queimadura", "fogo")
 	if w.get("bleed", false):
@@ -989,6 +993,11 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 func _tick_shots(dt: float) -> void:
 	var alive: Array = []
 	for s: Dictionary in shots:
+		var course := tricks.steer(s, dt)
+		if course != "voa":
+			if course == "espera":
+				alive.append(s)
+			continue
 		var motion: Vector2 = s.vel * dt
 		var steps := maxi(1, ceili(motion.length() / SHOT_STEP))
 		var flying := true
@@ -996,8 +1005,18 @@ func _tick_shots(dt: float) -> void:
 			s.pos += motion / steps
 			s.left -= motion.length() / steps
 			s.flown += motion.length() / steps
-			if s.left <= 0.0 or not _map.has_sight(s.pos, s.pos) or _shot_landed(s):
+			if s.left <= 0.0 or not _map.has_sight(s.pos, s.pos):
+				var returning: bool = s.get("back", false)
+				if not tricks.outlive(s, motion / steps):
+					flying = false
+					break
+				if not returning:
+					break  # mudou de rumo: o resto fica para o próximo tick
+			var course_before: Vector2 = s.vel
+			if _shot_landed(s):
 				flying = false
+				break
+			if s.vel != course_before:
 				break
 		if flying:
 			alive.append(s)
@@ -1020,6 +1039,9 @@ func _shot_landed(s: Dictionary) -> bool:
 		if pan.has("parry_s") and guard.parry_left <= 0.0 and not _world().is_dodging(foe.id):
 			guard.parry_left = float(pan.parry_s)
 			events.append({"type": "block", "pos": s.pos, "amount": 0, "crit": false, "element": ""})
+			if pan.get("reflect", false):
+				tricks.reflect(s, foe.id, pan)
+				return false
 			return true
 		if skills.deflects(foe.id):
 			events.append({"type": "block", "pos": s.pos, "amount": 0, "crit": false, "element": ""})
@@ -1027,7 +1049,7 @@ func _shot_landed(s: Dictionary) -> bool:
 		_hurt_player(foe.id, s.level, s.damage * (1.0 + _character().trait_of(foe.id, "shot_taken_pct") / 100.0), s.element)
 		return not _world().is_dodging(foe.id)
 	for e: Dictionary in enemies.values():
-		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > _radius(e) + 2.0:
+		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > _radius(e) + 2.0 or s.get("struck", {}).has(e.id):
 			continue
 		var dir: Vector2 = s.vel.normalized()
 		var area := float(s.weapon.area)
@@ -1037,7 +1059,7 @@ func _shot_landed(s: Dictionary) -> bool:
 			for other: Dictionary in enemies.values():
 				if other.id != e.id and other.state != State.DEFEATED and center.distance_to(other.pos) <= area:
 					_hit_enemy(other, s.owner, s.weapon, dir, s.strength)
-		return true
+		return not tricks.after_hit(s, e)
 	return false
 
 
@@ -1177,13 +1199,14 @@ func _on_recover(intent: Dictionary) -> Dictionary:
 func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
-		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left])}
+		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
+		"allies": tricks.net_state()}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
 		out.players[pid] = [p.hp, p.max_hp, p.down, p.attack_left, p.since_attack, p.attack_dir, p.target, p.down_time,
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
-			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest]
+			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.energy, p.max_energy]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged])
@@ -1207,8 +1230,10 @@ func net_apply(data: Dictionary) -> void:
 			"attack_dir": p[5], "target": p[6], "down_time": p[7], "shield": p[8], "max_shield": p[9],
 			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
-			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25]}
+			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
+			"energy": p[26], "max_energy": p[27]}
 	skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
+	tricks.net_apply(data.allies)
 	blessings.offer = data.offer
 	blessings.picks = data.picks
 	specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})
@@ -1263,6 +1288,7 @@ func net_clear() -> void:
 	blessings.picks = []
 	specs.reset()
 	skills.reset()
+	tricks.reset()
 
 
 ## Abre um baú ou bebe da fonte. Vale para o grupo todo, uma vez só.
@@ -1285,16 +1311,33 @@ func _on_use(intent: Dictionary) -> Dictionary:
 				_alchemy().potions(pid)
 				for item: String in items:
 					_alchemy().add_item(pid, item, items[item])
+				_find_weapon(pid, feature.get("pos", _world().actor(pid).position))
 		"fonte":
 			for p: Dictionary in _players.values():
 				if not p.down:
 					p.hp = float(p.max_hp)
 					p.shield = float(p.max_shield)
 					p.alcoholism = float(p.max_alcoholism)
+					p.energy = float(p.max_energy)
 		_:
 			return Intent.fail("too_far")
 	feature.used = true
 	return Intent.ok({"kind": feature.kind, "items": items, "rarity": rarity})
+
+
+## Um baú pode ter uma arma que o jogador já consiga usar.
+func _find_weapon(pid: String, pos: Vector2) -> void:
+	var rules := DataRegistry.get_def("balance", "armas_achadas")
+	if rng.randf() * 100.0 >= float(rules.chest_pct) or not _forge().has_room(pid):
+		return
+	var level := int(_character().sheet(pid).progression.level)
+	var options := DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool:
+		return w.group in rules.groups and int(w.min_level) <= level and _forge().find(pid, w.id).is_empty())
+	if options.is_empty():
+		return
+	var found: Dictionary = options[rng.randi_range(0, options.size() - 1)]
+	_forge().add_weapon(pid, found.id, "achada")
+	notice(pos + Vector2(0, -14), "Arma: %s!" % found.name)
 
 
 func _on_level_up(player_id: String, _level: int) -> void:
@@ -1338,7 +1381,7 @@ func self_test() -> PackedStringArray:
 		for folder: String in ["corpo", "efeito"] if w.get("art", "") == "corpo" else ["ataque"]:
 			if not ResourceLoader.exists("res://assets/weapons/%s/%s.png" % [folder, w.sprite]):
 				errs.append("arma %s sem animação de ataque" % w.id)
-		if w.kind == "projetil" and not ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite):
+		if (w.kind == "projetil" or w.has("reflect")) and not ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite):
 			errs.append("arma %s sem projétil" % w.id)
 	var names: Dictionary = DataRegistry.get_def("balance", "maestria").names
 	for c in DataRegistry.list_defs("combat_classes"):

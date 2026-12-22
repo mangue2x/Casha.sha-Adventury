@@ -19,7 +19,9 @@ static func texture(folder: String, w: Dictionary) -> Texture2D:
 	var sprite: String = model(w).sprite
 	var path := DIR % [folder, sprite]
 	if look.is_empty() or folder == "efeito":
-		return load(path)
+		if not _cache.has(path):  # guardada: quem só a desenha não segura a textura
+			_cache[path] = load(path)
+		return _cache[path]
 	var key := "%s|%s|%s|%s|%s|%s" % [folder, sprite, look.get("cor", ""), look.get("cabo", ""), look.get("enfeite", ""), look.get("efeito", "")]
 	if not _cache.has(key):
 		_cache[key] = _compose(folder, sprite, load(path), look)
@@ -136,6 +138,17 @@ static func _glow(img: Image, size: int, piece: Dictionary) -> void:
 				if before.get_pixelv(n).a > 0.5:
 					img.set_pixel(x, y, Color(str(piece.glow[int((x + y) / 2.0) % piece.glow.size()])))
 					break
+
+
+## Invocação de uma arma: o próprio objeto, maior, com sombra e o tempo que falta.
+static func draw_ally(on: CanvasItem, a: Dictionary, time: float) -> void:
+	var fade := clampf(a.left / 0.5, 0.0, 1.0)
+	var bob := sin(time * 5.0) * 1.5
+	on.draw_set_transform(a.pos, 0.0, Vector2(1.0, 0.4))
+	on.draw_circle(Vector2.ZERO, 9.0, Color(0.05, 0.03, 0.08, 0.4 * fade))
+	on.draw_set_transform(Vector2.ZERO)
+	on.draw_texture_rect(texture("mao", a.weapon), Rect2((a.pos + Vector2(-12, -24 + bob)).round(), Vector2(24, 24)), false, Color(1, 1, 1, fade))
+	on.draw_arc(a.pos, 9.0, 0.0, TAU * clampf(a.left / 12.0, 0.0, 1.0), 20, Color(COLORS[""], 0.6 * fade), 1.0)
 
 
 # --- Habilidades

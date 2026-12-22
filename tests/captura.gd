@@ -110,6 +110,7 @@ func _ready() -> void:
 	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))
 	combat._hurt_player(pid, 1, combat.player(pid).max_shield + 1.0, "")
 	await _shot("combate")
+	await _shoot_arsenal(world, combat, pid)
 	GameSession.submit_intent("combat.power")
 	await _shot("poder")
 	combat.enemies.clear()
@@ -230,6 +231,32 @@ func _shoot_expeditions(world: GameModule, combat: GameModule, pid: String) -> v
 			combat.blessings.reset()
 			world.actor(pid).position += Vector2(28, 0)
 			await _shot("%s_%d_vencido" % [id, number])
+
+
+## Uma arma de cada efeito novo, com três criaturas em volta.
+func _shoot_arsenal(world: GameModule, combat: GameModule, pid: String) -> void:
+	var progression: Dictionary = ModuleRegistry.get_module("character").sheet(pid).progression
+	var before := int(progression.level)
+	progression.level = 30
+	for id in ["bumerangue_de_madeira", "escopeta_de_energia", "zabumba_de_guerra", "disco_eletrico", "torreta_de_bolso",
+			"totem_da_floresta", "ovo_de_dragao_encantado", "pexera_de_seu_toin", "raquete_encantada", "pato_de_borracha"]:
+		ModuleRegistry.get_module("forge").add_weapon(pid, id, "compra")
+		GameSession._last_seq.erase(pid)
+		GameSession.receive_remote_intent(Intent.make("combat.equip", pid, 1, {"weapon": id, "slot": 0}), pid)
+		combat.enemies.clear()
+		var foe := {}
+		for offset: Vector2 in [Vector2(-46, 0), Vector2(-62, 30), Vector2(-62, -30)]:
+			foe = combat.enemies[combat.spawn_enemy("golem", world.actor(pid).position + offset)]
+		combat.tricks.reset()
+		world.actor(pid).facing = "left"
+		combat.player(pid).energy = 30.0
+		combat.player(pid).cooldown = 0.0
+		combat._attack(pid, foe)
+		await get_tree().create_timer(0.9 if DataRegistry.get_def("weapons", id).has("summon") else 0.2).timeout
+		await _shot("arma_" + id)
+	combat.enemies.clear()
+	combat.tricks.reset()
+	progression.level = before
 
 
 func _shot(title: String) -> void:
