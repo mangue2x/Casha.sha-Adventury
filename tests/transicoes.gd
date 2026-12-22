@@ -165,6 +165,10 @@ func _play_solo() -> void:
 	_go_through_portal()
 	await _settled("vila")
 	_check(_scene().scene_file_path == LoadingJobs.VILLAGE, "não entrou na vila")
+	await _until(func() -> bool: return _scene().inventory is MasterPanel, "escolha da classe")
+	_photo("classe")
+	_scene().inventory.choose("lutador")
+	_check(_scene().inventory == null and _combat.classes.current(_pid) == "lutador", "a escolha da classe não fechou")
 	_check_area()
 	ModuleRegistry.get_module("character").sheet(_pid).progression.coins = 7
 	await _leave_by("arredores")
@@ -204,7 +208,7 @@ func _play_solo() -> void:
 	_scene().show_title()
 	_scene().open_campaign(cid)
 	await _settled("campanha aberta")
-	_check(int(ModuleRegistry.get_module("character").sheet(_pid).progression.get("coins", 0)) == 7, "perdeu progresso")
+	_check(int(ModuleRegistry.get_module("character").sheet(_pid).progression.get("coins", 0)) >= 7, "perdeu progresso")  # criaturas também deixam moedas
 	_go_through_portal()
 	await _settled("vila de novo")
 	_check_area()

@@ -42,6 +42,7 @@ func _ready() -> void:
 	scene.show_specs()
 	await _shot("especializacoes_ok")
 	scene.free()
+	ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 	scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	add_child(scene)
 	await _shot("vila")
@@ -66,6 +67,13 @@ func _ready() -> void:
 			scene.choose(0)
 	await _shot("vila_toin")
 	scene._close_dialogue()
+	world.actor(pid).position = VillageMap.center_of(VillageMap.NPC_CELLS.mestre_lutas + Vector2i.DOWN)
+	await _shot("vila_treino")
+	scene.interact()
+	for tab: String in ["Classe", "Punhos", "Maestria"]:
+		scene.inventory.show_tab(tab)
+		await _shot("mestre_" + tab.to_lower())
+	scene.inventory.close()
 	world.actor(pid).position = VillageMap.center_of(VillageMap.PIER.end - Vector2i.ONE)
 	await _shot("vila_pier")
 	var fishing := ModuleRegistry.get_module("fishing")
@@ -94,6 +102,11 @@ func _ready() -> void:
 	world.travel_to("arredores")
 	await _shot("arredores")
 	await _map_shot("mapa_arredores")
+	for dir: String in ["down", "up", "left", "right"]:
+		world.actor(pid).facing = dir
+		combat.player(pid).cooldown = 0.0
+		combat._attack(pid, {})
+		await _shot("soco_" + dir)
 	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))
 	combat._hurt_player(pid, 1, combat.player(pid).max_shield + 1.0, "")
 	await _shot("combate")

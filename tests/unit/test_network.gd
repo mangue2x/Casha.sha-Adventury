@@ -241,6 +241,7 @@ func test_two_games_play_together() -> void:
 	var pid := GameSession.local_player_id
 	var combat := _mod("combat")
 	var world := _mod("world")
+	ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 	_host_scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(_host_scene)
 	var old_home := OS.get_environment(home)

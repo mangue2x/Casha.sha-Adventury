@@ -107,10 +107,12 @@ func test_changing_an_offer_undoes_the_confirmations() -> void:
 func test_bad_offers_are_refused() -> void:
 	_open()
 	var before := _holdings()
-	var mine: Array = _mod("forge").weapons(_a)
+	var mine: Array = [_mod("forge").add_weapon(_a, "adaga", "compra")]
+	check(_send(_a, "combat.equip", {"weapon": mine[0].instance_id, "slot": 0}).ok, "não equipou")
 	var theirs: Dictionary = _mod("forge").add_weapon(_b, "rifle", "compra")
 	before = _holdings()
 	check_eq(_offer(_a, [mine[0].instance_id]).get("error"), "equipped")
+	check_eq(_offer(_a, [_mod("forge").find(_a, "punhos").instance_id]).get("error"), "permanent")
 	check_eq(_offer(_a, [theirs.instance_id]).get("error"), "not_owned")
 	check_eq(_offer(_b, [theirs.instance_id, theirs.instance_id]).get("error"), "bad_offer")
 	check_eq(_offer(_a, [], {"ferro_bruto": 6}).get("error"), "not_enough_items")
@@ -183,9 +185,10 @@ func test_the_table_draws_and_sends_offers() -> void:
 	_open()
 	var local: String = GameSession.local_player_id
 	GameSession.local_player_id = _a
+	GameSession._last_seq.erase(_a)  # a tela numera os pedidos do zero
 	var w := _fused(_a)
 	var panel := TradePanel.new()
-	(Engine.get_main_loop() as SceneTree).root.add_child(panel)
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(panel)
 	panel.add_weapon(w.instance_id)
 	panel.add_material("ferro_bruto", 1)
 	panel.add_material("ferro_bruto", 1)

@@ -6,6 +6,7 @@ extends GameModule
 ## Tudo aqui é conferido e aplicado pelo host.
 
 const PLACE := "ferraria"
+const FISTS := "punhos"
 
 var rng := RandomNumberGenerator.new()
 var fusion := Fusion.new(self)
@@ -64,30 +65,25 @@ func find(player_id: String, weapon_id: String) -> Dictionary:
 	return model
 
 
-## Garante duas armas equipadas que existem mesmo na bolsa.
+## Garante os punhos, que são de todos para sempre, e dois espaços com armas que
+## existem mesmo na bolsa. Espaço vazio ou perdido fica com os punhos.
 func prepare(sheet: Dictionary) -> void:
 	var owned: Array = sheet.inventory.get_or_add("weapons", [])
 	var equipment: Dictionary = sheet.equipment
+	var fists := ""
+	for w: Dictionary in owned:
+		if w.def_id == FISTS:
+			fists = w.instance_id
+			break
+	if fists == "":
+		owned.append(_new_weapon(FISTS, "inicial"))
+		fists = owned[-1].instance_id
 	if not equipment.has("weapons"):
-		# As especialidades de origem têm o nome de uma arma de nível 1.
-		var first := str(sheet.identity.get("weapon_specialty", ""))
-		if not DataRegistry.has_def("weapons", first):
-			first = "espada"
-		equipment["weapons"] = [first, "espada" if first != "espada" else "pistola"].map(func(def_id: String) -> String:
-			for w: Dictionary in owned:
-				if w.def_id == def_id:
-					return w.instance_id
-			owned.append(_new_weapon(def_id, "inicial"))
-			return owned[-1].instance_id)
+		equipment["weapons"] = [fists, fists]
 		equipment["active"] = 0
 	for slot in 2:
-		if owned.any(func(w: Dictionary) -> bool: return w.instance_id == equipment.weapons[slot]):
-			continue
-		var spare := owned.filter(func(w: Dictionary) -> bool: return w.instance_id != equipment.weapons[1 - slot])
-		if spare.is_empty():
-			owned.append(_new_weapon("espada", "inicial"))
-			spare = [owned[-1]]
-		equipment.weapons[slot] = spare[0].instance_id
+		if not owned.any(func(w: Dictionary) -> bool: return w.instance_id == equipment.weapons[slot]):
+			equipment.weapons[slot] = fists
 
 
 func _new_weapon(def_id: String, origin: String) -> Dictionary:
@@ -103,7 +99,7 @@ func add_weapon(player_id: String, def_id: String, origin: String, extra := {}) 
 
 
 func has_room(player_id: String) -> bool:
-	return weapons(player_id).size() < int(rules().max_weapons)
+	return weapons(player_id).size() - 1 < int(rules().max_weapons)  # os punhos não ocupam lugar
 
 
 func is_equipped(player_id: String, instance_id: String) -> bool:

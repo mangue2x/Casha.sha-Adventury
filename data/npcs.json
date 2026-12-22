@@ -1116,6 +1116,31 @@
           ]
         }
       }
+    },
+    {
+      "id": "mestre_lutas",
+      "name": "Mestre de Lutas",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "preto",
+        "cloth": "vermelho",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "ola",
+      "nodes": {
+        "ola": {
+          "text": "Punho primeiro, ferro depois. Me mostre o que você sabe, {nome}.",
+          "options": [
+            {
+              "text": "Vamos treinar.",
+              "goto": ""
+            }
+          ]
+        }
+      }
     }
   ]
 }

@@ -44,7 +44,7 @@ Dados em `data/forge_rarities.json`. O campo `pending` lista o que ainda espera 
 
 - Cada arma é uma instância em `inventory.weapons`: `{instance_id, def_id, origin}`. Os dois espaços de `equipment.weapons` guardam `instance_id`.
 - `origin`: `inicial`, `herdada`, `compra`, `fabrica` ou `fusao`. As duas primeiras vieram de graça e não rendem nada na venda nem na desmontagem.
-- Personagem novo começa com duas armas. Quem já jogava recebe uma de cada modelo antigo, porque antes todas eram livres.
+- Personagem novo começa só com os punhos (desde a v0.90.0, veja `ARSENAL.md`). Quem já jogava recebe uma de cada modelo antigo, porque antes todas eram livres.
 
 ## 6. Moedas ✅
 

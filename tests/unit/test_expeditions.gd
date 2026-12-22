@@ -241,6 +241,7 @@ func test_scene_shows_the_expedition() -> void:
 	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 	character.sheet(pid).journal["expeditions"] = {"templo_gosma": 2}
 	save.campaign = {"seed": 12, "participants": []}
+	ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
 	save.campaign = {}

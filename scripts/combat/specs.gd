@@ -223,6 +223,7 @@ func tick_turrets(dt: float) -> void:
 			t.left = 0.0
 			continue
 		var tech: Dictionary = def(t.kind).technique
+		tech = tech.merged({"damage": float(tech.damage) * (1.0 + _combat.classes.mod(t.owner, "device_pct", _combat.weapon(t.owner)) / 100.0)}, true)
 		if t.kind == "tecnomante":
 			t.pos = _pos(t.owner) + Vector2.from_angle(t.left * 2.0) * DRONE_ORBIT
 		if t.beat < float(tech.every):

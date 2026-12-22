@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.84.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.90.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -33,7 +33,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
    sorteia família, terra natal, classe, talento e afinidade.
-2. No salão, prepare elixires na **Alquimia**, escolha duas armas na **Forja** e veja
+2. No salão, prepare elixires na **Alquimia**, escolha as armas que tiver na **Forja** e veja
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
    noroeste para os arredores.
@@ -81,6 +81,9 @@ para 1 coração.
 
 ## O que já existe
 
+- **Começo com os punhos:** todo personagem novo começa só com eles, e dá para jogar a campanha
+  inteira assim. Punhos evoluem em cinco níveis, com vitórias e aulas do Mestre de Lutas.
+- **Classes de combate:** nove, escolhidas na vila, com bônus nas armas do domínio.
 - **Combate:** 27 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
   e dez especializações com passiva e técnica. Armas de distância e mágicas gastam
   Alcoolismo. O nível máximo é 50.
@@ -142,7 +145,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.84.0 são 253 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.90.0 são 263 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

@@ -8,11 +8,15 @@ const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
+const BODY_ROWS := ["down", "up", "right", "left"]  # linhas da arte em volta do corpo
+const GRIP := Vector2(-10, -16)  # o cabo fica na mão
+const HAND := Vector2(0, -5)
 const OFFSET := Vector2(0, -6)
 const SKIN_OFFSET := Vector2(0, -9)  # quadro de 24, com os pés na linha 23
 
 var pid := ""
 var held := Sprite2D.new()
+var burst := Sprite2D.new()  # brilho do golpe das armas desenhadas em volta do corpo
 var twin: Sprite2D  # a segunda arma da Hora Extra
 var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
 var fire := Sprite2D.new()  # telefone e fogo da Hora Extra de quem não tem folha própria
@@ -20,6 +24,8 @@ var speech := Label.new()  # fala da chefia
 var own_skins := true
 var copies: Array[AnimatedSprite2D] = []
 
+var _punch := 10.0  # tempo desde o último golpe visto
+var _left_hand := false
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -83,10 +89,11 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.held.texture = load("res://assets/weapons/ataque/espada.png")
 	view.held.hframes = WEAPON_FRAMES
 	view.held.centered = false
-	view.held.offset = Vector2(-10, -16)  # o cabo fica na mão
-	view.held.position = Vector2(0, -5)
+	view.held.offset = GRIP
+	view.held.position = HAND
 	view.add_child(view.held)
 	view.twin = view.held.duplicate()
+	view.held.add_child(view.burst)
 	view.add_child(view.twin)
 	if player_id != GameSession.local_player_id:
 		view._add_name(str(identity.name))
@@ -267,16 +274,55 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 		dir = p.attack_dir
 	else:
 		pose = 0
-	held.texture = WeaponArt.texture("ataque", weapon)
-	held.frame = pose
-	held.rotation = dir.angle()
-	# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
-	held.flip_v = dir.x < 0.0
-	held.show_behind_parent = dir.y < -0.5
+	var around := WeaponArt.around_body(weapon)
+	held.frame = 0  # antes de mudar a grade, para o quadro nunca passar do fim
+	held.texture = WeaponArt.texture("corpo" if around else "ataque", weapon)
+	held.vframes = BODY_ROWS.size() if around else 1
+	held.centered = around
+	held.offset = Vector2.ZERO if around else GRIP
+	held.position = OFFSET if around else HAND
+	burst.visible = around and pose > 0
+	if around:
+		_draw_around(weapon, pose, facing)
+	else:
+		held.flip_h = false
+		held.frame = pose
+		held.rotation = dir.angle()
+		# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
+		held.flip_v = dir.x < 0.0
+		held.show_behind_parent = dir.y < -0.5
 	if twin.visible:
+		twin.frame = 0
 		twin.texture = held.texture
+		twin.vframes = held.vframes
+		twin.centered = held.centered
+		twin.offset = held.offset
+		twin.flip_h = held.flip_h
 		twin.frame = held.frame
 		twin.rotation = held.rotation
 		twin.flip_v = held.flip_v
 		twin.show_behind_parent = held.show_behind_parent
 		twin.position = held.position + dir.orthogonal() * 7.0
+
+
+## Arma desenhada em volta do corpo, uma linha por direção. Os punhos alternam
+## as mãos a cada soco.
+func _draw_around(weapon: Dictionary, pose: int, facing: String) -> void:
+	var since: float = _combat.player(pid).get("since_attack", 10.0)
+	if since < _punch:
+		_left_hand = not _left_hand
+	_punch = since
+	var swap: bool = _left_hand and weapon.id == "punhos"
+	held.rotation = 0.0
+	held.flip_v = false
+	held.flip_h = swap and facing in ["down", "up"]
+	if swap and not held.flip_h:
+		held.position.y -= 3.0
+	held.show_behind_parent = facing == "up"
+	held.frame_coords = Vector2i(pose, BODY_ROWS.find(facing))
+	burst.frame = 0
+	burst.texture = WeaponArt.texture("efeito", weapon)
+	burst.hframes = WEAPON_FRAMES
+	burst.vframes = BODY_ROWS.size()
+	burst.flip_h = held.flip_h
+	burst.frame_coords = held.frame_coords

@@ -190,6 +190,7 @@ func test_scene_draws_and_talks() -> void:
 		check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 		character.sheet(pid).identity.region = region
 		save.campaign = {"seed": 12, "participants": []}
+		ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 		var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 		root.get_child(-1).add_child(scene)
 		save.campaign = {}  # nada desta cena vai para o disco

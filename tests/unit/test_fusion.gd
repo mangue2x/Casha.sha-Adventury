@@ -27,7 +27,19 @@ func _enter(rarity := "comum", name := "Zefa") -> String:
 		_mod("world").add_actor(pid)
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.ferraria)
 	_forge().smith(pid).rarities.append(rarity)
+	_arm(pid)
 	return pid
+
+
+## Uma espada e uma pistola nos dois espaços, além dos punhos.
+func _arm(pid: String) -> void:
+	for slot in 2:
+		_mod("combat").loadout(pid).weapons[slot] = _forge().add_weapon(pid, ["espada", "pistola"][slot], "compra").instance_id
+
+
+## Arma do jogador que não são os punhos.
+func _base(pid: String, i := 0) -> Dictionary:
+	return _forge().weapons(pid).filter(func(w: Dictionary) -> bool: return w.def_id != "punhos")[i]
 
 
 func _leave() -> void:
@@ -104,7 +116,7 @@ func test_skill_rules() -> void:
 
 func test_fusion_takes_the_base_and_its_place() -> void:
 	var pid := _enter("rara")
-	var base: Dictionary = _forge().weapons(pid)[0]
+	var base: Dictionary = _base(pid)
 	var ask := {"weapon": base.instance_id, "element": "fogo", "skills": ["marca_flamejante"], "name": "Queima-Bigode"}
 	check_eq(_send(pid, "forge.fuse", ask).get("error"), "not_enough_items")
 	var cost := _fund(pid, "fogo", ["marca_flamejante"])
@@ -124,10 +136,10 @@ func test_fusion_takes_the_base_and_its_place() -> void:
 	check_eq(_finish(pid, [5, 1]).get("error"), "bad_trace")
 	var f := _finish(pid, _play(int(r.changes.forging.seed)).trace)
 	check(f.ok, str(f))
-	var w: Dictionary = _forge().weapons(pid)[0]
+	var w: Dictionary = _base(pid)
 	check_eq([w.name, w.rarity, w.rank, w.maker, w.element, w.skills, w.origin, int(w.mastery)],
 		["Queima-Bigode", "rara", "S", "Zefa", "fogo", ["marca_flamejante"], "fusao", 0])
-	check_eq(_forge().weapons(pid).size(), 2, "a base sobrou")
+	check_eq(_forge().weapons(pid).size(), 3, "a base sobrou")
 	check(_forge().find(pid, base.instance_id).is_empty(), "a base continua existindo")
 	check_eq(_mod("combat").loadout(pid).weapons[0], w.instance_id)
 	var stats: Dictionary = _mod("combat").weapon(pid)
@@ -144,7 +156,7 @@ func test_fusion_takes_the_base_and_its_place() -> void:
 func test_common_fusion_has_no_element() -> void:
 	var pid := _enter()
 	_fund(pid, "", [])
-	var ask := {"weapon": _forge().weapons(pid)[1].instance_id, "element": "fogo", "skills": [], "name": "Simples"}
+	var ask := {"weapon": _base(pid, 1).instance_id, "element": "fogo", "skills": [], "name": "Simples"}
 	check(_send(pid, "forge.fuse", ask).ok, "não começou")
 	var f := _finish(pid, [])
 	check_eq([f.changes.weapon.element, f.changes.weapon.rank, f.changes.weapon.durability], ["", "D", 285])
@@ -158,7 +170,7 @@ func test_legendary_needs_a_boss_material() -> void:
 	_mod("alchemy").add_item(pid, "aco_da_vila", 9)
 	for i in DataRegistry.list_ids("ingredients"):
 		_mod("alchemy").add_item(pid, i, 9)
-	var ask := {"weapon": _forge().weapons(pid)[0].instance_id, "element": "fogo", "skills": ["magma", "absorcao"], "name": "Vulcão"}
+	var ask := {"weapon": _base(pid).instance_id, "element": "fogo", "skills": ["magma", "absorcao"], "name": "Vulcão"}
 	check_eq(_send(pid, "forge.fuse", ask).get("error"), "not_enough_items")
 	_mod("alchemy").add_item(pid, "coroa_macaca", 1)
 	check_eq(_forge().fusion.boss_material(pid), "coroa_macaca")
@@ -173,7 +185,7 @@ func test_legendary_needs_a_boss_material() -> void:
 func test_pending_forge_survives_the_save() -> void:
 	var pid := _enter()
 	_fund(pid, "", [])
-	_send(pid, "forge.fuse", {"weapon": _forge().weapons(pid)[0].instance_id, "element": "", "skills": [], "name": "Pausada"})
+	_send(pid, "forge.fuse", {"weapon": _base(pid).instance_id, "element": "", "skills": [], "name": "Pausada"})
 	SaveManager.write("user://_selftest/forja.json", Schema.KIND_PLAYER, _mod("character").sheet(pid))
 	_mod("character").load_sheet(SaveManager.read("user://_selftest/forja.json", Schema.KIND_PLAYER).data)
 	check_eq(_forge().fusion.pending(pid).name, "Pausada")
@@ -192,7 +204,7 @@ func test_best_smith_of_the_group_forges_for_both() -> void:
 	for item: String in {"ferro_bruto": 9, "aco_da_vila": 2, "raiz_carmim": 9}:
 		_mod("alchemy").add_item(pid, item, 9)
 	_mod("character").add_coins(pid, 500)
-	check(_send(pid, "forge.fuse", {"weapon": _forge().weapons(pid)[0].instance_id, "element": "fogo", "skills": [], "name": "Emprestada"}).ok, "não começou")
+	check(_send(pid, "forge.fuse", {"weapon": _base(pid).instance_id, "element": "fogo", "skills": [], "name": "Emprestada"}).ok, "não começou")
 	var f := _finish(pid, [])
 	check_eq([f.changes.weapon.rarity, f.changes.weapon.maker, f.changes.weapon.maker_id], ["rara", "Mestra", master])
 	check_eq([int(_forge().smith(master).xp), int(_forge().smith(pid).xp)], [45, 22])
@@ -206,6 +218,7 @@ func test_panels_draw_and_play() -> void:
 	_mod("world").enter_village(pid, "ardor", 5)
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.ferraria)
 	_forge().smith(pid).rarities.append("epica")
+	_arm(pid)
 	_fund(pid, "fogo", ["magma"])
 	var panel := ForgePanel.new()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(panel)

@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "category": "combat_classes",
+  "owner_agent": 6,
+  "note": "Classes de combate. categories, groups e weapons dizem quais armas são do domínio; mods só valem com uma delas na mão, junto do domain_pct de balance.json. Qualquer classe usa qualquer arma.",
+  "entries": [
+    {
+      "id": "lutador",
+      "name": "Lutador",
+      "text": "Punhos e manoplas batem mais rápido.",
+      "categories": [
+        "punhos",
+        "manoplas"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "haste_pct": 15
+      }
+    },
+    {
+      "id": "espadachim",
+      "name": "Espadachim",
+      "text": "Espadas, lâminas e lanças alcançam mais longe.",
+      "categories": [
+        "espadas",
+        "cimitarras",
+        "adagas",
+        "lancas"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "range_pct": 15
+      }
+    },
+    {
+      "id": "atirador",
+      "name": "Atirador",
+      "text": "Pistolas e disparadores ficam mais precisos.",
+      "categories": [
+        "disparadores"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "spread_pct": -60,
+        "shot_speed_pct": 15
+      }
+    },
+    {
+      "id": "mago",
+      "name": "Mago",
+      "text": "Cajados, cetros e grimórios ficam mais fortes.",
+      "categories": [
+        "cajados",
+        "grimorios"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "damage_pct": 12
+      }
+    },
+    {
+      "id": "berserker",
+      "name": "Berserker",
+      "text": "Machados e martelos batem mais forte.",
+      "categories": [
+        "machados",
+        "martelos"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "damage_pct": 12
+      }
+    },
+    {
+      "id": "guardiao",
+      "name": "Guardião",
+      "text": "Com escudo ou arma defensiva na mão, bloqueia mais.",
+      "categories": [],
+      "groups": [],
+      "weapons": [
+        "panela"
+      ],
+      "mods": {
+        "defense": 10
+      }
+    },
+    {
+      "id": "arqueiro",
+      "name": "Arqueiro",
+      "text": "Flechas e virotes vão mais longe.",
+      "categories": [
+        "arcos",
+        "bestas"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "range_pct": 20
+      }
+    },
+    {
+      "id": "invocador",
+      "name": "Invocador",
+      "text": "Com totem ou artefato na mão, Primordiais e invocações batem mais forte.",
+      "categories": [
+        "catalisadores"
+      ],
+      "groups": [],
+      "weapons": [],
+      "mods": {
+        "summon_pct": 25
+      }
+    },
+    {
+      "id": "engenheiro",
+      "name": "Engenheiro",
+      "text": "Equipamentos tecnológicos ficam melhores, e torretas e drones batem mais forte.",
+      "categories": [],
+      "groups": [
+        "tecnologica"
+      ],
+      "weapons": [],
+      "mods": {
+        "haste_pct": 8,
+        "device_pct": 25
+      }
+    }
+  ]
+}

@@ -4,7 +4,7 @@ extends RefCounted
 ## peças escolhidas (data/weapon_looks.json) e desenha as habilidades delas.
 
 const DIR := "res://assets/weapons/%s/%s.png"
-const FRAMES := {"mao": 16, "ataque": 32, "projeteis": 16}
+const FRAMES := {"mao": 16, "ataque": 32, "projeteis": 16, "corpo": 48}
 const GRIP := {"mao": Vector2i(3, 9), "ataque": Vector2i(10, 16)}
 const COLORS := {"fogo": Color("ff7a3a"), "gelo": Color("8fe3ff"), "natureza": Color("6fcf5a"), "sombra": Color("8a5bd8"),
 	"eletricidade": Color("ffe14a"), "agua": Color("4a9bff"), "terra": Color("b98448"), "luz": Color("fff3a8"),
@@ -16,16 +16,25 @@ static var _cache: Dictionary = {}
 ## Textura de uma arma em "mao", "ataque" ou "projeteis", com o visual dela.
 static func texture(folder: String, w: Dictionary) -> Texture2D:
 	var look: Dictionary = w.get("look", {})
-	var sprite: String = w.sprite
-	if look.get("modelo", "") != "":
-		sprite = DataRegistry.get_def("weapons", look.modelo).sprite
+	var sprite: String = model(w).sprite
 	var path := DIR % [folder, sprite]
-	if look.is_empty():
+	if look.is_empty() or folder == "efeito":
 		return load(path)
 	var key := "%s|%s|%s|%s|%s|%s" % [folder, sprite, look.get("cor", ""), look.get("cabo", ""), look.get("enfeite", ""), look.get("efeito", "")]
 	if not _cache.has(key):
 		_cache[key] = _compose(folder, sprite, load(path), look)
 	return _cache[key]
+
+
+## A arma de quem vem o desenho: a forma escolhida na personalização ou ela mesma.
+static func model(w: Dictionary) -> Dictionary:
+	var other := str(w.get("look", {}).get("modelo", ""))
+	return DataRegistry.get_def("weapons", other) if other != "" else w
+
+
+## true se a arma é desenhada em volta do corpo, e não girada na mão.
+static func around_body(w: Dictionary) -> bool:
+	return model(w).get("art", "") == "corpo"
 
 
 static func _piece(look: Dictionary, part: String) -> Dictionary:
@@ -60,7 +69,7 @@ static func _compose(folder: String, sprite: String, base: Texture2D, look: Dict
 				continue
 			elif blade.has("color") and (whole or _is_metal(c)):
 				img.set_pixel(x, y, _dye(c, Color(blade.color)))
-	if folder != "projeteis":
+	if GRIP.has(folder):
 		_decorate(img, folder, _piece(look, "enfeite"))
 	_glow(img, FRAMES[folder], _piece(look, "efeito"))
 	return ImageTexture.create_from_image(img)

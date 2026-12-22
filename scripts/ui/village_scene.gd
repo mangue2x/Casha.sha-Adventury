@@ -61,6 +61,7 @@ var _friends: Dictionary = {}  # player_id -> PlayerView
 var _recover_button: Button
 var _leaving := false
 var _entered := false
+var _asked_class := false
 var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
@@ -320,6 +321,10 @@ func _process(delta: float) -> void:
 		_close_defeat()  # um aliado ajudou
 	if dialogue != null or inventory != null or offer_panel != null or map_panel != null:
 		return
+	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
+		_asked_class = true
+		_open_page(MasterPanel.open(true))
+		return
 	var target := _target()
 	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
 	_hold_help(target)
@@ -351,6 +356,9 @@ func _process(delta: float) -> void:
 func interact() -> void:
 	var target := _target()
 	if target.is_empty():
+		return
+	if target.id == Fists.MASTER:
+		_open_page(MasterPanel.open())
 		return
 	if target.id == "salao":
 		return_to_lobby()
@@ -501,11 +509,13 @@ func _order(intent: String, payload: Dictionary, done: Callable) -> void:
 	(inventory as CounterPanel).order(intent, payload, done, SHOP_ERRORS)
 
 
-## Só efeito visual: o boneco balança e o golpe da arma equipada aparece.
+## O boneco balança e mostra quanto a arma da mão tira, com todos os bônus.
 func _hit_dummy(dummy: Sprite2D) -> void:
 	_dummies[dummy] = 0.35
 	var w: Dictionary = _combat.weapon(_pid)
-	toast("%s: dano %s, um golpe a cada %s s" % [w.name, w.damage, w.interval])
+	var haste: float = _combat.mastery_pct(_pid, w.category) + _combat.classes.mod(_pid, "haste_pct", w)
+	toast("%s: dano %s, um golpe a cada %.2f s" % [w.name, ForgePanel.damage_text(_combat.raw_damage(_pid, w) * int(w.pellets)),
+		float(w.interval) / (1.0 + haste / 100.0)])
 
 
 func _travel(to: String) -> void:

@@ -38,6 +38,8 @@ var _powers := RacePowers.new(self)
 var blessings := Blessings.new(self)
 var specs := Specs.new(self)
 var skills := WeaponSkills.new(self)
+var fists := Fists.new(self)
+var classes := CombatClasses.new(self)
 
 
 func _init() -> void:
@@ -67,7 +69,11 @@ func setup() -> void:
 		return specs.learn(intent.player_id, str(intent.payload.get("id", ""))))
 	GameSession.register_handler("combat.equip_spec", func(intent: Dictionary) -> Dictionary:
 		return specs.equip(intent.player_id, str(intent.payload.get("id", "")), intent.payload.get("slot")))
+	GameSession.register_handler("combat.set_class", func(intent: Dictionary) -> Dictionary:
+		return classes.choose(intent.player_id, str(intent.payload.get("id", ""))))
+	GameSession.register_handler("combat.train_fists", func(intent: Dictionary) -> Dictionary: return fists.train(intent.player_id))
 	EventBus.player_leveled_up.connect(_on_level_up)
+	EventBus.expedition_completed.connect(func(pid: String, _expedition: String) -> void: fists.on_expedition(pid))
 
 
 ## Estado de combate do jogador (somente leitura para a interface).
@@ -91,9 +97,15 @@ func held(player_id: String) -> Dictionary:
 	return {} if l.is_empty() else _forge().find(player_id, l.weapons[int(l.active)])
 
 
+## Arma na mão com o que muda nela por quem a usa: domínio dos punhos e classe.
 func weapon(player_id: String) -> Dictionary:
-	var w := held(player_id)
-	return {} if w.is_empty() else _forge().stats(w)
+	var owned := held(player_id)
+	if owned.is_empty():
+		return {}
+	var w: Dictionary = _forge().stats(owned)
+	if w.id == "punhos":
+		w = w.merged(fists.traits(player_id), true)
+	return classes.shape(player_id, w)
 
 
 ## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
@@ -198,6 +210,7 @@ func nearest_enemy(pos: Vector2, reach: float) -> String:
 
 
 func companion_hit(pid: String, enemy_id: String, raw: float, element: String) -> void:
+	raw *= 1.0 + classes.mod(pid, "summon_pct", weapon(pid)) / 100.0
 	strike(enemies[enemy_id], pid, {"raw": raw, "crit": false, "element": element, "push": Vector2.ZERO,
 		"stun": 0.0, "category": "vinculo"})
 
@@ -336,7 +349,7 @@ func _stats(pid: String) -> Dictionary:
 	var p: Dictionary = player(pid)
 	if not p.is_empty():
 		stats.defense *= 1.0 + _powers.mod(p, "defense_pct") / 100.0
-	stats.defense += float(mods.get("defense", 0.0))
+	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid))
 	stats.max_shield += 2 * int(specs.mod(pid, "shield"))
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + float(mods.get("crit_pct", 0.0)))
 	# Movimento acima do teto vira crítico: 1% a cada 10%.
@@ -494,7 +507,8 @@ func _attack(pid: String, target: Dictionary) -> void:
 		notice(_world().actor(pid).position, "Sem Alcoolismo!")
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
-	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category)
+	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
+		+ classes.mod(pid, "haste_pct", w)
 	p.cooldown = float(w.interval) / (1.0 + haste / 100.0)
 	# A sequência se perde ao parar de bater ou trocar de arma.
 	p.combo = 0 if not w.has("combo") else (p.combo + 1 if p.since_attack < COMBO_TIME else 1)
@@ -518,6 +532,7 @@ func _attack(pid: String, target: Dictionary) -> void:
 	var warning := SmithTrade.wear(held(pid))
 	if warning != "":
 		notice(pos, warning)
+	fists.on_attack(pid, w, pos)
 
 
 func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, dir: Vector2, strength: float) -> void:
@@ -569,20 +584,23 @@ func _weapon_element(pid: String, w: Dictionary) -> String:
 	return w.element
 
 
+## Dano de um golpe comum, antes do crítico e do que depende da criatura.
+func raw_damage(pid: String, w: Dictionary, extra := 0.0) -> float:
+	var raw: float = float(w.damage) + _stats(pid).damage_bonus * float(w.strength) + extra
+	raw *= 1.0 + _alchemy().effects(pid).size() * float(w.get("elixir_pct", 0)) / 100.0
+	var bonus := mastery_pct(pid, w.category) + classes.damage_pct(pid, w)
+	if _character().sheet(pid).identity.weapon_specialty in w.specialties:
+		bonus += float(_rules().specialty_pct)
+	return raw * damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 \
+		* (1.0 + float(_alchemy().mods(pid).get("damage_pct", 0.0)) / 100.0)
+
+
 func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strength := 1.0) -> void:
 	var rules := _rules()
 	var stats := _stats(pid)
-	var sheet: Dictionary = _character().sheet(pid)
-	var raw: float = float(w.damage) + stats.damage_bonus * float(w.strength)
 	var p: Dictionary = _players[pid]
-	if w.has("combo") and p.combo > 0 and p.combo % int(w.combo) == 0:
-		raw += 2.0
-	raw *= 1.0 + _alchemy().effects(pid).size() * float(w.get("elixir_pct", 0)) / 100.0
-	var bonus := mastery_pct(pid, w.category)
-	if sheet.identity.weapon_specialty in w.specialties:
-		bonus += float(rules.specialty_pct)
 	var mods: Dictionary = _alchemy().mods(pid)
-	raw *= strength * damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 * (1.0 + float(mods.get("damage_pct", 0.0)) / 100.0)
+	var raw := strength * raw_damage(pid, w, 2.0 if w.has("combo") and p.combo > 0 and p.combo % int(w.combo) == 0 else 0.0)
 	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e)
 	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.get("crit_pct", 0))
 	p.sure_crit = false
@@ -661,6 +679,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
 	_learn_weapon(pid, category, e)
 	specs.on_defeat(pid, e, category)
+	fists.on_defeat(pid, e, category)
 	for hitter: String in e.hitters:
 		if _players.has(hitter):
 			gain_alcoholism(hitter, float(_rules().kill_alcoholism) * (1.0 + _character().trait_of(hitter, "kill_alcoholism_pct") / 100.0))
@@ -1061,7 +1080,8 @@ func _on_equip(intent: Dictionary) -> Dictionary:
 		return Intent.fail("bad_slot")
 	var slot := int(raw)
 	var l := loadout(intent.player_id)
-	if l.weapons[1 - slot] == weapon_id:
+	# Os punhos cabem nos dois espaços: escolhê-los sempre tira a arma dali.
+	if l.weapons[1 - slot] == weapon_id and owned.def_id != "punhos":
 		l.weapons[1 - slot] = l.weapons[slot]
 	l.weapons[slot] = weapon_id
 	return Intent.ok({"player_id": intent.player_id, "equipment": l.duplicate(true)})
@@ -1315,10 +1335,18 @@ func self_test() -> PackedStringArray:
 	for w in DataRegistry.list_defs("weapons"):
 		if not ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite):
 			errs.append("arma %s sem sprite" % w.id)
-		if not ResourceLoader.exists("res://assets/weapons/ataque/%s.png" % w.sprite):
-			errs.append("arma %s sem animação de ataque" % w.id)
+		for folder: String in ["corpo", "efeito"] if w.get("art", "") == "corpo" else ["ataque"]:
+			if not ResourceLoader.exists("res://assets/weapons/%s/%s.png" % [folder, w.sprite]):
+				errs.append("arma %s sem animação de ataque" % w.id)
 		if w.kind == "projetil" and not ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite):
 			errs.append("arma %s sem projétil" % w.id)
+	var names: Dictionary = DataRegistry.get_def("balance", "maestria").names
+	for c in DataRegistry.list_defs("combat_classes"):
+		if not ResourceLoader.exists("res://assets/classes/%s.png" % c.id):
+			errs.append("classe %s sem ícone" % c.id)
+		if not c.categories.all(func(id: String) -> bool: return names.has(id)) \
+				or not c.weapons.all(func(id: String) -> bool: return DataRegistry.has_def("weapons", id)):
+			errs.append("classe %s com domínio que não existe" % c.id)
 	for e in DataRegistry.list_defs("enemies"):
 		if not ResourceLoader.exists("res://assets/creatures/%s.png" % e.sprite):
 			errs.append("criatura %s sem sprite" % e.id)

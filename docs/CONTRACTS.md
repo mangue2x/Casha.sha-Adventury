@@ -105,7 +105,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `active_effects` são os elixires em uso `{id, slot, name, element, mods, visual, shield, left}`.
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
-`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`).
+`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
 `journal.reputation` (opcional) guarda a reputação por região.
 Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.

@@ -129,10 +129,13 @@ func test_every_enemy_can_hurt() -> void:
 		var eid: String = _combat().spawn_enemy(type, _pos(pid) + Vector2(-45, 0))
 		_combat().enemies[eid].hp = 100000
 		var lowest := 1.0e9
-		for i in 160:
+		var full: float = _combat().player(pid).max_hp + _combat().player(pid).max_shield
+		for i in 500:  # a esquiva da sorte e os empurrões atrasam alguns
 			_run(0.05)
 			lowest = minf(lowest, _combat().player(pid).hp + _combat().player(pid).shield)
-		check(lowest < _combat().player(pid).max_hp + _combat().player(pid).max_shield, type + " não causou dano")
+			if lowest < full:
+				break
+		check(lowest < full, type + " não causou dano")
 		_leave()
 
 
@@ -230,6 +233,7 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
 	character.sheet(pid).progression.level = 10
 	save.campaign = {"seed": 12, "participants": []}
+	ModuleRegistry.get_module("character").sheet(GameSession.local_player_id).progression["combat_class"] = ""
 	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
 	save.campaign = {}

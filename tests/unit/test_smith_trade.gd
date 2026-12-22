@@ -21,6 +21,13 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 	return GameSession.receive_remote_intent(Intent.make(type, pid, _seq, payload), pid)
 
 
+## Uma arma de verdade no primeiro espaço: os punhos têm a regra deles.
+func _equipped(pid: String) -> Dictionary:
+	var w: Dictionary = _forge().add_weapon(pid, "adaga", "compra")
+	_mod("combat").loadout(pid).weapons[0] = w.instance_id
+	return w
+
+
 func _ask(pid: String, type: String, w: Dictionary) -> Dictionary:
 	return _send(pid, type, {"weapon": w.instance_id})
 
@@ -117,7 +124,7 @@ func test_sale_pays_once_and_never_for_free_or_equipped_weapons() -> void:
 	check_eq(_ask(pid, "forge.sell", gift).get("error"), "worthless")
 	check_eq(_ask(pid, "forge.dismantle", gift).get("error"), "worthless")
 	for type: String in ["forge.sell", "forge.dismantle"]:
-		check_eq(_ask(pid, type, _forge().weapons(pid)[0]).get("error"), "equipped", type)
+		check_eq(_ask(pid, type, _equipped(pid)).get("error"), "equipped", type)
 		check_eq(_send(pid, type, {"weapon": "rifle"}).get("error"), "not_owned", "o modelo não basta")
 		check_eq(_send(pid, type, {"weapon": 7}).get("error"), "not_owned")
 	check_eq(_coins(pid), 165)
@@ -177,7 +184,7 @@ func test_chest_keeps_the_same_weapon_and_survives_saving() -> void:
 	var pid := _enter(0, "armazem")
 	var w := _fused(pid, "lendaria", 12.0)
 	var copy := w.duplicate(true)
-	check_eq(_send(pid, "forge.store", {"weapon": _forge().weapons(pid)[0].instance_id, "keep": true}).get("error"), "equipped")
+	check_eq(_send(pid, "forge.store", {"weapon": _equipped(pid).instance_id, "keep": true}).get("error"), "equipped")
 	check(_send(pid, "forge.store", {"weapon": w.instance_id, "keep": true}).ok, "não guardou")
 	check_eq([_forge().find(pid, w.instance_id), _forge().trade.chest(pid)], [{}, [copy]])
 	check_eq(_send(pid, "combat.equip", {"weapon": w.instance_id, "slot": 0}).get("error"), "unknown_weapon")
@@ -198,19 +205,22 @@ func test_panels_draw_every_tab() -> void:
 	var pid := _enter(500)
 	var local: String = GameSession.local_player_id
 	GameSession.local_player_id = pid
+	GameSession._last_seq.erase(pid)  # a tela numera os pedidos do zero
 	_fused(pid, "rara", 5.0)
 	_mod("alchemy").add_item(pid, "ferro_bruto", 4)
 	var tree := Engine.get_main_loop() as SceneTree
 	var panel := ForgePanel.new()
-	tree.root.add_child(panel)
+	tree.root.get_child(-1).add_child(panel)
 	for id: String in panel.tabs:
 		panel.show_tab(id)
 		check(panel._page.get_child_count() > 8, id + " vazia")
 	panel.free()
 	var chest := ForgePanel.chest_panel()
-	tree.root.add_child(chest)
+	tree.root.get_child(-1).add_child(chest)
 	_mod("world").leave()
-	var row: Dictionary = chest.tabs["Guardar"].call()[2]
+	var rows: Array = chest.tabs["Guardar"].call()
+	check_eq(rows.map(func(r: Dictionary) -> bool: return r.enabled), [false, true], "os punhos não vão para o baú")
+	var row: Dictionary = rows[1]
 	row.action.call()
 	check_eq(_forge().trade.chest(pid).size(), 1, "o botão do baú não guardou")
 	chest.show_tab("Retirar")

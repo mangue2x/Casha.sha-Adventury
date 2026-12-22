@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "weapons",
   "owner_agent": 6,
-  "note": "kind: corpo ou projetil. stat: fisico ou magico. damage em meios corações por acerto. cost é o Alcoolismo gasto por disparo. strength diz quanto da Força entra no dano. element 'afinidade' usa a afinidade do personagem. specialties: especialidades de origem que dão bônus. sprite: assets/weapons/mao, virado para a direita. Ataque: assets/weapons/ataque, 12 quadros de 32x32 com o cabo em (10,16); strike_frame é o quadro do golpe e muzzle, a distância do cabo à ponta. Traços opcionais: crit_pct, pierce (máximo de alvos), combo (golpe da sequência que dá +1), bleed, elixir_pct, stun_chance/stun_s/stun_text, kill_heal, parry_s e wild. Arte provisória: tools/armas/gerar.cjs. price: preço na ferraria; 0 não se compra. group: vila, medieval, magica, tecnologica, comica ou chefe. boss: chefe dono da arma.",
+  "note": "kind: corpo ou projetil. stat: fisico ou magico. damage em meios corações por acerto. cost é o Alcoolismo gasto por disparo. strength diz quanto da Força entra no dano. element 'afinidade' usa a afinidade do personagem. specialties: especialidades de origem que dão bônus. sprite: assets/weapons/mao, virado para a direita. Ataque: assets/weapons/ataque, 12 quadros de 32x32 com o cabo em (10,16); strike_frame é o quadro do golpe e muzzle, a distância do cabo à ponta. Traços opcionais: crit_pct, pierce (máximo de alvos), combo (golpe da sequência que dá +1), bleed, elixir_pct, stun_chance/stun_s/stun_text, kill_heal, parry_s e wild. Arte provisória: tools/armas/gerar.cjs. price: preço na ferraria; 0 não se compra. group: vila, medieval, magica, tecnologica, comica ou chefe. boss: chefe dono da arma. art 'corpo': a arma vem desenhada em volta do personagem, em assets/weapons/corpo e assets/weapons/efeito (12 quadros x 4 direções de 48x48). permanent: não se funde, vende nem desmonta.",
   "entries": [
     {
       "id": "espada",
@@ -1877,6 +1877,37 @@
       "price": 0,
       "group": "chefe",
       "boss": "obelisco"
+    },
+    {
+      "id": "punhos",
+      "name": "Punhos",
+      "description": "São seus para sempre e não gastam nada. Melhoram com vitórias e com o Mestre de Lutas.",
+      "category": "punhos",
+      "rarity": "comum",
+      "min_level": 1,
+      "kind": "corpo",
+      "stat": "fisico",
+      "damage": 1,
+      "range": 18,
+      "interval": 0.36,
+      "arc": 110,
+      "knockback": 4,
+      "crit_stun": 0.3,
+      "speed": 0,
+      "area": 0,
+      "pellets": 1,
+      "spread": 0,
+      "element": "",
+      "specialties": [],
+      "sprite": "punhos",
+      "art": "corpo",
+      "muzzle": 0,
+      "strike_frame": 4,
+      "cost": 0,
+      "strength": 1,
+      "price": 0,
+      "group": "inicial",
+      "permanent": true
     }
   ]
 }

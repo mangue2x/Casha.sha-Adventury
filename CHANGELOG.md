@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.90.0 — Punhos, classes de combate e Mestre de Lutas
+
+- Personagens novos começam só com os punhos: socos alternados, rápidos e de graça. Quem já jogava mantém todas as armas e ganha os punhos.
+- Os punhos são para sempre: não se fundem, vendem, desmontam, guardam nem trocam, e não ocupam lugar na bolsa de armas.
+- Domínio dos punhos em cinco níveis, com sequência, impacto, alcance e uma técnica final. Sobe com vitórias, expedições e aulas.
+- Nove classes de combate, escolhidas na primeira visita à vila ou depois. Qualquer classe usa qualquer arma; o bônus vale com as armas do domínio.
+- Mestre de Lutas no campo de treino: classes, aulas e maestria de cada tipo de arma. Os bonecos mostram o dano e o ritmo do golpe.
+- Botões de página dos balcões agora têm texto legível.
+- O save e o protocolo não mudam: os campos novos são opcionais.
+- Limitação: os números são provisórios. Decisões e perguntas em `docs/design/ARSENAL.md`.
+
 ## v0.84.0 — Trocas entre jogadores
 
 - Na vila, chegue perto do amigo e aperte Usar para trocar armas, materiais e moedas. Os dois precisam confirmar a mesma oferta, e qualquer mudança desfaz as confirmações.

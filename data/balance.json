@@ -109,6 +109,7 @@
       ],
       "pct": 5,
       "names": {
+        "punhos": "Punhos",
         "espadas": "Espadas",
         "adagas": "Adagas",
         "machados": "Machados",
@@ -182,6 +183,74 @@
       "id": "moedas",
       "per_xp": 0.08,
       "elite_mult": 2
+    },
+    {
+      "id": "punhos",
+      "categories": [
+        "punhos",
+        "manoplas"
+      ],
+      "win": 1,
+      "expedition": 5,
+      "lesson_points": 8,
+      "lessons_per_level": 4,
+      "wave_radius": 44,
+      "wave_damage": 4,
+      "levels": [
+        {
+          "points": 0,
+          "name": "Punhos básicos",
+          "text": "Socos rápidos, um de cada mão.",
+          "traits": {},
+          "lesson_coins": 20
+        },
+        {
+          "points": 40,
+          "name": "Punhos treinados",
+          "text": "Sequência: todo quarto soco bate mais forte.",
+          "traits": {
+            "combo": 4
+          },
+          "lesson_coins": 40
+        },
+        {
+          "points": 120,
+          "name": "Punhos reforçados",
+          "text": "Impacto: o soco empurra mais e pode atordoar.",
+          "traits": {
+            "knockback": 10,
+            "stun_chance": 12,
+            "stun_s": 0.5,
+            "stun_text": "POW!"
+          },
+          "lesson_coins": 80
+        },
+        {
+          "points": 260,
+          "name": "Punhos arcanos",
+          "text": "Mais alcance e mais força em cada soco.",
+          "traits": {
+            "damage": 1.5,
+            "range": 26
+          },
+          "lesson_coins": 120
+        },
+        {
+          "points": 500,
+          "name": "Punhos lendários",
+          "text": "Punho do Mestre: todo oitavo soco seguido solta uma onda em volta.",
+          "traits": {
+            "damage": 2,
+            "range": 28,
+            "finisher": 8
+          },
+          "lesson_coins": 0
+        }
+      ]
+    },
+    {
+      "id": "classes_combate",
+      "domain_pct": 10
     }
   ]
 }

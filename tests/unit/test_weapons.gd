@@ -49,21 +49,22 @@ func test_every_category_has_a_name_and_art() -> void:
 	for w in DataRegistry.list_defs("weapons"):
 		check(names.has(w.category), w.id + " sem nome de categoria")
 		check(ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite), w.id + " sem desenho")
-		check_eq((load("res://assets/weapons/ataque/%s.png" % w.sprite) as Texture2D).get_size(), Vector2(384, 32), w.id)
+		if w.get("art", "") == "corpo":
+			for folder: String in ["corpo", "efeito"]:
+				check_eq((load("res://assets/weapons/%s/%s.png" % [folder, w.sprite]) as Texture2D).get_size(), Vector2(576, 192), w.id)
+		else:
+			check_eq((load("res://assets/weapons/ataque/%s.png" % w.sprite) as Texture2D).get_size(), Vector2(384, 32), w.id)
 		if w.kind == "projetil":
 			check(ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite), w.id + " sem projétil")
 
 
-func test_first_weapon_matches_the_class_and_level() -> void:
+func test_everyone_starts_with_the_fists() -> void:
 	for specialty: String in Ritual.CLASS_WEAPON.values() + [""]:
 		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 		_mod("character").sheet(pid).identity = {"weapon_specialty": specialty}
 		var weapons: Array = _combat().loadout(pid).weapons.map(func(i: String) -> String: return _mod("forge").find(pid, i).def_id)
-		check_eq(weapons[0], specialty if specialty != "" else "espada")
-		check(weapons[0] != weapons[1], "duas armas iguais")
-		for w: String in weapons:
-			check_eq(int(DataRegistry.get_def("weapons", w).min_level), 1, w)
+		check_eq(weapons, ["punhos", "punhos"], specialty)
 
 
 func test_spear_goes_through_two_and_broom_through_all() -> void:

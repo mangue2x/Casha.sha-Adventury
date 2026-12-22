@@ -54,9 +54,9 @@ func refresh() -> void:
 	_text("Moedas: %d" % coins, Rect2(16, 334, 200, 14), _page, 8, GOLD)
 	_text(message if message != "" else title, Rect2(16, 314, 420, 18), _page, 8, GOLD)
 	if pages > 1:
-		_button("<", Rect2(452, 314, 44, 34), turn.bind(-1)).disabled = page == 0
+		_button("Antes", Rect2(430, 314, 64, 34), turn.bind(-1)).disabled = page == 0
 		_text("%d/%d" % [page + 1, pages], Rect2(504, 324, 40, 14), _page, 8)
-		_button(">", Rect2(548, 314, 44, 34), turn.bind(1)).disabled = page == pages - 1
+		_button("Mais", Rect2(548, 314, 64, 34), turn.bind(1)).disabled = page == pages - 1
 
 
 func _draw_row(row: Dictionary, y: int) -> void:

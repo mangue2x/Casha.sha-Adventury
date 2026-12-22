@@ -41,8 +41,8 @@ func test_catalogue_is_complete() -> void:
 	var groups := {}
 	for w in DataRegistry.list_defs("weapons"):
 		groups[w.group] = groups.get(w.group, 0) + 1
-		check(DataRegistry.has_def("recipes", "receita_" + w.id), w.id + " sem receita")
-	check_eq(groups, {"vila": 27, "medieval": 6, "magica": 6, "tecnologica": 6, "comica": 12, "chefe": 4})
+		check(w.get("permanent", false) or DataRegistry.has_def("recipes", "receita_" + w.id), w.id + " sem receita")
+	check_eq(groups, {"vila": 27, "medieval": 6, "magica": 6, "tecnologica": 6, "comica": 12, "chefe": 4, "inicial": 1})
 	var slots := DataRegistry.list_defs("forge_rarities").map(func(r: Dictionary) -> Array: return [int(r.slots), int(r.coins)])
 	check_eq(slots, [[0, 200], [1, 500], [2, 1000], [3, 3000]], "espaços e preços aprovados")
 	for price: Array in [["espada", 50], ["adaga", 80], ["machado", 180], ["arco", 120], ["besta", 200], ["cajado", 250]]:
@@ -53,16 +53,16 @@ func test_catalogue_is_complete() -> void:
 				return m.get("boss", "") == boss and rank in m.get("ranks", [])).size(), 1, boss + " " + rank)
 
 
-func test_new_character_owns_only_the_starters() -> void:
+func test_new_character_owns_only_the_fists() -> void:
 	var pid := _enter()
 	var owned: Array = _forge().weapons(pid)
-	check_eq(owned.size(), 2)
-	check_eq(_mod("combat").loadout(pid).weapons, owned.map(func(w: Dictionary) -> String: return w.instance_id))
+	check_eq(owned.map(func(w: Dictionary) -> String: return w.def_id), ["punhos"])
+	check_eq(_mod("combat").loadout(pid).weapons, [owned[0].instance_id, owned[0].instance_id])
 	check_eq(_send(pid, "combat.equip", {"weapon": "lancador", "slot": 0}).get("error"), "not_owned")
-	# Um espaço apontando para nada volta a ter uma arma que existe.
+	# Um espaço apontando para nada volta a ter os punhos.
 	_sheet(pid).equipment.weapons[0] = "itm_0000000000000000"
 	var slots: Array = _mod("combat").loadout(pid).weapons
-	check(slots[0] != slots[1] and not _forge().find(pid, slots[0]).is_empty(), str(slots))
+	check_eq(slots[0], owned[0].instance_id)
 	_leave()
 
 
@@ -81,7 +81,7 @@ func test_old_campaign_keeps_every_weapon() -> void:
 	check_eq([models, r.data.equipment.active, r.data.equipment.specs], [["rifle", "panela"], 1, ["brasa", ""]])
 	_mod("character").load_sheet(r.data)
 	check_eq(_mod("combat").weapon("plr_0000000000000001").id, "panela")
-	check_eq(_forge().weapons("plr_0000000000000001").size(), 27, "entregou armas a mais")
+	check_eq(_forge().weapons("plr_0000000000000001").size(), 28, "só os punhos entram")
 	var blank := SaveMigrations.migrate(Schema.KIND_PLAYER, 2, Schema.new_player_save("cmp_0000000000000001", "plr_0000000000000002"))
 	check(blank.ok and blank.data.inventory.weapons.is_empty(), "ficha sem ritual ganhou armas")
 
@@ -92,7 +92,7 @@ func test_buying_needs_place_coins_and_level() -> void:
 	check_eq(_send(pid, "forge.buy", {"id": "espada"}).get("error"), "too_far")
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.ferraria)
 	check(_send(pid, "forge.buy", {"id": "espada"}).ok, "não comprou")
-	check_eq([_mod("shops").coins(pid), _forge().weapons(pid).size(), _forge().weapons(pid)[-1].origin], [50, 3, "compra"])
+	check_eq([_mod("shops").coins(pid), _forge().weapons(pid).size(), _forge().weapons(pid)[-1].origin], [50, 2, "compra"])
 	check(_send(pid, "forge.buy", {"id": "ferro_bruto"}).ok, "não vendeu minério")
 	check_eq([_mod("shops").coins(pid), _mod("alchemy").count(pid, "ferro_bruto")], [20, 1])
 	check_eq(_send(pid, "forge.buy", {"id": "adaga"}).get("error"), "not_enough_coins")
@@ -228,6 +228,7 @@ func test_counter_shows_every_tab() -> void:
 	_mod("world").enter_village(pid, "ardor", 5)
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.ferraria)
 	_mod("character").add_coins(pid, 60)
+	_forge().add_weapon(pid, "adaga", "compra")
 	var panel := ForgePanel.new()
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(panel)
 	for id: String in panel.tabs:

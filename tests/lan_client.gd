@@ -44,7 +44,10 @@ func _process(_delta: float) -> void:
 				_busy = true
 				GameSession.request("world.enter", {}, func(r: Dictionary) -> void:
 					if r.ok:
-						_next("entrou"))
+						# Sem a escolha da classe, que cobriria a vila.
+						GameSession.request("combat.set_class", {"id": ""}, func(c: Dictionary) -> void:
+							if c.ok:
+								_next("entrou")))
 		2:
 			if not _world.actor(_pid).is_empty():
 				_scene.free()
