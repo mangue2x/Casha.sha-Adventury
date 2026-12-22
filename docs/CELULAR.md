@@ -6,6 +6,12 @@ instaladores de teste em
 
 Para gerar de novo sem mudar nada: aba **Actions** → **Jogo no celular** → **Run workflow**.
 
+O `casha-iphone.ipa` é montado em Linux: o app já compilado (o molde) recebe o jogo e a
+versão novos. Um Mac do GitHub só é usado quando muda o ícone, a imagem de abertura, as
+opções de iOS, a tela ou a versão do Godot. O molde fica no rascunho de release
+`iphone-molde`, que só quem edita o repositório vê; não apague nem publique. Se faltar Mac
+justo nessa hora, a etapa falha: use **Re-run failed jobs** mais tarde.
+
 ## iPhone, usando um PC com Windows
 
 Precisa de cabo USB e de um Apple ID grátis. Não precisa de Mac.
