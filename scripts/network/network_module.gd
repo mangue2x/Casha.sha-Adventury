@@ -170,13 +170,14 @@ func tick(delta: float) -> void:
 			_state_wait = STATE_INTERVAL
 			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(), "clock": _world().trip_time,
 				"actors": _world().net_state(), "combat": _combat().net_state(),
-				"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "fishing": _fishing().net_state()}, false)
+				"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "pets": _pets().net_state(), "fishing": _fishing().net_state()}, false)
 	elif state == State.ONLINE:
 		_combat().events.append_array(_events)
 		_events.clear()
 		_world().net_advance(delta)
 		_combat().net_advance(delta)
 		_companions().net_advance(delta)
+		_pets().net_advance(delta)
 
 
 func _on_frame() -> void:
@@ -359,6 +360,7 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			if _world().apply_area(packet.area):
 				_combat().net_clear()
 				_companions().followers.clear()
+				_pets().out.clear()
 				_events.clear()
 		"welcome":
 			host_id = packet.host
@@ -383,6 +385,7 @@ func _client_receive(bytes: PackedByteArray) -> void:
 				_combat().net_apply(packet.combat)
 				_alchemy().net_apply(packet.alchemy)
 				_companions().net_apply(packet.companions)
+				_pets().net_apply(packet.pets)
 				_fishing().net_apply(packet.fishing)
 
 
@@ -429,6 +432,10 @@ func _alchemy() -> GameModule:
 
 func _fishing() -> GameModule:
 	return ModuleRegistry.get_module("fishing")
+
+
+func _pets() -> GameModule:
+	return ModuleRegistry.get_module("pets")
 
 
 func _companions() -> GameModule:

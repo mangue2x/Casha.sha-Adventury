@@ -1192,6 +1192,381 @@
         }
       }
     },
+    {
+      "id": "nalva",
+      "name": "Nalva",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "ondulado",
+        "hair_color": "preto",
+        "cloth": "verde",
+        "outfit": "tunica"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Entre devagar, que tem bicho dormindo. Eu sou Nalva. Cuido de quem não tem dono, e de dono que não tem juízo.",
+          "options": [
+            {
+              "text": "O que se faz aqui?",
+              "goto": "casa"
+            },
+            {
+              "text": "Como se cuida de um pet?",
+              "goto": "tutorial"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Olhe onde pisa, {nome}. O tapete às vezes é um gato.",
+          "options": [
+            {
+              "text": "O que se faz aqui?",
+              "goto": "casa"
+            },
+            {
+              "text": "Como se cuida de um pet?",
+              "goto": "tutorial"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "casa": {
+          "text": "Na porta ao lado você troca de companheiro, treina, muda o nome e põe chapéu neles. Eles fingem que não gostam.",
+          "options": [
+            {
+              "text": "E os cuidados?",
+              "goto": "tutorial"
+            },
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "tutorial": {
+          "text": "Um pet anda com você sem ocupar o lugar do Primordial. Aperte Pet para dar ordens. Se ele cansar, espere um pouco: ele sempre volta.",
+          "options": [
+            {
+              "text": "E a afinidade?",
+              "goto": "afinidade"
+            },
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "afinidade": {
+          "text": "Carinho, missão e expedição. Quanto mais ele confia em você, mais ele ajuda. Igual a gente, só que com mais pelo.",
+          "options": [
+            {
+              "text": "Obrigado.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_faro_perdido": {
+          "text": "Tá vendo o rabo atrás de mim? É o Caramelo. Tem um faro de ouro e um medo danado de slime. Afaste uns três da estrada, que ele vai com você.",
+          "options": [
+            {
+              "text": "Deixe comigo.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Como se cuida de um pet?",
+              "goto": "tutorial"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_faro_slimes": {
+          "text": "Ainda tem slime na estrada. O Caramelo escuta daqui, com as patas no ouvido.",
+          "options": [
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            },
+            {
+              "text": "Como se cuida de um pet?",
+              "goto": "tutorial"
+            }
+          ]
+        },
+        "missao_faro_volta": {
+          "text": "Olha só, ele botou o focinho para fora! Acho que alguém quer passear.",
+          "options": [
+            {
+              "text": "Vem, Caramelo!",
+              "goto": "missao_faro_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_faro_fim": {
+          "text": "Ele já escolheu. Entre na casa ao lado quando quiser trocar o nome dele ou treinar.",
+          "options": [
+            {
+              "text": "Vamos, amigo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_sete_peixes": {
+          "text": "Tem um gato no telhado. O Frajola. Diz que é livre, mas desce por peixe. Pesque dois e volte cheirando a lago.",
+          "options": [
+            {
+              "text": "Já volto.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_frajola_peixes": {
+          "text": "Dois peixes. Não precisa entregar, o cheiro basta. É gato, não é cobrador.",
+          "options": [
+            {
+              "text": "Vou pescar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_frajola_volta": {
+          "text": "Pelo cheiro, deu certo. Olhe para trás bem devagar.",
+          "options": [
+            {
+              "text": "Oi, Frajola.",
+              "goto": "missao_frajola_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_frajola_fim": {
+          "text": "Pronto, foi adotado. Você, não o gato.",
+          "options": [
+            {
+              "text": "Faz sentido.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_milho_faisca": {
+          "text": "A Carijó só come semente que estala. Traga três Sementes Faísca, que ela vai ciscar com você.",
+          "options": [
+            {
+              "text": "Trago, sim.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_carijo_sementes": {
+          "text": "Três Sementes Faísca. Se fizer cócega na mão, é a certa.",
+          "options": [
+            {
+              "text": "Vou procurar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_carijo_sementes_pronto": {
+          "text": "Isso estalando no seu bolso é o que eu penso que é?",
+          "options": [
+            {
+              "text": "Aqui estão.",
+              "goto": "missao_carijo_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Ainda não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_carijo_fim": {
+          "text": "Ela gostou de você. Quando ela gosta, chama as amigas para a briga. Você vai ver.",
+          "options": [
+            {
+              "text": "Vem, Carijó!",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jurema",
+      "name": "Jurema",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "longo",
+        "hair_color": "castanho",
+        "cloth": "vermelho",
+        "outfit": "tunica"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Fale baixo, que a mata escuta. Sou Jurema. Os bichos daqui moram soltos, mas aceitam visita.",
+          "options": [
+            {
+              "text": "Quem mora aqui?",
+              "goto": "bichos"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Voltou, {nome}? Os macacos já sabiam. Eles sabem de tudo.",
+          "options": [
+            {
+              "text": "Quem mora aqui?",
+              "goto": "bichos"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "bichos": {
+          "text": "Macaco, sapo e uma capivara que só aparece quando quer. Cada um vive onde nasceu. É assim que tem de ser.",
+          "options": [
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_banana_sumida": {
+          "text": "Sumiu uma banana da feira, e a feira nem abriu. Olhe o arco da trilha. Se tiver pegada pequena, a gente pega o ladrão com bagas.",
+          "options": [
+            {
+              "text": "Vou investigar.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_macaco_trilha": {
+          "text": "O arco fica no fim do caminho, no alto. Procure pegada pequena e casca de banana.",
+          "options": [
+            {
+              "text": "Já vou.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_macaco_bagas": {
+          "text": "Pegada de macaquinho, eu sabia! Traga três Bagas Noturnas. Elas crescem lá na sua ilha.",
+          "options": [
+            {
+              "text": "Trago, sim.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_macaco_bagas_pronto": {
+          "text": "Está com as bagas? Então fique parado e faça cara de fruta.",
+          "options": [
+            {
+              "text": "Aqui estão.",
+              "goto": "missao_macaco_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Ainda não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_macaco_fim": {
+          "text": "Ele subiu no seu ombro e guardou a baga no seu bolso. Isso, para macaco, é casamento.",
+          "options": [
+            {
+              "text": "Vem, Travesso!",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_coaxo_doente": {
+          "text": "O sapo que cura todo mundo ficou doente, e ninguém cura o sapo. Quatro Folhas Lunares resolvem.",
+          "options": [
+            {
+              "text": "Eu consigo.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_sapo_folhas": {
+          "text": "Quatro Folhas Lunares. Ele já escolheu a xícara.",
+          "options": [
+            {
+              "text": "Vou buscar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_sapo_folhas_pronto": {
+          "text": "Trouxe as folhas? A água está no fogo.",
+          "options": [
+            {
+              "text": "Aqui estão.",
+              "goto": "missao_sapo_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Ainda não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_sapo_fim": {
+          "text": "Ouviu esse coaxo? É obrigado. Ou é bom dia. Leve ele com você, que ele gosta de viajar.",
+          "options": [
+            {
+              "text": "Vem, Coaxo!",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
     {"id": "silvestre", "name": "Seu Silvestre", "race": "humano", "role": "motorista", "sheet": "res://assets/viagem/silvestre.png", "appearance": {}, "start": "ola", "return": "ola", "nodes": {"ola": {"text": "Bora, meu patrão! Vai ficar aí olhando?", "options": [{"text": "Até mais.", "goto": ""}]}}}
   ]
 }

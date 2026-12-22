@@ -358,6 +358,7 @@ func _play_viagem() -> void:
 	await _photo("silvestre")
 	_scene()._close_dialogue()
 	_clear_first_region()
+	await _play_pets()
 	await _choose_stop("igarasselva")
 	var time := await _ride("ida")
 	print("OK    primeira viagem em %.1f s" % time)
@@ -408,6 +409,42 @@ func _play_viagem() -> void:
 	_check_area()
 
 
+## Casa dos Companheiros, comandos e pet em campo, com fotos.
+func _play_pets() -> void:
+	var pets := ModuleRegistry.get_module("pets")
+	_check(_scene()._pets.walking(_pid) == "", "pet antes da missão")
+	for species: String in ["caramelo", "frajola", "carijo", "macaco"]:
+		pets.adopt(_pid, species)
+	pets.gain_xp(_pid, "caramelo", 9000)
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places.companheiros)
+	await _wait(0.8)
+	await _photo("casa_fora")
+	_scene().enter_place("companheiros")
+	for tab: String in PetsPanel.TABS:
+		_scene().inventory.show_tab(tab)
+		await _wait(0.3)
+		await _photo("pets_" + tab.to_lower().replace("á", "a"))
+	_scene().inventory.show_tab("Evoluir")
+	_scene().inventory.test()
+	await _wait(0.4)
+	await _photo("pets_testar")
+	_scene().inventory.order("pets.wear", {"pet": "caramelo", "item": "chapeu_palha"}, "")
+	_check(pets.entry(_pid, "caramelo").wear == "chapeu_palha", "o chapéu não ficou")
+	_scene().inventory.close()
+	await _wait(0.2)
+	_scene().open_pet_commands()
+	await _wait(0.3)
+	await _photo("pets_comandos")
+	_scene().inventory._send("pets.special", {})
+	await _wait(0.4)
+	_check(pets.out[_pid].rest > 0.0, "o especial não saiu")
+	await _photo("pets_especial")
+	_scene()._cuddle()
+	await _wait(0.5)
+	await _photo("pets_carinho")
+	print("OK    pets")
+
+
 func _play_viagem_anfitriao() -> void:
 	_scene().create_campaign()
 	await _settled("nova aventura")
@@ -419,6 +456,8 @@ func _play_viagem_anfitriao() -> void:
 	await _settled("vila")
 	await _until(func() -> bool: return _world.player_ids().size() == 2 and not _world.waiting(), "amigo entrou no mundo")
 	_scene().inventory.choose("lutador")
+	for pid: String in _world.player_ids():
+		ModuleRegistry.get_module("pets").adopt(pid, "frajola")
 	var friend: String = _world.player_ids().filter(func(pid: String) -> bool: return pid != _pid)[0]
 	_clear_first_region()
 	await _choose_stop("igarasselva")
@@ -463,6 +502,7 @@ func _play_viagem_amigo() -> void:
 	await _ride("amigo")
 	await _until(_is_playing_in.bind("vila"), "Igarasselva")
 	_check(_world.map.region_id == "igarasselva" and _world.player_ids().size() == 2, "amigo em outro lugar")
+	_check(ModuleRegistry.get_module("pets").out.size() == 2 and _scene()._pet_nodes.size() == 2, "faltam os pets da dupla")
 	_check_area()
 	await _until(_is_in_lobby, "sala fechada")
 

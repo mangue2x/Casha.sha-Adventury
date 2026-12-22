@@ -3,6 +3,7 @@
 Primeira etapa da expansão V2 (mundo, transporte e companheiros), feita em 22/12/2026 sobre a v0.92.0.
 A segunda etapa saiu na v0.95.0: terminal, viagem e a vila de Igarasselva (seção 7).
 A terceira saiu na v0.96.0: descoberta das regiões e mapa-múndi (seção 8).
+A quarta saiu na v0.97.0: pets e Casa dos Companheiros (seção 9).
 Mostra o que já existe em cada ambiente, o que falta e o que precisa de resposta antes de construir.
 
 Fontes: GDD V1.2 (seções 7 e 16), `data/regions.json`, `data/places.json`, `data/expeditions.json`, `data/loading.json` e o código.
@@ -66,14 +67,15 @@ Os materiais das regiões fechadas têm `available: false`. Eles passam a cair q
 
 | Pedido | Situação |
 |---|---|
-| Chegada, área segura e moradores | ✅ praça, sete moradores, campo de treino |
+| Chegada, área segura e moradores | ✅ praça, oito moradores, campo de treino |
 | Estabelecimentos | ✅ ferraria, laboratório, armazém e cabana de pesca; 🔨 mercado, ainda fechado |
 | Exploração, criaturas e recursos | ✅ arredores, com 12 criaturas e 16 pontos de coleta |
 | Missões | ✅ dez missões |
 | Masmorras | ✅ Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, todas de uma estrela |
 | Torres de Artur Ludgreen, Nobre e Piratobas | 🔨 estão de pé, trancadas; a missão Bom Dia, Vila passa pelas três portas |
 | Terminal | ✅ |
-| Casa dos Companheiros e arcade | ⬜ |
+| Casa dos Companheiros | ✅ |
+| Arcade | ⬜ |
 | Passagens secretas, eventos e segredos colecionáveis | ⬜ |
 | Banco | 🔨 um, só de enfeite |
 
@@ -112,7 +114,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 1. **Levantamento**: este documento.
 2. **Terminal e viagem**: Terminal Pelopedas Silvestre na Vila Inicial, Seu Silvestre, o Expresso Silvestre, escolha de destino, animação da viagem e viagem em grupo. A linha chega a Igarasselva. ✅ v0.95.0
 3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino. ✅ v0.96.0
-4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada.
+4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada. ✅ v0.97.0
 5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário.
 6. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
 
@@ -133,3 +135,11 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Desenhos em `assets/mapa/`, feitos por `python tools/sprites/gen_mapa.py`. O mapa grande segue os pontos de `areas`: mudou um ponto, rode de novo.
 - Uma parada nova precisa também de `areas`, de `memory` e do nome dela na lista de mapas grandes do gerador.
 - Falta: música por região, que ainda não existe no projeto.
+
+## 9. Pets
+
+- Regras em `scripts/pets/pets_module.gd`, espécies em `data/pets.json` e números em `data/balance.json`, no bloco `pets`.
+- Vaga: `with_primordial` em `true` deixa pet e Primordial juntos. Em `false`, o pet espera em casa enquanto houver um Primordial.
+- Provisórios, para decidir: descanso (`tired_s`, 45 s), as quatro aparências (`forms`), os acessórios (`accessories`), preço do treino, personalidades, especializações e em que região cada espécie vive (`stop`).
+- Uma espécie nova precisa de uma linha em `pets.json`, da folha em `assets/pets/<id>.png` e de rodar `python tools/sprites/gen_pets.py`, que desenha as outras aparências. Para dar o pet numa missão, use `rewards.pet`.
+- Guerra de Pets: `data/pet_league.json`, com `enabled` em `false`. Só ligue quando os modos existirem.

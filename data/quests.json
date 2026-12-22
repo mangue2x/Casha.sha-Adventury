@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "quests",
   "owner_agent": 8,
-  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional), viajar (stop: parada de routes.json; ready é o texto de quando a estrada já abriu) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. rewards aceita também coins, smith_xp, recipes e rarity.",
+  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional), viajar (stop: parada de routes.json; ready é o texto de quando a estrada já abriu) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. stop, opcional, é a parada em que a missão se resolve, se não for a Vila Inicial. rewards aceita também pet, coins, smith_xp, recipes e rarity.",
   "entries": [
     {
       "id": "boas_vindas",
@@ -241,6 +241,150 @@
         "reputation": 3
       },
       "memory": "A peixada deu para a rua inteira. Seu Toin repetiu três vezes."
+    },
+    {
+      "id": "faro_perdido",
+      "name": "Faro Perdido",
+      "type": "secundaria",
+      "giver": "nalva",
+      "requires": "boas_vindas",
+      "steps": [
+        {
+          "id": "faro_slimes",
+          "kind": "derrotar",
+          "target": "slime",
+          "amount": 3,
+          "text": "Afaste 3 slimes dos arredores para o Caramelo perder o medo."
+        },
+        {
+          "id": "faro_volta",
+          "kind": "falar",
+          "text": "Conte a Nalva que a estrada está calma."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "raiz_carmim": 2
+        },
+        "reputation": 2,
+        "pet": "caramelo"
+      },
+      "memory": "Caramelo saiu de trás da Nalva e nunca mais saiu do seu lado."
+    },
+    {
+      "id": "sete_peixes",
+      "name": "Sete Vidas, Dois Peixes",
+      "type": "secundaria",
+      "giver": "nalva",
+      "requires": "faro_perdido",
+      "steps": [
+        {
+          "id": "frajola_peixes",
+          "kind": "pescar",
+          "amount": 2,
+          "text": "Pesque 2 peixes no lago para atrair o Frajola."
+        },
+        {
+          "id": "frajola_volta",
+          "kind": "falar",
+          "text": "Volte à Nalva com cheiro de peixe."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "concha_azul": 2
+        },
+        "reputation": 2,
+        "pet": "frajola"
+      },
+      "memory": "Frajola fingiu que não ligava. Depois dormiu no seu pé."
+    },
+    {
+      "id": "milho_faisca",
+      "name": "Milho que Dá Choque",
+      "type": "secundaria",
+      "giver": "nalva",
+      "requires": "sete_peixes",
+      "steps": [
+        {
+          "id": "carijo_sementes",
+          "kind": "entregar",
+          "item": "semente_faisca",
+          "amount": 3,
+          "text": "Leve 3 Sementes Faísca para a Carijó."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "flor_dourada": 2
+        },
+        "reputation": 2,
+        "pet": "carijo"
+      },
+      "memory": "Carijó comeu três sementes elétricas e botou um ovo morno."
+    },
+    {
+      "id": "banana_sumida",
+      "name": "A Banana Sumida",
+      "type": "secundaria",
+      "giver": "jurema",
+      "requires": "passagem",
+      "steps": [
+        {
+          "id": "macaco_trilha",
+          "kind": "visitar",
+          "targets": [
+            "trilha_igarasselva"
+          ],
+          "text": "Procure pegadas no arco da trilha de Igarasselva."
+        },
+        {
+          "id": "macaco_bagas",
+          "kind": "entregar",
+          "item": "baga_noturna",
+          "amount": 3,
+          "text": "Leve 3 Bagas Noturnas para a Jurema atrair o macaquinho."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "folha_lunar": 2
+        },
+        "reputation": 2,
+        "pet": "macaco"
+      },
+      "memory": "O macaquinho devolveu a banana. Mordida, mas devolveu.",
+      "stop": "igarasselva"
+    },
+    {
+      "id": "coaxo_doente",
+      "name": "Quem Cura o Curandeiro",
+      "type": "secundaria",
+      "giver": "jurema",
+      "requires": "banana_sumida",
+      "steps": [
+        {
+          "id": "sapo_folhas",
+          "kind": "entregar",
+          "item": "folha_lunar",
+          "amount": 4,
+          "text": "Leve 4 Folhas Lunares para o sapo da Jurema."
+        }
+      ],
+      "rewards": {
+        "xp": 60,
+        "items": {
+          "cristal_violeta": 1
+        },
+        "reputation": 2,
+        "pet": "sapo"
+      },
+      "memory": "O sapo sarou com chá de folha e agora receita chá para todo mundo.",
+      "stop": "igarasselva"
     },
     {
       "id": "primeira_forja",

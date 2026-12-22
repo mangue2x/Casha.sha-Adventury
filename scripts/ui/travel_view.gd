@@ -68,7 +68,11 @@ static func create(trip: Dictionary, player_id: String) -> TravelView:
 			pet = Sprite2D.new()
 			pet.texture = load("res://assets/primordiais/%s.png" % species)
 			pet.hframes = 7
-		v._riders.append({"body": body, "pet": pet})
+		var pets := ModuleRegistry.get_module("pets")
+		var animal: PetView = null
+		if pets.walking(pid) != "":
+			animal = PetView.create(pets.walking(pid), pets.entry(pid, pets.walking(pid)), null)
+		v._riders.append({"body": body, "pet": pet, "animal": animal})
 	return v
 
 
@@ -90,7 +94,7 @@ func _ready() -> void:
 	add_child(_driver)
 	_driver.play("chamar")
 	for r in _riders:
-		for node: Node2D in [r.pet, r.body]:
+		for node: Node2D in [r.pet, r.animal, r.body]:
 			if node != null:
 				node.scale = Vector2.ONE * ZOOM
 				add_child(node)
@@ -213,6 +217,12 @@ func _place() -> void:
 			pet.visible = body.visible
 			pet.position = body.position + Vector2(-34.0 if boarding else 34.0, 6)
 			pet.frame = int(_time * 6) % 4
+		var animal: PetView = _riders[i].animal
+		if animal != null:
+			animal.visible = body.visible
+			animal.position = body.position + Vector2(-66.0 if boarding else 66.0, 12)
+			animal.flip_h = leaving
+			animal.pose(1, _time)
 	_speech.visible = _driver.visible
 	_speech.size = Vector2(_speech.get_minimum_size().x + 8.0, 12)
 	_speech.position = (_driver.position + Vector2(-_speech.size.x / 2.0, -66)).clamp(Vector2(8, 8), size - _speech.size - Vector2(8, 8)).floor()

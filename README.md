@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.96.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.97.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -56,6 +56,8 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Evoluir Habilidades | Seta ao lado das poções | H | |
+| Comandos do pet | Pata no alto da tela | C | |
+| Habilidade do pet | Pata, depois Habilidade | V | |
 | Mapa | Tocar no minimapa | M | |
 | Menu e voltar | Menu, ou Voltar no Android | Esc | Start |
 
@@ -151,7 +153,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.96.0 são 352 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.97.0 são 368 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -171,6 +173,7 @@ scripts/shops/         venda e cozinha
 scripts/forge/         ferraria: donos das armas, ofício e fusão
 scripts/combat/        combate, poderes, bênçãos e especializações
 scripts/companions/    Primordiais
+scripts/pets/          Pets e a base da Guerra de Pets
 scripts/quests/        missões e diálogos
 scripts/ui/            telas, controles e desenho dos personagens
 scripts/save/          campanhas e salvamento

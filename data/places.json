@@ -141,9 +141,10 @@
       "art": "casa",
       "text": "Alguém ronca tão alto que a janela treme. Melhor não acordar."
     },
+    {"id": "companheiros", "name": "Casa dos Companheiros", "kind": "companheiros", "cell": [32, 12], "size": [6, 4], "solid": [0, 0, 6, 4], "door": 2, "art": "companheiros", "text": "Tem um cartaz com uma pata na porta."},
     {"id": "terminal", "name": "Terminal Pelopedas Silvestre", "kind": "terminal", "cell": [14, 19], "size": [7, 6], "solid": [0, 2, 6, 4], "door": 3, "art": "viagem/terminal", "text": "O quadro de destinos está aceso."},
     {"id": "terminal_igarasselva", "name": "Terminal Pelopedas Silvestre", "kind": "terminal", "cell": [4, 3], "size": [6, 6], "solid": [0, 2, 6, 4], "door": 2, "art": "", "text": "O quadro de destinos está aceso.", "region": "igarasselva"},
-    {"id": "companheiros_igarasselva", "name": "Casa dos Companheiros", "kind": "companheiros", "cell": [21, 3], "size": [6, 6], "solid": [0, 2, 6, 4], "door": 2, "art": "", "text": "Tem um cartaz com uma pata: a Casa dos Companheiros abre em breve.", "region": "igarasselva"},
+    {"id": "companheiros_igarasselva", "name": "Casa dos Companheiros", "kind": "companheiros", "cell": [21, 3], "size": [6, 6], "solid": [0, 2, 6, 4], "door": 2, "art": "", "text": "Tem um cartaz com uma pata na porta.", "region": "igarasselva"},
     {"id": "feira_igarasselva", "name": "Feira de Igarasselva", "kind": "feira", "cell": [17, 12], "size": [6, 6], "solid": [0, 2, 6, 4], "door": 3, "art": "", "text": "As frutas já chegaram, os feirantes ainda não. A feira abre em breve.", "region": "igarasselva"},
     {"id": "arcade_igarasselva", "name": "Arcade", "kind": "arcade", "cell": [4, 13], "size": [6, 5], "solid": [0, 1, 6, 4], "door": 2, "art": "", "text": "As máquinas estão ligadas, mas a porta está trancada. O arcade abre em breve.", "region": "igarasselva"},
     {"id": "trilha_igarasselva", "name": "Trilha da mata", "kind": "trilha", "cell": [15, 2], "size": [2, 3], "solid": [0, 0, 2, 3], "door": 0, "art": "", "text": "Zeros e uns piscam no arco de pedra. A trilha até a masmorra ainda está fechada.", "region": "igarasselva"}

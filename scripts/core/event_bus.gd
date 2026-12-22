@@ -56,6 +56,7 @@ signal forge_used(player_id: String)
 
 # --- Primordiais (emissor: Módulo 07)
 signal companion_bonded(player_id: String, species_id: String)
+signal pet_adopted(player_id: String, species_id: String)
 
 # --- Quests / narrativa (emissor: Módulo 08)
 signal quest_updated(quest_id: String, state: String)

@@ -240,6 +240,9 @@ func _reward(player_id: String, quest: Dictionary) -> void:
 		_alchemy().add_item(player_id, item, int(quest.rewards.items[item]))
 	_add_reputation(player_id, int(quest.rewards.reputation))
 	_forge().reward(player_id, quest.rewards)
+	if quest.rewards.has("pet"):
+		_pets().adopt(player_id, quest.rewards.pet)
+	_pets().gain_affinity(player_id, _pets().walking(player_id), int(_pets().rules().affinity.quest))
 	var memory := {"id": quest.id, "text": quest.memory}
 	_character().sheet(player_id).journal.memories.append(memory)
 	EventBus.memory_recorded.emit(quest.id)
@@ -398,6 +401,10 @@ func _world() -> GameModule:
 	return ModuleRegistry.get_module("world")
 
 
+func _pets() -> GameModule:
+	return ModuleRegistry.get_module("pets")
+
+
 func _transport() -> GameModule:
 	return ModuleRegistry.get_module("transport")
 
@@ -439,6 +446,8 @@ func self_test() -> PackedStringArray:
 				for target: String in step.targets:
 					if not DataRegistry.has_def("places" if step.kind == "visitar" else "npcs", target):
 						errs.append("missão %s com alvo inexistente: %s" % [quest.id, target])
+			if quest.rewards.has("pet") and not DataRegistry.has_def("pets", quest.rewards.pet):
+				errs.append("missão %s com pet inexistente" % quest.id)
 			if step.kind == "viajar" and not DataRegistry.has_def("routes", step.stop):
 				errs.append("missão %s com parada inexistente" % quest.id)
 			if step.kind == "derrotar" and not DataRegistry.has_def("enemies", step.target):

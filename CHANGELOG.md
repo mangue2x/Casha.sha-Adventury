@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.97.0 — Pets e Casa dos Companheiros
+
+- Pets acompanham o jogador numa vaga própria, separada da do Primordial, e ajudam menos do que ele.
+- Cinco já podem ser encontrados: Cachorro Caramelo, Gato Frajola e Galinha Carijó, com a Nalva, na Vila Inicial; Macaquinho Travesso e Sapo Curandeiro, com a Jurema, em Igarasselva. As outras 15 espécies aparecem no álbum, para as próximas regiões.
+- Cada pet tem nível até 30, vida, ataque, defesa, velocidade, personalidade, afinidade, passiva, ataque e especial. Sem vida, ele cansa, descansa 45 segundos e volta. Nunca se perde.
+- Comandos no botão Pet (tecla C): Seguir, Ficar, Atacar alvo, Proteger, Recuar e Habilidade. A tecla V usa a habilidade direto.
+- Casa dos Companheiros aberta nas duas vilas: trocar, renomear, vestir, treinar, especializar, testar a habilidade, escolher a aparência e ver o álbum.
+- Quatro aparências por pet (níveis 1, 5, 15 e 30) e cinco acessórios.
+- Carinho no pet, perto dele na vila, aumenta a afinidade a cada 5 minutos.
+- Os pets sobem no ônibus e aparecem para o amigo na dupla.
+- Guerra de Pets preparada e desligada: equipe de até três, modos, elementos e balanço próprio em `data/pet_league.json`.
+- `PROTOCOL_VERSION` 16: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números, a distribuição por região e os nomes de Nalva e Jurema são provisórios. O Caranguejo Dourado ainda não tem desenho. A casa maior fica para Woodlist, e o faro ainda não acha passagens secretas, porque elas não existem.
+
 ## v0.96.0 — Descoberta das regiões e mapa-múndi
 
 - O mapa (tecla M ou toque no minimapa) ganhou três abas: Local, Ilha e Mundo.

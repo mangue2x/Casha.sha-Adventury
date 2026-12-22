@@ -18,6 +18,7 @@ const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso"}
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
 const GIVER_AREA := "vila"
+const HOME := "vila_inicial"  # parada das missões sem o campo stop
 
 
 ## Lugares descobertos e, por último, os marcadores de missão do jogador.
@@ -102,8 +103,14 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 	var world := _mod("world")
 	var map: VillageMap = world.map
 	var area := _quest_area(entry, player_id)
-	if map is IslandMap:  # as missões de hoje são todas da Vila Inicial: o caminho é o ônibus
+	var home := str(quest.get("stop", HOME))
+	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"]
+	if map is IslandMap and (home != map.region_id or not local):  # o caminho é o ônibus
 		return _terminal_cells(map)
+	if map is not IslandMap and home != HOME and local:
+		if map.area == "vila":
+			return _terminal_cells(map)
+		area = "vila"
 	if area != map.area:
 		var next := next_area(map.area, area)
 		return map.exits.keys().filter(func(id: String) -> bool: return world.EXIT_AREAS.get(id, id) == next) \
@@ -136,7 +143,11 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 
 ## Parada do mapa-múndi em que a missão continua.
 static func quest_stop(entry: Dictionary) -> String:
-	return entry.step.stop if entry.step.get("kind", "") == "viajar" else "vila_inicial"
+	if entry.step.get("kind", "") == "viajar":
+		return entry.step.stop
+	if entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"]:
+		return str(DataRegistry.get_def("quests", entry.quest).get("stop", HOME))
+	return HOME
 
 
 ## Lugar do mapa da ilha em que a missão continua.

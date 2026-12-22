@@ -350,7 +350,7 @@ func speed_pct(pid: String) -> float:
 	if not _players.has(pid):
 		return 0.0
 	return float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
-		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid)
+		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid) + _pets().speed_pct(pid)
 
 
 ## Multiplicador do dano causado: linhagem, tipo de arma e Fúria Interior.
@@ -372,7 +372,7 @@ func _stats(pid: String) -> Dictionary:
 	if not p.is_empty():
 		stats.defense *= 1.0 + _powers.mod(p, "defense_pct") / 100.0
 	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid)) \
-		+ float(weapon(pid).get("guard", 0.0))
+		+ float(weapon(pid).get("guard", 0.0)) + _pets().defense(pid)
 	stats.max_shield = 0 if perks.shield_lost(pid) else stats.max_shield + 2 * int(specs.mod(pid, "shield"))
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + float(mods.get("crit_pct", 0.0)))
 	# Movimento acima do teto vira crítico: 1% a cada 10%.
@@ -804,6 +804,11 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	if _world().is_dodging(pid):
 		specs.count(pid, "esquivar")
 		perks.dodged_hit(pid)
+		events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
+		return
+	var luck: float = _pets().dodge_pct(pid)
+	if luck > 0.0 and rng.randf() * 100.0 < luck:
+		p.grace = safe
 		events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	if _powers.mod(p, "immune") > 0.0:
@@ -1468,6 +1473,10 @@ func _alchemy_rules() -> Dictionary:
 
 func _alchemy() -> GameModule:
 	return ModuleRegistry.get_module("alchemy")
+
+
+func _pets() -> GameModule:
+	return ModuleRegistry.get_module("pets")
 
 
 func _forge() -> GameModule:

@@ -124,6 +124,9 @@ var _toast: Label
 var _toast_left := 0.0
 var _plants: Dictionary = {}  # célula -> Sprite2D
 var _companions: GameModule = ModuleRegistry.get_module("companions")
+var _pets: GameModule = ModuleRegistry.get_module("pets")
+var _pet_nodes: Dictionary = {}  # player_id -> PetView
+var _pet_pad: TouchScreenButton
 var _quests: GameModule = ModuleRegistry.get_module("quests")
 var _network: GameModule = ModuleRegistry.get_module("network")
 var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
@@ -349,6 +352,7 @@ func _process(delta: float) -> void:
 	_fishing.tick(delta)
 	_combat.tick(delta)
 	_companions.tick(delta)
+	_pets.tick(delta)
 	_transport.tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
@@ -412,6 +416,10 @@ func _process(delta: float) -> void:
 		open_inventory()
 	elif Input.is_action_just_pressed("skills"):
 		open_skills()
+	elif Input.is_action_just_pressed("pet_commands"):
+		open_pet_commands()
+	elif Input.is_action_just_pressed("pet_special"):
+		use_pet_special()
 	elif Input.is_action_just_pressed("interact"):
 		interact()
 
@@ -440,6 +448,8 @@ func interact() -> void:
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
 			enter_place(target.place)
+		"carinho":
+			_cuddle()
 		"treino":
 			_hit_dummy(target.dummy)
 		"trocar":
@@ -469,6 +479,27 @@ func interact() -> void:
 				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
 					if r.ok:
 						_show_dialogue(r.changes))
+
+
+func open_pet_commands() -> void:
+	if _pets.walking(_pid) == "":
+		toast("Nenhum pet está com você.")
+		return
+	var panel := PetCommands.new()
+	panel.said.connect(toast)
+	_open_page(panel)
+
+
+func use_pet_special() -> void:
+	GameSession.request("pets.special", {}, func(r: Dictionary) -> void:
+		if not r.ok:
+			toast(PetCommands.ERRORS.get(r.error, "Não deu certo.")))
+
+
+func _cuddle() -> void:
+	GameSession.request("pets.cuddle", {}, func(r: Dictionary) -> void:
+		if r.ok:
+			toast("%s gostou!\nAfinidade maior." % r.changes.name if r.changes.fresh else "%s adorou o carinho." % r.changes.name))
 
 
 func _pull_line() -> void:
@@ -610,6 +641,9 @@ func enter_place(id: String) -> void:
 	var place := DataRegistry.get_def("places", id)
 	if place.kind == "terminal":
 		open_terminal()
+		return
+	if place.kind == _pets.PLACE_KIND:
+		_open_page(PetsPanel.new())
 		return
 	if place.kind == "alquimia":
 		open_inventory()
@@ -1093,6 +1127,8 @@ func _target() -> Dictionary:
 	var resource: Dictionary = _alchemy.near_resource(_pid)
 	if not resource.is_empty():
 		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
+	if _pets.can_cuddle(_pid):
+		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
 	return {}
 
 
@@ -1109,6 +1145,7 @@ func _draw_player() -> void:
 		_marker.position = target.pos + Vector2(0, -24)
 	_draw_features()
 	_draw_followers()
+	_draw_pets()
 	for cell: Vector2i in _plants:
 		_plants[cell].visible = _alchemy.is_grown(cell)
 
@@ -1167,6 +1204,22 @@ func _draw_followers() -> void:
 		node.position = f.pos
 		node.flip_h = f.facing_left
 		node.frame = 4 + int(f.since_attack * 10) if f.since_attack < 0.3 else int(_time * 6) % 4
+
+
+func _draw_pets() -> void:
+	for pid: String in _pet_nodes.keys():
+		if _pets.out.get(pid, {}).get("species", "") != _pet_nodes[pid].species:
+			_pet_nodes[pid].queue_free()
+			_pet_nodes.erase(pid)
+	for pid: String in _pets.out:
+		var f: Dictionary = _pets.out[pid]
+		var e: Dictionary = _pets.entry(pid, f.species)
+		if e.is_empty() or not f.has("state"):
+			continue
+		if not _pet_nodes.has(pid):
+			_pet_nodes[pid] = PetView.create(f.species, e, _objects)
+		_pet_nodes[pid].set_meta("life", f.hp / maxf(1.0, f.max_hp))
+		_pet_nodes[pid].refresh(f, e, _time)
 
 
 ## Chão de pedra sobre fundo escuro, com parede em volta de tudo que é pisável.
@@ -1299,6 +1352,7 @@ func _build_objects() -> void:
 		_portals.append(portal)
 	_features.clear()
 	_follower_nodes.clear()
+	_pet_nodes.clear()
 	_gates.clear()
 	if _world.map is DungeonMap:
 		for room in (_world.map as DungeonMap).rooms:
@@ -1563,6 +1617,13 @@ func _build_hud() -> void:
 	bag_icon.texture = load("res://assets/ui/icone_inventario.png")
 	bag_icon.position = Vector2(12, 12)
 	_bag.add_child(bag_icon)
+	_pet_pad = _touch_button("atalho", "pet_commands", "Pet")
+	_pet_pad.scale = Vector2(1.5, 1.5)
+	_pet_pad.get_child(0).position = Vector2(-12, 24)
+	var paw := Sprite2D.new()
+	paw.texture = load("res://assets/pets/pata.png")
+	paw.position = Vector2(12, 12)
+	_pet_pad.add_child(paw)
 	_menu_pad = _touch_button("toque_menu", "menu", "Menu")
 	_menu_pad.scale = Vector2(1.25, 1.25)
 	_skills = _touch_button("atalho", "skills", "")
@@ -1634,6 +1695,13 @@ func _draw_hud() -> void:
 	var species: String = _companions.active(_pid)
 	if species != "":
 		lines.append("%s Nv %d" % [DataRegistry.get_def("companions", species).name, int(_companions.bonded(_pid, species).level)])
+	var mine: Dictionary = _pets.out.get(_pid, {})
+	_pet_pad.visible = not mine.is_empty()
+	if not mine.is_empty():
+		var pet: Dictionary = _pets.entry(_pid, mine.species)
+		if not pet.is_empty():
+			lines.append("%s Nv %d%s" % [pet.name, int(pet.level), ", descansando %ds" % ceili(mine.tired) if mine.tired > 0.0 else ""])
+		(_pet_pad.get_child(0) as Label).text = "%ds" % ceili(mine.rest) if mine.rest > 0.0 else "Pet"
 	var active: bool = p.get("power", "") != ""
 	var rest: float = p.get("power_rest", 0.0)
 	(_power.get_child(0) as Label).text = "%ds" % ceili(rest) if rest > 0.0 else "Poder"
@@ -1758,6 +1826,7 @@ func _layout_touch() -> void:
 		_potion_buttons[i].position = Vector2(corner.x - 278 + i * 46, margin.y + 8)
 	_bag.position = Vector2(corner.x - 44, margin.y + 8)
 	_skills.position = Vector2(corner.x - 324, margin.y + 8)
+	_pet_pad.position = Vector2(corner.x - 370, margin.y + 8)
 
 
 ## Aplica as preferências que esta cena desenha. As de som e de tela são do Settings.
