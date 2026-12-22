@@ -25,6 +25,13 @@ const OWN_COLUMNS := {
 }
 
 
+## Folha de um morador: a pronta, em assets/characters/npcs/<id>.png, ou a
+## montada pelas camadas enquanto ela não existe.
+static func npc_sheet(npc_id: String) -> Texture2D:
+	var path := OWN_DIR + "npcs/%s.png" % npc_id
+	return load(path) if ResourceLoader.exists(path) else base_sheet(DataRegistry.get_def("npcs", npc_id))
+
+
 ## Folha própria do personagem, ou null. Personagens de antes da v0.7 guardam a
 ## aparência sorteada e continuam com ela.
 static func own_sheet(identity: Dictionary) -> Texture2D:

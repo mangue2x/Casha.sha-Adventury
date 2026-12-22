@@ -12,6 +12,7 @@ const MAX_DT := 0.1
 const MAX_STEP := 4.0        # maior avanço por checagem, para não atravessar paredes
 const BODY := Vector2(5, 3)  # metade da caixa de colisão, nos pés
 const TALK_RANGE := 30.0
+const DOOR_RANGE := 20.0
 const SAFE_CHECKPOINT := "vila"
 ## Saídas que levam a um lugar com outro nome.
 const EXIT_AREAS := {"atalho": "arredores"}
@@ -27,7 +28,7 @@ func _init() -> void:
 	id = "world"
 	agent = 4
 	title = "Mundo procedural"
-	version = "0.15.0"
+	version = "0.16.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -80,7 +81,7 @@ func add_actor(player_id: String) -> void:
 	var saved: Dictionary = sheet.get("location", {})
 	if map.area == SAFE_CHECKPOINT and saved.get("region_id", "") == map.region_id and saved.get("checkpoint_id", "") == SAFE_CHECKPOINT:
 		var point := Vector2(float(saved.position[0]), float(saved.position[1]))
-		if point.is_finite() and _fits(point):
+		if point.is_finite() and _fits(point) and map.reachable_from(map.spawn).has(VillageMap.cell_of(point)):
 			pos = point
 	var stats: Dictionary = _character().stats(player_id)
 	_actors[player_id] = {
@@ -179,6 +180,19 @@ func tick(delta: float) -> void:
 
 func is_near_npc(player_id: String, npc_id: String) -> bool:
 	return map != null and map.npcs.has(npc_id) and _is_near(player_id, map.npcs[npc_id])
+
+
+## Porta de estabelecimento mais próxima do jogador, ou "".
+func near_place(player_id: String) -> String:
+	var best := ""
+	var best_distance := DOOR_RANGE
+	if map != null and _actors.has(player_id):
+		for id: String in map.places:
+			var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(map.places[id]))
+			if distance <= best_distance:
+				best = id
+				best_distance = distance
+	return best
 
 
 ## Saída ao alcance do jogador ("salao", "arredores", "vila") ou "".

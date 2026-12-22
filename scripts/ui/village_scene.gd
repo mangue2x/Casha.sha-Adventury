@@ -20,6 +20,17 @@ const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty"
 	"too_many_effects": "Só dois elixires por vez."}
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const RARITY_COLORS := {"comum": Color("f4e7c9"), "raro": Color("6fb7ee"), "epico": Color("b98cff"), "lendario": Color("ffcb54")}
+const VILLAGE_ART := "res://assets/vila/%s.png"
+const LAKE := preload("res://assets/vila/pesca/lago.png")
+## Peças com mais de um quadro: [quadros, quadros por segundo]. Sem velocidade, o
+## quadro é escolhido pelo mapa.
+const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], "detalhes": [7, 0], "cerca": [4, 0],
+	"horta": [4, 0], "boneco_treino": [2, 0], "pesca/plantas_lago": [4, 0]}
+## Fumaça das chaminés, a partir do canto superior esquerdo da construção.
+const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
+const DUMMY_RANGE := 26.0
+const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
+const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
@@ -42,6 +53,13 @@ var _recover_button: Button
 var _leaving := false
 var _camera := Camera2D.new()
 var _portals: Array[Sprite2D] = []
+var _drawn_exits := 0
+var _animated: Array[Array] = []  # [Sprite2D, quadros, quadros por segundo]
+var _buildings: Array[Sprite2D] = []
+var _dummies: Dictionary = {}     # Sprite2D -> segundos do golpe
+var _sparks: Sprite2D
+var _fish: Sprite2D
+var _fish_runs: Array[Array] = []  # trechos de água livre: [célula, comprimento]
 var _hud := CanvasLayer.new()
 var _stick := TouchStick.new()
 var _touch := Node2D.new()
@@ -87,8 +105,6 @@ func _ready() -> void:
 	_camera.zoom = Vector2(2, 2)
 	_camera.limit_left = 0
 	_camera.limit_top = 0
-	_camera.limit_right = VillageMap.SIZE.x * VillageMap.TILE
-	_camera.limit_bottom = VillageMap.SIZE.y * VillageMap.TILE
 	add_child(_camera)
 	_camera.make_current()
 	_build_stage()
@@ -105,6 +121,9 @@ func _build_stage() -> void:
 	if _stage != null:
 		_stage.free()
 	_drawn_map = _world.map
+	_drawn_exits = _world.map.exits.size()
+	_camera.limit_right = _world.map.size.x * VillageMap.TILE
+	_camera.limit_bottom = _world.map.size.y * VillageMap.TILE
 	_stage = Node2D.new()
 	add_child(_stage)
 	_build_ground()
@@ -149,11 +168,12 @@ func _process(delta: float) -> void:
 	if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
 		return_to_lobby()
 		return
-	if _world.map != _drawn_map or _world.map.exits.size() != _portals.size():
+	if _world.map != _drawn_map or _world.map.exits.size() != _drawn_exits:
 		_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 		_build_stage()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % 4
+	_animate_village(delta)
 	_view.refresh(delta)
 	_draw_player()
 	_draw_hud()
@@ -207,6 +227,10 @@ func interact() -> void:
 					toast("%s agora anda com você!" % DataRegistry.get_def("companions", r.changes.species).name))
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
+		"porta":
+			enter_place(target.place)
+		"treino":
+			_hit_dummy(target.dummy)
 		"coleta":
 			GameSession.request("alchemy.gather", {}, func(r: Dictionary) -> void:
 				if r.ok:
@@ -220,6 +244,23 @@ func interact() -> void:
 				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
 					if r.ok:
 						_show_dialogue(r.changes))
+
+
+## Porta de um estabelecimento. O laboratório já abre a bancada de poções; os
+## outros balcões chegam com cada oficina.
+func enter_place(id: String) -> void:
+	var place := DataRegistry.get_def("places", id)
+	if place.kind == "alquimia":
+		open_inventory()
+		return
+	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
+
+
+## Só efeito visual: o boneco balança e o golpe da arma equipada aparece.
+func _hit_dummy(dummy: Sprite2D) -> void:
+	_dummies[dummy] = 0.35
+	var w: Dictionary = _combat.weapon(_pid)
+	toast("%s: dano %s, um golpe a cada %s s" % [w.name, w.damage, w.interval])
 
 
 ## Levantar um aliado: vale enquanto o botão ficar apertado.
@@ -400,9 +441,17 @@ func _target() -> Dictionary:
 	var ally: String = _combat.downed_ally(_pid)
 	if ally != "":
 		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
+	var place: String = _world.near_place(_pid)
+	var best := INF if place == "" else me.distance_to(VillageMap.center_of(_world.map.places[place]))
+	var found := {} if place == "" else {"id": "porta", "place": place, "label": DataRegistry.get_def("places", place).name}
 	for npc: String in _world.map.npcs:
-		if _world.is_near_npc(_pid, npc):
-			return {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+		var distance := me.distance_to(VillageMap.center_of(_world.map.npcs[npc]))
+		if _world.is_near_npc(_pid, npc) and distance < best:
+			best = distance
+			found = {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+	if not found.is_empty():
+		return found
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": EXIT_LABELS[exit]}
@@ -415,6 +464,9 @@ func _target() -> Dictionary:
 		"primordial":
 			if _quests.species_to_bond(_pid) == feature.species:
 				return {"id": "primordial", "label": "Oferecer cuscuz a " + str(DataRegistry.get_def("companions", feature.species).name)}
+	for dummy: Sprite2D in _dummies:
+		if me.distance_to(dummy.position + Vector2(8, -8)) <= DUMMY_RANGE:
+			return {"id": "treino", "dummy": dummy, "label": "Treinar no boneco"}
 	var resource: Dictionary = _alchemy.near_resource(_pid)
 	if not resource.is_empty():
 		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
@@ -498,7 +550,7 @@ func _draw_followers() -> void:
 func _build_dungeon_ground(tiles: TileSet) -> void:
 	var back := ColorRect.new()
 	back.color = Color("120d1c")
-	back.size = Vector2(VillageMap.SIZE * VillageMap.TILE)
+	back.size = Vector2(_world.map.size * VillageMap.TILE)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(back)
 	var walls := {}
@@ -529,14 +581,24 @@ func _build_ground() -> void:
 		_build_dungeon_ground(tiles)
 		return
 	var all := {}
-	for y in VillageMap.SIZE.y:
-		for x in VillageMap.SIZE.x:
+	for y: int in _world.map.size.y:
+		for x: int in _world.map.size.x:
 			all[Vector2i(x, y)] = true
 	_add_layer(tiles, "grama", all, true)
 	_add_layer(tiles, "areia", _world.map.shore)
 	_add_layer(tiles, "terra", _world.map.paths)
-	_add_layer(tiles, "agua", _world.map.water)
+	_add_layer(_lake_tiles(tiles) if _world.map.area == "vila" else tiles, "agua", _world.map.water)
 	_add_layer(tiles, "pedra", _world.map.plaza)
+	for prop: Dictionary in _world.map.props:
+		if prop.flat:
+			_add_piece(prop.art, prop.cell, prop.size, prop.frame, _stage)
+
+
+## O lago da vila é de água doce em todas as regiões, mesmo onde a água é lava.
+func _lake_tiles(tiles: TileSet) -> TileSet:
+	var own: TileSet = tiles.duplicate(true)
+	(own.get_source(TERRAIN.agua) as TileSetAtlasSource).texture = LAKE
+	return own
 
 
 func _add_layer(tiles: TileSet, terrain: String, cells: Dictionary, solid := false) -> void:
@@ -566,12 +628,19 @@ func _build_objects() -> void:
 	_objects.y_sort_enabled = true
 	_stage.add_child(_objects)
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
-	for corner: Vector2i in _world.map.houses:
-		_add_prop(load(folder + "casa.png"), corner, 3)
-	for corner: Vector2i in _world.map.trees:
-		_add_prop(load(folder + "arvore.png"), corner, 2)
+	_animated.clear()
+	_buildings.clear()
+	_dummies.clear()
+	for i: int in _world.map.houses.size():
+		_buildings.append(_add_prop(_variant(folder + "casa", i), _world.map.houses[i], Vector2i(3, 3)))
+	for i: int in _world.map.trees.size():
+		_add_prop(_variant(folder + "arvore", i), _world.map.trees[i], Vector2i(2, 2))
+	_build_village()
 	_portals.clear()
-	for cell: Vector2i in _world.map.exits.values():
+	for exit: String in _world.map.exits:
+		if exit == "arredores" and _world.map.area == "vila":
+			continue  # a saída da vila é o portão de madeira
+		var cell: Vector2i = _world.map.exits[exit]
 		var portal := Sprite2D.new()
 		portal.texture = PORTAL
 		portal.hframes = 4
@@ -597,7 +666,7 @@ func _build_objects() -> void:
 		_plants[cell] = plant
 	for npc_id: String in _world.map.npcs:
 		var npc := AnimatedSprite2D.new()
-		npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(DataRegistry.get_def("npcs", npc_id)))
+		npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(npc_id))
 		npc.offset = Vector2(0, -6)
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)
@@ -612,13 +681,117 @@ func _build_objects() -> void:
 
 
 ## A base do sprite fica na posição do nó, que é o que ordena a profundidade.
-func _add_prop(texture: Texture2D, corner: Vector2i, cells: int) -> void:
+func _add_prop(texture: Texture2D, corner: Vector2i, cells: Vector2i, parent: Node = _objects) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = texture
 	s.centered = false
-	s.offset = Vector2(0, -cells * VillageMap.TILE)
-	s.position = Vector2(corner.x, corner.y + cells) * VillageMap.TILE
+	s.offset = Vector2(0, -texture.get_height())
+	s.position = Vector2(corner.x, corner.y + cells.y) * VillageMap.TILE
+	parent.add_child(s)
+	return s
+
+
+## Alterna com o segundo desenho da região (casa_2, arvore_2) quando ele existe.
+func _variant(path: String, i: int) -> Texture2D:
+	return load(path + ("_2.png" if i % 2 == 1 and ResourceLoader.exists(path + "_2.png") else ".png"))
+
+
+func _add_piece(art: String, corner: Vector2i, cells: Vector2i, frame: int, parent: Node) -> Sprite2D:
+	var s := _add_prop(load(VILLAGE_ART % art), corner, cells, parent)
+	var sheet: Array = SHEETS.get(art, [1, 0])
+	s.hframes = sheet[0]
+	s.frame = frame
+	if sheet[1] > 0:
+		_animated.append([s, sheet[0], sheet[1]])
+	return s
+
+
+## Estabelecimentos, peças avulsas e os efeitos que dão vida à vila.
+func _build_village() -> void:
+	_sparks = null
+	_fish = null
+	for id: String in _world.map.places:
+		var place := DataRegistry.get_def("places", id)
+		if place.art == "casa":
+			continue
+		var corner := VillageMap.to_cell(place.cell)
+		_buildings.append(_add_piece(place.art, corner, VillageMap.to_cell(place.size), 0, _objects))
+		if SMOKE.has(id):
+			var smoke := _loose("fumaca_chamine", 4)
+			smoke.position = Vector2(corner * VillageMap.TILE) + SMOKE[id]
+			smoke.z_index = 1
+			_animated.append([smoke, 4, 5])
+	for prop: Dictionary in _world.map.props:
+		if prop.flat:
+			continue
+		var s := _add_piece(prop.art, prop.cell, prop.size, prop.frame, _objects)
+		if prop.art == "boneco_treino":
+			_dummies[s] = 0.0
+		elif prop.art == "bigorna":
+			_sparks = _loose("faiscas", 4)
+			_sparks.position = s.position + Vector2(8, -14)
+			_sparks.z_index = 1
+	if _world.map.area == "vila":
+		_find_fish_runs()
+		_fish = _loose("pesca/sombra_peixe", 4)
+		_fish.hide()
+
+
+func _loose(art: String, frames: int) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(VILLAGE_ART % art)
+	s.hframes = frames
 	_objects.add_child(s)
+	return s
+
+
+## Trechos retos do lago, sem píer nem plantas, por onde um peixe cabe nadando.
+func _find_fish_runs() -> void:
+	_fish_runs.clear()
+	var busy := {}
+	for prop: Dictionary in _world.map.props:
+		if str(prop.art).begins_with("pesca/"):
+			for y: int in prop.size.y:
+				for x: int in prop.size.x:
+					busy[prop.cell + Vector2i(x, y)] = true
+	for y: int in _world.map.size.y:
+		var length := 0
+		for x: int in _world.map.size.x + 1:
+			var cell := Vector2i(x, y)
+			if _world.map.water.has(cell) and not busy.has(cell):
+				length += 1
+				continue
+			if length >= 4:
+				_fish_runs.append([Vector2i(x - length, y), length])
+			length = 0
+
+
+func _animate_village(delta: float) -> void:
+	for a: Array in _animated:
+		a[0].frame = int(_time * a[2]) % int(a[1])
+	for dummy: Sprite2D in _dummies:
+		_dummies[dummy] = maxf(0.0, _dummies[dummy] - delta)
+		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0
+	if _sparks != null:
+		var beat := fmod(_time, 1.6)
+		_sparks.visible = beat < 4.0 / 12.0
+		_sparks.frame = mini(3, int(beat * 12.0))
+	if _fish != null and not _fish_runs.is_empty():
+		var part := fmod(_time, FISH_CYCLE) / FISH_SWIM
+		_fish.visible = part < 1.0
+		if _fish.visible:
+			var turn := int(_time / FISH_CYCLE)
+			var run: Array = _fish_runs[(turn * 5 + 2) % _fish_runs.size()]
+			_fish.flip_h = turn % 2 == 1
+			var along := 1.0 - part if _fish.flip_h else part
+			_fish.position = VillageMap.center_of(run[0]) + Vector2(along * (run[1] - 1) * VillageMap.TILE, 0)
+			_fish.frame = int(_time * 6) % 4
+	# Quem passa atrás de uma construção continua aparecendo.
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
+	for b in _buildings:
+		var art := Vector2(b.texture.get_width() / float(b.hframes), b.texture.get_height())
+		var behind := me.y < b.position.y and Rect2(b.position - Vector2(0, art.y), art).has_point(me - Vector2(0, 4))
+		b.modulate.a = move_toward(b.modulate.a, 0.45 if behind else 1.0, delta * 4.0)
 
 
 func _build_hud() -> void:
@@ -850,6 +1023,14 @@ func _label(text: String, parent: Node) -> Label:
 
 
 func _show_dialogue(view: Dictionary) -> void:
+	var options: Array = []
+	for i: int in view.options.size():
+		options.append([view.options[i], choose.bind(i)])
+	_open_panel(DataRegistry.get_def("npcs", view.npc).name, view.text, options)
+
+
+## Caixa de conversa. Cada opção é [texto, ação].
+func _open_panel(title: String, body: String, options: Array) -> void:
 	_close_dialogue()
 	_hint.text = ""
 	_touch.hide()
@@ -859,12 +1040,12 @@ func _show_dialogue(view: Dictionary) -> void:
 	_hud.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	_label(DataRegistry.get_def("npcs", view.npc).name, box).add_theme_color_override("font_color", Color("ffcb54"))
-	var text := _label(view.text, box)
+	_label(title, box).add_theme_color_override("font_color", Color("ffcb54"))
+	var text := _label(body, box)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 536
-	for i: int in view.options.size():
-		var b := _menu_button(view.options[i], box, choose.bind(i))
+	for i in options.size():
+		var b := _menu_button(options[i][0], box, options[i][1])
 		if i == 0:
 			b.grab_focus()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)

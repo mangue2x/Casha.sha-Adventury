@@ -33,6 +33,7 @@ const REQUIRED_FIELDS := {
 	"catalysts": ["name", "text", "power", "duration", "cooldown"],
 	"quests": ["name", "type", "giver", "steps", "rewards", "memory"],
 	"npcs": ["name", "race", "appearance", "start", "return", "nodes"],
+	"places": ["name", "kind", "cell", "size", "solid", "door", "art", "text"],
 	"families": ["name", "rarity"],
 	"family_rarities": ["name", "chance_bp", "resistance_pct", "learning_pct", "affinity_pct", "origin_difficulty"],
 	"classes": ["name", "primary", "secondary"],

@@ -6,7 +6,7 @@
   "entries": [
     {
       "id": "seu_tonho",
-      "name": "Seu Tonho",
+      "name": "Seu Toin",
       "race": "humano",
       "appearance": {
         "skin": "humano_escuro",
@@ -65,7 +65,7 @@
           "text": "Gostei de ver! Só não prometa isso perto do Mestre Aperreio, que ele anota.",
           "options": [
             {
-              "text": "Até mais, Seu Tonho.",
+              "text": "Até mais, Seu Toin.",
               "goto": ""
             }
           ]
@@ -268,6 +268,210 @@
           "options": [
             {
               "text": "Sim, senhora.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ferreiro",
+      "name": "Ferreiro",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Cuidado com a bigorna, {nome}. Ela já ganhou de três canelas só esta semana.",
+          "options": [
+            {
+              "text": "O que o senhor faz aqui?",
+              "goto": "oficio"
+            },
+            {
+              "text": "Vou olhar por onde ando.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Voltou! E com as duas canelas. A fornalha ainda está pegando temperatura.",
+          "options": [
+            {
+              "text": "O que vai dar para fazer aqui?",
+              "goto": "oficio"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "oficio": {
+          "text": "Arma nova, arma melhorada e arma velha virando material. Assim que a fornalha esquentar, abro o balcão.",
+          "options": [
+            {
+              "text": "Vou esperar.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alquimista",
+      "name": "Alquimista",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_claro",
+        "hair": "longo",
+        "hair_color": "branco",
+        "cloth": "roxo",
+        "outfit": "manto"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Não respire fundo perto do frasco verde. Nem do azul. Aliás, bem-vindo, {nome}.",
+          "options": [
+            {
+              "text": "Posso usar as bancadas?",
+              "goto": "bancada"
+            },
+            {
+              "text": "Vou prender a respiração.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Ah, {nome}! Nada explodiu desde a sua última visita. Quase nada.",
+          "options": [
+            {
+              "text": "Me fale das bancadas.",
+              "goto": "bancada"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "bancada": {
+          "text": "Pode entrar pela porta e preparar suas poções à vontade. Quem quebrar frasco varre.",
+          "options": [
+            {
+              "text": "Combinado.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mercador",
+      "name": "Mercador",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "ondulado",
+        "hair_color": "preto",
+        "cloth": "azul",
+        "outfit": "tunica"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Freguês novo! Eu venderia até a sua sombra, {nome}, mas perdi a balança.",
+          "options": [
+            {
+              "text": "E quando abre?",
+              "goto": "quando"
+            },
+            {
+              "text": "Eu volto depois.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Ainda sem balança, {nome}. Já procurei até dentro da melancia.",
+          "options": [
+            {
+              "text": "E quando abre?",
+              "goto": "quando"
+            },
+            {
+              "text": "Boa sorte.",
+              "goto": ""
+            }
+          ]
+        },
+        "quando": {
+          "text": "Assim que eu achar a balança. Vender no olho dá briga, e comprar no olho dá prejuízo.",
+          "options": [
+            {
+              "text": "Faz sentido.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pescador",
+      "name": "Pescador",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "curto",
+        "hair_color": "branco",
+        "cloth": "vermelho",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Fale baixo, {nome}. Os peixes daqui são fofoqueiros.",
+          "options": [
+            {
+              "text": "Dá para pescar neste lago?",
+              "goto": "lago"
+            },
+            {
+              "text": "...",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Shhh. Tem um grande rondando o píer desde cedo.",
+          "options": [
+            {
+              "text": "Dá para pescar neste lago?",
+              "goto": "lago"
+            },
+            {
+              "text": "...",
+              "goto": ""
+            }
+          ]
+        },
+        "lago": {
+          "text": "Dá, e tem de piabinha a coisa que brilha no fundo. Estou terminando uma vara para emprestar.",
+          "options": [
+            {
+              "text": "Vou querer uma.",
               "goto": ""
             }
           ]

@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.23.0 — Vila nova, etapa 1: o mapa
+
+- A vila passou de 48x32 para 60x40 quadros, com desenho fixo: praça com monumento, ruas, floresta fechada em volta e portão para os arredores. A semente da campanha muda as árvores e os enfeites soltos.
+- Três torres (Artur Ludgreen, Nobre e Piratobas), ferraria, laboratório, mercado, armazém, casa da Dona Zefinha, cabana de pesca, três casas, horta comunitária, campo de treinamento e lago com píer.
+- Toda porta responde. A do laboratório abre a bancada de poções; as torres, a ferraria, o mercado e o armazém avisam que ainda não abriram.
+- Moradores novos: ferreiro, alquimista, mercador e pescador. Seu Tonho agora se chama Seu Toin; o id `seu_tonho` é o mesmo.
+- Os bonecos de treino mostram o dano e a cadência da arma equipada. Quem passa atrás de uma construção continua visível.
+- Os estabelecimentos ficam em `data/places.json`. A arte é provisória, em `assets/vila`, nos nomes e tamanhos finais (`tools/sprites/gen_vila.py`).
+- `GENERATOR_VERSION` 3: arredores e masmorras mudam de desenho. Quem salvou num ponto que virou parede ou mata aparece perto do portal.
+- Limitação: os desafios das torres ainda não existem.
+
 ## v0.21.0 — Ícones das passivas
 
 - As sete passivas têm ícone próprio, na ficha e na escolha do Personalizável. Os poderes também mostram o ícone nessa escolha.
