@@ -44,11 +44,13 @@ func _ready() -> void:
 	scene.free()
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
 	await _shot("vila")
+	await _map_shot("mapa_vila")
 	var combat := ModuleRegistry.get_module("combat")
 	var world := ModuleRegistry.get_module("world")
 	var pid := GameSession.local_player_id
 	world.travel_to("arredores")
 	await _shot("arredores")
+	await _map_shot("mapa_arredores")
 	combat.spawn_enemy("slime", world.actor(pid).position + Vector2(-24, 0))
 	combat._hurt_player(pid, 1, combat.player(pid).max_shield + 1.0, "")
 	await _shot("combate")
@@ -119,7 +121,27 @@ func _ready() -> void:
 		combat.blessings.room_cleared()
 	combat.blessings.tick(0.0)
 	await _shot("bencao")
+	combat.blessings.offer = {}
+	var rooms: Array = (world.map as DungeonMap).rooms
+	for i in rooms.size() - 2:
+		world.actor(pid).position = VillageMap.center_of(rooms[i].rect.position)  # no canto, a luta não começa
+		world.tick(0.0)
+		if i % 2 == 1:
+			world.map.open_room(rooms[i])
+	await _shot("masmorra")
+	await _map_shot("mapa_masmorra")
+	for room in rooms:
+		if room.kind == "chefe":
+			world.actor(pid).position = VillageMap.center_of(room.rect.position + Vector2i(2, 5))
+	await _shot("minimapa_combate")
 	get_tree().quit()
+
+
+func _map_shot(title: String) -> void:
+	var scene: Node = get_child(-1)
+	scene.open_map()
+	await _shot(title)
+	scene._close_map()
 
 
 func _shot(title: String) -> void:

@@ -14,7 +14,7 @@ func _init() -> void:
 	id = "quests"
 	agent = 8
 	title = "História e quests"
-	version = "0.5.0"
+	version = "0.6.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "world"]
 
@@ -64,6 +64,23 @@ func objective(player_id: String) -> String:
 		if not is_done(player_id, quest.id):
 			return "Converse com %s." % DataRegistry.get_def("npcs", quest.giver).name
 	return ""
+
+
+## Missões em aberto do jogador, na ordem de objective(): {quest, state, step, main}.
+## state: "disponivel", "ativa" ou "pronta" (só falta falar com quem pediu).
+func tracked(player_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for quest in DataRegistry.list_defs("quests"):
+		if is_done(player_id, quest.id):
+			continue
+		var step := current_step(player_id, quest.id)
+		var state := "ativa"
+		if step.is_empty():
+			state = "disponivel"
+		elif step.kind == "falar" or (step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)):
+			state = "pronta"
+		out.append({"quest": quest.id, "state": state, "step": step, "main": out.is_empty() and quest.type != "secundaria"})
+	return out
 
 
 ## Espécie que o jogador pode vincular agora, ou "".

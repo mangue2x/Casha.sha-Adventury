@@ -23,6 +23,7 @@ var npcs := NPC_CELLS
 var enemy_cells: Array[Vector2i] = []
 var features := {}  # Vector2i -> {kind, used, ...}: baú, fonte ou Primordial
 var resources := {}  # Vector2i -> id do ingrediente
+var landmarks := {}  # Vector2i -> nome do ponto de interesse, para o mapa
 var paths := {}  # Vector2i -> true
 var plaza := {}
 var water := {}
