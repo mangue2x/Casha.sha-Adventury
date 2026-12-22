@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "category": "room_rules",
+  "owner_agent": 6,
+  "note": "O que cada dificuldade põe nas salas de luta das expedições, usado por RoomChallenge. spikes: mínimo e máximo de placas de espinhos. spike_rest: segundos recolhidos. runes_pct: chance de runas que estouram; rune_every: de quantos em quantos segundos. modifier_pct, survival_pct e subboss_pct só valem para salas comuns, e a sobrevivência e o subchefe extra aparecem no máximo uma vez por andar.",
+  "entries": [
+    {
+      "id": "cerveja",
+      "spikes": [
+        0,
+        2
+      ],
+      "spike_rest": 3.4,
+      "runes_pct": 0,
+      "rune_every": 5.0,
+      "modifier_pct": 0,
+      "survival_pct": 0,
+      "subboss_pct": 0
+    },
+    {
+      "id": "chicletinho",
+      "spikes": [
+        1,
+        4
+      ],
+      "spike_rest": 2.8,
+      "runes_pct": 35,
+      "rune_every": 4.0,
+      "modifier_pct": 0,
+      "survival_pct": 0,
+      "subboss_pct": 0
+    },
+    {
+      "id": "destilado",
+      "spikes": [
+        2,
+        5
+      ],
+      "spike_rest": 2.2,
+      "runes_pct": 50,
+      "rune_every": 3.2,
+      "modifier_pct": 35,
+      "survival_pct": 45,
+      "subboss_pct": 35
+    }
+  ]
+}

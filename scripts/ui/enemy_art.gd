@@ -8,7 +8,29 @@ const ROOT := Color("8fd66a")
 const HEAL := Color("9ce6d1")
 const SPARK := Color("ffe9a8")
 
+const FOE := Color("ff2e3e")   # a aura de todo inimigo
+const OUTLINE := preload("res://assets/shaders/contorno.gdshader")
+
 static var _stamps := {}
+static var _outlines := {}
+
+
+## Contorno brilhante; um material por cor, dividido entre os corpos.
+static func outline(tone: Color) -> ShaderMaterial:
+	if not _outlines.has(tone):
+		_outlines[tone] = ShaderMaterial.new()
+		_outlines[tone].shader = OUTLINE
+		_outlines[tone].set_shader_parameter("glow", tone)
+	return _outlines[tone]
+
+
+## Brilho vermelho no chão, embaixo de todo inimigo de pé.
+static func aura(canvas: CanvasItem, e: Dictionary, now: float) -> void:
+	var size: float = float(e.def.get("radius", 8)) + 5.0 + sin(now * 4.0)
+	canvas.draw_set_transform(e.pos + Vector2(0, 1), 0.0, Vector2(1.0, 0.5))
+	for step in 3:
+		canvas.draw_circle(Vector2.ZERO, size * (1.0 - step * 0.25), Color(FOE, 0.2))
+	canvas.draw_set_transform(Vector2.ZERO)
 
 
 ## Área que o golpe em preparo vai atingir, enchendo até a hora.
@@ -40,7 +62,12 @@ static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 
 
 static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
-	if h.kind in EnemyCombat.LASTING:
+	if h.kind == "espinhos":
+		var rising: bool = h.delay > 0.0 and h.delay < RoomChallenge.SPIKE_WARN
+		if rising:
+			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / RoomChallenge.SPIKE_WARN, WARN)
+		_stamp(canvas, "espinhos", 32, 2 if h.delay <= 0.0 else int(rising), h.pos, 32.0, Color.WHITE)
+	elif h.kind in EnemyCombat.LASTING:
 		if h.delay > 0.0:
 			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN if h.kind == "nuvem" else ROOT)
 		else:

@@ -61,7 +61,7 @@ func _spawn(type: String) -> Dictionary:
 
 
 func test_modes_follow_the_request() -> void:
-	var asked := {"cerveja": [0.8, 0.75, 0.9, 0.85, 1.25, 5.0, 1.0, 1.0, 1.0, 0.85], "vinho": [1.25, 1.15, 1.05, 1.15, 1.0, 15.0, 1.4, 1.4, 1.3, 1.3],
+	var asked := {"cerveja": [0.8, 0.75, 0.9, 0.85, 1.25, 5.0, 1.0, 1.0, 1.0, 0.85], "chicletinho": [1.25, 1.15, 1.05, 1.15, 1.0, 15.0, 1.4, 1.4, 1.3, 1.3],
 		"destilado": [1.8, 1.5, 1.15, 1.4, 0.85, 30.0, 2.0, 2.0, 1.75, 2.0]}
 	for id: String in DungeonDifficulty.ORDER:
 		var m := DungeonDifficulty.of(id)
@@ -166,7 +166,7 @@ func test_rewards_follow_the_mode() -> void:
 		for i in 400:
 			many += combat.perks.materials(1)
 		_near(many / 400.0, DungeonDifficulty.of(id).materials, 0.08, id)
-	_near(gained.vinho / gained.cerveja, 1.4, 0.06, "XP no Vinho")
+	_near(gained.chicletinho / gained.cerveja, 1.4, 0.06, "XP no Chicletinho")
 	_near(gained.destilado / gained.cerveja, 2.0, 0.06, "XP no Destilado")
 	_leave()
 
@@ -175,7 +175,7 @@ func test_group_must_confirm() -> void:
 	var friend := _hero()
 	var pid := _arrive(friend)
 	var world := _mod("world")
-	var ask := {"id": "templo_gosma", "difficulty": "vinho"}
+	var ask := {"id": "templo_gosma", "difficulty": "chicletinho"}
 	check_eq(_send(friend, "world.expedition", ask).get("error"), "host_only")
 	check(_send(pid, "world.expedition", ask).ok, "não propôs")
 	check_eq(world.map.area, "arredores", "partiu sem o amigo")
@@ -194,20 +194,20 @@ func test_group_must_confirm() -> void:
 	_send(pid, "world.expedition", ask)
 	_send(friend, "world.ready", {"id": world.difficulty.proposal.id, "yes": true})
 	world.tick(0.0)
-	check_eq([world.map.area, world.map.expedition, world.difficulty.current.id], ["masmorra", "templo_gosma", "vinho"])
+	check_eq([world.map.area, world.map.expedition, world.difficulty.current.id], ["masmorra", "templo_gosma", "chicletinho"])
 	check_eq(world.difficulty.proposal.state, "partiu")
 	# O amigo recebe a mesma dificuldade antes de gerar o andar.
 	var area: Dictionary = bytes_to_var(var_to_bytes(world.net_area()))
 	world.apply_area({})
 	world.apply_area(area)
-	check_eq(world.difficulty.current.id, "vinho")
+	check_eq(world.difficulty.current.id, "chicletinho")
 	_leave()
 
 
 func test_leaving_cancels_the_proposal() -> void:
 	var friend := _hero()
 	var pid := _arrive(friend)
-	_send(pid, "world.expedition", {"id": "templo_gosma", "difficulty": "vinho"})
+	_send(pid, "world.expedition", {"id": "templo_gosma", "difficulty": "chicletinho"})
 	_mod("world").travel_to("vila")
 	_mod("world").tick(0.0)
 	check_eq(_mod("world").difficulty.proposal.state, "recusada")
@@ -251,7 +251,7 @@ func test_boss_gives_rank_record_and_prize() -> void:
 	check(int(fact.get("coins", 0)) >= 120, "sem moedas")
 	var manager: DifficultyManager = _mod("world").difficulty
 	check_eq([manager.record(pid, "ruinas_fumaca", "destilado").times, manager.record(pid, "ruinas_fumaca", "destilado").rank], [1, "A"])
-	check(manager.record(pid, "ruinas_fumaca", "vinho").is_empty(), "recorde em outra dificuldade")
+	check(manager.record(pid, "ruinas_fumaca", "chicletinho").is_empty(), "recorde em outra dificuldade")
 	var bag := 0
 	for m in DataRegistry.list_defs("materials"):
 		if m.get("boss", "") == "renato" and "A" in m.ranks:
@@ -268,16 +268,16 @@ func test_boss_gives_rank_record_and_prize() -> void:
 func test_records_survive_the_save() -> void:
 	var pid := _arrive()
 	var manager: DifficultyManager = _mod("world").difficulty
-	check(manager.save_record(pid, "templo_gosma", "vinho", "B", 500.0), "primeiro")
-	check(not manager.save_record(pid, "templo_gosma", "vinho", "C", 100.0), "piorou")
-	check(manager.save_record(pid, "templo_gosma", "vinho", "B", 400.0), "mais rápido")
+	check(manager.save_record(pid, "templo_gosma", "chicletinho", "B", 500.0), "primeiro")
+	check(not manager.save_record(pid, "templo_gosma", "chicletinho", "C", 100.0), "piorou")
+	check(manager.save_record(pid, "templo_gosma", "chicletinho", "B", 400.0), "mais rápido")
 	var sheet: Dictionary = _mod("character").sheet(pid)
 	sheet.journal = JSON.parse_string(JSON.stringify(sheet.journal))
-	check(manager.save_record(pid, "templo_gosma", "vinho", "S", 900.0), "rank melhor")
-	check_eq(manager.record(pid, "templo_gosma", "vinho"), {"times": 4, "rank": "S", "time": 900.0})
+	check(manager.save_record(pid, "templo_gosma", "chicletinho", "S", 900.0), "rank melhor")
+	check_eq(manager.record(pid, "templo_gosma", "chicletinho"), {"times": 4, "rank": "S", "time": 900.0})
 	sheet.journal["records"] = "estragado"
-	check(manager.record(pid, "templo_gosma", "vinho").is_empty(), "sobrou recorde")
-	check(manager.save_record(pid, "templo_gosma", "vinho", "D", 1.0), "não se recuperou")
+	check(manager.record(pid, "templo_gosma", "chicletinho").is_empty(), "sobrou recorde")
+	check(manager.save_record(pid, "templo_gosma", "chicletinho", "D", 1.0), "não se recuperou")
 	check(not manager.save_record(pid, "templo_gosma", "", "S", 1.0), "gravou sem dificuldade")
 	_leave()
 
@@ -285,7 +285,7 @@ func test_records_survive_the_save() -> void:
 ## Tocar numa carta não começa nada; só o botão de confirmar.
 func test_the_screen_only_confirms_once() -> void:
 	var pid := _arrive()
-	_mod("world").difficulty.save_record(pid, "templo_gosma", "vinho", "A", 321.0)
+	_mod("world").difficulty.save_record(pid, "templo_gosma", "chicletinho", "A", 321.0)
 	var panel := DifficultySelection.open("templo_gosma")
 	var got: Array = []
 	panel.confirmed.connect(func(mode: String) -> void: got.append(mode))
@@ -296,9 +296,9 @@ func test_the_screen_only_confirms_once() -> void:
 		panel._process(0.1)
 		check_eq(panel.selected, id)
 	check(got.is_empty() and _mod("world").map.area == "arredores", "começou sem confirmar")
-	panel.select("vinho")
+	panel.select("chicletinho")
 	panel.confirm()
 	panel.confirm()
-	check_eq(got, ["vinho"])
+	check_eq(got, ["chicletinho"])
 	panel.free()
 	_leave()

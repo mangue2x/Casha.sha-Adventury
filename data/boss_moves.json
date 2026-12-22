@@ -23,7 +23,7 @@
           "windup": 0.6
         }
       ],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "nuvens",
           "name": "Cortina de fumaça",
@@ -141,7 +141,7 @@
           "stance": "cabelo"
         }
       ],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "chicote",
           "name": "Chicote de cabelo",
@@ -274,7 +274,7 @@
           "windup": 0.5
         }
       ],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "gosma",
           "name": "Gosma real",
@@ -402,7 +402,7 @@
     {
       "id": "seu_neblino",
       "cerveja": [],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "nuvens",
           "name": "Cortina de fumaça",
@@ -449,7 +449,7 @@
     {
       "id": "dona_trancuda",
       "cerveja": [],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "chicote",
           "name": "Chicote de cabelo",
@@ -489,7 +489,7 @@
     {
       "id": "gorilson",
       "cerveja": [],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "onda",
           "name": "Onda de choque",
@@ -533,7 +533,7 @@
     {
       "id": "obelisco",
       "cerveja": [],
-      "vinho": [
+      "chicletinho": [
         {
           "id": "onda",
           "name": "Onda de choque",

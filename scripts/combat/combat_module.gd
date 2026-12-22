@@ -52,6 +52,7 @@ var brain := EnemyStateMachine.new(self)
 var run := DungeonRun.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
+var challenge := RoomChallenge.new(self)
 
 
 func _init() -> void:
@@ -163,6 +164,7 @@ func tick(delta: float) -> void:
 	tricks.tick(dt)
 	_tick_shots(dt)
 	perks.tick(dt)
+	challenge.tick(dt)
 	_tick_rooms()
 	blessings.tick(dt)
 
@@ -173,6 +175,7 @@ func _enter_map(map: VillageMap) -> void:
 	enemies.clear()
 	shots.clear()
 	brain.combat.hazards.clear()
+	challenge.reset()
 	_impacts.clear()
 	specs.reset()
 	skills.reset()
@@ -300,7 +303,8 @@ func _tick_rooms() -> void:
 				if not _players[pid].down and room.rect.grow(-1).has_point(cell):
 					_start_room(dungeon, room, pid)
 					break
-		elif room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+		elif not challenge.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+			challenge.ended(room)
 			dungeon.open_room(room)
 			_room_won(dungeon, room)
 			notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
@@ -353,7 +357,15 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 			if not def.is_empty():
 				notice(center, "Elite: %s!" % DataRegistry.get_def("enemies", elite).name)
 		_:
-			_fill_room(room, room_amount(3 + mini(1, int(room.depth / 3.0))), level, types)
+			var guest := challenge.guest(room, def)
+			if guest != "":
+				room.enemies.append(spawn_enemy(guest, center, 1 + int(_party_level() / 5.0)))
+				enemies[room.enemies[-1]].rank = "elite"
+				notice(center, "%s apareceu!" % DataRegistry.get_def("enemies", guest).name)
+				_fill_room(room, room_amount(1), level, types)
+			else:
+				_fill_room(room, room_amount(3 + mini(1, int(room.depth / 3.0))), level, types)
+	challenge.start(room, level, types)
 
 
 func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void:

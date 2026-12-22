@@ -58,7 +58,10 @@ func _draw_ground() -> void:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if not e.elite.is_empty() and e.state != _combat.State.DEFEATED and e.hen <= 0.0:
+		if e.state == _combat.State.DEFEATED or e.hen > 0.0:
+			continue
+		EnemyArt.aura(ground, e, _time)
+		if not e.elite.is_empty():
 			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h, _time)
@@ -204,6 +207,7 @@ func _new_enemy(e: Dictionary) -> Node2D:
 	back.add_child(fill)
 	body.add_child(back)
 	bodies.add_child(body)
+	body.material = EnemyArt.outline(EnemyArt.FOE)
 	return body
 
 

@@ -130,7 +130,7 @@ func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
 		_check(_scene().dialogue is ExpeditionPanel, "não abriu a escolha da expedição")
 		_scene().dialogue.chosen.emit(expedition)
 		_check(_scene().dialogue is DifficultySelection and _world.map.area == "arredores", "não pediu a dificuldade")
-		_scene().dialogue.select("vinho")
+		_scene().dialogue.select("chicletinho")
 		_scene().dialogue.confirm()
 	await get_tree().process_frame
 	await get_tree().process_frame

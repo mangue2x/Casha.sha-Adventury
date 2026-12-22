@@ -214,6 +214,10 @@ func _blink_spot(e: Dictionary, jump: float) -> Vector2:
 func tick(dt: float) -> void:
 	var alive: Array = []
 	for h: Dictionary in hazards:
+		if h.kind == "espinhos":
+			_spikes(h, dt)
+			alive.append(h)  # sai junto com a sala
+			continue
 		if h.kind in LASTING:
 			if h.delay > 0.0:
 				h.delay -= dt
@@ -241,6 +245,22 @@ func tick(dt: float) -> void:
 		if h.left > 0.0:
 			alive.append(h)
 	hazards = alive
+
+
+## Placa de espinhos: recolhida, avisa, sobe e recolhe. Um acerto por subida.
+func _spikes(h: Dictionary, dt: float) -> void:
+	if h.delay > 0.0:
+		h.delay -= dt
+		return
+	h.left -= dt
+	for pid: String in _module._players:
+		if not h.struck.has(pid) and _can_hit(pid) and _module.touches(pid, h.pos, h.radius - 4.0):
+			h.struck[pid] = true
+			_hurt(pid, h.level, h.damage, "")
+	if h.left <= 0.0:
+		h.delay = h.warn
+		h.left = h.span
+		h.struck = {}
 
 
 ## Fumaça e gosma que ficam: a fumaça machuca de tempos em tempos quem continua

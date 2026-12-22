@@ -2,26 +2,35 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.114.0 — Chicletinho, aura vermelha e armadilhas
+
+- A dificuldade intermediária agora se chama Chicletinho, também no cartão.
+- Todo inimigo tem contorno e brilho vermelhos no chão. Os elites mantêm o contorno da cor do modificador, com o mesmo brilho vermelho embaixo.
+- Espinhos nas salas de luta em todas as dificuldades: avisam, sobem, acertam uma vez e recolhem. Runas que estouram no Chicletinho e no Destilado.
+- Só no Destilado: salas com névoa, lodo ou teto caindo; salas de sobrevivência de 40 segundos; e o subchefe pode aparecer numa sala comum. Os dois últimos, no máximo uma vez por andar.
+- `PROTOCOL_VERSION` 34: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.113.0 — Chefes por dificuldade
 
-- Renato: cortinas de fumaça no Cerveja; sósias e sumiços curtos no Vinho; no Destilado, sósias que atacam juntos e, na fase final, a fumaça toma parte da sala.
-- Rita: chicotes de cabelo no Cerveja; combos e quebra-chão em sequência no Vinho; no Destilado, ondas de choque, cabeçadas e troca entre cabelo e força bruta. Com meia vida, ela assume a segunda forma.
-- Malucaca: gosma e bananas no Cerveja; mais gosma e macacos no Vinho; no Destilado, chuva de bananas, bandos maiores e, na fase final, o chão vira gosma.
-- Os subchefes e o obelisco também ganham golpes no Vinho e no Destilado. A masmorra da campanha, sem dificuldade, não mudou.
+- Renato: cortinas de fumaça no Cerveja; sósias e sumiços curtos no Chicletinho; no Destilado, sósias que atacam juntos e, na fase final, a fumaça toma parte da sala.
+- Rita: chicotes de cabelo no Cerveja; combos e quebra-chão em sequência no Chicletinho; no Destilado, ondas de choque, cabeçadas e troca entre cabelo e força bruta. Com meia vida, ela assume a segunda forma.
+- Malucaca: gosma e bananas no Cerveja; mais gosma e macacos no Chicletinho; no Destilado, chuva de bananas, bandos maiores e, na fase final, o chão vira gosma.
+- Os subchefes e o obelisco também ganham golpes no Chicletinho e no Destilado. A masmorra da campanha, sem dificuldade, não mudou.
 - Todo golpe tem aviso no chão de pelo menos 0,4 s. As cópias não valem prêmio e somem com o chefe.
 - `PROTOCOL_VERSION` 33: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.112.0 — Inimigos de elite
 
-- Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Vinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.
+- Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Chicletinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.
 - Oito modificadores: Frenético, Blindado, Elétrico, Congelante, Duplicador, Regenerador, Sombrio e Guardião. No Destilado, um elite pode juntar dois que combinem.
 - Dá para reconhecer de longe: contorno brilhante, coroa, faíscas, nome colorido, barra de vida maior e o símbolo de cada modificador. Auras e pulsos aparecem no chão, e o pulso elétrico avisa antes.
 - Elites têm mais vida e dano e deixam mais moedas e materiais. A cópia do Duplicador some sozinha e não vale prêmio.
 - `PROTOCOL_VERSION` 32: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
 
-## v0.111.0 — Cerveja, Vinho e Destilado
+## v0.111.0 — Cerveja, Chicletinho e Destilado
 
 - Toda masmorra pede uma dificuldade antes de ser gerada, inclusive as Ruínas Antigas. A tela mostra as três cartas, os modificadores, as recompensas, o melhor rank e quantas vezes você venceu. Tocar numa carta não começa nada: só Confirmar expedição.
 - A dificuldade muda vida, dano, velocidade, quantidade e tempo de aviso dos inimigos, a vida dos chefes, quantos atacam juntos, a reação deles e o que você ganha de XP, moedas e materiais. Nenhum golpe avisa por menos de 0,4 s.

@@ -1,6 +1,6 @@
 # Dificuldades das masmorras
 
-Cerveja (leve), Vinho (intermediária) e Destilado (extrema). A escolha é obrigatória e vem antes de o andar ser gerado.
+Cerveja (leve), Chicletinho (intermediária) e Destilado (extrema). A escolha é obrigatória e vem antes de o andar ser gerado.
 
 ## Onde mexer
 
@@ -35,6 +35,10 @@ Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por q
 
 `data/boss_moves.json` lista os golpes extras de cada chefe por dificuldade, e `scripts/enemies/boss_difficulty_controller.gd` os executa. `phase` 2 espera a fúria e 3 a fase final, que só existe no Destilado. O que fica no chão usa os `hazards` de `EnemyCombat`; fumaça, gosma, bananas e mechas saem de `tools/sprites/gerar_perigos.py`.
 
+## Salas
+
+`data/room_rules.json` diz quantos espinhos cada dificuldade põe e as chances de runas, ambiente mudado, sobrevivência e subchefe extra. `scripts/combat/room_challenge.gd` executa. Tudo que machuca é um perigo de `EnemyCombat`, com aviso, e sai quando a sala abre.
+
 ## Ainda falta
 
-Armadilhas, salas de sobrevivência e prêmios cosméticos.
+Prêmios cosméticos.

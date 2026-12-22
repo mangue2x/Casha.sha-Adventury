@@ -65,7 +65,7 @@ func test_plans_are_valid_and_grow() -> void:
 	check_eq(Array(BossDifficultyController.problems()), [])
 	for type: String in BIG:
 		var plan := DataRegistry.get_def("boss_moves", type)
-		check(plan.cerveja.size() < plan.vinho.size() and plan.vinho.size() < plan.destilado.size(), type)
+		check(plan.cerveja.size() < plan.chicletinho.size() and plan.chicletinho.size() < plan.destilado.size(), type)
 		check(plan.has("final"), type + " sem fase final")
 	check_eq(DataRegistry.get_def("boss_moves", "renato").cerveja.map(func(s: Dictionary) -> String: return s.id), ["nuvens"])
 
@@ -161,7 +161,7 @@ func test_rita_changes_style_and_shape() -> void:
 	_step(f)
 	check(f.boss.last_phase, "sem fase final")
 	_leave()
-	f = _enter("vinho", "rita")
+	f = _enter("chicletinho", "rita")
 	f.boss.hp = int(f.boss.max_hp * 0.25)
 	_step(f)
 	check(not f.boss.last_phase and f.boss.stance == "", "fase final fora do Destilado")
@@ -192,7 +192,7 @@ func test_monkeys_have_a_limit() -> void:
 
 ## Os golpes chegam inteiros ao aparelho do amigo.
 func test_friend_gets_the_hazards() -> void:
-	var f := _enter("vinho", "malucaca")
+	var f := _enter("chicletinho", "malucaca")
 	_use(f, "bananas")
 	_use(f, "gosma")
 	var before: int = _combat().brain.combat.hazards.size()

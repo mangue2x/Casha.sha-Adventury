@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ddyrx2dfr1on8"
-path="res://.godot/imported/vinho_selecionada.png-6cf953dafa60cfc6ec8940191d7f97f4.ctex"
+uid="uid://dphgmjvielphw"
+path="res://.godot/imported/chicletinho_selecionada.png-d990134199490a649eb77a9bdf5016e1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/difficulty/vinho_selecionada.png"
-dest_files=["res://.godot/imported/vinho_selecionada.png-6cf953dafa60cfc6ec8940191d7f97f4.ctex"]
+source_file="res://assets/ui/difficulty/chicletinho_selecionada.png"
+dest_files=["res://.godot/imported/chicletinho_selecionada.png-d990134199490a649eb77a9bdf5016e1.ctex"]
 
 [params]
 

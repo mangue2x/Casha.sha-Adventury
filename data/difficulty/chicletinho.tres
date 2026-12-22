@@ -4,9 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-id = "vinho"
+id = "chicletinho"
 color = Color(0.8314, 0.5255, 0.9137, 1)
-title = "Vinho"
+title = "Chicletinho"
 grade = "Intermediário"
 text = "Inimigos coordenados, novos combos e chefes com habilidades adicionais."
 enemy_hp = 1.25
