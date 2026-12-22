@@ -263,6 +263,8 @@ func _tick_pet(pid: String, f: Dictionary, dt: float) -> void:
 	if f.hold > 0.0:
 		f.state = f.hold_state
 		return
+	if _guard_fallen(pid, f, s, owner, dt):
+		return
 	if f.mode == "ficar":
 		if f.pos.distance_to(owner) > STAY_LEASH:
 			f.mode = "seguir"
@@ -277,6 +279,22 @@ func _tick_pet(pid: String, f: Dictionary, dt: float) -> void:
 		_follow(f, owner, s.speed, dt, "recuando")
 	elif not _forage(pid, f, e, owner, s.speed, dt):
 		_follow(f, owner, s.speed, dt, "", e)
+
+
+## Com o dono caído, o pet larga tudo, enfrenta quem chega perto e chama o aliado
+## com pulos e latidos. Ele não reanima (ver can_revive).
+func _guard_fallen(pid: String, f: Dictionary, s: Dictionary, owner: Vector2, dt: float) -> bool:
+	var p: Dictionary = _combat().player(pid)
+	if not p.get("down", false) or p.out or not _combat().downed.party():
+		return false
+	f.still = 0.0
+	var enemy := "" if f.mode == "recuar" else str(_combat().nearest_enemy(owner, float(rules().guard_range)))
+	if enemy != "":
+		_fight(pid, f, s, enemy, dt)
+		f.state = "protegendo"
+	else:
+		_follow(f, owner, s.speed, dt, "alertando")
+	return true
 
 
 ## Segue o dono. Com `resting`, é esse o estado; senão, parado ele passeia por

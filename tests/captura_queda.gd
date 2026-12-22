@@ -58,6 +58,15 @@ func _ready() -> void:
 	_send(_me, "world.input", {"dir": [1, 0]})
 	await _wait(0.4)
 	await _shot("7_eu_cai")
+	_combat.player(_me).rescue_left = 0.01
+	await _wait(0.5)
+	_scene._downed_hud.send("cuidado")
+	await _wait(0.3)
+	await _shot("8_espectador")
+	var altar: Vector2i = _world.map.features.keys().filter(func(c: Vector2i) -> bool: return _world.map.features[c].kind == "altar")[0]
+	_world.actor(_friend).position = VillageMap.center_of(altar + Vector2i(-1, 0))
+	await _wait(0.8)
+	await _shot("9_altar")
 	get_tree().quit()
 
 

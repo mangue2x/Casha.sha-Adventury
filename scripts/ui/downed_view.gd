@@ -110,8 +110,8 @@ func _draw() -> void:
 		if is_waiting(p) and _combat.downed.party():
 			_draw_fallen(pid, p, at)
 		var said: Array = _signals.get(pid, ["", -10.0])
-		if _time - said[1] < SIGNAL_S and not p.out:
-			_say(said[0], at + Vector2(0, -44 if p.down else -34), MenuKit.GOLD)
+		if _time - said[1] < SIGNAL_S:
+			_say(said[0], at + Vector2(0, 14 if p.out else (-44 if p.down else -34)), Color("9ce6d1") if p.out else MenuKit.GOLD)
 
 
 func _draw_fallen(pid: String, p: Dictionary, at: Vector2) -> void:

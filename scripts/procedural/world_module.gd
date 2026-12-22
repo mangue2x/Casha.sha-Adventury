@@ -433,7 +433,10 @@ func near_feature_cell(player_id: String) -> Vector2i:
 	if map == null or not _actors.has(player_id):
 		return best
 	var best_distance := INF
+	var lost: bool = _actors.keys().any(func(other: String) -> bool: return other != player_id and _actors[other].frozen)
 	for cell: Vector2i in map.features:
+		if map.features[cell].kind == "altar" and not lost:
+			continue  # só serve para trazer um aliado de volta
 		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
 		if is_available(map.features[cell], player_id) and distance <= TALK_RANGE and distance < best_distance:
 			best = cell
@@ -667,7 +670,7 @@ func net_state() -> Dictionary:
 	var out := {}
 	for pid: String in _actors:
 		var a: Dictionary = _actors[pid]
-		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown]
+		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown, a.frozen]
 	return out
 
 
@@ -680,7 +683,7 @@ func net_apply(state: Dictionary) -> void:
 		if not _actors.has(pid):
 			_actors[pid] = {"position": s[0], "frozen": false}
 		_actors[pid].merge({"net_position": s[0], "dir": s[1], "run": s[2], "facing": s[3],
-			"dodge_left": s[4], "dodge_cooldown": s[5]}, true)
+			"dodge_left": s[4], "dodge_cooldown": s[5], "frozen": s[6]}, true)
 
 
 func net_hold(value: bool) -> void:

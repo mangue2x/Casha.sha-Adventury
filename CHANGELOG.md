@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.132.0 — Altares, espectador e pets de guarda
+
+- Cada andar de masmorra tem um altar da ressurreição, na sala de descanso ou na do tesouro. No cooperativo, quem está de pé usa o altar para trazer de volta um aliado caído ou eliminado. Vale uma vez por andar e aparece no minimapa.
+- Quem não foi salvo em 45 s vira espectador: a câmera segue o aliado, e a tela mostra a vida dele, o andar, as salas vencidas e se o altar ainda está livre.
+- O espectador fala com o grupo por sinais: "Aqui!", "Cuidado!", "Vai no altar!" e "Valeu!".
+- Com o dono caído, o pet fica ao lado dele, ataca quem chega perto e pula com um "!" para chamar o aliado. Ele não reanima; só uma habilidade própria, que nenhum pet tem hoje, faria isso.
+- A Invocação da Mariapolus continua igual: anjo, runas douradas, recarga de 60 s, e os aliados caídos dentro das runas levantam sozinhos.
+
 ## v0.131.0 — Animações da reanimação
 
 - Sete animações novas do corpo: queda (10 quadros), respirando no chão (8), rastejando (8), pedindo ajuda (6), ajoelhando (6), reanimando (12, em laço) e levantando (8). Elas saem da folha de cada personagem, então rosto, roupa, cor e acessórios são sempre os do jogador.

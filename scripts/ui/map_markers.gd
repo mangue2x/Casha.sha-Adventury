@@ -13,7 +13,7 @@ const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", 
 	"vila": ["saida", "Caminho da vila"], "masmorra": ["masmorra", "Entrada das ruínas"],
 	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
 	"retorno": ["portal", "Portal para a vila"]}
-const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso"}
+const FEATURES := {"bau": "Baú fechado", "fonte": "Sala de descanso", "altar": "Altar da ressurreição"}
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
@@ -40,6 +40,8 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 		out.append(_marker("ponto", cell, map.landmarks[cell]))
 	for cell: Vector2i in map.features:
 		var feature: Dictionary = map.features[cell]
+		if feature.kind == "altar" and not _mod("combat").downed.party():
+			continue  # sozinho, não há quem chamar de volta
 		if FEATURES.has(feature.kind) and not feature.used:
 			out.append(_marker(feature.kind, cell, FEATURES[feature.kind]))
 	if map is DungeonMap:

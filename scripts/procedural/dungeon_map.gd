@@ -246,3 +246,9 @@ func _furnish() -> void:
 			features[room.rect.get_center()] = {"kind": "bau", "used": false}
 		elif room.kind == "descanso":
 			features[room.rect.get_center()] = {"kind": "fonte", "used": false}
+	# Um altar por andar: na sala de descanso ou, sem ela, na do tesouro.
+	for kind: String in ["descanso", "tesouro"]:
+		var quiet := rooms.filter(func(r: Dictionary) -> bool: return r.kind == kind)
+		if not quiet.is_empty():
+			features[quiet[0].rect.end - Vector2i(2, 2)] = {"kind": "altar", "used": false}
+			return

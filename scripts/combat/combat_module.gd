@@ -1501,6 +1501,9 @@ func _on_use(intent: Dictionary) -> Dictionary:
 					p.hp = float(p.max_hp)
 					p.shield = float(p.max_shield)
 					p.alcoholism = float(p.max_alcoholism)
+		"altar":
+			if not downed.use_altar(intent.player_id):
+				return Intent.fail("no_one")
 		_:
 			return Intent.fail("too_far")
 	feature.used = true

@@ -15,7 +15,8 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas", "descer": "Descer a escada",
 	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
-const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png"}
+const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
+	"altar": "res://assets/masmorras/comum/altar.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
@@ -1022,9 +1023,12 @@ func _play_fallen() -> void:
 		if inventory != null:
 			inventory.close()
 	_show_pads(false)
+	_use.visible = not _combat.player(_pid).out
 	if _is_busy():
 		return
-	if not _combat.player(_pid).out:
+	if _combat.player(_pid).out:
+		_downed_hud.watch_keys()
+	else:
 		_hint.text = _use_key() + "Pedir ajuda"
 		(_use.get_child(0) as Label).text = "Ajuda!"
 		if Input.is_action_just_pressed("interact"):
@@ -1158,6 +1162,8 @@ func _on_used(r: Dictionary) -> void:
 	match r.changes.kind:
 		"fonte":
 			toast("Vida recuperada!")
+		"altar":
+			toast("O altar trouxe seu aliado de volta!")
 		"item":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
 		"bau":
@@ -1448,6 +1454,8 @@ func _target() -> Dictionary:
 			return {"id": "uso", "label": "Abrir baú"}
 		"fonte":
 			return {"id": "uso", "label": "Beber da fonte"}
+		"altar":
+			return {"id": "uso", "label": "Chamar o aliado de volta"}
 		"primordial":
 			if _quests.species_to_bond(_pid) == feature.species:
 				return {"id": "primordial", "label": "Oferecer cuscuz a " + str(DataRegistry.get_def("companions", feature.species).name)}
@@ -1512,7 +1520,6 @@ func _draw_features() -> void:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
 			var s := Sprite2D.new()
-			var spirit: bool = feature.kind == "primordial"
 			match feature.kind:
 				"primordial":
 					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
@@ -1522,8 +1529,8 @@ func _draw_features() -> void:
 					s.texture = _alchemy.item_icon(feature.item)
 				_:
 					s.texture = load(FEATURE_ART[feature.kind])
-			s.hframes = 7 if spirit else 1
-			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
+			s.hframes = {"primordial": 7, "altar": 4}.get(feature.kind, 1)
+			s.offset = Vector2(0, -14 if feature.kind == "altar" else (-8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
 			_objects.add_child(s)
 			_features[cell] = s
@@ -1537,6 +1544,8 @@ func _draw_features() -> void:
 			node.visible = _world.is_available(feature, _pid)
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
+			if feature.kind == "altar" and not feature.used:
+				node.frame = int(_time * 6.0) % 4
 
 
 ## O item salta do baú até o lugar dele.

@@ -371,7 +371,84 @@ func test_card_and_minimap_follow_the_state() -> void:
 	_p(ids[1]).rescue_left = 0.01
 	_run(0.1)
 	hud.refresh(0.1)
-	check(not hud.visible, "espectador não tem contagem")
+	check(not hud._card.visible, "espectador não tem contagem")
 	check_eq(MapMarkers.people(ids[0]).size(), 1, "espectador no minimapa")
+	hud.free()
+	_leave()
+
+
+# --- Altar, pets e sinais
+
+
+func test_altar_brings_a_spectator_back_once() -> void:
+	var ids := _pair()
+	var world := _mod("world")
+	for number: int in [1, 2, 3]:
+		for s in 8:
+			var floor_map := DungeonMap.generate_floor("ardor", "masmorra_fios", number, s)
+			check_eq(floor_map.features.values().filter(func(f: Dictionary) -> bool: return f.kind == "altar").size(), 1, "um altar por andar")
+	world.start_expedition("masmorra_fios", 3)
+	_mod("combat").tick(0.0)
+	var cell: Vector2i = world.map.features.keys().filter(func(c: Vector2i) -> bool: return world.map.features[c].kind == "altar")[0]
+	world.actor(ids[0]).position = VillageMap.center_of(cell)
+	check(world.near_feature(ids[0]).get("kind", "") != "altar", "altar sem ninguém para salvar")
+	_drop(ids[1])
+	_p(ids[1]).rescue_left = 0.01
+	_run(0.1)
+	check(_p(ids[1]).out, "deveria ser espectador")
+	check_eq(world.near_feature(ids[0]).get("kind", ""), "altar")
+	check_eq(MapMarkers.FEATURES.has("altar"), true)
+	check(_send(ids[0], "combat.use").ok, "altar não funcionou")
+	var p := _p(ids[1])
+	check_eq([p.down, p.out, p.hp], [false, false, DownedSystem.hp_after(p.max_hp, 30)])
+	check(not world.actor(ids[1]).frozen, "voltou preso")
+	_drop(ids[1])
+	check_eq(_send(ids[0], "combat.use").get("error"), "too_far", "altar usado duas vezes")
+	_leave()
+
+
+func test_pet_guards_the_fallen_owner() -> void:
+	var ids := _pair()
+	var pets := _mod("pets")
+	var pet_id: String = DataRegistry.list_ids("pets")[0]
+	pets.adopt(ids[1], pet_id)
+	_run(0.1)
+	pets.out[ids[1]].mode = "ficar"
+	_drop(ids[1])
+	_run(1.0)
+	check_eq(pets.out[ids[1]].state, "alertando")
+	check(pets.out[ids[1]].pos.distance_to(_pos(ids[1])) <= 30.0, "o pet se afastou")
+	var eid: String = _mod("combat").spawn_enemy("slime", _pos(ids[1]) + Vector2(24, 0))
+	_mod("combat").enemies[eid].hp = 100000
+	_p(ids[0]).grace = 100.0
+	_run(1.5)
+	check(_mod("combat").enemies[eid].hp < 100000, "o pet não protegeu o dono")
+	_mod("combat").enemies.clear()
+	_run(12.0)
+	check(_p(ids[1]).down, "pet comum não reanima")
+	# Uma habilidade futura, com `revive`, levanta o dono.
+	var special: Dictionary = pets.def(pet_id).special
+	special["revive"] = true
+	pets.entry(ids[1], pet_id).level = 20
+	_run(8.2)
+	special.erase("revive")
+	check(not _p(ids[1]).down, "a habilidade específica deveria reanimar")
+	_leave()
+
+
+func test_spectator_panel_and_signals() -> void:
+	var ids := _pair()
+	_drop(ids[1])
+	_p(ids[1]).rescue_left = 0.01
+	_run(0.1)
+	var hud := DownedHud.new()
+	hud._pid = ids[1]
+	(Engine.get_main_loop() as SceneTree).root.add_child(hud)
+	hud.refresh(0.1)
+	check(hud.visible and hud._watch.visible and not hud._card.visible, "painel do espectador")
+	check_eq(hud._life.maximum, int(_p(ids[0]).max_hp), "vida do aliado")
+	for kind: String in DownedHud.SIGNALS:
+		_run(1.6)
+		check(_send(ids[1], "combat.signal", {"kind": kind}).ok, kind)
 	hud.free()
 	_leave()

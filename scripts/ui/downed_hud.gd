@@ -5,6 +5,9 @@ extends Control
 
 const CARD := Vector2(264, 46)
 
+const WATCH := Vector2(280, 58)
+const SIGNALS := ["aqui", "cuidado", "altar", "valeu"]
+
 var top := 60.0
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
@@ -20,6 +23,11 @@ var _face: TextureRect
 var _bar := ColorRect.new()
 var _back := ColorRect.new()
 var _shown := ""
+var _watch := Panel.new()
+var _signals := Control.new()
+var _watched: Label
+var _trip: Label
+var _life: HeartsBar
 
 
 func _init() -> void:
@@ -42,20 +50,84 @@ func _init() -> void:
 		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_card.add_child(bar)
 	_back.color = Color("1b1424")
+	_build_watch()
 	_bar.color = DownedView.GREEN
 	hide()
 
 
+## Painel do espectador: quem ele acompanha, a vida, o andar, o altar e os sinais.
+func _build_watch() -> void:
+	_watch.add_theme_stylebox_override("panel", load("res://assets/ui/janela.tres"))
+	_watch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_watch.size = WATCH
+	add_child(_watch)
+	_watched = MenuKit.text("", Rect2(10, 5, WATCH.x - 20, 10), _watch, 8, MenuKit.GOLD)
+	_life = HeartsBar.new().setup(HeartsBar.HEART, Color("e2405a"))
+	_life.position = Vector2(12, 19)
+	_watch.add_child(_life)
+	_trip = MenuKit.text("", Rect2(10, 32, WATCH.x - 20, 24), _watch, 8)
+	add_child(_signals)
+	var x := 0.0
+	for i in SIGNALS.size():
+		var kind: String = SIGNALS[i]
+		var label := str(DownedSystem.rules().signals[kind])
+		if Shortcuts.visible():
+			label = "%d %s" % [i + 1, label]
+		var wide := label.length() * 6.0 + 18.0
+		var b := MenuKit.button(label, Rect2(x, 0, wide, 30), send.bind(kind), _signals)
+		b.add_theme_font_size_override("font_size", 8)
+		b.focus_mode = Control.FOCUS_NONE
+		x += wide + 6.0
+	_signals.size = Vector2(x - 6.0, 30)
+	_signals.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func send(kind: String) -> void:
+	GameSession.submit_intent("combat.signal", {"kind": kind})
+
+
+## As teclas das poções estão livres para quem só assiste.
+func watch_keys() -> void:
+	for i in SIGNALS.size():
+		if Input.is_action_just_pressed("potion_%d" % (i + 1)):
+			send(SIGNALS[i])
+
+
+func _refresh_watch() -> void:
+	var ally: String = _combat.downed.watched(_pid)
+	_watch.position = Vector2(roundf((size.x - WATCH.x) / 2.0), top)
+	_signals.position = Vector2(roundf((size.x - _signals.size.x) / 2.0), size.y - 44.0)
+	if ally == "":
+		_watched.text = "Espectador: todos caíram."
+		return
+	var p: Dictionary = _combat.player(ally)
+	_watched.text = "Espectador: acompanhando %s, nível %d" % [_sheet(ally).identity.name, int(_sheet(ally).progression.level)]
+	_life.show_points(p.hp, int(p.max_hp))
+	var trip: Dictionary = _world.trip()
+	if trip.is_empty():
+		_trip.text = "Você volta quando o grupo chegar à vila."
+		return
+	var free: bool = _world.map.features.values().any(func(f: Dictionary) -> bool: return f.kind == "altar" and not f.used)
+	_trip.text = "Andar %d de %d, salas vencidas: %d\n%s" % [trip.floor, trip.floors, trip.rooms,
+		"O altar deste andar pode trazer você." if free else "O altar deste andar já foi usado."]
+
+
 ## Altura ocupada no alto da tela, para os avisos descerem.
 func depth() -> float:
-	return CARD.y + 6.0 if visible else 0.0
+	return (CARD.y if _card.visible else WATCH.y) + 6.0 if visible else 0.0
 
 
 func refresh(delta: float) -> void:
 	_time += delta
 	var fallen := _fallen()
-	visible = fallen != "" and _combat.downed.party()
-	if not visible:
+	var watching: bool = _combat.player(_pid).get("out", false)
+	visible = (fallen != "" or watching) and _combat.downed.party()
+	_watch.visible = watching
+	_signals.visible = watching
+	_card.visible = not watching
+	if watching:
+		_refresh_watch()
+	if not visible or watching:
 		_shown = ""
 		return
 	_card.position = Vector2(roundf((size.x - CARD.x) / 2.0), top)
