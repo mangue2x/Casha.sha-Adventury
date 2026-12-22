@@ -106,7 +106,7 @@ Os desbloqueios ficam no diário do personagem e não mudam o formato do save. Q
 | Igarasselva | não está no GDD; veio no pacote e no resumo de 22/12/2026 | **segunda parada**, logo depois da Vila Inicial, sem tirar nenhuma região aprovada |
 | As três torres | o pedido diz para não adicionar de novo; elas estão na vila desde a v0.23.0, a pedido | **ficam como estão**; nada foi removido |
 | Woodlist Old Town | é a vila central no pedido, mas não está na lista de regiões do GDD | entra como centro, sem estrelas e sem chefe, como na prévia de destinos |
-| Distribuição das armas | o texto do pacote fala em 225 armas e 50 até o Mago; o jogo tem 191 já distribuídas | resumo de 22/12/2026: 30 na região inicial, mais 20 em Igarasselva e 175 guardadas. Entra em outra versão, sem tirar arma de quem já tem |
+| Distribuição das armas | o texto do pacote fala em 225 armas e 50 até o Mago; o jogo tem 191 já distribuídas | resumo de 22/12/2026: 30 na região inicial, mais 20 em Igarasselva e 175 guardadas. Feito na v0.100.0: 30 e 20 liberadas; das 191 do jogo, 141 reservadas (34 do pacote ainda não existem aqui) |
 | Pets e Primordiais | são dois sistemas de companheiro, e os dois falam em um ativo | ❓ decidir na etapa dos pets: vaga única ou uma para cada |
 
 ## 6. Etapas
@@ -118,7 +118,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino. ✅ v0.96.0
 4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada. ✅ v0.97.0
 5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário. ✅ v0.98.0
-6. **Igarasselva completa**: trilha, masmorra e Mago ✅ v0.99.0; divisão das armas na versão seguinte.
+6. **Igarasselva completa**: trilha, masmorra e Mago ✅ v0.99.0; divisão das armas ✅ v0.100.0.
 7. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
 
 ## 7. Como a viagem funciona
@@ -168,3 +168,10 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - A tela desenha o aviso com a mesma conta do dano (`beam_lines`), então a linha dourada é exatamente o corredor que fere.
 - Vieram do pacote: a trilha, o Mago, o macaco, o cenário e os efeitos. Foram desenhados para esta versão: Cipoaldo, Mutucão, Jacarelho, Umbelino, Zerildo, Seu Bugio, as peças da masmorra e os três materiais (`tools/sprites/gen_igarasselva.py`).
 - Provisórios: duas estrelas, vida, dano, quantidades, nomes novos e recompensas.
+
+## 12. Armas por região
+
+- `data/weapon_stock.json` diz a parada e o jeito de conseguir cada arma. Fora da lista, a arma está reservada. Para abrir uma região nova, basta acrescentar uma entrada.
+- `scripts/forge/weapon_stock.gd` responde de onde a arma vem; a ferraria, os baús, as criaturas e os pergaminhos consultam ali.
+- Nada mexe nas armas que a pessoa já tem.
+- Para decidir: Invocador e Engenheiro não têm arma da própria classe entre as 30 da região inicial, e a do Guardião e a do Arqueiro chegam tarde.

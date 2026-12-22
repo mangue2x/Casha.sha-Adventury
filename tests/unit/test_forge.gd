@@ -88,18 +88,18 @@ func test_old_campaign_keeps_every_weapon() -> void:
 
 
 func test_buying_needs_place_coins_and_level() -> void:
-	var pid := _enter(100)
+	var pid := _enter(50)
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.mercado)
-	check_eq(_send(pid, "forge.buy", {"id": "espada"}).get("error"), "too_far")
+	check_eq(_send(pid, "forge.buy", {"id": "espada_de_treinamento"}).get("error"), "too_far")
 	_mod("world").actor(pid).position = VillageMap.center_of(_mod("world").map.places.ferraria)
-	check(_send(pid, "forge.buy", {"id": "espada"}).ok, "não comprou")
-	check_eq([_mod("shops").coins(pid), _forge().weapons(pid).size(), _forge().weapons(pid)[-1].origin], [50, 2, "compra"])
+	check(_send(pid, "forge.buy", {"id": "espada_de_treinamento"}).ok, "não comprou")
+	check_eq([_mod("shops").coins(pid), _forge().weapons(pid).size(), _forge().weapons(pid)[-1].origin], [35, 2, "compra"])
 	check(_send(pid, "forge.buy", {"id": "ferro_bruto"}).ok, "não vendeu minério")
-	check_eq([_mod("shops").coins(pid), _mod("alchemy").count(pid, "ferro_bruto")], [20, 1])
-	check_eq(_send(pid, "forge.buy", {"id": "adaga"}).get("error"), "not_enough_coins")
-	check_eq(_mod("shops").coins(pid), 20, "cobrou sem vender")
+	check_eq([_mod("shops").coins(pid), _mod("alchemy").count(pid, "ferro_bruto")], [5, 1])
+	check_eq(_send(pid, "forge.buy", {"id": "faixas_de_treinamento"}).get("error"), "not_enough_coins")
+	check_eq(_mod("shops").coins(pid), 5, "cobrou sem vender")
 	_mod("character").add_coins(pid, 5000)
-	check_eq(_send(pid, "forge.buy", {"id": "canhao_gravitacional"}).get("error"), "level_too_low")
+	check_eq(_send(pid, "forge.buy", {"id": "rifle_do_recruta"}).get("error"), "level_too_low")
 	check_eq(_send(pid, "forge.buy", {"id": "martelo_obelisco"}).get("error"), "not_for_sale")
 	check_eq(_send(pid, "forge.buy", {"id": "aco_da_vila"}).get("error"), "not_for_sale")
 	check_eq(_send(pid, "forge.buy", {"id": ["x"]}).get("error"), "not_for_sale")
@@ -108,7 +108,7 @@ func test_buying_needs_place_coins_and_level() -> void:
 
 func test_crafting_spends_once_and_teaches() -> void:
 	var pid := _enter()
-	var recipe := DataRegistry.get_def("recipes", "receita_espada")
+	var recipe := DataRegistry.get_def("recipes", "receita_espada_de_treinamento")
 	check_eq(_send(pid, "forge.craft", {"recipe": recipe.id}).get("error"), "not_enough_items")
 	for item: String in recipe.materials:
 		_mod("alchemy").add_item(pid, item, int(recipe.materials[item]))
@@ -202,10 +202,9 @@ func test_expedition_teaches_a_scroll_recipe() -> void:
 	EventBus.expedition_completed.emit(pid, "ruinas_antigas")
 	var known: Array = _forge().smith(pid).recipes
 	check_eq(known.size(), 1)
-	check_eq(DataRegistry.get_def("recipes", known[0]).source, "pergaminho")
 	for i in 30:
 		EventBus.expedition_completed.emit(pid, "ruinas_antigas")
-	check_eq(known.size(), DataRegistry.list_defs("recipes").filter(func(r: Dictionary) -> bool: return r.source == "pergaminho").size())
+	check_eq(known.size(), _forge().scrolls("vila_inicial").size())
 	_leave()
 
 
@@ -237,12 +236,12 @@ func test_counter_shows_every_tab() -> void:
 		check(panel.tabs[id].call().size() > 0 or id == "Reparar", "aba vazia: " + id)  # só as fundidas se gastam
 		panel.turn(1)
 	panel.show_tab("Comprar")
-	panel.select("espada")
-	var piece: Dictionary = panel._buy_pieces().filter(func(p: Dictionary) -> bool: return p.id == "espada")[0]
+	panel.select("espada_de_treinamento")
+	var piece: Dictionary = panel._buy_pieces().filter(func(p: Dictionary) -> bool: return p.id == "espada_de_treinamento")[0]
 	panel.press(piece)
 	check_eq(_mod("shops").coins(pid), 60, "comprou sem confirmar")
 	panel.press(piece)
-	check_eq(_mod("shops").coins(pid), 10, "não comprou: " + panel.message)
+	check_eq(_mod("shops").coins(pid), 45, "não comprou: " + panel.message)
 	panel.free()
 	_leave()
 	_mod("character").unload_all()

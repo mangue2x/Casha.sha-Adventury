@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "category": "weapon_stock",
+  "owner_agent": 11,
+  "note": "Armas liberadas em cada parada de routes.json. how: loja (vendida em place e fabricada pelo nível de ferreiro), criatura (cai em area, pct por criatura), bau, missao (receita da missão) ou chefe (uma por vitória na expedição, sem repetir). A receita das que caem vem em pergaminho. Fora daqui, a arma está reservada. Divisão provisória.",
+  "entries": [
+    {"id": "vila_inicial", "origins": [
+        {"name": "Início", "how": "inicio", "weapons": ["punhos"]},
+        {"name": "Treino", "how": "loja", "place": "ferraria", "weapons": ["faixas_de_treinamento", "luvas_de_couro", "espada_de_treinamento", "bastao_de_madeira", "lanca_de_madeira"]},
+        {"name": "Ferraria", "how": "loja", "place": "ferraria", "weapons": ["espada_curta", "adaga_do_aprendiz", "machado_do_campones", "martelo_de_carpinteiro", "pistola_do_recruta", "rifle_do_recruta"]},
+        {"name": "Arredores", "how": "criatura", "area": "arredores", "pct": 4, "weapons": ["estilingue", "bumerangue_de_madeira", "cajado_de_bambu", "varinha_de_madeira", "graveto_encantado", "coco_voador"]},
+        {"name": "Missões", "how": "missao", "weapons": ["pexera_de_seu_toin", "colher_de_dona_zefinha", "frigideira_da_vovo", "rolo_de_massa", "sandalia_de_couro", "foice_do_agricultor"]},
+        {"name": "Masmorras", "how": "bau", "weapons": ["espada_de_bronze", "manoplas_de_bronze", "livro_de_feiticos_velho", "arco_composto_ficticio", "carabina_da_vila", "escopeta_do_fazendeiro"]}
+    ]},
+    {"id": "igarasselva", "origins": [
+        {"name": "Feira", "how": "loja", "place": "feira_igarasselva", "weapons": ["rapieira", "manoplas_de_pedra", "revolver_antigo", "rifle_enferrujado", "cetro_de_madeira"]},
+        {"name": "Trilha da mata", "how": "criatura", "area": "arredores", "pct": 4, "weapons": ["garra_de_aroeira", "arco_das_raizes", "leque_de_bambu", "ninho_de_vespas_magicas", "totem_da_floresta"]},
+        {"name": "Masmorra do Mago", "how": "bau", "weapons": ["orbe_de_cristal", "grimorio_antigo", "lanterna_encantada", "disco_arremessavel", "espada_bastarda"]},
+        {"name": "Depois do Mago", "how": "chefe", "expedition": "masmorra_mago", "weapons": ["cubo_de_plasma", "espelho_mistico", "relogio_arcano", "cajado_de_mandacaru", "ioio_do_caos"]}
+    ]}
+  ]
+}

@@ -1539,12 +1539,16 @@ func _chest_loot(rarity: String) -> Array:
 	return loot
 
 
+## A arma cabe no nível do grupo.
+func fits_party(def_id: String) -> bool:
+	return int(DataRegistry.get_def("weapons", def_id).min_level) <= _party_level()
+
+
 ## Sorteia primeiro a raridade, que melhora com a sorte do grupo, e depois a
-## arma, entre todas que o grupo já consegue usar. Sem nenhuma, desce um degrau.
+## arma, entre as dos baús desta parada que o grupo já consegue usar. Sem
+## nenhuma da raridade, desce um degrau. Sem nenhuma mesmo, sai uma das lojas.
 func roll_weapon() -> String:
-	var rules := DataRegistry.get_def("balance", "armas_achadas")
-	var chances: Dictionary = rules.chances
-	var pool: Array = rules.regions.get(_map.region_id, [])  # região sem lista aceita todas
+	var chances: Dictionary = DataRegistry.get_def("balance", "armas_achadas").chances
 	var roll := rng.randf() * 100.0 - party_luck()
 	var at := 0
 	for i in WEAPON_RARITIES.size():
@@ -1552,12 +1556,14 @@ func roll_weapon() -> String:
 			at = i
 			break
 		roll -= float(chances[WEAPON_RARITIES[i]])
-	for i in range(at, WEAPON_RARITIES.size()):
-		var options := DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool:
-			return (pool.is_empty() or w.id in pool) and w.rarity == WEAPON_RARITIES[i] and int(w.min_level) <= _party_level() and _forge().can_be_found(w.id))
-		if not options.is_empty():
-			return options[rng.randi_range(0, options.size() - 1)].id
-	return "espada"
+	var stop: String = _forge().stop_here()
+	for pool: Array in [WeaponStock.from(stop, "bau"), WeaponStock.from(stop, "loja"), WeaponStock.from("vila_inicial", "loja")]:
+		for i in range(at, WEAPON_RARITIES.size()):
+			var options := pool.filter(func(id: String) -> bool:
+				return DataRegistry.get_def("weapons", id).rarity == WEAPON_RARITIES[i] and fits_party(id))
+			if not options.is_empty():
+				return options[rng.randi_range(0, options.size() - 1)]
+	return "bastao_de_madeira"
 
 
 ## Pega um item do chão. O que não cabe continua lá.

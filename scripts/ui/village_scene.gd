@@ -718,6 +718,9 @@ func enter_place(id: String) -> void:
 	if place.kind == "ferraria":
 		_open_page(ForgePanel.new())
 		return
+	if place.kind == "feira":
+		_open_page(ForgePanel.market(id, "tiao"))
+		return
 	if id == SmithTrade.CHEST_PLACE:
 		_open_page(ForgePanel.chest_panel())
 		return

@@ -71,6 +71,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | pets.json | 07 | 20 espécies de pet |
 | arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
 | spots.json | 04 | Pontos de interação das vilas e da trilha (`area`) |
+| weapon_stock.json | 11 | Armas liberadas em cada parada e de onde cada uma vem; as outras estão reservadas |
 | trails.json | 04 | Trilhas de desenho pronto: criaturas, níveis e coleta |
 | rooms.json | 09 | Lugares por dentro |
 | pet_league.json | 07 | Guerra de Pets, desligada |

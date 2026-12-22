@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.100.0 — Armas por região
+
+- As armas agora chegam aos poucos: 30 na região inicial, mais 20 em Igarasselva. As outras 141 do jogo ficam reservadas para as próximas regiões. A lista fica em `data/weapon_stock.json`.
+- Quem já tem uma arma reservada continua com ela e pode usar, vender, desmontar, guardar, trocar e fundir como antes. Receita aprendida em pergaminho também continua.
+- Região inicial: 11 na ferraria, 6 caem das criaturas dos arredores, 6 vêm de missões, 6 dos baús das masmorras, e os punhos.
+- Igarasselva: 5 na feira, que abriu com a banca do Tião da Mala, 5 caem na trilha, 5 nos baús da masmorra e 5 do Mago, uma por vitória, sem repetir.
+- O nível de ferreiro ensina só as armas das lojas aonde a pessoa já chegou. Os pergaminhos ensinam as que se acham naquela região.
+- Quatro receitas viraram recompensa de missão: Rolo de Massa, Sandália de Couro, Frigideira da Vovó e Foice do Agricultor. Quem já fez a missão recebe também.
+- Provisórios: a divisão e a chance de 4% por criatura. Com esta lista, Invocador e Engenheiro só acham arma da própria classe em Igarasselva.
+
 ## v0.99.0 — Trilha da mata, masmorra e o Mago
 
 - A trilha de Igarasselva abriu, pela saída norte da vila: igarapé, ponte, ervas para colher, um baú que paga uma vez por personagem e três criaturas novas (Cipoaldo, Mutucão e Jacarelho), mais fortes perto da masmorra.
