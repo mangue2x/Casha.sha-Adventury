@@ -8,6 +8,10 @@ const LOGO := preload("res://assets/inicio/logo.png")
 const SCREEN := Vector2(640, 360)
 ## O arquivo tem 4x esse tamanho, para a lata continuar nítida no celular.
 const LOGO_RECT := Rect2(154, 27, 332, 102)
+## Caranguejo da logo, ao lado dos botões. Também é o ícone do jogo.
+const CRAB := preload("res://assets/logo/titulo.png")
+const CRAB_FEET := Vector2(572, 280)
+const CRAB_SCALE := 0.25
 ## Primordiais no cais do título, nas posições de assets/inicio/manifest.json.
 const TITLE_SPIRITS := [
 	[preload("res://assets/primordiais/brask.png"), Vector2(255, 288)],
@@ -59,6 +63,7 @@ var hero: Texture2D
 var traveler_art := {}  # id -> texturas na ordem de TRAVELER_LAYERS
 var framed := false  # título e telas de texto desenham a moldura larga
 var elapsed := 0.0
+var crab := Sprite2D.new()
 var facing := 0
 var moving := false
 var ui := CanvasLayer.new()
@@ -84,6 +89,13 @@ func _ready() -> void:
 		if arg == "--smoke" or arg.begins_with("--screenshot="):
 			get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
 			return
+	crab.texture = CRAB
+	crab.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	crab.centered = false
+	crab.offset = Vector2(-CRAB.get_width() / 2.0, -CRAB.get_height())
+	crab.position = CRAB_FEET
+	add_child(crab)
+	_breathe()
 	add_child(ui)
 	ui.add_child(root)
 	root.size = SCREEN
@@ -867,8 +879,17 @@ func enter_lobby() -> void:
 	queue_redraw()
 
 
+## O caranguejo respira e balança de leve, com as patas paradas no chão.
+func _breathe() -> void:
+	crab.visible = not lobby and not framed
+	var breath := sin(elapsed * 2.6)
+	crab.scale = CRAB_SCALE * Vector2(1.0 - 0.018 * breath, 1.0 + 0.035 * breath)
+	crab.skew = 0.035 * sin(elapsed * 1.3)
+
+
 func _process(delta: float) -> void:
 	elapsed += delta
+	_breathe()
 	if _network_news and not Transitions.busy:
 		_show_network_news()
 	if not lobby or Transitions.busy:

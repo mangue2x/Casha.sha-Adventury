@@ -90,6 +90,15 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - As criaturas antigas também ficam abertas por um instante depois de atacar.
 - `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+## v0.100.2 — Caranguejo na logo
+
+- O caranguejo é o novo ícone do jogo no Windows, no Android e no iPhone. No Windows ele aparece no executável, na janela e na barra de tarefas.
+- A tela de abertura mostra o caranguejo sobre fundo roxo, no lugar da marca do Godot.
+- No menu principal ele fica ao lado dos botões, respirando e balançando de leve. O título com o nome do jogo continua igual.
+- Os arquivos saem de `art/logo_original.png` com `python tools/sprites/gen_logo.py`.
+- `PROTOCOL_VERSION` e fichas não mudam.
+- Conferido num executável do Windows. Os ícones do Android e do iPhone ainda não foram vistos num aparelho.
+
 ## v0.100.1 — Primeira arma de Invocador e Engenheiro
 
 - Cristal Rachado (nível 3) e Chave Inglesa do Mecânico (nível 5) entram na ferraria da Vila Inicial, para Invocador e Engenheiro terem arma da própria classe desde o começo.
