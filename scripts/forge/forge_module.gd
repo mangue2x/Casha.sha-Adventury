@@ -10,6 +10,7 @@ const PLACE := "ferraria"
 const FREE_ORIGINS := ["inicial", "herdada"]
 
 var rng := RandomNumberGenerator.new()
+var fusion := Fusion.new(self)
 
 
 func _init() -> void:
@@ -26,6 +27,7 @@ func setup() -> void:
 	GameSession.register_handler("forge.buy", _on_buy)
 	GameSession.register_handler("forge.craft", _on_craft)
 	GameSession.register_handler("forge.refine", _on_refine)
+	fusion.setup()
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.expedition_completed.connect(_on_expedition_completed)
 	EventBus.expedition_ranked.connect(_on_expedition_ranked)
@@ -108,7 +110,13 @@ func is_equipped(player_id: String, instance_id: String) -> bool:
 
 ## Valores de combate: o modelo do catálogo com o que é próprio desta arma.
 func stats(w: Dictionary) -> Dictionary:
-	return DataRegistry.get_def("weapons", w.def_id)
+	var def := DataRegistry.get_def("weapons", w.def_id)
+	if not w.get("fused", false):
+		return def
+	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills}
+	if w.element != "":
+		own["element"] = w.element
+	return def.merged(own, true)
 
 
 # --- Profissão
@@ -176,6 +184,31 @@ func reward(player_id: String, rewards: Dictionary) -> void:
 		smith(player_id).rarities.append(rarity)
 
 
+## Quem forja para o jogador: o ferreiro mais experiente do grupo. No empate,
+## ele mesmo.
+func master_for(player_id: String) -> String:
+	var best := player_id
+	for pid: String in _world().player_ids():
+		if _character().has_character(pid) and smith_level(pid) > smith_level(best):
+			best = pid
+	return best
+
+
+## Registra uma arma feita: experiência para quem forjou e metade para quem
+## pediu, se for outra pessoa. Retorna os níveis que o ferreiro subiu.
+func made(player_id: String, smith_id: String, weapon: Dictionary, xp: int) -> int:
+	if not _character().has_character(smith_id):
+		smith_id = player_id  # o amigo que forjava saiu da sala
+	smith(smith_id).made = int(smith(smith_id).made) + 1
+	var levels := grant_smith_xp(smith_id, xp)
+	EventBus.weapon_forged.emit(smith_id, weapon)
+	if smith_id != player_id:
+		grant_smith_xp(player_id, int(xp / 2.0))
+		EventBus.weapon_forged.emit(player_id, weapon)
+	EventBus.forge_used.emit(player_id)
+	return levels
+
+
 # --- Balcão
 
 
@@ -219,21 +252,19 @@ func _on_craft(intent: Dictionary) -> Dictionary:
 	if err != "":
 		return Intent.fail(err)
 	var recipe := DataRegistry.get_def("recipes", str(intent.payload.get("recipe", "")))
-	if recipe.is_empty() or not knows(pid, recipe):
+	var master := master_for(pid)
+	if recipe.is_empty() or not (knows(master, recipe) or knows(pid, recipe)):
 		return Intent.fail("unknown_recipe")
-	if smith_level(pid) < int(recipe.smith_level):
+	if smith_level(master) < int(recipe.smith_level):
 		return Intent.fail("smith_level_too_low")
 	if not has_room(pid):
 		return Intent.fail("no_room")
 	err = _pay(pid, recipe.materials, int(recipe.coins))
 	if err != "":
 		return Intent.fail(err)
-	var w := add_weapon(pid, recipe.weapon, "fabrica", {"maker": _character().sheet(pid).identity.name,
-		"made_at": int(Time.get_unix_time_from_system())})
-	smith(pid).made = int(smith(pid).made) + 1
-	var levels := grant_smith_xp(pid, int(recipe.xp))
-	EventBus.weapon_forged.emit(pid, w)
-	EventBus.forge_used.emit(pid)
+	var w := add_weapon(pid, recipe.weapon, "fabrica", {"maker": _character().sheet(master).identity.name,
+		"maker_id": master, "made_at": int(Time.get_unix_time_from_system())})
+	var levels := made(pid, master, w, int(recipe.xp))
 	return Intent.ok({"player_id": pid, "weapon": w.duplicate(true), "xp": int(recipe.xp), "levels": levels})
 
 
@@ -246,7 +277,7 @@ func _on_refine(intent: Dictionary) -> Dictionary:
 	var refine: Dictionary = DataRegistry.get_def("materials", item).get("refine", {})
 	if refine.is_empty():
 		return Intent.fail("unknown_recipe")
-	if smith_level(pid) < int(refine.smith_level):
+	if smith_level(master_for(pid)) < int(refine.smith_level):
 		return Intent.fail("smith_level_too_low")
 	if _alchemy().count(pid, item) >= int(DataRegistry.get_def("balance", "alquimia").max_stack):
 		return Intent.fail("full")
@@ -358,8 +389,5 @@ func self_test() -> PackedStringArray:
 		for item: String in r.materials:
 			if not DataRegistry.has_def("materials", item):
 				errs.append("receita %s pede %s, que não existe" % [r.id, item])
-	for s in DataRegistry.list_defs("weapon_skills"):
-		for element: String in s.elements:
-			if not DataRegistry.has_def("elements", element):
-				errs.append("habilidade %s com elemento inexistente" % s.id)
+	errs.append_array(fusion.self_test())
 	return errs

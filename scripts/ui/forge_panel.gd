@@ -13,13 +13,18 @@ const ERRORS := {
 	"level_too_low": "Você ainda não tem nível para essa arma.", "smith_level_too_low": "Seu ofício ainda não chega lá.",
 	"no_room": "Não cabem mais armas.", "full": "Sua bolsa não cabe mais disso.",
 	"too_far": "Chegue mais perto do balcão.", "unknown_recipe": "Você não conhece essa receita.",
+	"already_forging": "Termine primeiro a forja que já começou.", "already_fused": "Essa arma já foi fundida.",
+	"bad_name": "O nome precisa de 3 a 24 letras.", "bad_element": "Escolha uma essência.",
+	"no_slots": "Essas habilidades não cabem juntas.", "two_actives": "Só cabe uma habilidade ativa por arma.",
 }
 
-var tabs := {"Comprar": _buy_pieces, "Fabricar": _craft_pieces, "Receitas": _recipe_pieces}
+var tabs := {"Comprar": _buy_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces, "Receitas": _recipe_pieces}
 var tab := "Comprar"
 var page := 0
 var selected := ""
 var asking := false  # o primeiro toque pergunta; o segundo confirma
+## Fusão em montagem: {weapon, element, skills, name, page, shown}. Vazio na vitrine.
+var plan := {}
 
 var _forge: GameModule = ModuleRegistry.get_module("forge")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -27,6 +32,7 @@ var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 
 func show_tab(id: String) -> void:
 	tab = id
+	plan = {}
 	page = 0
 	selected = ""
 	asking = false
@@ -56,7 +62,10 @@ func refresh() -> void:
 		_button(id, Rect2(x, 8, mini(width, 130), 30), show_tab.bind(id), id == tab)
 		x += mini(width, 130) + 2
 	_button("Fechar", Rect2(530, 8, 94, 30), close)
-	_draw_shelf(tabs[tab].call())
+	if plan.is_empty():
+		_draw_shelf(tabs[tab].call())
+	else:
+		_draw_plan()
 	_draw_footer()
 
 
@@ -100,12 +109,16 @@ func _draw_footer() -> void:
 	_icon(face, Rect2(16, 304, 40, 40))
 	var smith: Dictionary = _forge.smith(_pid)
 	var goal: int = _forge.smith_goal(int(smith.level))
-	_text(message if message != "" else "Toque numa peça para ver de perto.", Rect2(64, 304, 228, 20), _page, 8, GOLD)
+	_text(message if message != "" else "Toque numa peça para ver de perto." if plan.is_empty()
+		else "Dê um nome e escolha como a arma vai ficar.", Rect2(64, 304, 228, 20), _page, 8, GOLD)
 	_text("Moedas: %d   Ferreiro nível %d%s" % [ModuleRegistry.get_module("shops").coins(_pid), int(smith.level),
 		" (%d/%d)" % [int(smith.xp), goal] if goal > 0 else ""], Rect2(64, 330, 228, 14), _page, 8)
 
 
 func press(piece: Dictionary) -> void:
+	if piece.has("open"):
+		piece.open.call()
+		return
 	if not asking:
 		asking = true
 		refresh()
@@ -171,6 +184,24 @@ func _craft_pieces() -> Array:
 	return out
 
 
+## Armas que ainda podem ser fundidas ou a forja que ficou pela metade.
+func _fuse_pieces() -> Array:
+	var job: Dictionary = _forge.fusion.pending(_pid)
+	if not job.is_empty():
+		var base: Dictionary = _forge.stats(_forge.find(_pid, job.weapon))
+		return [{"id": "forja", "icon": weapon_icon(base), "title": job.name, "ready": true, "button": "Continuar a forja",
+			"text": "Esta forja já foi paga e espera por você. Nada se perde se você sair antes do fim.", "open": play}]
+	var out: Array = []
+	for w: Dictionary in _forge.weapons(_pid):
+		if w.get("fused", false):
+			continue
+		var look: Dictionary = _forge.stats(w)
+		out.append({"id": w.instance_id, "icon": weapon_icon(look), "title": look.name, "ready": true, "button": "Usar como base",
+			"text": weapon_text(look) + "\n\nA arma base é consumida e vira a arma nova. Cada arma só pode ser fundida uma vez.",
+			"open": start_plan.bind(w.instance_id)})
+	return out
+
+
 ## Todas as receitas; as que faltam dizem de onde vêm.
 func _recipe_pieces() -> Array:
 	var out: Array = []
@@ -189,7 +220,169 @@ func _recipe_pieces() -> Array:
 	return out
 
 
+# --- Fusão
+
+
+func start_plan(weapon_id: String) -> void:
+	var look: Dictionary = _forge.stats(_forge.find(_pid, weapon_id))
+	plan = {"weapon": weapon_id, "element": "fogo" if int(_rarity().slots) > 0 else "", "skills": [], "page": 0, "shown": "",
+		"name": str(look.name).left(Fusion.NAME_MAX)}
+	message = ""
+	refresh()
+
+
+func _rarity() -> Dictionary:
+	return _forge.best_rarity(_forge.master_for(_pid))
+
+
+func pick_element(id: String) -> void:
+	plan.element = id
+	asking = false
+	refresh()
+
+
+## Tocar põe ou tira a habilidade. O que não cabe só mostra o motivo.
+func pick_skill(id: String) -> void:
+	asking = false
+	plan.shown = id
+	message = ""
+	if id in plan.skills:
+		plan.skills.erase(id)
+	else:
+		var wanted: Array = plan.skills + [id]
+		var err := Fusion.skills_error(_rarity(), wanted)
+		if err == "":
+			plan.skills = wanted
+			var needs: Array = Fusion.skill(id).elements
+			if not needs.is_empty() and plan.element not in Fusion.elements_of("", wanted):
+				plan.element = needs[0]
+		else:
+			message = ERRORS.get(err, "Não cabe.")
+	refresh()
+
+
+func turn_skills(step: int) -> void:
+	plan.page += step
+	refresh()
+
+
+func _draw_plan() -> void:
+	var rarity := _rarity()
+	var base: Dictionary = DataRegistry.get_def("weapons", _forge.find(_pid, plan.weapon).def_id)
+	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+	_icon(weapon_icon(base), Rect2(16, 46, 48, 48))
+	var field := LineEdit.new()
+	field.text = plan.name
+	field.max_length = Fusion.NAME_MAX
+	field.position = Vector2(72, 46)
+	field.size = Vector2(216, 28)
+	field.add_theme_font_override("font", FONT)
+	field.add_theme_font_size_override("font_size", 8)
+	field.text_changed.connect(func(text: String) -> void: plan.name = text)
+	_page.add_child(field)
+	_text("Raridade: %s" % rarity.name, Rect2(72, 80, 216, 12), _page, 8, Color(rarity.color))
+	var ranks: Array = DataRegistry.get_def("balance", "ferraria").ranks
+	var worst := Fusion.forged(base, rarity, float(ranks[0].quality))
+	var usual := Fusion.forged(base, rarity, 0.0)
+	var top := Fusion.forged(base, rarity, float(ranks[-1].quality_max))
+	var materials: Dictionary = _forge.fusion.cost(_pid, rarity, plan.element, plan.skills)
+	var kinds := Fusion.elements_of(plan.element, plan.skills)
+	_text("Dano %s, vira %s\n  conforme a forja: de %s a %s\nDurabilidade %d\n  conforme a forja: de %d a %d\nElemento: %s\n\n%s" % [
+		damage_text(base.damage), damage_text(usual.damage), damage_text(worst.damage), damage_text(top.damage),
+		usual.durability, worst.durability, top.durability,
+		"nenhum" if kinds.is_empty() else " e ".join(PackedStringArray(kinds.map(func(e: String) -> String: return DataRegistry.get_def("elements", e).name))),
+		_cost_text(materials, int(rarity.coins), coins)], Rect2(16, 102, 276, 196), _page, 8)
+	if int(rarity.slots) > 0:
+		_draw_choices(rarity)
+	else:
+		_text("A fusão comum reforça a arma, mas não tem elemento nem habilidade.\n\nSuba no ofício e faça as missões do Ferreiro para liberar as raridades com magia.",
+			Rect2(304, 60, 320, 80), _page, 8)
+	var ready: bool = _alchemy.can_pay(_pid, materials) and coins >= int(rarity.coins)
+	_button("Trocar base", Rect2(304, 304, 100, 40), show_tab.bind("Fundir"))
+	_button("Confirmar" if asking else "Fundir", Rect2(410, 304, 214, 40), fuse, asking).disabled = not ready
+
+
+func _draw_choices(rarity: Dictionary) -> void:
+	_text("Essência principal", Rect2(304, 44, 320, 12), _page, 8, GOLD)
+	var i := 0
+	for essence in DataRegistry.list_defs("ingredients"):
+		var b := _button("", Rect2(304 + i * 32, 56, 31, 32), pick_element.bind(essence.element), essence.element == plan.element)
+		_icon(_alchemy.item_icon(essence.id), Rect2(7, 7, 16, 16), b)
+		i += 1
+	var used := 0
+	for id: String in plan.skills:
+		used += int(Fusion.skill(id).slots)
+	var known := DataRegistry.list_defs("weapon_skills").filter(func(s: Dictionary) -> bool:
+		return Fusion.order_of(s.rarity) <= int(rarity.order))
+	var pages := ceili(known.size() / 10.0)
+	plan.page = clampi(plan.page, 0, pages - 1)
+	_text("Habilidades: %d de %d espaços" % [used, int(rarity.slots)], Rect2(304, 96, 200, 12), _page, 8, GOLD)
+	if pages > 1:
+		_button("Mais %d/%d" % [plan.page + 1, pages], Rect2(544, 88, 80, 22), func() -> void: turn_skills(1 if plan.page < pages - 1 else -plan.page))
+	i = 0
+	for s: Dictionary in known.slice(plan.page * 10, plan.page * 10 + 10):
+		_button(s.name, Rect2(304 + i % 2 * 161, 114 + int(i / 2.0) * 28, 159, 27), pick_skill.bind(s.id), s.id in plan.skills) \
+			.add_theme_font_size_override("font_size", 8)
+		i += 1
+	if plan.shown != "":
+		_text(skill_text(Fusion.skill(plan.shown)), Rect2(304, 256, 320, 44), _page, 8)
+
+
+func fuse() -> void:
+	if not asking:
+		asking = true
+		refresh()
+		return
+	asking = false
+	GameSession.request("forge.fuse", {"weapon": plan.weapon, "element": plan.element, "skills": plan.skills, "name": plan.name},
+		func(r: Dictionary) -> void:
+			if not is_inside_tree():
+				return
+			if r.ok:
+				plan = {}
+				play()
+			else:
+				message = ERRORS.get(r.error, "Não deu certo.")
+				refresh())
+
+
+## Abre o minigame da forja pendente por cima do balcão.
+func play() -> void:
+	var game := ForgeGamePanel.new()
+	_page.hide()
+	game.closed.connect(func() -> void:
+		_page.show()
+		show_tab("Fundir"))
+	add_child(game)
+
+
 # --- Textos
+
+
+## Dano em corações, com até duas casas.
+static func damage_text(points: float) -> String:
+	return String.num(points / 2.0, 2).replace(".", ",")
+
+
+static func skill_text(s: Dictionary) -> String:
+	var kinds := PackedStringArray(s.elements.map(func(e: String) -> String: return DataRegistry.get_def("elements", e).name))
+	return "%s%s. %s%s" % ["Ativa" if s.active else "Passiva", "" if kinds.is_empty() else ", " + " e ".join(kinds), s.text,
+		" Recarga de %d s." % int(s.recharge) if s.active else ""]
+
+
+## Ficha de uma arma fundida.
+static func fused_text(w: Dictionary) -> String:
+	var lines := PackedStringArray(["%s   Rank %s (%s%%)" % [DataRegistry.get_def("forge_rarities", w.rarity).name, w.rank, ("%+.1f" % float(w.quality)).replace(".", ",")],
+		"Base: %s" % DataRegistry.get_def("weapons", w.def_id).name,
+		"Dano %s" % damage_text(w.damage),
+		"Durabilidade %d/%d" % [ceili(float(w.durability)), int(w.max_durability)]])
+	if w.element != "":
+		lines.append("Elemento %s" % DataRegistry.get_def("elements", w.element).name)
+	for id: String in w.skills:
+		lines.append("%s: %s" % [Fusion.skill(id).name, skill_text(Fusion.skill(id))])
+	var day := Time.get_date_dict_from_unix_time(int(w.made_at))
+	lines.append("Feita por %s em %02d/%02d/%d" % [w.maker, day.day, day.month, day.year])
+	return "\n".join(lines)
 
 
 func _in_hand() -> Dictionary:
@@ -211,8 +404,8 @@ static func weapon_text(w: Dictionary, other := {}) -> String:
 	var lines := PackedStringArray([w.description, "%s%s" % [category, element]])
 	var damage := float(w.damage) * int(w.pellets)
 	var versus := " (na mão: %s)"
-	lines.append("Dano %s%s" % [CharacterRules.hearts_text(roundi(damage)),
-		"" if other.is_empty() else versus % CharacterRules.hearts_text(roundi(float(other.damage) * int(other.pellets)))])
+	lines.append("Dano %s%s" % [damage_text(damage),
+		"" if other.is_empty() else versus % damage_text(float(other.damage) * int(other.pellets))])
 	lines.append("Alcance %d%s" % [int(w.range), "" if other.is_empty() else versus % int(other.range)])
 	lines.append("Um golpe a cada %.2f s%s" % [float(w.interval), "" if other.is_empty() else versus % ("%.2f s" % float(other.interval))])
 	if int(w.cost) > 0:

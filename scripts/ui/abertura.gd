@@ -705,12 +705,17 @@ func show_weapons(selected := "", page := -1) -> void:
 	var damage := CharacterRules.hearts_text(int(w.damage)) + (" x%d" % int(w.pellets) if int(w.pellets) > 1 else "")
 	var mastery: int = combat.mastery_level(pid, w.category)
 	var skill := DataRegistry.get_def("balance", "maestria")
-	paragraph("%s%s\n%s\nDano %s  Alcance %d  Tempo %.1f s%s\nMaestria em %s: %d de %d (+%d%%)" % [w.name,
-		"   (nível %d)" % int(w.min_level) if locked else "", w.description,
-		damage, int(w.range), float(w.interval),
-		"  Alcoolismo %d" % int(w.cost) if int(w.cost) > 0 else "",
-		skill.names[w.category], mastery, skill.wins.size(), mastery * int(skill.pct)],
-		Vector2(40, 196), Vector2(560, 100), popup)
+	if chosen.get("fused", false):
+		paragraph(w.name, Vector2(40, 194), Vector2(560, 20), popup).add_theme_color_override("font_color",
+			Color(DataRegistry.get_def("forge_rarities", chosen.rarity).color))
+		paragraph(ForgePanel.fused_text(chosen), Vector2(40, 214), Vector2(560, 90), popup).add_theme_font_size_override("font_size", 8)
+	else:
+		paragraph("%s%s\n%s\nDano %s  Alcance %d  Tempo %.1f s%s\nMaestria em %s: %d de %d (+%d%%)" % [w.name,
+			"   (nível %d)" % int(w.min_level) if locked else "", w.description,
+			damage, int(w.range), float(w.interval),
+			"  Alcoolismo %d" % int(w.cost) if int(w.cost) > 0 else "",
+			skill.names[w.category], mastery, skill.wins.size(), mastery * int(skill.pct)],
+			Vector2(40, 196), Vector2(560, 100), popup)
 	for slot in 2:
 		var here: bool = equipped[slot] == chosen.instance_id
 		var b := button("Em uso" if here else "Arma %d" % (slot + 1), Vector2(40 + slot * 170, 304),

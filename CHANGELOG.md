@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.81.0 — Fusão Arcana e minigame da forja
+
+- Aba Fundir na ferraria: escolha a arma base, o nome, a essência e as habilidades. A tela mostra o custo e quanto a arma pode variar conforme a forja.
+- A arma base é consumida e a nova ocupa o lugar dela na mão. Cada arma só pode ser fundida uma vez.
+- Minigame da forja: segure o fole (E) para manter o calor na faixa e martele (Espaço) no tempo certo, em cinco rodadas. No celular, os dois botões ficam na tela.
+- A nota vai de D a S e muda só o dano e a durabilidade. B (+10%) e A (+15%) são valores provisórios, à espera de aprovação.
+- A arma guarda raridade, nota, elemento, habilidades, quem fez e a data. A ficha aparece no resultado e na Forja do salão.
+- Uma forja já paga fica guardada: dá para fechar o jogo e continuar depois.
+- No cooperativo, o ferreiro mais experiente da sala faz as armas dos dois, e o host repete os toques para conferir a nota.
+- Limitação: as habilidades já ficam gravadas na arma, mas só passam a funcionar na v0.82.0. A durabilidade ainda não se gasta.
+
 ## v0.80.0 — Ferraria: catálogo e ofício
 
 - A ferraria abriu. O balcão tem as abas Comprar, Fabricar e Receitas, com preço, comparação com a arma da mão, aviso de moedas insuficientes e confirmação antes de gastar.

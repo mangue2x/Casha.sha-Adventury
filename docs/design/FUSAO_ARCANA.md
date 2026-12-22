@@ -64,9 +64,14 @@ EventBus.expedition_ranked.emit(player_id, expedition_id, "S")
 A ferraria entrega o material e a missão Obra-Prima avança. Até a nota existir, armas lendárias e de
 chefe não podem ser feitas. O Obelisco não tem material próprio na especificação.
 
-## 8. Forja 🔨
+## 8. Fusão e forja ✅
 
-- Minigame curto: manter a temperatura na faixa e acertar o tempo do martelo.
+- Aba Fundir: arma base, nome, essência principal, habilidades, custo, saldo e a previsão de dano e durabilidade com a variação da forja.
+- Tudo é cobrado ao confirmar. A forja paga fica em `inventory.forging`: fechar o jogo no meio não perde nada.
+- Minigame de 13 segundos: segurar o fole para manter a temperatura na faixa e martelar uma vez por rodada, em cinco rodadas. Metade da nota vem do calor e metade do martelo.
+- O aparelho manda só os toques. O host repete a forja com a mesma semente e calcula a nota, então ela não pode ser inventada.
+- No cooperativo, o ferreiro mais experiente da sala define a raridade e assina a arma. Ele ganha a experiência inteira e quem pediu ganha metade.
+- Notas ❓: D abaixo de 45, C a partir de 45, B 65, A 80 e S 92.
 - A nota muda só o dano e a durabilidade, nunca a raridade: D −5%, C +5%, B +10% ❓, A +15% ❓, S de +20% a +25%, com um visual exclusivo.
 
 ## 9. Em construção
