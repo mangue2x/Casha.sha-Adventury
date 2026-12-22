@@ -629,6 +629,7 @@ func net_area() -> Dictionary:
 			rooms.append([room.closed, room.cleared, room.found])
 	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
+		"crates": dungeon.crates.duplicate() if dungeon != null else {},
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
 		"rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
 
@@ -657,6 +658,8 @@ func apply_area(data: Dictionary) -> bool:
 	rooms_before = data.rooms_before
 	interrupted = data.interrupted
 	difficulty.choose(data.difficulty)
+	if map is DungeonMap:
+		(map as DungeonMap).apply_crates(data.crates)
 	for i: int in data.rooms.size():
 		var room: Dictionary = (map as DungeonMap).rooms[i]
 		room.closed = data.rooms[i][0]

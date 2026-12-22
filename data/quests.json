@@ -554,6 +554,34 @@
       },
       "memory": "O Mago contou até um e perdeu. Dentro da quarta mala de Tião havia um macaco.",
       "stop": "igarasselva"
+    },
+    {
+      "id": "feijao_farinha",
+      "name": "O chamado das latas",
+      "type": "secundaria",
+      "giver": "mestre_expansoes",
+      "min_level": 10,
+      "required_power": "robo_lixo",
+      "steps": [
+        {
+          "id": "latas",
+          "kind": "derrotar",
+          "target": "slime",
+          "amount": 3,
+          "text": "Derrote 3 gosmas nos arredores da Vila Inicial."
+        },
+        {
+          "id": "sucata",
+          "kind": "falar",
+          "text": "Volte ao Mestre das Expansões na praça."
+        }
+      ],
+      "rewards": {
+        "xp": 100,
+        "items": {},
+        "reputation": 2
+      },
+      "memory": "Aprendi Feijão com Farinha com o Mestre das Expansões. Agora três latas lutam por mim."
     }
   ]
 }

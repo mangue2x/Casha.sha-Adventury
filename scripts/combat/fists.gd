@@ -99,6 +99,7 @@ func on_attack(pid: String, w: Dictionary, pos: Vector2) -> void:
 	_combat.events.append({"type": "slam", "pos": pos, "amount": 0, "crit": false, "element": "", "radius": radius})
 	var wave := w.merged({"damage": float(rules().wave_damage), "knockback": 16}, true)
 	wave.erase("combo")
+	_combat.crates.blast(pos, radius)
 	for e: Dictionary in _combat.enemies.values():
 		if e.state != _combat.State.DEFEATED and pos.distance_to(e.pos) <= radius and _world().map.has_sight(pos, e.pos):
 			_combat._hit_enemy(e, pid, wave, pos.direction_to(e.pos))

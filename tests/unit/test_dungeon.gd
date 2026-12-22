@@ -78,7 +78,7 @@ func test_dungeons_are_valid() -> void:
 			var seen := m.reachable_from(m.spawn)
 			for room in m.rooms:
 				kinds[room.kind] = int(kinds.get(room.kind, 0)) + 1
-				check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
+				check(Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
 				check(seen.has(room.rect.get_center()), where + ": sala isolada")
 				check(not room.doors.is_empty(), where + ": sala sem passagem")
 				for other in m.rooms:

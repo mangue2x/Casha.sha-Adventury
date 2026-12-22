@@ -57,7 +57,7 @@ Guerreiro, Guardião, Alquimista, Espiritualista, Caçador, Explorador, Curandei
 | Mendigo | `mendigo` | sylvan | 4 | 3 | 220 |
 | CLT | `clt` | terrano | 3 | 5 | 140 |
 | Taroba | `taroba` | umbrano | 4 | 4 | 160 |
-| Peludinho | `peludinho` | feral | 6 | 3 | 100 |
+| Cachorro Ouvido | `peludinho` | feral | 6 | 3 | 100 |
 | Mariapolus | `mariapolus` | aquaris | 3 | 5 | 200 |
 | Ratão | `ratao` | (novo, precisa de sprite) | 5 | 4 | 160 |
 
@@ -72,7 +72,7 @@ Guerreiro, Guardião, Alquimista, Espiritualista, Caçador, Explorador, Curandei
 | Mendigo | super bônus com elixires | frágil à Água |
 | CLT | bônus de resistência | baixa estamina ⚠️ *(não existe recurso de estamina; ver C6)* |
 | Taroba | ❓ | ❓ |
-| Peludinho | rápido e forte; **+15% de movimento** (citado no Estouro da Horda) | pouca inteligência (INT baixa) |
+| Cachorro Ouvido | rápido e forte; **+15% de movimento** (citado no Estouro da Horda) | pouca inteligência (INT baixa) |
 | Mariapolus | ❓ | ❓ |
 | Ratão | ❓ | ❓ |
 
@@ -86,7 +86,7 @@ Guerreiro, Guardião, Alquimista, Espiritualista, Caçador, Explorador, Curandei
 | Mendigo | **Nada se Perde** | drops de Alcoolismo recuperam 25% a mais |
 | CLT | **Vale-Refeição** | recupera 1 coração a cada 5 eliminações |
 | Taroba | **Fúria Interior** | ganha até +25% de dano conforme perde vida ⚖️ (curva) |
-| Peludinho | **Instinto Selvagem** | cada eliminação dá +5% de movimento por 4 s, até 3 acúmulos |
+| Cachorro Ouvido | **Instinto Selvagem** | cada eliminação dá +5% de movimento por 4 s, até 3 acúmulos |
 | Mariapolus | **Bênção Sagrada** | recupera 10% da cura que aplica a aliados |
 | Ratão | **Malandragem** | inimigos eliminados têm 20% de chance de deixar moeda extra |
 
@@ -104,9 +104,9 @@ Regras gerais:
 | Mendigo | **Robô de Lixo** | 10 s | vira robô com +300% de vida e +150% de dano | volta com a vida de antes; se o robô zerar a vida, volta com 1 coração | 30 s |
 | CLT | **Hora Extra** | 5 s | recebe uma ligação, pega fogo e duplica visualmente o equipamento e os disparos | fadiga: −20% de movimento e −15% de dano até a recarga acabar | 30 s |
 | Taroba | **Hexu** | 10 s | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
-| Peludinho | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
+| Cachorro Ouvido | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
 | Mariapolus | **Invocação** | 10 s | anjo acima do personagem; runas no chão com animação de vinho escorrendo; área de 5 quadrados de ponta a ponta (≈80 px com tile de 16 px), desenho rúnico não circular; cura 1 coração a cada 2 s e revive aliados caídos na área; no solo, autorressurreição 1x por expedição | — | 60 s |
-| Ratão | **Mão Leve** | a do poder copiado | copia o último poder usado por um aliado; no solo, ou se nenhum aliado usou poder, sorteia um; mantém a duração original com 70% da potência; brega funk toca para o grupo durante a habilidade. Sorteio sempre entre os **6 poderes dos outros personagens** (nunca o próprio). Visual: reaproveita as folhas/efeitos do poder copiado (Robô, Hexu, formas do Peludinho, anjo e runas etc.) com um tom dourado para mostrar que é cópia. | ❓ (C4) | 30 s |
+| Ratão | **Mão Leve** | a do poder copiado | copia o último poder usado por um aliado; no solo, ou se nenhum aliado usou poder, sorteia um; mantém a duração original com 70% da potência; brega funk toca para o grupo durante a habilidade. Sorteio sempre entre os **6 poderes dos outros personagens** (nunca o próprio). Visual: reaproveita as folhas/efeitos do poder copiado (Robô, Hexu, formas do Cachorro Ouvido, anjo e runas etc.) com um tom dourado para mostrar que é cópia. | ❓ (C4) | 30 s |
 
 ---
 
@@ -202,7 +202,7 @@ Regras gerais:
 | C9 | Buff de Dano: Comum e Raro ambos +1. | Confirmar se é intencional. |
 | C10 | Briefing: masmorra de 5–12 **salas**. Buffs: "a cada 2 **andares**". | Definir se andar = sala ou se cada andar tem várias salas. |
 | C11 | Dano em corações (FOR, buffs) x dano base das armas e vida dos inimigos. | Tudo em corações inteiros (ou meios corações). ⚖️ |
-| C12 | Peludinho com 6 corações + até 65% de movimento; buffs de movimento sem limite. | Pode ficar rápido demais para controlar; testar um teto técnico. |
+| C12 | Cachorro Ouvido com 6 corações + até 65% de movimento; buffs de movimento sem limite. | Pode ficar rápido demais para controlar; testar um teto técnico. |
 | C13 | Nível máximo 50 (aprovado) x 100 (briefing). | Vale 50. |
 | C14 | data/races.json tem 6 raças com outros nomes; Ratão é novo; o chefe "Ratão, o Usurpador" já existe em Tarabajira. | Atualizar os dados para os 7 personagens; usar o chefe como rei dos Ratões ou renomeá-lo. |
 
@@ -232,7 +232,7 @@ Aprovado pelo Julio. Itens com ⚖️ ou ❓ continuam pendentes de balanceament
 | Mendigo | elixires com +30% de potência e duração | +50% de dano de Água; lento em água rasa e chuva |
 | CLT | escudo começa a recarregar após 3 s (em vez de 5 s) | "baixa estamina": esquiva com recarga 50% maior |
 | Taroba | Poder de Raça +20% de potência; **+20% de movimento base** (pedido do Julio 21/12 19:34) | cura recebida −25% |
-| Peludinho | +15% de movimento (já citado no Estouro da Horda) | armas mágicas (cajado, grimório, catalisador) −25% de dano |
+| Cachorro Ouvido | +15% de movimento (já citado no Estouro da Horda) | armas mágicas (cajado, grimório, catalisador) −25% de dano |
 | Mariapolus | curas e elixires de cura +25% | dano causado −15% |
 | Ratão | +10% de chance de drop de item | "Procurado": elites e chefes miram nele primeiro |
 
@@ -272,7 +272,7 @@ Crescimento automático por nível: +1 no atributo principal todo nível, +1 no 
 | Mendigo | INT | VIT |
 | CLT | VIT | FOR |
 | Taroba | ESP | INT |
-| Peludinho | FOR | AGI |
+| Cachorro Ouvido | FOR | AGI |
 | Mariapolus | ESP | VIT |
 | Ratão | SOR | AGI |
 

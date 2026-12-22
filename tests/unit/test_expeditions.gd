@@ -84,7 +84,7 @@ func test_floors_are_valid() -> void:
 					if room.kind == "secreta":
 						continue
 					check(seen.has(room.rect.get_center()), where + ": sala isolada")
-					check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
+					check(Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
 					for other in m.rooms:
 						check(other == room or not other.rect.grow(1).intersects(room.rect), where + ": salas coladas")
 					if room.kind in DungeonMap.FIGHTS:
@@ -314,7 +314,7 @@ func _check_secret(m: DungeonMap, where: String) -> void:
 	var hidden := m.rooms.filter(func(r: Dictionary) -> bool: return not r.found)
 	check_eq(hidden.size(), 1, where + ": salas secretas")
 	var room: Dictionary = hidden[0]
-	check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": secreta fora do mapa")
+	check(Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).encloses(room.rect), where + ": secreta fora do mapa")
 	check(not m.rooms[room.links[0]].last, where + ": secreta ao lado da última sala")
 	check(room.cells.keys().all(func(c: Vector2i) -> bool: return m.blocked.has(c) and not m.plaza.has(c)), where + ": secreta à mostra")
 	var cracks := m.features.keys().filter(func(c: Vector2i) -> bool: return m.features[c].kind == "rachadura")

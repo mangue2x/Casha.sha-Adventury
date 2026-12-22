@@ -1,0 +1,181 @@
+extends "res://scripts/combat/territory.gd"
+## Feijão com Farinha. O anfitrião é o único que escolhe alvos e aplica dano.
+const Effects := preload("res://scripts/combat/territory_effects.gd")
+const ROBOT_PERIOD := 1.2
+const RAIN_PERIOD := 4.0
+const RADIUS := 38.0
+var room := Rect2i()
+var bots: Array = []
+var rain: Array = []
+var _next_rain := 0.0
+var _combat: GameModule
+
+
+func _init(combat: GameModule) -> void:
+	_combat = combat
+	penalty.connect(_penalty)
+	started.connect(_deploy)
+
+
+func _penalty(pid: String, lost: bool) -> void:
+	var p: Dictionary = _combat.player(pid)
+	if not p.is_empty():
+		p.alcoholism = alcohol_after(p.alcoholism, lost)
+
+
+func clear_effects() -> void:
+	bots.clear()
+	rain.clear()
+	room = Rect2i()
+
+
+func stop() -> void:
+	clear_room()
+	clear_effects()
+
+
+func reset_trip() -> void:
+	stop()
+	players.clear()
+
+
+func active(pid: String) -> bool:
+	return pid != "" and owner == pid and left > 0.0
+
+
+func locked(pid: String) -> bool:
+	return frozen() or float(players.get(pid, {}).get("fatigue", 0)) > 10.0
+
+
+func bonus(pid: String) -> float:
+	if active(pid):
+		return 50.0
+	return -30.0 if float(players.get(pid, {}).get("fatigue", 0)) > 0 else 0.0
+
+
+func bind_player(pid: String) -> void:
+	if not _combat._map is DungeonMap:
+		return
+	if not ModuleRegistry.get_module("quests").has_domain(pid):
+		players.erase(pid)
+		return
+	var level := int(_combat._character().sheet(pid).progression.level)
+	register(pid, level, true)
+	players[pid].level = level
+
+
+func _standing(pid: String) -> bool:
+	var actor: Dictionary = _combat._world().actor(pid)
+	return not actor.is_empty() and not _combat.player(pid).get("down", true)
+
+
+func request(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var map := _combat._world().map as DungeonMap
+	if map == null or map != _combat._map or not _standing(pid):
+		return Intent.fail("outside_dungeon")
+	bind_player(pid)
+	if not players.has(pid):
+		return Intent.fail("domain_locked")
+	if intent.payload.has("round"):
+		if clash <= 0 or intent.payload.round != round_id or not taps.has(pid):
+			return Intent.fail("invalid_round")
+		tap(pid, round_id)
+		return Intent.ok()
+	var cell := VillageMap.cell_of(_combat._world().actor(pid).position)
+	for fight in map.rooms:
+		if not fight.closed or not fight.rect.has_point(cell):
+			continue
+		if not owner.is_empty() and fight.rect != room:
+			continue
+		if not activate(pid, not targets(fight.rect).is_empty()):
+			return Intent.fail("domain_not_ready")
+		room = fight.rect
+		return Intent.ok()
+	return Intent.fail("outside_fight")
+
+
+func targets(bounds: Rect2i) -> Array:
+	var out := []
+	for foe: Dictionary in _combat.enemies.values():
+		if foe.hp > 0 and foe.state != _combat.State.DEFEATED and bounds.has_point(VillageMap.cell_of(foe.pos)):
+			out.append(foe)
+	return out
+
+
+func _deploy(pid: String) -> void:
+	bots.clear()
+	rain.clear()
+	_next_rain = 2.0
+	var pos: Vector2 = _combat._world().actor(pid).position
+	for i in int(Effects.events("mendigo", 0).robots):
+		bots.append({"pos": pos + Vector2.RIGHT.rotated(i * TAU / 3) * 14, "delay": 0.35 * i, "beam": 0.0, "aim": pos})
+
+
+func _hit(foe: Dictionary, amount: float) -> void:
+	_combat.strike(foe, owner, {"raw": amount, "crit": false, "element": "", "category": "sucata",
+		"push": Vector2.ZERO, "stun": 0.0})
+
+
+func simulate(dt: float) -> void:
+	if not owner.is_empty() and (not _standing(owner) or (challenger != "" and not _standing(challenger))):
+		stop()
+	tick(dt)
+	if owner.is_empty():
+		if room.has_area():
+			clear_effects()
+		return
+	var live := targets(room)
+	if live.is_empty():
+		stop()
+		return
+	if frozen():
+		return
+	var level := int(players[owner].level)
+	for i in bots.size():
+		var robot: Dictionary = bots[i]
+		var foe: Dictionary = live[i % live.size()]
+		if foe.hp <= 0:
+			continue
+		var goal: Vector2 = foe.pos + Vector2.RIGHT.rotated(i * TAU / 3.0 + left * 0.7) * 18
+		goal = goal.clamp(Vector2(room.position * 16) + Vector2.ONE * 7, Vector2(room.end * 16) - Vector2.ONE * 7)
+		robot.pos = robot.pos.move_toward(goal, dt * 78.0)
+		robot.delay -= dt
+		robot.beam = maxf(0, robot.beam - dt)
+		if robot.delay <= 0 and robot.pos.distance_to(foe.pos) <= 56 and foe.hp > 0:
+			robot.delay = ROBOT_PERIOD
+			robot.aim = foe.pos
+			robot.beam = 0.16
+			_hit(foe, 1.0 + level * 0.12)
+	_next_rain -= dt
+	if _next_rain <= 0:
+		_next_rain += RAIN_PERIOD
+		for foe: Dictionary in live.slice(0, 3):
+			rain.append({"pos": foe.pos, "delay": 0.65})
+	for drop: Dictionary in rain:
+		var before := float(drop.delay)
+		drop.delay -= dt
+		if before > 0 and drop.delay <= 0:
+			for foe: Dictionary in live:
+				if foe.hp > 0 and drop.pos.distance_to(foe.pos) <= RADIUS:
+					_hit(foe, 4.0 + 0.3 * level)
+	rain = rain.filter(func(d: Dictionary) -> bool: return d.delay > -0.32)
+
+
+func snapshot() -> Dictionary:
+	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
+		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps}.duplicate(true)
+
+
+func apply(data: Dictionary) -> void:
+	players = data.get("players", {})
+	owner = data.get("owner", "")
+	left = data.get("left", 0.0)
+	intro = data.get("intro", 0.0)
+	bots = data.get("bots", [])
+	rain = data.get("rain", [])
+	room = data.get("room", Rect2i())
+	clash = data.get("clash", 0.0)
+	challenger = data.get("challenger", "")
+	round_id = data.get("round_id", 0)
+	taps = data.get("taps", {})

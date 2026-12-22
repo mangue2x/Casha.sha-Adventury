@@ -15,6 +15,7 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas", "descer": "Descer a escada",
 	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
+const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
 	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
@@ -64,6 +65,8 @@ var results_panel: InterruptedPanel = null
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
+var _scrap_view
+var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
 var _fishing_view: FishingView
@@ -152,6 +155,7 @@ var _arcade: GameModule = ModuleRegistry.get_module("arcade")
 var _spot_nodes: Dictionary = {}  # ponto de data/spots.json -> Sprite2D
 var _quests: GameModule = ModuleRegistry.get_module("quests")
 var _network: GameModule = ModuleRegistry.get_module("network")
+var _crates: Dictionary = {}    # célula -> Sprite2D da caixa
 var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
 var _features: Dictionary = {}  # célula -> Sprite2D
 var _follower_nodes: Dictionary = {}  # player_id -> Sprite2D
@@ -240,6 +244,9 @@ func finish_stage() -> void:
 	_stage.move_child(ground, _objects.get_index())
 	_view = CombatView.new()
 	_view.ground = ground
+	_scrap_view = preload("res://scripts/ui/scrap_view.gd").new()
+	_scrap_view.install(ground, _combat.domain)
+	_stage.add_child(_scrap_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
 	_fishing_view = FishingView.new()
@@ -392,13 +399,16 @@ func _process(delta: float) -> void:
 		_draw_hud()
 		return  # sozinho, a escolha também pausa
 	_send_input()
-	_world.tick(delta)
-	_alchemy.tick(delta)
-	_fishing.tick(delta)
+	var hold_domain: bool = _combat.domain.frozen()
+	if not hold_domain:
+		_world.tick(delta)
+		_alchemy.tick(delta)
+		_fishing.tick(delta)
 	_combat.tick(delta)
-	_companions.tick(delta)
-	_pets.tick(delta)
-	_scenery.tick(delta)
+	if not hold_domain:
+		_companions.tick(delta)
+		_pets.tick(delta)
+		_scenery.tick(delta)
 	_transport.tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
@@ -410,7 +420,8 @@ func _process(delta: float) -> void:
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
-	_view.refresh(delta)
+	_view.refresh(0.0 if hold_domain else delta)
+	_scrap_view.refresh(delta, _world)
 	_feel_hurt(delta)
 	_fishing_view.refresh(delta)
 	_watch_fishing()
@@ -1305,6 +1316,10 @@ func _close_defeat() -> void:
 ## Tocar numa criatura faz dela o alvo prioritário; tocar nela de novo desfaz.
 ## Toques no vazio não contam, porque os botões da direita também passam por aqui.
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("domain") and _domain_hud.available():
+		_domain_hud.activate()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
 		_go_back(event.is_action_pressed("menu"))
 		return
@@ -1527,6 +1542,11 @@ func _draw_features() -> void:
 		_build_ground()
 	for cell: Vector2i in _gates:
 		_gates[cell].visible = _world.map.blocked.has(cell)
+	var dungeon := _world.map as DungeonMap
+	for cell: Vector2i in _crates:
+		var hits := int(dungeon.crates.get(cell, 0)) if dungeon != null else 0
+		_crates[cell].visible = hits > 0
+		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
@@ -1756,7 +1776,16 @@ func _build_objects() -> void:
 	_pet_nodes.clear()
 	_find_spots()
 	_gates.clear()
+	_crates.clear()
 	if _world.map is DungeonMap:
+		for cell: Vector2i in (_world.map as DungeonMap).crates:
+			var crate := Sprite2D.new()
+			crate.texture = CRATE
+			crate.hframes = 2
+			crate.position = VillageMap.center_of(cell)
+			crate.offset = Vector2(0, -2)
+			_objects.add_child(crate)
+			_crates[cell] = crate
 		for room in (_world.map as DungeonMap).rooms:
 			if room.kind in DungeonMap.FIGHTS:
 				for cell: Vector2i in room.doors:
@@ -1982,6 +2011,15 @@ func _build_hud() -> void:
 	minimap = MINIMAP.instantiate()
 	minimap.opened.connect(open_map)
 	_hud.add_child(minimap)
+	var plaque := StyleBoxFlat.new()
+	plaque.bg_color = Color("191326e8")
+	plaque.border_color = MapArt.GOLD
+	plaque.border_width_left = 2
+	plaque.expand_margin_left = 5
+	plaque.expand_margin_right = 3
+	plaque.expand_margin_top = 2
+	plaque.expand_margin_bottom = 2
+	_domain_hud.install(_hud, plaque, _combat, _pid, _is_busy, toast)
 	_touch.visibility_changed.connect(_sync_minimap)
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -2086,6 +2124,7 @@ func _bar(art: String, pos: Vector2) -> TextureProgressBar:
 
 
 func _draw_hud() -> void:
+	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera)
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
@@ -2260,7 +2299,8 @@ func _layout_touch() -> void:
 	var view := get_viewport_rect().size
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
-	_boss_bar.position = Vector2(roundf((view.x - BossBar.WIDTH) / 2.0), margin.y + 52)
+	_domain_hud.layout(view, margin)
+	_boss_bar.position = Vector2(roundf(minf((view.x - BossBar.WIDTH) / 2.0, view.x - margin.z - 280 - BossBar.WIDTH)), margin.y + 52)
 	var corner := view - Vector2(margin.z, margin.w)
 	var k: float = Settings.value("button_size")
 	var mini: bool = Settings.value("minimap")

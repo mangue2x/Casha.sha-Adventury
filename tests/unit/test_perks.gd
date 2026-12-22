@@ -428,7 +428,7 @@ func test_projectiles() -> void:
 	bow.range = 4000
 	_combat().shoot(pid, bow, VillageMap.center_of(room.rect.get_center()), Vector2.UP, "", 1.0)
 	var bounced := false
-	for i in 200:
+	for i in 600:  # o centro da sala pode dar num corredor comprido
 		_combat()._tick_shots(0.02)
 		if _combat().shots.is_empty():
 			break

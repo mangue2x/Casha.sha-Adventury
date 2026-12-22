@@ -107,7 +107,7 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 	var map: VillageMap = world.map
 	var area := _quest_area(entry, player_id)
 	var home := str(quest.get("stop", HOME))
-	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"]
+	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"] or entry.quest == "feijao_farinha"
 	var here := map.region_id if IslandMap.exists(map.region_id) else HOME
 	# Colher e derrotar bichos comuns também vale perto de casa; o resto é de ônibus.
 	if home != here and (local or here != HOME or area == "masmorra"):
