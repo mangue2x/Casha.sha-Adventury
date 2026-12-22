@@ -2,7 +2,7 @@ extends Node2D
 ## Cena de integração mínima (Fase 1). Dono: Módulo 01.
 ##
 ## Prova, de ponta a ponta, que a fundação funciona:
-## - autoloads sobem na ordem certa e os 10 módulos se registram;
+## - autoloads sobem na ordem certa e todos os módulos se registram;
 ## - dados de design carregam e passam nos self-tests;
 ## - input -> GameSession.submit_intent("core.move") -> handler autoritativo -> render;
 ## - save versionado: F5 grava checkpoint, F9 recarrega.
@@ -179,8 +179,8 @@ func _run_smoke() -> void:
 	var fails := PackedStringArray()
 	if not ModuleRegistry.errors().is_empty():
 		fails.append("registry: %s" % ModuleRegistry.errors())
-	if ModuleRegistry.report().size() != 10:
-		fails.append("esperados 10 módulos")
+	if ModuleRegistry.report().size() != 12:
+		fails.append("esperados 12 módulos")
 	var t := ModuleRegistry.run_self_tests()
 	for id in t:
 		if not t[id].is_empty():

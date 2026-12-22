@@ -851,7 +851,7 @@
       "mods": {},
       "params": {},
       "needs": {},
-      "waits": "Faltam as salas secretas e o minimapa nesta versão."
+      "waits": "Faltam as salas secretas. O minimapa já existe."
     },
     {
       "id": "chave_mestra",

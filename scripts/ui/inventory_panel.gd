@@ -1,20 +1,20 @@
 class_name InventoryPanel
-extends ColorRect
-## Módulo 09 — inventário: editor das cinco poções, ingredientes e grimório.
+extends PagePanel
+## Módulo 09 — bolsa: editor das cinco poções, ingredientes, grimório, registro
+## de peixes e comidas.
 ## Usado no salão e na exploração. Só envia intenções; as regras ficam no
 ## módulo de alquimia.
 
-signal closed
-
-const FONT := preload("res://assets/ui/fonte_pixel.fnt")
-const SCREEN := Vector2(640, 360)
-const TABS := {"pocoes": "Poções", "ingredientes": "Ingredientes", "grimorio": "Grimório", "perks": "Perks"}
-const GOLD := Color("ffcb54")
+const TABS := {"pocoes": "Poções", "ingredientes": "Ingredientes", "grimorio": "Grimório", "peixes": "Peixes",
+	"comidas": "Comidas", "perks": "Perks"}
+const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const ERRORS := {
 	"not_enough_ingredients": "Faltam ingredientes.",
 	"already_full": "O frasco já está cheio com essa receita.",
 	"same_ingredient": "Escolha dois ingredientes diferentes.",
 	"bad_name": "Escreva um nome.",
+	"not_in_world": "Só dá para comer durante a exploração.",
+	"down": "Levante antes de comer.",
 }
 const MOD_TEXT := {
 	"damage_pct": "Ataque %+d%%", "defense": "Bloqueio %+d%%", "crit_pct": "Crítico %+d%%", "haste_pct": "Cadência %+d%%",
@@ -28,35 +28,27 @@ var slot := 0
 var primary := ""
 var secondary := ""
 var catalyst := ""
-var message := ""
 
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
-var _pid: String = GameSession.local_player_id
-var _page := Control.new()
 
 
 func _ready() -> void:
-	color = Color(0.08, 0.05, 0.12, 0.94)
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_page)
-	resized.connect(_center)
-	_center()
-	select_slot(slot)
-
-
-## A página tem 640x360; em telas mais largas ela fica no centro.
-func _center() -> void:
-	_page.position = ((size - SCREEN) / 2.0).floor().max(Vector2.ZERO)
+	_load_slot(0)
+	super()
 
 
 func select_slot(index: int) -> void:
+	_load_slot(index)
+	refresh()
+
+
+func _load_slot(index: int) -> void:
 	slot = index
 	var potion: Dictionary = _alchemy.potions(_pid)[slot]
 	primary = potion.primary
 	secondary = potion.secondary
 	catalyst = potion.catalyst
 	message = ""
-	refresh()
 
 
 func show_tab(id: String) -> void:
@@ -65,21 +57,16 @@ func show_tab(id: String) -> void:
 	refresh()
 
 
-func close() -> void:
-	closed.emit()
-	queue_free()
-
-
 func refresh() -> void:
-	for child in _page.get_children():
-		_page.remove_child(child)
-		child.queue_free()
+	super()
 	var x := 16
-	var step := floori(494.0 / TABS.size())
+	# Cada aba tem a largura do próprio nome, mais a mesma folga.
+	var spare := floori((513.0 - 6.0 * "".join(TABS.values()).length()) / TABS.size())
 	for id: String in TABS:
+		var step: int = 6 * str(TABS[id]).length() + spare
 		_button(TABS[id], Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
 		x += step
-	_button("Fechar", Rect2(512, 8, 112, 32), close)
+	_button("Fechar", Rect2(530, 8, 94, 32), close)
 	match tab:
 		"pocoes":
 			_draw_potions()
@@ -87,6 +74,10 @@ func refresh() -> void:
 			_draw_ingredients()
 		"grimorio":
 			_draw_grimoire()
+		"peixes":
+			_draw_fish()
+		"comidas":
+			_draw_foods()
 		"perks":
 			_page.add_child(PerksPage.create(Rect2(16, 48, 608, 304)))
 
@@ -305,61 +296,49 @@ func toggle_favorite(combo_id: String) -> void:
 		refresh())
 
 
-func _checkpoint() -> void:
-	ModuleRegistry.get_module("save").checkpoint()
+# --- Peixes e comidas
 
 
-# --- Peças
+## Registro das espécies. As que faltam aparecem só como sombra.
+func _draw_fish() -> void:
+	var record: Dictionary = ModuleRegistry.get_module("fishing").record(_pid)
+	var y := 50
+	for f in DataRegistry.list_defs("fish"):
+		var known: bool = record.has(f.id)
+		_icon(_alchemy.item_icon(f.id), Rect2(24, y, 40, 40)).modulate = Color.WHITE if known else Color(0.12, 0.09, 0.18)
+		_text(f.name if known else "???", Rect2(80, y, 260, 18), _page)
+		_text("%s. %s" % [RARITIES[f.rarity], f.text if known else "Ainda não descoberto."], Rect2(80, y + 22, 340, 18), _page, 8)
+		if known:
+			_text("Pescados: %d\nNa bolsa: %d\nVale %d moedas" % [int(record[f.id]), _alchemy.count(_pid, f.id), int(f.price)],
+				Rect2(440, y, 184, 44), _page, 8)
+		y += 52
+	_text("Espécies descobertas: %d de %d. Pesque no lago da vila." % [record.size(), DataRegistry.list_ids("fish").size()],
+		Rect2(20, 324, 600, 16), _page, 8, GOLD)
 
 
-func _button(text: String, rect: Rect2, action: Callable, selected := false) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.position = rect.position
-	b.size = rect.size
-	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_override("font", FONT)
-	b.add_theme_font_size_override("font_size", 16 if text.length() * 12 + 16 <= rect.size.x else 8)
-	b.add_theme_color_override("font_color", GOLD if selected else Color("f4e7c9"))
-	var look := "botao_pressionado" if selected else "botao"
-	for state in ["normal", "hover"]:
-		b.add_theme_stylebox_override(state, load("res://assets/ui/%s.tres" % look))
-	b.add_theme_stylebox_override("pressed", load("res://assets/ui/botao_pressionado.tres"))
-	b.add_theme_stylebox_override("disabled", load("res://assets/ui/botao_desativado.tres"))
-	if selected:
-		var frame := ReferenceRect.new()
-		frame.border_color = GOLD
-		frame.border_width = 2.0
-		frame.editor_only = false
-		frame.size = rect.size
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(frame)
-	if action.is_valid():
-		b.pressed.connect(action)
-	_page.add_child(b)
-	return b
+func _draw_foods() -> void:
+	var y := 50
+	for f in DataRegistry.list_defs("foods"):
+		var amount: int = _alchemy.count(_pid, f.id)
+		_icon(_alchemy.item_icon(f.id), Rect2(24, y, 40, 40)).modulate = Color.WHITE if amount > 0 else Color(0.35, 0.35, 0.4)
+		_text("%s x%d" % [f.name, amount], Rect2(80, y, 380, 18), _page)
+		_text(food_text(f), Rect2(80, y + 22, 420, 22), _page, 8)
+		_button("Comer", Rect2(520, y + 2, 104, 36), eat.bind(f.id)).disabled = amount == 0
+		y += 52
+	_text(message if message != "" else "Cozinhe no fogareiro da cabana do pescador. Uma comida faz efeito por vez.",
+		Rect2(20, 324, 600, 16), _page, 8, GOLD)
 
 
-func _icon(texture: Texture2D, rect: Rect2, parent: Control = _page) -> TextureRect:
-	var t := TextureRect.new()
-	t.texture = texture
-	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	t.position = rect.position
-	t.size = rect.size
-	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(t)
-	return t
+static func food_text(food: Dictionary) -> String:
+	var parts := PackedStringArray(["Cura %d%%" % int(food.heal_pct)])
+	for key: String in food.mods:
+		parts.append(MOD_TEXT[key] % float(food.mods[key]))
+	return "%s por %d s" % ["  ".join(parts), int(food.duration_s)]
 
 
-func _text(text: String, rect: Rect2, parent: Control, font_size := 16, tint := Color("f4e7c9")) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_override("font", FONT)
-	l.add_theme_font_size_override("font_size", font_size)
-	l.add_theme_color_override("font_color", tint)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.position = rect.position
-	l.size = rect.size
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
-	return l
+func eat(id: String) -> void:
+	GameSession.request("alchemy.eat", {"food": id}, func(r: Dictionary) -> void:
+		message = "Que delícia!" if r.ok else ERRORS.get(r.error, "Não deu certo.")
+		if r.ok:
+			_checkpoint()
+		refresh())

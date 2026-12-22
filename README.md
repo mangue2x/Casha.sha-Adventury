@@ -35,8 +35,8 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
    sorteia família, terra natal, classe, talento e afinidade.
 2. No salão, prepare elixires na **Alquimia**, escolha duas armas na **Forja** e veja
    a ficha, o baú e as missões.
-3. Entre no portal para a vila, converse com os moradores e saia pelo oeste para os
-   arredores.
+3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
+   noroeste para os arredores.
 4. No fim da trilha ficam as **Ruínas**. Escolha uma expedição, desça três andares e vença o
    chefe.
 
@@ -53,6 +53,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Trocar de arma | Arma | R | Y |
 | Elixires | Botões das poções | 1 a 5 | |
 | Inventário | Bolsa | I | |
+| Mapa | Tocar no minimapa | M | |
 
 O ataque é automático. Para levantar um aliado caído, segure **Usar** perto dele por
 3 segundos. Os botões do controle seguem o padrão Xbox.
@@ -88,9 +89,15 @@ para 1 coração.
   andar, guardam o Obelisco Rabugento da campanha.
 - **Perks:** a cada dois andares o grupo escolhe um de três elixires mágicos, com bônus que
   duram até o fim da expedição. São 86 perks, algumas com penalidade.
-- **Missão e Primordial:** *O Último Cuscuz*, dada por Dona Zefinha, e o Primordial
-  Brask, que segue e luta ao seu lado.
+- **Vila:** praça, três torres, oficinas, casas e lago, com moradores e bonecos de treino. As
+  torres, a ferraria, o mercado e o armazém ainda não abriram.
+- **Pesca e comida:** cinco peixes para pescar no lago, vender ou cozinhar em cinco receitas.
+- **Missões e Primordial:** seis missões na vila. *O Último Cuscuz*, dada por Dona Zefinha,
+  traz o Primordial Brask, que segue e luta ao seu lado.
+- **Mapa:** minimapa na tela e mapa grande, com salas descobertas, missões e aliado.
 - **Cooperação:** dois jogadores no mesmo Wi-Fi.
+- **Telas de carregamento:** tema por destino, progresso real e dicas. No cooperativo, o
+  mundo espera os dois jogadores.
 - **Campanhas:** salvas no aparelho, com cópia de segurança contra arquivo corrompido.
 
 ### Jogar com um amigo
@@ -101,8 +108,9 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 ## O que ainda falta
 
-- As outras regiões, chefes, missões e Primordiais. Por enquanto há só uma
-  missão e um Primordial para conquistar.
+- As outras regiões, chefes, missões e Primordiais. Por enquanto só dá para
+  conquistar um Primordial.
+- Os desafios das torres e os balcões da ferraria, do mercado e do armazém.
 - Os golpes próprios dos chefes das expedições, salas secretas, comerciante e armadilhas.
 - Sons (hoje só a Mão Leve toca música), compra e venda e troca de itens entre jogadores.
 - Busca automática de salas no Wi-Fi.
@@ -134,7 +142,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.60.0 são 184 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.60.0 são 232 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -149,6 +157,8 @@ scripts/network/       cooperação no Wi-Fi
 scripts/character/     personagens, ritual e atributos
 scripts/procedural/    vila, arredores e masmorra
 scripts/alchemy/       alquimia e inventário
+scripts/fishing/       pesca
+scripts/shops/         venda e cozinha
 scripts/combat/        combate, poderes, perks e especializações
 scripts/companions/    Primordiais
 scripts/quests/        missões e diálogos

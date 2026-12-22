@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "category": "foods",
+  "owner_agent": 5,
+  "note": "cost: itens gastos no fogareiro. heal_pct cura na hora; mods valem por duration_s, com as mesmas chaves dos ingredientes. Só uma comida faz efeito por vez, e ela não ocupa a vaga dos elixires. Arte provisória em assets/foods.",
+  "entries": [
+    {
+      "id": "piabinha_frita",
+      "name": "Piabinha Frita",
+      "text": "Crocante até no nome.",
+      "cost": {
+        "piabinha": 2
+      },
+      "heal_pct": 25,
+      "duration_s": 60,
+      "mods": {
+        "speed_pct": 5
+      }
+    },
+    {
+      "id": "caldo_de_tilapia",
+      "name": "Caldo de Tilápia",
+      "text": "Levanta até quem não caiu.",
+      "cost": {
+        "tilapia": 1,
+        "folha_lunar": 1
+      },
+      "heal_pct": 20,
+      "duration_s": 90,
+      "mods": {
+        "regen_pct": 0.4
+      }
+    },
+    {
+      "id": "cara_assado",
+      "name": "Cará Assado",
+      "text": "Temperado com brasa e fofoca.",
+      "cost": {
+        "cara_dourado": 1,
+        "raiz_carmim": 1
+      },
+      "heal_pct": 30,
+      "duration_s": 120,
+      "mods": {
+        "damage_pct": 8
+      }
+    },
+    {
+      "id": "traira_na_brasa",
+      "name": "Traíra na Brasa",
+      "text": "Agora quem morde é você.",
+      "cost": {
+        "traira_sombria": 1,
+        "cogumelo_ambar": 1
+      },
+      "heal_pct": 35,
+      "duration_s": 150,
+      "mods": {
+        "defense": 10,
+        "crit_pct": 5
+      }
+    },
+    {
+      "id": "sopa_luminosa",
+      "name": "Sopa Luminosa",
+      "text": "Dispensa vela na mesa.",
+      "cost": {
+        "peixe_luminoso": 1,
+        "flor_dourada": 1
+      },
+      "heal_pct": 60,
+      "duration_s": 240,
+      "mods": {
+        "damage_pct": 10,
+        "speed_pct": 8,
+        "regen_pct": 0.4
+      }
+    }
+  ]
+}

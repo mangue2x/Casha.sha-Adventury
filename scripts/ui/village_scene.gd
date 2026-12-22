@@ -3,9 +3,9 @@ extends Node2D
 ## direção do jogador ao host, mostra conversas e o estado do combate.
 ## Nenhuma regra de jogo fica aqui.
 
-const LOBBY_SCENE := "res://scenes/menus/abertura.tscn"
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
+const MINIMAP := preload("res://scenes/world/minimapa.tscn")
 const TERRAIN := {"grama": 0, "terra": 1, "agua": 2, "areia": 3, "pedra": 4}
 ## Ordem dos bits igual à dos manifestos em assets/tilesets.
 const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
@@ -20,17 +20,37 @@ const WALL := preload("res://assets/lobby/parede.png")
 const DRINK_ERRORS := {"cooldown": "Essa poção ainda está voltando.", "empty": "Frasco vazio. Prepare mais na bolsa.",
 	"too_many_effects": "Só dois elixires por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
+const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
+const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
+	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
+const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
+const VILLAGE_ART := "res://assets/vila/%s.png"
+const LAKE := preload("res://assets/vila/pesca/lago.png")
+## Peças com mais de um quadro: [quadros, quadros por segundo]. Sem velocidade, o
+## quadro é escolhido pelo mapa.
+const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], "detalhes": [7, 0], "cerca": [4, 0],
+	"horta": [4, 0], "boneco_treino": [2, 0], "pesca/plantas_lago": [4, 0]}
+## Fumaça das chaminés, a partir do canto superior esquerdo da construção.
+const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
+const DUMMY_RANGE := 26.0
+const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
+const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
 
 var dialogue: Control = null
 var defeat_panel: Control = null
-var inventory: InventoryPanel = null
+var inventory: PagePanel = null
 var offer_panel: Control = null
+var map_panel: MapPanel = null
+var minimap: Minimap
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
+var _fishing: GameModule = ModuleRegistry.get_module("fishing")
+var _fishing_view: FishingView
+var _fishing_phase := ""
 var _stage: Node2D
 var _drawn_map: VillageMap
 var _view: CombatView
@@ -40,8 +60,18 @@ var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
 var _recover_button: Button
 var _leaving := false
+var _entered := false
+var _asked := false  # já avisou o anfitrião que terminou de carregar
+var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
 var _portals: Array[Sprite2D] = []
+var _drawn_exits := 0
+var _animated: Array[Array] = []  # [Sprite2D, quadros, quadros por segundo]
+var _buildings: Array[Sprite2D] = []
+var _dummies: Dictionary = {}     # Sprite2D -> segundos do golpe
+var _sparks: Sprite2D
+var _fish: Sprite2D
+var _fish_runs: Array[Array] = []  # trechos de água livre: [célula, comprimento]
 var _hud := CanvasLayer.new()
 var _stick := TouchStick.new()
 var _touch := Node2D.new()
@@ -79,7 +109,20 @@ var _offer_note: Label
 var _offer_votes: Array[Label] = []
 
 
+## Numa troca com tela de carregamento, o Transitions chama os passos, um por
+## quadro. Fora dela, a cena se monta de uma vez.
 func _ready() -> void:
+	if not Transitions.staging:
+		_call_all(LoadingJobs.VILLAGE_ENTRY)
+
+
+func _call_all(steps: Array) -> void:
+	for step: Variant in steps:
+		call(step[0] if step is Array else step)
+
+
+func enter_world() -> void:
+	_entered = true
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var campaign: Dictionary = ModuleRegistry.get_module("save").campaign
 	if GameSession.is_authority():  # o amigo já recebeu o mapa do anfitrião
@@ -88,34 +131,126 @@ func _ready() -> void:
 	_camera.zoom = Vector2(2, 2)
 	_camera.limit_left = 0
 	_camera.limit_top = 0
-	_camera.limit_right = VillageMap.SIZE.x * VillageMap.TILE
-	_camera.limit_bottom = VillageMap.SIZE.y * VillageMap.TILE
 	add_child(_camera)
 	_camera.make_current()
-	_build_stage()
+	_combat.tick(0.0)
+
+
+func build_interface() -> void:
 	_build_hud()
 	get_viewport().size_changed.connect(_layout_touch)
 	_layout_touch()
-	_combat.tick(0.0)
-	_draw_player()
-	_draw_hud()
 
 
-## Monta o cenário do mapa atual. Refeito quando o grupo muda de área.
+## Monta o cenário do mapa atual de uma vez, sem tela de carregamento.
 func _build_stage() -> void:
+	_call_all(LoadingJobs.STAGE)
+
+
+## O grupo mudou de área: a tela de carregamento cobre a montagem da nova.
+func _change_area() -> void:
+	_drawn_map = _world.map
+	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
+	_combat.tick(0.0)  # o combate já sai do mapa antigo
+	Transitions.run(LoadingJobs.to_area(self, _world.map))
+
+
+func clear_stage() -> void:
+	_asked = false
+	_room = -1
 	if _stage != null:
 		_stage.free()
 	_drawn_map = _world.map
+	_drawn_exits = _world.map.exits.size()
+	_camera.limit_right = _world.map.size.x * VillageMap.TILE
+	_camera.limit_bottom = _world.map.size.y * VillageMap.TILE
 	_stage = Node2D.new()
 	add_child(_stage)
-	_build_ground()
+
+
+func finish_stage() -> void:
 	var ground := Node2D.new()
 	_stage.add_child(ground)
-	_build_objects()
+	_stage.move_child(ground, _objects.get_index())
 	_view = CombatView.new()
 	_view.ground = ground
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_fishing_view = FishingView.new()
+	_fishing_view.bodies = _objects
+	_stage.add_child(_fishing_view)
+
+
+func check_spawn() -> void:
+	if GameSession.is_authority():
+		_world.check_spawns()
+
+
+## Avisa o anfitrião que esta área está pronta. O jogo só recomeça quando todos
+## chegarem; até lá retorna false.
+func arrive() -> bool:
+	if not _asked:
+		_asked = true
+		GameSession.request("world.enter", {"area": _world.map.area, "seed": _world.map_seed})
+	if _world.actor(_pid).is_empty() or _world.waiting():
+		return false
+	_sent_dir = Vector2.ZERO  # o mundo novo começa com todos parados
+	_sent_run = false
+	_view.refresh(0.0)
+	_draw_player()
+	_draw_hud()
+	return true
+
+
+## O Transitions pergunta antes de cada passo da troca.
+func load_valid() -> bool:
+	return not _entered or (_world.map != null and (_drawn_map == null or _drawn_map == _world.map))
+
+
+## A troca parou no meio: o mapa mudou de novo, a conexão caiu ou algo travou.
+func load_failed() -> void:
+	if _leaving:
+		get_tree().change_scene_to_file(LoadingJobs.LOBBY)
+	elif load_valid() and GameSession.is_authority():
+		_build_stage()
+	elif load_valid():
+		_network.close("O anfitrião não respondeu.")
+		return_to_lobby()
+	elif _world.map == null:
+		return_to_lobby()
+	else:
+		_change_area()
+
+
+## true enquanto uma troca acontece ou alguém do grupo ainda carrega. O mundo
+## fica parado, mas a rede continua.
+func _on_hold(delta: float) -> bool:
+	if not Transitions.busy and not _leaving:
+		if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
+			return_to_lobby()
+		elif _world.map != _drawn_map:
+			_change_area()
+	if not (Transitions.busy or _leaving or _world.waiting()):
+		return false
+	if _world.map != null:
+		_combat.events.clear()
+		_network.tick(delta)
+		_world.wait_friends(delta)
+	return true
+
+
+## Passar de uma sala da masmorra para outra escurece a tela por um instante.
+func _track_room() -> void:
+	var dungeon := _world.map as DungeonMap
+	if dungeon == null:
+		return
+	var cell := VillageMap.cell_of(_world.actor(_pid).get("position", Vector2.ZERO))
+	for i in dungeon.rooms.size():
+		if i != _room and dungeon.rooms[i].rect.has_point(cell):
+			if _room >= 0:
+				Transitions.blink()
+			_room = i
+			return
 
 
 func _exit_tree() -> void:
@@ -133,10 +268,12 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	if _on_hold(delta):
+		return
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
-	if inventory != null and GameSession.mode == GameSession.Mode.SOLO:
-		return  # sozinho, o inventário pausa o jogo
+	if (inventory != null or map_panel != null) and GameSession.mode == GameSession.Mode.SOLO:
+		return  # sozinho, o inventário e o mapa pausam o jogo
 	if dialogue is ExpeditionPanel and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, a escolha da expedição pausa
 	_draw_offer()
@@ -146,18 +283,22 @@ func _process(delta: float) -> void:
 	_send_input()
 	_world.tick(delta)
 	_alchemy.tick(delta)
+	_fishing.tick(delta)
 	_combat.tick(delta)
 	_companions.tick(delta)
 	_network.tick(delta)
-	if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
-		return_to_lobby()
+	if _world.map != _drawn_map:
+		_on_hold(0.0)
 		return
-	if _world.map != _drawn_map or _world.map.exits.size() != _portals.size():
-		_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
-		_build_stage()
+	if _world.map.exits.size() != _drawn_exits:
+		_build_stage()  # uma saída nova no mesmo mapa
+	_track_room()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
+	_animate_village(delta)
 	_view.refresh(delta)
+	_fishing_view.refresh(delta)
+	_watch_fishing()
 	_draw_player()
 	_draw_hud()
 	if _combat.player(_pid).get("down", false):
@@ -168,7 +309,7 @@ func _process(delta: float) -> void:
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
-	if dialogue != null or inventory != null or offer_panel != null:
+	if dialogue != null or inventory != null or offer_panel != null or map_panel != null:
 		return
 	var target := _target()
 	_hint.text = "" if target.is_empty() else "E / Usar: " + str(target.label)
@@ -210,6 +351,16 @@ func interact() -> void:
 					toast("%s agora anda com você!" % DataRegistry.get_def("companions", r.changes.species).name))
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
+		"porta":
+			enter_place(target.place)
+		"treino":
+			_hit_dummy(target.dummy)
+		"pesca":
+			GameSession.request("fishing.cast", {}, func(r: Dictionary) -> void:
+				if FISH_ERRORS.has(r.get("error")):
+					toast(FISH_ERRORS[r.error]))
+		"puxar":
+			_pull_line()
 		"coleta":
 			GameSession.request("alchemy.gather", {}, func(r: Dictionary) -> void:
 				if r.ok:
@@ -227,6 +378,90 @@ func interact() -> void:
 				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
 					if r.ok:
 						_show_dialogue(r.changes))
+
+
+func _pull_line() -> void:
+	GameSession.request("fishing.pull", {}, func(r: Dictionary) -> void:
+		if r.ok and r.changes.fish == "":
+			toast("Cedo demais! Puxe quando a boia afundar.")
+		elif r.ok:
+			ModuleRegistry.get_module("save").checkpoint())
+
+
+## Avisos de quando a fase da minha linha muda.
+func _watch_fishing() -> void:
+	var c: Dictionary = _fishing.casts.get(_pid, {})
+	var phase: String = c.get("phase", "")
+	if phase == _fishing_phase:
+		return
+	if phase == "escapou" and _fishing_phase == "fisgar" and _toast_left <= 0.0:
+		toast("Escapou!")
+	elif phase == "mostrar" and c.fish != "":
+		var fish := DataRegistry.get_def("fish", c.fish)
+		toast("%s%s! (%s)%s" % ["Espécie nova: " if c.fresh else "", fish.name, RARITY_NAMES[fish.rarity],
+			"" if c.kept else "\nA bolsa está cheia, ele voltou para o lago."])
+	_fishing_phase = phase
+
+
+## Porta de um estabelecimento. O laboratório já abre a bancada de poções; os
+## outros balcões chegam com cada oficina.
+func enter_place(id: String) -> void:
+	GameSession.request("quests.visit", {"place": id})
+	var place := DataRegistry.get_def("places", id)
+	if place.kind == "alquimia":
+		open_inventory()
+		return
+	if place.kind == "pesca":
+		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
+		return
+	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
+
+
+func open_counter(place: Dictionary, tabs: Dictionary) -> void:
+	_open_page(CounterPanel.create(place.text, tabs))
+
+
+## O que o jogador tem e este lugar compra.
+func _sell_rows(place: Dictionary) -> Array:
+	var rows: Array = []
+	for kind: String in place.buys:
+		for d in DataRegistry.list_defs(kind):
+			var amount: int = _alchemy.count(_pid, d.id)
+			if amount > 0:
+				rows.append({"icon": _alchemy.item_icon(d.id), "title": "%s x%d" % [d.name, amount],
+					"text": "%d moedas cada. %s" % [int(d.price), d.text], "button": "Vender 1",
+					"action": _order.bind("shops.sell", {"item": d.id}, func(r: Dictionary) -> String:
+						return "Vendido por %d moedas." % r.coins)})
+	return rows
+
+
+func _cook_rows() -> Array:
+	var rows: Array = []
+	for f in DataRegistry.list_defs("foods"):
+		rows.append({"icon": _alchemy.item_icon(f.id), "title": f.name, "enabled": _alchemy.can_pay(_pid, f.cost),
+			"text": "%s\nGasta %s" % [InventoryPanel.food_text(f), _cost_text(f.cost)], "button": "Cozinhar",
+			"action": _order.bind("shops.cook", {"food": f.id}, func(_r: Dictionary) -> String:
+				return "%s pronta! Está na bolsa, em Comidas." % f.name)})
+	return rows
+
+
+## "Tilápia 1/3, Folha Lunar 2/2": o que o jogador tem do que é pedido.
+func _cost_text(cost: Dictionary) -> String:
+	var parts := PackedStringArray()
+	for item: String in cost:
+		parts.append("%s %d/%d" % [_alchemy.item_def(item).name, _alchemy.count(_pid, item), int(cost[item])])
+	return ", ".join(parts)
+
+
+func _order(intent: String, payload: Dictionary, done: Callable) -> void:
+	(inventory as CounterPanel).order(intent, payload, done, SHOP_ERRORS)
+
+
+## Só efeito visual: o boneco balança e o golpe da arma equipada aparece.
+func _hit_dummy(dummy: Sprite2D) -> void:
+	_dummies[dummy] = 0.35
+	var w: Dictionary = _combat.weapon(_pid)
+	toast("%s: dano %s, um golpe a cada %s s" % [w.name, w.damage, w.interval])
 
 
 func _travel(to: String) -> void:
@@ -316,6 +551,7 @@ func _draw_offer() -> void:
 
 func _show_offer(offer: Dictionary) -> void:
 	_close_dialogue()
+	_close_map()
 	_touch.hide()
 	_hint.text = ""
 	offer_panel = ColorRect.new()
@@ -387,19 +623,47 @@ func _on_used(r: Dictionary) -> void:
 	for item: String in r.changes.items:
 		names.append("+%d %s" % [r.changes.items[item], DataRegistry.get_def("ingredients", item).name])
 	var rarity: String = r.changes.rarity
-	toast(("" if rarity == "comum" else "Baú %s!\n" % PerksPage.RARITIES[rarity].to_lower()) + ", ".join(names))
+	toast(("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()) + ", ".join(names))
 
 
 func open_inventory() -> void:
-	if inventory != null or dialogue != null or defeat_panel != null or offer_panel != null:
+	_open_page(InventoryPanel.new())
+
+
+## Bolsa ou balcão: um painel de tela cheia por vez.
+func _open_page(panel: PagePanel) -> void:
+	if _is_busy():
+		panel.free()
 		return
 	_hint.text = ""
 	_touch.hide()
-	inventory = InventoryPanel.new()
+	inventory = panel
 	inventory.closed.connect(func() -> void:
 		inventory = null
 		_touch.show())
 	_hud.add_child(inventory)
+
+
+## Alguma janela já ocupa a tela.
+func _is_busy() -> bool:
+	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null
+
+
+func open_map() -> void:
+	if _is_busy():
+		return
+	_hint.text = ""
+	_touch.hide()
+	map_panel = MapPanel.new()
+	map_panel.closed.connect(func() -> void:
+		map_panel = null
+		_touch.show())
+	_hud.add_child(map_panel)
+
+
+func _close_map() -> void:
+	if map_panel != null:
+		map_panel.close()
 
 
 func drink(slot: int) -> void:
@@ -448,9 +712,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and event.is_action_pressed("ui_cancel"):
 		inventory.close()
 		return
+	if map_panel != null and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("map")):
+		_close_map()
+		return
+	if event.is_action_pressed("map"):
+		open_map()
+		return
 	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
-	if dialogue != null or defeat_panel != null or inventory != null or offer_panel != null or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
+	if _is_busy() or event.position.x < get_viewport_rect().size.x * _stick.width_ratio:
 		return
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
 	var best := ""
@@ -466,18 +736,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func return_to_lobby() -> void:
-	if _leaving:
+	if _leaving or Transitions.busy:
 		return
 	_leaving = true
 	ModuleRegistry.get_module("save").checkpoint()
-	get_tree().change_scene_to_file(LOBBY_SCENE)
+	Transitions.run(LoadingJobs.to_lobby(self))
 
 
 ## Só envia quando a direção muda; o host repete o último valor.
 func _send_input() -> void:
 	var dir := Vector2.ZERO
 	var run := false
-	if dialogue == null and defeat_panel == null and inventory == null and offer_panel == null:
+	if not _is_busy():
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		run = Input.is_key_pressed(KEY_SHIFT)
 		if dir == Vector2.ZERO:
@@ -494,9 +764,25 @@ func _target() -> Dictionary:
 	var ally: String = _combat.downed_ally(_pid)
 	if ally != "":
 		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
+	var line: Dictionary = _fishing.casts.get(_pid, {})
+	if line.get("phase", "") in ["recolher", "mostrar", "escapou"]:
+		return {}
+	if not line.is_empty():
+		return {"id": "puxar", "label": "Puxar agora!" if line.phase == "fisgar" else "Puxar a linha"}
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
+	var place: String = _world.near_place(_pid)
+	var best := INF if place == "" else me.distance_to(VillageMap.center_of(_world.map.places[place]))
+	var found := {} if place == "" else {"id": "porta", "place": place, "label": DataRegistry.get_def("places", place).name}
 	for npc: String in _world.map.npcs:
-		if _world.is_near_npc(_pid, npc):
-			return {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+		var distance := me.distance_to(VillageMap.center_of(_world.map.npcs[npc]))
+		if _world.is_near_npc(_pid, npc) and distance < best:
+			best = distance
+			found = {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+	var spot: int = _fishing.near_spot(_pid)
+	if spot >= 0 and me.distance_to(VillageMap.center_of(_world.map.fishing[spot][0])) < best:
+		return {"id": "pesca", "label": "Pescar"}
+	if not found.is_empty():
+		return found
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else EXIT_LABELS[exit]}
@@ -509,6 +795,9 @@ func _target() -> Dictionary:
 		"primordial":
 			if _quests.species_to_bond(_pid) == feature.species:
 				return {"id": "primordial", "label": "Oferecer cuscuz a " + str(DataRegistry.get_def("companions", feature.species).name)}
+	for dummy: Sprite2D in _dummies:
+		if me.distance_to(dummy.position + Vector2(8, -8)) <= DUMMY_RANGE:
+			return {"id": "treino", "dummy": dummy, "label": "Treinar no boneco"}
 	var resource: Dictionary = _alchemy.near_resource(_pid)
 	if not resource.is_empty():
 		return {"id": "coleta", "label": "Colher " + str(DataRegistry.get_def("ingredients", resource.item).name)}
@@ -592,7 +881,7 @@ func _draw_followers() -> void:
 func _build_dungeon_ground(tiles: TileSet) -> void:
 	var back := ColorRect.new()
 	back.color = Color("120d1c")
-	back.size = Vector2(VillageMap.SIZE * VillageMap.TILE)
+	back.size = Vector2(_world.map.size * VillageMap.TILE)
 	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_stage.add_child(back)
 	var walls := {}
@@ -626,14 +915,24 @@ func _build_ground() -> void:
 		_build_dungeon_ground(tiles)
 		return
 	var all := {}
-	for y in VillageMap.SIZE.y:
-		for x in VillageMap.SIZE.x:
+	for y: int in _world.map.size.y:
+		for x: int in _world.map.size.x:
 			all[Vector2i(x, y)] = true
 	_add_layer(tiles, "grama", all, true)
 	_add_layer(tiles, "areia", _world.map.shore)
 	_add_layer(tiles, "terra", _world.map.paths)
-	_add_layer(tiles, "agua", _world.map.water)
+	_add_layer(_lake_tiles(tiles) if _world.map.area == "vila" else tiles, "agua", _world.map.water)
 	_add_layer(tiles, "pedra", _world.map.plaza)
+	for prop: Dictionary in _world.map.props:
+		if prop.flat:
+			_add_piece(prop.art, prop.cell, prop.size, prop.frame, _stage)
+
+
+## O lago da vila é de água doce em todas as regiões, mesmo onde a água é lava.
+func _lake_tiles(tiles: TileSet) -> TileSet:
+	var own: TileSet = tiles.duplicate(true)
+	(own.get_source(TERRAIN.agua) as TileSetAtlasSource).texture = LAKE
+	return own
 
 
 func _add_layer(tiles: TileSet, terrain: String, cells: Dictionary, solid := false) -> void:
@@ -663,12 +962,18 @@ func _build_objects() -> void:
 	_objects.y_sort_enabled = true
 	_stage.add_child(_objects)
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
-	for corner: Vector2i in _world.map.houses:
-		_add_prop(load(folder + "casa.png"), corner, 3)
-	for corner: Vector2i in _world.map.trees:
-		_add_prop(load(folder + "arvore.png"), corner, 2)
+	_animated.clear()
+	_buildings.clear()
+	_dummies.clear()
+	for i: int in _world.map.houses.size():
+		_buildings.append(_add_prop(_variant(folder + "casa", i), _world.map.houses[i], Vector2i(3, 3)))
+	for i: int in _world.map.trees.size():
+		_add_prop(_variant(folder + "arvore", i), _world.map.trees[i], Vector2i(2, 2))
+	_build_village()
 	_portals.clear()
 	for id: String in _world.map.exits:
+		if id == "arredores" and _world.map.area == "vila":
+			continue  # a saída da vila é o portão de madeira
 		var portal := Sprite2D.new()
 		portal.texture = PORTAL
 		portal.hframes = 4
@@ -698,7 +1003,7 @@ func _build_objects() -> void:
 		_plants[cell] = plant
 	for npc_id: String in _world.map.npcs:
 		var npc := AnimatedSprite2D.new()
-		npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(DataRegistry.get_def("npcs", npc_id)))
+		npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(npc_id))
 		npc.offset = Vector2(0, -6)
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)
@@ -713,13 +1018,117 @@ func _build_objects() -> void:
 
 
 ## A base do sprite fica na posição do nó, que é o que ordena a profundidade.
-func _add_prop(texture: Texture2D, corner: Vector2i, cells: int) -> void:
+func _add_prop(texture: Texture2D, corner: Vector2i, cells: Vector2i, parent: Node = _objects) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = texture
 	s.centered = false
-	s.offset = Vector2(0, -cells * VillageMap.TILE)
-	s.position = Vector2(corner.x, corner.y + cells) * VillageMap.TILE
+	s.offset = Vector2(0, -texture.get_height())
+	s.position = Vector2(corner.x, corner.y + cells.y) * VillageMap.TILE
+	parent.add_child(s)
+	return s
+
+
+## Alterna com o segundo desenho da região (casa_2, arvore_2) quando ele existe.
+func _variant(path: String, i: int) -> Texture2D:
+	return load(path + ("_2.png" if i % 2 == 1 and ResourceLoader.exists(path + "_2.png") else ".png"))
+
+
+func _add_piece(art: String, corner: Vector2i, cells: Vector2i, frame: int, parent: Node) -> Sprite2D:
+	var s := _add_prop(load(VILLAGE_ART % art), corner, cells, parent)
+	var sheet: Array = SHEETS.get(art, [1, 0])
+	s.hframes = sheet[0]
+	s.frame = frame
+	if sheet[1] > 0:
+		_animated.append([s, sheet[0], sheet[1]])
+	return s
+
+
+## Estabelecimentos, peças avulsas e os efeitos que dão vida à vila.
+func _build_village() -> void:
+	_sparks = null
+	_fish = null
+	for id: String in _world.map.places:
+		var place := DataRegistry.get_def("places", id)
+		if place.art == "casa":
+			continue
+		var corner := VillageMap.to_cell(place.cell)
+		_buildings.append(_add_piece(place.art, corner, VillageMap.to_cell(place.size), 0, _objects))
+		if SMOKE.has(id):
+			var smoke := _loose("fumaca_chamine", 4)
+			smoke.position = Vector2(corner * VillageMap.TILE) + SMOKE[id]
+			smoke.z_index = 1
+			_animated.append([smoke, 4, 5])
+	for prop: Dictionary in _world.map.props:
+		if prop.flat:
+			continue
+		var s := _add_piece(prop.art, prop.cell, prop.size, prop.frame, _objects)
+		if prop.art == "boneco_treino":
+			_dummies[s] = 0.0
+		elif prop.art == "bigorna":
+			_sparks = _loose("faiscas", 4)
+			_sparks.position = s.position + Vector2(8, -14)
+			_sparks.z_index = 1
+	if _world.map.area == "vila":
+		_find_fish_runs()
+		_fish = _loose("pesca/sombra_peixe", 4)
+		_fish.hide()
+
+
+func _loose(art: String, frames: int) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = load(VILLAGE_ART % art)
+	s.hframes = frames
 	_objects.add_child(s)
+	return s
+
+
+## Trechos retos do lago, sem píer nem plantas, por onde um peixe cabe nadando.
+func _find_fish_runs() -> void:
+	_fish_runs.clear()
+	var busy := {}
+	for prop: Dictionary in _world.map.props:
+		if str(prop.art).begins_with("pesca/"):
+			for y: int in prop.size.y:
+				for x: int in prop.size.x:
+					busy[prop.cell + Vector2i(x, y)] = true
+	for y: int in _world.map.size.y:
+		var length := 0
+		for x: int in _world.map.size.x + 1:
+			var cell := Vector2i(x, y)
+			if _world.map.water.has(cell) and not busy.has(cell):
+				length += 1
+				continue
+			if length >= 4:
+				_fish_runs.append([Vector2i(x - length, y), length])
+			length = 0
+
+
+func _animate_village(delta: float) -> void:
+	for a: Array in _animated:
+		a[0].frame = int(_time * a[2]) % int(a[1])
+	for dummy: Sprite2D in _dummies:
+		_dummies[dummy] = maxf(0.0, _dummies[dummy] - delta)
+		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0
+	if _sparks != null:
+		var beat := fmod(_time, 1.6)
+		_sparks.visible = beat < 4.0 / 12.0
+		_sparks.frame = mini(3, int(beat * 12.0))
+	if _fish != null and not _fish_runs.is_empty():
+		var part := fmod(_time, FISH_CYCLE) / FISH_SWIM
+		_fish.visible = part < 1.0
+		if _fish.visible:
+			var turn := int(_time / FISH_CYCLE)
+			var run: Array = _fish_runs[(turn * 5 + 2) % _fish_runs.size()]
+			_fish.flip_h = turn % 2 == 1
+			var along := 1.0 - part if _fish.flip_h else part
+			_fish.position = VillageMap.center_of(run[0]) + Vector2(along * (run[1] - 1) * VillageMap.TILE, 0)
+			_fish.frame = int(_time * 6) % 4
+	# Quem passa atrás de uma construção continua aparecendo.
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
+	for b in _buildings:
+		var art := Vector2(b.texture.get_width() / float(b.hframes), b.texture.get_height())
+		var behind := me.y < b.position.y and Rect2(b.position - Vector2(0, art.y), art).has_point(me - Vector2(0, 4))
+		b.modulate.a = move_toward(b.modulate.a, 0.45 if behind else 1.0, delta * 4.0)
 
 
 func _build_hud() -> void:
@@ -751,14 +1160,19 @@ func _build_hud() -> void:
 	_objective.add_theme_font_size_override("font_size", 8)
 	_objective.add_theme_color_override("font_color", Color("ffcb54"))
 	_effects.add_theme_font_size_override("font_size", 8)
+	minimap = MINIMAP.instantiate()
+	minimap.opened.connect(open_map)
+	_hud.add_child(minimap)
+	_touch.visibility_changed.connect(func() -> void: minimap.visible = _touch.visible)
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.offset_top = margin.y + 60
 	_toast.add_theme_color_override("font_color", Color("ffcb54"))
 	_hint = _label("", _hud)
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	# À esquerda, para não ficar embaixo dos botões de toque.
+	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_hint.offset_left = margin.x + 16
 	_hint.offset_top = -28
 	_hud.add_child(_touch)
 	_touch_button("toque_habilidade", "dodge", "Esquiva")
@@ -867,6 +1281,7 @@ func _draw_hud() -> void:
 
 
 func _show_defeat() -> void:
+	_close_map()
 	_touch.hide()
 	_close_dialogue()
 	defeat_panel = ColorRect.new()
@@ -930,6 +1345,7 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 func _layout_touch() -> void:
 	var view := get_viewport_rect().size
 	var margin := SafeArea.margins(view)
+	minimap.position = Minimap.spot(view, margin)
 	var corner := view - Vector2(margin.z, margin.w)
 	(_touch.get_child(0) as Node2D).position = corner - Vector2(76, 88)
 	(_touch.get_child(1) as Node2D).position = corner - Vector2(156, 88)
@@ -955,7 +1371,16 @@ func _label(text: String, parent: Node) -> Label:
 
 
 func _show_dialogue(view: Dictionary) -> void:
+	var options: Array = []
+	for i: int in view.options.size():
+		options.append([view.options[i], choose.bind(i)])
+	_open_panel(DataRegistry.get_def("npcs", view.npc).name, view.text, options)
+
+
+## Caixa de conversa. Cada opção é [texto, ação].
+func _open_panel(title: String, body: String, options: Array) -> void:
 	_close_dialogue()
+	_close_map()
 	_hint.text = ""
 	_touch.hide()
 	var panel := PanelContainer.new()
@@ -964,12 +1389,12 @@ func _show_dialogue(view: Dictionary) -> void:
 	_hud.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	_label(DataRegistry.get_def("npcs", view.npc).name, box).add_theme_color_override("font_color", Color("ffcb54"))
-	var text := _label(view.text, box)
+	_label(title, box).add_theme_color_override("font_color", Color("ffcb54"))
+	var text := _label(body, box)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 536
-	for i: int in view.options.size():
-		var b := _menu_button(view.options[i], box, choose.bind(i))
+	for i in options.size():
+		var b := _menu_button(options[i][0], box, options[i][1])
 		if i == 0:
 			b.grab_focus()
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)

@@ -6,7 +6,7 @@
   "entries": [
     {
       "id": "seu_tonho",
-      "name": "Seu Tonho",
+      "name": "Seu Toin",
       "race": "humano",
       "appearance": {
         "skin": "humano_escuro",
@@ -28,6 +28,10 @@
             {
               "text": "Posso ajudar em alguma coisa?",
               "goto": "ajuda"
+            },
+            {
+              "text": "Me apresente a vila.",
+              "goto": "missao_nova_boas_vindas"
             }
           ]
         },
@@ -65,7 +69,7 @@
           "text": "Gostei de ver! Só não prometa isso perto do Mestre Aperreio, que ele anota.",
           "options": [
             {
-              "text": "Até mais, Seu Tonho.",
+              "text": "Até mais, Seu Toin.",
               "goto": ""
             }
           ]
@@ -92,8 +96,20 @@
           "text": "{nome}! Continue andando por {regiao}. Quem fica parado aqui vira ponto de referência.",
           "options": [
             {
-              "text": "Me conte de novo do Grande Esvaziamento.",
-              "goto": "resumo"
+              "text": "Quem é quem na vila?",
+              "goto": "vila"
+            },
+            {
+              "text": "E essas três torres?",
+              "goto": "torres"
+            },
+            {
+              "text": "O que tem lá fora?",
+              "goto": "arredores"
+            },
+            {
+              "text": "Tem alguma dica?",
+              "goto": "dica"
             },
             {
               "text": "Até logo.",
@@ -106,6 +122,214 @@
           "options": [
             {
               "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "vila": {
+          "text": "Ferreiro e Mercador ficam a oeste da praça, o Alquimista a leste. Dona Zefinha mora ali embaixo, de telhado vermelho, e o Pescador não sai do píer.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Me conte do Grande Esvaziamento.",
+              "goto": "resumo"
+            },
+            {
+              "text": "Entendi.",
+              "goto": ""
+            }
+          ]
+        },
+        "torres": {
+          "text": "Artur Ludgreen é a da hera, perto da ferraria. A Nobre brilha do outro lado da rua. A de Piratobas é o farol lá no canto. As três seguem trancadas, por enquanto.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Vou ficar de olho.",
+              "goto": ""
+            }
+          ]
+        },
+        "arredores": {
+          "text": "O portão fica a oeste. Lá fora tem erva para colher, bicho mal-humorado e, no fim da trilha, umas ruínas. Volte pelo mesmo caminho para descansar.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Obrigado.",
+              "goto": ""
+            }
+          ]
+        },
+        "dica": {
+          "text": "Colha tudo que brilhar no chão. Ingrediente parado na bolsa não cura ninguém, então prepare poção antes de sair.",
+          "options": [
+            {
+              "text": "Outra dica?",
+              "goto": "dica_treino"
+            },
+            {
+              "text": "Boa.",
+              "goto": ""
+            }
+          ]
+        },
+        "dica_treino": {
+          "text": "Bata nos bonecos perto do farol antes de brigar. Eles mostram a força da sua arma e não revidam. Quase nunca.",
+          "options": [
+            {
+              "text": "Outra dica?",
+              "goto": "dica_esquiva"
+            },
+            {
+              "text": "Boa.",
+              "goto": ""
+            }
+          ]
+        },
+        "dica_esquiva": {
+          "text": "Quando o bicho se armar para bater, esquive. Eu esquivava muito. Hoje eu sento.",
+          "options": [
+            {
+              "text": "Mais uma coisa...",
+              "goto": "volta"
+            },
+            {
+              "text": "Boa.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_boas_vindas": {
+          "text": "Quer conhecer {regiao}? Então passe na porta das três torres e dê bom dia ao Ferreiro, ao Alquimista, ao Mercador e ao Pescador. Depois me conte.",
+          "options": [
+            {
+              "text": "Combinado.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Antes, umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_torres": {
+          "text": "Já viu as três torres? Chegue até a porta de cada uma. Uma tem hera, uma brilha e a outra é um farol.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_vizinhos": {
+          "text": "Falta dar bom dia a alguém: Ferreiro, Alquimista, Mercador e Pescador. Cada um no seu canto.",
+          "options": [
+            {
+              "text": "Onde eles ficam?",
+              "goto": "vila"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_relato": {
+          "text": "E então? Viu as torres, falou com todo mundo e ninguém correu. Já é mais que muita visita.",
+          "options": [
+            {
+              "text": "Gostei da vila.",
+              "goto": "missao_relato_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_relato_fim": {
+          "text": "Pois agora ela é sua também. Tome umas ervas para a bolsa e passe aqui depois, que tenho outro pedido.",
+          "options": [
+            {
+              "text": "Obrigado, Seu Toin.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_pe_na_estrada": {
+          "text": "Os slimes estão entupindo a trilha lá fora. Saia pelo portão a oeste, tire três do caminho e volte inteiro.",
+          "options": [
+            {
+              "text": "Pode deixar.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Antes, umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_portao": {
+          "text": "O portão é a oeste, no alto da rua de terra. Tem duas espadas na placa, não tem erro.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_trilha": {
+          "text": "Ainda tem slime na trilha. Três já resolvem, o resto pega o recado.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Volto já.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_inteiro": {
+          "text": "Voltou inteiro! E a trilha está uma beleza. Escorregadia, mas uma beleza.",
+          "options": [
+            {
+              "text": "Foi fácil. Mais ou menos.",
+              "goto": "missao_inteiro_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_inteiro_fim": {
+          "text": "Quem limpa a trilha já pode olhar as ruínas. Só leve poção, e não diga que fui eu que mandei.",
+          "options": [
+            {
+              "text": "Combinado.",
               "goto": ""
             }
           ]
@@ -268,6 +492,423 @@
           "options": [
             {
               "text": "Sim, senhora.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_horta": {
+          "text": "Agora que o fogão voltou, falta o que pôr na panela. A horta da vila está fraquinha. Me traga 3 Cogumelos Âmbar para adubar a terra?",
+          "options": [
+            {
+              "text": "Trago, sim.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não posso.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_adubo": {
+          "text": "E os 3 Cogumelos Âmbar? Nascem nos arredores. Com eles a horta desperta.",
+          "options": [
+            {
+              "text": "Estou procurando.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_adubo_pronto": {
+          "text": "Que cogumelo bonito! Dá até pena de enterrar. Passe para cá.",
+          "options": [
+            {
+              "text": "Entregar 3 Cogumelos Âmbar.",
+              "goto": "missao_adubo_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Ainda vou usar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_adubo_fim": {
+          "text": "Pronto. Daqui a pouco tem alface do tamanho de guarda-chuva. Seu Toin vai querer vender.",
+          "options": [
+            {
+              "text": "Quero ver isso.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_peixada": {
+          "text": "{nome}, soube que você aprendeu a pescar. Sexta é dia de peixada, e a minha panela está vazia.",
+          "options": [
+            {
+              "text": "Eu trago o peixe.",
+              "goto": "missao_peixada_aceita",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Hoje não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_peixada_aceita": {
+          "text": "Três Tilápias bastam. Piabinha não serve, some no caldo.",
+          "options": [
+            {
+              "text": "Pode acender o fogo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_tilapias": {
+          "text": "Cadê as 3 Tilápias, criatura? A água já está fervendo.",
+          "options": [
+            {
+              "text": "Estou indo!",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_tilapias_pronto": {
+          "text": "Que lindeza de peixe! Passe para cá antes que o gato veja.",
+          "options": [
+            {
+              "text": "Entregar 3 Tilápias.",
+              "goto": "missao_peixada_fim",
+              "quest": "entregar"
+            },
+            {
+              "text": "Só um instante.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_peixada_fim": {
+          "text": "Leve duas tigelas de caldo. E diga ao Seu Toin que acabou, senão ele come tudo.",
+          "options": [
+            {
+              "text": "Obrigado, Dona Zefinha.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ferreiro",
+      "name": "Ferreiro",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "curto",
+        "hair_color": "castanho",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Cuidado com a bigorna, {nome}. Ela já ganhou de três canelas só esta semana.",
+          "options": [
+            {
+              "text": "O que o senhor faz aqui?",
+              "goto": "oficio"
+            },
+            {
+              "text": "Vou olhar por onde ando.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Voltou! E com as duas canelas. A fornalha ainda está pegando temperatura.",
+          "options": [
+            {
+              "text": "O que vai dar para fazer aqui?",
+              "goto": "oficio"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "oficio": {
+          "text": "Arma nova, arma melhorada e arma velha virando material. Assim que a fornalha esquentar, abro o balcão.",
+          "options": [
+            {
+              "text": "Vou esperar.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "alquimista",
+      "name": "Alquimista",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_claro",
+        "hair": "longo",
+        "hair_color": "branco",
+        "cloth": "roxo",
+        "outfit": "manto"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Não respire fundo perto do frasco verde. Nem do azul. Aliás, bem-vindo, {nome}.",
+          "options": [
+            {
+              "text": "Posso usar as bancadas?",
+              "goto": "bancada"
+            },
+            {
+              "text": "Vou prender a respiração.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Ah, {nome}! Nada explodiu desde a sua última visita. Quase nada.",
+          "options": [
+            {
+              "text": "Me fale das bancadas.",
+              "goto": "bancada"
+            },
+            {
+              "text": "Até logo.",
+              "goto": ""
+            }
+          ]
+        },
+        "bancada": {
+          "text": "Pode entrar pela porta e preparar suas poções à vontade. Quem quebrar frasco varre.",
+          "options": [
+            {
+              "text": "Combinado.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "mercador",
+      "name": "Mercador",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "ondulado",
+        "hair_color": "preto",
+        "cloth": "azul",
+        "outfit": "tunica"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Freguês novo! Eu venderia até a sua sombra, {nome}, mas perdi a balança.",
+          "options": [
+            {
+              "text": "E quando abre?",
+              "goto": "quando"
+            },
+            {
+              "text": "Eu volto depois.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Ainda sem balança, {nome}. Já procurei até dentro da melancia.",
+          "options": [
+            {
+              "text": "E quando abre?",
+              "goto": "quando"
+            },
+            {
+              "text": "Boa sorte.",
+              "goto": ""
+            }
+          ]
+        },
+        "quando": {
+          "text": "Assim que eu achar a balança. Vender no olho dá briga, e comprar no olho dá prejuízo.",
+          "options": [
+            {
+              "text": "Faz sentido.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "pescador",
+      "name": "Pescador",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "curto",
+        "hair_color": "branco",
+        "cloth": "vermelho",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Fale baixo, {nome}. Os peixes daqui são fofoqueiros.",
+          "options": [
+            {
+              "text": "Dá para pescar neste lago?",
+              "goto": "lago"
+            },
+            {
+              "text": "...",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "Shhh. Tem um grande rondando o píer desde cedo.",
+          "options": [
+            {
+              "text": "Dá para pescar neste lago?",
+              "goto": "lago"
+            },
+            {
+              "text": "O que faço com o peixe?",
+              "goto": "peixe"
+            },
+            {
+              "text": "...",
+              "goto": ""
+            }
+          ]
+        },
+        "lago": {
+          "text": "Dá, e tem de piabinha a coisa que brilha no fundo. Fique num dos pontos onde a água borbulha e lance a linha.",
+          "options": [
+            {
+              "text": "E como puxa?",
+              "goto": "puxar"
+            },
+            {
+              "text": "Valeu.",
+              "goto": ""
+            }
+          ]
+        },
+        "puxar": {
+          "text": "Olhe a boia. Tremeu, é só beliscão: espere. Afundou, puxe na hora! Quanto mais raro o peixe, menos ele espera.",
+          "options": [
+            {
+              "text": "Entendi.",
+              "goto": ""
+            },
+            {
+              "text": "E o que faço com o peixe?",
+              "goto": "peixe"
+            }
+          ]
+        },
+        "peixe": {
+          "text": "Na porta da minha cabana eu compro. E o fogareiro ali é de quem precisar: peixe no prato dá força.",
+          "options": [
+            {
+              "text": "Bom saber.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_nova_linha_e_anzol": {
+          "text": "Tenho uma vara sobrando, mas sem linha. Com 2 Folhas Lunares eu tranço uma que não arrebenta. Topa?",
+          "options": [
+            {
+              "text": "Topo.",
+              "goto": "missao_linha_aceita",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_linha_aceita": {
+          "text": "Folha Lunar dá nos arredores, e talvez você já tenha na bolsa. Traga aqui.",
+          "options": [
+            {
+              "text": "Deixa comigo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_linha": {
+          "text": "Ainda faltam as 2 Folhas Lunares para a linha. Elas crescem nos arredores.",
+          "options": [
+            {
+              "text": "Vou buscar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_linha_pronto": {
+          "text": "Ah, folha boa! Me dê aqui que eu tranço num instante.",
+          "options": [
+            {
+              "text": "Entregar 2 Folhas Lunares.",
+              "goto": "missao_vara",
+              "quest": "entregar"
+            },
+            {
+              "text": "Depois.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_vara": {
+          "text": "Pronto, a vara é sua. Vá onde a água borbulha, lance e espere. Quando a boia afundar, puxe!",
+          "options": [
+            {
+              "text": "Vou tentar.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_primeiro_peixe": {
+          "text": "Ainda sem peixe? Boia tremendo é beliscão. Só puxe quando ela afundar.",
+          "options": [
+            {
+              "text": "Certo.",
+              "goto": ""
+            },
+            {
+              "text": "O que faço com o peixe?",
+              "goto": "peixe"
+            }
+          ]
+        },
+        "missao_historia": {
+          "text": "Eu vi daqui! Nada mal para quem segura a vara como vassoura. Tome mais um para o almoço.",
+          "options": [
+            {
+              "text": "Era deste tamanho!",
+              "goto": "peixe",
+              "quest": "concluir"
+            },
+            {
+              "text": "Já volto.",
               "goto": ""
             }
           ]

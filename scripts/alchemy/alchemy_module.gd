@@ -1,9 +1,13 @@
 extends GameModule
 ## Módulo 05 — Alquimia e inventário.
-## O host guarda ingredientes, as cinco poções e os efeitos ativos de cada
+## O host guarda os itens, as cinco poções e os efeitos ativos de cada
 ## jogador. O combate lê mods() e perde o escudo por absorb().
 
 const SLOTS := 5
+## Vaga do efeito da comida, que não conta como elixir.
+const FOOD_SLOT := SLOTS
+## Categorias de data/ que cabem na bolsa. Os ids não se repetem entre elas.
+const ITEM_KINDS := ["ingredients", "fish", "foods", "tools"]
 const NAME_MAX := 18
 const GATHER_RANGE := 26.0
 const FLASKS := ["redondo", "alto", "quadrado"]
@@ -30,7 +34,7 @@ func _init() -> void:
 	id = "alchemy"
 	agent = 5
 	title = "Alquimia e inventário"
-	version = "0.4.0"
+	version = "0.5.0"
 	status = Status.WIP
 	dependencies = ["core", "character"]
 
@@ -41,6 +45,7 @@ func setup() -> void:
 	GameSession.register_handler("alchemy.brew", _on_brew)
 	GameSession.register_handler("alchemy.drink", _on_drink)
 	GameSession.register_handler("alchemy.gather", _on_gather)
+	GameSession.register_handler("alchemy.eat", _on_eat)
 	GameSession.register_handler("alchemy.favorite", _on_favorite)
 	EventBus.player_defeated.connect(clear_effects)
 
@@ -63,6 +68,30 @@ func potions(player_id: String) -> Array:
 	return inventory.shortcuts
 
 
+## Categoria do item, ou "" se ele não existe.
+static func item_kind(def_id: String) -> String:
+	for kind: String in ITEM_KINDS:
+		if DataRegistry.has_def(kind, def_id):
+			return kind
+	return ""
+
+
+static func item_def(def_id: String) -> Dictionary:
+	return DataRegistry.get_def(item_kind(def_id), def_id)
+
+
+static func item_icon(def_id: String) -> Texture2D:
+	var path := "ingredients/" + def_id
+	match item_kind(def_id):
+		"fish":
+			path = "vila/pesca/" + def_id
+		"foods":
+			path = "foods/" + def_id
+		"tools":
+			path = item_def(def_id).icon
+	return load("res://assets/%s.png" % path)
+
+
 func count(player_id: String, def_id: String) -> int:
 	for item: Dictionary in _items(player_id):
 		if item.def_id == def_id:
@@ -72,7 +101,7 @@ func count(player_id: String, def_id: String) -> int:
 
 ## Só o host chama. Retorna quanto coube na pilha.
 func add_item(player_id: String, def_id: String, amount: int) -> int:
-	if amount <= 0 or not DataRegistry.has_def("ingredients", def_id):
+	if amount <= 0 or item_kind(def_id) == "":
 		return 0
 	var limit := int(_rules().max_stack)
 	for item: Dictionary in _items(player_id):
@@ -97,6 +126,18 @@ func spend(player_id: String, def_id: String, amount: int) -> bool:
 	_take(player_id, def_id, amount)
 	EventBus.inventory_changed.emit(player_id)
 	return true
+
+
+## Custo com vários itens: {item: quantidade}.
+func can_pay(player_id: String, price: Dictionary) -> bool:
+	return price.keys().all(func(item: String) -> bool: return count(player_id, item) >= int(price[item]))
+
+
+## Só o host chama, depois de can_pay().
+func pay(player_id: String, price: Dictionary) -> void:
+	for item: String in price:
+		_take(player_id, item, int(price[item]))
+	EventBus.inventory_changed.emit(player_id)
 
 
 func _take(player_id: String, def_id: String, amount: int) -> void:
@@ -406,7 +447,8 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 	if int(potion.doses) <= 0:
 		return Intent.fail("empty")
 	var running: Array = effects(pid).filter(func(e: Dictionary) -> bool: return int(e.slot) == slot)
-	if running.is_empty() and effects(pid).size() >= int(_rules().max_active):
+	var elixirs: Array = effects(pid).filter(func(e: Dictionary) -> bool: return int(e.slot) != FOOD_SLOT)
+	if running.is_empty() and elixirs.size() >= int(_rules().max_active):
 		return Intent.fail("too_many_effects")
 	for old: Dictionary in running:
 		_end_effect(pid, old)
@@ -427,6 +469,30 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 	EventBus.effect_started.emit(pid, effect.id, info.duration)
 	EventBus.inventory_changed.emit(pid)
 	return Intent.ok({"player_id": pid, "slot": slot, "effect": effect.duplicate(true)})
+
+
+## Comida: cura na hora e dá um efeito leve e demorado. A nova troca a anterior.
+func _on_eat(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if _world().actor(pid).is_empty():
+		return Intent.fail("not_in_world")
+	if _world().actor(pid).frozen:
+		return Intent.fail("down")
+	var food := DataRegistry.get_def("foods", str(intent.payload.get("food", "")))
+	if food.is_empty():
+		return Intent.fail("unknown_food")
+	if not spend(pid, food.id, 1):
+		return Intent.fail("not_enough_items")
+	for old: Dictionary in effects(pid).duplicate():
+		if int(old.slot) == FOOD_SLOT:
+			_end_effect(pid, old)
+	effects(pid).append({"id": food.id, "slot": FOOD_SLOT, "name": food.name, "element": "", "mods": food.mods.duplicate(),
+		"visual": "", "shield": 0.0, "left": float(food.duration_s)})
+	_apply_speed(pid)
+	if not _combat().player(pid).is_empty():
+		_combat().heal(pid, _combat().max_hp(pid) * float(food.heal_pct) / 100.0)
+	EventBus.effect_started.emit(pid, food.id, float(food.duration_s))
+	return Intent.ok({"player_id": pid, "food": food.id})
 
 
 func _on_gather(intent: Dictionary) -> Dictionary:
@@ -476,6 +542,14 @@ func _combat() -> GameModule:
 
 func self_test() -> PackedStringArray:
 	var errs := PackedStringArray()
+	var ids := {}
+	for kind: String in ITEM_KINDS:
+		for item_id in DataRegistry.list_ids(kind):
+			if ids.has(item_id):
+				errs.append("item %s repetido em %s e %s" % [item_id, ids[item_id], kind])
+			ids[item_id] = kind
+			if kind != "ingredients" and item_icon(item_id) == null:
+				errs.append("item %s sem ícone" % item_id)
 	for i in DataRegistry.list_defs("ingredients"):
 		if not DataRegistry.has_def("elements", i.element):
 			errs.append("ingrediente %s com elemento inexistente" % i.id)

@@ -8,7 +8,7 @@
       "id": "brasa",
       "name": "Sangue de Brasa",
       "element": "fogo",
-      "instructor": "Seu Tonho",
+      "instructor": "Seu Toin",
       "passive": "Críticos queimam: 1 coração em 3 s.",
       "mods": {
         "burn": 1
@@ -88,7 +88,7 @@
       "id": "ferreiro",
       "name": "Ferreiro Arcano",
       "element": "metal",
-      "instructor": "Seu Tonho",
+      "instructor": "Seu Toin",
       "passive": "20% de chance de a vitória contar em dobro para a maestria.",
       "mods": {
         "mastery_pct": 20

@@ -53,7 +53,7 @@ func test_unknown_intent_type_rejected() -> void:
 
 
 func test_all_modules_registered_without_errors() -> void:
-	check_eq(ModuleRegistry.report().size(), 10)
+	check_eq(ModuleRegistry.report().size(), ModuleRegistry.MANIFEST.size())
 	check(ModuleRegistry.errors().is_empty(), str(ModuleRegistry.errors()))
 	var t := ModuleRegistry.run_self_tests()
 	for id in t:

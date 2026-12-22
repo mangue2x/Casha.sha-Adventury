@@ -38,7 +38,7 @@ Estão no catálogo, com o motivo em `waits`, e não aparecem nas ofertas.
 |---|---|
 | Passo Fantasma | A esquiva do jogo já atravessa inimigos sem dano para todos |
 | Caçador de Tesouros | Queda de equipamentos nas expedições |
-| Olho de Águia | Salas secretas e minimapa |
+| Olho de Águia | Salas secretas (o minimapa já existe) |
 | Chave Mestra | Baús trancados |
 | Intimidação | Salas com cinco inimigos ou mais (hoje são até quatro) |
 
@@ -71,9 +71,10 @@ O desenho atual é feito em código. Um PNG em `assets/elixires/` com o nome cer
 |---|---|---|
 | Vidro | `frascos/<formato>_vidro.png` | 32x40 |
 | Líquido, em branco, que o jogo tinge | `frascos/<formato>_liquido.png` | 32x40 |
-| Tampa | `tampas/`: rolha, cristal, coroa, estrela, folha, laco | até 16x12, base centralizada |
-| Símbolo | `simbolos/`: estrela, lua, sol, raio, coracao, olho, espiral, trevo | até 9x9 |
+| Tampa | `tampas/`: rolha, cristal, coroa, estrela, folha, laco | até 16x10, base centralizada na última linha |
+| Símbolo | `simbolos/`: estrela, lua, sol, raio, coracao, olho, espiral, trevo | 9x9 |
 
-Formatos: redondo, alto, quadrado, gota, cone e losango. O gargalo fica no meio (colunas 12 a 19), e a
-tampa encosta na linha 10. O vidro e o líquido só valem quando os dois arquivos existem.
+Formatos: redondo, alto, quadrado, gota, cone e losango. As linhas e colunas contam a partir de 0.
+O gargalo fica nas colunas 12 a 19 e começa na linha 10. A base da tampa fica na
+linha 9. O símbolo cai nas colunas 12 a 20 e linhas 23 a 31. O jogo só tinge o líquido. O vidro e o líquido só valem quando os dois arquivos existem.
 As partículas (bolhas, brilhos, folhas e notas) e os ajudantes em campo são animados em código.
