@@ -48,7 +48,7 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 	out.assign(out.filter(func(m: Dictionary) -> bool: return MapDiscovery.is_seen(map, explored, m.cell)))
 	for entry: Dictionary in _mod("quests").tracked(player_id):
 		var quest := DataRegistry.get_def("quests", entry.quest)
-		for cell: Vector2i in _quest_cells(entry, quest):
+		for cell: Vector2i in _quest_cells(entry, quest, player_id):
 			out.append(_marker(quest_kind(entry), cell, quest.name))
 	return out
 
@@ -98,13 +98,12 @@ static func next_area(from: String, to: String) -> String:
 
 
 ## Células a destacar no mapa atual: o próprio objetivo ou as saídas até ele.
-static func _quest_cells(entry: Dictionary, quest: Dictionary) -> Array:
+static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String) -> Array:
 	var world := _mod("world")
 	var map: VillageMap = world.map
-	var area := _quest_area(entry)
+	var area := _quest_area(entry, player_id)
 	if map is IslandMap:  # as missões de hoje são todas da Vila Inicial: o caminho é o ônibus
-		return map.places.keys().filter(func(id: String) -> bool: return DataRegistry.get_def("places", id).kind == "terminal") \
-			.map(func(id: String) -> Vector2i: return map.places[id])
+		return _terminal_cells(map)
 	if area != map.area:
 		var next := next_area(map.area, area)
 		return map.exits.keys().filter(func(id: String) -> bool: return world.EXIT_AREAS.get(id, id) == next) \
@@ -121,6 +120,8 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary) -> Array:
 				.map(func(id: String) -> Vector2i: return map.npcs[id])
 		"pescar":
 			return _fishing_cells(map)
+		"viajar":
+			return _terminal_cells(map)
 		"entregar":
 			if DataRegistry.has_def("fish", step.item):
 				return _fishing_cells(map)
@@ -133,7 +134,25 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary) -> Array:
 	return []
 
 
-static func _quest_area(entry: Dictionary) -> String:
+## Parada do mapa-múndi em que a missão continua.
+static func quest_stop(entry: Dictionary) -> String:
+	return entry.step.stop if entry.step.get("kind", "") == "viajar" else "vila_inicial"
+
+
+## Lugar do mapa da ilha em que a missão continua.
+static func quest_place(entry: Dictionary) -> String:
+	if entry.step.get("kind", "") == "viajar":
+		return "vila"
+	var area := _quest_area(entry, "")
+	return "ruinas_antigas" if area == "masmorra" else area
+
+
+static func _terminal_cells(map: VillageMap) -> Array:
+	return map.places.keys().filter(func(id: String) -> bool: return DataRegistry.get_def("places", id).kind == "terminal") \
+		.map(func(id: String) -> Vector2i: return map.places[id])
+
+
+static func _quest_area(entry: Dictionary, player_id: String) -> String:
 	if entry.state != "ativa":
 		return GIVER_AREA
 	var step: Dictionary = entry.step
@@ -141,6 +160,8 @@ static func _quest_area(entry: Dictionary) -> String:
 		return "vila"
 	if step.kind == "chegar":
 		return step.area
+	if step.kind == "viajar":  # primeiro as expedições, depois o ônibus
+		return "vila" if _mod("transport").missing(player_id, step.stop).is_empty() else "masmorra"
 	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":
 		return "masmorra"
 	var map: VillageMap = _mod("world").map

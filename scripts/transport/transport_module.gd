@@ -221,6 +221,7 @@ func _depart() -> void:
 			trip.fresh.append(pid)
 			var journal := _journal(pid)
 			journal["stops"] = journal.get("stops", []) + [stop]
+			_remember(pid, stop)
 	var region: String = DataRegistry.get_def("routes", stop).region
 	if stop == HOME:
 		region = _character().sheet(trip.by).identity.region
@@ -229,6 +230,14 @@ func _depart() -> void:
 	trip["region"] = region
 	trip["state"] = "viajando"
 	_world().travel_region(region)
+
+
+## A descoberta entra no Livro de Memórias.
+func _remember(player_id: String, stop: String) -> void:
+	var text: String = DataRegistry.get_def("routes", stop).get("memory", "")
+	if text != "":
+		_journal(player_id).get_or_add("memories", []).append({"id": "descoberta_" + stop, "text": text})
+		EventBus.memory_recorded.emit("descoberta_" + stop)
 
 
 # --- Apoio

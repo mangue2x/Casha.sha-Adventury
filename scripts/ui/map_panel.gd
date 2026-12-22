@@ -1,6 +1,7 @@
 class_name MapPanel
 extends ColorRect
-## Módulo 09 — mapa expandido: região, mapa explorado, legenda, missão atual,
+## Módulo 09 — mapa expandido, com três abas: local, ilha e mundo (as duas últimas
+## ficam em WorldMap). A local mostra região, mapa explorado, legenda, missão atual,
 ## progresso e pontos de interesse. Continua ao vivo no cooperativo.
 
 signal closed
@@ -15,12 +16,18 @@ const ROOMS := [["Descoberta", MapArt.ROOM_KNOWN, MapArt.OUTLINE], ["Visitada", 
 	["Concluída", MapArt.ROOM_CLEARED, MapArt.OUTLINE], ["Sala atual", MapArt.ROOM_VISITED, MapArt.GOLD],
 	["Em combate", MapArt.ROOM_VISITED, MapArt.DANGER]]
 
+const TABS := {"local": "Local", "ilha": "Ilha", "mundo": "Mundo"}
+
+var tab := "local"
 var mission: Label
 var view := MapView.new()
 
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _quests: GameModule = ModuleRegistry.get_module("quests")
-var _page := Control.new()
+var _page := Control.new()     # mapa local
+var _header := Control.new()   # título, abas e Fechar, em todas as abas
+var _tabs := {}
+var _atlas := WorldMap.new()
 var _title: Label
 var _progress: Label
 var _places: Label
@@ -33,11 +40,16 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_page)
+	add_child(_atlas)
+	add_child(_header)
+	_header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_atlas.hide()
+	_atlas.island_opened.connect(show_tab.bind("ilha"))
 	_page.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.draw.connect(func() -> void: MapArt.frame(_page, Rect2(14, 38, 340, 228)))
 	resized.connect(_center)
 	_center()
-	_title = MapArt.label("", _page, Rect2(16, 12, 480, 20), 16, MapArt.GOLD)
+	_title = MapArt.label("", _header, Rect2(16, 12, 320, 20), 16, MapArt.GOLD)
 	view.position = Vector2(16, 40)
 	_page.add_child(view.setup(Vector2(VillageMap.SIZE * 7), 2.0))
 	_heading("Missão atual", 44)
@@ -47,12 +59,27 @@ func _ready() -> void:
 	_heading("Pontos descobertos", 180)
 	_places = _paragraph(196, 156)
 	_close_button()
+	for id: String in TABS:
+		_tabs[id] = _header_button(TABS[id], Rect2(334 + _tabs.size() * 58, 4, 54, 32), show_tab.bind(id), 8)
+	show_tab("local")
+
+
+## Mapa local, mapa da ilha ou mapa-múndi.
+func show_tab(id: String) -> void:
+	tab = id
+	_page.visible = id == "local"
+	_atlas.visible = id != "local"
+	if id != "local":
+		_atlas.open(id)
+	for other: String in _tabs:
+		_tabs[other].add_theme_color_override("font_color", MapArt.GOLD if other == id else Color("f4e7c9"))
 	refresh(0.0)
 
 
 ## A página tem 640x360; em telas mais largas ela fica no centro.
 func _center() -> void:
-	_page.position = ((size - SCREEN) / 2.0).floor().max(Vector2.ZERO)
+	for part: Control in [_page, _atlas, _header]:
+		part.position = ((size - SCREEN) / 2.0).floor().max(Vector2.ZERO)
 
 
 func _process(delta: float) -> void:
@@ -65,6 +92,9 @@ func close() -> void:
 
 
 func refresh(delta: float) -> void:
+	if tab != "local":
+		_title.text = "Mapa-múndi" if tab == "mundo" else "Mapa da ilha"
+		return
 	if not view.refresh(delta):
 		return
 	var map: VillageMap = _world.map
@@ -145,16 +175,22 @@ func _paragraph(y: float, height: float) -> Label:
 
 
 func _close_button() -> void:
+	_header_button("Fechar", Rect2(512, 4, 112, 32), close, 16)
+
+
+func _header_button(text: String, rect: Rect2, action: Callable, font_size: int) -> Button:
 	var b := Button.new()
-	b.text = "Fechar"
-	b.position = Vector2(512, 4)
-	b.size = Vector2(112, 32)
+	b.text = text
+	b.position = rect.position
+	b.size = rect.size
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_override("font", MapArt.FONT)
-	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_font_size_override("font_size", font_size)
 	b.add_theme_color_override("font_color", Color("f4e7c9"))
 	for state: String in ["normal", "hover"]:
 		b.add_theme_stylebox_override(state, load("res://assets/ui/botao.tres"))
 	b.add_theme_stylebox_override("pressed", load("res://assets/ui/botao_pressionado.tres"))
-	b.pressed.connect(close)
-	_page.add_child(b)
+	b.pressed.connect(action)
+	_header.add_child(b)
+	b.size = rect.size
+	return b

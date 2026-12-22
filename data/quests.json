@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "quests",
   "owner_agent": 8,
-  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. rewards aceita também coins, smith_xp, recipes e rarity.",
+  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional), viajar (stop: parada de routes.json; ready é o texto de quando a estrada já abriu) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. rewards aceita também coins, smith_xp, recipes e rarity.",
   "entries": [
     {
       "id": "boas_vindas",
@@ -124,6 +124,36 @@
         "reputation": 2
       },
       "memory": "A trilha ficou livre. As botas, nunca mais."
+    },
+    {
+      "id": "passagem",
+      "name": "Passagem Só de Ida e Volta",
+      "type": "principal",
+      "giver": "seu_tonho",
+      "requires": "pe_na_estrada",
+      "steps": [
+        {
+          "id": "passagem_viagem",
+          "kind": "viajar",
+          "stop": "igarasselva",
+          "text": "Vença a Fumaça, os Fios e a Gosma para abrir a estrada até Igarasselva.",
+          "ready": "Fale com Seu Silvestre no terminal e viaje até Igarasselva."
+        },
+        {
+          "id": "passagem_volta",
+          "kind": "falar",
+          "text": "Volte de ônibus e conte a Seu Toin como é Igarasselva."
+        }
+      ],
+      "rewards": {
+        "xp": 100,
+        "items": {
+          "sal_de_vento": 3,
+          "mineral_cinza": 3
+        },
+        "reputation": 2
+      },
+      "memory": "Seu Toin pediu um cartão-postal de Igarasselva. Ganhou uma folha com uma mordida de macaco."
     },
     {
       "id": "linha_e_anzol",

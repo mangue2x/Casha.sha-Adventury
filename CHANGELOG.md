@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.96.0 — Descoberta das regiões e mapa-múndi
+
+- O mapa (tecla M ou toque no minimapa) ganhou três abas: Local, Ilha e Mundo.
+- Mapa-múndi em pergaminho, com as dez ilhas desenhadas, a estrada pontilhada, o ônibus andando entre as paradas já visitadas e nuvens sobre o que ainda não foi descoberto. Mostra estrelas, missões, masmorras, chefes, terminal, cidades, recursos e exploração.
+- Mapa da ilha, com a vila, a mata e as masmorras. Tocar num lugar mostra o que tem lá, as missões e quantas vezes a expedição foi concluída.
+- Na primeira chegada a uma região, a câmera passeia pelos lugares principais. Um toque pula. A descoberta entra no Livro de Memórias, e a tela de Missões lista as regiões descobertas.
+- Missão nova de Seu Toin, Passagem Só de Ida e Volta, depois de Pé na Estrada: abrir a estrada, conhecer Igarasselva e voltar para contar.
+- `PROTOCOL_VERSION` 15: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Limitação: ainda não há música por região. Na dupla, só o anfitrião vê a porcentagem de exploração no mapa-múndi.
+
 ## v0.95.0 — Terminal Pelopedas Silvestre e a viagem até Igarasselva
 
 - O Terminal Pelopedas Silvestre abre na Vila Inicial, com placa, banco, poste, rota e o Expresso Silvestre estacionado. Seu Silvestre atende ao lado, com falas que mudam com a hora e com o seu progresso.

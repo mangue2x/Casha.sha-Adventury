@@ -102,6 +102,9 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 			total = step.targets.size()
 		"derrotar", "pescar", "forjar":
 			made = int(progress.get("count", 0))
+		"viajar":
+			if _transport().missing(player_id, step.stop).is_empty():
+				return step.ready
 	return str(step.text) + (" (%d/%d)" % [made, total] if total > 1 else "")
 
 
@@ -193,6 +196,14 @@ func _on_region_entered(player_id: String, _region_id: String) -> void:
 		var step := current_step(player_id, quest_id)
 		if step.get("kind", "") == "chegar" and _world().map != null and step.area == _world().map.area:
 			_advance(player_id, quest_id)
+		_check_trip(player_id, quest_id)
+
+
+## A etapa "viajar" vale também para quem já conhecia o lugar.
+func _check_trip(player_id: String, quest_id: String) -> void:
+	var step := current_step(player_id, quest_id)
+	if step.get("kind", "") == "viajar" and _transport().visited(player_id, step.stop):
+		_advance(player_id, quest_id)
 
 
 ## Marca um alvo de "visitar" ou "conversar". A ordem não importa.
@@ -265,6 +276,7 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 					return "already_started"
 				_quests_of(player_id)[quest.id] = {"step": 0, "done": false}
 				EventBus.quest_updated.emit(quest.id, "0")
+				_check_trip(player_id, quest.id)
 				return ""
 			"entregar":
 				if step.get("kind", "") != "entregar" or not _alchemy().spend(player_id, step.item, int(step.amount)):
@@ -386,6 +398,10 @@ func _world() -> GameModule:
 	return ModuleRegistry.get_module("world")
 
 
+func _transport() -> GameModule:
+	return ModuleRegistry.get_module("transport")
+
+
 func _forge() -> GameModule:
 	return ModuleRegistry.get_module("forge")
 
@@ -423,6 +439,8 @@ func self_test() -> PackedStringArray:
 				for target: String in step.targets:
 					if not DataRegistry.has_def("places" if step.kind == "visitar" else "npcs", target):
 						errs.append("missão %s com alvo inexistente: %s" % [quest.id, target])
+			if step.kind == "viajar" and not DataRegistry.has_def("routes", step.stop):
+				errs.append("missão %s com parada inexistente" % quest.id)
 			if step.kind == "derrotar" and not DataRegistry.has_def("enemies", step.target):
 				errs.append("missão %s com alvo inexistente" % quest.id)
 			if step.has("rarity") and not DataRegistry.has_def("forge_rarities", step.rarity):

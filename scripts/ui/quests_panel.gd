@@ -33,6 +33,11 @@ func refresh() -> void:
 	var bond: Dictionary = companions.bonded(_pid, species)
 	_row("Primordial", list, 16, GOLD)
 	_row("Nenhum ainda." if bond.is_empty() else "%s, nível %d" % [DataRegistry.get_def("companions", species).name, int(bond.level)], list, 8)
+	_row("Regiões descobertas", list, 16, GOLD)
+	var transport := ModuleRegistry.get_module("transport")
+	for stop in DataRegistry.list_defs("routes"):
+		if transport.visited(_pid, stop.id):
+			_row("%s. %s" % [stop.name, stop.text], list, 8)
 	_row("Livro de Memórias", list, 16, GOLD)
 	var memories: Array = ModuleRegistry.get_module("character").sheet(_pid).journal.memories
 	if memories.is_empty():

@@ -258,7 +258,8 @@ func test_welcome_quests() -> void:
 	_talk(pid, "seu_tonho")
 	_send(pid, "quests.choose", {"option": 0})
 	check(quests.is_done(pid, "pe_na_estrada"), "não terminou")
-	check_eq(_talk(pid, "seu_tonho").changes.options.size(), 5, "sem as perguntas sobre a vila")
+	check_eq(_talk(pid, "seu_tonho").changes.options.size(), 3, "sem o convite para Igarasselva")
+	check_eq(_send(pid, "quests.choose", {"option": 1}).changes.options.size(), 5, "sem as perguntas sobre a vila")
 	_world().leave()
 
 

@@ -2,6 +2,7 @@
 
 Primeira etapa da expansão V2 (mundo, transporte e companheiros), feita em 22/12/2026 sobre a v0.92.0.
 A segunda etapa saiu na v0.95.0: terminal, viagem e a vila de Igarasselva (seção 7).
+A terceira saiu na v0.96.0: descoberta das regiões e mapa-múndi (seção 8).
 Mostra o que já existe em cada ambiente, o que falta e o que precisa de resposta antes de construir.
 
 Fontes: GDD V1.2 (seções 7 e 16), `data/regions.json`, `data/places.json`, `data/expeditions.json`, `data/loading.json` e o código.
@@ -13,7 +14,7 @@ Estados: ✅ pronto, 🔨 só uma parte, ⬜ não existe, ❓ espera resposta.
 - Ardor, Ludegreens e Piratobas já estão unificadas: usam o mesmo mapa de vila, e a região natal do personagem só troca chão, árvores e casas.
 - As outras sete regiões têm nome, elemento, dificuldade, nome do chefe, material e armas, mas nenhuma tem mapa, moradores, criaturas nem masmorra própria.
 - Woodlist Old Town só tem a tela de carregamento e a regra de saída do menu.
-- Até a v0.92.0 não havia viagem entre regiões nem bloqueio por progresso. Os dois entraram na v0.95.0; falta o mapa-múndi.
+- Até a v0.92.0 não havia viagem entre regiões nem bloqueio por progresso. Os dois entraram na v0.95.0, e o mapa-múndi na v0.96.0.
 
 ## 2. Os ambientes
 
@@ -110,7 +111,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 
 1. **Levantamento**: este documento.
 2. **Terminal e viagem**: Terminal Pelopedas Silvestre na Vila Inicial, Seu Silvestre, o Expresso Silvestre, escolha de destino, animação da viagem e viagem em grupo. A linha chega a Igarasselva. ✅ v0.95.0
-3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino.
+3. **Descoberta e mapa-múndi**: apresentação da região, diário, mapa das ilhas e requisitos de cada destino. ✅ v0.96.0
 4. **Pets**: Caramelo, Frajola e Carijó, comandos, evolução e Casa dos Companheiros. A Guerra de Pets fica só nos dados, desligada.
 5. **Arcade e interações**: minijogos de habilidade, com recompensa fixa e sem apostas, e as ações do cenário.
 6. **Regiões**: uma por versão, na ordem da seção 2. Tarabajira vem primeiro, porque já tem chão, árvores e casas.
@@ -124,3 +125,11 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Falas de Seu Silvestre em `data/driver_lines.json`.
 - Ilha de desenho pronto: `assets/tilesets/<região>/vila.json` e as peças da pasta, lidos por `scripts/procedural/island_map.gd`. As portas ficam em `data/places.json`, com o campo `region`.
 - Para abrir uma parada: criar a pasta da ilha, as portas, o fundo de carregamento e trocar `open` para `true`.
+
+## 8. Descoberta e mapas
+
+- Apresentação da região: `scripts/ui/region_tour.gd`. Passa por todas as portas da região em `data/places.json` e só aparece na primeira chegada.
+- Abas Ilha e Mundo: `scripts/ui/world_map.gd`, dentro do mapa expandido. Os lugares da ilha ficam em `areas`, em `data/routes.json`.
+- Desenhos em `assets/mapa/`, feitos por `python tools/sprites/gen_mapa.py`. O mapa grande segue os pontos de `areas`: mudou um ponto, rode de novo.
+- Uma parada nova precisa também de `areas`, de `memory` e do nome dela na lista de mapas grandes do gerador.
+- Falta: música por região, que ainda não existe no projeto.

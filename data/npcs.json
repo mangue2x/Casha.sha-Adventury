@@ -333,6 +333,56 @@
               "goto": ""
             }
           ]
+        },
+        "missao_nova_passagem": {
+          "text": "{nome}, já viu o ônibus de Silvestre? Ele jura que chega a Igarasselva. Vença a Fumaça, os Fios e a Gosma, que aí ele leva você. Quero saber como é lá.",
+          "options": [
+            {
+              "text": "Eu conto tudo.",
+              "goto": "",
+              "quest": "aceitar"
+            },
+            {
+              "text": "Antes, umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_passagem_viagem": {
+          "text": "Silvestre só leva quem já venceu a Fumaça, os Fios e a Gosma. Diz que é regra. Eu acho que é medo de ir sozinho.",
+          "options": [
+            {
+              "text": "Tenho umas perguntas.",
+              "goto": "volta"
+            },
+            {
+              "text": "Estou indo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_passagem_volta": {
+          "text": "Voltou! E então, Igarasselva existe ou é conversa de motorista?",
+          "options": [
+            {
+              "text": "Existe, e tem macaco.",
+              "goto": "missao_passagem_volta_fim",
+              "quest": "concluir"
+            }
+          ]
+        },
+        "missao_passagem_volta_fim": {
+          "text": "Macaco, é? Então não levo meu chapéu. Tome isto pelo cartão-postal, e volte lá quando quiser: o ônibus não sai do lugar sem você.",
+          "options": [
+            {
+              "text": "Até a próxima viagem.",
+              "goto": ""
+            }
+          ]
         }
       }
     },

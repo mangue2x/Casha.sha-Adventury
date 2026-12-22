@@ -111,6 +111,8 @@ var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
+var _tour: RegionTour = null
+var _tour_due := ""       # região nova, que falta apresentar
 var _driver: AnimatedSprite2D
 var _deals: PlayerTrade = ModuleRegistry.get_module("forge").deals
 var _deal_seen := ""
@@ -180,6 +182,7 @@ func _build_stage() -> void:
 ## O grupo mudou de área: a tela de carregamento cobre a montagem da nova.
 func _change_area() -> void:
 	_drawn_map = _world.map
+	_end_tour()
 	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 	_close_menu()
 	_combat.tick(0.0)  # o combate já sai do mapa antigo
@@ -188,6 +191,7 @@ func _change_area() -> void:
 	if trip.get("state", "") == "viajando" and trip.id != _trip_played and _pid in trip.riders and trip.region == _world.map.region_id:
 		_trip_played = trip.id
 		job["cover"] = TravelView.create(trip, _pid)
+		_tour_due = trip.to if _pid in trip.fresh else ""
 	Transitions.run(job)
 
 
@@ -362,6 +366,8 @@ func _process(delta: float) -> void:
 	_draw_player()
 	_draw_hud()
 	_watch_deal()
+	if _tour_due != "":
+		_start_tour()
 	_watch_trip()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -532,6 +538,31 @@ func _board_bus(stop: String) -> void:
 func _answer_trip(yes: bool) -> void:
 	_close_dialogue()
 	GameSession.request("transport.answer", {"id": _transport.trip.get("id", 0), "yes": yes})
+
+
+## Primeira chegada: a câmera mostra os lugares principais da região.
+func _start_tour() -> void:
+	var stop := DataRegistry.get_def("routes", _tour_due)
+	_tour_due = ""
+	var points: Array = []
+	for id: String in _world.map.places:
+		points.append({"position": VillageMap.center_of(_world.map.places[id]) + Vector2(0, -32), "label": DataRegistry.get_def("places", id).name})
+	_tour = RegionTour.create(stop, points, _world.actor(_pid).position)
+	_tour.finished.connect(_end_tour)
+	var layer := CanvasLayer.new()
+	layer.add_child(_tour)
+	add_child(layer)
+	_hud.hide()
+
+
+func _end_tour() -> void:
+	_tour_due = ""
+	if _tour == null:
+		return
+	_tour.get_parent().queue_free()
+	_tour = null
+	_hud.show()
+	_refresh_touch()
 
 
 ## Em grupo, o convite do anfitrião abre para os outros, e a recusa avisa a todos.
@@ -821,7 +852,7 @@ func _open_page(panel: PagePanel) -> void:
 ## Alguma janela já ocupa a tela.
 func _is_busy() -> bool:
 	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null \
-		or menu != null or results_panel != null
+		or menu != null or results_panel != null or _tour != null
 
 
 ## Os botões de toque só aparecem quando nada ocupa a tela.
@@ -966,7 +997,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Esc, Voltar do Android ou o botão de menu do controle: fecha a tela aberta ou,
 ## sem nenhuma, abre o menu.
 func _go_back(can_open: bool) -> void:
-	if dialogue is ExpeditionPanel:
+	if _tour != null:
+		_tour.skip()
+	elif dialogue is ExpeditionPanel:
 		_close_dialogue()
 	elif inventory != null:
 		inventory.close()
@@ -1067,7 +1100,7 @@ func _draw_player() -> void:
 	var a: Dictionary = _world.actor(_pid)
 	if a.is_empty():
 		return
-	_camera.position = a.position
+	_camera.position = a.position if _tour == null else _tour.camera.floor()
 	_player.refresh(_time)
 	_draw_friends()
 	var target: Dictionary = _combat.enemies.get(_combat.player(_pid).get("target", ""), {})
