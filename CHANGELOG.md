@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.98.2 — Saves protegidos
+
+- Um save feito por uma versão mais nova do jogo não é mais trocado pelo backup antigo nem sobrescrito. O jogo recusa abrir e mantém os dois arquivos como estão.
+- Quem volta para uma versão anterior do jogo continua com a mesma identidade e o mesmo personagem.
+- A lista de campanhas não registra mais erro no primeiro acesso, quando a pasta ainda não existe.
+- O formato do save (3) e o `PROTOCOL_VERSION` (19) não mudam.
+- Testado no Windows. Ainda não foi testado em celular.
+
 ## v0.98.1 — Juntos dentro do arcade
 
 - Na dupla, os dois jogadores e os pets se veem dentro do Arcade, nas duas vilas, e na casa da Dona Zefinha. O nome do amigo aparece sobre ele, e o do jogo também, enquanto ele joga.

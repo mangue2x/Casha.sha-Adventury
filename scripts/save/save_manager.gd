@@ -22,6 +22,13 @@ const BAK_SUFFIX := ".bak"
 
 
 func write(path: String, kind: String, data: Dictionary) -> Error:
+	# Uma gravação direta também pode substituir o principal ou descartar o backup.
+	for existing in [path, path + BAK_SUFFIX]:
+		if FileAccess.file_exists(existing):
+			var stored: Variant = JSON.parse_string(FileAccess.get_file_as_string(existing))
+			if stored is Dictionary and _is_future(stored):
+				EventBus.save_failed.emit(kind, path, "newer_version")
+				return FAILED
 	var envelope := {
 		"schema_version": Schema.SAVE_SCHEMA_VERSION,
 		"kind": kind,
@@ -65,7 +72,11 @@ func read(path: String, kind: String) -> Dictionary:
 	if main.ok:
 		main.source = "main"
 		return main
+	if main.error == "newer_version":
+		return main
 	var bak := _parse_and_verify(path + BAK_SUFFIX, kind)
+	if bak.error == "newer_version":
+		return bak
 	if bak.ok:
 		bak.source = "backup"
 		GameLog.warn("save", "Save principal inválido (%s); recuperado do backup: %s" % [main.error, path])
@@ -96,6 +107,14 @@ func _parse_and_verify(path: String, kind: String) -> Dictionary:
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return bad.call("corrupt_json")
 	var env: Dictionary = parsed
+	if _is_future(env):
+		var result: Dictionary = bad.call("newer_version")
+		# Só a identidade é compatível. O perfil continua recusado e nunca é migrado.
+		if kind == Schema.KIND_PROFILE and env.get("kind") == kind and env.get("data") is Dictionary:
+			var pid: Variant = env.data.get("player_id")
+			if pid is String and Ids.is_instance_id(pid, Ids.PREFIX_PLAYER) and env.get("checksum") == checksum(env.data):
+				result.player_id = pid
+		return result
 	if str(env.get("kind", "")) != kind:
 		return bad.call("wrong_kind")
 	if typeof(env.get("data")) != TYPE_DICTIONARY:
@@ -103,12 +122,15 @@ func _parse_and_verify(path: String, kind: String) -> Dictionary:
 	if str(env.get("checksum", "")) != checksum(env.data):
 		return bad.call("checksum_mismatch")
 	var version := int(env.get("schema_version", 0))
-	if version > Schema.SAVE_SCHEMA_VERSION:
-		return bad.call("newer_version")
 	var migrated := SaveMigrations.migrate(kind, version, env.data)
 	if not migrated.ok:
 		return bad.call("migration_failed:" + str(migrated.error))
 	return {"ok": true, "data": migrated.data, "source": "", "error": "", "migrated_from": version}
+
+
+func _is_future(env: Dictionary) -> bool:
+	var version: Variant = env.get("schema_version")
+	return (version is int or version is float) and version > Schema.SAVE_SCHEMA_VERSION
 
 
 func _fail(kind: String, path: String, error: String) -> Error:
