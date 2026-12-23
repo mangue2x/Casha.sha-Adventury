@@ -54,6 +54,7 @@ const PARTICLES := "particulas"
 
 ## Golpes que tremem a câmera, em pixels.
 const SHAKES := {"slam": 2.0, "guard_break": 2.0}
+const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
 
 var dialogue: Control = null
 var defeat_panel: Control = null
@@ -396,6 +397,7 @@ func _process(delta: float) -> void:
 		return
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
+	_hint.visible = _hint.text != ""  # sem texto, a caixa preta some
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
 	if (dialogue is ExpeditionPanel or dialogue is DifficultySelection) and GameSession.mode == GameSession.Mode.SOLO:
@@ -1302,7 +1304,12 @@ func drink(slot: int) -> void:
 
 ## Aviso curto no alto da tela.
 func toast(text: String, seconds := 2.0) -> void:
+	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_toast.custom_minimum_size.x = 0.0
 	_toast.text = text
+	if _toast.get_minimum_size().x > TOAST_WIDTH:
+		_toast.custom_minimum_size.x = TOAST_WIDTH
+		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_toast_left = seconds
 
 
@@ -2084,8 +2091,9 @@ func _build_hud() -> void:
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_toast.offset_top = margin.y + 60
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_toast.add_theme_color_override("font_color", Color("ffcb54"))
-	_hint = _label("", _hud)
+	SpeechBox.dress(_toast).hide()
+	_hint = SpeechBox.dress(_label("", _hud))
+	_hint.hide()
 	# À esquerda, para não ficar embaixo dos botões de toque.
 	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_hint.offset_left = margin.x + 16
@@ -2430,13 +2438,13 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	_hint.text = ""
 	_touch.hide()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
+	panel.add_theme_stylebox_override("panel", SpeechBox.STYLE)
 	panel.custom_minimum_size.x = 560
 	_hud.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	_label(title, box).add_theme_color_override("font_color", Color("ffcb54"))
-	var text := _label(body, box)
+	SpeechBox.white(_label(title, box))
+	var text := SpeechBox.white(_label(body, box))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 536
 	for i in options.size():
