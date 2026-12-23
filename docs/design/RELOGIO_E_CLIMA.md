@@ -39,6 +39,13 @@ dessas horas ele fica no lugar de `VillageMap.NPC_CELLS`. Para saber onde ele es
 use `map.npcs[id]`, nunca a constante. A célula precisa estar livre em todas as
 vilas: `tests/unit/test_routines.gd` confere. Só vale na Vila Inicial.
 
+## Cenário
+
+- Os lampiões acendem no pôr do sol e apagam de manhã. Mexer num deles vale até a
+  próxima virada.
+- Em `data/spots.json`, `night` e `rain` são listas opcionais: o que a placa ou o
+  poço diz à noite e na chuva, no lugar de `text` ou `lines`.
+
 ## Como funciona
 
 - O clima pode mudar a cada três horas do mundo. Ele sai da seed da campanha, da

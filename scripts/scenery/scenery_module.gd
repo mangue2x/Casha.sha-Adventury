@@ -14,6 +14,7 @@ var picked: Dictionary = {} # fruteira -> segundos até dar de novo
 var inside: Dictionary = {} # player_id -> {room, at, facing, lying, game}: quem está num cômodo
 
 var _map: VillageMap = null
+var _lamps_at := -1  # 1 com os lampiões da noite, 0 com os do dia, -1 por decidir
 var _knocks: Array[Vector2] = []  # portas batidas, que soam no próximo quadro
 
 
@@ -49,6 +50,7 @@ func clear() -> void:
 	dark.clear()
 	picked.clear()
 	inside.clear()
+	_lamps_at = -1
 
 
 func found(player_id: String, spot: String) -> bool:
@@ -107,6 +109,7 @@ func tick(delta: float) -> void:
 		clear()
 	if not GameSession.is_authority():
 		return
+	_tend_lamps()
 	for door in _knocks:
 		_combat().notice(door, "Toc, toc!")
 	_knocks.clear()
@@ -128,6 +131,32 @@ func tick(delta: float) -> void:
 		pose.time += delta
 		if def(pose.spot).kind == "rede" and int(pose.time / SNORE_S) > before:
 			_combat().notice(base_of(def(pose.spot)) + Vector2(-10, -14), "Zzz")
+
+
+## Os lampiões acendem ao anoitecer e apagam de manhã. Quem mexe num deles muda só
+## aquele, até a próxima virada.
+func _tend_lamps() -> void:
+	var sky := ModuleRegistry.get_module("sky")
+	var now := int(sky.darkness(sky.hour()) > 0.0)
+	if now == _lamps_at:
+		return
+	_lamps_at = now
+	dark.clear()
+	if now == 0:
+		for spot: Dictionary in spots():
+			if spot.kind == "lampiao":
+				dark[spot.id] = true
+
+
+## O que se lê neste ponto agora: à noite e na chuva alguns mudam.
+func text_of(spot: Dictionary) -> String:
+	var sky := ModuleRegistry.get_module("sky")
+	var lines: Array = spot.get("lines", [spot.get("text", "")])
+	if spot.has("rain") and float(sky.weather_def().rain) > 0.0:
+		lines = spot.rain
+	elif spot.has("night") and sky.is_night():
+		lines = spot.night
+	return lines.pick_random()
 
 
 func _on_use(intent: Dictionary) -> Dictionary:

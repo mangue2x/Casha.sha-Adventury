@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.233.0 — World Alive, etapa 3: interações do cenário
+
+- Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
+- Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
+- Os poços da Vila Inicial e de Igarasselva dizem outras coisas à noite e na chuva. O monumento da praça e a placa do portão, à noite.
+- Com isso, a etapa 3 está completa: relógio, clima, iluminação, banda da praça, rotinas e interações.
+- `PROTOCOL_VERSION` 93: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
+- Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
+
 ## v0.232.0 — World Alive, etapa 3: rotinas dos moradores
 
 - Os moradores da Vila Inicial mudam de lugar conforme a hora, e vão andando. No fim da tarde, o Ferreiro, o Alquimista, o Mercador e a Dona Zefinha vão à praça ouvir a banda. O Pescador passa no mercado na hora do almoço e dorme perto da cabana.

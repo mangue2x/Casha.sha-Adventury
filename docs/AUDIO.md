@@ -80,6 +80,7 @@ entra com o clima (docs/design/RELOGIO_E_CLIMA.md); a mudança de lugar leva 1,5
 | `musica/baque.ogg` | Baque da Fera | O mesmo pacote |
 | `musica/bares/*.ogg` | As cinco músicas do Bora Bora | Compostas e sintetizadas por `tools/audio/bares.cjs` |
 | `musica/praca/*.ogg` | "Bom Dia, Meu Patrão", o forró da banda da praça, com e sem sanfona | Composta e sintetizada por `tools/audio/praca.cjs` |
+| `interacoes/*.wav` | Sentar, deitar, acender, colher, bater à porta e os outros sons de mexer no cenário | Calculados por `tools/audio/interacoes.cjs` |
 
 As músicas do Bora Bora não usam gravação, melodia nem banco de sons de terceiros:
 corda, sanfona, sax, órgão e percussão são calculados no próprio arquivo.
