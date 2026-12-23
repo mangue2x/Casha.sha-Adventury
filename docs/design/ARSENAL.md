@@ -64,7 +64,7 @@ tipo de arma. Os bonecos dizem o dano e o ritmo de cada golpe, para experimentar
 
 ## 5. Armas novas ✅
 
-129 armas em `data/weapons.json`. As à distância usam a arte do kit enviado; as corpo a corpo ganharam desenho próprio na v0.193.0. Dano, preço, nível e intervalo são provisórios ❓,
+129 armas em `data/weapons.json`. As à distância usam a arte do kit enviado; as corpo a corpo ganharam desenho próprio na v0.202.0. Dano, preço, nível e intervalo são provisórios ❓,
 menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e o custo de cada arma).
 
 | Grupo | Quantas | De onde vêm |

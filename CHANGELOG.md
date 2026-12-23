@@ -2,18 +2,39 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.193.0 — Armas corpo a corpo redesenhadas
+## v0.202.0 — Armas corpo a corpo redesenhadas
 
 - As 98 armas corpo a corpo têm desenho novo, uma a uma: espada tem fio e guarda, foice tem cabo comprido, lança tem ponta. Antes, muitas eram um bloco colorido de 14 pixels, e várias dividiam o mesmo desenho em outra cor.
 - A arma fica em pé, na mão do personagem, do lado certo em cada direção, e acompanha o passo. Antes ela saía deitada do meio do corpo.
 - O tamanho acompanha o alcance: um espadão parece um espadão, e a ponta chega perto de onde o golpe acerta.
 - Golpes refeitos, com rastro: corte em arco, estocada, soco com uma mão de cada vez, giro completo e instrumentos que balançam. A direção segue a mira, e o ritmo segue a velocidade da arma.
+- Cada golpe da sequência da v0.200.0 tem o seu movimento: corte de ida e de volta, estocada, gancho, uppercut, corte duplo, giro e pancada de cima para baixo. Segurar a carga arma o golpe para trás, e o carregado sai com rastro dourado ou laranja, conforme o nível.
 - Sombrinhas, guarda-chuva e leques andam fechados e abrem no golpe. Chicote, corrente e mangual esticam.
 - A arma nunca é girada pelo jogo: cada uma vem desenhada em 24 ângulos, e os pixels ficam inteiros.
 - Os ícones dessas armas no menu, na ferraria e no chão são os novos. Cor, cabo, enfeite e efeito da personalização continuam valendo.
 - Dano, alcance, ritmo, rede e save não mudam. `PROTOCOL_VERSION` continua o mesmo.
 - Limitações: armas à distância continuam com a arte anterior. Falta conferir em celular.
-- Onde mexer: `tools/sprites/golpe_desenhos.py` (desenhos), `scripts/ui/melee_view.gd` (movimento) e `move` e `rest` em `data/weapons.json`.
+- Onde mexer: `tools/sprites/golpe_desenhos.py` (desenhos), `scripts/ui/melee_view.gd` (movimento), `move` e `rest` em `data/weapons.json` e `move` em cada golpe de `data/weapon_moves.json`. Fotos: `tests/captura_armas_corpo.tscn`.
+
+## v0.200.0 — Cada arma com o seu jeito de bater
+
+- Cada tipo de arma tem uma sequência própria de golpes, que recomeça quando se para de bater. A espada termina numa estocada, a adaga atravessa o inimigo, o martelo esmaga em volta, a lança varre, a foice puxa e o cajado termina numa explosão. O dano por segundo de cada arma continua perto do que era.
+- **Golpe carregado**: segure o botão Carga (L no teclado) e solte. Há três níveis, com anel e som que crescem. Carregar deixa o passo mais lento, conforme o peso da arma, e esquivar cancela.
+- **Esquiva perfeita**: esquivar no instante do golpe deixa o próximo ataque 25% mais forte por até 2 segundos, sem acumular. Cada classe ganha também uma resposta própria, como recuperar escudo ou adiantar a Técnica.
+- Os golpes têm peso: pausa curta na tela, criatura que amassa, faíscas na direção do golpe e som conforme o que foi atingido. As armas improvisadas têm sons e pedaços próprios. A pausa é só do desenho, e a partida em dupla não para.
+- **Configurações > Combate**: atacar segurando ou com um golpe por toque, impacto dos golpes, câmera lenta e números de dano. Em Interface dá para desligar os clarões.
+- Um toque em Atacar um pouco antes da hora agora vale. Golpes seguidos na mesma criatura somam num número só.
+- As sequências ficam em `data/weapon_moves.json` e os sons das armas improvisadas em `data/weapon_feels.json`. `tests/captura_golpes.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 75: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos. Arcos carregam, mas não têm sequência; armas de disparo e totens não têm nenhum dos dois.
+
+## v0.191.1 — Testes da main de volta
+
+- Na chegada à vila, toca primeiro a música do lugar. A do Bora Bora entra quando a pessoa anda até a porta, ou se afasta e volta. Antes, ela tomava o lugar da outra logo na chegada, porque a vila começa ao lado do bar.
+- O anfitrião não manda mais pela rede a recarga dos selos de quem já saiu. Com muita criatura, isso deixava o estado maior que um pacote.
+- O corredor de testes espera os testes que levam alguns quadros. O do balcão do Bora Bora terminava depois da contagem, e o resultado dele não valia.
+- A prova de estabilidade espera a música da masmorra sair da memória antes de contar. Com o computador ocupado, ela reprovava às vezes.
+- `PROTOCOL_VERSION` e o formato do save não mudam.
 
 ## v0.191.0 — As músicas do Bora Bora
 

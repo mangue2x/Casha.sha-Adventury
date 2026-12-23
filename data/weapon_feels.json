@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "category": "weapon_feels",
+  "owner_agent": 9,
+  "note": "Som e partículas de armas com jeito próprio. shape: faisca, pena, farinha, gota ou onda. Só aparência.",
+  "entries": [
+    {"id": "panela", "sound": "metal", "shape": "faisca", "color": "ffe9a8", "amount": 5},
+    {"id": "tampa_de_panela", "sound": "metal", "shape": "faisca", "color": "ffe9a8", "amount": 5},
+    {"id": "frigideira_da_vovo", "sound": "metal", "shape": "faisca", "color": "ffe9a8", "amount": 6},
+    {"id": "cuscuzeira_suprema", "sound": "metal", "shape": "faisca", "color": "ffd84a", "amount": 6},
+    {"id": "sino_de_bronze", "sound": "metal", "shape": "onda", "color": "ffcb54", "amount": 1},
+    {"id": "sino_dos_espiritos", "sound": "metal", "shape": "onda", "color": "b98cff", "amount": 1},
+    {"id": "travesseiro_encantado", "sound": "fofo", "shape": "pena", "color": "fff8ec", "amount": 7},
+    {"id": "almofada_da_vovo", "sound": "fofo", "shape": "pena", "color": "f7c9d8", "amount": 6},
+    {"id": "pato_de_borracha", "sound": "pato", "shape": "gota", "color": "ffd84a", "amount": 4},
+    {"id": "rolo_de_massa", "sound": "madeira", "shape": "farinha", "color": "f4f0e6", "amount": 9},
+    {"id": "zabumba_de_guerra", "sound": "tambor", "shape": "onda", "color": "e0823c", "amount": 1},
+    {"id": "pandeiro_aperreio", "sound": "metal", "shape": "onda", "color": "ffcb54", "amount": 1},
+    {"id": "triangulo_do_forro", "sound": "metal", "shape": "onda", "color": "d8e6f0", "amount": 1},
+    {"id": "trombone_encantado", "sound": "tambor", "shape": "onda", "color": "ffd84a", "amount": 1},
+    {"id": "chinelo", "sound": "estalo", "shape": "faisca", "color": "6fb7ee", "amount": 3},
+    {"id": "alpercata_sertao", "sound": "estalo", "shape": "faisca", "color": "c98a4b", "amount": 3},
+    {"id": "colher_de_pau", "sound": "madeira", "shape": "faisca", "color": "c98a4b", "amount": 3},
+    {"id": "tamborete_de_plastico", "sound": "estalo", "shape": "faisca", "color": "6fb7ee", "amount": 4}
+  ]
+}

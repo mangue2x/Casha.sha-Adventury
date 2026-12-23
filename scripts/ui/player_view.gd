@@ -23,6 +23,7 @@ var burst := Sprite2D.new()  # brilho do golpe das armas desenhadas em volta do 
 var twin: Sprite2D  # a segunda arma da Hora Extra
 var melee := MeleeView.new()  # arma corpo a corpo
 var melee_twin := MeleeView.new()
+var _loaded := 0  # nível do golpe carregado que está saindo
 var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
 var fire := Sprite2D.new()  # telefone e fogo da Hora Extra de quem não tem folha própria
 var speech := Label.new()  # fala da chefia
@@ -212,7 +213,7 @@ func refresh(time: float) -> void:
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
 	# Clarão branco no golpe e, em seguida, um piscar vermelho.
 	var since := time - hurt_at
-	if since < 0.1:
+	if since < 0.1 and Settings.value("flashes"):
 		modulate = Color(4, 4, 4, modulate.a)
 	elif since < 0.5 and int(since * 16.0) % 2 == 0:
 		modulate = Color(2.2, 0.5, 0.5, modulate.a)
@@ -363,6 +364,8 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) ->
 		held.flip_h = false
 		held.frame = pose
 		held.rotation = dir.angle()
+		# O disparo empurra a arma para trás por um instante.
+		held.position -= dir * float(WeaponMoves.family(weapon).get("kick", 0.0)) * maxf(0.0, 1.0 - p.get("since_attack", 10.0) / 0.14)
 		# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
 		held.flip_v = dir.x < 0.0
 		held.show_behind_parent = dir.y < -0.5
@@ -383,14 +386,23 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) ->
 func _draw_melee(p: Dictionary, weapon: Dictionary, facing: String, moving: bool) -> void:
 	held.visible = false
 	twin.visible = false
-	var look := weapon.merged({"move": WeaponArt.model(weapon).move, "rest": WeaponArt.model(weapon).get("rest", MeleeView.REST_ANGLE)}, true)
 	var since: float = p.get("since_attack", 10.0)
-	# A mão acompanha o passo e a respiração do corpo.
+	var charge: float = p.get("charge", -1.0)
+	# Quem solta a carga ataca no quadro seguinte: o nível é o da última carga vista.
+	if charge >= 0.0:
+		_loaded = WeaponMoves.charge_level(charge)
+	elif since > MeleeView.LONGEST or int(p.get("step", 0)) > 0:
+		_loaded = 0
+	var look := weapon.merged({"move": WeaponArt.model(weapon).move, "rest": WeaponArt.model(weapon).get("rest", MeleeView.REST_ANGLE)}, true)
+	look = MeleeView.strike(look, int(p.get("step", 0)), _loaded if charge < 0.0 else 0)
+	# Carregando, a mira segue o olhar; no golpe, a direção dele.
+	var aim: Vector2 = FACING[facing] if charge >= 0.0 else p.attack_dir
+	# A mão acompanha o passo do corpo.
 	var step := -1.0 if moving and frame % 2 == 1 else 0.0
-	melee.pose(look, facing, p.attack_dir, since, step)
+	melee.pose(look, facing, aim, since, step, charge)
 	if melee_twin.visible:
-		melee_twin.position = p.attack_dir.orthogonal() * 7.0 if since < MeleeView.duration(look) else Vector2(-12 if facing in ["down", "up"] else -4, 0)
-		melee_twin.pose(look, facing, p.attack_dir, since, step)
+		melee_twin.position = aim.orthogonal() * 7.0 if since < MeleeView.duration(look) else Vector2(-12 if facing in ["down", "up"] else -4, 0)
+		melee_twin.pose(look, facing, aim, since, step, charge)
 
 
 ## Arma à distância desenhada em volta do corpo, uma linha por direção.

@@ -5,7 +5,7 @@
   "note": "behavior: perseguidor, atirador, investida, chefe ou humanoide. Humanoides usam role, ai, guard e moves (docs/design/INIMIGOS.md). areas: onde aparece por sorteio (vazio = só em sala própria). Distâncias em pixels, tempos em segundos. hp e damage em meios corações (2 = 1 coração). beam: o golpe em linha reta do Mago (na fúria, rage_beams feixes abertos em rage_deg graus). pulse: a cada every golpes chama summon_count criaturas por portais a side_px dos lados, no máximo max vezes por luta. fx: pasta dos efeitos em assets/masmorras. guardian: usa os três golpes de scripts/combat/guardian.gd.",
   "entries": [
     {
-      "id": "slime",
+      "id": "slime", "surface": "mole",
       "name": "Gosma Teimosa",
       "sprite": "slime",
       "behavior": "perseguidor",
@@ -69,7 +69,7 @@
       ]
     },
     {
-      "id": "golem",
+      "id": "golem", "surface": "pedra",
       "name": "Golem de Calçada",
       "sprite": "golem_pedra",
       "behavior": "perseguidor",
@@ -90,7 +90,7 @@
       "elite": true
     },
     {
-      "id": "obelisco",
+      "id": "obelisco", "surface": "pedra",
       "name": "Obelisco Rabugento",
       "sprite": "chefe_obelisco",
       "behavior": "chefe",
@@ -648,7 +648,7 @@
       ]
     },
     {
-      "id": "quebra_lajes",
+      "id": "quebra_lajes", "surface": "pedra",
       "name": "Quebra-Lajes",
       "sprite": "rita/quebra_lajes",
       "behavior": "humanoide",
@@ -872,7 +872,7 @@
       ]
     },
     {
-      "id": "guarda_da_coroa",
+      "id": "guarda_da_coroa", "surface": "metal",
       "name": "Guarda da Coroa",
       "sprite": "malucaca/guarda_da_coroa",
       "behavior": "humanoide",
@@ -1034,7 +1034,7 @@
       ]
     },
     {
-      "id": "vigia_um",
+      "id": "vigia_um", "surface": "metal",
       "name": "Vigia Um",
       "sprite": "mago/vigia_um",
       "behavior": "humanoide",
@@ -1212,7 +1212,7 @@
       ]
     },
     {
-      "id": "sentinela_01",
+      "id": "sentinela_01", "surface": "metal",
       "name": "Sentinela 01",
       "sprite": "mago/sentinela_01",
       "behavior": "humanoide",
@@ -1518,7 +1518,7 @@
       "xp": 28
     },
     {
-      "id": "seboso",
+      "id": "seboso", "surface": "mole",
       "name": "Seboso",
       "sprite": "seboso",
       "behavior": "perseguidor",
@@ -1704,7 +1704,7 @@
       "xp": 46
     },
     {
-      "id": "macaco_binario",
+      "id": "macaco_binario", "surface": "metal",
       "name": "Macaco Binário",
       "sprite": "macaco_binario",
       "behavior": "perseguidor",
@@ -1791,6 +1791,6 @@
       },
       "fx": "masmorra_mago"
     },
-    {"id": "guardiao", "name": "Guardião das Rachaduras", "sprite": "guardiao", "behavior": "chefe", "guardian": true, "areas": [], "hp": 160, "damage": 3, "speed": 28, "sight": 300, "reach": 200, "slam_radius": 0, "shot_speed": 0, "fan_shots": 0, "fan_deg": 0, "ring_shots": 0, "windup": 0.9, "cooldown": 1.6, "summon": "", "summon_count": 0, "rage_mult": 0.75, "xp": 320, "element": "fogo", "weakness": "agua", "radius": 15, "push_pct": 0, "stun_pct": 30, "elite": true}
+    {"id": "guardiao", "surface": "pedra", "name": "Guardião das Rachaduras", "sprite": "guardiao", "behavior": "chefe", "guardian": true, "areas": [], "hp": 160, "damage": 3, "speed": 28, "sight": 300, "reach": 200, "slam_radius": 0, "shot_speed": 0, "fan_shots": 0, "fan_deg": 0, "ring_shots": 0, "windup": 0.9, "cooldown": 1.6, "summon": "", "summon_count": 0, "rage_mult": 0.75, "xp": 320, "element": "fogo", "weakness": "agua", "radius": 15, "push_pct": 0, "stun_pct": 30, "elite": true}
   ]
 }

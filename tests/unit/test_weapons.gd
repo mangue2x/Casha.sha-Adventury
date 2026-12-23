@@ -88,6 +88,30 @@ func test_melee_view_swings_and_rests() -> void:
 	view.free()
 
 
+## Cada golpe da sequência e o carregado têm o seu movimento, e a arma não se solta da mão.
+func test_melee_view_follows_the_sequence() -> void:
+	var known := ["corte", "volta", "duplo", "estocada", "soco", "gancho", "uppercut", "giro", "esmaga", "som"]
+	var view := MeleeView.new()
+	for w in DataRegistry.list_defs("weapons").filter(WeaponArt.melee):
+		var own: Dictionary = w.merged({"move": WeaponArt.model(w).move}, true)
+		var steps: Array = WeaponMoves.family(w).get("steps", [])
+		for look: Dictionary in range(steps.size() + 1).map(func(i: int) -> Dictionary: return MeleeView.strike(own, i, 0)) + [MeleeView.strike(own, 0, 1), MeleeView.strike(own, 0, 2)]:
+			check(look.move in known, "%s: movimento %s" % [w.id, look.move])
+			for i in 11:
+				view.pose(look, "right", Vector2.RIGHT, MeleeView.duration(look) * i / 10.0, 0.0)
+				check(view.sprite.position.distance_to(MeleeView.CENTER) < 14.0, "%s: a arma se soltou da mão" % w.id)
+	var sword := DataRegistry.get_def("weapons", "espada")
+	sword = sword.merged({"move": WeaponArt.model(sword).move}, true)
+	check_eq(range(1, 4).map(func(i: int) -> String: return MeleeView.strike(sword, i, 0).move), ["corte", "volta", "estocada"])
+	check_eq(MeleeView.strike(sword, 0, 2).move, "giro")
+	# Segurar a carga leva a arma para trás; soltar devolve o repouso.
+	view.pose(sword, "right", Vector2.RIGHT, 10.0, 0.0, 1.0)
+	check(view.sprite.frame in range(13, 18), "não armou o golpe")
+	view.pose(sword, "right", Vector2.RIGHT, 10.0, 0.0)
+	check_eq(view.sprite.frame, 20, "não voltou ao repouso")
+	view.free()
+
+
 func test_everyone_starts_with_the_fists() -> void:
 	for specialty: String in Ritual.CLASS_WEAPON.values() + [""]:
 		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
@@ -180,7 +204,7 @@ func test_slipper_stuns_and_intern_staff_surprises() -> void:
 		_combat().shots.clear()
 		_combat().player(pid).alcoholism = 100.0
 		_combat()._attack(pid, e)
-		strong += int(_combat().shots[0].strength == 10.0)
+		strong += int(_combat().shots[0].strength >= 5.0)  # 10x, vezes o passo da sequência
 		astray += int(_combat().shots[0].vel.x > -80.0 or absf(_combat().shots[0].vel.y) > 80.0)
 	check(strong > 1 and strong < 45, "10x em %d de 1500" % strong)
 	check(astray > 90 and astray < 220, "errou %d de 1500" % astray)

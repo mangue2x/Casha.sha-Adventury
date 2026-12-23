@@ -1,9 +1,9 @@
 extends Node
-## Prancha das armas em jogo: uma linha por arma, parada nas quatro direções e durante o golpe. Uso:
+## Prancha das armas em jogo: uma linha por arma, parada nas quatro direções e em cada golpe da sequência, carregando
+## e soltando a carga. Uso:
 ##   godot --path . --rendering-driver opengl3 res://tests/captura_armas_corpo.tscn -- --pasta=/caminho [--armas=espada,lanca]
 
-const HALF := Vector2i(120, 110)  # recorte em volta do jogador, em pixels da janela
-const PHASES := [0.0, 0.05, 0.1, 0.17, 0.25, 0.35]
+const HALF := Vector2i(130, 130)  # recorte em volta do jogador, em pixels da janela
 
 var _folder := "user://capturas"
 var _ids: Array = ["espada", "espadao_artur", "adaga", "machado", "foice_sombria", "martelo_de_guerra", "lanca", "manopla"]
@@ -31,7 +31,7 @@ func _ready() -> void:
 	world.travel_to("arredores")
 	world.actor(pid).position += Vector2(-170, 40)  # longe da entrada da vila
 	await get_tree().create_timer(3.0).timeout
-	var sheet := Image.create(HALF.x * 2 * 10, HALF.y * 2 * _ids.size(), false, Image.FORMAT_RGBA8)
+	var sheet := Image.create(HALF.x * 2 * 12, HALF.y * 2 * _ids.size(), false, Image.FORMAT_RGBA8)
 	for row in _ids.size():
 		ModuleRegistry.get_module("forge").add_weapon(pid, _ids[row], "compra")
 		GameSession._last_seq.erase(pid)
@@ -47,12 +47,30 @@ func _ready() -> void:
 			p.since_attack = 10.0
 			await _cut(sheet, column, row, world.actor(pid).position)
 			column += 1
-		for i in PHASES.size():
-			p.attack_dir = Vector2(1, 0.35).normalized() if i < 4 else Vector2.LEFT
+		# Cada golpe da sequência em dois momentos; depois, a carga cheia e o golpe carregado.
+		for i in 6:
+			var steps: int = WeaponMoves.family(combat.weapon(pid)).get("steps", []).size()
+			p.attack_dir = Vector2(1, 0.2).normalized()
 			p.attack_left = 0.2
-			p.since_attack = PHASES[i] if i < 4 else PHASES[i - 3]
+			p.step = mini(int(i / 2.0) + 1, steps)
+			p.since_attack = [0.05, 0.12][i % 2]
 			await _cut(sheet, column, row, world.actor(pid).position)
 			column += 1
+		world.actor(pid).facing = "right"
+		p.attack_left = 0.0
+		p.step = 0
+		p.since_attack = 10.0
+		p.charge = 1.6
+		await _cut(sheet, column, row, world.actor(pid).position)
+		p.charge = -1.0
+		p.attack_left = 0.2
+		p.since_attack = 0.1
+		await _cut(sheet, column + 1, row, world.actor(pid).position)
+		p.since_attack = 10.0
+		await _cut(sheet, 0, row, world.actor(pid).position)
+		world.actor(pid).facing = "down"
+		p.attack_left = 0.0
+		await _cut(sheet, 0, row, world.actor(pid).position)
 		Engine.time_scale = 1.0
 	sheet.save_png(_folder.path_join("golpes.png"))
 	print("GOLPES OK")

@@ -14,6 +14,9 @@ const SWEEP := 0.34                 # parte do golpe em que a arma varre o arco
 const HOLD := 0.6                   # daí em diante, ela volta para o repouso
 const TAIL := 0.2                   # atraso do rastro
 const SPIN := 390.0
+const LUNGE := 8.0                  # além disto a arma se solta da mão
+const LONGEST := 0.5                # nenhum golpe dura mais que isto
+const CHARGE_COLORS := {1: Color("ffcb54"), 2: Color("ff8a3c")}  # as do anel da carga
 
 var sprite := Sprite2D.new()
 var _mirror := false
@@ -24,6 +27,7 @@ var _tail := 0.0
 var _lunge := 0.0
 var _aim := 0.0
 var _reach := 0.0
+var _far := 0.0                     # até onde o rastro vai
 var _kind := ""
 var _color := Color.WHITE
 
@@ -33,17 +37,49 @@ func _init() -> void:
 	add_child(sprite)
 
 
+## A arma com o que o golpe da sequência, ou o carregado, muda no desenho.
+static func strike(w: Dictionary, index: int, level: int) -> Dictionary:
+	var family := WeaponMoves.family(w)
+	var steps: Array = family.get("steps", [])
+	var step := {}
+	if level > 1:
+		step = family.get("charged", {})
+	elif level == 0 and index > 0 and index <= steps.size():
+		step = steps[index - 1]
+	var arc := clampf(float(w.arc) + float(step.get("arc", 0.0)), minf(24.0, float(w.arc)), 360.0)
+	var out := {"own": w.move, "level": level, "arc": arc, "range": float(w.range) + float(step.get("range", 0.0)),
+		"interval": float(w.interval) * float(step.get("pace", 1.0)), "far": float(step.get("range", 0.0)) * 0.5}
+	# Instrumento só balança, e quem acerta em volta aparece girando.
+	if w.move != "som":
+		out["move"] = step.get("move", w.move)
+		if arc >= 300.0 and out.move in ["corte", "volta", "duplo"]:
+			out.move = "giro"
+	return w.merged(out, true)
+
+
 ## Quanto dura o desenho do golpe: acompanha o ritmo da arma.
 static func duration(w: Dictionary) -> float:
-	return clampf(float(w.interval) * 0.85, 0.24, 0.5)
+	return clampf(float(w.interval) * 0.85, 0.24, LONGEST)
 
 
 ## Ângulo da arma em relação à mira, de 0 a 1 do golpe.
 static func swing_angle(w: Dictionary, t: float) -> float:
 	var k := 1.0 - pow(1.0 - clampf(t / SWEEP, 0.0, 1.0), 2.0)
-	if w.move == "giro":
-		return lerpf(-90.0, SPIN - 90.0, clampf(t / HOLD, 0.0, 1.0))
 	var half := clampf(float(w.arc) / 2.0, 60.0, 100.0)
+	match w.move:
+		"giro":
+			return lerpf(-90.0, SPIN - 90.0, clampf(t / HOLD, 0.0, 1.0))
+		"volta":
+			return lerpf(half, -half, k)
+		"duplo":
+			var again := clampf(t / SWEEP, 0.0, 1.2) * 2.0 / 1.2
+			return lerpf(-half, half, again if again < 1.0 else 2.0 - again)
+		"esmaga":
+			return lerpf(-140.0, 10.0, k)
+		"gancho":
+			return lerpf(-85.0, 10.0, k)
+		"uppercut":
+			return lerpf(80.0, -15.0, k)
 	return lerpf(-half, half, k)
 
 
@@ -54,36 +90,54 @@ static func thrust(t: float, far: float) -> float:
 	return far if t < 0.35 else lerpf(far, 0.0, smoothstep(0.35, 1.0, t))
 
 
-func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float) -> void:
+func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float, charge := -1.0) -> void:
 	var t := since / duration(w)
-	var hitting := t < 1.0
-	if since < _last and w.move == "soco":
+	var own: String = w.get("own", w.move)
+	var loading := charge >= 0.0
+	var hitting := t < 1.0 and not loading
+	if since < _last and own == "soco":
 		_off_hand = not _off_hand
 	_last = since
 	if facing in ["left", "right"]:
 		_mirror = facing == "left"
-	if hitting and absf(dir.x) > 0.01:
+	if (hitting or loading) and absf(dir.x) > 0.01:
 		_mirror = dir.x < 0.0
 	var aim := rad_to_deg(Vector2(absf(dir.x), dir.y).angle())
 	var rest := float(w.get("rest", REST_ANGLE))
-	if w.move == "soco":
+	if own == "soco":
 		rest = {"up": -90.0, "down": 90.0}.get(facing, 0.0)
-	var hand: Vector2 = REST[facing] + Vector2(-2.0 if w.move == "soco" else 0.0, step)
+	var hand: Vector2 = REST[facing] + Vector2(-2.0 if own == "soco" else 0.0, step)
 	var angle := rest
 	_kind = ""
-	if hitting:
+	if loading:
+		# Puxa o golpe para trás; na carga cheia, a mão treme.
+		var pull := smoothstep(0.0, 0.35, charge)
+		var back_to := aim if own in ["estocada", "soco"] else aim - 125.0
+		var ready := CENTER + Vector2.from_angle(deg_to_rad(back_to)) * (-3.0 if own in ["estocada", "soco"] else 5.0) + Vector2(0, 2)
+		if own != "som":
+			angle = rad_to_deg(lerp_angle(deg_to_rad(rest), deg_to_rad(back_to), pull))
+			hand = hand.lerp(ready, pull)
+		if WeaponMoves.charge_level(charge) >= 2:
+			hand.x += float(int(charge * 24.0) % 2)
+	elif hitting:
 		var back := smoothstep(HOLD, 1.0, t)
 		var at := CENTER
 		match w.move:
-			"corte", "giro":
+			"corte", "volta", "duplo", "giro", "esmaga":
 				angle = aim + swing_angle(w, t)
 				at += Vector2.from_angle(deg_to_rad(angle)) * ARM
 				_head = angle
 				_tail = aim + swing_angle(w, t - TAIL)
-				_kind = "corte" if _head - _tail > 4.0 else ""
+				_kind = "corte" if absf(_head - _tail) > 4.0 else ""
+			"gancho", "uppercut":
+				angle = aim + swing_angle(w, t)
+				at += Vector2.from_angle(deg_to_rad(angle)) * (ARM + 4.0)
+				_head = angle
+				_tail = aim + swing_angle(w, t - TAIL)
+				_kind = "corte" if absf(_head - _tail) > 4.0 else ""
 			"estocada", "soco":
 				angle = aim
-				_lunge = thrust(t, 7.0 if w.move == "estocada" else 6.0)
+				_lunge = thrust(t, minf(LUNGE, (6.0 if w.move == "estocada" else 5.0) + float(w.get("far", 0.0))))
 				var side := (3.0 if _off_hand else -3.0) if w.move == "soco" else 0.0
 				at += Vector2.from_angle(deg_to_rad(aim)) * (ARM - 2.0 + _lunge) + Vector2.from_angle(deg_to_rad(aim + 90.0)) * side
 				_kind = w.move if t < SWEEP else ""
@@ -94,7 +148,8 @@ func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float
 		angle = rad_to_deg(lerp_angle(deg_to_rad(angle), deg_to_rad(rest), back))
 	_aim = aim
 	_reach = WeaponArt.reach(w)
-	_color = WeaponArt.trail_color(w)
+	_far = clampf(float(w.range), ARM + _reach, ARM + _reach + 5.0) if own != "soco" else ARM + 4.0 + _reach
+	_color = CHARGE_COLORS.get(int(w.get("level", 0)), WeaponArt.trail_color(w))
 	var frame := posmod(roundi(angle * TURNS / 360.0), TURNS)
 	sprite.frame = 0  # antes de mudar a grade, para o quadro nunca passar do fim
 	sprite.texture = WeaponArt.texture("golpe", w)
@@ -102,21 +157,21 @@ func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float
 	sprite.frame = frame + (TURNS if hitting and t < HOLD and sprite.vframes > TURNS / COLUMNS else 0)
 	sprite.flip_h = _mirror
 	sprite.position = Vector2(-hand.x if _mirror else hand.x, hand.y).round()
-	show_behind_parent = dir.y < -0.5 if hitting else facing == "up"
+	show_behind_parent = dir.y < -0.5 if hitting or loading else facing == "up"
 	queue_redraw()
 
 
 ## Rastro em pixels inteiros, para combinar com a arte.
 func _draw() -> void:
 	if _kind == "corte":
-		var far := ARM + _reach
+		var far := _far
 		var span := _head - _tail
 		var cells := {}
-		var steps := int(deg_to_rad(span) * far * 1.4) + 1
+		var steps := int(deg_to_rad(absf(span)) * far * 1.4) + 1
 		for i in steps + 1:
 			var k := i / float(steps)
 			var ray := Vector2.from_angle(deg_to_rad(_tail + span * k))
-			var thick := maxf(1.0, far * 0.36 * k * minf(1.0, span / 40.0))
+			var thick := maxf(1.0, far * 0.36 * k * minf(1.0, absf(span) / 40.0))
 			for d in ceili(thick):
 				var cell := Vector2i((CENTER + ray * (far - d)).round())
 				if not cells.has(cell):

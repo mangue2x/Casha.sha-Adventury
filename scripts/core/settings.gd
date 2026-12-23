@@ -29,6 +29,11 @@ const OPTIONS := {
 	"minimap": [true, SWITCH],
 	"screen_shake": [true, SWITCH],
 	"toast_size": [16, [8, 16, 24]],
+	"attack_mode": [0, [0, 1]],  # 0 segurar repete, 1 um golpe por toque
+	"impact": [2, [0, 1, 2]],    # pausa no golpe, deformação e rastros: nada, leve ou tudo
+	"slow_motion": [true, SWITCH],
+	"damage_numbers": [true, SWITCH],
+	"flashes": [true, SWITCH],
 }
 const BUSES := {"music_volume": "Musica", "sfx_volume": "Efeitos"}
 const SAVE_WAIT := 0.4  # segundos sem mudança antes de gravar
