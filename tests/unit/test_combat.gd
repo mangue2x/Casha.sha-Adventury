@@ -88,8 +88,11 @@ func test_every_weapon_defeats_an_enemy_and_gives_xp() -> void:
 		var pid := _enter(w, 30)
 		var reach := float(DataRegistry.get_def("weapons", w).range)
 		var eid: String = _combat().spawn_enemy("slime", _pos(pid) + Vector2(-minf(reach, 60.0) * 0.8, 0))
-		_run(8.0)
 		var e: Dictionary = _combat().enemies[eid]
+		# O Ritual sorteia a força: com pouca, a Almofada da Vovó passa de 8 s.
+		for i in 16:
+			if e.state != _combat().State.DEFEATED:
+				_run(1.0)
 		check_eq(e.state, _combat().State.DEFEATED, w)
 		var p: Dictionary = _sheet(pid).progression
 		check(int(p.xp) >= 20 or int(p.level) > 10, w + " não deu experiência")

@@ -14,6 +14,16 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: cinco em `test_patrons.gd` e dois em `test_sofrencia.gd`; `tests/captura_noite.tscn` tira as fotos.
 - Limitações: falta testar em celular e com dois aparelhos.
 
+## v0.240.0 — Todo mundo do mesmo tamanho
+
+- Os 32 moradores do jogo e o José Delivery agora têm o tamanho e as proporções do personagem do jogador: quadro de 16x16, cabeça maior que o corpo e contorno escuro.
+- Redesenhados: os onze fregueses dos salões do Bora Bora (com as 16 animações de cada um), Ronaldo, Cleitinho, José Delivery com a moto e Seu Silvestre. Os outros já seguiam o padrão.
+- Cadeiras e mesas do salão diminuíram para combinar. Balões de fala e de pensamento desceram junto com as cabeças.
+- Ronaldo e Cleitinho usam a folha comum dos moradores e se mexem atrás do balcão. Os retratos grandes da loja continuam os mesmos.
+- Arte em `tools/sprites/moradores.gd` e `tools/sprites/salao_bora.gd`. `test_npc_size.gd` reprova morador fora do tamanho.
+- Inimigos, chefes, animais e a mãe do domínio da Criança não mudam. O protocolo de rede e o formato do save também não.
+- Ainda não foi testado em celular.
+
 ## v0.231.0 — World Alive, etapa 3: a banda da praça
 
 - Mestre Sanfona, Zé da Zabumba e Chico do Triângulo moram na praça da Vila Inicial, com desenho próprio e instrumento na mão.
@@ -35,6 +45,18 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 82: os dois aparelhos precisam da mesma versão. O formato do save não muda, e campanhas antigas começam às 07h30.
 - Testes: `test_sky.gd` e o passeio `tests/ceu.tscn`.
 - Limitações: os moradores ainda não têm rotina, e nada no combate ou na pesca muda com a hora. Com o minimapa desligado, a hora não aparece. Falta testar em celular e com dois aparelhos.
+
+## v0.213.0 — O comércio da vila
+
+- Estufa do alquimista: uma prateleira com cinco selos do Bora Bora, um para cada uso: Ypióca (cura), Matuta (escudo), São João da Barra (velocidade), Gregório (força) e Devassa (elemento na arma). Cada um vem com três cargas, pelo preço do catálogo, e entra no álbum. As essências também estão à venda.
+- Mercado: cuscuz, manga, banana e pinha, além das essências e do ferro. A aba Serviços amplia a bolsa três vezes: 150, 250 e 400 de cada item.
+- Oficina do pescador: vara básica, reforçada e encantada, isca comum e especial. A melhor vara da bolsa é usada sozinha, e cada lançamento gasta uma isca, a especial primeiro. A missão do Pescador continua dando a vara básica de graça.
+- Provador: chapéus, roupas e acessórios custam moedas e ficam na campanha. O que o personagem já usa continua dele. Cores, cabelo e detalhes são de graça.
+- Balcões: retrato e nome de quem atende, raridade do item e um segundo toque para confirmar a compra. O anfitrião confere tudo.
+- Preços em `data/foods.json`, `data/tools.json` e `data/balance.json` (`alquimia.bag_steps` e `provador`). Quais selos o alquimista vende fica em `data/places.json`.
+- `PROTOCOL_VERSION` 83: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `inventory.bag` e `wardrobe` são opcionais.
+- Arte provisória dos itens novos, em `tools/sprites/gen_vila.py`. O alquimista não tem estoque limitado, como têm os vendedores do bar.
+- Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.211.0 — Eu Vou Contar Pra Minha Mãe
 

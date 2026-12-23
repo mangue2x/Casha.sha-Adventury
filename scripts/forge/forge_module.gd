@@ -414,7 +414,7 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 	if price < 1 or place != (PLACE if weapon.is_empty() else WeaponStock.shop(def_id)):
 		return Intent.fail("not_for_sale")
 	if weapon.is_empty():
-		if _alchemy().count(pid, def_id) >= int(DataRegistry.get_def("balance", "alquimia").max_stack):
+		if _alchemy().count(pid, def_id) >= _alchemy().stack_limit(pid, def_id):
 			return Intent.fail("full")
 	elif int(_character().sheet(pid).progression.level) < int(weapon.min_level):
 		return Intent.fail("level_too_low")
@@ -466,7 +466,7 @@ func _on_refine(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_recipe")
 	if smith_level(master_for(pid)) < int(refine.smith_level):
 		return Intent.fail("smith_level_too_low")
-	if _alchemy().count(pid, item) >= int(DataRegistry.get_def("balance", "alquimia").max_stack):
+	if _alchemy().count(pid, item) >= _alchemy().stack_limit(pid, item):
 		return Intent.fail("full")
 	err = _pay(pid, {refine.from: refine.amount}, int(refine.coins))
 	if err != "":
