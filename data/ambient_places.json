@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "ambient_places",
   "owner_agent": 9,
-  "note": "O que se ouve em cada lugar: som de ambients.json -> volume de 0 a 1. Vale a primeira entrada que existir: região_área, elemento_área (elemento da região) e área. A água de lagos e rios entra sozinha, conforme a distância (regras).",
+  "note": "O que se ouve em cada lugar: som de ambients.json -> volume de 0 a 1. Vale a primeira entrada que existir: região_área, elemento_área (elemento da região) e área. A água de lagos e rios entra sozinha, conforme a distância, a chuva entra com o clima e, à noite, os grilos tomam o lugar dos pássaros (regras).",
   "entries": [
     {"id": "titulo", "layers": {"ondas": 0.5}},
     {"id": "salao", "layers": {"brasa": 0.5}},
@@ -17,6 +17,6 @@
     {"id": "fogo_arredores", "layers": {"brasa": 0.45, "vento": 0.8}},
     {"id": "fogo_masmorra", "layers": {"caverna": 0.8, "brasa": 0.6}},
     {"id": "igarasselva_vila", "layers": {"passaros": 0.8, "mata": 0.6}},
-    {"id": "regras", "layers": {}, "every": 0.25, "fade": 1.5, "water_cells": 8, "water": 0.9, "indoors": 0.3, "indoors_hz": 700, "fight_db": -6, "menu_db": -4}
+    {"id": "regras", "layers": {}, "every": 0.25, "fade": 1.5, "water_cells": 8, "water": 0.9, "indoors": 0.3, "indoors_hz": 700, "fight_db": -6, "menu_db": -4, "rain": 1.0, "crickets": 0.7, "birds_in_rain": 0.2}
   ]
 }

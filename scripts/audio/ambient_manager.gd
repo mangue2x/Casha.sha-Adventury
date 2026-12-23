@@ -61,6 +61,9 @@ func look() -> void:
 		var near := water_level(world.map, world.actor(pid).get("position", Vector2.INF))
 		if near > 0.0:
 			wanted["agua"] = maxf(near, wanted.get("agua", 0.0))
+		if SkyView.outdoors(world.map):
+			var sky := ModuleRegistry.get_module("sky")
+			wanted = under_the_sky(wanted, sky.darkness(sky.hour()), float(sky.weather_def().rain))
 	var mood := MusicDirector.mood(scene)
 	_duck_to = float(rules().fight_db) if MusicManager.fighting() else float(rules().menu_db) if mood != "" else 0.0
 
@@ -78,6 +81,20 @@ static func place_of(map: VillageMap) -> Dictionary:
 		if DataRegistry.has_def("ambient_places", key):
 			return place(key)
 	return place(map.area)
+
+
+## A hora e a chuva mudam a mistura: de noite os pássaros dão lugar aos grilos, e
+## na chuva quase todo bicho se cala.
+static func under_the_sky(mix: Dictionary, dark: float, rain: float) -> Dictionary:
+	var out := mix.duplicate()
+	var calm := lerpf(1.0, float(rules().birds_in_rain), minf(1.0, rain * 1.5))
+	if dark > 0.0 and maxf(mix.get("passaros", 0.0), mix.get("mata", 0.0)) > 0.0:
+		out["grilos"] = float(rules().crickets) * dark * calm
+	if mix.has("passaros"):
+		out["passaros"] = mix.passaros * (1.0 - dark) * calm
+	if rain > 0.0:
+		out["chuva"] = float(rules().rain) * rain
+	return out
 
 
 ## Quanto se ouve da água, pela célula de água mais perto.

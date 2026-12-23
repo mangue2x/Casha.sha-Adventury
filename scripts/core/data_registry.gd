@@ -81,6 +81,8 @@ const REQUIRED_FIELDS := {
 	"music_tracks": ["name", "text", "file", "gain_db", "bpm", "base"],
 	"music_states": ["track", "priority", "fade", "reacts"],
 	"music_rules": [],
+	"weathers": ["name", "tint", "rain", "fog", "thunder"],
+	"climates": ["weights"],
 	"ambients": ["file", "gain_db"],
 	"ambient_places": ["layers"],
 }

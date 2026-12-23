@@ -10,6 +10,8 @@
     {"id": "agua", "file": "res://assets/audio/ambiente/agua.ogg", "gain_db": -4},
     {"id": "ondas", "file": "res://assets/audio/ambiente/ondas.ogg", "gain_db": -4},
     {"id": "caverna", "file": "res://assets/audio/ambiente/caverna.ogg", "gain_db": -2},
-    {"id": "brasa", "file": "res://assets/audio/ambiente/brasa.ogg", "gain_db": -4}
+    {"id": "brasa", "file": "res://assets/audio/ambiente/brasa.ogg", "gain_db": -4},
+    {"id": "chuva", "file": "res://assets/audio/ambiente/chuva.ogg", "gain_db": -3},
+    {"id": "grilos", "file": "res://assets/audio/ambiente/grilos.ogg", "gain_db": -9}
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "category": "climates",
+  "owner_agent": 4,
+  "note": "Peso de cada clima. Vale a primeira entrada que existir: a região, o elemento da região e padrao. Em regras: minutes_per_second é quantos minutos do mundo passam por segundo; start, a hora de uma campanha nova, em minutos; block, de quantos em quantos minutos o clima pode mudar; light, [hora, cor] ao longo do dia; darkest, o mais escuro que o mundo fica.",
+  "entries": [
+    {"id": "padrao", "weights": {"sol": 50, "nublado": 25, "neblina": 5, "chuva": 15, "tempestade": 5}},
+    {"id": "fogo", "weights": {"sol": 60, "nublado": 30, "neblina": 2, "chuva": 6, "tempestade": 2}},
+    {"id": "natureza", "weights": {"sol": 45, "nublado": 20, "neblina": 10, "chuva": 20, "tempestade": 5}},
+    {"id": "agua", "weights": {"sol": 40, "nublado": 22, "neblina": 8, "chuva": 20, "tempestade": 10}},
+    {"id": "igarasselva", "weights": {"sol": 32, "nublado": 18, "neblina": 15, "chuva": 25, "tempestade": 10}},
+    {"id": "regras", "weights": {}, "minutes_per_second": 1.0, "start": 450, "block": 180, "sunrise": 6.0, "sunset": 18.5,
+      "light": [[0, "5a68a6"], [4.5, "5a68a6"], [6, "c398a2"], [7.5, "fff1de"], [9, "ffffff"], [16, "ffffff"], [17.5, "ffd7a6"], [18.5, "cc8a84"], [20, "6772ae"], [24, "5a68a6"]],
+      "darkest": "57618a"}
+  ]
+}

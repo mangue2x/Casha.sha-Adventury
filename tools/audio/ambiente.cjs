@@ -160,6 +160,38 @@ const SOUNDS = {
     lay(mix, noise(n, rnd, 45, 170), (i) => 0.4 + 0.3 * a(i), 15000);
     lay(mix, noise(n, rnd, 280, 460), (i) => 0.03 + 0.07 * b(i) ** 2, 9000);
   }],
+  // Chuva no chão e nas folhas, sem rajada, com gotas mais perto.
+  chuva: [28, 12, (mix, n, rnd) => {
+    const a = slow(n, 3), b = slow(n, 5, 0.6);
+    lay(mix, noise(n, rnd, 900, 5200), (i) => 0.42 + 0.1 * a(i), 9000);
+    lay(mix, noise(n, rnd, 180, 700), (i) => 0.16 + 0.08 * b(i), 5000);
+    for (let at = 0.05; at < 27.9; at += 0.02 + rnd() * 0.09) {
+      const f = 1400 + rnd() * 2600, loud = 0.02 + rnd() ** 3 * 0.09;
+      put(mix, at, 0.012 + rnd() * 0.02, rnd(), (t, p) => loud * (1 - p) ** 2 * Math.sin(TAU * f * t * (1 - 0.3 * p)));
+    }
+  }],
+  // Noite: grilos em turnos, cada um com a sua nota, e um sapo longe.
+  grilos: [30, 13, (mix, n, rnd) => {
+    [[4150, 0.62, 0.2, 0.3], [4480, 0.81, 0.75, 0.22], [3890, 1.13, 0.5, 0.16]].forEach(([f, every, pan, loud], who) => {
+      const turns = Math.round(30 / every);
+      for (let k = 0; k < turns; k++) {
+        if ((k + who * 5) % 13 > 9) continue; // de vez em quando ele cala
+        for (let c = 0; c < 3; c++) put(mix, k * (30 / turns) + c * 0.045, 0.032, pan, (t, p) => loud * 0.3 * arch(p) * Math.sin(TAU * f * t));
+      }
+    });
+    for (const at of [3.1, 3.7, 11.8, 19.4, 20.1, 20.8]) {
+      put(mix, at, 0.24, 0.85, (t, p) => 0.05 * arch(p) * Math.sin(TAU * 240 * t) * (0.5 + 0.5 * Math.sin(TAU * 32 * t)));
+    }
+    lay(mix, noise(n, rnd, 200, 700), 0.05, 7000);
+  }],
+  // Um trovão só: estalo, tombo e o ronco que some. Não é uma volta.
+  trovao: [7, 14, (mix, n, rnd) => {
+    const low = noise(n, rnd, 35, 160), mid = noise(n, rnd, 200, 900);
+    const roll = [0, 0.35, 0.9, 1.7, 2.6].map((at) => [at, 0.5 + rnd() * 0.5]);
+    const shape = (s) => roll.reduce((sum, [at, g]) => sum + (s < at ? 0 : g * Math.min(1, (s - at) / 0.06) * Math.exp(-(s - at) * 1.1)), 0);
+    lay(mix, low, (i) => shape(i / SR) * Math.min(1, (7 - i / SR) / 1.5), 800);
+    lay(mix, mid, (i) => 0.5 * Math.exp((-i / SR) * 3.2) * Math.min(1, i / 400), 300);
+  }],
   // Brasa: calor grave e estalos.
   brasa: [28, 11, (mix, n, rnd) => {
     const a = slow(n, 4);

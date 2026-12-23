@@ -176,6 +176,8 @@ var _attack_time := 0.0    # há quanto tempo o ataque está apertado
 var _charging := false     # a carga foi pedida e ainda não foi solta
 var _charge_ask := 0.0     # espera antes de pedir a carga outra vez
 var _brega := BregaFunk.new()
+var _sky: GameModule = ModuleRegistry.get_module("sky")
+var _sky_view: SkyView
 var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
@@ -277,6 +279,8 @@ func clear_stage() -> void:
 
 
 func finish_stage() -> void:
+	if _sky_view != null:
+		_sky_view.arrive()
 	var ground := Node2D.new()
 	_stage.add_child(ground)
 	_stage.move_child(ground, _objects.get_index())
@@ -493,6 +497,7 @@ func _process(delta: float) -> void:
 		_pets.tick(delta)
 		_scenery.tick(delta)
 	_transport.tick(delta)
+	_sky.tick(delta)
 	ModuleRegistry.get_module("bora").tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
@@ -505,6 +510,7 @@ func _process(delta: float) -> void:
 	if _lesson != null:
 		_lesson.update(delta, _world.actor(_pid).get("position", Vector2.INF))
 	_sound_water()
+	_sky_view.refresh(delta, _world.map, _camera.get_screen_center_position())
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
@@ -2312,6 +2318,8 @@ func _animate_village(delta: float) -> void:
 func _build_hud() -> void:
 	add_child(_hud)
 	add_child(_brega)
+	_sky_view = SkyView.create(self)
+	_hud.add_child(_sky_view)
 	_stick.width_ratio = 0.5
 	_hud.add_child(_hurt)
 	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
