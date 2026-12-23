@@ -1,5 +1,5 @@
 extends TestCase
-## Módulo 11: Fusão Arcana e minigame da forja.
+## Módulo 11: Fusão Alcoólica e minigame da forja.
 
 var _seq := 0
 

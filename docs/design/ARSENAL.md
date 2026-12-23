@@ -9,7 +9,7 @@ O texto do pedido tem versões diferentes da mesma lista. Onde elas não combina
 
 - Todo personagem novo começa só com os punhos, nos dois espaços de arma.
 - Quem já jogava continua com tudo que tinha e ganha os punhos.
-- Os punhos são para sempre: não entram na Fusão Arcana, na venda, na desmontagem, no baú nem na troca,
+- Os punhos são para sempre: não entram na Fusão Alcoólica, na venda, na desmontagem, no baú nem na troca,
   e não contam no limite de armas.
 - Cada personagem anda com duas armas. Pegar outra troca pela da mão, que fica no chão só para o dono; longe do chão (loja, forja), a da mão vai para o baú.
 - A primeira arma que o personagem consegue usar vai sozinha para a mão, uma vez só (`equipment.armed`). Lutadores

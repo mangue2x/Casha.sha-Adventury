@@ -1,5 +1,5 @@
 extends GameModule
-## Módulo 11 — Ferraria e Fusão Arcana.
+## Módulo 11 — Ferraria e Fusão Alcoólica.
 ## Dono das armas de cada jogador. Cada arma é uma instância em
 ## inventory.weapons ({instance_id, def_id, origin, ...}) e os dois espaços de
 ## equipment.weapons guardam instance_id. A profissão fica em progression.smith.
@@ -17,7 +17,7 @@ var deals := PlayerTrade.new(self)
 func _init() -> void:
 	id = "forge"
 	agent = 11
-	title = "Ferraria e Fusão Arcana"
+	title = "Ferraria e Fusão Alcoólica"
 	version = "0.1.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "world", "alchemy"]

@@ -1,4 +1,4 @@
-# Fusão Arcana V1.0
+# Fusão Alcoólica V1.0
 
 Especificação aprovada pelo dono do projeto, com o que já está no jogo e o que ainda espera aprovação.
 Estados: ✅ pronto, 🔨 em construção, ⏳ preparado, esperando outra parte do jogo, ❓ valor provisório.
