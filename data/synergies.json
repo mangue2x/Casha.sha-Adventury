@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "category": "synergies",
+  "owner_agent": 6,
+  "note": "Combinações de duas perks. Surgem sozinhas quando o jogador tem as duas; params guarda os números, com pontos em meios corações.",
+  "entries": [
+    {"id": "oxente_lascou", "name": "Oxente, Agora Lascou", "perks": ["furia_crescente", "frenesi"], "gain": "Com a fúria acesa, +20% de velocidade de ataque.", "params": {"haste_pct": 20}},
+    {"id": "parede_tijolo", "name": "Parede de Tijolo", "perks": ["casca_grossa", "escudo_emergencia"], "gain": "Quando o escudo quebra, 30% menos dano por 6 s.", "params": {"taken_pct": -30, "seconds": 6}},
+    {"id": "ninguem_me_pega", "name": "Ninguém Me Pega", "perks": ["pe_de_vento", "passo_fantasma"], "gain": "Cada esquiva deixa uma imagem que distrai os inimigos por 1,2 s.", "params": {"seconds": 1.2}},
+    {"id": "sol_meio_dia", "name": "Sol do Meio-Dia", "perks": ["combustao", "inferno"], "gain": "A queimadura das duas perks passa para quem está perto.", "params": {"radius": 44}},
+    {"id": "tempestade_polar", "name": "Tempestade Polar", "perks": ["congelamento", "corrente_eletrica"], "gain": "Quem congela solta um raio em até três inimigos por perto.", "params": {"radius": 72, "targets": 3, "points": 2}},
+    {"id": "cabra_da_peste", "name": "Cabra da Peste", "perks": ["vampirismo", "ultimo_suspiro"], "gain": "Com um coração ou menos, recupera meio coração a cada 3 eliminações.", "params": {"kills": 3, "hp_points": 2, "points": 1}},
+    {"id": "bala_perdida", "name": "Bala Perdida", "perks": ["tiro_duplo", "ricochete"], "gain": "Os projéteis ricocheteiam mais uma vez.", "params": {"bounces": 1}},
+    {"id": "corte_das_trevas", "name": "Corte das Trevas", "perks": ["exercito_sombras", "reino_sombras"], "gain": "As sombras duram mais 4 s e batem 50% mais forte.", "params": {"seconds": 4, "damage_pct": 50}},
+    {"id": "anjo_da_guarda", "name": "Anjo da Guarda", "perks": ["medico_campo", "elo_espiritual"], "gain": "O aliado que você levanta volta com um escudo e 25% menos dano por 8 s.", "params": {"shield": 2, "taken_pct": -25, "seconds": 8}},
+    {"id": "cafe_campeoes", "name": "Café da Manhã dos Campeões", "perks": ["chuva_cuscuz", "arretado"], "gain": "A chuva de cuscuz e o Arretado dão 25% menos dano recebido por 6 s.", "params": {"taken_pct": -25, "seconds": 6}}
+  ]
+}

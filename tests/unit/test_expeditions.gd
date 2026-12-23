@@ -179,7 +179,7 @@ func test_whole_expeditions() -> void:
 				break
 			if number == 2:
 				check_eq(types, [def.subboss])
-			check_eq(picks, floori(number / 2.0), "perks ao fim do andar %d" % number)
+			check_eq(picks, floori(number / 2.0) + number - 1, "perks ao fim do andar %d" % number)  # a conta dos andares e uma por sala de elite
 			var p: Dictionary = combat.player(pid)
 			p.hp = 1.0
 			p.power_rest = 20.0
@@ -277,6 +277,7 @@ func test_scene_shows_the_expedition() -> void:
 	check(_mod("world").map is DungeonMap and scene.dialogue != null, "abandonou sem confirmar")
 	scene._close_dialogue()
 	var room := _last()
+	room.goal = ""  # um objetivo sorteado mudaria a luta desta sala
 	_put(pid, room.rect.position + Vector2i(1, 1))
 	scene._process(0.016)
 	check(scene._gates[room.doors[0]].visible, "porta fechada não aparece")

@@ -1,5 +1,5 @@
 extends TestCase
-## Módulo 06: Flash Negro, a carga solta na hora certa com arma corpo a corpo.
+## Módulo 06: Tapa da Mulesta (Flash Negro), a carga solta na hora certa com arma corpo a corpo.
 
 var _seq := 0
 
@@ -22,6 +22,7 @@ func _enter(weapon := "espada") -> String:
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	_send(pid, "character.perform_ritual", {"name": "Tonho", "lineage": "crianca"})
 	_mod("character").sheet(pid).progression.level = 30
+	_mod("character").sheet(pid).journal["quests"] = {"tapa_mulesta": {"step": 1, "done": true}}
 	_mod("world").enter_village(pid, "ardor", 99)
 	_mod("world").travel_to("arredores")
 	_combat().rng.seed = 7
@@ -56,6 +57,50 @@ func test_only_at_the_right_moment() -> void:
 	_foe(pid)
 	for try: Array in [[0.6, false], [1.0, false], [1.05, true], [1.2, true], [1.3, true], [1.4, false], [5.0, false]]:
 		check_eq(WeaponMoves.in_flash(_combat().weapon(pid), try[0]), try[1], "%.2f s" % try[0])
+	_leave()
+
+
+func test_only_who_learned() -> void:
+	var pid := _enter()
+	_mod("character").sheet(pid).journal.quests = {}
+	_foe(pid)
+	check(not _release(pid, 1.2).changes.flash, "sem a lição, é só o golpe carregado")
+	check(not WeaponMoves.sees_moment(pid), "nem o anel aparece")
+	_leave()
+
+
+func test_granny_teaches_at_twenty() -> void:
+	var pid := _enter()
+	var quests := _mod("quests")
+	var sheet: Dictionary = _mod("character").sheet(pid)
+	sheet.journal.quests = {}
+	sheet.progression.level = 19
+	_leave()
+	_mod("world").enter_village(pid, "ardor", 99)
+	_combat().tick(0.0)
+	var here: Vector2i = VillageMap.NPC_CELLS.vo_mulesta
+	check(_mod("world").map.reachable_from(VillageMap.SPAWN_CELL).has(here + Vector2i.DOWN), "sem caminho até ela")
+	_mod("world").actor(pid).position = VillageMap.center_of(here + Vector2i.DOWN)
+	check("nível 20" in _send(pid, "quests.talk", {"npc": "vo_mulesta"}).changes.text, "cedo demais")
+	check(not quests.is_open(pid, DataRegistry.get_def("quests", "tapa_mulesta")), "fechada antes do 20")
+	sheet.progression.level = 20
+	_send(pid, "quests.talk", {"npc": "vo_mulesta"})
+	check(_send(pid, "quests.choose", {"option": 0}).ok, "aceitar")
+	check(WeaponMoves.in_lesson(pid) and not WeaponMoves.knows(pid), "em treino")
+	_mod("world").actor(pid).position = VillageMap.center_of(Vector2i(30, 23))
+	check_eq(_send(pid, "combat.charge", {"hold": true}).get("error"), "not_here", "longe do boneco")
+	_mod("world").actor(pid).position = VillageMap.center_of(Vector2i(26, 19))
+	var drink: float = _combat().player(pid).alcoholism
+	for held: float in [0.1, 0.8, 1.2, 2.0, 1.2]:
+		_release(pid, held)
+	check_eq(int(sheet.journal.quests.tapa_mulesta.get("count", 0)), 2, "só os acertos contam")
+	check_eq(_combat().player(pid).alcoholism, drink, "treino não gasta")
+	_release(pid, 1.2)
+	check(WeaponMoves.knows(pid), "aprendeu")
+	check_eq(_send(pid, "combat.charge", {"hold": true}).get("error"), "not_here", "fim do treino")
+	_mod("world").actor(pid).position = VillageMap.center_of(here + Vector2i.DOWN)
+	check("tapa bonito" in _send(pid, "quests.talk", {"npc": "vo_mulesta"}).changes.text, "fala de quem aprendeu")
+	_send(pid, "quests.leave")
 	_leave()
 
 

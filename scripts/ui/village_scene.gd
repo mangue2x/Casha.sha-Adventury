@@ -52,7 +52,11 @@ const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], 
 	"horta": [4, 0], "boneco_treino": [2, 0], "pesca/plantas_lago": [4, 0]}
 ## Fumaça das chaminés, a partir do canto superior esquerdo da construção.
 const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
-const DUMMY_RANGE := 26.0
+const DUMMY_RANGE := WeaponMoves.DUMMY_RANGE
+## Missões que se anunciam quando o nível delas chega.
+const DOMAIN_CALL := "Nível 30! Fale com o Mestre das Expansões, na praça."
+const LESSONS := {"tapa_mulesta": "Nível 20! Fale com Vó Mulesta, na praça.",
+	"feijao_farinha": DOMAIN_CALL, "vou_contar": DOMAIN_CALL, "inferno_baiano": DOMAIN_CALL}
 const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
 const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
@@ -168,6 +172,9 @@ var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
 var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
+var _synergies: Array = []  # avisos de sinergia esperando a vez
+var _synergy: SynergyPopup
+var _told_lessons: Array = []  # lições já anunciadas nesta sessão
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
 var _tour: RegionTour = null
@@ -210,6 +217,8 @@ var _sent_run := false
 var _time := 0.0
 var _sent_help := false
 var _offer_note: Label
+var _offer_shown: Array = []  # as opções desenhadas: outra oferta redesenha
+var _purse: CoinPurse
 var _offer_votes: Array[Label] = []
 
 
@@ -541,6 +550,8 @@ func _process(delta: float) -> void:
 	_watch_trip()
 	_watch_proposal()
 	_watch_result()
+	_watch_synergies()
+	_watch_lessons()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -1080,8 +1091,16 @@ func _pose(view: PlayerView) -> void:
 		view.offset = PlayerView.OFFSET + Vector2(0, -float(spot.get("seat", 8)))
 
 
+func _can_practice() -> bool:
+	var w: Dictionary = _combat.weapon(_pid)
+	return WeaponMoves.in_lesson(_pid) and WeaponMoves.can_charge(w) and w.kind == "corpo"
+
+
 ## O boneco balança e mostra quanto a arma da mão tira, com todos os bônus.
 func _hit_dummy(dummy: Sprite2D) -> void:
+	if WeaponMoves.in_lesson(_pid):
+		toast("Segure a Carga e solte quando o anel ficar preto." if _can_practice() else "Vó Mulesta só aceita arma de corpo a corpo. Os punhos servem.", 3.0)
+		return
 	_dummies[dummy] = 0.35
 	var w: Dictionary = _combat.weapon(_pid)
 	var haste: float = _combat.mastery_pct(_pid, w.category) + _combat.classes.mod(_pid, "haste_pct", w)
@@ -1192,6 +1211,30 @@ func _answer_proposal(yes: bool) -> void:
 	GameSession.request("world.ready", {"id": _world.difficulty.proposal.get("id", 0), "yes": yes})
 
 
+## Sinergias que o próprio jogador fechou, uma de cada vez, fora da escolha.
+func _watch_synergies() -> void:
+	for fact: Dictionary in _combat.events:
+		if fact.type == "synergy" and fact.player == _pid:
+			_synergies.append(fact)
+	if _synergies.is_empty() or offer_panel != null or is_instance_valid(_synergy):
+		return
+	var fact: Dictionary = _synergies.pop_front()
+	_synergy = SynergyPopup.create(fact.id, fact.fresh)
+	_synergy.position = Vector2(roundf((_hud.get_viewport().get_visible_rect().size.x - SynergyPopup.SIZE.x) / 2.0) - 24, _hud.get_viewport().get_visible_rect().size.y - 94)
+	_hud.add_child(_synergy)
+
+
+## Chegou o nível de uma lição que o jogador ainda não começou.
+func _watch_lessons() -> void:
+	if _is_busy() or _toast_left > 0.0 or not ModuleRegistry.get_module("character").has_character(_pid):
+		return
+	for id: String in LESSONS:
+		if id not in _told_lessons and not _quests.has_started(_pid, id) and _quests.is_open(_pid, DataRegistry.get_def("quests", id)):
+			_told_lessons.append(id)
+			toast(LESSONS[id], 4.0)
+			return
+
+
 ## O chefe caiu: cada um vê o próprio resultado.
 func _watch_result() -> void:
 	for fact: Dictionary in _combat.events:
@@ -1275,6 +1318,9 @@ func _draw_offer() -> void:
 			offer_panel = null
 			_refresh_touch()
 		return
+	if offer_panel != null and _offer_shown != offer.options:
+		offer_panel.queue_free()  # alguém pagou para trocar
+		offer_panel = null
 	if offer_panel == null:
 		_show_offer(offer)
 	var mine: int = offer.votes.get(_pid, -1)
@@ -1292,6 +1338,7 @@ func _draw_offer() -> void:
 
 
 func _show_offer(offer: Dictionary) -> void:
+	_offer_shown = offer.options.duplicate(true)
 	_close_dialogue()
 	_close_map()
 	_close_menu()
@@ -1312,18 +1359,25 @@ func _show_offer(offer: Dictionary) -> void:
 	_offer_votes.clear()
 	var looks := ElixirArt.seeds(offer.get("looks", range(offer.options.size())))
 	for i: int in offer.options.size():
-		var b := _perk_card(Blessings.info(offer.options[i]), looks[i], row, choose_blessing.bind(i))
+		var b := _perk_card(offer.options[i], looks[i], row, choose_blessing.bind(i))
 		if i == 0:
 			b.grab_focus()
 	_offer_note = _label("", column)
 	_offer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if offer.has("swap"):
+		var price := int(offer.swap)
+		var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+		var other := _menu_button("Trocar os três por %d moedas (você tem %d)" % [price, coins], column, swap_offer.bind(price))
+		other.name = "Trocar"
+		other.disabled = coins < price
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
 
 
 ## Cartão de uma opção: elixir, nome, raridade, descrição, vantagem e penalidade.
-func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> Button:
+func _perk_card(pick: Array, look: int, row: Node, action: Callable) -> Button:
+	var info := Blessings.info(pick)
 	var b := _menu_button("", row, action)
 	b.custom_minimum_size = CARD
 	var box := VBoxContainer.new()
@@ -1342,11 +1396,23 @@ func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> But
 	PerksPage.text(info.gain, box, 8, PerksPage.GAIN)
 	if info.loss != "":
 		PerksPage.text("Penalidade: " + info.loss, box, 8, PerksPage.LOSS)
+	var change := Blessings.preview(pick, _combat.player(_pid))
+	if change != "":
+		PerksPage.text(change, box)
+	var pair := PerksPage.pair_text(pick[0], _combat.blessings.picks, _pid)
+	if pair != "":
+		PerksPage.text(pair, box, 8, Color("ffcb54"))
 	_offer_votes.append(PerksPage.text("", box, 8, Color("ffcb54")))
 	for child in box.get_children():
 		if child is Label:
 			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return b
+
+
+func swap_offer(price: int) -> void:
+	GameSession.request("combat.swap_offer", {"price": price})
+	if GameSession.mode == GameSession.Mode.SOLO:
+		_draw_offer()
 
 
 func choose_blessing(option: int) -> void:
@@ -2318,6 +2384,11 @@ func _animate_village(delta: float) -> void:
 		var call := "chamar" if fmod(_time, DRIVER_CALL) < 1.6 else "idle_down"
 		if _driver.animation != call:
 			_driver.play(call)
+	for fact: Dictionary in _combat.events:
+		if fact.type == "practice":
+			for dummy: Sprite2D in _dummies:
+				if fact.pos.distance_to(dummy.position + Vector2(8, -8)) < 4.0:
+					_dummies[dummy] = 0.35
 	for dummy: Sprite2D in _dummies:
 		_dummies[dummy] = maxf(0.0, _dummies[dummy] - delta)
 		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0
@@ -2367,6 +2438,8 @@ func _build_hud() -> void:
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
 	_xp_bar = _bar("xp", corner + Vector2(0, 84))
+	_purse = CoinPurse.create(corner + Vector2(100, 80))
+	_hud.add_child(_purse)
 	_boss_bar = BossBar.new()
 	_hud.add_child(_boss_bar)
 	_hud.add_child(_goal_bar)
@@ -2683,7 +2756,8 @@ func _draw_wear(w: Dictionary) -> void:
 ## O botão da carga fica na primeira vaga ao lado dos outros e some quando não serve:
 ## na vila, com arma que não carrega ou no modo em que segurar Atacar já carrega.
 func _place_charge() -> void:
-	_charge_pad.visible = Settings.value("attack_mode") == 0 and _world.map.area != "vila" and WeaponMoves.can_charge(_combat.weapon(_pid))
+	_charge_pad.visible = Settings.value("attack_mode") == 0 and WeaponMoves.can_charge(_combat.weapon(_pid)) \
+		and (_world.map.area != "vila" or (_can_practice() and WeaponMoves.dummy_near(_world.map, _world.actor(_pid).position) != Vector2.INF))
 	var spot := Vector2(229, 168) if not _skill.visible else (Vector2(236, 88) if not _tech.visible else Vector2(309, 128))
 	if _pads[-1][1] != spot:
 		_pads[-1][1] = spot

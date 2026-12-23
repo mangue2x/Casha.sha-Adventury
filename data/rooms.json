@@ -127,7 +127,7 @@
       "items": [
         {"kind": "servico", "label": "Caixa: vender", "service": "mercado:Vender", "solid": [96, 14], "art": "res://assets/interiores/caixa_mercado.png", "at": [152, 78]},
         {"kind": "servico", "label": "Banca de frutas", "service": "mercado:Comprar", "solid": [52, 22], "art": "res://assets/interiores/frutas_esq.png", "at": [38, 114]},
-        {"kind": "servico", "label": "Banca da estação", "service": "mercado:Comprar", "solid": [42, 22], "art": "res://assets/interiores/frutas_dir.png", "at": [268, 112]},
+        {"kind": "servico", "label": "Banca da estação", "service": "mercado:Ofertas", "solid": [42, 22], "art": "res://assets/interiores/frutas_dir.png", "at": [268, 112]},
         {"kind": "fala", "label": "Balança", "solid": [36, 10], "lines": ["A balança voltou. Ela jura que nunca saiu.", "Feijão, farinha e um saco que ninguém quer abrir."], "art": "res://assets/interiores/sacos.png", "at": [236, 72]},
         {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
       ]},

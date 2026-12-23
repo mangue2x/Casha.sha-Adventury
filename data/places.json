@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "places",
   "owner_agent": 4,
-  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão. sells: categorias que ele vende, pelo preço em buy. sells_only: só estes itens. keeper: o morador que atende. services: o que ele vende além dos itens (bolsa: ampliar a bolsa).",
+  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão. sells: categorias que ele vende, pelo preço em buy. sells_only: só estes itens. keeper: o morador que atende. services: o que ele vende além dos itens (bolsa: ampliar a bolsa). deals: tem a banca de ofertas, que muda a cada expedição vencida.",
   "entries": [
     {
       "id": "torre_ludgreen",
@@ -80,6 +80,7 @@
       "sells": ["foods", "ingredients", "materials"],
       "sells_only": ["cuscuz", "manga", "banana", "pinha", "raiz_carmim", "concha_azul", "folha_lunar", "baga_noturna", "flor_dourada", "sal_de_vento", "semente_faisca", "mineral_cinza", "cogumelo_ambar", "cristal_violeta", "ferro_bruto"],
       "services": ["bolsa"],
+      "deals": true,
       "text": "As bancas estão cheias e a balança voltou. A caixa abre de sol a sol."
     },
     {

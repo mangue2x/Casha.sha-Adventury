@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.244.0" | Cada entrega |
+| `GAME_VERSION` | "0.245.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 94 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 95 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -76,6 +76,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 | pets.json | 07 | 20 espécies de pet |
+| synergies.json | 06 | Sinergias: duas perks que juntas dão um efeito a mais |
 | arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
 | trophies.json | 04 | Troféus das expedições: título, moldura e visual da arma do chefe |
 | spots.json | 04 | Pontos de interação das vilas e da trilha (`area`) |
@@ -128,6 +129,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 
 `arcade` (opcional) guarda `{records, medals, title, hidden}`, e `secrets` (opcional) é a lista dos segredos já achados.
 `equipment` guarda `weapons` (duas armas) e `active`. A bolsa leva no máximo `max_weapons` armas (2), fora os punhos; o resto fica em `inventory.stored`. Uma arma largada na troca é um item do mapa com `instance` (a própria arma) e `owner`, que só o dono vê e pega. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
+`collection.synergies` (opcional) é a lista das sinergias de perks já descobertas, com ids de `data/synergies.json`.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
 `journal.records` (opcional) guarda os recordes por dificuldade, `{expedição: {dificuldade: {times, rank, time}}}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.
@@ -164,6 +166,8 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - Dentro de um cômodo: `scenery.room {room, x, y, facing, lying, game}`, só quando algo muda; `room` vazio sai. O estado `scenery.inside` mostra quem está em qual cômodo.
 - Sala interna (`place` diferente do próprio id): o host só aceita quem já está na sala do outro lado da porta, ou quem salvou ali dentro (`closed_door`). A cama é de quem deitou primeiro.
 - Casas: `homes.note {id}`, `homes.study {id}`, `homes.store {item, amount, keep}`, `homes.buy {item, amount}`, `homes.order {n}`, `homes.trophy {id}` e `character.set_look {look}`. O host confere a porta, o espaço e o preço; ou tudo muda, ou nada muda. Selo comprado em loja vem com `bora.CHARGES` cargas e entra no álbum. `alchemy.expand {level}` amplia a bolsa (`inventory.bag`, opcional) e `sheet.wardrobe`, também opcional, guarda as peças pagas no provador.
-- Ficha: `home` opcional `{notes, plants, chest, trophy, orders, room}`. Ficha sem ele vale.
+- Moedas: `forge.boost {weapon, plus}` reforça uma arma, `homes.deal {item, n}` compra uma oferta do mercado e `combat.swap_offer {price}` troca os elixires da votação. `plus`, `n` e `price` são o que o jogador viu na tela: se já mudou, o host recusa, e dois toques não pagam duas vezes. A arma ganha `plus` (opcional, 1 a 5) e a oferta de elixires, `swap`, o preço da próxima troca. O fato do resultado leva `earned`, tudo o que o jogador ganhou na expedição, além de `coins`, o prêmio da nota.
+- Ficha: `home` opcional `{notes, plants, chest, trophy, orders, room, deals}`. Ficha sem ele vale.
+- Tapa da Mulesta (`flash` nos nomes internos): só sai para quem terminou a missão `tapa_mulesta`, cuja etapa `treinar` se cumpre com `combat.charge` perto de um `boneco_treino` da vila. O acerto vira o fato `practice {pos, dir, player, good}`.
 - Golpes: `combat.attack {hold, tap}` (`tap` é um golpe só, que espera até 0,15 s a arma ficar pronta) e `combat.charge {hold, cancel, held}` (`held` é o tempo de carga que o cliente viu; o host só o aceita se diferir do seu em até `flash_lag_s`). O fato "hit" traz `flash` quando o golpe é um Flash Negro, e cada criatura leva `flash`, os segundos que faltam de defesa menor. O fato "finish" é o golpe final: {id, pos, player, dir, boss, time}, e a derrota já aconteceu quando ele chega. O host conta o tempo da carga e a janela da esquiva; o cliente só desenha.
 - Módulos com estado de mundo têm `net_state()` no host e `net_apply()` e `net_advance()` no cliente.

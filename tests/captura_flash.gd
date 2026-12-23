@@ -27,6 +27,7 @@ func _ready() -> void:
 	var pid := GameSession.local_player_id
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
 	ModuleRegistry.get_module("character").sheet(pid).progression.level = 30
+	ModuleRegistry.get_module("character").sheet(pid).journal["quests"] = {"tapa_mulesta": {"step": 1, "done": true}}
 	world.travel_to("arredores")
 	await get_tree().create_timer(3.0).timeout
 	ModuleRegistry.get_module("forge").add_weapon(pid, "espada", "compra")

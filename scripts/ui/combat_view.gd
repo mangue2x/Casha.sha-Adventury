@@ -29,7 +29,7 @@ var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
 var _sounds := CombatSounds.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
-var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Flash Negro
+var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
 
 ## Pausa do golpe na tela, em segundos, por peso. A simulação nunca para.
@@ -163,7 +163,7 @@ func _draw_charges() -> void:
 		for goal: float in goals:
 			var mark := Vector2.from_angle(TAU * goal / float(goals[-1]) - PI / 2.0)
 			draw_line(at + mark * 12.0, at + mark * 18.0, Color.WHITE, 1.0)
-		if WeaponMoves.in_flash(_combat.weapon(pid), held):  # a hora de soltar
+		if WeaponMoves.in_flash(_combat.weapon(pid), held) and WeaponMoves.sees_moment(pid):  # a hora de soltar
 			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.RED, 6.0)
 			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.BLACK, 3.0)
 			BlackFlash.cling(self, at, _time)
@@ -362,6 +362,11 @@ static func effect_texture(element: String) -> Texture2D:
 
 func _show_fact(fact: Dictionary) -> void:
 	match fact.type:
+		"practice":
+			if fact.good:
+				_black_flash(fact)
+			else:
+				_bits(fact.pos + Vector2(0, -8), Color("e8c46a"), 6, 18.0)
 		"hit":
 			if not fact.get("burn", false):  # a brasa já mostra a queimadura do domínio
 				_struck[fact.get("id", "")] = _time
@@ -410,7 +415,7 @@ func _show_fact(fact: Dictionary) -> void:
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
 			_text("+%d %s" % [fact.amount, _alchemy.item_def(fact.item).get("name", fact.item)],
-				fact.pos + Vector2(0, -10), Color("9ce6d1"))
+				fact.pos + Vector2(0, -10), CoinPurse.GOLD if fact.item == "moedas" else Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))
 		"guard":
@@ -484,7 +489,7 @@ func _impact(fact: Dictionary) -> void:
 func _black_flash(fact: Dictionary) -> void:
 	var at: Vector2 = fact.pos + Vector2(0, -8)
 	var last: bool = fact.get("finish", false)
-	var label := _text("GOLPE FINAL!" if last else "FLASH NEGRO!", fact.pos + Vector2(0, -26), Color.WHITE if last else BlackFlash.RED, 16)
+	var label := _text("GOLPE FINAL!" if last else "TAPA DA MULESTA!", fact.pos + Vector2(0, -26), Color.WHITE if last else BlackFlash.RED, 16)
 	label.z_index = 7  # por cima do fundo escuro do golpe final
 	label.add_theme_color_override("font_outline_color", BlackFlash.BLACK)
 	label.add_theme_constant_override("outline_size", 4)

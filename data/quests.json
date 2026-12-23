@@ -620,7 +620,7 @@
       "name": "O chamado das latas",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "robo_lixo",
       "domain": "mendigo",
       "steps": [
@@ -650,7 +650,7 @@
       "name": "Vou contar tudo",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "choro",
       "domain": "crianca",
       "steps": [
@@ -680,7 +680,7 @@
       "name": "O tesouro lacrado",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "hexu",
       "domain": "taroba",
       "steps": [
@@ -928,6 +928,7 @@
         "reputation": 2
       },
       "memory": "O dia em que a música de Betinho estreou, quarenta anos depois, com o final que Nair escolheu."
-    }
+    },
+    {"id": "tapa_mulesta", "name": "O Tapa da Mulesta", "type": "secundaria", "giver": "vo_mulesta", "min_level": 20, "steps": [{"id": "treino", "kind": "treinar", "target": "boneco_treino", "amount": 3, "text": "Solte a Carga no boneco da praça quando o anel ficar preto."}], "rewards": {"xp": 100, "items": {}, "reputation": 2}, "memory": "Aprendi o Tapa da Mulesta com a Vó Mulesta. O boneco da praça nunca mais foi o mesmo."}
   ]
 }

@@ -9,6 +9,7 @@ extends GameModule
 ## Elas ficam em `clues` até o fim da missão, e `ending` guarda o final escolhido.
 
 const MAX_REPUTATION := 100
+const TEACHERS := ["mestre_expansoes", "vo_mulesta"]  # chamam para a lição já na primeira conversa
 const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
@@ -96,6 +97,13 @@ func wants(player_id: String, clue: String) -> String:
 	return ""
 
 
+## Acertou o tempo do golpe no boneco de treino. Só o host chama.
+func practiced(player_id: String, quest_id: String) -> void:
+	var step := current_step(player_id, quest_id)
+	if step.get("kind", "") == "treinar":
+		_add_count(player_id, quest_id, step)
+
+
 ## Só o host. Guarda a pista e fecha a etapa quando não falta nenhuma.
 func learn(player_id: String, clue: String) -> void:
 	var quest_id := wants(player_id, clue)
@@ -139,6 +147,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 func is_open(player_id: String, quest: Dictionary) -> bool:
 	if quest.has("required_power") and not can_learn(player_id, quest):
 		return false
+	if not quest.has("required_power") and not _old_enough(player_id, quest):
+		return false
 	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
 		and _forge().smith_level(player_id) >= int(quest.get("smith_level", 1))
 
@@ -157,8 +167,13 @@ func open_quests(player_id: String) -> Array:
 	return out
 
 
+## Missões com `min_level` só abrem nele. Quem já aceitou ou terminou não perde nada.
+func _old_enough(pid: String, quest: Dictionary) -> bool:
+	return has_started(pid, quest.id) or int(_character().sheet(pid).get("progression", {}).get("level", 1)) >= int(quest.get("min_level", 1))
+
+
 func can_learn(pid: String, quest: Dictionary) -> bool:
-	return _character().has_character(pid) and int(_character().sheet(pid).progression.level) >= int(quest.min_level) \
+	return _character().has_character(pid) and _old_enough(pid, quest) \
 		and _character().power(pid) == quest.required_power
 
 
@@ -241,7 +256,7 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"apurar":
 			total = step.targets.size()
 			made = step.targets.filter(func(c: String) -> bool: return c in clues(player_id, quest.id)).size()
-		"derrotar", "pescar", "forjar":
+		"derrotar", "pescar", "forjar", "treinar":
 			made = int(progress.get("count", 0))
 		"viajar":
 			if _transport().missing(player_id, step.stop).is_empty():
@@ -522,7 +537,7 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
 	elif _witness_node(pid, npc) != "":
 		_talks[pid].node = _witness_node(pid, npc)
-	elif known or npc.id == "mestre_expansoes":
+	elif known or npc.id in TEACHERS:
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", _return_node(pid, npc))
 		for own: Dictionary in npc.get("openings", []):  # assunto do momento
