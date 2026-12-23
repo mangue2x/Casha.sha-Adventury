@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "npcs",
   "owner_agent": 8,
-  "note": "NPCs e diálogos. Marcadores: {nome}, {familia}, {regiao}, {afinidade}. goto vazio encerra. reputation vale uma vez por conversa. quest nas opções: aceitar, entregar ou concluir a missão de quem fala.",
+  "note": "NPCs e diálogos. routine, opcional: [{from, to, cell, dry}], onde o morador da Vila Inicial fica nessas horas do mundo; dry só vale com tempo seco. Marcadores: {nome}, {familia}, {regiao}, {afinidade}. goto vazio encerra. reputation vale uma vez por conversa. quest nas opções: aceitar, entregar ou concluir a missão de quem fala.",
   "entries": [
     {
       "id": "seu_tonho",
@@ -397,7 +397,7 @@
         "cloth": "roxo",
         "outfit": "tunica"
       },
-      "start": "ola",
+      "routine": [{"from": 18.5, "to": 21.5, "cell": [32, 23], "dry": true}], "start": "ola",
       "return": "volta",
       "nodes": {
         "ola": {
@@ -690,7 +690,7 @@
         "cloth": "marrom",
         "outfit": "colete"
       },
-      "start": "ola",
+      "routine": [{"from": 18, "to": 22, "cell": [36, 22], "dry": true}], "start": "ola",
       "return": "volta",
       "nodes": {
         "ola": {
@@ -943,7 +943,7 @@
         "cloth": "roxo",
         "outfit": "manto"
       },
-      "start": "ola",
+      "routine": [{"from": 18.5, "to": 21, "cell": [32, 18], "dry": true}], "start": "ola",
       "return": "volta",
       "nodes": {
         "ola": {
@@ -994,7 +994,7 @@
         "cloth": "azul",
         "outfit": "tunica"
       },
-      "start": "ola",
+      "routine": [{"from": 18, "to": 21.5, "cell": [34, 23], "dry": true}], "start": "ola",
       "return": "volta",
       "nodes": {
         "ola": {
@@ -1045,7 +1045,7 @@
         "cloth": "vermelho",
         "outfit": "colete"
       },
-      "start": "ola",
+      "routine": [{"from": 11, "to": 13.5, "cell": [15, 26]}, {"from": 21, "to": 5.5, "cell": [39, 33]}], "start": "ola",
       "return": "volta",
       "nodes": {
         "ola": {

@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.232.0 — World Alive, etapa 3: rotinas dos moradores
+
+- Os moradores da Vila Inicial mudam de lugar conforme a hora, e vão andando. No fim da tarde, o Ferreiro, o Alquimista, o Mercador e a Dona Zefinha vão à praça ouvir a banda. O Pescador passa no mercado na hora do almoço e dorme perto da cabana.
+- Com chuva, ninguém vai à praça. Quem está conversando com um jogador só sai depois.
+- O marcador de missão acompanha o morador. Enquanto ele anda, não dá para conversar.
+- Os horários ficam em `routine`, em `data/npcs.json` (docs/design/RELOGIO_E_CLIMA.md).
+- `PROTOCOL_VERSION` 84: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_routines.gd`, e o passeio `tests/banda.tscn` confere a praça às 19h.
+- Limitações: só cinco moradores têm rotina, e só na Vila Inicial. As falas não mudam com a hora. Falta testar em celular e com dois aparelhos.
+
 ## v0.231.0 — World Alive, etapa 3: a banda da praça
 
 - Mestre Sanfona, Zé da Zabumba e Chico do Triângulo moram na praça da Vila Inicial, com desenho próprio e instrumento na mão.

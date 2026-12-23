@@ -31,6 +31,14 @@ Vale nos dois aparelhos. O host decide; o amigo só lê.
 | Desenho da chuva, da neblina e do raio | `scripts/ui/sky_view.gd` |
 | Ícones do relógio | `tools/sprites/icones_clima.gd` |
 
+## Rotina dos moradores
+
+Em `data/npcs.json`, `"routine": [{"from": 18, "to": 22, "cell": [36, 22], "dry": true}]`
+leva o morador a essa célula entre 18h e 22h. `dry` só vale com tempo seco. Fora
+dessas horas ele fica no lugar de `VillageMap.NPC_CELLS`. Para saber onde ele está,
+use `map.npcs[id]`, nunca a constante. A célula precisa estar livre em todas as
+vilas: `tests/unit/test_routines.gd` confere. Só vale na Vila Inicial.
+
 ## Como funciona
 
 - O clima pode mudar a cada três horas do mundo. Ele sai da seed da campanha, da

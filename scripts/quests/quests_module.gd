@@ -39,6 +39,11 @@ func setup() -> void:
 	EventBus.weapon_forged.connect(_on_weapon_forged)
 
 
+## Alguém está conversando com este morador? Só o host sabe.
+func talking_to(npc_id: String) -> bool:
+	return _talks.keys().any(func(pid: String) -> bool: return _talks[pid].npc == npc_id and _world().is_near_npc(pid, npc_id))
+
+
 func reputation(player_id: String, region_id: String) -> int:
 	var journal: Dictionary = _character().sheet(player_id).get("journal", {})
 	return int(journal.get("reputation", {}).get(region_id, 0))
