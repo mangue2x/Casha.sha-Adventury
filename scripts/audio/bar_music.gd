@@ -3,7 +3,8 @@ extends Node
 ## Módulo 09 — a música do Bora Bora. No salão ela toca inteira, no balcão um
 ## pouco abafada, e do lado de fora só o grave atravessa a parede, mais claro
 ## quanto mais perto da porta. Quem chega ao mapa ao lado do bar ouve primeiro a
-## música do lugar: a do bar espera a pessoa se afastar e voltar. Toca pelo MusicManager, então a música de base
+## música do lugar: a do bar espera a pessoa se afastar e voltar. Toca pelo
+## MusicManager, então a música de base
 ## desce enquanto o bar está ao alcance e volta de onde parou.
 
 const NEAR := 64.0    # distância da porta em que a música começa a chegar

@@ -299,7 +299,8 @@ func _jungle_window(x: int, rng: RandomNumberGenerator) -> void:
 	for i in 34:
 		var leaf := Vector2i(rng.randi_range(2, 54), rng.randi_range(10, 16) if i % 2 else rng.randi_range(26, 32))
 		_r(x + leaf.x, leaf.y, rng.randi_range(3, 6), rng.randi_range(2, 3), [Color("2f6a42"), Color("3f8a4e"), Color("5aa35a")][i % 3])
-	_r(x + 2, 22, 58, 2, Color(0.85, 0.95, 0.88))
+	for i in 9:  # neblina em farrapos
+		_r(x + 2 + rng.randi_range(0, 46), rng.randi_range(18, 24), rng.randi_range(6, 12), 1, Color("b8e0c8"))
 	for i in 7:  # a copa pingando
 		_r(x + rng.randi_range(4, 57), rng.randi_range(16, 28), 1, 3, Color("d8f4f0"))
 	_r(x - 2, 37, 66, 2, WOOD_L)
