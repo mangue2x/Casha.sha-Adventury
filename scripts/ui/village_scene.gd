@@ -3046,10 +3046,13 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 534
 	box.add_child(gap.duplicate())
+	var answers: Array = []
 	for i in options.size():
 		var b := _menu_button(options[i][0], box, options[i][1])
+		answers.append(b)
 		if i == 0:
 			b.grab_focus()
+	TypedText.start(text, answers)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
