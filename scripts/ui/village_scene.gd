@@ -101,6 +101,8 @@ var _boss_bar: BossBar
 var _boss_speech := BossSpeech.new()
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
+var _room_camera := RoomCamera.new()
+var _pointers := RoomPointers.new()
 var _portals: Array[Sprite2D] = []
 var _drawn_exits := 0
 var _animated: Array[Array] = []  # [Sprite2D, quadros, quadros por segundo]
@@ -1672,7 +1674,9 @@ func _draw_player() -> void:
 	var a: Dictionary = _world.actor(_pid)
 	if a.is_empty():
 		return
-	_camera.position = a.position if _tour == null else _tour.camera.floor()
+	_room_camera.follow(_world.map as DungeonMap, a, _combat.enemies, get_process_delta_time(), get_viewport_rect().size)
+	_camera.position = (a.position + _room_camera.offset).round() if _tour == null else _tour.camera.floor()
+	_pointers.refresh(_camera, _pid, _tour == null)
 	_player.refresh(_time)
 	_draw_friends()
 	var target: Dictionary = _combat.enemies.get(_combat.player(_pid).get("target", ""), {})
@@ -1721,6 +1725,13 @@ func _blink_headlight(rider: Sprite2D) -> void:
 		blink.tween_interval(0.25)
 
 
+## Alguém atrás de uma caixa: ela fica meio transparente.
+func _someone_behind(crate: Vector2) -> bool:
+	var hides := func(pos: Vector2) -> bool: return absf(pos.x - crate.x) < 13.0 and crate.y - pos.y > 2.0 and crate.y - pos.y < 20.0
+	return _world.player_ids().any(func(pid: String) -> bool: return hides.call(_world.actor(pid).position)) \
+		or _combat.enemies.values().any(func(e: Dictionary) -> bool: return e.state != _combat.State.DEFEATED and hides.call(e.pos))
+
+
 func _draw_features() -> void:
 	if _expedition() != null and _found_rooms() != _found:
 		_ground.free()
@@ -1732,6 +1743,7 @@ func _draw_features() -> void:
 		var hits := int(dungeon.crates.get(cell, 0)) if dungeon != null else 0
 		_crates[cell].visible = hits > 0
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
+		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
 		_crates[cell].texture = _inferno_view.crate_art(cell, CRATE)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
@@ -2246,6 +2258,7 @@ func _build_hud() -> void:
 	_hint.offset_top = -28
 	_hint.offset_bottom = -8
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN  # duas linhas sobem
+	_hud.add_child(_pointers)
 	_hud.add_child(_touch)
 	_action = _touch_button("toque_ataque", "attack", "Atacar")
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
@@ -2340,7 +2353,7 @@ func _bar(art: String, pos: Vector2) -> TextureProgressBar:
 
 
 func _draw_hud() -> void:
-	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera)
+	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom)
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name

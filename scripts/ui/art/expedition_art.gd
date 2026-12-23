@@ -79,9 +79,14 @@ static func _add_light(texture: Texture2D, cell: Vector2i, parent: Node) -> void
 ## Enfeites nos cantos da sala, sem colisão.
 static func _scatter(map: DungeonMap, room: Dictionary, parent: Node) -> void:
 	var inner: Rect2i = room.rect
-	for cell: Vector2i in [inner.position, inner.end - Vector2i.ONE, Vector2i(inner.end.x - 1, inner.position.y),
-			Vector2i(inner.position.x, inner.end.y - 1)]:
-		if _pick(cell, 2) == 0:
+	var spots: Array = [inner.position, inner.end - Vector2i.ONE, Vector2i(inner.end.x - 1, inner.position.y),
+		Vector2i(inner.position.x, inner.end.y - 1)]
+	# Sala maior, mais coisas encostadas na parede de cima, longe das passagens.
+	for x in range(inner.position.x + 3, inner.end.x - 3, 4):
+		spots.append(Vector2i(x, inner.position.y))
+	for cell: Vector2i in spots:
+		var by_door: bool = room.doors.any(func(d: Vector2i) -> bool: return d.distance_to(cell) < 2.0)
+		if map.plaza.has(cell) and not by_door and _pick(cell, 2) == 0:
 			var s := _sprite(piece(map, "objetos"), cell, parent)
 			s.hframes = 3
 			s.frame = _pick(cell + Vector2i(7, 3), 3)

@@ -41,6 +41,7 @@ const REQUIRED_FIELDS := {
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
 	"enemy_profiles": ["name", "text"],
+	"room_shapes": ["name", "group", "size", "cut"],
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],
 	"room_rules": ["spikes", "spike_rest", "runes_pct", "rune_every", "modifier_pct", "survival_pct", "subboss_pct"],
 	"elites": ["name", "color", "text", "clash"],

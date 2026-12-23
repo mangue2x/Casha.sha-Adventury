@@ -16,7 +16,7 @@ const SHOT_STEP := 6.0          # avanço máximo do projétil por checagem
 const PLAYER_RADIUS := 7.0
 const ENEMY_RADIUS := 8.0
 const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são processadas
-const ROOM_SIGHT := 240.0       # visão mínima nas masmorras, para a sala inteira acordar
+const ROOM_SIGHT := 420.0       # visão mínima nas masmorras, para a sala inteira acordar
 const DETOUR_TIME := 0.6        # por quanto tempo segue o caminho em volta das caixas
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
@@ -452,7 +452,7 @@ func _spot_in(room: Dictionary) -> Vector2:
 func _spread_enemies(dt: float) -> void:
 	var awake := enemies.values().filter(func(e: Dictionary) -> bool:
 		return e.state not in [State.DEFEATED, State.ATTACK] and e.held <= 0.0 \
-			and _nearest_player(e.pos).get("distance", INF) <= ACTIVE_DISTANCE)
+			and _nearest_player(e.pos).get("distance", INF) <= (ROOM_SIGHT if _map is DungeonMap else ACTIVE_DISTANCE))
 	for i in awake.size():
 		for j in range(i + 1, awake.size()):
 			var gap: Vector2 = awake[j].pos - awake[i].pos
@@ -1120,7 +1120,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		return
 	if perks.tick_hen(e, foe, dt):
 		return
-	if distance > ACTIVE_DISTANCE and e.state in [State.IDLE, State.PATROL]:
+	if distance > (ROOM_SIGHT if _map is DungeonMap else ACTIVE_DISTANCE) and e.state in [State.IDLE, State.PATROL]:
 		return
 	# Na masmorra, a criatura nasce com a sala já fechada: uma caixa no caminho não a deixa dormindo.
 	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) \
