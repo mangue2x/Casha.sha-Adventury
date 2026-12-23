@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.246.0 — O botão diz o que faz
+
+- O botão principal mostra a ação do que está perto: Falar, Entrar, Pegar, Abrir, Ler, Sentar, Jogar, Reanimar. Nas casas e no salão também.
+- Um desenho pequeno flutua sobre o alvo: balão, porta, mão, interrogação, letra i ou exclamação. A dica embaixo diz a ação e o nome, com a tecla da pessoa no computador.
+- Entre uma porta e um morador, vale mais quem está à frente, e o alvo não fica trocando por uma diferença pequena.
+- Na briga, o botão de Atacar não sai do lugar: o que dá para pegar ganha um botão pequeno ao lado.
+- Na vila, sem nada por perto, o botão principal fica apagado.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `tests/segundo_plano.tscn` confere o alvo, o balão e o verbo.
+- Limitações: falta conferir em celular. A escolha ainda não olha se há parede entre o personagem e o alvo.
+
 ## v0.245.0 — Voltar ao jogo e o mesmo analógico em todo lugar
 
 - Sair do jogo e voltar não trava mais. O sistema avisa a saída num momento em que o jogo não consegue montar telas: a pausa ficava marcada como aberta sem aparecer, e segurava todos os comandos.
