@@ -5,7 +5,7 @@ extends RefCounted
 ## Os pesos ficam em balance.json, em `ranque`.
 
 var _combat: GameModule
-var _stats: Dictionary = {}  # player_id -> {lost, falls}
+var _stats: Dictionary = {}  # player_id -> {lost, falls, earned}
 
 
 func _init(combat: GameModule) -> void:
@@ -20,12 +20,17 @@ func hurt(pid: String, amount: float) -> void:
 	_of(pid).lost += amount
 
 
+## Moedas ganhas na expedição, para o resultado.
+func earned(pid: String, coins: int) -> void:
+	_of(pid).earned += coins
+
+
 func fell(pid: String) -> void:
 	_of(pid).falls += 1
 
 
 func _of(pid: String) -> Dictionary:
-	return _stats.get_or_add(pid, {"lost": 0.0, "falls": 0})
+	return _stats.get_or_add(pid, {"lost": 0.0, "falls": 0, "earned": 0})
 
 
 ## De 0 a 100: perde pontos com a vida perdida, as quedas e o tempo além do esperado.
@@ -58,11 +63,11 @@ func finish(pid: String, expedition: String) -> void:
 	Trophies.award(pid, won)
 	var coins: int = 0
 	if mode.id != "":
-		coins = _combat.perks.give_coins(pid, float(_rules().coins) * trip.floors * mode.coins, false)
+		coins = _combat.perks.give_coins(pid, float(_rules().coins) * trip.floors * float(_rules().prize[rank]) * mode.coins, false)
 	EventBus.expedition_ranked.emit(pid, expedition, rank)
 	_combat.events.append({"type": "result", "player": pid, "pos": world.actor(pid).position, "amount": 0, "crit": false, "element": "",
 		"name": trip.name, "difficulty": mode.id, "rank": rank, "time": trip.time, "rooms": trip.rooms,
-		"falls": s.falls, "coins": coins, "record": fresh, "trophies": won})
+		"falls": s.falls, "coins": coins, "earned": s.earned, "record": fresh, "trophies": won})
 
 
 static func _rules() -> Dictionary:

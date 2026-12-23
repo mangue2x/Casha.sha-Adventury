@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.244.0 — Sinergias
+## v0.245.0 — Sinergias
 
 - Dez sinergias: duas perks certas dão um efeito a mais. Oxente, Agora Lascou; Parede de Tijolo; Ninguém Me Pega; Sol do Meio-Dia; Tempestade Polar; Cabra da Peste; Bala Perdida; Corte das Trevas; Anjo da Guarda; Café da Manhã dos Campeões.
 - Quando a dupla se fecha, os dois elixires se juntam na tela, com o nome e o efeito. A descoberta fica guardada na ficha, e o bônus acaba com a expedição.
@@ -10,9 +10,22 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Quem tem metade de uma dupla encontra a outra com mais frequência. As chances de raridade não mudam.
 - O cartão da perk mostra a vida e o escudo antes e depois, e avisa quando fecha uma sinergia. A página de perks lista as sinergias ativas e as descobertas.
 - O Passo Fantasma, que nunca aparecia, agora dá 0,4 s sem dano depois da esquiva.
-- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: `test_synergies.gd`, e `tests/captura_sinergia.tscn` tira as fotos.
 - Limitações: a raridade das 86 perks continua a definir. Falta conferir em celular e com dois aparelhos.
+
+## v0.244.0 — Moeda na mão
+
+- O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
+- O resultado da expedição mostra tudo o que você ganhou nela e quanto disso foi prêmio.
+- O prêmio do fim dobrou de base e agora depende da nota: S paga 50% a mais e D paga a metade.
+- Ferraria: a aba Reforçar deixa a arma até +5, com 5% a mais de dano por nível. Custa moedas e minério, e a fusão mantém o reforço.
+- Mercado: a aba Ofertas tem três materiais raros, um de cada, que mudam a cada expedição vencida.
+- Elixires: dá para pagar e trocar os três da votação. O preço sobe a cada troca da mesma expedição.
+- Preços e prêmios ficam em `data/balance.json`. `tests/medir_moedas.tscn` mede quanto cada masmorra rende.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. As fichas antigas continuam valendo.
+- Testes: `test_coins.gd`, e `tests/captura_moedas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.243.0 — O golpe final
 

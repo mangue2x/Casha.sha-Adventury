@@ -39,10 +39,12 @@ static func create(summary: Dictionary) -> ResultPanel:
 		MenuKit.text("Novo recorde!", Rect2(28, 180, 112, 10), window, 8, MenuKit.GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var y := 80
 	for row: Array in [["Tempo", MenuKit.clock(summary.time)], ["Salas", str(summary.rooms)], ["Quedas", str(summary.falls)],
-			["Moedas", "+%d" % summary.coins]]:
+			["Moedas", "+%d" % summary.get("earned", summary.coins)]]:
 		MenuKit.text(row[0], Rect2(168, y, 140, 20), window)
 		MenuKit.text(row[1], Rect2(292, y, 116, 20), window).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 28
+	if int(summary.coins) > 0:
+		MenuKit.text("Prêmio da nota %s: %d" % [summary.rank, summary.coins], Rect2(168, 187, 240, 10), window, 8, MenuKit.GOLD).name = "Premio"
 	var won: Array = summary.get("trophies", [])
 	if not won.is_empty():
 		var names := ", ".join(won.map(func(id: String) -> String: return DataRegistry.get_def("trophies", id).name))

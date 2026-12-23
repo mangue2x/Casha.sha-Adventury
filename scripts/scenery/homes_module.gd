@@ -24,6 +24,7 @@ func setup() -> void:
 	GameSession.register_handler("homes.study", _on_study)
 	GameSession.register_handler("homes.store", _on_store)
 	GameSession.register_handler("homes.buy", _on_buy)
+	GameSession.register_handler("homes.deal", _on_deal)
 	GameSession.register_handler("homes.order", _on_order)
 	GameSession.register_handler("homes.trophy", _on_trophy)
 
@@ -234,6 +235,69 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 	if _alchemy().item_kind(item) == "seals":
 		_alchemy().register(pid, item)
 	return Intent.ok({"item": item, "amount": amount, "coins": price})
+
+
+# --- Ofertas do mercado: três materiais raros, que mudam a cada expedição vencida
+
+
+## Expedições que o jogador já venceu, de todas.
+func trips(player_id: String) -> int:
+	var total := 0
+	for times: Variant in _character().sheet(player_id).get("journal", {}).get("expeditions", {}).values():
+		total += int(times)
+	return total
+
+
+## O que pode entrar na banca. O material da nota S fica só para quem tira S.
+static func deal_pool() -> Array:
+	return DataRegistry.list_defs("materials").filter(func(m: Dictionary) -> bool:
+		return m.available and (m.kind == "refinado" or (m.kind == "chefe" and int(m.tier) <= int(rules().deal_tier))))
+
+
+## O sorteio sai do personagem e da contagem: todos os aparelhos veem o mesmo.
+func deals(player_id: String) -> Array:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("%s:%d" % [player_id, trips(player_id)])
+	var pool := deal_pool()
+	var out: Array = []
+	while out.size() < int(rules().deals) and not pool.is_empty():
+		out.append(pool.pop_at(dice.randi_range(0, pool.size() - 1)))
+	return out
+
+
+static func deal_price(d: Dictionary) -> int:
+	return int(d.price) * int(rules().deal_mult)
+
+
+func deal_taken(player_id: String, item: String) -> bool:
+	var bought: Dictionary = book(player_id).get("deals", {})
+	return int(bought.get("n", -1)) == trips(player_id) and item in bought.get("taken", [])
+
+
+## `n` é a banca que o jogador viu.
+func _on_deal(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid):
+		return Intent.fail("no_character")
+	if not DataRegistry.get_def("places", _world().near_place(pid)).get("deals", false):
+		return Intent.fail("too_far")
+	var item := str(intent.payload.get("item", ""))
+	var seen: Variant = intent.payload.get("n")
+	if typeof(seen) not in [TYPE_INT, TYPE_FLOAT] or int(seen) != trips(pid) or deal_taken(pid, item):
+		return Intent.fail("old_offer")
+	var found := deals(pid).filter(func(d: Dictionary) -> bool: return d.id == item)
+	if found.is_empty():
+		return Intent.fail("not_sold_here")
+	if _alchemy().count(pid, item) >= _alchemy().stack_limit(pid, item):
+		return Intent.fail("full")
+	var price := deal_price(found[0])
+	if not _character().spend_coins(pid, price):
+		return Intent.fail("not_enough_coins")
+	_alchemy().add_item(pid, item, 1)
+	if int(book(pid).get("deals", {}).get("n", -1)) != trips(pid):
+		_write(pid)["deals"] = {"n": trips(pid), "taken": []}
+	_write(pid).deals.taken.append(item)
+	return Intent.ok({"item": item, "amount": 1, "coins": price})
 
 
 ## Entrega a encomenda da vez. `n` é a que o jogador viu: dois toques não

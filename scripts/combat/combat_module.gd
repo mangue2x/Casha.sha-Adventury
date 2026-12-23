@@ -86,6 +86,8 @@ func setup() -> void:
 	GameSession.register_handler("combat.help", _on_help)
 	GameSession.register_handler("combat.choose", func(intent: Dictionary) -> Dictionary:
 		return blessings.vote(intent.player_id, intent.payload.get("option")))
+	GameSession.register_handler("combat.swap_offer", func(intent: Dictionary) -> Dictionary:
+		return blessings.swap(intent.player_id, intent.payload.get("price")))
 	GameSession.register_handler("combat.domain", domain.request)
 	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary:
 		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _powers.use(intent.player_id))

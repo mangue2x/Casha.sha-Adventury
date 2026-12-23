@@ -279,6 +279,7 @@ func give_coins(pid: String, amount: float, from_enemy: bool) -> int:
 	if has(pid, "midas"):
 		whole *= int(num("midas", "coins_mult"))
 	_character().add_coins(pid, whole)
+	_combat.run.earned(pid, whole)
 	return whole
 
 
