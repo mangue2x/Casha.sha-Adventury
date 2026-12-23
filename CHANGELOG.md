@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.231.0 — World Alive, etapa 3: a banda da praça
+
+- Mestre Sanfona, Zé da Zabumba e Chico do Triângulo moram na praça da Vila Inicial, com desenho próprio e instrumento na mão.
+- "Bom Dia, Meu Patrão", forró original. Ele começa baixo a uns sete passos da banda e fica inteiro ao lado do Mestre. A música de base espera e volta de onde parou.
+- Missão "O Fole Perdido", depois de "Bom Dia, Vila": o fole da sanfona sumiu, e Zé e Chico põem a culpa um no outro. Até a pessoa achar o fole, só a zabumba e o triângulo tocam. Em dupla, cada um ouve conforme a própria missão.
+- A banda toca das 7h às 22h, e para na chuva e na tempestade.
+- `PROTOCOL_VERSION` 83: os dois aparelhos precisam da mesma versão. O formato do save não muda, e as vilas continuam com as mesmas árvores e o mesmo bar.
+- Testes: `test_band.gd` e o passeio `tests/banda.tscn`.
+- Limitações: recompensa provisória, de 50 moedas e 90 de experiência. À noite os três ficam parados no lugar. Falta testar em celular e com dois aparelhos.
+
 ## v0.230.0 — World Alive, etapa 3: relógio e clima
 
 - O mundo tem hora. Um dia dura 24 minutos reais e começa às 07h30: a luz passa pela manhã, pelo entardecer e pela noite, e lanternas e fogueiras brilham mais no escuro.

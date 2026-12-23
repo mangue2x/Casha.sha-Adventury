@@ -79,6 +79,7 @@ const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
+var people := {}  # id do morador -> sprite dele no mapa
 var offer_panel: Control = null
 var map_panel: MapPanel = null
 var minimap: Minimap
@@ -232,6 +233,7 @@ func enter_world() -> void:
 	_camera.limit_top = 0
 	add_child(_camera)
 	_camera.make_current()
+	add_child(PlazaBand.create(self))
 	add_child(BarMusic.create(self))
 	_combat.tick(0.0)
 
@@ -2094,14 +2096,16 @@ func _build_objects() -> void:
 		plant.offset = Vector2(0, -4)
 		_objects.add_child(plant)
 		_plants[cell] = plant
+	people.clear()
 	for npc_id: String in _world.map.npcs:
 		var npc := AnimatedSprite2D.new()
+		people[npc_id] = npc
 		if npc_id == _transport.DRIVER:
 			_driver = npc
 			npc.sprite_frames = DriverArt.frames()
 			npc.offset = DriverArt.OFFSET
 		else:
-			npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(npc_id))
+			npc.sprite_frames = CharacterComposer.npc_frames(npc_id)
 			npc.offset = Vector2(0, -6)
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)

@@ -464,4 +464,4 @@ if (require.main === module) {
   require("node:fs").mkdirSync(OUT, { recursive: true });
   const wanted = process.argv.slice(2);
   for (const id of wanted.length ? wanted : Object.keys(SONGS)) save(id, render(SONGS[id]));
-} else module.exports = { PLAY, LEAD, LIFT, SONGS, drumsOf, randomOf, render, hz, SR };
+} else module.exports = { Mix, chordOf, highpass, hit, lowpass, melody, room, voicing, PLAY, LEAD, LIFT, SONGS, drumsOf, randomOf, render, hz, SR };
