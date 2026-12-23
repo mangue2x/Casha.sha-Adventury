@@ -104,7 +104,7 @@ Os desbloqueios ficam no diário do personagem e não mudam o formato do save. Q
 | Ordem das regiões | o GDD diz que a ordem não impede explorar; o pedido bloqueia por progresso | **bloqueio**, com volta livre ao que já abriu |
 | Onde fica o desbloqueio | o GDD salva na campanha; o pedido diz por personagem | **por personagem**; a exploração do mapa continua na campanha |
 | Igarasselva | não está no GDD; veio no pacote e no resumo de 22/12/2026 | **segunda parada**, logo depois da Vila Inicial, sem tirar nenhuma região aprovada |
-| As três torres | o pedido diz para não adicionar de novo; elas estão na vila desde a v0.23.0, a pedido | **ficam como estão**; nada foi removido |
+| As três torres | o pedido diz para não adicionar de novo; elas estavam na vila desde a v0.23.0 | desde a v0.103.0 são **três passagens temáticas** para as ruínas, com os mesmos ids; a missão Bom Dia, Vila continua valendo |
 | Woodlist Old Town | é a vila central no pedido, mas não está na lista de regiões do GDD | entra como centro, sem estrelas e sem chefe, como na prévia de destinos |
 | Distribuição das armas | o texto do pacote fala em 225 armas e 50 até o Mago; o jogo tem 191 já distribuídas | resumo de 22/12/2026: 30 na região inicial, mais 20 em Igarasselva e 175 guardadas. Feito na v0.100.0: 30 e 20 liberadas; das 191 do jogo, 141 reservadas (34 do pacote ainda não existem aqui) |
 | Pets e Primordiais | são dois sistemas de companheiro, e os dois falam em um ativo | ❓ decidir na etapa dos pets: vaga única ou uma para cada |
@@ -159,6 +159,16 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Provisórios, para decidir: pontos das medalhas, moedas, títulos, decorações, moedas dos segredos, itens das frutas e os nomes Lourdes, Tião, Bite e Jurandir.
 - Na dupla, `scenery.room` conta ao anfitrião onde cada um está no cômodo, e o amigo aparece com o pet (v0.98.1).
 - Falta: o salão maior, que espera Woodlist.
+
+### Casas da Vila Inicial (v0.101.0)
+
+- As 12 portas da vila abrem salas; a cozinha da Dona Zefinha e a galeria do Arcade ficam atrás de portas internas. Tudo em `data/rooms.json`: `decor` (piso, parede, móvel, frente, com `anim`), `lights`, `solid` (o pé que barra o passo), `zones` (chão em pedaços) e `items`.
+- Um item `servico` só diz qual tela abre (`scripts/ui/room_services.gd`). As regras ficam em `scripts/scenery/homes_module.gd`.
+- Quem fica na rua continua na rua: Nalva, Zefinha, o ferreiro, Lourdes, Silvestre e Tião não aparecem dentro das salas, para ninguém estar em dois lugares.
+- Os móveis vieram das artes do pacote de interiores, recortados e reduzidos. Paredes, pisos e peças pequenas saem de `python tools/sprites/gen_interiores.py`.
+- Conferir no jogo: `res://tests/interiores.tscn`, com `--pasta` para as fotos e `--servicos` para abrir cada tela.
+- Igarasselva (v0.102.0): terminal, refúgio da Jurema, feira e Arcade com a Sala 01. A feira só vende o que a mata dá (`sells_only`). Os pets aparecem nas peças com `pet`, e o 01 do emblema segue a missão em `glow`.
+- Provisórios, para decidir: preços da mercearia, pedidos do quadro de encomendas e o limite de 999 por pilha no baú.
 
 ## 11. Trilha da mata, masmorra e Mago
 

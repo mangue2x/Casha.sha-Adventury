@@ -210,7 +210,8 @@ func test_charge_levels_and_damage() -> void:
 		p.sure_crit = false
 		check(_send(pid, "combat.charge", {"hold": false}).ok, "não soltou")
 		check_eq(p.charge, -1.0)
-		dealt.append(foe.max_hp - foe.hp)
+		# O Ritual sorteia força e especialidade, então o dano se mede contra a força de cada um.
+		dealt.append((foe.max_hp - foe.hp) / _combat().raw_damage(pid, _combat().weapon(pid)))
 		_leave()
 	check(dealt[0] > 0 and dealt[1] > dealt[0] and dealt[2] > dealt[1], "dano por nível: %s" % [dealt])
 

@@ -17,6 +17,7 @@ const ALBUM := 10
 
 var tab := "Casa"
 var chosen := ""
+var first := ""      # pet que a casa pediu para mostrar
 var page := 0
 var trying := 0.0   # demonstração da habilidade
 
@@ -30,6 +31,8 @@ func _ready() -> void:
 	chosen = _pets.active(_pid)
 	if chosen == "" and not _pets.owned(_pid).is_empty():
 		chosen = _pets.owned(_pid).keys()[0]
+	if first != "":
+		chosen = first
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super()
 

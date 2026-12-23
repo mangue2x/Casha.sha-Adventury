@@ -109,7 +109,7 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 	var map: VillageMap = world.map
 	var area := _quest_area(entry, player_id)
 	var home := str(quest.get("stop", HOME)) if entry.step.get("kind", "") == "viajar" else quest_stop(entry)
-	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar", "apurar"] or entry.step.has("where")
+	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar", "apurar", "sino"] or entry.step.has("where")
 	var here := map.region_id if IslandMap.exists(map.region_id) else HOME
 	# Colher e derrotar bichos comuns também vale perto de casa; o resto é de ônibus.
 	if home != here and (local or here != HOME or area == "masmorra"):
@@ -145,10 +145,26 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 				return _fishing_cells(map)
 			return map.resources.keys().filter(func(cell: Vector2i) -> bool:
 				return map.resources[cell] == step.item and _mod("alchemy").is_grown(cell))
+		"sino":
+			if step.has("spot"):
+				var base: Array = DataRegistry.get_def("spots", step.spot).base
+				return [Vector2i(Vector2(base[0], base[1]) / VillageMap.TILE)]
+			if step.has("place"):
+				return [map.places[step.place]] if map.places.has(step.place) else []
+			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"derrotar":
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"vincular":
 			return _spirit_cells(map, step.species)
+	return []
+
+
+## Quem mora dentro de um lugar é apontado pela porta da rua.
+static func _indoor_cells(map: VillageMap, npc: String) -> Array:
+	for room in DataRegistry.list_defs("rooms"):
+		var place := str(room.get("place", room.id))
+		if map.places.has(place) and room.items.any(func(i: Dictionary) -> bool: return i.get("npc", "") == npc and i.has("talk")):
+			return [map.places[place]]
 	return []
 
 
@@ -176,7 +192,9 @@ static func quest_place(entry: Dictionary) -> String:
 static func _person_cells(map: VillageMap, npc: String) -> Array:
 	if map.npcs.has(npc):
 		return [map.npcs[npc]]
-	return [map.places[BarSite.PLACE]] if DataRegistry.has_def("patrons", npc) and map.places.has(BarSite.PLACE) else []
+	if DataRegistry.has_def("patrons", npc) and map.places.has(BarSite.PLACE):
+		return [map.places[BarSite.PLACE]]
+	return _indoor_cells(map, npc)
 
 
 ## Uma pista está num ponto do chão ou com `at`: uma pessoa ou um lugar.
@@ -199,6 +217,8 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return step.get("area", "vila")
 	if step.kind in ["conversar", "pescar"] or (step.kind == "entregar" and DataRegistry.has_def("fish", step.item)):
 		return "vila"
+	if step.kind == "sino":
+		return step.get("area", "vila")
 	if step.kind == "chegar":
 		return step.area
 	if step.kind == "viajar":  # primeiro as expedições, depois o ônibus

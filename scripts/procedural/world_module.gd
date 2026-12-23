@@ -18,6 +18,8 @@ const SAFE_CHECKPOINT := "vila"
 ## Tempo que o grupo espera, já carregado, por quem ainda não chegou à área.
 const FRIEND_WAIT := 15.0
 ## Saídas que levam a um lugar com outro nome.
+const ACCESS := "acesso"
+const EDITION_KEY := "mapa"  # junto das descobertas: em qual desenho elas foram feitas
 const EXIT_AREAS := {"atalho": "arredores", "retorno": "vila"}
 
 var map: VillageMap = null
@@ -57,6 +59,7 @@ func setup() -> void:
 	GameSession.register_handler("world.dodge", _on_dodge)
 	GameSession.register_handler("world.travel", _on_travel)
 	GameSession.register_handler("world.expedition", _on_expedition)
+	GameSession.register_handler("world.access", _on_access)
 	GameSession.register_handler("world.ready", _on_ready_answer)
 	GameSession.register_handler("world.abandon", _on_abandon)
 	GameSession.register_handler("world.enter", _on_enter)
@@ -82,7 +85,7 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 
 ## Leva todos os jogadores da sessão para a vila, os arredores ou uma
 ## masmorra nova.
-func travel_to(area: String, mode := "") -> void:
+func travel_to(area: String, mode := "", by_ruins := false) -> void:
 	difficulty.choose(mode)
 	store_locations()
 	var region := map.region_id
@@ -91,8 +94,8 @@ func travel_to(area: String, mode := "") -> void:
 	map = _generate(region, area, map_seed)
 	explored = _known_of(region, area)
 	_begin_trip()
-	if from_dungeon and area == "arredores":
-		map.spawn = map.beside_ruins(2.0)
+	if area == "arredores" and (from_dungeon or by_ruins):
+		map.spawn = map.beside_ruins(2.0 if from_dungeon else 1.0)
 	_arrive()
 
 
@@ -232,6 +235,8 @@ func add_actor(player_id: String) -> void:
 	var saved: Dictionary = sheet.get("location", {})
 	if map.area == SAFE_CHECKPOINT and saved.get("region_id", "") == map.region_id and saved.get("checkpoint_id", "") == SAFE_CHECKPOINT:
 		var point := Vector2(float(saved.position[0]), float(saved.position[1]))
+		if map is IslandMap and int(saved.get("map", 1)) < IslandMap.EDITION:
+			point += Vector2(IslandMap.CORE * VillageMap.TILE)
 		if point.is_finite() and _fits(point) and map.reachable_from(map.spawn).has(VillageMap.cell_of(point)):
 			pos = point
 	var stats: Dictionary = _character().stats(player_id)
@@ -313,6 +318,8 @@ func store_locations() -> void:
 		if not sheet.is_empty():
 			var p: Vector2 = _actors[pid].position
 			sheet.location = {"region_id": map.region_id, "position": [p.x, p.y], "checkpoint_id": SAFE_CHECKPOINT}
+			if map is IslandMap:
+				sheet.location["map"] = IslandMap.EDITION
 
 
 func tick(delta: float) -> void:
@@ -360,11 +367,11 @@ func _known_of(region: String, area: String) -> int:
 func explored_pct(region: String) -> int:
 	var sizes := {"vila": VillageMap.VILLAGE_SIZE, "arredores": VillageMap.SIZE}
 	if IslandMap.exists(region):
-		sizes = {"vila": IslandMap.generate(region, 0).size, "arredores": IslandMap.generate_trail(region, 0).size}
+		sizes = {"vila": IslandMap.size_of(region, "vila"), "arredores": IslandMap.size_of(region, "arredores")}
 	var seen := 0
 	var total := 0
 	for area: String in sizes:
-		var parts := ceili(float(sizes[area].x) / MapDiscovery.SECTOR) * ceili(float(sizes[area].y) / MapDiscovery.SECTOR)
+		var parts := MapDiscovery.parts_of(sizes[area])
 		total += parts
 		for i in parts:
 			seen += (_known_of(region, area) >> i) & 1
@@ -385,6 +392,18 @@ func load_discoveries(regions: Variant) -> void:
 		for area: String in saved:
 			if typeof(saved[area]) in [TYPE_INT, TYPE_FLOAT]:
 				_known[region][area] = int(saved[area])
+		_widen(region)
+
+
+## Campanhas de antes do mapa ampliado conheciam só o núcleo da vila de ilha. Ele
+## continua conhecido, no lugar novo, e o resto fica por descobrir.
+func _widen(region: String) -> void:
+	if not IslandMap.exists(region):
+		return
+	var known: Dictionary = _known[region]
+	if known.get("vila", 0) != 0 and int(known.get(EDITION_KEY, 1)) < IslandMap.EDITION:
+		known.vila = MapDiscovery.parts_in(IslandMap.size_of(region, "vila"), Rect2i(IslandMap.CORE, IslandMap.CORE_SIZE))
+	known[EDITION_KEY] = IslandMap.EDITION
 
 
 ## Copia as descobertas para a campanha antes de salvar.
@@ -393,6 +412,8 @@ func store_discoveries(regions: Dictionary) -> void:
 		if not regions.get(region) is Dictionary:
 			regions[region] = {}
 		regions[region]["explored"] = _known[region].duplicate()
+		if IslandMap.exists(region):
+			regions[region].explored[EDITION_KEY] = IslandMap.EDITION
 
 
 func is_near_npc(player_id: String, npc_id: String) -> bool:
@@ -603,6 +624,22 @@ func _on_ready_answer(intent: Dictionary) -> Dictionary:
 		return Intent.fail("not_in_world")
 	var error := difficulty.answer(intent.player_id, intent.payload.get("id"), intent.payload.get("yes"))
 	return Intent.ok() if error == "" else Intent.fail(error)
+
+
+## Acesso temático da vila: leva o grupo até a entrada das ruínas, onde a escolha
+## da expedição continua igual. O de campo after só abre para quem já venceu.
+func _on_access(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if _actors[intent.player_id].frozen:
+		return Intent.fail("down")
+	var place := DataRegistry.get_def("places", near_place(intent.player_id))
+	if place.get("kind", "") != ACCESS or place.expedition != intent.payload.get("id"):
+		return Intent.fail("too_far")
+	if place.get("after", false) and ModuleRegistry.get_module("quests").expeditions_done(intent.player_id, place.expedition) == 0:
+		return Intent.fail("not_conquered")
+	travel_to("arredores", "", true)
+	return Intent.ok({"area": map.area, "id": place.expedition})
 
 
 ## Encerra a expedição pelo menu. Vale a regra da saída das ruínas: o grupo sai
