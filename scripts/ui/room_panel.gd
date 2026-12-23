@@ -124,6 +124,7 @@ func refresh() -> void:
 	_known = _progress()
 	_text(room.name, Rect2(16, 12, 460, 20), _page, 16, GOLD)
 	_button("Sair", Rect2(530, 6, 94, 28), leave)
+	_purse(Vector2(372, 11))
 	var wall := _icon(load(room.art), Rect2(CORNER, Vector2(304, 140) * ZOOM))
 	wall.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_stage = Node2D.new()

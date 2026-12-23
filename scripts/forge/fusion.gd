@@ -206,6 +206,8 @@ func _transform(player_id: String, job: Dictionary, result: Dictionary) -> Dicti
 		"name": job.name, "rarity": job.rarity, "element": job.element, "skills": job.skills, "rank": result.rank,
 		"quality": result.quality, "damage": numbers.damage, "durability": numbers.durability, "max_durability": numbers.durability,
 		"mastery": 0, "look": {"cor": "cor_" + str(job.element)} if job.element != "" else {}, "maker": job.maker, "maker_id": job.smith, "made_at": int(Time.get_unix_time_from_system())}
+	if SmithTrade.plus_of(base) > 0:
+		w["plus"] = SmithTrade.plus_of(base)  # o reforço pago não se perde
 	owned[owned.find(base)] = w
 	var slots: Array = _forge._character().sheet(player_id).equipment.weapons
 	if base.instance_id in slots:

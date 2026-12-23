@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.246.0 — World Alive, etapa 4: os 13 amigos
+## v0.247.0 — World Alive, etapa 4: os 13 amigos
 
 - Pedro, Nicolau, Zé, Tavares, Diego, Henryco, Heitor, Rafael, Nicolas Sousa, Rômulo, Júlio, Augusto e Anthony, o Tururu, vivem no Salão da Casha, no lugar dos oito viajantes.
 - Cada um passeia perto do seu canto, vira para quem chega, tem três falas e um gesto só dele: Pedro ouve o fone, Tavares ajeita os óculos, Nicolas Sousa faz embaixadinha, Anthony confere o relógio.
@@ -12,7 +12,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_lobby_friends.gd` (3).
 - Limitações: eles ainda não sentam, não conversam entre si e não brincam com os pets.
 
-## v0.245.0 — World Alive, etapa 4: as alas do Salão da Casha
+## v0.246.0 — World Alive, etapa 4: as alas do Salão da Casha
 
 - Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
 - Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
@@ -22,15 +22,29 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
 - Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
 
-## v0.244.0 — World Alive, etapa 3: interações do cenário
+## v0.245.0 — World Alive, etapa 3: interações do cenário
 
 - Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
 - Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
 - Os poços da Vila Inicial e de Igarasselva dizem outras coisas à noite e na chuva. O monumento da praça e a placa do portão, à noite.
 - Com isso, a etapa 3 está completa: relógio, clima, iluminação, banda da praça, rotinas e interações.
-- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
 - Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
+
+## v0.244.0 — Moeda na mão
+
+- O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
+- O resultado da expedição mostra tudo o que você ganhou nela e quanto disso foi prêmio.
+- O prêmio do fim dobrou de base e agora depende da nota: S paga 50% a mais e D paga a metade.
+- Ferraria: a aba Reforçar deixa a arma até +5, com 5% a mais de dano por nível. Custa moedas e minério, e a fusão mantém o reforço.
+- Mercado: a aba Ofertas tem três materiais raros, um de cada, que mudam a cada expedição vencida.
+- Elixires: dá para pagar e trocar os três da votação. O preço sobe a cada troca da mesma expedição.
+- Preços e prêmios ficam em `data/balance.json`. `tests/medir_moedas.tscn` mede quanto cada masmorra rende.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. As fichas antigas continuam valendo.
+- Testes: `test_coins.gd`, e `tests/captura_moedas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.243.0 — O golpe final
 
 - O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.

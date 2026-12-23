@@ -280,7 +280,7 @@ func test_store_asks_before_spending() -> void:
 	panel.press(row)
 	panel.press(row)
 	check_eq([_mod("alchemy").count(pid, "cuscuz"), int(_mod("character").sheet(pid).progression.coins)], [2, 70])
-	check_eq(panel.tabs.keys(), ["Comprar", "Vender", "Serviços"])
+	check_eq(panel.tabs.keys(), ["Comprar", "Vender", "Ofertas", "Serviços"])
 	panel.free()
 
 

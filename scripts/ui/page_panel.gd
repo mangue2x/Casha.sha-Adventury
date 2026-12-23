@@ -89,6 +89,11 @@ func _button(text: String, rect: Rect2, action: Callable, selected := false) -> 
 	return b
 
 
+## Saldo do jogador. Sem `tail`, o ganho ou gasto só muda a cor do número.
+func _purse(at: Vector2, tail := true) -> void:
+	_page.add_child(CoinPurse.create(at, tail))
+
+
 func _icon(texture: Texture2D, rect: Rect2, parent: Control = _page) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = texture
