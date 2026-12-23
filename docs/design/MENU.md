@@ -12,6 +12,16 @@ e salva; a cena só troca de lugar quando recebe `leave(kind)`.
 | `scripts/ui/settings_panel.gd` | Página de configurações |
 | `scripts/core/settings.gd` | Autoload `Settings`: valores aceitos, padrão e gravação |
 
+## Salvar
+
+"Salvar jogo" chama `SaveModule.save_now()` e mostra a resposta no alto do menu. O mesmo módulo
+grava sozinho a cada `AUTOSAVE` segundos em quem é anfitrião ou joga sozinho.
+
+## Botões e ícones
+
+- `ButtonFeel` (autoload) cuida do mouse e do aperto de todo `BaseButton` e `TouchScreenButton`.
+- Ícone novo: uma função em `tools/sprites/gen_menu.py` e o nome, na mesma ordem, em `MenuKit.ICONS`.
+
 ## Saídas
 
 | Lugar | Opções |

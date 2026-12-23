@@ -2,6 +2,22 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.165.0 — Salvar jogo, botões que respondem e ícones
+
+- "Salvar jogo" no menu, na campanha sozinha e na sala por Wi-Fi. O menu avisa se salvou. Na sala, quem grava é o aparelho do anfitrião, inclusive o personagem do amigo.
+- O jogo também salva sozinho a cada minuto. Antes, moedas, itens e armas pegos entre um acontecimento e outro se perdiam se o jogo fechasse de repente.
+- Salvar no meio da masmorra guarda o personagem, não a expedição: a volta é pela vila.
+- Todos os botões clareiam sob o mouse e respondem ao aperto, inclusive os de toque da exploração. Vale também para botões de telas novas (autoload `ButtonFeel`).
+- Configurações com um ícone em cada categoria e em cada opção. Missões em caixas, cada uma com o seu ícone. Encerrar o jogo ganhou ícone próprio.
+- Correção: na lista de teclas, a última linha ficava por baixo do aviso.
+- O formato do save e a rede não mudam.
+
+## v0.164.1 — Menu menor
+
+- A janela do menu encolheu e o escurecimento caiu pela metade, então o jogo aparece em volta. Vale também para as confirmações e para a aventura interrompida.
+- Nomes mais curtos para caber: Continuar, Ficha, Habilidades, Abandonar, Sair do mundo, Tela inicial e Fechar jogo. A confirmação continua explicando cada saída.
+- Os dados, os saves e a rede não mudam.
+
 ## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
 
 - Domínio do Taroba, para quem tem o poder Hexu no nível 10. A sala vira um cofre de obsidiana, e as caixas viram jarros com caveiras, que continuam quebrando.
