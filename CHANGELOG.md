@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.244.0 — Voltar ao jogo e o mesmo analógico em todo lugar
+## v0.245.0 — Voltar ao jogo e o mesmo analógico em todo lugar
 
 - Sair do jogo e voltar não trava mais. O sistema avisa a saída num momento em que o jogo não consegue montar telas: a pausa ficava marcada como aberta sem aparecer, e segurava todos os comandos.
 - Na volta aparece "Jogo pausado", com Continuar, Configurações e Voltar ao menu. Uma tela que já estava aberta continua onde estava. No meio de uma troca de mapa, a pausa espera a troca terminar.
@@ -15,6 +15,19 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` e formato do save não mudam.
 - Testes: `tests/segundo_plano.tscn`, com toques simulados e 20 saídas seguidas; `-- --toque` mostra no computador os controles do celular.
 - Limitações: falta conferir em Android e iPhone de verdade, e a reconexão depois de muito tempo fora da partida em dupla.
+
+## v0.244.0 — Moeda na mão
+
+- O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
+- O resultado da expedição mostra tudo o que você ganhou nela e quanto disso foi prêmio.
+- O prêmio do fim dobrou de base e agora depende da nota: S paga 50% a mais e D paga a metade.
+- Ferraria: a aba Reforçar deixa a arma até +5, com 5% a mais de dano por nível. Custa moedas e minério, e a fusão mantém o reforço.
+- Mercado: a aba Ofertas tem três materiais raros, um de cada, que mudam a cada expedição vencida.
+- Elixires: dá para pagar e trocar os três da votação. O preço sobe a cada troca da mesma expedição.
+- Preços e prêmios ficam em `data/balance.json`. `tests/medir_moedas.tscn` mede quanto cada masmorra rende.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. As fichas antigas continuam valendo.
+- Testes: `test_coins.gd`, e `tests/captura_moedas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.243.0 — O golpe final
 
