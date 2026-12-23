@@ -9,6 +9,8 @@ echo == Testes unitarios
 "%GODOT%" --headless --path . res://tests/test_runner.tscn || exit /b 1
 echo == Teste de fumaca da cena de integracao
 "%GODOT%" --headless --path . -- --smoke || exit /b 1
+echo == Abertura do jogo
+"%GODOT%" --headless --path . -- --ate-o-titulo || exit /b 1
 echo == Trocas de tela
 REM O roteiro cria campanhas: usa uma pasta de saves separada.
 setlocal

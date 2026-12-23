@@ -7,7 +7,7 @@ func _open() -> OpeningScreen:
 	var screen: OpeningScreen = (load("res://scenes/menus/carregando.tscn") as PackedScene).instantiate()
 	Transitions.add_child(screen)
 	screen.set_process(false)
-	ResourceLoader.load_threaded_get(LoadingJobs.LOBBY)  # sair no meio da carga enche a saída de erros
+	ResourceLoader.load_threaded_get(OpeningScreen.TITLE)  # sair no meio da carga enche a saída de erros
 	return screen
 
 
@@ -16,6 +16,14 @@ func test_game_opens_on_this_screen() -> void:
 	check(OpeningScreen.BOOT_COLOR.is_equal_approx(ProjectSettings.get_setting("application/boot_splash/bg_color")), "cor da imagem parada")
 	var still: Texture2D = load(ProjectSettings.get_setting("application/boot_splash/image"))
 	check_eq(still.get_size(), OpeningScreen.BOOT_IMAGE)
+
+
+func test_modules_start_only_once() -> void:
+	check_eq(OpeningScreen.TITLE, LoadingJobs.LOBBY)
+	check(ModuleRegistry.started, "os módulos não começaram")
+	var before: int = ModuleRegistry.report().size()
+	ModuleRegistry.start()
+	check_eq(ModuleRegistry.report().size(), before)
 
 
 func test_waits_for_the_title_and_the_animation() -> void:

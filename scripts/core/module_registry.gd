@@ -25,12 +25,25 @@ const MANIFEST := [
 	"res://scripts/save/save_module.gd",
 ]
 
+## Os módulos já estão prontos. Fora da abertura do jogo, é sempre true.
+var started := false
+## A tela de abertura liga isto antes do _ready: ela carrega os scripts em segundo
+## plano, com a animação andando, e chama start(). Sem isso a janela fica parada.
+var waits := false
 var _modules: Dictionary = {}  # id -> GameModule
 var _order: Array[String] = []
 var _errors: PackedStringArray = []
 
 
 func _ready() -> void:
+	if not waits:
+		start()
+
+
+func start() -> void:
+	if started:
+		return
+	started = true
 	_load_all()
 	_setup_in_order()
 	EventBus.modules_ready.emit(report())

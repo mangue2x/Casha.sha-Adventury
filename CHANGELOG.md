@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.190.0 — O letreiro desde o primeiro instante
+
+- O letreiro "Casha.sha Adventury" aparece junto com a janela, na imagem parada do Godot, e ondula como bandeira na abertura. O caranguejo pula e bate nele.
+- A animação começa bem antes: 1,1 s depois de abrir, no lugar de 3,4 s, medidos no PC. Os módulos do jogo agora carregam em segundo plano, com a tela já se mexendo.
+- `ModuleRegistry.start()` monta os módulos. Só a tela de abertura adia essa chamada; testes e cenas abertas direto pelo editor continuam iguais.
+- Correção: o teste de fumaça esperava 18 módulos, e a v0.181.0 tem 20. Agora ele conta pela lista.
+- `-- --ate-o-titulo` abre o jogo, espera o título e fecha. O `tools/check` usa isso.
+- `PROTOCOL_VERSION` e o formato do save não mudam. Falta conferir em celular.
+
 ## v0.181.0 — Missões e rumores do Bora Bora
 
 - Quatro missões secundárias, contadas pelos frequentadores do salão:
