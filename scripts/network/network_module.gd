@@ -130,6 +130,7 @@ func close(reason := "") -> void:
 	if was_client:
 		_character().unload_all()
 		_world().apply_area({})
+		_combat().net_clear()  # o que o anfitrião mandou não fica com quem saiu
 	_set_state(State.OFF)
 
 

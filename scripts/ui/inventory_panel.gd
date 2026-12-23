@@ -28,6 +28,7 @@ const MOD_TEXT := {
 
 var tab := "selos"
 var slot := 0
+var food_page := 0
 ## Receita em edição; só vale depois de preparar.
 var primary := ""
 var secondary := ""
@@ -394,15 +395,29 @@ func _draw_fish() -> void:
 
 func _draw_foods() -> void:
 	var y := 50
-	for f in DataRegistry.list_defs("foods"):
+	# Primeiro o que está na bolsa.
+	var all := DataRegistry.list_defs("foods")
+	var have := all.filter(func(f: Dictionary) -> bool: return _alchemy.count(_pid, f.id) > 0)
+	all = have + all.filter(func(f: Dictionary) -> bool: return f not in have)
+	var pages := ceili(all.size() / 5.0)
+	food_page = clampi(food_page, 0, pages - 1)
+	for f in all.slice(food_page * 5, food_page * 5 + 5):
 		var amount: int = _alchemy.count(_pid, f.id)
 		_icon(_alchemy.item_icon(f.id), Rect2(24, y, 40, 40)).modulate = Color.WHITE if amount > 0 else Color(0.35, 0.35, 0.4)
 		_text("%s x%d" % [f.name, amount], Rect2(80, y, 380, 18), _page)
 		_text(food_text(f), Rect2(80, y + 22, 420, 22), _page, 8)
 		_button("Comer", Rect2(520, y + 2, 104, 36), eat.bind(f.id)).disabled = amount == 0
 		y += 52
-	_text(message if message != "" else "Cozinhe no fogareiro da cabana do pescador. Uma comida faz efeito por vez.",
-		Rect2(20, 324, 600, 16), _page, 8, GOLD)
+	_text(message if message != "" else "Cozinhe no fogareiro, ou compre no mercado.",
+		Rect2(20, 324, 400, 16), _page, 8, GOLD)
+	_button("Antes", Rect2(430, 314, 64, 34), turn_foods.bind(-1)).disabled = food_page == 0
+	_text("%d/%d" % [food_page + 1, pages], Rect2(504, 324, 40, 14), _page, 8)
+	_button("Mais", Rect2(548, 314, 64, 34), turn_foods.bind(1)).disabled = food_page == pages - 1
+
+
+func turn_foods(step: int) -> void:
+	food_page += step
+	refresh()
 
 
 ## Só os materiais que o jogador tem.
@@ -422,7 +437,9 @@ func _draw_materials() -> void:
 
 
 static func food_text(food: Dictionary) -> String:
-	var parts := PackedStringArray(["Cura %d%%" % int(food.heal_pct)])
+	var parts := PackedStringArray()
+	if int(food.heal_pct) > 0:
+		parts.append("Cura %d%%" % int(food.heal_pct))
 	for key: String in food.mods:
 		parts.append(MOD_TEXT[key] % float(food.mods[key]))
 	return "%s por %d s" % ["  ".join(parts), int(food.duration_s)]

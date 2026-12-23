@@ -55,7 +55,11 @@ vilas: `tests/unit/test_routines.gd` confere. Só vale na Vila Inicial.
 - O anfitrião envia `sky` com a hora e o clima ao entrar, a cada 15 minutos do
   mundo e quando o clima muda. O amigo conta o tempo entre um envio e outro.
 - A luz não passa de `darkest`, para os avisos de perigo no chão continuarem visíveis.
-- A masmorra e o interior das casas não têm luz do dia nem chuva na tela.
+- A masmorra e o interior das casas não têm luz do dia nem chuva na tela. A exceção é o
+  cômodo com `windows` em `data/rooms.json`: `scripts/ui/room_sky.gd` pinta a hora, a chuva,
+  a neblina e o raio nas janelas. `open`, de 0 a 1, é quanto do som da rua entra.
+- No Bora Bora a madrugada vai das 23h às 5h (`LATE`, em `scripts/bora/patrons_module.gd`):
+  menos gente, luz baixa e músicas mais tristes.
 - Em Configurações: Iluminação desliga a luz do dia, Partículas desliga a chuva,
   Clarões na tela desliga o clarão do raio, e Ambiente é o volume da chuva e do trovão.
 

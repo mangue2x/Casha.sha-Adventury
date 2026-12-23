@@ -2,19 +2,20 @@
   "schema_version": 1,
   "category": "music_tracks",
   "owner_agent": 9,
-  "note": "gain_db iguala o volume das faixas (todas soam perto de -22,4 LUFS). base: a pessoa pode escolher a faixa como música de base, na ordem do arquivo. bar: toca no Bora Bora. Origem e licença em docs/AUDIO.md.",
+  "note": "gain_db iguala o volume das faixas (todas soam perto de -22,4 LUFS). base: a pessoa pode escolher a faixa como música de base, na ordem do arquivo. bar: toca no Bora Bora. late: é das que tocam lá de madrugada. quest: só toca para quem terminou a missão. Origem e licença em docs/AUDIO.md.",
   "entries": [
     {"id": "coracao", "name": "Coração de Aventureiro", "text": "Tema de aventura", "file": "res://assets/audio/musica/coracao.ogg", "gain_db": -10.6, "bpm": 144, "base": true},
     {"id": "xote", "name": "Cantaroladas de um bebo", "text": "Versão xote", "file": "res://assets/audio/musica/xote.ogg", "gain_db": -8.0, "bpm": 120, "base": true},
     {"id": "brega", "name": "Cantaroladas de um bebo", "text": "Versão brega", "file": "res://assets/audio/musica/brega.ogg", "gain_db": -8.1, "bpm": 96, "base": true},
     {"id": "rock", "name": "Punho de Aço", "text": "Expedições", "file": "res://assets/audio/musica/rock.ogg", "gain_db": -8.9, "bpm": 120, "base": false},
     {"id": "baque", "name": "Baque da Fera", "text": "Chefes", "file": "res://assets/audio/musica/baque.ogg", "gain_db": -8.6, "bpm": 180, "base": false},
-    {"id": "saudade_de_mainha", "name": "Saudade de Mainha", "text": "Sanfona e violão", "file": "res://assets/audio/musica/bares/saudade_de_mainha.ogg", "gain_db": -4.6, "bpm": 74, "base": false, "bar": true},
-    {"id": "ela_foi_embora", "name": "Ela Foi Embora", "text": "Bolero de guitarra", "file": "res://assets/audio/musica/bares/ela_foi_embora.ogg", "gain_db": -4.2, "bpm": 88, "base": false, "bar": true},
-    {"id": "ultimo_romantico", "name": "O Último Romântico de Piratobas", "text": "Balada de sax", "file": "res://assets/audio/musica/bares/ultimo_romantico.ogg", "gain_db": -4.5, "bpm": 70, "base": false, "bar": true},
+    {"id": "saudade_de_mainha", "name": "Saudade de Mainha", "text": "Sanfona e violão", "file": "res://assets/audio/musica/bares/saudade_de_mainha.ogg", "gain_db": -4.6, "bpm": 74, "base": false, "bar": true, "late": true},
+    {"id": "ela_foi_embora", "name": "Ela Foi Embora", "text": "Bolero de guitarra", "file": "res://assets/audio/musica/bares/ela_foi_embora.ogg", "gain_db": -4.2, "bpm": 88, "base": false, "bar": true, "late": true},
+    {"id": "ultimo_romantico", "name": "O Último Romântico de Piratobas", "text": "Balada de sax", "file": "res://assets/audio/musica/bares/ultimo_romantico.ogg", "gain_db": -4.5, "bpm": 70, "base": false, "bar": true, "late": true},
     {"id": "coracao_parcelado", "name": "Coração Parcelado em Doze Vezes", "text": "Brega de teclado", "file": "res://assets/audio/musica/bares/coracao_parcelado.ogg", "gain_db": -4.5, "bpm": 94, "base": false, "bar": true},
     {"id": "gaia_interdimensional", "name": "Gaia Interdimensional", "text": "Brega espacial", "file": "res://assets/audio/musica/bares/gaia_interdimensional.ogg", "gain_db": -4.4, "bpm": 82, "base": false, "bar": true},
     {"id": "bom_dia_patrao", "name": "Bom Dia, Meu Patrão", "text": "Forró da praça", "file": "res://assets/audio/musica/praca/bom_dia_patrao.ogg", "gain_db": -5.5, "bpm": 184, "base": false},
-    {"id": "bom_dia_sem_fole", "name": "Bom Dia, Meu Patrão", "text": "Zabumba e triângulo", "file": "res://assets/audio/musica/praca/bom_dia_sem_fole.ogg", "gain_db": -5.5, "bpm": 184, "base": false}
+    {"id": "bom_dia_sem_fole", "name": "Bom Dia, Meu Patrão", "text": "Zabumba e triângulo", "file": "res://assets/audio/musica/praca/bom_dia_sem_fole.ogg", "gain_db": -5.5, "bpm": 184, "base": false},
+    {"id": "musica_dela", "name": "A Música que Ela Gostava", "text": "Toada de sanfona", "file": "res://assets/audio/musica/bares/musica_dela.ogg", "gain_db": -4.5, "bpm": 78, "base": false, "bar": true, "late": true, "quest": "musica_dela"}
   ]
 }

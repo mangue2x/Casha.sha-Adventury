@@ -2,7 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.233.0 — World Alive, etapa 3: interações do cenário
+## v0.244.0 — World Alive, etapa 4: as alas do Salão da Casha
+
+- Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
+- Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
+- Ala da memória: sala de troféus, exposição de armas lendárias, quadro de conquistas, biblioteca de descobertas e um pedestal para cada um dos nove Primordiais. O que falta aparece apagado.
+- Quando o outro jogador entra na sala, ele chega pelo portal, com clarão e som, e espera no salão até o anfitrião atravessar.
+- As alas ficam em `data/lobby_wings.json`. Treinar não muda a ficha, e o formato do save não muda.
+- Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
+- Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
+
+## v0.243.0 — World Alive, etapa 3: interações do cenário
 
 - Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
 - Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
@@ -11,6 +21,38 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 93: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
 - Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
+
+## v0.242.0 — A barra do chefe
+
+- Na luta contra chefe ou subchefe, a vida dele aparece numa barra enorme no alto da tela, com o nome em letra grande. Ela vai do canto esquerdo até a ilha das bebidas: num celular comprido, três vezes mais larga que a anterior.
+- A cor acompanha a vida que resta, um terço para cada: amarela, laranja e vermelha. Dois riscos marcam onde a cor muda, e a vida perdida escorre em branco.
+- A barra ocupa o lugar do nome do jogador e do lugar, que voltam quando o chefe cai. Botões, bebidas, corações e minimapa ficam onde estavam.
+- Vale para todos os chefes e para quem joga na sala de um amigo. `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `test_expeditions.gd`, e `tests/captura_chefe.tscn` tira as fotos.
+
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.241.0 — Madrugada no Bora Bora e A Música que Ela Gostava
+
+- Das 23h às 5h o salão muda. A luz baixa e só fica quem não tem para quem voltar: Ednaldo, Valdir e Betinho na vila natal, Biu e Wellington em Igarasselva. Os outros se despedem, saem pela porta um por vez e voltam de manhã. Quem espera notícia de uma missão sua fica acordado.
+- De madrugada a máquina toca só as músicas mais tristes, e a turma que ficou tem conversas próprias.
+- As janelas mostram a hora e o clima: anoitece, chove, a neblina encosta e o raio clareia. O som da chuva entra mais no salão da mata, que não tem vidro. Os frequentadores comentam a chuva.
+- Missão "A Música que Ela Gostava", com Betinho, depois de "Passagem Só de Ida e Volta": junte quatro folhas de partitura, duas na vila e duas em Igarasselva, e leve ao Mestre Sanfona. Ele só toca com a sanfona inteira.
+- Sexta música do bar, instrumental, composta em `tools/audio/bares.cjs`. Ela entra na máquina de quem terminou a missão; em dupla, o progresso é de cada um.
+- Dados: `late`, `exit`, `bye` e `late_hello` em `patrons.json`, `when` em `patron_chats.json`, `windows`, `open`, `late` e `rain_lines` em `rooms.json`, `late` e `quest` em `music_tracks.json`, e `after` nas testemunhas de `npcs.json`.
+- `PROTOCOL_VERSION` 92: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: cinco em `test_patrons.gd` e dois em `test_sofrencia.gd`; `tests/captura_noite.tscn` tira as fotos.
+- Limitações: falta testar em celular e com dois aparelhos.
+
+## v0.240.0 — Todo mundo do mesmo tamanho
+
+- Os 32 moradores do jogo e o José Delivery agora têm o tamanho e as proporções do personagem do jogador: quadro de 16x16, cabeça maior que o corpo e contorno escuro.
+- Redesenhados: os onze fregueses dos salões do Bora Bora (com as 16 animações de cada um), Ronaldo, Cleitinho, José Delivery com a moto e Seu Silvestre. Os outros já seguiam o padrão.
+- Cadeiras e mesas do salão diminuíram para combinar. Balões de fala e de pensamento desceram junto com as cabeças.
+- Ronaldo e Cleitinho usam a folha comum dos moradores e se mexem atrás do balcão. Os retratos grandes da loja continuam os mesmos.
+- Arte em `tools/sprites/moradores.gd` e `tools/sprites/salao_bora.gd`. `test_npc_size.gd` reprova morador fora do tamanho.
+- Inimigos, chefes, animais e a mãe do domínio da Criança não mudam. O protocolo de rede e o formato do save também não.
+- Ainda não foi testado em celular.
 
 ## v0.232.0 — World Alive, etapa 3: rotinas dos moradores
 
@@ -43,6 +85,55 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 82: os dois aparelhos precisam da mesma versão. O formato do save não muda, e campanhas antigas começam às 07h30.
 - Testes: `test_sky.gd` e o passeio `tests/ceu.tscn`.
 - Limitações: os moradores ainda não têm rotina, e nada no combate ou na pesca muda com a hora. Com o minimapa desligado, a hora não aparece. Falta testar em celular e com dois aparelhos.
+
+## v0.221.0 — Flash Negro
+
+- Soltar a carga na hora certa, com arma corpo a corpo, dá o Flash Negro: o dobro do dano do golpe carregado, com raios pretos e vermelhos no impacto, som próprio e uma pausa maior.
+- A hora certa vai de 1,05 a 1,3 segundo de carga. O anel do herói fica preto e vermelho enquanto ela dura.
+- A criatura atingida fica 2 segundos com a defesa menor (recebe 30% a mais de dano), mais lenta e sem atacar. O golpe que ela preparava é cortado. Nos chefes vale igual, e o tempo deles sem atacar tem um ajuste à parte (`flash_boss_s`).
+- Ao acertar, o herói recupera metade do Alcoolismo máximo e zera a espera da habilidade da arma, da técnica, do poder de raça e do domínio. A barra do domínio não enche. Acertar várias criaturas não multiplica o prêmio, e errar o golpe não dá nada.
+- Tudo se ajusta em `data/balance.json`, na entrada `golpes` (`flash_*`).
+- Conserto: o número, o som e as faíscas do golpe carregado não apareciam, porque o golpe saía entre dois quadros.
+- `PROTOCOL_VERSION` 91: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_black_flash.gd`, e `tests/captura_flash.tscn` tira os quadros do GIF.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.220.0 — Salas maiores
+
+- As salas das masmorras cresceram em área útil: pequenas 25%, comuns 60%, grandes 90%, elite 100%, subchefe 110% e chefe 140%. O número de inimigos continua o mesmo; o espaço a mais tem colunas, blocos, caixas e chão livre.
+- Vinte e dois formatos: quadrado, comprido, fundo, em L, em T, em cruz, com colunas, com corredores, com blocos e arenas abertas. Ficam em `data/room_shapes.json`.
+- Câmera de masmorra: olha um pouco para a frente do herói e para os inimigos, mostra a sala em vez da parede e se afasta de leve contra subchefes e chefes.
+- Setas na borda mostram inimigos da sala e aliados fora da tela. O desenho muda junto com a cor: aliado tem um quadrado, e caído tem uma cruz.
+- A caixa fica transparente quando alguém passa atrás dela, e o minimapa mostra o formato de cada sala.
+- Vilas, ilhas e arredores não mudam: as masmorras têm a sua própria versão de gerador (`DungeonMap.ROOMS_VERSION`).
+- Quem chega aos arredores bem em cima da porta do Bora Bora volta a ouvir a música do lugar, e não a do bar.
+- `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+
+## v0.214.0 — Inferno Baiano, o julgamento
+
+- O domínio do Taroba foi refeito. A cada 10 segundos cai uma espada em cada inimigo, com um pentagrama e a espada avisando 1 segundo antes. Aos 60 segundos vem a Sentença Final: uma espada colossal que atinge a sala inteira.
+- Inimigo comum ou elite que fica com pouca vida depois da espada é executado. Subchefes e chefes não.
+- Fogo, mãos e demônios têm força própria para comuns, elites, subchefes e chefes. Quem as mãos seguram não anda nem ataca. A tabela está em `docs/design/DOMINIOS.md`.
+- No fim do domínio, os inimigos convertidos explodem e ferem quem estiver perto. Se o dono perde a disputa, viram cinzas.
+- Visual novo: o Hexu infernal com asas, armadura e a própria espada, e a sala com lava, fogo negro, correntes, fumaça e pentagrama.
+- A Espada do Inferno bate 25% mais forte que a arma que ela substitui, com no mínimo 5 de dano.
+- Correção: sem a transformação do Hexu, a Espada do Inferno sumia da mão e dava erro desde o visual novo das armas. Agora ela tem a folha de golpes dela.
+- Correção: quem saía da sala de um amigo ficava com o domínio dele ativo.
+- `PROTOCOL_VERSION` 84: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_inferno.gd`, e `tests/inferno_rede.tscn` joga o domínio inteiro em um ou dois processos.
+- Limitações: raio da explosão provisório. O roteiro em dois processos passou antes da junção com a v0.213.0 e não foi repetido depois. Falta testar em celular e com dois aparelhos.
+
+## v0.213.0 — O comércio da vila
+
+- Estufa do alquimista: uma prateleira com cinco selos do Bora Bora, um para cada uso: Ypióca (cura), Matuta (escudo), São João da Barra (velocidade), Gregório (força) e Devassa (elemento na arma). Cada um vem com três cargas, pelo preço do catálogo, e entra no álbum. As essências também estão à venda.
+- Mercado: cuscuz, manga, banana e pinha, além das essências e do ferro. A aba Serviços amplia a bolsa três vezes: 150, 250 e 400 de cada item.
+- Oficina do pescador: vara básica, reforçada e encantada, isca comum e especial. A melhor vara da bolsa é usada sozinha, e cada lançamento gasta uma isca, a especial primeiro. A missão do Pescador continua dando a vara básica de graça.
+- Provador: chapéus, roupas e acessórios custam moedas e ficam na campanha. O que o personagem já usa continua dele. Cores, cabelo e detalhes são de graça.
+- Balcões: retrato e nome de quem atende, raridade do item e um segundo toque para confirmar a compra. O anfitrião confere tudo.
+- Preços em `data/foods.json`, `data/tools.json` e `data/balance.json` (`alquimia.bag_steps` e `provador`). Quais selos o alquimista vende fica em `data/places.json`.
+- `PROTOCOL_VERSION` 83: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `inventory.bag` e `wardrobe` são opcionais.
+- Arte provisória dos itens novos, em `tools/sprites/gen_vila.py`. O alquimista não tem estoque limitado, como têm os vendedores do bar.
+- Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.211.0 — Eu Vou Contar Pra Minha Mãe
 

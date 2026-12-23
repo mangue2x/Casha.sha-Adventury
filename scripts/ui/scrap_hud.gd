@@ -55,12 +55,12 @@ func activate() -> void:
 		_toast.call("Ative numa sala de masmorra com inimigos.")
 
 
-func refresh(shown: bool, dungeon: bool, camera: Camera2D) -> void:
+func refresh(shown: bool, dungeon: bool, camera: Camera2D, zoom := 2.0) -> void:
 	var d = _combat.domain
 	var info: Dictionary = d.players.get(_pid, {})
 	_domain_button.visible = shown and dungeon and not info.is_empty() and not _combat.player(_pid).get("down", true)
 	_domain_title.visible = shown and (d.intro > 0 or d.clash > 0)
-	camera.zoom = Vector2.ONE * (2.0 + (0.18 * sin(d.intro * PI / 2.0) if d.intro > 0 else 0.0))
+	camera.zoom = Vector2.ONE * (zoom + (0.18 * sin(d.intro * PI / 2.0) if d.intro > 0 else 0.0))
 	if _domain_title.visible:
 		var own: String = d.kind(d.owner)
 		# A fala fica embaixo do personagem, para não cobrir a espada.

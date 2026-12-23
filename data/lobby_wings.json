@@ -16,19 +16,19 @@
       {"kind": "mesa", "name": "Mesa de espera", "art": "res://assets/interiores/mesa_cha.png", "at": [250, 250], "solid": [40, 12]}
     ]},
     {"id": "memoria", "name": "Ala da memória", "door": [382, 48], "tint": "b9a8e0", "pieces": [
-      {"kind": "trofeus", "name": "Sala de troféus", "art": "res://assets/interiores/prateleira_trofeus.png", "at": [60, 146], "solid": [50, 14]},
+      {"kind": "trofeus", "name": "Sala de troféus", "art": "res://assets/interiores/prateleira_trofeus.png", "at": [60, 172], "solid": [50, 14]},
       {"kind": "biblioteca", "name": "Biblioteca de descobertas", "art": "res://assets/interiores/estante.png", "at": [136, 130], "solid": [66, 14]},
       {"kind": "armas", "name": "Exposição de armas lendárias", "art": "res://assets/interiores/vitrine.png", "at": [320, 132], "solid": [264, 16]},
       {"kind": "conquistas", "name": "Quadro de conquistas", "art": "res://assets/interiores/mural.png", "at": [526, 112], "solid": [80, 10]},
-      {"kind": "primordial", "species": "brask", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [64, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "glacim", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [128, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "mossu", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [192, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "noxu", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [256, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "zipp", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [320, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "bluum", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [384, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "rokk", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [448, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "lumii", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [512, 226], "solid": [28, 10]},
-      {"kind": "primordial", "species": "voryx", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [576, 226], "solid": [28, 10]}
+      {"kind": "primordial", "species": "brask", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [64, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "glacim", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [128, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "mossu", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [192, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "noxu", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [256, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "zipp", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [320, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "bluum", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [384, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "rokk", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [448, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "lumii", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [512, 250], "solid": [28, 10]},
+      {"kind": "primordial", "species": "voryx", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [576, 250], "solid": [28, 10]}
     ]}
   ]
 }

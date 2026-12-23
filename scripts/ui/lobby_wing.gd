@@ -5,8 +5,10 @@ extends RefCounted
 ## boneco de treino, os pets soltos e o que a ficha já conquistou. Nada disto muda
 ## a ficha nem passa pela rede.
 
-const START := Vector2(320, 286)
-const EXIT := Vector2(320, 318)
+const START := Vector2(320, 270)
+const EXIT := Vector2(320, 306)
+const DOOR := "res://assets/interiores/porta_interna.png"
+const MAT := "res://assets/interiores/tapete_sol.png"
 const DOOR_REACH := 24.0
 const BODY := 7.0        # meia largura de quem anda
 const SCALE := 2.0
@@ -34,6 +36,16 @@ var _last := -10.0
 var _ready_at := 0.0
 var _struck := {}        # boneco -> quando levou o golpe
 var _shown := {}         # peça -> o que está à mostra
+
+
+## Os desenhos já abertos: textura solta no meio do _draw sai em branco.
+static var _art := {}
+
+
+static func art_of(path: String) -> Texture2D:
+	if not _art.has(path):
+		_art[path] = load(path)
+	return _art[path]
 
 
 static func open(wing: String) -> LobbyWing:
@@ -165,7 +177,7 @@ func tick(delta: float) -> void:
 
 
 static func draw_doors(on: CanvasItem) -> void:
-	var art: Texture2D = load("res://assets/interiores/porta_interna.png")
+	var art := art_of(DOOR)
 	for d in DataRegistry.list_defs("lobby_wings"):
 		on.draw_texture(art, door_of(d) - Vector2(art.get_width() / 2.0, art.get_height()))
 
@@ -173,11 +185,8 @@ static func draw_doors(on: CanvasItem) -> void:
 ## Peças atrás do jogador (`front` falso) ou na frente dele.
 func draw(on: CanvasItem, player_y: float, front: bool) -> void:
 	if not front:
-		for spot: Array in def.get("rugs", []):
-			var rug: Texture2D = load(spot[0])
-			on.draw_texture_rect(rug, Rect2(Vector2(spot[1], spot[2]) - rug.get_size(), rug.get_size() * SCALE), false)
-		var art: Texture2D = load("res://assets/interiores/porta_interna.png")
-		on.draw_texture_rect(art, Rect2(EXIT + Vector2(-24, 2), Vector2(48, 40)), false, Color(0.5, 0.45, 0.6))
+		var mat := art_of(MAT)
+		on.draw_texture(mat, EXIT - mat.get_size() / 2.0)
 	var all: Array = def.pieces.map(func(p: Dictionary) -> Array: return [float(p.at[1]), _draw_piece.bind(on, p)])
 	for p: Dictionary in pets:
 		all.append([p.at.y, _draw_pet.bind(on, p)])
@@ -192,7 +201,7 @@ func draw(on: CanvasItem, player_y: float, front: bool) -> void:
 
 
 func _draw_piece(on: CanvasItem, p: Dictionary) -> void:
-	var art: Texture2D = load(p.art)
+	var art := art_of(p.art)
 	var frames := int(p.get("frames", 1))
 	var size := Vector2(art.get_width() / float(frames), art.get_height())
 	var frame := 0
@@ -211,7 +220,7 @@ func _draw_piece(on: CanvasItem, p: Dictionary) -> void:
 		"primordial":
 			var bonded: bool = not ModuleRegistry.get_module("companions").bonded(_pid, p.species).is_empty()
 			var step := int(_time * 6.0) % 4 if bonded else 0
-			on.draw_texture_rect_region(load("res://assets/primordiais/%s.png" % p.species),
+			on.draw_texture_rect_region(art_of("res://assets/primordiais/%s.png" % p.species),
 				Rect2(at(p) + Vector2(-16, -62 + (sin(_time * 2.0 + p.at[0]) * 2.0 if bonded else 0.0)), Vector2(32, 32)),
 				Rect2(step * 16, 0, 16, 16), Color.WHITE if bonded else DARK)
 

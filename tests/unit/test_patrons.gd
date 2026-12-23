@@ -310,3 +310,124 @@ func test_each_home_village_has_its_own_view() -> void:
 		check_eq(local.size(), 1, "conversas de " + region)
 	check_eq(seen.size(), 3)
 	_finish()
+
+
+## Põe o relógio nesta hora do primeiro dia que faz este clima na região atual.
+func _set_sky(hour: float, weather := "sol") -> void:
+	var sky := _mod("sky")
+	var world_seed := int(_mod("save").campaign.get("seed", 0))
+	for day in range(1, 400):
+		var minutes := day * 1440.0 + hour * 60.0
+		if sky.weather_at(world_seed, _mod("world").map.region_id, int(minutes / float(sky.rules().block))) == weather:
+			sky._book()["minutes"] = minutes
+			break
+	check_eq(sky.weather(), weather)
+
+
+func _reset_sky() -> void:
+	_mod("sky")._book().erase("minutes")
+
+
+func _live(seconds: float) -> void:
+	for i in int(seconds / STEP):
+		_mod("patrons").tick(STEP)
+
+
+## De madrugada, os dois salões ficam só com quem não tem para quem voltar.
+func test_few_stay_after_eleven() -> void:
+	var pid := _customer()
+	var patrons := _mod("patrons")
+	_set_sky(2.0)
+	_enter(pid, Vector2(200, 126))
+	patrons.tick(STEP)
+	var left: Array = patrons.present(HALL)
+	left.sort()
+	check_eq(left, ["betinho", "seu_ednaldo", "valdir"])
+	check_eq(patrons.net_state().who.size(), 3, "mandou quem já foi para casa")
+	check(not _mod("scenery").beside(pid, "gilvan"), "dá para falar com quem não está")
+	for chat_id: String in patrons.chats():
+		for said: Array in DataRegistry.get_def("patron_chats", chat_id).lines:
+			check(said[0] in left, "%s chama quem foi embora" % chat_id)
+	check("hora_da_verdade" in patrons.chats(), "sem conversa de madrugada")
+	var songs := BarMusic.songs()
+	check(songs.size() == 3 and "coracao_parcelado" not in songs, "música animada de madrugada")
+	_live(120.0)
+	check_eq(patrons.present(HALL).size(), 3, "alguém voltou antes da hora")
+	_reset_sky()
+	_finish()
+	check_eq(BarMusic.songs().size(), 5)
+
+
+## Com gente no salão, cada um se despede, sai pela porta e volta de manhã.
+func test_they_say_goodbye_and_come_back() -> void:
+	var pid := _customer()
+	var patrons := _mod("patrons")
+	_set_sky(22.0)
+	_enter(pid, Vector2(200, 126))
+	_live(5.0)
+	check_eq(patrons.present(HALL).size(), 7)
+	_set_sky(23.5)
+	var byes := {}
+	var up := 0
+	for i in 2400:
+		patrons.tick(STEP)
+		if not patrons.line.is_empty():
+			byes[patrons.line.text] = true
+		up = maxi(up, patrons.present(HALL).filter(func(npc: String) -> bool: return not patrons.is_seated(npc)).size())
+	check_eq(patrons.present(HALL).size(), 3, "ainda tem gente demais")
+	check_eq(up, 1, "saíram todos de uma vez")
+	for npc: String in ["jailson", "robson", "dona_creuza", "gilvan"]:
+		check(byes.has(DataRegistry.get_def("patrons", npc).bye), npc + " saiu sem se despedir")
+	_set_sky(6.0)
+	_live(120.0)
+	check_eq(patrons.present(HALL).size(), 7, "não voltaram de manhã")
+	for npc: String in patrons.who:
+		check(patrons.is_seated(npc) or patrons.who[npc].at.distance_to(patrons.seat_of(npc)) > 1.0, npc + " parado fora da cadeira")
+	_reset_sky()
+	_finish()
+
+
+## Quem espera notícia de uma missão não vai dormir.
+func test_a_giver_waits_for_news() -> void:
+	var pid := _customer()
+	var patrons := _mod("patrons")
+	_mod("quests")._quests_of(pid)["gaia_interdimensional"] = {"step": 0, "count": {}, "done": false}
+	_set_sky(2.0)
+	_enter(pid)
+	patrons.tick(STEP)
+	check("jailson" in patrons.present(HALL), "Jailson foi dormir com a missão em aberto")
+	check("gilvan" not in patrons.present(HALL), "Gilvan ficou sem ter motivo")
+	_reset_sky()
+	_finish()
+
+
+## Quem já foi para casa some também na tela do amigo.
+func test_friends_see_who_left() -> void:
+	var pid := _customer()
+	var patrons := _mod("patrons")
+	_set_sky(2.0)
+	_enter(pid)
+	patrons.tick(STEP)
+	var sent: Dictionary = bytes_to_var(var_to_bytes(patrons.net_state()))
+	patrons.clear()
+	check_eq(patrons.present(HALL).size(), 7)
+	patrons.net_apply(sent)
+	check_eq(patrons.present(HALL).size(), 3)
+	_reset_sky()
+	_finish()
+
+
+func test_rain_gives_them_a_subject() -> void:
+	var pid := _wild_customer()
+	var patrons := _mod("patrons")
+	_set_sky(13.0)
+	_room(pid, BarSite.PLACE)
+	_room(pid, WILD, Vector2(200, 126))
+	patrons.tick(STEP)
+	check("rio_subindo" not in patrons.chats(), "falou de chuva com sol")
+	_set_sky(13.0, "chuva")
+	patrons.tick(STEP)
+	check("rio_subindo" in patrons.chats(), "ninguém comentou a chuva")
+	check("sereno_do_rio" not in patrons.chats(), "conversa de madrugada à tarde")
+	_reset_sky()
+	_finish()

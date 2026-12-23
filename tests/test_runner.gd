@@ -46,6 +46,7 @@ func _ready() -> void:
 			continue
 		var suite: TestCase = instance
 		GameSession._last_seq.clear()  # cada suíte numera os pedidos do zero, em qualquer ordem
+		ModuleRegistry.get_module("world").leave()  # um mapa deixado aberto por outra suíte não vale nesta
 		for m in suite.get_method_list():
 			var name: String = m.name
 			if not name.begins_with("test_"):
@@ -59,6 +60,7 @@ func _ready() -> void:
 			var loose := Node.get_orphan_node_ids()
 			var started := Time.get_ticks_msec()
 			await suite.call(name)  # um teste que espera quadros termina antes do próximo
+			ModuleRegistry.get_module("scenery").clear()  # quem ficou num cômodo não levaria dano no próximo
 			print("%s %s (%d ms)" % ["PASS" if suite.failures.size() == before else "FAIL", suite.current, Time.get_ticks_msec() - started])
 			for id: int in Node.get_orphan_node_ids():
 				if id not in loose:

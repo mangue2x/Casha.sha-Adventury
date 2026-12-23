@@ -17,7 +17,7 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
-	"moto": "res://assets/bora_bora/npcs/32/jose_delivery.png",
+	"moto": "res://assets/bora_bora/npcs/moto.png",
 	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
@@ -118,6 +118,8 @@ var _boss_bar: BossBar
 var _boss_speech := BossSpeech.new()
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
+var _room_camera := RoomCamera.new()
+var _pointers := RoomPointers.new()
 var _portals: Array[Sprite2D] = []
 var _drawn_exits := 0
 var _animated: Array[Array] = []  # [Sprite2D, quadros, quadros por segundo]
@@ -1621,7 +1623,7 @@ func _send_charge(down: bool, delta: float) -> void:
 	elif not down and _charging:
 		_charging = false
 		_charge_ask = 0.0
-		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": _is_busy()})
+		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": _is_busy(), "held": float(_combat.player(_pid).get("charge", -1.0))})
 
 
 ## Segurar J, o botão ou o clique numa criatura repete o ataque. No modo manual,
@@ -1764,7 +1766,9 @@ func _draw_player() -> void:
 	var a: Dictionary = _world.actor(_pid)
 	if a.is_empty():
 		return
-	_camera.position = a.position if _tour == null else _tour.camera.floor()
+	_room_camera.follow(_world.map as DungeonMap, a, _combat.enemies, get_process_delta_time(), get_viewport_rect().size)
+	_camera.position = (a.position + _room_camera.offset).round() if _tour == null else _tour.camera.floor()
+	_pointers.refresh(_camera, _pid, _tour == null)
 	if _player.is_outdated():
 		_player.remove()
 		_player = PlayerView.create(_pid, _objects)
@@ -1819,6 +1823,13 @@ func _blink_headlight(rider: Sprite2D) -> void:
 		blink.tween_interval(0.25)
 
 
+## Alguém atrás de uma caixa: ela fica meio transparente.
+func _someone_behind(crate: Vector2) -> bool:
+	var hides := func(pos: Vector2) -> bool: return absf(pos.x - crate.x) < 13.0 and crate.y - pos.y > 2.0 and crate.y - pos.y < 20.0
+	return _world.player_ids().any(func(pid: String) -> bool: return hides.call(_world.actor(pid).position)) \
+		or _combat.enemies.values().any(func(e: Dictionary) -> bool: return e.state != _combat.State.DEFEATED and hides.call(e.pos))
+
+
 func _draw_features() -> void:
 	if _expedition() != null and _found_rooms() != _found:
 		_ground.free()
@@ -1830,6 +1841,7 @@ func _draw_features() -> void:
 		var hits := int(dungeon.crates.get(cell, 0)) if dungeon != null else 0
 		_crates[cell].visible = hits > 0
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
+		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
 		_crates[cell].texture = _inferno_view.crate_art(cell, CRATE)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
@@ -2393,6 +2405,7 @@ func _build_hud() -> void:
 	_hint.offset_top = -28
 	_hint.offset_bottom = -8
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN  # duas linhas sobem
+	_hud.add_child(_pointers)
 	_hud.add_child(_touch)
 	_action = _touch_button("toque_ataque", "attack", "Atacar")
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
@@ -2487,7 +2500,7 @@ func _bar(art: String, pos: Vector2) -> TextureProgressBar:
 
 
 func _draw_hud() -> void:
-	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera)
+	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom)
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
@@ -2496,6 +2509,7 @@ func _draw_hud() -> void:
 	var boss := {} if _is_busy() else BossBar.pick(_combat, _world.actor(_pid).get("position", Vector2.ZERO))
 	_boss_speech.refresh(boss, get_process_delta_time())
 	_boss_bar.refresh(boss, get_process_delta_time())
+	_info.visible = boss.is_empty()  # a barra do chefe fica no lugar do nome
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
@@ -2678,7 +2692,6 @@ func _layout_touch() -> void:
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
 	_domain_hud.layout(view, margin)
-	_boss_bar.position = Vector2(roundf(minf((view.x - BossBar.WIDTH) / 2.0, view.x - margin.z - 280 - BossBar.WIDTH)), margin.y + 52)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
 	var corner := view - Vector2(margin.z, margin.w)
 	var k: float = Settings.value("button_size")
@@ -2703,6 +2716,7 @@ func _layout_touch() -> void:
 	_drinks_pad.scale = Vector2.ONE
 	_drinks_pad.position = shore + Vector2(_drinks.size.x - 21, 7)
 	_drinks.position = shore - _drinks_pad.position
+	_boss_bar.place(Vector2(margin.x + 8, margin.y + 6), shore.x - 8)
 	for i in _potion_buttons.size():
 		_potion_buttons[i].visible = i in picked
 		_potion_buttons[i].position = shore + Vector2(6 + picked.find(i) * 34, 3)

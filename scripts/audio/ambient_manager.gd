@@ -13,6 +13,7 @@ var _clock := 0.0
 var _duck := 0.0
 var _duck_to := 0.0
 var _inside := false
+var _open := 0.0  # quanto da rua entra no cômodo: 0 fechado, 1 a céu aberto
 var _asleep := false
 var _wall := AudioEffectLowPassFilter.new()
 
@@ -53,7 +54,9 @@ func look() -> void:
 	if Transitions.busy or world == null:
 		return
 	var pid := GameSession.local_player_id
-	_inside = world.map != null and ModuleRegistry.get_module("scenery").inside.has(pid)
+	var rooms: Dictionary = ModuleRegistry.get_module("scenery").inside
+	_inside = world.map != null and rooms.has(pid)
+	_open = float(DataRegistry.get_def("rooms", rooms[pid].room).get("open", 0.0)) if _inside else 0.0
 	if world.map == null:
 		wanted = {} if scene is OpeningScreen else place("salao" if scene != null and scene.get("lobby") == true else "titulo")
 	else:
@@ -115,14 +118,14 @@ static func water_level(map: VillageMap, from: Vector2) -> float:
 func advance(delta: float) -> void:
 	_duck = move_toward(_duck, _duck_to, delta * 12.0)
 	AudioServer.set_bus_effect_enabled(AudioServer.get_bus_index(BUS), 0, _inside)
-	_wall.cutoff_hz = float(rules().indoors_hz)
+	_wall.cutoff_hz = float(rules().indoors_hz) * pow(20000.0 / float(rules().indoors_hz), _open)
 	for id: String in wanted:
 		if not _voices.has(id) and wanted[id] > 0.0:
 			_voices[id] = {"player": _new_player(id), "level": 0.0}
 	for id: String in _voices.keys():
 		var voice: Dictionary = _voices[id]
 		var player: AudioStreamPlayer = voice.player
-		var goal := float(wanted.get(id, 0.0)) * (float(rules().indoors) if _inside else 1.0)
+		var goal := float(wanted.get(id, 0.0)) * (lerpf(float(rules().indoors), 1.0, _open) if _inside else 1.0)
 		voice.level = move_toward(voice.level, goal, delta / float(rules().fade))
 		if voice.level <= 0.0 and goal <= 0.0:
 			_voices.erase(id)

@@ -224,7 +224,7 @@ func _place() -> void:
 			animal.pose(1, _time)
 	_speech.visible = _driver.visible
 	_speech.size = _speech.get_minimum_size()
-	_speech.position = (_driver.position + Vector2(-_speech.size.x / 2.0, -66)).clamp(Vector2(8, 8), size - _speech.size - Vector2(8, 8)).floor()
+	_speech.position = (_driver.position + Vector2(-_speech.size.x / 2.0, -48)).clamp(Vector2(8, 8), size - _speech.size - Vector2(8, 8)).floor()
 	_title.visible = leaving
 	_title.size = Vector2(size.x, 34)
 	_title.position = Vector2(0, 34)

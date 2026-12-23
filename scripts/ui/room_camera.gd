@@ -1,0 +1,54 @@
+class_name RoomCamera
+extends RefCounted
+## Módulo 09 — câmera das masmorras: olha um pouco para onde o herói vai, mostra
+## mais da sala fechada do que da parede e se afasta de leve nos chefes. Fora da
+## masmorra, o herói fica no centro, como sempre.
+
+const BASE_ZOOM := 2.0
+const BOSS_ZOOM := 1.8
+const AHEAD := 16.0          # pixels na direção em que ele olha
+const TO_FOES := 0.18        # parte do caminho até o meio dos inimigos
+const TO_FOES_MAX := 26.0
+const WALL := 40.0           # quanto da parede em volta da sala ainda aparece
+const SPEED := 3.0
+const SIDES := {"up": Vector2.UP, "down": Vector2.DOWN, "left": Vector2.LEFT, "right": Vector2.RIGHT}
+
+var offset := Vector2.ZERO   # em relação ao herói
+var zoom := BASE_ZOOM
+
+
+func follow(map: DungeonMap, me: Dictionary, enemies: Dictionary, dt: float, screen: Vector2) -> void:
+	var goal := Vector2.ZERO
+	var far := BASE_ZOOM
+	if map != null and not me.is_empty():
+		goal = SIDES.get(me.get("facing", ""), Vector2.ZERO) * AHEAD
+		for room in map.rooms:
+			if room.closed and room.rect.has_point(VillageMap.cell_of(me.position)):
+				if room.kind in ["chefe", "subchefe"]:
+					far = BOSS_ZOOM
+				goal = _in_room(room, me.position, goal + _to_foes(room, me.position, enemies), screen / far)
+				break
+	var step := 1.0 - exp(-SPEED * dt)
+	offset = offset.lerp(goal, step) if map != null else Vector2.ZERO
+	zoom = lerpf(zoom, far, step) if absf(zoom - far) > 0.004 else far
+
+
+func _to_foes(room: Dictionary, from: Vector2, enemies: Dictionary) -> Vector2:
+	var middle := Vector2.ZERO
+	var count := 0
+	for eid: String in room.enemies:
+		if enemies.has(eid) and enemies[eid].hp > 0:
+			middle += enemies[eid].pos
+			count += 1
+	return Vector2.ZERO if count == 0 else ((middle / count - from) * TO_FOES).limit_length(TO_FOES_MAX)
+
+
+## Prende a tela à sala. Se a sala cabe inteira, a câmera só tende para o meio.
+func _in_room(room: Dictionary, from: Vector2, wish: Vector2, view: Vector2) -> Vector2:
+	var area := Rect2(Vector2(room.rect.position) * VillageMap.TILE, Vector2(room.rect.size) * VillageMap.TILE).grow(WALL)
+	var spot := from + wish
+	for axis in 2:
+		var low := area.position[axis] + view[axis] / 2.0
+		var high := area.end[axis] - view[axis] / 2.0
+		spot[axis] = clampf(spot[axis], low, high) if low <= high else lerpf(spot[axis], area.get_center()[axis], 0.5)
+	return spot - from

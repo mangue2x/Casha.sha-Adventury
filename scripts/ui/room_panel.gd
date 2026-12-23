@@ -145,6 +145,8 @@ func refresh() -> void:
 		_stage.add_child(spot)
 		Glow.add(spot, Vector2.ZERO, Color(l[2]), float(l[3]))
 		_lights.append(spot.get_child(0))
+	if room.has("windows"):
+		_stage.add_child(RoomSky.create(room))
 	_player = _body(_pid)
 	_pet = _pet_of(_pid, me)
 	_hint = SpeechBox.dress(_text("", Rect2(16, 323, 0, 0), _page, 16))
@@ -257,6 +259,14 @@ func _piece(item: Dictionary) -> Node2D:
 		_stage.add_child(who)
 		who.play("deitado" if item.has("bed") else "idle_down")
 		return who
+	if item.kind == "vendedor":
+		var keeper := AnimatedSprite2D.new()
+		keeper.sprite_frames = CharacterComposer.npc_frames(item.seller)
+		keeper.offset = PlayerView.OFFSET - Vector2(0, item.get("raise", 0))  # o degrau atrás do balcão
+		keeper.position = at
+		_stage.add_child(keeper)
+		keeper.play("idle_down")
+		return keeper
 	if item.kind == "fregues":
 		return _patron(item)
 	if item.kind == "conversa":  # desenhado como freguês, mas fica no lugar
@@ -309,15 +319,15 @@ func _patron(item: Dictionary) -> AnimatedSprite2D:
 	var body := AnimatedSprite2D.new()
 	body.sprite_frames = Patrons.frames(item.npc)
 	body.offset = Patrons.OFFSET
-	body.position = _patrons.place_of(item.npc)
+	body.position = _patrons.who[item.npc].at
 	_stage.add_child(body)
 	var thought := Sprite2D.new()
 	thought.name = "Pensamento"
 	thought.texture = load(Patrons.ART + "pensamentos.png")
 	thought.hframes = 6
 	thought.vframes = Patrons.THOUGHTS.size()
-	thought.position = Vector2(8, -34)
-	thought.z_index = 1
+	thought.position = Vector2(8, -23)
+	thought.z_index = 3  # à frente da sombra da madrugada
 	body.add_child(thought)
 	return body
 
@@ -665,13 +675,18 @@ func near_piece() -> Dictionary:
 	var best := {}
 	var reach := REACH
 	for p in _pieces:
-		if p.item.kind == "movel":
+		if p.item.kind == "movel" or _is_gone(p):
 			continue
 		var distance := me.distance_to(_inside(_at(p)))
 		if distance <= reach:
 			best = p
 			reach = distance
 	return best
+
+
+## Freguês que já foi para casa: não dá para falar nem tocar.
+func _is_gone(p: Dictionary) -> bool:
+	return p.item.kind == "fregues" and _patrons.who[p.item.npc].gone
 
 
 ## Onde a peça está. Freguês passeia.
@@ -691,7 +706,7 @@ func _gui_input(event: InputEvent) -> void:
 	_goal = _inside(point)
 	_tapped = {}
 	for p in _pieces:
-		if p.item.kind == "movel":
+		if p.item.kind == "movel" or _is_gone(p):
 			continue
 		var at := _at(p)
 		var half := Vector2(17, 44)
@@ -830,6 +845,10 @@ func _glow_plates() -> void:
 func _act_patron(p: Dictionary, delta: float) -> void:
 	var body: AnimatedSprite2D = p.sprite
 	var w: Dictionary = _patrons.who[p.item.npc]
+	body.visible = not w.gone
+	if w.gone:
+		body.position = w.at
+		return
 	body.position = w.at if body.position.distance_to(w.at) > 24.0 else body.position.move_toward(w.at, 48.0 * delta)
 	body.flip_h = w.flip
 	if p.get("anim", "") != w.anim:
@@ -857,7 +876,7 @@ func _draw_balloon() -> void:
 		_balloon.size = Vector2.ZERO
 	for p in _pieces:
 		if p.item.get("npc", "") == said.npc:
-			var head: Vector2 = CORNER + (p.sprite.position + Vector2(0, -30)) * ZOOM
+			var head: Vector2 = CORNER + (p.sprite.position + Vector2(0, -18)) * ZOOM
 			SpeechBox.fit(_balloon, head.x, head.y)
 			_balloon.position.x = clampf(_balloon.position.x, 2.0, SCREEN.x - _balloon.size.x - 2.0)
 			_balloon.position.y = maxf(_balloon.position.y, 2.0)
@@ -921,7 +940,7 @@ func travel(stop: String) -> void:
 
 
 func _next_line(piece: Dictionary) -> void:
-	var lines: Array = piece.item.lines
+	var lines: Array = piece.item.rain_lines if piece.item.has("rain_lines") and _patrons.is_raining() else piece.item.lines
 	say(lines[piece.says % lines.size()])
 	piece.says += 1
 
