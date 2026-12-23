@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.250.0 — Cada coisa no seu lugar
+
+- Casas, lojas, igreja e terminais: 93 móveis e quadros diminuíram para a medida do personagem, que cabe em 16x16.
+- Nenhum móvel de chão se atravessa mais, e os moradores e fregueses também seguram quem anda. Tocar num lugar atrás de um móvel dá a volta nele.
+- Vila Inicial: as entradas das masmorras foram para as pontas. Fumaça fica no canto nordeste, Fios a leste e Gosma no canto sudoeste, cada uma com estrada.
+- Portais, baús, fontes e a moto do José Delivery são sólidos: o personagem para na frente e usa pelo botão. Quem já estava em cima de um deles consegue sair.
+- Salão: o portal e as estações ficaram sólidos, e quem passa por trás de uma estação some atrás dela.
+- As fichas antigas continuam valendo. Quem foi salvo onde agora tem uma parede acorda na entrada da vila.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão.
+- Arte: `tools/sprites/encolher_interiores.gd` guarda a largura de cada móvel.
+- Testes: `test_homes.gd`, `test_village.gd`, `test_dungeon.gd` e `test_abertura.gd`. As fotos saem de `tests/interiores.tscn -- --solidos` e `tests/captura_colisoes.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.249.0 — Ateliê: roupa casual
 
 - Aba Casual com 319 peças: camisas de times, marcas e casuais, calças, calçados, cabelos, barbas, óculos, chapéus, acessórios e tons de pele. Fica no ritual (em Criar), na estação Personagem do salão (botão Roupas) e no provador e no espelho da vila.

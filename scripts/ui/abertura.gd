@@ -46,6 +46,9 @@ const PORTAL_POS := Vector2(320, 75)
 const GUEST_POS := Vector2(320, 178)  # onde o outro jogador espera
 const FLASH_S := 0.5   # o clarão do portal
 const ARRIVE_S := 2.0  # do clarão até parar
+const PORTAL_BASE := Rect2(286, 48, 68, 56)  # o que o portal ocupa: só o botão atravessa
+const STATION_BASE := Rect2(-20, -2, 40, 24)  # em volta do meio da estação
+const FEET := Rect2(-8, 10, 16, 4)            # os pés, em volta do meio do personagem
 const ART := "res://assets/ui/abertura/"
 var lobby := false
 var player_pos := Vector2(320, 280)
@@ -938,10 +941,12 @@ func _process(delta: float) -> void:
 			else:
 				facing = 0 if dir.y > 0 else 1
 			var next := (player_pos + dir.normalized() * 85 * delta).clamp(Vector2(40, 54), Vector2(600, 316))
-			if not _is_blocked(next):
-				if wing != null:
-					wing.seat = {}
-				player_pos = next
+			for step: Vector2 in [next, Vector2(next.x, player_pos.y), Vector2(player_pos.x, next.y)]:
+				if step != player_pos and not _is_blocked(step):  # encostado, desliza
+					if wing != null:
+						wing.seat = {}
+					player_pos = step
+					break
 		if Input.is_action_just_pressed("attack") and nearby().get("id", "") == "boneco":
 			interact()
 		var target := nearby()
@@ -961,9 +966,10 @@ func _process(delta: float) -> void:
 func _is_blocked(point: Vector2) -> bool:
 	if wing != null:
 		return wing.blocked(point)
-	# Quem já está encostado sempre pode se afastar.
-	return STATIONS.any(func(s: Dictionary) -> bool: return point.distance_to(s.pos) < 20) \
-		or (friends.blocks(point) and not friends.blocks(player_pos))
+	var feet := Rect2(point + FEET.position, FEET.size)
+	return feet.intersects(PORTAL_BASE) \
+		or STATIONS.any(func(s: Dictionary) -> bool: return feet.intersects(Rect2(s.pos + STATION_BASE.position, STATION_BASE.size))) \
+		or (friends.blocks(point) and not friends.blocks(player_pos))  # encostado num amigo, dá para se afastar
 
 
 ## Quem está na sala trocou de roupa no Ateliê.
@@ -1173,13 +1179,20 @@ func _draw() -> void:
 	var pf := int(elapsed * 6) % 4
 	draw_texture_rect_region(PORTAL, Rect2(PORTAL_POS - Vector2(36, 36), Vector2(72,72)),
 		Rect2(pf * 48, 0, 48, 48))
-	for s in STATIONS:
-		draw_texture_rect(s.tex, Rect2(s.pos - Vector2(24,24), Vector2(48,48)), false)
+	_draw_stations(false)
 	friends.draw(self, player_pos.y, false, FONT)
 	_draw_guest(false)
 	_draw_hero()
+	_draw_stations(true)
 	friends.draw(self, player_pos.y, true, FONT)
 	_draw_guest(true)
+
+
+## Quem passa por trás de uma estação fica escondido por ela.
+func _draw_stations(in_front: bool) -> void:
+	for s in STATIONS:
+		if (s.pos.y + STATION_BASE.end.y > player_pos.y + FEET.end.y) == in_front:
+			draw_texture_rect(s.tex, Rect2(s.pos - Vector2(24, 24), Vector2(48, 48)), false)
 
 
 func _draw_hero() -> void:

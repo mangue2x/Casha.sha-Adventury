@@ -95,8 +95,8 @@ func test_old_position_never_traps_the_player() -> void:
 	var pid := _enter()
 	var character := ModuleRegistry.get_module("character")
 	var seen: Dictionary = _world().map.reachable_from(VillageMap.SPAWN_CELL)
-	for x in range(0, 48, 3):
-		for y in range(0, 32, 3):
+	for x in range(0, VillageMap.VILLAGE_SIZE.x, 2):
+		for y in range(0, VillageMap.VILLAGE_SIZE.y, 2):
 			var p := VillageMap.center_of(Vector2i(x, y))
 			character.sheet(pid).location = {"region_id": "ardor", "position": [p.x, p.y], "checkpoint_id": "vila"}
 			_world().add_actor(pid)
@@ -281,3 +281,51 @@ func test_tile_masks() -> void:
 
 func _speech_box(style: StyleBox) -> bool:
 	return style is SpeechStyle
+
+
+## As entradas das masmorras ficam nas pontas da vila, cada uma num canto.
+func test_dungeon_doors_are_at_the_edges() -> void:
+	var m := VillageMap.generate("ardor", 3)
+	var doors: Array[Vector2i] = []
+	for place: Dictionary in VillageMap.places_of("ardor").filter(func(p: Dictionary) -> bool: return p.kind == "acesso"):
+		var door: Vector2i = m.places[place.id]
+		var gap := mini(mini(door.x, m.size.x - 1 - door.x), mini(door.y, m.size.y - 1 - door.y))
+		check(gap <= 6, "%s longe da borda: %s" % [place.id, door])
+		check(m.paths.has(door), "sem estrada até " + str(place.id))
+		for other in doors:
+			check(door.distance_to(other) > 18.0, "duas entradas no mesmo canto")
+		doors.append(door)
+	check_eq(doors.size(), 3)
+
+
+func _walk_into(pid: String, from: Vector2, to: Vector2) -> Vector2:
+	var a: Dictionary = _world().actor(pid)
+	a.position = from
+	for i in 40:
+		_world()._move(a, from.direction_to(to) * 3.0)
+	return a.position
+
+
+## O portal segura quem anda, de qualquer lado, e o botão funciona encostado nele.
+func test_portals_stop_the_player() -> void:
+	var pid := _enter()
+	for area: String in ["vila", "arredores"]:
+		if area != "vila":
+			_world().travel_to(area)
+		for id: String in _world().map.exits:
+			if area == "vila" and id == "arredores":
+				continue  # o portão da estrada fica aberto
+			var middle := VillageMap.center_of(_world().map.exits[id])
+			for way: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2.UP]:
+				var from := middle + way * 27.0
+				if not _world()._fits(from):
+					continue
+				var stop := _walk_into(pid, from, middle)
+				check(stop.distance_to(middle) >= 3.0 and (stop - middle).dot(way) > 0.0, "atravessou %s em %s vindo de %s" % [id, area, way])
+				check_eq(_world().near_exit(pid), id, "botão longe do portal")
+			# Quem foi salvo em cima do portal sai andando.
+			_world().actor(pid).position = middle
+			for i in 20:
+				_world()._move(_world().actor(pid), Vector2(0, 3))
+			check(_world().actor(pid).position.distance_to(middle) > 16.0, "preso no portal " + id)
+	_world().leave()

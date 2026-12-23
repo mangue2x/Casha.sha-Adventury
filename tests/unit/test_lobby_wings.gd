@@ -128,3 +128,31 @@ func test_exhibits_follow_the_sheet() -> void:
 	_mod("character").sheet(pid).journal["fish"] = {DataRegistry.list_ids("fish")[0]: 2}
 	check(str(LobbyExhibit.rows("biblioteca", pid)[0][0]).begins_with("Peixes  1/"), "o peixe não entrou na biblioteca")
 	_end(scene)
+
+
+## No salão, o portal e as estações seguram quem anda, e o botão alcança todos.
+func test_hall_portal_and_stations_are_solid() -> void:
+	var scene := _hall()
+	check(scene._is_blocked(scene.PORTAL_POS), "dá para atravessar o portal")
+	check(not scene._is_blocked(scene.player_pos), "começa dentro de uma peça")
+	var seen := {scene.player_pos: true}
+	var line: Array[Vector2] = [scene.player_pos]
+	var found := {}
+	while not line.is_empty():
+		var here: Vector2 = line.pop_back()
+		scene.player_pos = here
+		var target: Dictionary = scene.nearby()
+		found[target.get("wing", target.get("id", ""))] = true
+		for step: Vector2 in [Vector2(8, 0), Vector2(-8, 0), Vector2(0, 8), Vector2(0, -8)]:
+			var next := here + step
+			if not seen.has(next) and Rect2(40, 54, 561, 263).has_point(next) and not scene._is_blocked(next):
+				seen[next] = true
+				line.append(next)
+	for s: Dictionary in scene.STATIONS:
+		check(scene._is_blocked(s.pos), "dá para atravessar " + str(s.id))
+		check(found.has(s.id), "não se alcança " + str(s.id))
+	check(found.has("portal"), "não se alcança o portal")
+	for d in DataRegistry.list_defs("lobby_wings"):
+		check(found.has(d.id), "não se alcança a porta de " + d.id)
+		check(not scene._is_blocked(LobbyWing.door_of(d) + Vector2(0, 16)), "volta para dentro de uma peça")
+	_end(scene)
