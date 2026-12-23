@@ -52,6 +52,7 @@
       "drink_alcoholism": 30,
       "help_s": 3
     },
+    {"id": "diretor", "every_s": 0.5, "low": 0.35, "high": 0.7, "fast_kills": 0.6, "rest_more": 1.5, "rest_less": 1.0, "shots": 8, "shots_more": 4, "hold_s": 3.0, "hold_boss_s": 5.0, "hurt_s": 4.0, "hurt": 60, "hidden": 70, "crowd": 34, "stay": 30, "role": 45, "again": 160},
     {
       "id": "inimigos",
       "attackers": 2,

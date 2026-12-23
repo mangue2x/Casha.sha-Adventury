@@ -64,6 +64,7 @@ var bosses := BossDifficultyController.new(self)
 var challenge := RoomChallenge.new(self)
 var goals := RoomGoals.new(self)
 var waves := WaveManager.new(self)
+var director := CombatDirector.new(self)
 var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
@@ -199,6 +200,7 @@ func tick(delta: float) -> void:
 	tricks.tick(dt)
 	_tick_shots(dt)
 	perks.tick(dt)
+	director.tick(dt)
 	waves.tick(dt)
 	challenge.tick(dt)
 	goals.tick(dt)
@@ -215,6 +217,7 @@ func _enter_map(map: VillageMap) -> void:
 	challenge.reset()
 	goals.reset()
 	waves.reset()
+	director.reset()
 	_impacts.clear()
 	specs.reset()
 	skills.reset()
@@ -301,6 +304,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1, rank := "") -> String:
 		"casts": 0, "pulses": 0, "struck": [],  # só para chefes com feixe e pulso
 	}
 	enemies[eid].merge(EnemyBase.blank())
+	enemies[eid].merge(CombatDirector.blank())
 	enemies[eid].merge(EnemyProfiles.blank())
 	enemies[eid].merge(EliteModifier.blank())
 	enemies[eid].merge(BossDifficultyController.blank())
@@ -962,6 +966,8 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	domain.damage(pid, minf(e.hp, amount), 1.0)
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
+	e.hurt_by = pid
+	e.hurt_left = float(CombatDirector.rules().hurt_s)
 	e.target = pid
 	elites.struck(e)
 	push(e, pid, hit.push)
@@ -1170,7 +1176,7 @@ func _foe_of(e: Dictionary) -> Dictionary:
 	var decoy := perks.decoy_for(e)
 	if not decoy.is_empty():
 		return decoy
-	var best := _nearest_player(e.pos)
+	var best := director.target(e) if director.active() else _nearest_player(e.pos)
 	if not e.def.get("elite", false):
 		return best
 	for pid: String in _players:
@@ -1184,7 +1190,7 @@ func _foe_of(e: Dictionary) -> Dictionary:
 func _tick_enemy(e: Dictionary, dt: float) -> void:
 	e.timer -= dt
 	e.cooldown = maxf(0.0, e.cooldown - dt)
-	for key: String in ["slow", "held", "blind", "weak", "flash"]:
+	for key: String in ["slow", "held", "blind", "weak", "flash", "pick_left", "hurt_left"]:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
 	if domain.enemy_bound(e.id):
@@ -1299,7 +1305,7 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 		_enrage(e)
 	if e.def.behavior == "chefe" and e.cooldown <= 0.0 and sight and e.blind <= 0.0 and not foe.has("decoy"):
 		var special := bosses.choose(e, foe)
-		if special != "":
+		if special != "" and director.allows_special():
 			e.attack = special
 			notice(e.pos + Vector2(0, -12), bosses.skill(e, special).name)
 			_set_state(e, State.PREPARE, bosses.windup(e, special))

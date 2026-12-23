@@ -71,7 +71,7 @@ func start(level: int, types: Array, leader := {}) -> void:
 	var budget := maxi(total, _module.goals.crowd(room, roundi(amount)))
 	now.merge({"waved": true, "level": level, "types": types, "wave": 0, "total": total, "budget": budget,
 		"sizes": split(budget, kinds(total)), "scale": now.party, "queue": [], "coming": [], "left": 0.0, "waited": 0.0,
-		"leader": leader, "last_mix": {}, "crowned": 0, "back": Step.IDLE, "check": 1.0, "lost": {}}, true)
+		"leader": leader, "last_mix": {}, "crowned": 0, "back": Step.IDLE, "check": 1.0, "lost": {}, "time": 0.0, "arrived": 0}, true)
 	_draw_wave()
 	for entry: Dictionary in _take(_limit()):
 		_arrive(entry, _module._spot_in(room))
@@ -151,8 +151,11 @@ func tick(dt: float) -> void:
 			_come(dt)
 			_call_queue()
 			_find_lost(dt)
-			if now.queue.is_empty() and now.coming.is_empty() and alive() == 0:
-				_clear_wave()
+			now.time += dt
+			if now.queue.is_empty() and now.coming.is_empty():
+				var left := alive()
+				if left == 0 or (now.wave < now.total - 1 and _module.director.may_hurry(left)):
+					_clear_wave()
 		Step.INTERMISSION:
 			_rest(dt)
 	_show()
@@ -186,10 +189,12 @@ func _clear_wave() -> void:
 	now.wave += 1
 	_draw_wave()
 	now.step = Step.INTERMISSION
-	now.left = float(rules().rest_s)
+	now.left = _module.director.rest(float(rules().rest_s))
 	now.waited = 0.0
+	now.time = 0.0
+	now.arrived = alive()
 	# Os lugares da próxima onda aparecem durante a pausa inteira.
-	for entry: Dictionary in _take(_limit()):
+	for entry: Dictionary in _take(_limit() - alive()):
 		_announce(entry, now.left)
 
 
@@ -257,6 +262,7 @@ func _come(dt: float) -> void:
 
 
 func _arrive(entry: Dictionary, pos: Vector2) -> void:
+	now.arrived += 1
 	var leads: bool = entry.get("rank", "") == "elite"
 	var e: Dictionary = _module.arrive(now.room, entry.type, pos, entry.level, entry.get("rank", ""))
 	_module._set_state(e, _module.State.SPAWN, EnemyBase.APPEAR_TIME)
