@@ -44,7 +44,8 @@ func refresh() -> void:
 	_page.remove_child(title)
 	SpeechBox.adorn(frame, title)
 	var top := frame.position.y + 20.0
-	_icon(Patrons.portrait(npc), Rect2(32, top + 2, 88, 88)).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var face := CharacterComposer.npc_portrait(npc)
+	_icon(face if face != null else Patrons.portrait(npc), Rect2(32, top + 2, 88, 88)).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	SpeechBox.white(_text(_view.text, Rect2(136, top, WIDE, 40), _page, 16))
 	for i: int in options.size():
 		var b := _button(options[i], Rect2(136, SCREEN.y - 16.0 - 28.0 * (options.size() - i), WIDE, 25), _choose.bind(i))

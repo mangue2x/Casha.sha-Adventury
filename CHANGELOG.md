@@ -2,6 +2,86 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.210.0 — Inimigos com jeito próprio
+
+- Dez perfis de inimigos: covarde, protetor, estrategista, emboscador, curandeiro, berserker, ladrão, mímico, caçador e controlador. O covarde foge com pouca vida, o emboscador chega por trás das caixas, o mímico finge ser uma delas e o ladrão corre com algumas moedas, que voltam quando ele cai.
+- Todo golpe agora mostra no chão o que vai atingir, também o das criaturas comuns e os dos chefes. A forma diz o que fazer: cone, faixa, círculo, tracejado de tiro ou o vulto de quem vai reaparecer. No fim do aviso a borda engrossa e clareia.
+- As criaturas comuns também esperam a vez. Atacam juntas até 2 na Cerveja, 3 no Chicletinho e 4 no Destilado; as outras procuram um lado livre.
+- Quem morde só acerta para a frente: dá para sair do cone. Golpes de um coração ou mais avisam por mais tempo.
+- Justiça: ninguém ataca no primeiro segundo depois que a porta fecha, tiro não nasce mais dentro do jogador, mordida e pancada de chefe não atravessam parede, e quem atira dá a volta na caixa em vez de atirar nela.
+- Os perfis ficam em `data/enemy_profiles.json` e a explicação em `docs/design/INIMIGOS.md`. `tests/captura_perigos.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 80: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.204.0 — World Alive, etapa 2: sons de ambiente
+
+- Cada lugar tem o seu som: pássaros e mata em Ludegreens e Igarasselva, ondas em Piratobas, brasa em Ardor, vento nos lugares abertos, gotas com eco nas masmorras. A tela inicial tem o mar, e o salão, a brasa.
+- A água cresce perto de lagos e rios. Dentro de uma casa, tudo chega baixo e abafado. Na luta e com uma janela aberta, o ambiente abaixa.
+- "Ambiente" em Configurações > Áudio, com volume próprio.
+- Sete sons sem emenda, calculados por `tools/audio/ambiente.cjs`, sem gravação de ninguém. A mistura de cada lugar fica em `data/ambient_places.json`.
+- Testes: `test_ambient.gd`, e `tests/musica.tscn` agora confere o ambiente em cada lugar.
+- Limitações: os sons são iguais de dia e de noite, até o relógio do jogo existir. Falta ouvir em celular.
+- A rede e o formato do save não mudam.
+
+## v0.203.0 — O Bora Bora de cada região
+
+- Igarasselva ganha o próprio salão, no Bora Bora da trilha: tábua, palha, três janelas abertas para a mata, rede, ventiladores e uma canoa que virou mesa. Ao fundo, a copa pingando.
+- Três frequentadores novos, só de lá: Dona Iraci, a raizeira; Biu Canoeiro, que remou a própria desilusão; e Wellington, que veio consertar um código antigo e se apaixonou pelo terminal. Cada um tem conversa com o jogador, 16 animações, costumes e passeio, e os três conversam entre si.
+- Nas vilas natais, a janela do salão mostra o lugar: o vulcão em Ardor, a roça em Ludegreens e o mar em Piratobas. Cada uma tem uma lembrança na parede e uma conversa que só se ouve lá.
+- Só um salão vive por vez, o da região em que o grupo está, e o pacote de rede leva só a turma dele.
+- `region` em `data/rooms.json` guarda uma peça para uma região, e `room` em `data/patrons.json` diz o salão de cada um. As próximas regiões entram por esses arquivos.
+- Limitações: Woodlist Old Town, Jangateros e Hellcity ainda não são jogáveis e ficam sem salão. A madrugada, a chuva e a missão 05 esperam o relógio, o clima e o Mestre Sanfona. Não testado em celular.
+
+## v0.202.0 — Armas corpo a corpo redesenhadas
+
+- As 98 armas corpo a corpo têm desenho novo, uma a uma: espada tem fio e guarda, foice tem cabo comprido, lança tem ponta. Antes, muitas eram um bloco colorido de 14 pixels, e várias dividiam o mesmo desenho em outra cor.
+- A arma fica em pé, na mão do personagem, do lado certo em cada direção, e acompanha o passo. Antes ela saía deitada do meio do corpo.
+- O tamanho acompanha o alcance: um espadão parece um espadão, e a ponta chega perto de onde o golpe acerta.
+- Golpes refeitos, com rastro: corte em arco, estocada, soco com uma mão de cada vez, giro completo e instrumentos que balançam. A direção segue a mira, e o ritmo segue a velocidade da arma.
+- Cada golpe da sequência da v0.200.0 tem o seu movimento: corte de ida e de volta, estocada, gancho, uppercut, corte duplo, giro e pancada de cima para baixo. Segurar a carga arma o golpe para trás, e o carregado sai com rastro dourado ou laranja, conforme o nível.
+- Sombrinhas, guarda-chuva e leques andam fechados e abrem no golpe. Chicote, corrente e mangual esticam.
+- A arma nunca é girada pelo jogo: cada uma vem desenhada em 24 ângulos, e os pixels ficam inteiros.
+- Os ícones dessas armas no menu, na ferraria e no chão são os novos. Cor, cabo, enfeite e efeito da personalização continuam valendo.
+- Dano, alcance, ritmo, rede e save não mudam. `PROTOCOL_VERSION` continua o mesmo.
+- Limitações: armas à distância continuam com a arte anterior. Falta conferir em celular.
+- Onde mexer: `tools/sprites/golpe_desenhos.py` (desenhos), `scripts/ui/melee_view.gd` (movimento), `move` e `rest` em `data/weapons.json` e `move` em cada golpe de `data/weapon_moves.json`. Fotos: `tests/captura_armas_corpo.tscn`.
+
+## v0.201.0 — O Sino sem Corda e os interiores
+
+- Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
+- Missão O Sino sem Corda, em seis etapas: a folha molhada de Davi, o registro de Irmão Bento, os pulsos da lagoa, as placas da cripta, o Mago e a corda de volta no altar.
+- Na primeira chegada a Igarasselva o sino toca duas vezes, e os macacos olham a lagoa.
+- Davi sai do acampamento para a enfermaria quando entrega a folha, e fica de pé no fim da missão.
+- A ordem das placas é a dos pulsos. Errar recomeça sem castigo, e depois de três erros Irmão Bento dá uma dica.
+- Descobrir algo antes de aceitar a missão conta, e quem já venceu o Mago não precisa vencer de novo.
+- Recompensa: 60 de XP, reputação, o título Guardião do Sino e a estola azul, que se veste ou guarda em qualquer provador ou espelho. Sai uma vez por personagem, mesmo com a bolsa cheia.
+- Na dupla, cada um tem o seu progresso, e só uma pessoa por vez monta a ordem das placas. Se a conexão dela cai, a vez fica livre.
+- As conversas dentro das salas usam a caixa de fala nova. O Bora Bora de Igarasselva acompanhou o mapa maior.
+- Correções: a roupa trocada no provador aparece logo na rua, e a mesa de poções do salão abre a página dos selos.
+- Rede: a lista de criaturas vivas vai com um número curto no lugar do id. Com muita criatura, o estado passava do tamanho de um pacote.
+- `PROTOCOL_VERSION` 76: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
+- Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.200.0 — Cada arma com o seu jeito de bater
+
+- Cada tipo de arma tem uma sequência própria de golpes, que recomeça quando se para de bater. A espada termina numa estocada, a adaga atravessa o inimigo, o martelo esmaga em volta, a lança varre, a foice puxa e o cajado termina numa explosão. O dano por segundo de cada arma continua perto do que era.
+- **Golpe carregado**: segure o botão Carga (L no teclado) e solte. Há três níveis, com anel e som que crescem. Carregar deixa o passo mais lento, conforme o peso da arma, e esquivar cancela.
+- **Esquiva perfeita**: esquivar no instante do golpe deixa o próximo ataque 25% mais forte por até 2 segundos, sem acumular. Cada classe ganha também uma resposta própria, como recuperar escudo ou adiantar a Técnica.
+- Os golpes têm peso: pausa curta na tela, criatura que amassa, faíscas na direção do golpe e som conforme o que foi atingido. As armas improvisadas têm sons e pedaços próprios. A pausa é só do desenho, e a partida em dupla não para.
+- **Configurações > Combate**: atacar segurando ou com um golpe por toque, impacto dos golpes, câmera lenta e números de dano. Em Interface dá para desligar os clarões.
+- Um toque em Atacar um pouco antes da hora agora vale. Golpes seguidos na mesma criatura somam num número só.
+- As sequências ficam em `data/weapon_moves.json` e os sons das armas improvisadas em `data/weapon_feels.json`. `tests/captura_golpes.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 75: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos. Arcos carregam, mas não têm sequência; armas de disparo e totens não têm nenhum dos dois.
+
+## v0.191.1 — Testes da main de volta
+
+- Na chegada à vila, toca primeiro a música do lugar. A do Bora Bora entra quando a pessoa anda até a porta, ou se afasta e volta. Antes, ela tomava o lugar da outra logo na chegada, porque a vila começa ao lado do bar.
+- O anfitrião não manda mais pela rede a recarga dos selos de quem já saiu. Com muita criatura, isso deixava o estado maior que um pacote.
+- O corredor de testes espera os testes que levam alguns quadros. O do balcão do Bora Bora terminava depois da contagem, e o resultado dele não valia.
+- A prova de estabilidade espera a música da masmorra sair da memória antes de contar. Com o computador ocupado, ela reprovava às vezes.
+- `PROTOCOL_VERSION` e o formato do save não mudam.
+
 ## v0.191.0 — As músicas do Bora Bora
 
 - Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.
@@ -314,6 +394,58 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - As criaturas antigas também ficam abertas por um instante depois de atacar.
 - `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
 - Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+
+## v0.104.0 — A Igreja dos Mariapolus
+
+- A igreja fica na clareira entre a vila e a lagoa e aparece no mapa depois de descoberta. A fachada tem azulejos, sino e asas douradas, e não dá para andar atrás dela.
+- Quatro salas ligadas: nave, arquivo à esquerda, enfermaria à direita e a cripta atrás do altar. Sempre dá para voltar à nave.
+- Padre Amaro, Irmã Luzia e Irmão Bento têm desenho próprio em quatro direções, passeiam, gesticulam e conversam com retrato. Davi, o aventureiro, descansa na enfermaria.
+- A linhagem Mariapolus tem saudação própria e lê a inscrição do arquivo. Uma passiva emprestada não conta; o Personalizável que herdou a linhagem, sim.
+- No santuário da lagoa, a água mostra três pulsos com forma, som e legenda. Dá para rever sem limite, e a ordem muda em `data/balance.json` (`sino`).
+- Quem já viu os pulsos abre a cripta, e quem está junto entra também. Lá embaixo, as três placas acendem para todos.
+- Entrar na igreja não renova recargas nem a autorressurreição.
+- `PROTOCOL_VERSION` 24: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `sheet.bell` é opcional.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.103.0 — Igarasselva cresce
+
+- O mapa de Igarasselva passa de 32x20 para 96x64 células. A vila antiga continua igual, no centro de baixo, com os quatro lugares e a trilha da mata.
+- Noroeste: duas cachoeiras ligadas por pontes e uma gruta atrás da água. O som da água aumenta perto dela.
+- Oeste: acampamento com barracas, fogueira e tocos para sentar.
+- Sudoeste: baú escondido na árvore ancestral. O Caramelo fareja, ou basta seguir os cogumelos acesos.
+- Nordeste: nas passarelas, os macacos ensinam o sinal do pulo. O círculo enche, e só então eles caem. Ali ninguém se machuca.
+- Sudeste: a lagoa cresceu e tem um santuário, com pedras para chegar dos dois lados.
+- Norte: três arcos de pedra levam ao portal 01. Ele leva quem já venceu o Mago até a entrada da masmorra. Quem ainda não venceu continua indo pela trilha da mata.
+- Os lugares aparecem no mapa depois de descobertos.
+- Vila Inicial: as três torres deram lugar às passagens da Gosma, dos Fios e da Fumaça, que levam à entrada das ruínas. Os ids e a missão Bom Dia, Vila continuam valendo.
+- Fichas antigas voltam ao mesmo ponto da vila, e o que já tinha sido explorado continua conhecido.
+- O terreno é editável em `tools/sprites/gen_mapa_igarasselva.py`.
+- `PROTOCOL_VERSION` 23: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `location.map` e `explored.mapa` são opcionais.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.102.0 — Igarasselva por dentro
+
+- Os quatro lugares de Igarasselva abrem: terminal, refúgio da Jurema, feira coberta e Arcade.
+- Terminal: guichê com a volta para a vila, mural das rotas na mata e recado do motorista.
+- Refúgio: o Macaquinho Travesso anda pela ponte de corda e o Sapo Curandeiro fica no tanque, quando já são seus e não saíram com você.
+- Feira: essências da mata para comprar, balcão para vender materiais e peixes, e a mesa do Tião da Mala com as mesmas armas e os mesmos níveis de antes.
+- Sala 01, atrás do Arcade: recordes, conquistas e o emblema do macaco. O 01 acende conforme a missão Zero ou Um avança.
+- `PROTOCOL_VERSION` 22: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.101.0 — Vila Inicial por dentro
+
+- As 12 casas da Vila Inicial abrem. Cada uma tem móveis com colisão, luz, uma peça que se mexe, falas e um serviço. A Dona Zefinha ganhou a cozinha e o Arcade ganhou a galeria, atrás de portas internas.
+- Cartógrafo: mapa com pistas, regiões e chefes, e um telescópio para o lago.
+- Quarto do aventureiro: baú, cama, espelho e um pedestal para expor uma conquista.
+- Ateliê de costura: provador que mostra a roupa antes. Só muda quando confirma.
+- Mercearia: compra e venda por quantidade, com total e espaço na bolsa. A balança voltou.
+- Depósito: baú para essências, peixes, comidas, materiais e armas, dividido com o baú do quarto. Sem espaço, nada se move.
+- Ferraria, estufa, oficina de pesca, casa dos companheiros e terminal: cada peça abre a sua parte do serviço antigo. A pesca tem um quadro de encomendas, e a estufa, fichas das plantas.
+- Quem sai do jogo dentro de uma sala volta para ela. Se a sala não existir, volta para a porta.
+- Na dupla, o anfitrião confere portas internas, cama, baú, compras e encomendas.
+- `PROTOCOL_VERSION` 21: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; a ficha ganhou `home`, opcional.
+- Provisórios: preços da mercearia, encomendas e limite do baú. Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.100.2 — Caranguejo na logo
 

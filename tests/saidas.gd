@@ -203,10 +203,13 @@ func _play_anfitriao() -> void:
 	_world.travel_to("arredores")
 	await _settled("arredores")
 	await _heard("coracao", "arredores")
+	# O amigo pode sair antes de a faixa terminar de subir: basta ter começado.
+	var heard: Array[String] = []
+	MusicManager.track_changed.connect(func(id: String) -> void: heard.append(id))
 	await _leave_by("masmorra", "ruinas_fumaca")
-	await _heard("rock", "masmorra, com o amigo")
 	# Quem abandona é o amigo; o grupo sai junto.
 	await _results()
+	_check("rock" in heard, "sem a música da masmorra, com o amigo")
 	_check(_world.player_ids().size() == 2 and _network.friend() == friend, "o amigo ficou para trás")
 	await _until(func() -> bool: return _world.player_ids().size() == 1, "amigo foi ao salão")
 	_check(_network.friend() == friend, "ir ao salão derrubou o amigo")

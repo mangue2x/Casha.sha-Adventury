@@ -160,6 +160,7 @@ func struck(e: Dictionary) -> void:
 
 ## A cópia some sem deixar nada.
 func vanish(e: Dictionary) -> void:
+	_module.profiles.fell(e)
 	e.fades = GONE_TIME  # continua marcada como cópia até sair da lista
 	e.hp = 0
 	e.claim = false

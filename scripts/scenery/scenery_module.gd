@@ -88,6 +88,8 @@ func is_ready(player_id: String, spot: Dictionary) -> bool:
 			return not picked.has(spot.id)
 		"banco", "rede":
 			return not poses.values().any(func(p: Dictionary) -> bool: return p.spot == spot.id)
+		"pessoa":
+			return ModuleRegistry.get_module("bell").shows(player_id, spot)
 	return true
 
 
@@ -173,29 +175,38 @@ func _on_room(intent: Dictionary) -> Dictionary:
 	var room := str(p.get("room", ""))
 	if room == "":
 		inside.erase(pid)
+		_homes().remember_room(pid, "")
 		return Intent.ok()
 	if not DataRegistry.has_def("rooms", room):
 		return Intent.fail("bad_room")
 	if _world().near_place(pid) != place_of(room):
 		return Intent.fail("too_far")
-	# Um cômodo de dentro só se alcança pela porta interna.
+	# Um cômodo de dentro só se alcança pela porta interna, ou voltando ao jogo nele.
 	var from: String = inside.get(pid, {}).get("room", "")
-	if room != place_of(room) and from != room and not linked(from, room):
+	if room != place_of(room) and from != room and not linked(from, room) and _homes().room_to_resume(pid) != room:
 		return Intent.fail("closed_door")
+	if from != room and not ModuleRegistry.get_module("bell").is_open(pid, room):
+		return Intent.fail("locked_door")
 	for key: String in ["x", "y"]:
 		if (p.get(key) is not float and p.get(key) is not int) or not is_finite(p[key]):
 			return Intent.fail("bad_position")
 	var game := str(p.get("game", ""))
 	inside[pid] = {"room": room, "at": clamp_to_floor(room, Vector2(p.x, p.y)),
 		"facing": p.facing if p.get("facing") in ["up", "down", "left", "right"] else "down",
-		"lying": p.get("lying") is bool and p.lying, "game": game if DataRegistry.has_def("arcade_games", game) else ""}
+		"lying": p.get("lying") == true and not guests(pid, room).any(func(other: String) -> bool: return inside[other].lying), "game": game if DataRegistry.has_def("arcade_games", game) else ""}
+	_homes().remember_room(pid, room)
 	return Intent.ok()
 
 
-## O jogador está num cômodo, ao lado desta pessoa?
+## O jogador está ao lado desta pessoa, numa sala ou num ponto da rua? Quem muda
+## de lugar durante a missão só conta onde este jogador o vê.
 func beside(player_id: String, npc: String) -> bool:
 	var here: Dictionary = inside.get(player_id, {})
-	return not here.is_empty() and pieces(here.room, player_id).any(func(i: Dictionary) -> bool:
+	if here.is_empty():
+		var me: Vector2 = _world().actor(player_id).get("position", Vector2.INF)
+		return spots().any(func(s: Dictionary) -> bool:
+			return s.get("npc", "") == npc and is_ready(player_id, s) and me.distance_to(base_of(s)) <= TALK_REACH)
+	return pieces(here.room, player_id).any(func(i: Dictionary) -> bool:
 		if i.get("npc", "") != npc:
 			return false
 		var at: Vector2 = ModuleRegistry.get_module("patrons").place_of(npc) if i.kind == "fregues" else Vector2(i.at[0], i.at[1])
@@ -207,14 +218,30 @@ static func place_of(room: String) -> String:
 	return str(DataRegistry.get_def("rooms", room).get("place", room))
 
 
-## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila") e
-## `quest`, a quem já aceitou a missão.
+## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila"),
+## `region`, a uma região (e `only`, então, a uma área dela), `quest`, a quem já
+## aceitou a missão, e when/until, à hora de O Sino sem Corda.
 func pieces(room: String, player_id := "") -> Array:
-	var map: VillageMap = _world().map
 	return DataRegistry.get_def("rooms", room).get("items", []).filter(func(i: Dictionary) -> bool:
 		if i.has("quest") and not (_character().has_character(player_id) and _quests().has_started(player_id, i.quest)):
 			return false
-		return not i.has("only") or (map != null and map.area == i.only and not IslandMap.exists(map.region_id)))
+		if player_id != "" and not ModuleRegistry.get_module("bell").shows(player_id, i):
+			return false
+		return _belongs(i))
+
+
+## Os móveis sem uso do cômodo neste mapa.
+func decor(room: String) -> Array:
+	return DataRegistry.get_def("rooms", room).get("decor", []).filter(_belongs)
+
+
+func _belongs(i: Dictionary) -> bool:
+	if not i.has("only") and not i.has("region"):
+		return true
+	var map: VillageMap = _world().map
+	if map == null or map.area != i.get("only", map.area):
+		return false
+	return map.region_id == i.region if i.has("region") else not IslandMap.exists(map.region_id)
 
 
 ## Há uma porta interna de um cômodo para o outro?
@@ -282,7 +309,8 @@ func net_state() -> Dictionary:
 	var sitting := {}
 	for pid: String in poses:
 		sitting[pid] = poses[pid].spot
-	return {"poses": sitting, "dark": dark.keys(), "picked": picked.keys(), "inside": inside.duplicate(true)}
+	return {"poses": sitting, "dark": dark.keys(), "picked": picked.keys(), "inside": inside.duplicate(true),
+		"bell": ModuleRegistry.get_module("bell").net_state()}
 
 
 func net_apply(state: Dictionary) -> void:
@@ -290,6 +318,7 @@ func net_apply(state: Dictionary) -> void:
 	for pid: String in state.get("poses", {}):
 		poses[pid] = {"spot": state.poses[pid], "time": 0.0}
 	inside = state.get("inside", {})
+	ModuleRegistry.get_module("bell").net_apply(state.get("bell", {}))
 	for spot: String in state.get("dark", []):
 		dark[spot] = true
 	for spot: String in state.get("picked", []):
@@ -306,6 +335,10 @@ func _world() -> GameModule:
 
 func _alchemy() -> GameModule:
 	return ModuleRegistry.get_module("alchemy")
+
+
+func _homes() -> GameModule:
+	return ModuleRegistry.get_module("homes")
 
 
 func _quests() -> GameModule:

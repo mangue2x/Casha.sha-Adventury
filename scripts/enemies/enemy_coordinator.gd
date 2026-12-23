@@ -5,6 +5,7 @@ extends RefCounted
 
 const GAP := 0.9               # ângulo mínimo entre dois inimigos, em radianos
 const ROOM := 24.0             # distância em que um começa a abrir espaço ao outro
+const WAIT_ROOM := 26.0        # além do alcance, onde uma criatura comum espera a vez
 const BODY_ROOM := 16.0        # distância mínima do corpo do jogador
 
 var _combat: GameModule
@@ -14,16 +15,22 @@ func _init(combat: GameModule) -> void:
 	_combat = combat
 
 
-## Quem está em vez de atacar este jogador.
-func attackers(pid: String) -> int:
-	return _peers(pid).filter(func(e: Dictionary) -> bool: return e.claim).size()
+## Quem está em vez de atacar este jogador. Corpo a corpo e distância têm contas
+## separadas, com o mesmo limite.
+func attackers(pid: String, ranged := false) -> int:
+	return _peers(pid).filter(func(e: Dictionary) -> bool:
+		return EnemyBase.is_ranged(e) == ranged and (e.claim or e.state in [_combat.State.PREPARE, _combat.State.ATTACK])).size()
 
 
-## Pede a vez. Quem já tem continua com ela até recuar ou ser interrompido.
+## Pede a vez. Quem já tem continua com ela até recuar ou ser interrompido. As
+## criaturas comuns não guardam a vez: ela dura enquanto preparam e atacam.
 func claim(e: Dictionary, pid: String) -> bool:
-	if not e.claim and attackers(pid) < limit():
-		e.claim = true
-	return e.claim
+	if e.claim:
+		return true
+	if attackers(pid, EnemyBase.is_ranged(e)) >= limit():
+		return false
+	e.claim = EnemyBase.is_one(e)
+	return true
 
 
 func limit() -> int:
@@ -39,8 +46,8 @@ func release(e: Dictionary) -> void:
 func spot(e: Dictionary, foe: Dictionary, dt: float) -> Vector2:
 	var from_foe: Vector2 = foe.pos.direction_to(e.pos) if foe.pos != e.pos else Vector2.RIGHT
 	var angle := from_foe.angle()
-	var reach := EnemyBase.ai(e, "prefer")
-	var role: String = e.def.role
+	var reach := EnemyBase.ai(e, "prefer") if EnemyBase.is_one(e) else float(e.def.reach) + WAIT_ROOM
+	var role: String = "guarda" if e.def.get("profile", "") == "protetor" else e.def.get("role", "")
 	if role == "guarda":
 		var ward := _ward(e, foe)
 		if not ward.is_empty():  # fica no caminho entre o jogador e o aliado
@@ -100,14 +107,14 @@ func wounded(e: Dictionary, reach: float, below := 0.75) -> Dictionary:
 func _ward(e: Dictionary, foe: Dictionary) -> Dictionary:
 	for role: String in ["apoio", "distancia"]:
 		for other: Dictionary in _peers(foe.id):
-			if other.id != e.id and other.def.role == role and other.pos.distance_to(e.pos) < 110.0:
+			if other.id != e.id and other.def.get("role", "distancia" if other.def.behavior == "atirador" else "") == role and other.pos.distance_to(e.pos) < 110.0:
 				return other
 	return wounded(e, 90.0, 0.4)
 
 
 func _peers(pid: String) -> Array:
 	return _combat.enemies.values().filter(func(e: Dictionary) -> bool:
-		return e.state != _combat.State.DEFEATED and EnemyBase.is_one(e) and e.target == pid)
+		return e.state != _combat.State.DEFEATED and e.def.behavior != "chefe" and e.target == pid)
 
 
 func _world() -> GameModule:

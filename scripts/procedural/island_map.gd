@@ -11,19 +11,25 @@ const GROUNDS := {"vila": "chao", "arredores": "trilha_chao"}
 const DOOR := "trilha"   # tipo do lugar da vila que abre a trilha
 const EARTH := "2"
 const WATER := ["3", "4"]
+const WOODS := "5"   # mata fechada do desenho ampliado
+## Onde o núcleo antigo, de 32x20, ficou no mapa ampliado. Fichas salvas antes
+## dele guardam a posição sem o campo map.
+const CORE := Vector2i(30, 38)
+const CORE_SIZE := Vector2i(32, 20)
+const EDITION := 2
 ## Parte de cada peça que bloqueia, em pixels a partir do canto dela. As
 ## construções já bloqueiam por places.json.
 const SOLID := {"arvore": Rect2(17, 52, 18, 12), "banco": Rect2(2, 16, 28, 14), "poste": Rect2(12, 22, 8, 10),
 	"rota": Rect2(4, 18, 24, 7), "moita": Rect2(4, 18, 24, 12), "bau": Rect2(4, 12, 24, 18)}
+## Peças que se mexem: {quadros, quadros por segundo}.
+const MOVING := {"cachoeira": [4, 8], "cachoeira_alta": [4, 8], "fogueira": [3, 7]}
+const FLAT := ["ponte", "travessia", "cachoeira", "cachoeira_alta"]   # nunca cobrem ninguém
 const BRIDGES := {"ponte": Vector2(32, 28), "travessia": Vector2(32, 32)}
 const ARCH := "portal"   # na trilha, o arco é a entrada da masmorra
-## Mata das bordas. As copas cobrem estas células, então ninguém passa por elas.
-const EDGES: Array[Rect2i] = [Rect2i(0, 0, 15, 3), Rect2i(17, 0, 15, 3), Rect2i(15, 0, 2, 2), Rect2i(0, 0, 3, 20),
-	Rect2i(29, 0, 3, 20), Rect2i(0, 19, 32, 1)]
-const BUS_CELL := Vector2i(3, 10)   # canto da vaga do ônibus, 6x3
-const DRIVER_CELL := Vector2i(10, 9)
-const KEEPER_CELL := Vector2i(26, 9)
-const PASSENGER_CELL := Vector2i(12, 12)
+const BUS_CELL := CORE + Vector2i(3, 10)   # canto da vaga do ônibus, 6x3
+const DRIVER_CELL := CORE + Vector2i(10, 9)
+const KEEPER_CELL := CORE + Vector2i(26, 9)
+const PASSENGER_CELL := CORE + Vector2i(12, 12)
 
 ## Mata das bordas da trilha, e o arco da masmorra.
 const TRAIL_EDGES: Array[Rect2i] = [Rect2i(0, 0, 32, 3), Rect2i(0, 0, 3, 20), Rect2i(29, 0, 3, 20), Rect2i(0, 19, 32, 1),
@@ -35,6 +41,9 @@ const TRAIL_SPACING := 4.0
 
 ## Peças do desenho: {art, position (canto, em pixels)}.
 var pieces: Array[Dictionary] = []
+var lights: Array = []   # [x, y, cor, alcance]
+
+static var _files := {}   # arquivo -> conteúdo lido
 
 
 static func exists(region: String) -> bool:
@@ -51,13 +60,23 @@ static func area_name(region: String, area: String) -> String:
 	return str(trail_of(region).name) if exists(region) and area == "arredores" else ""
 
 
+static func _read(region: String, file: String) -> Dictionary:
+	var path := FILE % [region, file]
+	if not _files.has(path):
+		_files[path] = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return _files[path]
+
+
+## Tamanho de uma área, sem montar o mapa.
+static func size_of(region: String, area: String) -> Vector2i:
+	return to_cell(_read(region, "vila" if area == "vila" else "trilha").size)
+
+
 static func generate(region: String, world_seed: int) -> VillageMap:
 	var m := IslandMap.new()
 	m.region_id = region
 	m._draw("vila")
 	m.npcs = {"silvestre": DRIVER_CELL, "jurema": KEEPER_CELL, "tiao": PASSENGER_CELL}
-	for rect in EDGES:
-		m._block(rect)
 	m._place_buildings()
 	m._place_spots()
 	m._prop("viagem/onibus_parado", BUS_CELL, Vector2i(6, 3))
@@ -123,7 +142,7 @@ static func _is_away(cell: Vector2i, others: Array, distance: float) -> bool:
 
 ## Lê o chão e as peças de um desenho.
 func _draw(file: String) -> void:
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FILE % [region_id, file]))
+	var data := _read(region_id, file)
 	size = to_cell(data.size)
 	exits = {}
 	for y in size.y:
@@ -134,6 +153,11 @@ func _draw(file: String) -> void:
 			elif tile in WATER:
 				water[Vector2i(x, y)] = true
 				blocked[Vector2i(x, y)] = true
+			elif tile == WOODS:
+				blocked[Vector2i(x, y)] = true
+	lights = data.get("lights", [])
+	for mark: Array in data.get("landmarks", []):
+		landmarks[Vector2i(int(mark[0]), int(mark[1]))] = mark[2]
 	for piece: Array in data.pieces:
 		pieces.append({"art": piece[0], "position": Vector2(piece[1], piece[2])})
 		if BRIDGES.has(piece[0]):

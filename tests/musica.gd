@@ -24,6 +24,7 @@ func _play_musica() -> void:
 	var combat := ModuleRegistry.get_module("combat")
 	await _heard("coracao", "título")
 	_mark("título")
+	await _around(["ondas"], "título")
 	await _wait(3.0)
 	_scene().show_settings()
 	_scene().panel.show_tab("Áudio")
@@ -45,6 +46,7 @@ func _play_musica() -> void:
 	_go_through_portal()
 	await _settled("vila")
 	await _heard("coracao", "vila")
+	await _around(AmbientManager.place_of(_world.map).keys(), "vila")
 	_check(MusicManager._voices.coracao.player == player, "a base recomeçou no caminho até a vila")
 	_scene().enter_place("arcade")
 	await _heard("", "fliperama, que tem música própria")
@@ -57,6 +59,7 @@ func _play_musica() -> void:
 	await _leave_by("masmorra", "ruinas_fumaca")
 	await _heard("rock", "masmorra")
 	_mark("masmorra calma")
+	await _around(AmbientManager.place_of(_world.map).keys(), "masmorra")
 	await _wait(4.0)
 	_scene().open_menu()
 	_scene().menu.open("configuracoes")
@@ -101,6 +104,14 @@ func _play_musica() -> void:
 		for arg in OS.get_cmdline_user_args():
 			if arg.begins_with("--gravar="):
 				_check(_recorder.get_recording().save_to_wav(arg.trim_prefix("--gravar=")) == OK, "gravação")
+
+
+## Espera estes sons de ambiente, sem sobrar o do lugar anterior.
+func _around(sounds: Array, what: String) -> void:
+	await _until(func() -> bool:
+		var on := AmbientManager._voices.keys().filter(func(id: String) -> bool: return id != "agua")
+		return sounds.all(func(id: String) -> bool: return id in on) \
+			and on.all(func(id: String) -> bool: return AmbientManager.wanted.has(id)), "ambiente: %s em %s" % [", ".join(sounds), what])
 
 
 func _win(combat: GameModule, room: Dictionary) -> void:

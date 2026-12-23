@@ -7,6 +7,11 @@ const WARN := Color("ff5a4a")
 const ROOT := Color("8fd66a")
 const HEAL := Color("9ce6d1")
 const SPARK := Color("ffe9a8")
+const GHOST := Color("b98cff")
+const NOW := 0.75              # parte do aviso em que a borda engrossa e clareia
+const BITE_ARC := 140.0        # iguais aos de CombatModule
+const BITE_ROOM := 6.0
+const CRATE := preload("res://assets/masmorras/comum/caixa.png")
 
 const FOE := Color("ff2e3e")   # a aura de todo inimigo
 const OUTLINE := preload("res://assets/shaders/contorno.gdshader")
@@ -33,12 +38,17 @@ static func aura(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
-## Área que o golpe em preparo vai atingir, enchendo até a hora.
+## Área que o golpe em preparo vai atingir, enchendo até a hora. Cada forma diz o
+## que fazer: cone, sair da frente; faixa, sair do caminho; círculo, sair de perto;
+## tracejado, tiro; vulto roxo, onde ele vai aparecer.
 static func warn(canvas: CanvasItem, e: Dictionary) -> void:
+	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
+	if not EnemyBase.is_one(e):
+		_warn_common(canvas, e, part)
+		return
 	var m := EnemyBase.move(e, e.attack)
 	if m.is_empty():
 		return
-	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
 	var reach := float(m.get("reach", 0))
 	match m.kind:
 		"arco":
@@ -48,17 +58,96 @@ static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 		"investida":
 			_lane(canvas, e.pos, e.dir, float(m.speed) * float(m.time) * 0.5, float(e.def.get("radius", 8)) * 2.0, part)
 		"tiro":
-			for i in int(m.get("shots", 1)):
-				var angle := 0.0 if int(m.get("shots", 1)) == 1 else deg_to_rad(float(m.fan)) * (float(i) / (int(m.shots) - 1) - 0.5)
-				var dir: Vector2 = e.dir.rotated(angle)
-				canvas.draw_dashed_line(e.pos + dir * 14.0, e.pos + dir * (14.0 + 60.0 * part), Color(WARN, 0.35 + 0.4 * part), 1.0, 4.0)
+			_aims(canvas, e.pos, e.dir, int(m.get("shots", 1)), deg_to_rad(float(m.get("fan", 0))), part)
 		"onda":
 			var center: Vector2 = e.pos + e.dir * float(m.get("offset", 0))
 			_disc(canvas, center, float(m.radius), part, WARN)
 		"cura":
 			canvas.draw_arc(e.pos, reach * part, 0.0, TAU, 40, Color(HEAL, 0.7), 1.0)
 		"teleporte":
-			canvas.draw_arc(e.pos, 14.0 * (1.0 - part) + 4.0, 0.0, TAU, 24, Color("b98cff"), 1.0)
+			canvas.draw_arc(e.pos, 14.0 * (1.0 - part) + 4.0, 0.0, TAU, 24, GHOST, 1.0)
+			_ghost(canvas, e.spot, part)
+
+
+## Criaturas comuns e os golpes de sempre dos chefes.
+static func _warn_common(canvas: CanvasItem, e: Dictionary, part: float) -> void:
+	var body := float(e.def.get("radius", 8)) * 2.0
+	match e.def.behavior:
+		"perseguidor":
+			_slice(canvas, e.pos, e.dir.angle(), deg_to_rad(BITE_ARC), float(e.def.reach) + BITE_ROOM, part)
+		"investida":
+			_lane(canvas, e.pos, e.dir, float(e.def.dash_speed) * float(e.def.dash_time), body, part)
+		"atirador":
+			_aims(canvas, e.pos, e.dir, 1, 0.0, part)
+		"chefe":
+			if e.attack == "tiros" and not e.def.get("guardian", false):
+				var amount := int(e.def.ring_shots if e.raged else e.def.fan_shots)
+				_aims(canvas, e.pos, e.dir, amount, TAU * (amount - 1) / maxf(1.0, amount) if e.raged else deg_to_rad(float(e.def.fan_deg)), part, not e.raged)
+
+
+## Golpe da dificuldade em preparo. O que cai no chão avisa sozinho, pelo próprio
+## `hazard`; aqui ficam os que saem do corpo do chefe.
+static func warn_skill(canvas: CanvasItem, e: Dictionary, s: Dictionary) -> void:
+	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
+	match s.get("kind", ""):
+		"investida":
+			_lane(canvas, e.pos, e.dir, float(s.speed) * float(s.time), float(e.def.get("radius", 8)) * 2.0, part)
+		"onda":
+			_disc(canvas, e.pos, float(s.radius), part, WARN)
+		"rajada":
+			_aims(canvas, e.pos, e.dir, int(s.shots), deg_to_rad(float(s.fan)), part)
+
+
+## Mira tracejada de cada tiro. `centered` abre o leque para os dois lados.
+static func _aims(canvas: CanvasItem, pos: Vector2, dir: Vector2, amount: int, fan: float, part: float, centered := true) -> void:
+	for i in amount:
+		var angle := 0.0 if amount == 1 else fan * (float(i) / (amount - 1) - (0.5 if centered else 0.0))
+		var way := dir.rotated(angle)
+		canvas.draw_dashed_line(pos + way * 14.0, pos + way * (24.0 + 50.0 * part), _edge(WARN, part), _thick(part), 4.0)
+
+
+## Vulto de quem vai aparecer ali.
+static func _ghost(canvas: CanvasItem, pos: Vector2, part: float) -> void:
+	var tone := Color(GHOST, 0.25 + 0.4 * part)
+	canvas.draw_circle(pos + Vector2(0, -21), 4.0, tone)
+	canvas.draw_colored_polygon(PackedVector2Array([pos + Vector2(-5, -16), pos + Vector2(5, -16), pos + Vector2(7, 0), pos + Vector2(-7, 0)]), tone)
+	canvas.draw_arc(pos, 4.0 + 10.0 * part, 0.0, TAU, 24, Color(GHOST, 0.9), 1.0)
+
+
+## O que o perfil está fazendo, em cima da cabeça: desenho, além da cor.
+static func mood(canvas: CanvasItem, e: Dictionary, now: float) -> void:
+	var top: Vector2 = (e.pos + Vector2(0, -28.0 - float(e.def.get("radius", 8)))).floor()
+	match e.get("mood", ""):
+		"furia":
+			for i in 3:
+				var rise := fmod(now * 1.6 + i / 3.0, 1.0)
+				canvas.draw_rect(Rect2((e.pos + Vector2(-7 + i * 7, -14.0 - 16.0 * rise)).floor(), Vector2(3, 3)), Color("ff6e3a", 1.0 - rise))
+		"roubo":
+			canvas.draw_circle(top, 5.0, Color("1b1424"))
+			canvas.draw_circle(top, 4.0, Color("b5793c"))
+			canvas.draw_rect(Rect2(top + Vector2(-1, -2), Vector2(2, 4)), Color("ffcb54"))
+		"fuga":
+			for side: int in [-1, 1]:
+				canvas.draw_rect(Rect2(top + Vector2(side * 7 - 1, 4 + int(now * 8.0) % 3), Vector2(2, 4)), Color("6fb7ee"))
+		"ordem":
+			canvas.draw_rect(Rect2(top + Vector2(-2, -6), Vector2(4, 11)), Color("1b1424"))
+			canvas.draw_rect(Rect2(top + Vector2(-1, -5), Vector2(2, 6)), SPARK)
+			canvas.draw_rect(Rect2(top + Vector2(-1, 2), Vector2(2, 2)), SPARK)
+		"area":
+			canvas.draw_arc(top, 4.0, now * 6.0, now * 6.0 + 4.5, 10, ROOT, 2.0)
+		"busca":
+			canvas.draw_arc(top, 3.0, 0.0, TAU, 12, SPARK, 1.0)
+			canvas.draw_line(top + Vector2(2, 2), top + Vector2(5, 5), SPARK, 2.0)
+
+
+## O mímico parado: uma caixa igual às outras, que pisca de vez em quando.
+static func disguise(canvas: CanvasItem, e: Dictionary, now: float) -> void:
+	var size := Vector2(CRATE.get_width() / 2.0, CRATE.get_height())
+	var corner: Vector2 = (e.pos + Vector2(-size.x / 2.0, 8.0 - size.y)).floor()
+	canvas.draw_texture_rect_region(CRATE, Rect2(corner, size), Rect2(Vector2.ZERO, size))
+	if fmod(now + hash(e.id) % 30 / 10.0, 3.0) < 0.35:
+		for side: int in [-3, 2]:
+			canvas.draw_rect(Rect2((e.pos + Vector2(side, -2)).floor(), Vector2(2, 2)), WARN)
 
 
 static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
@@ -127,16 +216,25 @@ static func over(canvas: CanvasItem, e: Dictionary, states: Dictionary, now: flo
 			canvas.draw_rect(Rect2(at.floor(), Vector2(2, 2)), Color("ffcb54"))
 
 
+## No fim do aviso a borda clareia e engrossa: dá para ler sem depender da cor.
+static func _edge(color: Color, part: float) -> Color:
+	return Color(SPARK, 0.95) if part >= NOW else Color(color, 0.8)
+
+
+static func _thick(part: float) -> float:
+	return 2.0 if part >= NOW else 1.0
+
+
 static func _disc(canvas: CanvasItem, pos: Vector2, radius: float, part: float, color: Color) -> void:
 	canvas.draw_circle(pos, radius * clampf(part, 0.0, 1.0), Color(color, 0.22))
-	canvas.draw_arc(pos, radius, 0.0, TAU, 36, Color(color, 0.8), 1.0)
+	canvas.draw_arc(pos, radius, 0.0, TAU, 36, _edge(color, part), _thick(part))
 
 
 static func _slice(canvas: CanvasItem, pos: Vector2, angle: float, arc: float, reach: float, part: float) -> void:
 	canvas.draw_colored_polygon(_fan(pos, angle, arc, reach * maxf(0.2, part)), Color(WARN, 0.25))
 	var edge := _fan(pos, angle, arc, reach)
 	edge.append(pos)
-	canvas.draw_polyline(edge, Color(WARN, 0.75), 1.0)
+	canvas.draw_polyline(edge, _edge(WARN, part), _thick(part))
 
 
 static func _fan(pos: Vector2, angle: float, arc: float, reach: float) -> PackedVector2Array:
@@ -151,4 +249,4 @@ static func _lane(canvas: CanvasItem, pos: Vector2, dir: Vector2, length: float,
 	var tip := dir * length
 	var fill := dir * length * maxf(0.1, part)
 	canvas.draw_colored_polygon(PackedVector2Array([pos - side, pos + side, pos + side + fill, pos - side + fill]), Color(WARN, 0.25))
-	canvas.draw_polyline(PackedVector2Array([pos - side, pos - side + tip, pos + side + tip, pos + side, pos - side]), Color(WARN, 0.75), 1.0)
+	canvas.draw_polyline(PackedVector2Array([pos - side, pos - side + tip, pos + side + tip, pos + side, pos - side]), _edge(WARN, part), _thick(part))

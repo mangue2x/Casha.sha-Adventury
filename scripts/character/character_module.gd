@@ -21,6 +21,7 @@ func setup() -> void:
 	GameSession.register_handler("character.spend_points", _on_spend_points)
 	GameSession.register_handler("character.set_build", _on_set_build)
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
+	GameSession.register_handler("character.set_look", _on_set_look)
 	GameSession.register_handler("character.evolve", _on_evolve)
 	GameSession.register_handler("character.reset_skills", _on_reset_skills)
 
@@ -136,7 +137,8 @@ func spend_coins(player_id: String, amount: int) -> bool:
 	if amount < 0 or not GameSession.is_authority() or not has_character(player_id):
 		return false
 	var p: Dictionary = sheet(player_id).progression
-	if int(p.get("coins", 0)) < amount:
+	# O que um ladrão levou não dá para gastar até voltar.
+	if ModuleRegistry.get_module("shops").coins(player_id) < amount:
 		return false
 	p["coins"] = int(p.get("coins", 0)) - amount
 	return true
@@ -273,6 +275,29 @@ func _on_set_cloth(intent: Dictionary) -> Dictionary:
 	if not (cloth is String and cloth in Ritual.CLOTHS):
 		return Intent.fail("unknown_cloth")
 	sheet(pid).identity.appearance.cloth = cloth
+	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
+
+
+## Partes que o espelho e o ateliê podem mudar neste personagem. Os fixos têm
+## desenho próprio, então só a cor da roupa.
+func look_parts(player_id: String) -> Array:
+	return Ritual.WARDROBE if sheet(player_id).get("identity", {}).get("custom", false) else ["cloth"]
+
+
+## Troca várias partes da aparência de uma vez: ou valem todas, ou nenhuma.
+func _on_set_look(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if not in_city(pid):
+		return Intent.fail("not_in_city")
+	var look: Variant = intent.payload.get("look")
+	if not look is Dictionary or look.is_empty():
+		return Intent.fail("bad_look")
+	for part: Variant in look:
+		if part not in look_parts(pid) or not (look[part] is String and look[part] in Ritual.LOOK[part]):
+			return Intent.fail("bad_look")
+	(sheet(pid).identity.appearance as Dictionary).merge(look, true)
 	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
 
 
