@@ -9,7 +9,7 @@ novos. Serve para parar e retomar em qualquer ponto. Cada fase entra testada ant
 |---|---|
 | 1. Fundação: auditoria e testes de referência | feita na v0.191.0 |
 | 2. Combate | golpes do jogador na v0.200.0; perfis de inimigos e avisos de perigo na v0.210.0 |
-| 3. Masmorras | não começou |
+| 3. Masmorras | salas maiores, formatos, câmera e setas na v0.220.0; faltam objetivos, caminhos e chefes em fases |
 | 4. Progressão | não começou |
 | 5. Cooperativo | não começou |
 | 6. Celular | não começou |
@@ -50,7 +50,10 @@ O pedido fala em cinco pets; o projeto tem 20, e todos ficam.
 | Entrada, combate, tesouro, descanso, secreta, elite, subchefe | 125 | 99 | 154 |
 | Chefe | 154 | 154 | 154 |
 
-Os aumentos da fase 3 partem destes números.
+Os aumentos da fase 3 partem destes números. Na v0.220.0, a área útil média em 1.000 andares ficou a no
+máximo 0,08 do pedido em cada grupo (`tests/unit/test_room_shapes.gd`): pequena 1,25 vez, comum 1,6, grande
+1,9, elite 2,0, subchefe 2,1 e chefe 2,4. Os 22 formatos ficam em `data/room_shapes.json`, e a grade se ajusta
+à maior sala de cada coluna e linha, para o andar inteiro caber no minimapa.
 
 ### Testes de referência
 

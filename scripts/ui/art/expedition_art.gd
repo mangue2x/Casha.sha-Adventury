@@ -7,6 +7,7 @@ extends RefCounted
 const FOLDER := "res://assets/masmorras/%s/%s.png"
 const ORDER := "res://assets/tilesets/ardor/manifest.json"  # a ordem dos encaixes é igual em todos
 const SPARE_ROW := 6  # linha do piso com três variações do meio
+const PILLAR := Color(1.5, 1.45, 1.6)
 const NEIGHBORS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1),
 	Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1)]
 
@@ -59,10 +60,15 @@ static func _build_walls(map: DungeonMap, parent: Node) -> void:
 		for step in NEIGHBORS:
 			if not map.plaza.has(cell + step):
 				walls[cell + step] = true
+	var inside := {}  # colunas e blocos no meio do salão ficam mais claros que o chão
+	for room in map.rooms:
+		inside.merge(room.holes)
 	for cell: Vector2i in walls:
 		var front: bool = map.plaza.has(cell + Vector2i.DOWN)
 		var kind := "parede_frente" if front else "parede_topo"
-		_sprite(piece(map, kind + ("_2" if _pick(cell, 5) == 0 else "")), cell, parent)
+		var wall := _sprite(piece(map, kind + ("_2" if _pick(cell, 5) == 0 else "")), cell, parent)
+		if inside.has(cell):
+			wall.modulate = PILLAR
 		if front and _pick(cell, 7) == 1:
 			_add_light(piece(map, "luz"), cell, parent)
 
