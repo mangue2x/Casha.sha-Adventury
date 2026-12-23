@@ -51,7 +51,14 @@ func show_controls(on: bool) -> void:
 func _layout() -> void:
 	var fit := fit_buttons(get_viewport_rect().size, REACH)
 	_use.scale = Vector2.ONE * SCALE * fit.scale
-	_use.position = fit.corner - MAIN * fit.scale - fit.shift
+	_use.position = place(_use, fit.corner - MAIN * fit.scale - fit.shift)
+
+
+## Para canhotos, o mesmo lugar visto no espelho.
+static func place(b: TouchScreenButton, at: Vector2) -> Vector2:
+	if Settings.value("left_handed"):
+		at.x = b.get_viewport_rect().size.x - at.x - b.texture_normal.get_width() * b.scale.x
+	return at
 
 
 ## Tamanho e lugar dos botões da direita, com as preferências da pessoa. `reach` é
@@ -59,7 +66,7 @@ func _layout() -> void:
 ## sobe até o minimapa. Devolve {corner, scale, shift}.
 static func fit_buttons(view: Vector2, reach: Vector2) -> Dictionary:
 	var margin := SafeArea.margins(view)
-	var corner := view - Vector2(margin.z, margin.w)
+	var corner := view - Vector2(margin.x if Settings.value("left_handed") else margin.z, margin.w)
 	var k := minf(Settings.value("button_size"), (corner.x - view.x * SIDE) / reach.x)
 	reach *= k
 	var roof := Minimap.BELOW_POTIONS + (Minimap.SIZE.y if Settings.value("minimap") else 50.0)

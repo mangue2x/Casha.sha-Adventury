@@ -32,6 +32,11 @@ const OPTIONS := {
 	"toast_size": [16, [8, 16, 24]],
 	"text_speed": [2, [0, 1, 2, 3]],  # letra por letra: na hora, rápida, normal, lenta
 	"tap_walk": [false, SWITCH],  # tocar no chão dos interiores também anda
+	"stick_size": [1.0, [0.8, 0.9, 1.0, 1.1, 1.2]],
+	"stick_sense": [1, [0, 1, 2]],     # quanto arrastar para correr: muito, normal, pouco
+	"stick_fixed": [false, SWITCH],    # preso no canto, em vez de nascer onde o dedo encosta
+	"stick_opacity": [1.0, [0.4, 0.6, 0.8, 1.0]],
+	"left_handed": [false, SWITCH],    # analógico à direita e botões à esquerda
 	"attack_mode": [0, [0, 1]],  # 0 segurar repete, 1 um golpe por toque
 	"impact": [2, [0, 1, 2]],    # pausa no golpe, deformação e rastros: nada, leve ou tudo
 	"slow_motion": [true, SWITCH],
