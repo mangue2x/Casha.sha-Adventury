@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "category": "music_tracks",
+  "owner_agent": 9,
+  "note": "gain_db iguala o volume das faixas (todas soam perto de -22,4 LUFS). base: a pessoa pode escolher a faixa como música de base, na ordem do arquivo. Origem e licença em docs/AUDIO.md.",
+  "entries": [
+    {"id": "coracao", "name": "Coração de Aventureiro", "text": "Tema de aventura", "file": "res://assets/audio/musica/coracao.ogg", "gain_db": -10.6, "bpm": 144, "base": true},
+    {"id": "xote", "name": "Cantaroladas de um bebo", "text": "Versão xote", "file": "res://assets/audio/musica/xote.ogg", "gain_db": -8.0, "bpm": 120, "base": true},
+    {"id": "brega", "name": "Cantaroladas de um bebo", "text": "Versão brega", "file": "res://assets/audio/musica/brega.ogg", "gain_db": -8.1, "bpm": 96, "base": true},
+    {"id": "rock", "name": "Punho de Aço", "text": "Expedições", "file": "res://assets/audio/musica/rock.ogg", "gain_db": -8.9, "bpm": 120, "base": false},
+    {"id": "baque", "name": "Baque da Fera", "text": "Chefes", "file": "res://assets/audio/musica/baque.ogg", "gain_db": -8.6, "bpm": 180, "base": false}
+  ]
+}

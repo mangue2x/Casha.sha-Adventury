@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.170.0 — World Alive, etapa 2: música, primeira parte
+
+- Cinco músicas no jogo. "Coração de Aventureiro" ou "Cantaroladas de um bebo" (xote ou brega) tocam no título, no salão, nas vilas, nos interiores e nos caminhos; "Punho de Aço", nas masmorras; "Baque da Fera", quando a sala do chefe se fecha.
+- Configurações > Áudio > Música de base escolhe entre as três. A escolha fica em cada aparelho, e na masmorra vale a partir da volta à vila.
+- Um gerenciador só (`MusicManager`) faz todas as passagens. A música não recomeça a cada sala, luta ou andar, e a de base volta de onde parou.
+- Na masmorra, a faixa começa abafada e abre com a luta: conta criaturas perto, elites, chefes, tiros, pouca vida, aliado caído, poder e domínio. Depois espera 4,5 s antes de acalmar.
+- A música abaixa com menu, mapa, bolsa e conversas, e na abertura de um domínio. Cala no resultado e no fliperama, que tem música própria.
+- `docs/AUDIO.md` explica os ajustes e registra a origem das faixas.
+- Testes: `test_music.gd` e `tests/musica.tscn`, que percorre o jogo do título ao chefe e pode gravar o som.
+- Limitações: as faixas são gravações prontas, então a intensidade abre um filtro em vez de somar instrumentos. As faixas de cada região, chefe e domínio, os sons ambientais e os novos canais de volume ficam para as próximas partes. Ao fechar o jogo tocando, o Godot avisa de 2 recursos em uso; não afeta a partida. Falta ouvir em celular.
+- Conferido: 573 testes, o caminho da música, trocas de tela e saídas sozinho e em dupla (dois jogos no mesmo computador, cada um com a sua música de base).
+- A rede e o formato do save não mudam.
+
 ## v0.168.0 — World Alive, etapa 1: estabilidade
 
 - Rede: numa luta com 13 criaturas, o estado do mundo tinha 3.000 bytes, mais que o dobro do que o Wi-Fi leva inteiro (1.392). Perder um pedaço perdia o estado todo. Agora ele vai comprimido (952 bytes no mesmo caso) e, com muita criatura, as que sobram seguem em outro pacote.

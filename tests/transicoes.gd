@@ -721,6 +721,15 @@ func _is_in_lobby() -> bool:
 	return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY and not Transitions.busy
 
 
+## Espera a faixa ficar sozinha, ou o silêncio se for "".
+func _heard(id: String, what: String) -> void:
+	await _until(func() -> bool:
+		var voices: Dictionary = MusicManager._voices
+		var on := voices.keys().filter(func(v: String) -> bool: return not voices[v].player.stream_paused)
+		return MusicManager.track == id and on == ([] if id == "" else [id]) and (id == "" or voices[id].level >= 1.0),
+		"música: %s em %s" % [id if id != "" else "silêncio", what])
+
+
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 

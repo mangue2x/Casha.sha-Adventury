@@ -10,7 +10,7 @@ Feito para celular, com iOS como prioridade, e também roda no Windows.
 
 Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.168.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.170.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -157,7 +157,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.168.0 são 565 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.170.0 são 573 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -197,4 +197,5 @@ docs/                  documentação
 - [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração
 - [docs/CELULAR.md](docs/CELULAR.md): instalação no iPhone e no Android
 - [docs/design/MENU.md](docs/design/MENU.md): menu, saídas e configurações
+- [docs/AUDIO.md](docs/AUDIO.md): música, ajustes e origem das faixas
 - [docs/TESTING.md](docs/TESTING.md): testes feitos e pendentes

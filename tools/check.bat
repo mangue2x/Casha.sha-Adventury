@@ -17,6 +17,7 @@ if not exist "%APPDATA%" mkdir "%APPDATA%"
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=abertura || exit /b 1
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=solo || exit /b 1
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=viagem || exit /b 1
+"%GODOT%" --headless --path . res://tests/musica.tscn -- --papel=musica || exit /b 1
 echo == Estabilidade
 "%GODOT%" --headless --path . res://tests/estabilidade.tscn || exit /b 1
 echo == TUDO OK

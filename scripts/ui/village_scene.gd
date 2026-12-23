@@ -1224,6 +1224,15 @@ func _is_busy() -> bool:
 		or menu != null or results_panel != null or _tour != null
 
 
+## O que cobre a tela, para o MusicManager abaixar ou calar a música.
+func music_mood() -> String:
+	if dialogue is ResultPanel or results_panel != null:
+		return "resultado"
+	if inventory != null or map_panel != null or menu != null:
+		return "menu"
+	return "conversa" if dialogue != null or offer_panel != null else ""
+
+
 ## Os botões de toque só aparecem quando nada ocupa a tela.
 func _refresh_touch() -> void:
 	_touch.visible = not _is_busy()

@@ -43,6 +43,7 @@ func _ready() -> void:
 	_music.stream = ArcadeMusic.song()
 	add_child(_sound)
 	add_child(_music)
+	MusicManager.claim(self)
 	super()
 	begin()
 

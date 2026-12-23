@@ -53,6 +53,8 @@ const MOBILE_ONLY := ["pause_on_leave"]
 var tab := "Geral"
 ## No computador, Controles mostra as teclas; um botão leva aos botões de toque.
 var keys_view := Shortcuts.visible()
+## Áudio tem uma segunda página: a escolha da música de base.
+var music_view := false
 
 var _content: Control
 
@@ -77,6 +79,7 @@ func show_tab(id: String) -> void:
 	if id == tab:
 		return
 	tab = id
+	music_view = false
 	refresh()
 	MenuKit.slide_in(_content, Vector2(12, 0), MenuKit.TAB_TIME)
 
@@ -94,6 +97,11 @@ func _draw_rows() -> void:
 		MenuKit.button("Botões da tela" if keys_view else "Teclado", Rect2(338, 8, 166, 32), _flip_keys, _content)
 		if keys_view:
 			_content.add_child(KeysPage.new())
+			return
+	if tab == "Áudio":
+		MenuKit.button("Volumes" if music_view else "Música de base", Rect2(308, 2, 196, 40), _flip_music, _content)
+		if music_view:
+			_content.add_child(MusicPage.new())
 			return
 	var y := 96
 	for row: Array in rows(tab):
@@ -119,6 +127,11 @@ func _draw_rows() -> void:
 
 func _flip_keys() -> void:
 	keys_view = not keys_view
+	refresh()
+
+
+func _flip_music() -> void:
+	music_view = not music_view
 	refresh()
 
 

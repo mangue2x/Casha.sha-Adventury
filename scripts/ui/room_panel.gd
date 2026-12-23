@@ -54,6 +54,7 @@ func _ready() -> void:
 		_music.bus = "Musica"
 		add_child(_music)
 		_music.play()
+		MusicManager.claim(self)
 	if room.get("chime", false):
 		add_child(BoraPanel.chime())
 

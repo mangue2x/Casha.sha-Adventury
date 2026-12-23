@@ -15,6 +15,7 @@ Isso executa:
 4. `res://tests/transicoes.tscn -- --papel=solo` (e `--papel=abertura`, da tela animada até o título) — percorre as trocas de tela quadro a quadro.
    `--papel=viagem` faz a ida e a volta de ônibus até Igarasselva.
    `res://tests/saidas.tscn` faz o mesmo com o menu e todas as saídas, com os mesmos papéis.
+   `res://tests/musica.tscn -- --papel=musica` confere a música do título ao chefe (docs/AUDIO.md).
 
 Para o cooperativo, abra dois processos com pastas de saves diferentes (no Windows,
 outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`.
