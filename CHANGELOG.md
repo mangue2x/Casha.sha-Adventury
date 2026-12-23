@@ -13,6 +13,16 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 80: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
+## v0.204.0 — World Alive, etapa 2: sons de ambiente
+
+- Cada lugar tem o seu som: pássaros e mata em Ludegreens e Igarasselva, ondas em Piratobas, brasa em Ardor, vento nos lugares abertos, gotas com eco nas masmorras. A tela inicial tem o mar, e o salão, a brasa.
+- A água cresce perto de lagos e rios. Dentro de uma casa, tudo chega baixo e abafado. Na luta e com uma janela aberta, o ambiente abaixa.
+- "Ambiente" em Configurações > Áudio, com volume próprio.
+- Sete sons sem emenda, calculados por `tools/audio/ambiente.cjs`, sem gravação de ninguém. A mistura de cada lugar fica em `data/ambient_places.json`.
+- Testes: `test_ambient.gd`, e `tests/musica.tscn` agora confere o ambiente em cada lugar.
+- Limitações: os sons são iguais de dia e de noite, até o relógio do jogo existir. Falta ouvir em celular.
+- A rede e o formato do save não mudam.
+
 ## v0.203.0 — O Bora Bora de cada região
 
 - Igarasselva ganha o próprio salão, no Bora Bora da trilha: tábua, palha, três janelas abertas para a mata, rede, ventiladores e uma canoa que virou mesa. Ao fundo, a copa pingando.

@@ -50,6 +50,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | passives.json | 03 | Passivas dos personagens |
 | upgrades.json | 03 | Aprimoramentos permanentes (Evoluir Habilidades) |
+| ambients.json, ambient_places.json | 09 | Sons de ambiente e a mistura de cada lugar (docs/AUDIO.md) |
 | music_tracks.json, music_states.json, music_rules.json | 09 | Músicas, situações e intensidade (docs/AUDIO.md) |
 | powers.json | 06 | Poderes de Raça |
 | specs.json | 06 | Especializações |
