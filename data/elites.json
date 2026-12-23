@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "category": "elites",
+  "owner_agent": 6,
+  "note": "Modificadores dos inimigos de elite. color: contorno, nome e símbolo. clash: com quem não combina no Destilado. speed, cooldown, windup e damage multiplicam os números da criatura; taken multiplica o dano recebido. Os outros campos são lidos por EliteModifier. A ordem é a de assets/enemies/elites/simbolos.png.",
+  "entries": [
+    {
+      "id": "frenetico",
+      "name": "Frenético",
+      "color": "ff6e5a",
+      "text": "Anda e ataca mais rápido.",
+      "clash": [
+        "sombrio"
+      ],
+      "speed": 1.25,
+      "cooldown": 0.6,
+      "windup": 0.9
+    },
+    {
+      "id": "blindado",
+      "name": "Blindado",
+      "color": "c4d4ff",
+      "text": "Recebe menos dano e não é empurrado.",
+      "clash": [
+        "regenerador",
+        "guardiao"
+      ],
+      "speed": 0.9,
+      "taken": 0.6
+    },
+    {
+      "id": "eletrico",
+      "name": "Elétrico",
+      "color": "ffb43c",
+      "text": "Solta pulsos em volta de tempos em tempos.",
+      "clash": [
+        "congelante"
+      ],
+      "every": 4.0,
+      "radius": 44,
+      "warn": 0.9,
+      "pulse_damage": 1.0
+    },
+    {
+      "id": "congelante",
+      "name": "Congelante",
+      "color": "46ffd2",
+      "text": "Deixa lento quem chega perto.",
+      "clash": [
+        "eletrico"
+      ],
+      "radius": 42
+    },
+    {
+      "id": "duplicador",
+      "name": "Duplicador",
+      "color": "dc8cff",
+      "text": "Com metade da vida, chama uma cópia que some sozinha.",
+      "clash": [
+        "regenerador"
+      ],
+      "at": 0.5,
+      "hp": 0.35,
+      "seconds": 12.0
+    },
+    {
+      "id": "regenerador",
+      "name": "Regenerador",
+      "color": "8cff64",
+      "text": "Recupera vida se ficar um tempo sem apanhar.",
+      "clash": [
+        "blindado",
+        "duplicador"
+      ],
+      "pct": 3.0,
+      "calm": 3.0
+    },
+    {
+      "id": "sombrio",
+      "name": "Sombrio",
+      "color": "a064d2",
+      "text": "Some e reaparece por perto.",
+      "clash": [
+        "frenetico"
+      ],
+      "every": 5.0,
+      "jump": 64
+    },
+    {
+      "id": "guardiao",
+      "name": "Guardião",
+      "color": "fff0c8",
+      "text": "Os aliados perto dele recebem menos dano.",
+      "clash": [
+        "blindado"
+      ],
+      "radius": 90,
+      "ally_taken": 0.6
+    }
+  ]
+}

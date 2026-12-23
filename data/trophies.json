@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "category": "trophies",
+  "owner_agent": 6,
+  "note": "Prêmios de aparência por desafio nas expedições; nenhum muda atributos. need: dificuldade, rank mínimo e expedições, conferidos nos recordes do personagem. weapon e look: visual exclusivo da arma do chefe (peças de weapon_looks.json). frame: moldura do retrato em assets/ui/molduras. need.quest: o troféu vem de uma missão.",
+  "entries": [
+    {"id": "renato", "name": "Filho do Fumacê", "text": "Rank S nas Ruínas da Fumaça, no Destilado.", "need": {"mode": "destilado", "rank": "S", "expeditions": ["ruinas_fumaca"]}, "weapon": "orbe_pai_sombras", "look": {"cor": "cor_trofeu_renato", "efeito": "efeito_trofeu_renato"}, "frame": "renato"},
+    {"id": "rita", "name": "Sem Um Fio Fora", "text": "Rank S na Masmorra dos Fios, no Destilado.", "need": {"mode": "destilado", "rank": "S", "expeditions": ["masmorra_fios"]}, "weapon": "chicote_fios_negros", "look": {"cor": "cor_trofeu_rita", "efeito": "efeito_trofeu_rita"}, "frame": "rita"},
+    {"id": "malucaca", "name": "Banana Real", "text": "Rank S no Templo da Gosma, no Destilado.", "need": {"mode": "destilado", "rank": "S", "expeditions": ["templo_gosma"]}, "weapon": "cetro_rainha_macaca", "look": {"cor": "cor_trofeu_malucaca", "efeito": "efeito_trofeu_malucaca"}, "frame": "malucaca"},
+    {"id": "mago", "name": "404: Derrota Não Encontrada", "text": "Rank S na Masmorra do Mago, no Destilado.", "need": {"mode": "destilado", "rank": "S", "expeditions": ["masmorra_mago"]}, "frame": "mago"},
+    {"id": "tres_cervejas", "name": "Boteco Completo", "text": "Vença as três masmorras no Cerveja.", "need": {"mode": "cerveja", "rank": "D", "expeditions": ["ruinas_fumaca", "masmorra_fios", "templo_gosma"]}},
+    {"id": "tres_chicletinhos", "name": "Chicletinho na Sola", "text": "Rank A nas três masmorras, no Chicletinho.", "need": {"mode": "chicletinho", "rank": "A", "expeditions": ["ruinas_fumaca", "masmorra_fios", "templo_gosma"]}},
+    {"id": "tres_destilados", "name": "Fígado de Aço", "text": "Vença as três masmorras no Destilado.", "need": {"mode": "destilado", "rank": "D", "expeditions": ["ruinas_fumaca", "masmorra_fios", "templo_gosma"]}},
+    {"id": "conselheiro", "name": "Conselheiro Amoroso", "text": "Ache a fotografia de Seu Ednaldo.", "need": {"quest": "muie_me_deixou"}},
+    {"id": "fiscal_gaia", "name": "Fiscal de Gaia", "text": "Descubra a verdade na Gruta do Espelho.", "need": {"quest": "gaia_interdimensional"}, "frame": "gaia"}
+  ]
+}

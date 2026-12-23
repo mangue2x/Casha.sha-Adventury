@@ -63,7 +63,6 @@ def main() -> None:
     no_centro(im, (432, 432), seguro).save(OUT / "android_frente.png")
     no_centro(silhueta(im), (432, 432), seguro).save(OUT / "android_silhueta.png")
     Image.new("RGB", (432, 432), FUNDO).save(OUT / "android_fundo.png")
-    no_centro(im, (1280, 720), 470).save(OUT / "carregamento.png")
     # 4x o tamanho na tela, como a logo do título.
     no_centro(im, (480, 480), 480).save(OUT / "titulo.png")
 

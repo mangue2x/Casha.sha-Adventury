@@ -5,8 +5,11 @@ extends GameModule
 ## Missões: o progresso fica em journal.quests, {id: {step, done}}. Cada etapa
 ## vencida vale para quem está no grupo e já chegou nela. Etapas com vários alvos
 ## guardam o que já foi feito em `seen` (nomes) ou `count` (quantidade).
+## "apurar" junta pistas: um ponto de data/spots.json ou uma resposta com `clue`.
+## Elas ficam em `clues` até o fim da missão, e `ending` guarda o final escolhido.
 
 const MAX_REPUTATION := 100
+const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
 
@@ -23,7 +26,11 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("quests.talk", _on_talk)
 	GameSession.register_handler("quests.choose", _on_choose)
+	GameSession.register_handler("quests.leave", func(intent: Dictionary) -> Dictionary:
+		_talks.erase(intent.player_id)
+		return Intent.ok())
 	GameSession.register_handler("quests.visit", _on_visit)
+	GameSession.register_handler("quests.portal", _on_portal)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
@@ -60,6 +67,56 @@ func _quests_of(player_id: String) -> Dictionary:
 	return journal.quests
 
 
+func has_started(player_id: String, quest_id: String) -> bool:
+	return _quests_of(player_id).has(quest_id)
+
+
+func clues(player_id: String, quest_id: String) -> Array:
+	return _quests_of(player_id).get(quest_id, {}).get("clues", [])
+
+
+func ending(player_id: String, quest_id: String) -> String:
+	return str(_quests_of(player_id).get(quest_id, {}).get("ending", ""))
+
+
+## Missão em andamento que ainda procura esta pista, ou "". As de `extras` não
+## são obrigatórias e valem do começo ao fim da missão.
+func wants(player_id: String, clue: String) -> String:
+	for quest_id: String in _quests_of(player_id):
+		var step := current_step(player_id, quest_id)
+		if step.is_empty() or clue in clues(player_id, quest_id):
+			continue
+		if (step.kind == "apurar" and clue in step.targets) or clue in DataRegistry.get_def("quests", quest_id).get("extras", []):
+			return quest_id
+	return ""
+
+
+## Só o host. Guarda a pista e fecha a etapa quando não falta nenhuma.
+func learn(player_id: String, clue: String) -> void:
+	var quest_id := wants(player_id, clue)
+	if quest_id == "":
+		return
+	_quests_of(player_id)[quest_id].get_or_add("clues", []).append(clue)
+	var step := current_step(player_id, quest_id)
+	var known := clues(player_id, quest_id)
+	if step.kind == "apurar" and step.targets.all(func(c: String) -> bool: return c in known):
+		_advance(player_id, quest_id)
+
+
+## De 0 a 5: missões feitas para a pessoa e conversas em que ela gostou da resposta.
+func friendship(player_id: String, npc_id: String) -> int:
+	var points := 0
+	for quest in DataRegistry.list_defs("quests"):
+		if quest.giver == npc_id and is_done(player_id, quest.id):
+			points += 3
+	var nodes: Dictionary = DataRegistry.get_def("npcs", npc_id).nodes
+	for d: Dictionary in _character().sheet(player_id).journal.decisions:
+		var node: Dictionary = nodes.get(str(d.id).get_slice("/", 1), {}) if str(d.id).begins_with(npc_id + "/") else {}
+		if not node.is_empty() and int(d.option) < node.options.size() and int(node.options[int(d.option)].get("reputation", 0)) > 0:
+			points += 1
+	return mini(points, 5)
+
+
 func is_done(player_id: String, quest_id: String) -> bool:
 	return _quests_of(player_id).get(quest_id, {}).get("done", false)
 
@@ -75,6 +132,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 ## Ainda não terminou, a missão anterior, se houver, já terminou, e o ofício de
 ## ferreiro chegou ao nível pedido.
 func is_open(player_id: String, quest: Dictionary) -> bool:
+	if quest.has("required_power") and not can_learn(player_id, quest):
+		return false
 	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
 		and _forge().smith_level(player_id) >= int(quest.get("smith_level", 1))
 
@@ -84,7 +143,80 @@ func is_open(player_id: String, quest: Dictionary) -> bool:
 func open_quests(player_id: String) -> Array:
 	var open: Array = DataRegistry.list_defs("quests").filter(func(q: Dictionary) -> bool: return is_open(player_id, q))
 	var started: Array = open.filter(func(q: Dictionary) -> bool: return not current_step(player_id, q.id).is_empty())
-	return started + open.filter(func(q: Dictionary) -> bool: return q not in started)
+	var out := started + open.filter(func(q: Dictionary) -> bool: return q not in started)
+	for q: Dictionary in out:
+		if q.has("domain") and (started.is_empty() or q in started):
+			out.erase(q)
+			out.push_front(q)
+			break
+	return out
+
+
+func can_learn(pid: String, quest: Dictionary) -> bool:
+	return _character().has_character(pid) and int(_character().sheet(pid).progression.level) >= int(quest.min_level) \
+		and _character().power(pid) == quest.required_power
+
+
+## Domínio que o jogador já aprendeu e pode abrir com o poder que tem, ou "".
+func domain_of(pid: String) -> String:
+	for quest in DataRegistry.list_defs("quests"):
+		if quest.has("domain") and is_done(pid, quest.id) and can_learn(pid, quest):
+			return quest.domain
+	return ""
+
+
+func has_domain(pid: String) -> bool:
+	return domain_of(pid) != ""
+
+
+## Arena que a etapa atual do jogador abre pelo pentagrama, ou "".
+func arena_of(pid: String) -> String:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(pid, quest_id)
+		if step.has("arena"):
+			return step.arena
+	return ""
+
+
+## Põe o pentagrama no canto mais afastado dos arredores enquanto alguém do
+## grupo precisa dele.
+func _hide_pentagram() -> void:
+	var map: VillageMap = _world().map
+	if not GameSession.is_authority() or not map is WildMap \
+			or not _world().player_ids().any(func(pid: String) -> bool: return arena_of(pid) != "") \
+			or map.features.values().any(func(f: Dictionary) -> bool: return f.kind == "pentagrama"):
+		return
+	var known: Array = map.exits.values() + map.resources.keys() + [map.spawn]
+	var best := Vector2i(-1, -1)
+	var best_distance := 0.0
+	for cell: Vector2i in map.reachable_from(map.spawn):
+		if map.features.has(cell) or not PENTAGRAM_ROOM.all(func(step: Vector2i) -> bool: return map.is_free(cell + step)):
+			continue
+		var distance := INF
+		for other: Vector2i in known:
+			distance = minf(distance, cell.distance_to(other))
+		if distance > best_distance:
+			best_distance = distance
+			best = cell
+	if best.x >= 0:
+		map.features[best] = {"kind": "pentagrama", "used": false}
+
+
+## Pisar no pentagrama leva o grupo inteiro para a arena.
+func _on_portal(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid) or _world().actor(pid).is_empty():
+		return Intent.fail("not_in_world")
+	if _world().player_ids().any(func(other: String) -> bool: return _world().actor(other).frozen):
+		return Intent.fail("ally_down")
+	if _world().near_feature(pid).get("kind", "") != "pentagrama":
+		return Intent.fail("too_far")
+	for other: String in [pid] + Array(_world().player_ids()):
+		if arena_of(other) != "":
+			var arena := arena_of(other)
+			_world().start_expedition(arena)
+			return Intent.ok({"arena": arena})
+	return Intent.fail("quest_required")
 
 
 ## O que fazer agora nesta missão, com a contagem da etapa.
@@ -101,6 +233,9 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"visitar", "conversar":
 			made = progress.get("seen", []).size()
 			total = step.targets.size()
+		"apurar":
+			total = step.targets.size()
+			made = step.targets.filter(func(c: String) -> bool: return c in clues(player_id, quest.id)).size()
 		"derrotar", "pescar", "forjar":
 			made = int(progress.get("count", 0))
 		"viajar":
@@ -127,7 +262,7 @@ func tracked(player_id: String) -> Array[Dictionary]:
 		elif step.kind == "falar" or (step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)):
 			state = "pronta"
 		out.append({"quest": quest.id, "state": state, "step": step,
-			"seen": _quests_of(player_id).get(quest.id, {}).get("seen", []), "main": out.is_empty() and quest.type != "secundaria"})
+			"seen": _quests_of(player_id).get(quest.id, {}).get("seen", []) + clues(player_id, quest.id), "main": out.is_empty() and quest.type != "secundaria"})
 	return out
 
 
@@ -155,6 +290,8 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 	for pid: String in _world().player_ids():
 		for quest_id in DataRegistry.list_ids("quests"):
 			var step := current_step(pid, quest_id)
+			if step.has("where") and (_world().map.area != step.where or _world().map is IslandMap):
+				continue
 			if step.get("kind", "") == "derrotar" and step.target == enemy.type:
 				_add_count(pid, quest_id, step)
 
@@ -193,6 +330,7 @@ func _add_count(player_id: String, quest_id: String, step: Dictionary) -> void:
 
 
 func _on_region_entered(player_id: String, _region_id: String) -> void:
+	_hide_pentagram()
 	for quest_id in DataRegistry.list_ids("quests"):
 		var step := current_step(player_id, quest_id)
 		if step.get("kind", "") == "chegar" and _world().map != null and step.area == _world().map.area:
@@ -254,10 +392,11 @@ func _reward(player_id: String, quest: Dictionary) -> void:
 	if quest.rewards.has("pet"):
 		_pets().adopt(player_id, quest.rewards.pet)
 	_pets().gain_affinity(player_id, _pets().walking(player_id), int(_pets().rules().affinity.quest))
-	var memory := {"id": quest.id, "text": quest.memory}
+	var memory := {"id": quest.id, "text": quest.get("memories", {}).get(ending(player_id, quest.id), quest.memory)}
 	_character().sheet(player_id).journal.memories.append(memory)
 	EventBus.memory_recorded.emit(quest.id)
 	_character().grant_xp(player_id, int(quest.rewards.xp))
+	Trophies.award(player_id, Trophies.of_quest(quest.id))
 
 
 ## Conversa de missão do morador, ou "" quando ele não tem nada a tratar.
@@ -269,8 +408,40 @@ func _quest_node(player_id: String, npc_id: String) -> String:
 		if step.is_empty():
 			return _invite_node(quest)
 		var ready: bool = step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)
-		return "missao_%s%s" % [step.id, "_pronto" if ready else ""]
+		return _by_ending(player_id, quest.id, npc_id, "missao_%s%s" % [step.id, "_pronto" if ready else ""])
 	return ""
+
+
+## A fala própria do final escolhido, se houver uma.
+func _by_ending(player_id: String, quest_id: String, npc_id: String, node: String) -> String:
+	var own := "%s_%s" % [node, ending(player_id, quest_id)]
+	return own if DataRegistry.get_def("npcs", npc_id).nodes.has(own) else node
+
+
+## O que alguém tem a dizer sobre a missão de outra pessoa, ou "".
+func _witness_node(player_id: String, npc: Dictionary) -> String:
+	for w: Dictionary in npc.get("witness", []):
+		if wants(player_id, w.clue) != "":
+			return w.node
+	return ""
+
+
+## Como a pessoa recebe quem volta: `after` muda a fala depois de uma missão.
+func _return_node(player_id: String, npc: Dictionary) -> String:
+	for quest_id: String in npc.get("after", {}):
+		if is_done(player_id, quest_id):
+			return _by_ending(player_id, quest_id, npc.id, npc.after[quest_id])
+	return npc["return"]
+
+
+## Respostas que o jogador pode dar. `needs` esconde a que depende de uma pista;
+## when e until, a que está fora da hora em O Sino sem Corda.
+func _options(player_id: String) -> Array:
+	var talk: Dictionary = _talks[player_id]
+	return DataRegistry.get_def("npcs", talk.npc).nodes[talk.node].options.filter(func(o: Dictionary) -> bool:
+		if not _bell().shows(player_id, o):
+			return false
+		return not o.has("needs") or _quests_of(player_id).values().any(func(q: Dictionary) -> bool: return o.needs in q.get("clues", [])))
 
 
 func _invite_node(quest: Dictionary) -> String:
@@ -309,6 +480,19 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 # --- Conversas
 
 
+func is_talking(player_id: String) -> bool:
+	return _talks.has(player_id)
+
+
+## Como este morador reage ao que está dizendo a um jogador, ou "" se ninguém
+## ao lado está falando com ele.
+func mood_with(npc_id: String) -> String:
+	for pid: String in _talks:
+		if _talks[pid].npc == npc_id and _world().is_near_npc(pid, npc_id):
+			return DataRegistry.get_def("npcs", npc_id).nodes[_talks[pid].node].get("mood", "conversando")
+	return ""
+
+
 func _on_talk(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	var npc := DataRegistry.get_def("npcs", str(intent.payload.get("npc", "")))
@@ -326,14 +510,20 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 	if kin.get("lineage", "") != _character().lineage(pid).get("id", ""):
 		kin = {}
 	_talks[pid] = {"npc": npc.id, "node": kin.get("start", npc.start)}
-	if known:
+	if npc.id == "mestre_expansoes" and has_domain(pid):
+		var own := "aprendeu_" + domain_of(pid)
+		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
+	elif _witness_node(pid, npc) != "":
+		_talks[pid].node = _witness_node(pid, npc)
+	elif known or npc.id == "mestre_expansoes":
 		var quest_node := _quest_node(pid, npc.id)
-		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", npc["return"])
+		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", _return_node(pid, npc))
 		for own: Dictionary in npc.get("openings", []):  # assunto do momento
 			if _bell().shows(pid, own):
 				_talks[pid].node = own.node
 				break
 	_mark(pid, "conversar", npc.id)
+	_rumors().check(pid, "conversa", npc.id)
 	return Intent.ok(_view(pid))
 
 
@@ -345,6 +535,7 @@ func _on_visit(intent: Dictionary) -> Dictionary:
 	if place == "" or _world().near_place(intent.player_id) != place:
 		return Intent.fail("too_far")
 	_mark(intent.player_id, "visitar", place)
+	_rumors().check(intent.player_id, "lugar", place)
 	return Intent.ok({"place": place})
 
 
@@ -356,23 +547,43 @@ func _on_choose(intent: Dictionary) -> Dictionary:
 	if not _world().is_near_npc(pid, talk.npc):
 		_talks.erase(pid)
 		return Intent.fail("too_far")
+	var node: Dictionary = DataRegistry.get_def("npcs", talk.npc).nodes[talk.node]
 	var options := _options(pid)
 	var raw: Variant = intent.payload.get("option")
 	if typeof(raw) not in [TYPE_INT, TYPE_FLOAT] or int(raw) < 0 or int(raw) >= options.size():
 		return Intent.fail("bad_option")
 	var option: Dictionary = options[int(raw)]
+	if option.has("ending"):
+		_end_with(pid, talk.npc, option)
 	if option.has("quest"):
 		var err := _quest_action(pid, talk.npc, option.quest)
 		if err != "":
 			return Intent.fail(err)
 	if option.has("bell"):
 		_bell().discover(pid, option.bell)
-	_record(pid, "%s/%s" % [talk.npc, talk.node], int(raw), int(option.get("reputation", 0)))
+	if option.has("clue"):
+		learn(pid, option.clue)
+	_record(pid, "%s/%s" % [talk.npc, talk.node], node.options.find(option), int(option.get("reputation", 0)))
+	if option.get("rumor", false):
+		talk["rumor"] = _rumors().tell(pid, talk.npc)
+		talk.node = option.goto if talk.rumor != "" else option["else"]
+		return Intent.ok(_view(pid))
 	if option.goto == "":
 		_talks.erase(pid)
 		return Intent.ok({"player_id": pid, "ended": true})
 	talk.node = option.goto
 	return Intent.ok(_view(pid))
+
+
+## Guarda o final na missão que procura a pista da resposta ou na de quem fala.
+func _end_with(pid: String, npc_id: String, option: Dictionary) -> void:
+	var quest_id := wants(pid, option.get("clue", ""))
+	if quest_id == "":
+		for quest in DataRegistry.list_defs("quests"):
+			if quest.giver == npc_id and not current_step(pid, quest.id).is_empty():
+				quest_id = quest.id
+	if quest_id != "":
+		_quests_of(pid)[quest_id]["ending"] = option.ending
 
 
 ## Cada ponto da conversa conta uma vez só, para não acumular reputação repetindo.
@@ -396,13 +607,6 @@ func _add_reputation(player_id: String, amount: int) -> void:
 	journal.reputation[region] = value
 
 
-## Respostas que fazem sentido agora. Uma resposta com when ou until some fora da
-## hora dela.
-func _options(player_id: String) -> Array:
-	var talk: Dictionary = _talks[player_id]
-	return DataRegistry.get_def("npcs", talk.npc).nodes[talk.node].options.filter(func(o: Dictionary) -> bool: return _bell().shows(player_id, o))
-
-
 func _view(player_id: String) -> Dictionary:
 	var talk: Dictionary = _talks[player_id]
 	var npc := DataRegistry.get_def("npcs", talk.npc)
@@ -415,6 +619,7 @@ func _view(player_id: String) -> Dictionary:
 		"afinidade": DataRegistry.get_def("elements", d.affinity).name,
 		"sinal": ["um círculo", "um traço"][_bell().sequence()[0]],
 		"sinais": _bell().sequence().size(),
+		"rumor": talk.get("rumor", ""),
 	})
 	return {"player_id": player_id, "ended": false, "npc": npc.id, "text": text,
 		"options": _options(player_id).map(func(o: Dictionary) -> String: return o.text)}
@@ -444,8 +649,19 @@ func _bell() -> GameModule:
 	return ModuleRegistry.get_module("bell")
 
 
+func _rumors() -> GameModule:
+	return ModuleRegistry.get_module("rumors")
+
+
 func _forge() -> GameModule:
 	return ModuleRegistry.get_module("forge")
+
+
+## Alguém tem uma resposta que dá esta pista?
+func _is_told(clue: String) -> bool:
+	return DataRegistry.list_defs("npcs").any(func(npc: Dictionary) -> bool:
+		return npc.nodes.values().any(func(node: Dictionary) -> bool:
+			return node.options.any(func(o: Dictionary) -> bool: return o.get("clue", "") == clue)))
 
 
 func self_test() -> PackedStringArray:
@@ -463,6 +679,11 @@ func self_test() -> PackedStringArray:
 			for o: Dictionary in npc.nodes[node_id].options:
 				if o.goto != "" and not npc.nodes.has(o.goto):
 					errs.append("%s/%s leva a %s, que não existe" % [npc.id, node_id, o.goto])
+				if o.has("rumor") and not npc.nodes.has(o.get("else", "")):
+					errs.append("%s/%s sem fala para quando os rumores acabam" % [npc.id, node_id])
+		for node_id: String in npc.get("witness", []).map(func(w: Dictionary) -> String: return w.node) + npc.get("after", {}).values():
+			if not npc.nodes.has(node_id):
+				errs.append("%s: conversa inexistente %s" % [npc.id, node_id])
 	for quest in DataRegistry.list_defs("quests"):
 		var nodes: Dictionary = DataRegistry.get_def("npcs", quest.giver).get("nodes", {})
 		if quest.has("requires") and not DataRegistry.has_def("quests", quest.requires):
@@ -480,6 +701,10 @@ func self_test() -> PackedStringArray:
 			for item: String in step.get("gives", {}):
 				if _alchemy().item_def(item).is_empty():
 					errs.append("missão %s entrega %s, que não existe" % [quest.id, item])
+			if step.kind == "apurar":
+				for clue: String in step.targets + quest.get("extras", []):
+					if not DataRegistry.has_def("spots", clue) and not _is_told(clue):
+						errs.append("missão %s com pista que ninguém dá: %s" % [quest.id, clue])
 			if step.kind in ["visitar", "conversar"]:
 				for target: String in step.targets:
 					if not DataRegistry.has_def("places" if step.kind == "visitar" else "npcs", target):

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "music_rules",
+  "owner_agent": 9,
+  "note": "intensidade: pontos somados até 100. reacao: como a intensidade chega ao som (hold: segundos de espera depois da luta; rise e fall: pontos por segundo; full: intensidade em que a faixa abre inteira). abaixar: decibéis a menos com cada tela aberta.",
+  "entries": [
+    {"id": "intensidade", "range": 260, "enemy": 9, "enemies_max": 45, "near": 80, "near_bonus": 8, "elite": 14, "boss": 40, "enraged": 25, "shot": 2, "shots_max": 12, "low_life": 0.35, "low_life_bonus": 15, "friend_down": 20, "power": 10, "domain": 100},
+    {"id": "reacao", "every": 0.25, "hold": 4.5, "rise": 80, "fall": 14, "full": 50, "calm_hz": 900, "open_hz": 18000, "calm_db": -5},
+    {"id": "abaixar", "menu": -7, "conversa": -5, "dominio": -16, "speed": 30}
+  ]
+}

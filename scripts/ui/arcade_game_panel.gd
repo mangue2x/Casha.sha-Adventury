@@ -43,8 +43,15 @@ func _ready() -> void:
 	_music.stream = ArcadeMusic.song()
 	add_child(_sound)
 	add_child(_music)
+	MusicManager.claim(self)
 	super()
 	begin()
+
+
+## O campo sai da página enquanto o resultado aparece.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		drop(_field)
 
 
 ## Pede ao host uma partida. Ele marca a hora e sorteia a semente.

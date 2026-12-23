@@ -84,6 +84,8 @@ func _check_every_piece_answers(pid: String) -> void:
 		ModuleRegistry.add_child(panel)
 		var seen := walkable(room.id, panel.me)
 		for piece: Dictionary in panel._pieces:
+			if piece.item.kind == "movel":  # só ocupa lugar
+				continue
 			check(seen.keys().any(func(c: Vector2) -> bool:
 				panel.me = c * STEP
 				return panel.near_piece().get("item", {}) == piece.item), "%s: nunca é a mais perto: %s" % [room.id, piece.item])

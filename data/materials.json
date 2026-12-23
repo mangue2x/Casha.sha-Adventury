@@ -493,6 +493,19 @@
         "S"
       ],
       "tier": 3
+    },
+    {
+      "id": "fragmento_dimensional",
+      "name": "Fragmento Dimensional",
+      "text": "Reflete uma sala que não é esta. Raro, e bom de vender.",
+      "kind": "especial",
+      "region": "",
+      "element": [
+        "caos"
+      ],
+      "price": 120,
+      "buy": 0,
+      "available": true
     }
   ]
 }

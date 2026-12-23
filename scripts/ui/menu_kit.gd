@@ -7,9 +7,13 @@ const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const GOLD := Color("ffcb54")
 const CREAM := Color("f4e7c9")
 const SOFT := Color("b8a9c9")
-const SHADE := Color(0.08, 0.05, 0.12, 0.82)
+const SHADE := Color(0.08, 0.05, 0.12, 0.4)  # o jogo continua visível atrás
 const OPEN_TIME := 0.16
 const TAB_TIME := 0.12
+## Desenhos de icones_menu.png, na ordem de tools/sprites/gen_menu.py.
+const ICONS := ["language", "fullscreen", "pause_on_leave", "master_volume", "music_volume", "sfx_volume", "muted",
+	"particles", "lights", "fps_limit", "screen_shake", "button_size", "button_side", "button_height", "button_opacity",
+	"compact_hud", "toast_size", "controles", "interface", "graficos", "jogo", "memorias", "lugar", "primordial"]
 
 
 static func button(content: String, rect: Rect2, action: Callable, parent: Node, art: Texture2D = null, selected := false) -> Button:
@@ -46,6 +50,15 @@ static func _focus() -> StyleBoxFlat:
 	return s
 
 
+## Dá o foco no fim do quadro, se o botão ainda estiver na tela.
+static func focus_later(control: Control) -> void:
+	var id := control.get_instance_id()
+	(func() -> void:
+		var target := instance_from_id(id) as Control
+		if target != null and target.is_inside_tree():
+			target.grab_focus()).call_deferred()
+
+
 static func text(content: String, rect: Rect2, parent: Node, font_size := 16, tint := CREAM) -> Label:
 	var l := Label.new()
 	l.position = rect.position
@@ -72,6 +85,11 @@ static func picture(texture: Texture2D, rect: Rect2, parent: Node) -> TextureRec
 
 
 static func icon(id: String) -> Texture2D:
+	if id in ICONS:
+		var a := AtlasTexture.new()
+		a.atlas = load("res://assets/ui/icones_menu.png")
+		a.region = Rect2(ICONS.find(id) * 16, 0, 16, 16)
+		return a
 	return load("res://assets/ui/icone_%s.png" % id)
 
 

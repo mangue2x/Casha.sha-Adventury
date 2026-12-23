@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "category": "patron_chats",
+  "owner_agent": 5,
+  "note": "Conversas espontâneas do salão. lines: [quem fala, a fala, animação]; sem animação, vale conversando. Só começa com todos sentados e livres, e nenhuma se repete antes de todas passarem.",
+  "entries": [
+    {"id": "o_unico", "lines": [["seu_ednaldo", "Ela disse que eu era o único...", "chorando"], ["jailson", "E tu acreditou?"], ["seu_ednaldo", "Acreditei, pô.", "limpando"], ["gilvan", "Eita, menino besta da peste.", "rindo"]]},
+    {"id": "domino_fechado", "lines": [["jailson", "Fechei!", "domino"], ["gilvan", "Fechou o quê, homem? Essa pedra é do jogo de ontem.", "apontando"], ["jailson", "Então ganhei ontem.", "rindo"]]},
+    {"id": "rima_amor", "lines": [["valdir", "Que palavra rima com amor?"], ["seu_ednaldo", "Dor.", "suspirando"], ["robson", "Trator.", "sentado"], ["valdir", "Trator é bom, visse?", "apontando"]]},
+    {"id": "tres_cabecas", "lines": [["robson", "Uma vez eu lutei com um bicho de três cabeça.", "apontando"], ["dona_creuza", "Semana passada eram duas."], ["robson", "Ele cresceu, Dona Creuza.", "suspirando"]]},
+    {"id": "sentido_da_vida", "lines": [["betinho", "Se a porta tá fechada, será que ela já foi porta?"], ["gilvan", "Betinho, tome um café."], ["betinho", "O café também passa.", "suspirando"]]},
+    {"id": "nao_fui_eu", "lines": [["dona_creuza", "Eu não digo nada, mas o ferreiro comprou perfume."], ["jailson", "E pra quem é?", "sentado"], ["dona_creuza", "Não digo. É pra Dona Zefinha.", "rindo"]]},
+    {"id": "cachorro_quente", "lines": [["seu_ednaldo", "Eu fazia até o café dela.", "foto"], ["gilvan", "E ela?"], ["seu_ednaldo", "Tomava com outro.", "chorando"]]},
+    {"id": "gol_do_mangue", "lines": [["jailson", "Gol do Mangue!", "rindo"], ["gilvan", "É reprise, Jailson."], ["jailson", "E eu não posso ser feliz de novo?", "suspirando"]]},
+    {"id": "carta_devolvida", "lines": [["valdir", "A carta voltou com uma resposta!", "cumprimentando"], ["dona_creuza", "E o que diz?"], ["valdir", "\"Endereço errado\".", "mesa"]]},
+    {"id": "conselho_robson", "lines": [["seu_ednaldo", "Robson, como tu esqueceu a tua?"], ["robson", "Esqueci quem?", "sentado"], ["seu_ednaldo", "A tua ex."], ["robson", "Oxe, agora lembrei. Obrigado, viu?", "chorando"]]},
+    {"id": "sorte_no_jogo", "lines": [["gilvan", "Azar no amor, sorte no jogo.", "domino"], ["jailson", "Então por que eu tô perdendo?"], ["betinho", "Porque tu ainda ama.", "suspirando"]]},
+    {"id": "musica_dela", "lines": [["seu_ednaldo", "Essa era a música dela...", "limpando"], ["gilvan", "A máquina tá desligada, Ednaldo."], ["seu_ednaldo", "O silêncio também era dela.", "chorando"]]},
+    {"id": "mudando_assunto", "lines": [["seu_ednaldo", "Eu já contei como ela foi embora?"], ["gilvan", "Bora mudar de assunto, que esse homem já contou essa história cinco vezes.", "apontando"], ["seu_ednaldo", "Então é a sexta.", "suspirando"]]},
+    {"id": "loot_dividido", "lines": [["robson", "No meu tempo o loot era dividido no olho."], ["betinho", "E dava certo?"], ["robson", "Dava briga. Mas era uma briga justa.", "rindo"]]},
+    {"id": "ednaldo_canta", "lines": [["seu_ednaldo", "Ô saudade, volte pra casa, que o cuscuz já esfriou...", "cantando"], ["valdir", "Posso usar isso na carta?", "apontando"]]},
+    {"id": "creuza_lista", "lines": [["dona_creuza", "Quem não veio hoje?", "apontando"], ["betinho", "Quem não veio não perguntou por nós."], ["dona_creuza", "Mas eu pergunto por eles. É meu jeito de amar.", "rindo"]]}
+  ]
+}

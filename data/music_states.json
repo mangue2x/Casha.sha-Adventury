@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "category": "music_states",
+  "owner_agent": 9,
+  "note": "Situações que pedem música. Vale a de maior priority entre as que acontecem ao mesmo tempo. track: id em music_tracks.json, 'base' (a escolhida em Configurações) ou vazio (silêncio). fade: segundos da passagem. reacts: a faixa abre e fecha com a intensidade da luta.",
+  "entries": [
+    {"id": "titulo", "track": "base", "priority": 0, "fade": 0.85, "reacts": false},
+    {"id": "salao", "track": "base", "priority": 10, "fade": 0.85, "reacts": false},
+    {"id": "vila", "track": "base", "priority": 10, "fade": 0.85, "reacts": false},
+    {"id": "interior", "track": "base", "priority": 20, "fade": 0.85, "reacts": false},
+    {"id": "exploracao", "track": "base", "priority": 10, "fade": 0.85, "reacts": false},
+    {"id": "masmorra", "track": "rock", "priority": 30, "fade": 0.6, "reacts": true},
+    {"id": "chefe_vencido", "track": "", "priority": 40, "fade": 0.5, "reacts": false},
+    {"id": "chefe", "track": "baque", "priority": 60, "fade": 0.32, "reacts": false},
+    {"id": "resultado", "track": "", "priority": 90, "fade": 0.5, "reacts": false}
+  ]
+}

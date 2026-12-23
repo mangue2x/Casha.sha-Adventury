@@ -1,19 +1,36 @@
+<div align="center">
+
 # Casha.sha Adventury
 
-> *O destino escolhe sua origem. A alquimia faz o resto da bagunça.*
+![Abertura animada do jogo: o caranguejo pula na água, o sol nasce e o título aparece](docs/img/abertura.gif)
 
-![Tela inicial do Casha.sha Adventury](docs/img/inicio.png)
+*O destino escolhe sua origem. A alquimia faz o resto da bagunça.*
 
-RPG em pixel art 8-bit, visto de cima, com combate em tempo real, elixires fictícios,
-masmorra sorteada a cada entrada e cooperação para dois jogadores no mesmo Wi-Fi.
+**[Baixar o jogo](https://github.com/mangue2x/Casha.sha-Adventury/releases/tag/teste-celular)** ·
+[Como se joga](#como-se-joga) ·
+[Novidades](CHANGELOG.md)
+
+</div>
+
+RPG de ação em pixel art, visto de cima, com sotaque nordestino. Você sorteia uma origem no
+Ritual da Casha, desce em masmorras que mudam a cada entrada e volta para a vila para
+forjar armas, pescar e ouvir as mágoas do povo no Bora Bora. Dá para jogar sozinho ou em
+dupla no mesmo Wi-Fi.
+
 Feito para celular, com iOS como prioridade, e também roda no Windows.
+Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-Um jogo da **Manguex Development**, feito em **Godot 4.8 + GDScript**.
-
-**Versão atual: v0.104.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.191.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
+
+| | |
+|---|---|
+| ![O salão do Bora Bora, com os frequentadores nas mesas e a sinuca](docs/img/jogo_salao.png) | ![Malucaca, a Rainha Macaca, chefe do Templo da Gosma](docs/img/jogo_chefe.png) |
+| O salão do Bora Bora | Malucaca, chefe do Templo da Gosma |
+| ![A trilha da mata em Igarasselva, com a ponte e o bar](docs/img/jogo_trilha.png) | ![Conversa com Seu Ednaldo no salão](docs/img/jogo_conversa.png) |
+| A trilha da mata, em Igarasselva | Seu Ednaldo e a sofrência dele |
 
 ## Baixar e jogar
 
@@ -33,7 +50,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
    sorteia família, terra natal, classe, talento e afinidade.
-2. No salão, prepare elixires na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
+2. No salão, carregue os selos na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
    noroeste para os arredores.
@@ -48,17 +65,18 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Correr | Analógico até o fim | Shift | |
 | Atacar (segurar repete) | Atacar | J ou botão esquerdo do mouse | Botão superior esquerdo |
 | Esquivar | Esquiva | Espaço ou botão direito do mouse | B |
-| Usar, conversar e pegar do chão | Usar | E | A |
+| Usar, conversar e pegar do chão | Atacar, que vira Usar | E | A |
 | Poder de Raça | Poder | Q | X |
 | Técnica | Técnica | F | Botão superior direito |
 | Habilidade da arma fundida | Magia | K | Apertar o analógico esquerdo |
 | Trocar de arma | Arma | R | Y |
-| Elixires | Botões das poções | 1 a 5 | |
+| Selos | Botões dos selos | 1 a 5 | |
 | Inventário | Bolsa | I | |
 | Armas | Menu | T | |
-| Evoluir Habilidades | Seta ao lado das poções | H | |
+| Evoluir Habilidades | Seta ao lado dos selos | H | |
 | Comandos do pet | Pata no alto da tela | C | |
 | Habilidade do pet | Pata, depois Habilidade | V | |
+| Domínio, com a barra cheia | Domínio | G | |
 | Mapa | Tocar no minimapa | M | |
 | Menu e voltar | Menu, ou Voltar no Android | Esc | Start |
 
@@ -78,7 +96,7 @@ fraqueza e um Poder de Raça.
 | Mendigo | Robô de Lixo | Vira robô por 10 s, com quatro vezes a vida e 150% mais dano. |
 | CLT | Hora Extra | Atende a chefia e ataca em dobro por 5 s. Depois, cansa. |
 | Taroba | Hexu | 10 s sem levar dano e com 150% mais dano. Depois, ressaca. |
-| Peludinho | Estouro da Horda | Por 10 s, corre mais, empurra todos e vira Lobisomem, Gorila ou Sapo. |
+| Cachorro Ouvido | Estouro da Horda | Por 10 s, corre mais, empurra todos e vira Lobisomem, Gorila ou Sapo. |
 | Mariapolus | Invocação | Runas curam por 10 s e levantam aliados. |
 | Ratão | Mão Leve | Copia o último poder de um aliado, com 70% da força. |
 
@@ -88,33 +106,49 @@ para 1 coração.
 
 ## O que já existe
 
-- **Começo com os punhos:** todo personagem novo começa só com eles, e dá para jogar a campanha
-  inteira assim. Punhos evoluem em cinco níveis, com vitórias e aulas do Mestre de Lutas.
-- **Classes de combate:** nove, escolhidas na vila, com bônus nas armas do domínio.
-- **Combate:** 191 armas com maestria de 5 níveis, crítico, bloqueio, fraqueza elemental
-  e dez especializações com passiva e técnica. Cada arma tem Alcoolismo gasto (0 a 10), velocidade
-  de ataque, dano e taxa de crítico. O nível máximo é 50.
-- **Alquimia:** cinco elixires editáveis, dez ingredientes, dez combinações elementais
-  para descobrir, misturas caóticas e um grimório de receitas.
-- **Expedições:** Ruínas da Fumaça, Masmorra dos Fios e Templo da Gosma, com três andares
-  sorteados, elites, subchefe, chefe, baús e descanso. As Ruínas Antigas, de um
-  andar, guardam o Obelisco Rabugento da campanha.
-- **Perks:** a cada dois andares o grupo escolhe um de três elixires mágicos, com bônus que
-  duram até o fim da expedição. São 86 perks, algumas com penalidade.
-- **Vila:** praça, três passagens para as ruínas, oficinas, casas e lago, com moradores e bonecos de treino. A
-  ferraria e o armazém estão abertos; as torres e o mercado, ainda não.
-- **Ferraria:** comprar, fabricar, fundir, vender, reparar e desmontar armas, com o minigame da forja.
-- **Evoluir Habilidades:** doze aprimoramentos permanentes, com um ponto a cada cinco níveis.
-- **Pesca e comida:** cinco peixes para pescar no lago, vender ou cozinhar em cinco receitas.
-- **Missões e Primordial:** seis missões na vila. *O Último Cuscuz*, dada por Dona Zefinha,
-  traz o Primordial Brask, que segue e luta ao seu lado.
-- **Mapa:** minimapa na tela e mapa grande, com salas descobertas, missões e aliado.
-- **Cooperação:** dois jogadores no mesmo Wi-Fi.
-- **Telas de carregamento:** tema por destino, progresso real e dicas. No cooperativo, o
-  mundo espera os dois jogadores.
-- **Campanhas:** salvas no aparelho, com cópia de segurança contra arquivo corrompido.
+### Combate e armas
 
-### Jogar com um amigo
+- **Punhos e classes:** todo mundo começa só com os punhos, e dá para jogar a campanha inteira
+  assim. Na vila você escolhe uma de nove classes de combate, com bônus nas armas do domínio.
+- **Armas:** 191 no projeto. Por enquanto, 50 podem ser encontradas nas duas regiões abertas, e
+  as outras esperam as próximas. Cada personagem anda com duas, fora os punhos.
+- **Ferraria:** comprar, vender, fabricar, reparar e desmontar. Na **Fusão Alcoólica**, um
+  minigame de forja cria uma arma com nome, elemento e habilidade próprios.
+- **Domínios:** o Robô de Lixo e o Hexu ganham uma expansão que transforma a sala da
+  masmorra, liberada por missão a partir do nível 10.
+- **Evolução:** nível máximo 50, dez especializações e doze aprimoramentos permanentes.
+
+### Masmorras
+
+- **Cinco expedições:** Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios, Templo da Gosma e
+  Masmorra do Mago. As quatro últimas têm três andares sorteados, com subchefe e chefe.
+- **Três dificuldades:** Cerveja, Chicletinho e Destilado. Elas mudam os inimigos e o
+  prêmio. No fim sai um rank de D a S, e há troféus para os melhores.
+- **Pelo caminho:** elites com oito modificadores, armadilhas, salas secretas, baús
+  trancados e José Delivery, que para a moto em cada andar para vender selos.
+- **Perks:** 86 elixires com bônus que duram até o fim da expedição, alguns com penalidade.
+
+### Mundo
+
+- **Duas regiões:** Ardor, onde tudo começa, e Igarasselva, aonde se chega de ônibus pelo
+  Terminal Pelopedas Silvestre.
+- **Bora Bora:** o bar está em todo mapa aberto. O da vila natal tem um salão com sete
+  frequentadores, que conversam entre si e com você.
+- **Missões:** 23, da vila à sofrência do bar, mais 15 rumores para conferir se são verdade.
+  *O Último Cuscuz*, de Dona Zefinha, traz o Primordial Brask para lutar ao seu lado.
+- **Selos:** 95 rótulos de coleção e um grimório de receitas. Os rótulos são peças
+  lacradas: a magia vem do selo, e ninguém bebe nada.
+- **Pets:** cinco companheiros para encontrar, com nível, afinidade e habilidade própria.
+- **Arcade:** oito minijogos com recordes e medalhas, sem aposta.
+- **Pesca e cozinha:** cinco peixes para vender ou preparar em cinco receitas.
+
+### Conforto
+
+- **Música:** cinco faixas, que acompanham a luta nas masmorras. Dá para escolher a de base.
+- **Mapas:** minimapa na tela, mapa do lugar, da ilha e do mundo.
+- **Campanhas:** salvas no aparelho, sozinhas a cada minuto ou pelo menu, com cópia de segurança.
+
+## Jogar com um amigo
 
 Os dois aparelhos precisam estar no mesmo Wi-Fi e com a mesma versão do jogo. Um cria a
 sala em **Wi-Fi Local**, e o outro escreve o endereço que aparece no salão de quem criou.
@@ -122,16 +156,16 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 ## O que ainda falta
 
-- As outras regiões, chefes, missões e Primordiais. Por enquanto só dá para
+- As outras regiões, com seus chefes, missões, armas e pets. Por enquanto só dá para
   conquistar um Primordial.
-- Os desafios das torres e o balcão do mercado.
-- Os golpes próprios dos chefes das expedições, salas secretas, comerciante e armadilhas.
-- Sons (hoje só a Mão Leve toca música).
-- Busca automática de salas no Wi-Fi.
+- Os desafios das três torres, o balcão do mercado e a Guerra de Pets.
+- As músicas de cada região e de cada chefe, e os sons do ambiente.
+- Os domínios dos outros personagens.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
-- Testar a cooperação em dois aparelhos. Ela já passa no teste automático com dois jogos
-  no mesmo computador.
-- Ajustar o equilíbrio e trocar a arte provisória das armas mais novas.
+- Busca automática de salas no Wi-Fi.
+- Testar em celulares e a cooperação em dois aparelhos. Ela já passa no teste automático com
+  dois jogos no mesmo computador.
+- Ajustar o equilíbrio: muitos números ainda são provisórios.
 
 ## Rodar pelo código
 
@@ -156,7 +190,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.104.0 são 450 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.191.0 são 607 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
@@ -196,4 +230,5 @@ docs/                  documentação
 - [docs/BRANCHES.md](docs/BRANCHES.md): branches e integração
 - [docs/CELULAR.md](docs/CELULAR.md): instalação no iPhone e no Android
 - [docs/design/MENU.md](docs/design/MENU.md): menu, saídas e configurações
+- [docs/AUDIO.md](docs/AUDIO.md): música, ajustes e origem das faixas
 - [docs/TESTING.md](docs/TESTING.md): testes feitos e pendentes

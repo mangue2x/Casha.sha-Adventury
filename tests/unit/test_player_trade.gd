@@ -112,7 +112,6 @@ func test_bad_offers_are_refused() -> void:
 	check(_send(_a, "combat.equip", {"weapon": mine[0].instance_id, "slot": 0}).ok, "não equipou")
 	var theirs: Dictionary = _mod("forge").add_weapon(_b, "rifle", "compra")
 	before = _holdings()
-	check_eq(_offer(_a, [mine[0].instance_id]).get("error"), "equipped")
 	check_eq(_offer(_a, [_mod("forge").find(_a, "punhos").instance_id]).get("error"), "permanent")
 	check_eq(_offer(_a, [theirs.instance_id]).get("error"), "not_owned")
 	check_eq(_offer(_b, [theirs.instance_id, theirs.instance_id]).get("error"), "bad_offer")
@@ -135,11 +134,11 @@ func test_last_check_protects_both_sides() -> void:
 	_offer(_a, [w.instance_id])
 	_offer(_b, [], {}, 100)
 	_confirm(_a)
-	_send(_a, "combat.equip", {"weapon": w.instance_id, "slot": 0})
+	_mod("forge").weapons(_a).erase(w)
 	var before := _holdings()
-	check_eq(_confirm(_b).get("error"), "equipped")
+	check_eq(_confirm(_b).get("error"), "not_owned")
 	check_eq([_holdings(), _deals().deal.ready], [before, {_a: false, _b: false}])
-	_send(_a, "combat.equip", {"weapon": _mod("forge").weapons(_a)[0].instance_id, "slot": 0})
+	_mod("forge").weapons(_a).append(w)
 	_mod("character").spend_coins(_b, 1)
 	before = _holdings()
 	_confirm(_a)
@@ -153,6 +152,24 @@ func test_last_check_protects_both_sides() -> void:
 	_confirm(_a)
 	check_eq(_confirm(_b).get("error"), "no_room")
 	check_eq(_holdings(), before)
+	_leave()
+
+
+## Com duas armas só, a troca vale para a que está na mão, uma pela outra.
+func test_full_hands_trade_one_for_one() -> void:
+	_open()
+	for pid: String in [_a, _b]:
+		_mod("character").sheet(pid).progression.level = 20
+	var mine: Array = [_mod("forge").add_weapon(_a, "espada", "compra"), _mod("forge").add_weapon(_a, "adaga", "compra")]
+	var theirs: Array = [_mod("forge").add_weapon(_b, "rifle", "compra"), _mod("forge").add_weapon(_b, "martelo", "compra")]
+	_send(_a, "combat.equip", {"weapon": mine[0].instance_id, "slot": 0})
+	check(_offer(_a, [mine[0].instance_id]).ok and _offer(_b, [theirs[1].instance_id]).ok, "não ofereceu")
+	_confirm(_a)
+	check(_confirm(_b).ok, "não trocou")
+	for pair: Array in [[_a, [mine[1], theirs[1]]], [_b, [theirs[0], mine[0]]]]:
+		var ids: Array = _mod("forge").weapons(pair[0]).slice(1).map(func(w: Dictionary) -> String: return w.instance_id)
+		check_eq(ids, pair[1].map(func(w: Dictionary) -> String: return w.instance_id))
+		check(ids.all(func(id: String) -> bool: return _mod("forge").is_equipped(pair[0], id)), "não ocupou o espaço vazio")
 	_leave()
 
 

@@ -14,6 +14,7 @@ const SPAWN_CELL := Vector2i(30, 8)
 const GATE_CELL := Vector2i(5, 10)  # saída para os arredores
 const GATE_TOP := 9                 # acima disso a estrada some na mata
 const NPC_CELLS := {
+	"mestre_expansoes": Vector2i(26, 21),
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
 	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),
@@ -63,6 +64,7 @@ var blocked := {}
 var reserved := {}  # células em que nada pode ser sorteado
 var fishing: Array = []  # pontos de pesca, no formato de FISHING_SPOTS
 var places := {}    # id em places.json -> célula da frente da porta
+var bar := {}       # o Bora Bora deste mapa: {cell, size, kind, art, path} (ver BarSite)
 var houses: Array[Vector2i] = []  # canto superior esquerdo, 3x3
 var trees: Array[Vector2i] = []   # canto superior esquerdo, 2x2
 ## Peças avulsas: {art, cell (canto superior esquerdo), size (células), frame, flat (no chão)}.
@@ -91,6 +93,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m._place_spots()
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
+	BarSite.place(m, world_seed)
 	m._plant_forest()
 	m._place_trees(rng, VILLAGE_TREES)
 	m._place_details(rng)
@@ -167,14 +170,14 @@ func _path(from: Vector2i, to: Vector2i) -> void:
 
 ## Estabelecimentos de uma região. Os sem o campo region são da Vila Inicial, que
 ## é igual nas três regiões natais.
-static func places_of(region: String) -> Array:
+static func places_of(region: String, area := "vila") -> Array:
 	var own := region if IslandMap.exists(region) else ""
-	return DataRegistry.list_defs("places").filter(func(p: Dictionary) -> bool: return p.get("region", "") == own)
+	return DataRegistry.list_defs("places").filter(func(p: Dictionary) -> bool: return p.get("region", "") == own and p.get("area", "vila") == area)
 
 
 ## Constrói o que está em data/places.json e guarda a célula em frente a cada porta.
 func _place_buildings() -> void:
-	for place: Dictionary in places_of(region_id):
+	for place: Dictionary in places_of(region_id, area):
 		var corner := to_cell(place.cell)
 		var extent := to_cell(place.size)
 		var solid := Rect2i(int(place.solid[0]), int(place.solid[1]), int(place.solid[2]), int(place.solid[3]))

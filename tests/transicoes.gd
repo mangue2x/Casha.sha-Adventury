@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --path . res://tests/transicoes.tscn -- --papel=solo
 ##   ... --papel=anfitriao   e, em outro processo com outra pasta de saves,
 ##   ... --papel=amigo       para o cooperativo no mesmo computador
+##   ... --papel=abertura    a tela animada que abre o jogo, até o título
 ##   ... --papel=viagem      o ônibus até Igarasselva, sozinho
 ##   ... --papel=viagem_anfitriao e --papel=viagem_amigo, a mesma viagem em dupla
 ##   ... --papel=igreja_anfitriao e --papel=igreja_amigo, a viagem em dupla e
@@ -42,7 +43,8 @@ func _ready() -> void:
 		driver.name = "Roteiro"
 		driver.set_script(get_script())
 		get_tree().root.add_child.call_deferred(driver)
-		get_tree().change_scene_to_file.call_deferred(LoadingJobs.LOBBY)
+		get_tree().change_scene_to_file.call_deferred(
+			ProjectSettings.get_setting("application/run/main_scene") if _role == "abertura" else LoadingJobs.LOBBY)
 		return
 	await _until(func() -> bool: return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY, "abertura")
 	await call("_play_" + _role)
@@ -136,6 +138,9 @@ func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
 	if exit == "masmorra":
 		_check(_scene().dialogue is ExpeditionPanel, "não abriu a escolha da expedição")
 		_scene().dialogue.chosen.emit(expedition)
+		_check(_scene().dialogue is DifficultySelection and _world.map.area == "arredores", "não pediu a dificuldade")
+		_scene().dialogue.select("chicletinho")
+		_scene().dialogue.confirm()
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var stick := InputEventKey.new()
@@ -162,6 +167,16 @@ func _check_area() -> void:
 	for pid: String in _world.player_ids():
 		_check(_world.map.is_free(VillageMap.cell_of(_world.actor(pid).position)), "jogador dentro da parede")
 	_photo("area_%02d" % _count)
+
+
+## O título já é a cena atual enquanto a onda desce por cima dele.
+func _play_abertura() -> void:
+	var over := get_tree().root.get_node_or_null("Carregando")
+	_check(over is OpeningScreen, "o jogo não abriu pela tela animada")
+	_check(over == null or over.progress >= 1.0, "o título entrou antes de carregar")
+	await _until(func() -> bool: return not get_tree().root.has_node("Carregando"), "onda descer")
+	_check(not _scene().lobby and _scene().root.get_child_count() > 0, "o título não apareceu")
+	_photo("titulo")
 
 
 func _play_solo() -> void:
@@ -292,6 +307,12 @@ func _play_amigo() -> void:
 		_check(not _world.actor(_pid).is_empty(), "sem personagem no mundo")
 		if visit == 0:
 			for area: String in ["arredores", "masmorra", "vila"]:
+				if area == "masmorra":
+					if _scene().inventory != null:  # a escolha da classe ainda aberta segura o convite
+						_scene().inventory.close()
+					await _until(func() -> bool: return _world.difficulty.waiting() and _scene().dialogue != null, "convite da expedição")
+					_photo("convite_expedicao")
+					_scene()._answer_proposal(true)
 				await _until(_is_playing_in.bind(area), area)
 				_check_area()
 		await _until(_is_in_lobby, "salão")
@@ -871,12 +892,24 @@ func _is_in_lobby() -> bool:
 	return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY and not Transitions.busy
 
 
+## Espera a faixa ficar sozinha, ou o silêncio se for "".
+func _heard(id: String, what: String) -> void:
+	await _until(func() -> bool:
+		var voices: Dictionary = MusicManager._voices
+		var on := voices.keys().filter(func(v: String) -> bool: return not voices[v].player.stream_paused)
+		return MusicManager.track == id and on == ([] if id == "" else [id]) and (id == "" or voices[id].level >= 1.0),
+		"música: %s em %s" % [id if id != "" else "silêncio", what])
+
+
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 
 func _finish() -> void:
 	set_process(false)
+	for i in 3:
+		await get_tree().process_frame
+	Node.print_orphan_nodes()
 	for problem in _problems:
 		printerr("TRANSICOES FALHA: " + problem)
 	print("TRANSICOES %s: %s, %d trocas" % [_role, "OK" if _problems.is_empty() else "FALHOU", _count])

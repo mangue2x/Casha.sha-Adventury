@@ -5,11 +5,12 @@ extends RefCounted
 
 ## Ações que podem mudar de tecla, na ordem em que aparecem em Configurações.
 const ACTIONS := {
+	"domain": "Expansão de domínio",
 	"move_up": "Andar para cima", "move_down": "Andar para baixo", "move_left": "Andar à esquerda", "move_right": "Andar à direita",
 	"attack": "Atacar", "dodge": "Esquivar", "interact": "Usar e pegar", "swap_weapon": "Trocar de arma",
 	"special": "Poder de raça", "technique": "Técnica", "weapon_skill": "Magia da arma", "inventory": "Bolsa",
 	"weapons": "Armas", "skills": "Habilidades", "map": "Mapa", "pet_commands": "Comandos do pet", "pet_special": "Habilidade do pet",
-	"potion_1": "Poção 1", "potion_2": "Poção 2", "potion_3": "Poção 3", "potion_4": "Poção 4", "potion_5": "Poção 5",
+	"potion_1": "Selo 1", "potion_2": "Selo 2", "potion_3": "Selo 3", "potion_4": "Selo 4", "potion_5": "Selo 5",
 }
 ## Teclas com função fixa: menu, corrida, setas e as de teste.
 const RESERVED := [KEY_ESCAPE, KEY_SHIFT, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_F5, KEY_F9]

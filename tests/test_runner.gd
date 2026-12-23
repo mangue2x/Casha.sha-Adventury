@@ -3,8 +3,15 @@ extends Node
 ##   godot --headless --path . res://tests/test_runner.tscn
 ## Sai com código 0 (tudo passou) ou 1 (falhas). Com "-- --so=combat,village" roda só
 ## test_combat.gd e test_village.gd, para dividir a suíte em processos paralelos.
+## "--parte=2/3" roda um terço dos testes escolhidos.
+## Um nó esquecido fora da árvore também conta como falha.
 
 const UNIT_DIR := "res://tests/unit"
+
+var _part := 0
+var _parts := 1
+var _seen := -1
+var _loose := {}  # nó fora da árvore -> teste em que apareceu
 
 
 func _ready() -> void:
@@ -14,6 +21,10 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--so="):
 			only = arg.trim_prefix("--so=").split(",", false)
+		elif arg.begins_with("--parte="):
+			var part := arg.trim_prefix("--parte=").split("/")
+			_part = int(part[0]) - 1
+			_parts = maxi(1, int(part[1]))
 	for file in DirAccess.get_files_at(UNIT_DIR):
 		file = file.trim_suffix(".remap")
 		if not (file.begins_with("test_") and file.ends_with(".gd")):
@@ -34,17 +45,33 @@ func _ready() -> void:
 			print("FAIL %s (não estende TestCase)" % file)
 			continue
 		var suite: TestCase = instance
+		GameSession._last_seq.clear()  # cada suíte numera os pedidos do zero, em qualquer ordem
 		for m in suite.get_method_list():
 			var name: String = m.name
 			if not name.begins_with("test_"):
 				continue
+			_seen += 1
+			if _seen % _parts != _part:
+				continue
 			total += 1
 			suite.current = "%s::%s" % [file, name]
 			var before := suite.failures.size()
+			var loose := Node.get_orphan_node_ids()
 			var started := Time.get_ticks_msec()
 			suite.call(name)
 			print("%s %s (%d ms)" % ["PASS" if suite.failures.size() == before else "FAIL", suite.current, Time.get_ticks_msec() - started])
+			for id: int in Node.get_orphan_node_ids():
+				if id not in loose:
+					_loose[id] = suite.current
 		failures.append_array(suite.failures)
+	# O que só esperava queue_free() some agora; o resto foi esquecido fora da árvore.
+	for i in 3:
+		await get_tree().process_frame
+	for id: int in Node.get_orphan_node_ids():
+		var node := instance_from_id(id) as Node
+		if node != null and node.get_parent() == null:
+			failures.append("%s: deixou %s fora da árvore, tamanho %s, script %s" % [_loose.get(id, "?"), node,
+				node.size if node is Control else "", node.get_script().resource_path if node.get_script() != null else "nenhum"])
 	for f in failures:
 		printerr("  " + f)
 	print("RESULTADO: %d testes, %d falhas" % [total, failures.size()])

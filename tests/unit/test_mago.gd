@@ -101,7 +101,7 @@ func test_village_trail_and_dungeon_are_linked() -> void:
 	_put(pid, _map().exits.masmorra)
 	check_eq(GameSession.submit_intent("world.expedition", {"id": "ruinas_fumaca"}).get("error"), "unknown_expedition")
 	check_eq(_mod("world").expeditions_here().map(func(d: Dictionary) -> String: return d.id), ["masmorra_mago"])
-	check(GameSession.submit_intent("world.expedition", {"id": "masmorra_mago"}).ok, "a masmorra não abriu")
+	check(GameSession.submit_intent("world.expedition", {"id": "masmorra_mago", "difficulty": "cerveja"}).ok, "a masmorra não abriu")
 	check_eq((_map() as DungeonMap).expedition, "masmorra_mago")
 	_put(pid, _map().exits.arredores)
 	check(GameSession.submit_intent("world.travel", {"to": "arredores"}).ok, "não saiu")
@@ -117,7 +117,7 @@ func test_home_ruins_do_not_offer_the_new_dungeon() -> void:
 	var pid := _enter("ardor")
 	_mod("world").travel_to("arredores")
 	_put(pid, _map().exits.masmorra)
-	check_eq(GameSession.submit_intent("world.expedition", {"id": "masmorra_mago"}).get("error"), "unknown_expedition")
+	check_eq(GameSession.submit_intent("world.expedition", {"id": "masmorra_mago", "difficulty": "cerveja"}).get("error"), "unknown_expedition")
 	check_eq(_mod("world").expeditions_here().size(), 4)
 	_leave()
 

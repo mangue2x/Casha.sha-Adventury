@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "category": "sellers",
+  "owner_agent": 5,
+  "note": "Vendedores do Bora Bora. offers: [raridade, coleção ou vazio para qualquer uma, quantos rótulos por remessa]. stock: unidades de cada rótulo, por raridade. José usa a lista da dificuldade da masmorra. at: onde fica no salão (data/rooms.json).",
+  "entries": [
+    {"id": "ronaldo", "name": "Ronaldo", "art": "ronaldo", "line": "Chega mais, visse? O que veio do engenho tá nessa prateleira.",
+      "offers": [["Comum", "Engenhos", 4], ["Comum", "Outros", 2], ["Incomum", "Engenhos", 3], ["Incomum", "Outros", 1], ["Raro", "Engenhos", 1], ["Raro", "Outros", 1]],
+      "stock": {"Comum": 3, "Incomum": 2, "Raro": 1}},
+    {"id": "cleitinho", "name": "Cleitinho", "art": "cleitinho", "line": "Guardei os selos mais difíceis de achar. Quer ver a coleção?",
+      "offers": [["Épico", "", 4], ["Lendário", "", 1]],
+      "stock": {"Épico": 1, "Lendário": 1}},
+    {"id": "jose_delivery", "name": "José Delivery", "art": "jose_delivery", "line": "Oxe, até aqui embaixo tem entrega! Encosta que eu abro a caixa.",
+      "offers": {
+        "cerveja": [["Comum", "", 3], ["Incomum", "", 1]],
+        "chicletinho": [["Comum", "", 2], ["Incomum", "", 2], ["Raro", "", 1]],
+        "destilado": [["Comum", "", 1], ["Incomum", "", 2], ["Raro", "", 3]]},
+      "stock": {"Comum": 1, "Incomum": 1, "Raro": 1}}
+  ]
+}

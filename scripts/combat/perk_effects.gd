@@ -271,10 +271,16 @@ func give_coins(pid: String, amount: float, from_enemy: bool) -> int:
 	return whole
 
 
+## Pontos a mais no sorteio da raridade das armas achadas.
+func treasure_pct() -> float:
+	return num("cacador_tesouros", "rare_pct") if _combat.blessings.has("cacador_tesouros") else 0.0
+
+
 func materials(amount: int) -> int:
-	if not _combat.blessings.has("mochileiro"):
-		return amount
-	return CharacterRules.round_damage(amount * (1.0 + num("mochileiro", "materials_pct") / 100.0), _combat.rng.randf())
+	var many: float = amount * _combat.difficulty().materials
+	if _combat.blessings.has("mochileiro"):
+		many *= 1.0 + num("mochileiro", "materials_pct") / 100.0
+	return amount if many == amount else CharacterRules.round_damage(many, _combat.rng.randf())
 
 
 # --- Escolha e ressurreição

@@ -12,16 +12,25 @@ Isso executa:
 2. `res://tests/test_runner.tscn` — testes em `tests/unit/test_*.gd`;
 3. `-- --smoke` — a abertura passa para a cena de integração e percorre o caminho completo autoload → módulos → intenção → save → load.
 
-4. `res://tests/transicoes.tscn -- --papel=solo` — percorre as trocas de tela quadro a quadro.
+4. `res://tests/transicoes.tscn -- --papel=solo` (e `--papel=abertura`, da tela animada até o título) — percorre as trocas de tela quadro a quadro.
    `--papel=viagem` faz a ida e a volta de ônibus até Igarasselva.
    `res://tests/saidas.tscn` faz o mesmo com o menu e todas as saídas, com os mesmos papéis.
+   `res://tests/musica.tscn -- --papel=musica` confere a música do título ao chefe (docs/AUDIO.md).
 
 Para o cooperativo, abra dois processos com pastas de saves diferentes (no Windows,
 outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`.
 A viagem em dupla usa `--papel=viagem_anfitriao` e `--papel=viagem_amigo`. Com
 `--fotos=/pasta` e sem `--headless`, o roteiro salva uma imagem de cada tela.
 
-A suíte pode ser dividida em processos: `res://tests/test_runner.tscn -- --so=combat,village`.
+5. `res://tests/estabilidade.tscn` — repete salão, vila, arredores e masmorra e falha se
+   objetos ou nós se acumulam.
+
+`res://tests/campanhas.tscn` abre, grava e reabre todas as campanhas da pasta de saves.
+Rode sempre com uma cópia dos saves e outro `APPDATA`.
+
+A suíte pode ser dividida em processos: `res://tests/test_runner.tscn -- --so=combat,village`,
+e um conjunto demorado pode ser repartido com `--parte=1/3`, `2/3` e `3/3`.
+Um nó esquecido fora da árvore conta como falha.
 
 Para criar testes: arquivo `tests/unit/test_<algo>.gd` que `extends TestCase`,
 com métodos `test_*` usando `check()` / `check_eq()`.

@@ -11,12 +11,13 @@ const SOURCES := {"nivel": "nível %d de ferreiro", "pergaminho": "pergaminho de
 const ERRORS := {
 	"not_enough_coins": "Moedas insuficientes.", "not_enough_items": "Faltam materiais.",
 	"level_too_low": "Você ainda não tem nível para essa arma.", "smith_level_too_low": "Seu ofício ainda não chega lá.",
-	"no_room": "Não cabem mais armas.", "full": "Sua bolsa não cabe mais disso.",
+	"no_room": "Não cabem mais armas no baú.", "full": "Sua bolsa não cabe mais disso.",
 	"too_far": "Chegue mais perto do balcão.", "unknown_recipe": "Você não conhece essa receita.",
 	"already_forging": "Termine primeiro a forja que já começou.", "already_fused": "Essa arma já foi fundida.",
 	"bad_name": "O nome precisa de 3 a 24 letras.", "bad_element": "Escolha uma essência.",
 	"no_slots": "Essas habilidades não cabem juntas.", "two_actives": "Só cabe uma habilidade ativa por arma.",
 	"equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
+	"fists_in_hand": "Ponha na mão a arma que quer trocar.",
 	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Essa arma não está com você.",
 	"permanent": "Essa arma é sua para sempre.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
 }
@@ -99,8 +100,12 @@ func _draw_shelf(pieces: Array) -> void:
 	var pages := maxi(1, ceili(pieces.size() / float(per_page)))
 	page = clampi(page, 0, pages - 1)
 	var shown := pieces.slice(page * per_page, (page + 1) * per_page)
+	var top := 46
+	if tab == "Fundir":  # poucas peças: sobra altura para o nome
+		_text("Fusão Alcoólica", Rect2(16, top, 276, 20), _page, 16, GOLD)
+		top += 26
 	if shown.is_empty():
-		_text("Nada por aqui ainda.", Rect2(24, 60, 260, 40), _page)
+		_text("Nada por aqui ainda.", Rect2(24, top + 14, 260, 40), _page)
 		return
 	var piece: Dictionary = shown[0]
 	for p: Dictionary in shown:
@@ -109,7 +114,7 @@ func _draw_shelf(pieces: Array) -> void:
 	selected = piece.id
 	for i in shown.size():
 		var p: Dictionary = shown[i]
-		var b := _button("", Rect2(16 + i % COLUMNS * 45, 46 + int(i / float(COLUMNS)) * 44, 43, 42), select.bind(p.id), p.id == selected)
+		var b := _button("", Rect2(16 + i % COLUMNS * 45, top + int(i / float(COLUMNS)) * 44, 43, 42), select.bind(p.id), p.id == selected)
 		_icon(p.icon, Rect2(5, 5, 32, 32), b).modulate = Color(0.4, 0.4, 0.45) if p.get("dim", false) else Color.WHITE
 	if pages > 1:
 		_button("Antes", Rect2(16, 268, 64, 30), turn.bind(-1)).disabled = page == 0
@@ -187,7 +192,7 @@ func _buy_pieces() -> Array:
 				"\nSó a partir do nível %d." % int(w.min_level) if locked else ""],
 			"button": "Comprar por %d" % int(w.price), "ready": not locked and coins >= int(w.price),
 			"intent": "forge.buy", "payload": {"id": w.id},
-			"done": func(_r: Dictionary) -> String: return "%s é sua! Para trocar de arma, abra Armas no menu." % w.name})
+			"done": func(r: Dictionary) -> String: return "%s é sua!%s" % [w.name, stored_text(r)]})
 	return out
 
 
@@ -215,7 +220,7 @@ func _craft_pieces() -> Array:
 				"\nPede nível %d de ferreiro." % int(r.smith_level) if level < int(r.smith_level) else ""],
 			"button": "Fabricar", "intent": "forge.craft", "payload": {"recipe": r.id},
 			"done": func(c: Dictionary) -> String:
-				return "%s pronta!%s" % [w.name, " Você subiu para o nível %d de ferreiro!" % _forge.smith_level(_pid) if int(c.levels) > 0 else ""]})
+				return "%s pronta!%s%s" % [w.name, stored_text(c), " Você subiu para o nível %d de ferreiro!" % _forge.smith_level(_pid) if int(c.levels) > 0 else ""]})
 	return out
 
 
@@ -255,7 +260,7 @@ func _sell_pieces() -> Array:
 		if amount > 1:
 			piece["second"] = {"button": "Tudo por %d" % (int(m.price) * amount), "payload": {"item": m.id, "amount": amount}}
 		out.append(piece)
-	for w: Dictionary in _forge.weapons(_pid):
+	for w: Dictionary in _forge.weapons(_pid) + _forge.trade.chest(_pid):
 		var price := SmithTrade.sell_price(w)
 		out.append(_own_piece(w, _release_text(w, "A ferraria paga %d moedas. A venda não tem volta." % price if price > 0
 			else "A ferraria não paga por armas que vieram de graça."), {"button": "Vender por %d" % price, "ready": price > 0 and _free(w),
@@ -277,7 +282,7 @@ func _repair_pieces() -> Array:
 
 
 func _scrap_pieces() -> Array:
-	return _forge.weapons(_pid).map(func(w: Dictionary) -> Dictionary:
+	return (_forge.weapons(_pid) + _forge.trade.chest(_pid)).map(func(w: Dictionary) -> Dictionary:
 		var back := SmithTrade.scrap(w)
 		var text := "Armas que vieram de graça não rendem material."
 		if not back.materials.is_empty():
@@ -291,7 +296,7 @@ func _own_piece(w: Dictionary, note: String, extra: Dictionary) -> Dictionary:
 	var look: Dictionary = _forge.stats(w)
 	return {"id": w.instance_id, "icon": weapon_icon(look), "title": look.name, "dim": not extra.ready,
 		"tint": Color(DataRegistry.get_def("forge_rarities", w.rarity).color) if w.get("fused", false) else GOLD,
-		"text": "%s\n\n%s" % [note, fused_text(w) if w.get("fused", false) else weapon_text(look)],
+		"text": "%s%s\n\n%s" % ["Está no baú. " if w in _forge.trade.chest(_pid) else "", note, fused_text(w) if w.get("fused", false) else weapon_text(look)],
 		"payload": {"weapon": w.instance_id}}.merged(extra)
 
 
@@ -310,6 +315,11 @@ func _list_text(materials: Dictionary) -> String:
 	return " e ".join(parts)
 
 
+## O que aconteceu com a arma que deu lugar à nova, se alguma foi para o baú.
+static func stored_text(changes: Dictionary) -> String:
+	return "" if changes.get("stored", "") == "" else " %s foi para o baú." % changes.stored
+
+
 ## Baú das armas, no salão e no armazém da vila.
 static func chest_panel() -> CounterPanel:
 	var forge := ModuleRegistry.get_module("forge")
@@ -324,8 +334,8 @@ static func chest_panel() -> CounterPanel:
 			return {"icon": weapon_icon(look), "title": look.name, "button": "Guardar" if keep else "Retirar", "enabled": err == "",
 				"text": ERRORS[err] if err != "" else "Dano %s%s" % [damage_text(float(look.damage) * int(look.pellets)), "" if state == "" else "   " + state],
 				"action": func() -> void: holder[0].order("forge.store", {"weapon": w.instance_id, "keep": keep},
-					func(_c: Dictionary) -> String: return "Guardada no baú." if keep else "Está com você.", ERRORS)})
-	holder.append(CounterPanel.create("O baú guarda as armas que você não está usando.", {"Guardar": rows.bind(true), "Retirar": rows.bind(false)}))
+					func(c: Dictionary) -> String: return "Guardada no baú." if keep else "Está com você." + stored_text(c), ERRORS)})
+	holder.append(CounterPanel.create("Você anda com duas armas. As outras ficam no baú.", {"Guardar": rows.bind(true), "Retirar": rows.bind(false)}))
 	return holder[0]
 
 

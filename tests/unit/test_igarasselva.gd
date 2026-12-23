@@ -148,7 +148,7 @@ func test_village_accesses_replace_the_towers() -> void:
 		_world().actor(pid).position = VillageMap.center_of(_world().map.places[id])
 		check(_access(place.expedition).ok, "acesso fechado: " + id)
 		check_eq(_world().near_exit(pid), "masmorra", id)
-		check(GameSession.submit_intent("world.expedition", {"id": place.expedition}).ok, "expedição: " + str(place.expedition))
+		check(GameSession.submit_intent("world.expedition", {"id": place.expedition, "difficulty": "chicletinho"}).ok, "expedição: " + str(place.expedition))
 		check_eq(_world().map.expedition, place.expedition)
 		_world().leave()
 

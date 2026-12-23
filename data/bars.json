@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "bars",
+  "owner_agent": 4,
+  "note": "Marcador do Bora Bora nos mapas de desenho fixo. Mude cell (canto superior esquerdo, em células de 16 px) para mudar o bar de lugar. kind: bar (5x4) ou quiosque (3x3). Id: vila (as três vilas natais) ou <região>_<área>. Mapa sem marcador, ou com o marcador ocupado, procura sozinho um lugar ao lado do caminho principal (scripts/procedural/bar_site.gd).",
+  "entries": [
+    {"id": "vila", "cell": [32, 6], "kind": "bar"},
+    {"id": "igarasselva_vila", "cell": [41, 53], "kind": "quiosque"},
+    {"id": "igarasselva_arredores", "cell": [17, 3], "kind": "bar"}
+  ]
+}

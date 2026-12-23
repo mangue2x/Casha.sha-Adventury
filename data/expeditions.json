@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "expeditions",
   "owner_agent": 4,
-  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. O primeiro andar usa só as duas primeiras criaturas. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas.",
+  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. humanoids: inimigos humanoides da masmorra. O primeiro andar usa só os dois primeiros de cada lista. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas. arena: uma sala só com o chefe, fora da lista das ruínas, aberta por uma missão.",
   "entries": [
     {
       "id": "ruinas_antigas",
@@ -28,6 +28,13 @@
         "carvoaldo",
         "corvo_nebuloso"
       ],
+      "humanoids": [
+        "espadachim_da_bruma",
+        "besteira_de_fuligem",
+        "vigia_da_chamine",
+        "incensario_errante",
+        "carrasco_do_breu"
+      ],
       "subboss": "seu_neblino",
       "boss": "renato"
     },
@@ -43,6 +50,13 @@
         "marionete_rita",
         "tapaldo"
       ],
+      "humanoids": [
+        "duelista_de_cetim",
+        "punho_de_granada",
+        "trancista_rubra",
+        "guarda_da_juba",
+        "quebra_lajes"
+      ],
       "subboss": "dona_trancuda",
       "boss": "rita"
     },
@@ -57,6 +71,13 @@
         "bananildo",
         "seboso",
         "mucacao"
+      ],
+      "humanoids": [
+        "batedor_da_casca",
+        "arremessador_real",
+        "lanceira_do_cacho",
+        "guarda_da_coroa",
+        "xama_do_sebo"
       ],
       "subboss": "gorilson",
       "boss": "malucaca"
@@ -76,7 +97,28 @@
       "subboss": "seu_bugio",
       "boss": "mago",
       "region": "igarasselva",
-      "level": 2
+      "level": 2,
+      "humanoids": [
+        "discipulo_zero",
+        "vigia_um",
+        "escriba_binaria",
+        "domador_de_ecos",
+        "sentinela_01"
+      ]
+    },
+    {
+      "id": "cofre_rachado",
+      "name": "Cofre Rachado",
+      "text": "Uma sala só, um dono só e nenhuma ventilação.",
+      "stars": 2,
+      "floors": 1,
+      "art": "cofre_rachado",
+      "enemies": [
+        "carvoaldo"
+      ],
+      "subboss": "",
+      "boss": "guardiao",
+      "arena": true
     }
   ]
 }

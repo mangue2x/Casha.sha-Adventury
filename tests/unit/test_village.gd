@@ -43,7 +43,7 @@ func test_everything_is_reachable() -> void:
 			var where := "%s seed %d: " % [region, s]
 			for t: Vector2i in [VillageMap.PORTAL_CELL + Vector2i.DOWN, VillageMap.GATE_CELL, VillageMap.PIER.position]:
 				check(seen.has(t), where + "%s inalcançável" % t)
-			check_eq(m.places.size(), VillageMap.places_of(region).size())
+			check_eq(m.places.size(), VillageMap.places_of(region).size() + 1)  # e o Bora Bora
 			for id: String in m.places:
 				check(seen.has(m.places[id]), where + "porta de %s inalcançável" % id)
 			for npc: String in m.npcs:
@@ -198,6 +198,11 @@ func test_scene_draws_and_talks() -> void:
 		_world().actor(pid).position = VillageMap.center_of(VillageMap.NPC_CELLS.dona_zefinha + Vector2i.DOWN)
 		scene.interact()
 		check(scene.dialogue != null, "conversa não abriu em " + region)
+		check(_speech_box(scene.dialogue.get_theme_stylebox("panel")), "a conversa não está na caixa de fala")
+		for label: Label in scene.dialogue.find_children("*", "Label", true, false):
+			check_eq(label.get_theme_color("font_color"), SpeechBox.INK, "letra da conversa")
+		for label: Label in [scene._toast, scene._hint]:
+			check(_speech_box(label.get_theme_stylebox("normal")), "aviso solto, sem a caixa de fala")
 		scene.choose(0)
 		scene.choose(1)
 		check(scene.dialogue == null, "conversa não fechou")
@@ -272,3 +277,7 @@ func test_tile_masks() -> void:
 	check_eq(scene.mask_for(cells, Vector2i(1, 1)), 255)
 	check_eq(scene.mask_for(cells, Vector2i(0, 0)), 28)
 	check_eq(scene.mask_for({Vector2i.ZERO: true, Vector2i(1, 1): true}, Vector2i.ZERO), 0)
+
+
+func _speech_box(style: StyleBox) -> bool:
+	return style is SpeechStyle

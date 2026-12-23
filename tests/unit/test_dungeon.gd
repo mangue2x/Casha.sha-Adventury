@@ -78,7 +78,7 @@ func test_dungeons_are_valid() -> void:
 			var seen := m.reachable_from(m.spawn)
 			for room in m.rooms:
 				kinds[room.kind] = int(kinds.get(room.kind, 0)) + 1
-				check(Rect2i(Vector2i.ONE, VillageMap.SIZE - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
+				check(Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
 				check(seen.has(room.rect.get_center()), where + ": sala isolada")
 				check(not room.doors.is_empty(), where + ": sala sem passagem")
 				for other in m.rooms:
@@ -121,7 +121,8 @@ func test_wild_leads_to_ruins_and_back() -> void:
 	var pid := _enter()
 	_mod("world").travel_to("arredores")
 	_put(pid, _mod("world").map.exits.masmorra)
-	check(_send(pid, "world.travel", {"to": "masmorra"}).ok, "não entrou")
+	check_eq(_send(pid, "world.travel", {"to": "masmorra"}).get("error"), "no_difficulty")
+	check(_send(pid, "world.expedition", {"id": "ruinas_antigas", "difficulty": "cerveja"}).ok, "não entrou")
 	check(_mod("world").map is DungeonMap, "não é masmorra")
 	check_eq(_mod("world").near_exit(pid), "", "nasceu em cima da saída")
 	_put(pid, _mod("world").map.exits.arredores)
@@ -399,6 +400,7 @@ func test_scene_plays_the_dungeon() -> void:
 	scene._process(0.016)
 	check_eq(_mod("world").map.area, "arredores", "entrou sem escolher")
 	scene.dialogue.chosen.emit("ruinas_antigas")
+	scene.dialogue.confirm()
 	scene._process(0.016)
 	check(_mod("world").map is DungeonMap, "não entrou nas ruínas")
 	_put(pid, _room("tesouro").rect.get_center())

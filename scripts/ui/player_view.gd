@@ -5,6 +5,7 @@ extends AnimatedSprite2D
 
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
+const HEXU_INFERNO := "hexu_inferno"  # a forma do Hexu dentro do Inferno Baiano
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
@@ -55,6 +56,8 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	for d in DataRegistry.list_defs("powers"):
 		if d.has("form"):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
+			if d.id == "hexu":
+				CharacterSpriteBuilder.add_form(view.sprite_frames, HEXU_INFERNO, {"sheet": "res://assets/characters/formas/%s.png" % HEXU_INFERNO})
 		for shape: String in d.get("forms", {}):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, shape, d.forms[shape])
 		if d.has("run"):
@@ -95,8 +98,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.fire.hframes = 4
 	view.add_child(view.fire)
 	view._style(view.speech, "ffcb54")
-	view.speech.size.x = 240
-	view.speech.position = Vector2(-120, -52)
+	SpeechBox.dress(view.speech)
 	view.speech.z_index = 1
 	view.add_child(view.speech)
 	view.held.texture = load("res://assets/weapons/ataque/espada.png")
@@ -185,11 +187,13 @@ func refresh(time: float) -> void:
 		offset = _form_offset(RacePowers.def(p.after).form)
 	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
-		if RacePowers.form(p).is_empty():
+		if RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.infernal(pid)):  # a forma infernal entra direto
 			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
 		else:
 			offset = _form_offset(shape)
 			var prefix: String = p.shape if p.get("shape", "") != "" else p.power
+			if prefix == "hexu" and _combat.domain.infernal(pid):
+				prefix = HEXU_INFERNO
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif p.get("down", false):
 		offset = SKIN_OFFSET if _is_big(skin) else OFFSET
@@ -323,6 +327,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 	if not d.has("call"):
 		return
 	speech.text = d.call.line
+	SpeechBox.fit(speech, 0.0, -30.0)
 	speech.visible = _call_frame(d.call, calling) >= int(d.call.line_from) and p.power_left > RacePowers.time_of(p) - 0.6
 	fire.show_behind_parent = calling <= 0.0
 	fire.texture = load("res://assets/effects/%s.png" % ("hora_extra" if calling > 0.0 else "aura"))

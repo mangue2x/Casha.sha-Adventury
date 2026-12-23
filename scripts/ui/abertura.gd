@@ -85,6 +85,9 @@ var _name := ""  # nome digitado antes de montar a aparência
 
 
 func _ready() -> void:
+	add_child(crab)
+	add_child(ui)
+	ui.add_child(root)
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--smoke" or arg.begins_with("--screenshot="):
 			get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
@@ -94,10 +97,7 @@ func _ready() -> void:
 	crab.centered = false
 	crab.offset = Vector2(-CRAB.get_width() / 2.0, -CRAB.get_height())
 	crab.position = CRAB_FEET
-	add_child(crab)
 	_breathe()
-	add_child(ui)
-	ui.add_child(root)
 	root.size = SCREEN
 	get_viewport().size_changed.connect(_center_screen)
 	_center_screen()

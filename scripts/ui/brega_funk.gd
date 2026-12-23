@@ -19,8 +19,10 @@ func refresh(active: bool) -> void:
 			volume_db = -10.0
 			bus = "Musica"
 		play()
+		MusicManager.claim(self)
 	elif not active and playing:
 		stop()
+		MusicManager.release(self)
 
 
 static func compose() -> AudioStreamWAV:

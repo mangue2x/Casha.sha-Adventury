@@ -77,8 +77,8 @@ func _refresh_ground() -> bool:
 	var rooms := 0
 	if _world.map is DungeonMap:
 		for room in (_world.map as DungeonMap).rooms:
-			rooms = rooms * 4 + int(room.closed) + 2 * int(room.cleared)
-	var state: Array = [_world.map.get_instance_id(), _world.map_seed, _world.explored, rooms]
+			rooms = rooms * 8 + int(room.closed) + 2 * int(room.cleared) + 4 * int(room.found)
+	var state: Array = [_world.map.get_instance_id(), _world.map_seed, _world.explored, rooms, ModuleRegistry.get_module("combat").blessings.has(MapDiscovery.EAGLE)]
 	if state == _drawn:
 		return false
 	_drawn = state

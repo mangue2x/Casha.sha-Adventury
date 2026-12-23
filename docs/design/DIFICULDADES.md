@@ -1,0 +1,59 @@
+# Dificuldades das masmorras
+
+Cerveja (leve), Chicletinho (intermediária) e Destilado (extrema). A escolha é obrigatória e vem antes de o andar ser gerado.
+
+## Onde mexer
+
+| O quê | Onde |
+|---|---|
+| Números de cada dificuldade | `data/difficulty/<id>.tres` |
+| Aumento por jogador e tetos | `data/balance.json`, `inimigos` |
+| Pesos do rank e moedas da conclusão | `data/balance.json`, `ranque` |
+| Recurso e ajuste das criaturas | `scripts/procedural/dungeon_difficulty.gd` |
+| Combinação em grupo e recordes | `scripts/procedural/difficulty_manager.gd` |
+| Desempenho e nota | `scripts/combat/dungeon_run.gd` |
+| Telas | `scenes/menus/DifficultySelection.tscn`, `scripts/ui/difficulty_selection.gd`, `scripts/ui/result_panel.gd` |
+| Cartas | `assets/ui/difficulty/` |
+
+## Como funciona
+
+1. `world.expedition {id, difficulty}` sem dificuldade válida falha com `no_difficulty`. `world.travel` para a masmorra também.
+2. Sozinho, a masmorra abre na hora. Em grupo, só o anfitrião escolhe, `difficulty.proposal` vai pela rede e cada um responde com `world.ready {id, yes}`. A proposta acaba em 30 segundos ou se o grupo sair dos arredores.
+3. `spawn_enemy` usa uma cópia da definição ajustada por `DungeonDifficulty.tune()`. O arquivo de criaturas nunca muda.
+4. O aumento por jogador multiplica à parte, até `party_max`, e uma sala tem no máximo `room_max` criaturas comuns.
+5. Fora da entrada (vila, arredores e testes), vale a dificuldade neutra, sem id e com tudo em 100%.
+
+## Rank
+
+Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por queda (até 40) e 1 a cada 15 segundos além de 5 minutos por andar (até 20). S pede 90, A 75, B 55 e C 35. A dificuldade não entra na conta: ela muda a quantidade de prêmio.
+
+## Elites
+
+`data/elites.json` guarda os modificadores, `scripts/enemies/elite_modifier.gd` as regras e `scripts/ui/elite_art.gd` o visual. A chance (`elite_pct`), o teto por sala (`elite_max`) e quantos modificadores se juntam (`elite_mods`) ficam em `data/difficulty`. O reforço de vida e dano fica em `balance.json`, `inimigos`. Os símbolos e a coroa saem de `tools/sprites/gerar_elites.py`, na ordem de `elites.json`.
+
+## Chefes
+
+`data/boss_moves.json` lista os golpes extras de cada chefe por dificuldade, e `scripts/enemies/boss_difficulty_controller.gd` os executa. `phase` 2 espera a fúria e 3 a fase final, que só existe no Destilado. O que fica no chão usa os `hazards` de `EnemyCombat`; fumaça, gosma, bananas e mechas saem de `tools/sprites/gerar_perigos.py`.
+
+O Mago usa os mesmos golpes e mais dois dados: `beams` abre o Zero Um em cruz, e `pulse` diz quantos macacos saem dos portais e quantos são elite. Na fase final, `falha` acende o chão em xadrez, metade por vez, e sempre sobra a outra metade para pisar.
+
+| Dificuldade | O Mago |
+|---|---|
+| Cerveja | Rajada de Zero Um e 2 macacos |
+| Chicletinho | Mais 4 feixes cruzados, 4 macacos e troca de portal |
+| Destilado | 6 feixes, tempestade binária, clones, 2 macacos de elite e a fase ERRO 404 |
+
+## Salas
+
+`data/room_rules.json` diz quantos espinhos cada dificuldade põe e as chances de runas, ambiente mudado, sobrevivência e subchefe extra. `scripts/combat/room_challenge.gd` executa. Tudo que machuca é um perigo de `EnemyCombat`, com aviso, e sai quando a sala abre.
+
+## Troféus
+
+`data/trophies.json` lista os desafios. Ter um troféu sai sempre dos recordes (`journal.records`), por isso não há
+nada para dessincronizar; `journal.honor` guarda só o que o jogador escolheu usar. `Trophies` responde por título,
+moldura e visual da arma, e `TrophyPanel` é a tela. As peças de `weapon_looks.json` com `trophy` não aparecem na
+ferraria, e o visual sai da arma quando ela troca de dono.
+
+## Ainda falta
+
+O visual de arma no troféu do Mago: ele ainda não tem arma de chefe, então o prêmio é moldura e título.

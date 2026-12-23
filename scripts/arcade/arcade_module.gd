@@ -150,6 +150,8 @@ func _on_title(intent: Dictionary) -> Dictionary:
 	if prize != "" and (DataRegistry.get_def("arcade_prizes", prize).get("kind", "") != "titulo" or not has_prize(intent.player_id, prize)):
 		return Intent.fail("locked")
 	_book_to_write(intent.player_id)["title"] = prize
+	if prize != "":
+		Trophies.drop_title(intent.player_id)  # vale o último escolhido
 	return Intent.ok()
 
 

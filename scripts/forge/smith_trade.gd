@@ -116,7 +116,7 @@ static func scrap(w: Dictionary) -> Dictionary:
 
 
 ## Por que o jogador não pode se desfazer desta arma, ou "". Vale para vender,
-## desmontar, guardar e trocar.
+## desmontar, guardar e trocar. Só a da mão fica presa: a do outro espaço pode sair.
 func release_error(player_id: String, w: Dictionary) -> String:
 	if w.is_empty():
 		return "not_owned"
@@ -124,7 +124,7 @@ func release_error(player_id: String, w: Dictionary) -> String:
 		return "permanent"
 	if _forge.fusion.pending(player_id).get("weapon", "") == w.instance_id:
 		return "in_forge"
-	return "equipped" if _forge.is_equipped(player_id, w.instance_id) else ""
+	return "equipped" if _forge._combat().held(player_id).get("instance_id", "") == w.instance_id else ""
 
 
 ## A arma do pedido, só pelo instance_id: aqui o modelo não basta.
@@ -139,6 +139,12 @@ static func exact(list: Array, instance_id: Variant) -> Dictionary:
 func chest(player_id: String) -> Array:
 	var sheet: Dictionary = _forge._character().sheet(player_id)
 	return [] if sheet.is_empty() else sheet.inventory.get_or_add("stored", [])
+
+
+## Vender e desmontar valem para as armas da bolsa e para as do baú, sem precisar
+## buscar uma por uma.
+func _holder(player_id: String, instance_id: Variant) -> Array:
+	return chest(player_id) if not exact(chest(player_id), instance_id).is_empty() else _forge.weapons(player_id)
 
 
 func _on_repair(intent: Dictionary) -> Dictionary:
@@ -164,14 +170,15 @@ func _on_sell(intent: Dictionary) -> Dictionary:
 	var err: String = _forge._counter_error(pid)
 	if err != "":
 		return Intent.fail(err)
-	var w := exact(_forge.weapons(pid), intent.payload.get("weapon"))
+	var list := _holder(pid, intent.payload.get("weapon"))
+	var w := exact(list, intent.payload.get("weapon"))
 	err = release_error(pid, w)
 	if err != "":
 		return Intent.fail(err)
 	var price := sell_price(w)
 	if price < 1:
 		return Intent.fail("worthless")
-	_forge.weapons(pid).erase(w)
+	list.erase(w)
 	_forge._character().add_coins(pid, price)
 	EventBus.forge_used.emit(pid)
 	return Intent.ok({"player_id": pid, "weapon": w.instance_id, "coins": price})
@@ -182,7 +189,8 @@ func _on_dismantle(intent: Dictionary) -> Dictionary:
 	var err: String = _forge._counter_error(pid)
 	if err != "":
 		return Intent.fail(err)
-	var w := exact(_forge.weapons(pid), intent.payload.get("weapon"))
+	var list := _holder(pid, intent.payload.get("weapon"))
+	var w := exact(list, intent.payload.get("weapon"))
 	err = release_error(pid, w)
 	if err != "":
 		return Intent.fail(err)
@@ -193,7 +201,7 @@ func _on_dismantle(intent: Dictionary) -> Dictionary:
 	for item: String in back.materials:
 		if _forge._alchemy().count(pid, item) + int(back.materials[item]) > limit:
 			return Intent.fail("full")
-	_forge.weapons(pid).erase(w)
+	list.erase(w)
 	for item: String in back.materials:
 		_forge._alchemy().add_item(pid, item, int(back.materials[item]))
 	var levels: int = _forge.grant_smith_xp(pid, int(back.xp))
@@ -201,7 +209,8 @@ func _on_dismantle(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"player_id": pid, "weapon": w.instance_id, "materials": back.materials, "xp": back.xp, "levels": levels})
 
 
-## Guarda no baú (`keep` verdadeiro) ou traz de volta para a bolsa.
+## Guarda no baú (`keep` verdadeiro) ou traz de volta. Quem já anda com duas armas
+## troca a que tirou pela da mão, que fica no baú.
 func _on_store(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	if not _forge._character().has_character(pid):
@@ -216,11 +225,18 @@ func _on_store(intent: Dictionary) -> Dictionary:
 	var err := "not_owned" if w.is_empty() else (release_error(pid, w) if keep else "")
 	if err != "":
 		return Intent.fail(err)
-	if to.size() >= int(_rules().max_stored if keep else _rules().max_weapons):
+	if keep and to.size() >= int(_rules().max_stored):
 		return Intent.fail("no_room")
+	err = "" if keep or _forge.has_room(pid) else _forge.swap_error(pid, w)
+	if err != "":
+		return Intent.fail(err)
 	from.erase(w)
-	to.append(w)
-	return Intent.ok({"player_id": pid, "weapon": w.instance_id, "keep": keep})
+	var stored := {}
+	if keep:
+		to.append(w)
+	else:
+		stored = _forge.take(pid, w)
+	return Intent.ok({"player_id": pid, "weapon": w.instance_id, "keep": keep, "stored": "" if stored.is_empty() else _forge.stats(stored).name})
 
 
 ## Preço somado dos materiais, em `field` (price é a venda; buy, a compra).

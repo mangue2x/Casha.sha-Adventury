@@ -102,8 +102,7 @@ func _ready() -> void:
 	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_front.draw.connect(_draw_front)
 	add_child(_front)
-	_speech = _label(8, OUTLINE)
-	_speech.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	_speech = SpeechBox.dress(_label(8, Color.WHITE))
 	_speech.text = _line
 	_title = _label(32, Color("ffcb54"))
 	_title.text = _stop.name
@@ -224,7 +223,7 @@ func _place() -> void:
 			animal.flip_h = leaving
 			animal.pose(1, _time)
 	_speech.visible = _driver.visible
-	_speech.size = Vector2(_speech.get_minimum_size().x + 8.0, 12)
+	_speech.size = _speech.get_minimum_size()
 	_speech.position = (_driver.position + Vector2(-_speech.size.x / 2.0, -66)).clamp(Vector2(8, 8), size - _speech.size - Vector2(8, 8)).floor()
 	_title.visible = leaving
 	_title.size = Vector2(size.x, 34)
@@ -352,10 +351,7 @@ func _draw_front() -> void:
 		_front.draw_texture_rect(tree, Rect2(Vector2(i * NEAR_GAP - shift, size.y - 24.0 - posmod(i * 11, 14)).floor(), extent), false,
 			Color(0.55, 0.55, 0.62))
 	if _speech.visible:
-		var box := Rect2(_speech.position, _speech.size).grow(5)
-		_front.draw_rect(box, OUTLINE)
-		_front.draw_rect(box.grow(-1), Color("f4e7c9"))
-		_front.draw_rect(Rect2(_driver.position.x - 3, box.end.y, 6, 5), OUTLINE)
+		_front.draw_rect(Rect2(_driver.position.x - 3, _speech.position.y + _speech.size.y - 2.0, 6, 5), OUTLINE)
 	if phase == DRIVE:
 		var flash := 1.0 - absf(_phase_time - ROAD * 0.38 - 0.35) / 0.25
 		if flash > 0.0:

@@ -1,17 +1,17 @@
 class_name TalkPanel
 extends PagePanel
-## Módulo 09 — conversa dentro de uma sala: retrato, fala e respostas por cima
-## do cômodo, que continua à vista. O host guarda em que ponto a conversa está.
+## Módulo 09 — conversa dentro de um cômodo: retrato, fala e respostas na caixa
+## preta (SpeechBox), por cima da sala, que continua à vista. O host guarda em
+## que ponto a conversa está.
 
-signal ended
-
-const LINE := 18.0
+const LINE := 20.0
 const WIDE := 456.0
 
 var npc := ""
 var _view := {}
 var _buttons: Array[Button] = []
 var _waiting := false
+var _over := false
 
 
 static func create(view: Dictionary) -> TalkPanel:
@@ -23,7 +23,7 @@ static func create(view: Dictionary) -> TalkPanel:
 
 func _ready() -> void:
 	super()
-	color = Color(0.05, 0.03, 0.08, 0.35)
+	color = Color(0.05, 0.03, 0.08, 0.2)
 	z_index = 10  # as luzes da sala ficam por baixo
 
 
@@ -31,28 +31,27 @@ func refresh() -> void:
 	super()
 	_buttons.clear()
 	var options: Array = _view.options
-	var said := FONT.get_multiline_string_size(_view.text, HORIZONTAL_ALIGNMENT_LEFT, WIDE, 16).y
-	var top := SCREEN.y - 8.0 - maxf(118.0, 40.0 + maxf(said, LINE * 2.0) + 28.0 * options.size() + 12.0)
-	var frame := Panel.new()
-	frame.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
-	frame.position = Vector2(16, top)
-	frame.size = Vector2(608, SCREEN.y - 8.0 - top)
+	var rows := roundf(FONT.get_multiline_string_size(_view.text, HORIZONTAL_ALIGNMENT_LEFT, WIDE, 16).y / FONT.get_height(16))
+	var tall := maxf(124.0, 24.0 + LINE * maxf(rows, 2.0) + 28.0 * options.size() + 16.0)
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", SpeechBox.style)
+	frame.position = Vector2(16, SCREEN.y - 6.0 - tall)
+	frame.size = Vector2(608, tall)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.add_child(frame)
-	var def := DataRegistry.get_def("npcs", npc)
+	var title := _text(DataRegistry.get_def("npcs", npc).name, Rect2(), _page, 16)
+	title.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_page.remove_child(title)
+	SpeechBox.adorn(frame, title)
+	var top := frame.position.y + 20.0
 	var face := CharacterComposer.npc_portrait(npc)
-	var left := 30.0
-	if face != null:
-		_icon(face, Rect2(28, top + 10, 96, 96)).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		left = 136.0
-	_text(def.name, Rect2(left, top + 8, 460, 20), _page, 16, GOLD)
-	_text(_view.text, Rect2(left, top + 30, WIDE, 40), _page, 16)
+	_icon(face if face != null else Patrons.portrait(npc), Rect2(32, top + 2, 88, 88)).texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	SpeechBox.white(_text(_view.text, Rect2(136, top, WIDE, 40), _page, 16))
 	for i: int in options.size():
-		var b := _button(options[i], Rect2(left, SCREEN.y - 18.0 - 28.0 * (options.size() - i), WIDE, 25), _choose.bind(i))
+		var b := _button(options[i], Rect2(136, SCREEN.y - 16.0 - 28.0 * (options.size() - i), WIDE, 25), _choose.bind(i))
 		b.focus_mode = Control.FOCUS_ALL
 		_buttons.append(b)
-	if not _buttons.is_empty():
-		_buttons[0].grab_focus()
+	_buttons[0].grab_focus()
 
 
 ## A tecla de usar escolhe a resposta marcada, como nas conversas da rua.
@@ -74,9 +73,17 @@ func _choose(option: int) -> void:
 		if not is_inside_tree():
 			return
 		if not r.ok or r.changes.ended:
+			_over = true
 			_checkpoint()
-			ended.emit()
 			close()
 			return
 		_view = r.changes
 		refresh())
+
+
+## Sair no meio da conversa libera quem estava falando.
+func close() -> void:
+	if not _over:
+		_over = true
+		GameSession.request("quests.leave", {})
+	super()

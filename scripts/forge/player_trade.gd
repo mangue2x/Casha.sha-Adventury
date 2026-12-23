@@ -129,7 +129,7 @@ static func _clean(raw: Dictionary) -> Dictionary:
 func offer_error(player_id: String, offer: Dictionary) -> String:
 	for id: String in offer.weapons:
 		var err: String = _forge.trade.release_error(player_id, SmithTrade.exact(_forge.weapons(player_id), id))
-		if err != "":
+		if err not in ["", "equipped"]:  # com duas armas só, a troca também vale para a que está em uso
 			return err
 	for item: String in offer.materials:
 		if not DataRegistry.has_def("materials", item):
@@ -141,7 +141,7 @@ func offer_error(player_id: String, offer: Dictionary) -> String:
 
 ## Por que o que o jogador recebe não cabe, ou "".
 func _room_error(player_id: String, gives: Dictionary, gets: Dictionary) -> String:
-	if _forge.weapons(player_id).size() - gives.weapons.size() + gets.weapons.size() > int(DataRegistry.get_def("balance", "ferraria").max_weapons):
+	if _forge.weapons(player_id).size() - 1 - gives.weapons.size() + gets.weapons.size() > int(DataRegistry.get_def("balance", "ferraria").max_weapons):
 		return "no_room"
 	var limit := int(DataRegistry.get_def("balance", "alquimia").max_stack)
 	for item: String in gets.materials:
@@ -190,7 +190,10 @@ func _execute(d: Dictionary) -> void:
 		_forge._character().spend_coins(who, int(offer.coins))
 	for who: String in [d.from, d.to]:
 		var giver := other(d, who)
-		_forge.weapons(who).append_array(moving[giver])
+		for w: Dictionary in moving[giver]:
+			_forge.weapons(who).append(w)
+			_forge.settle(who, w)
+		Trophies.dress(who)  # o visual de troféu não muda de dono
 		for item: String in d.offers[giver].materials:
 			_forge._alchemy().add_item(who, item, int(d.offers[giver].materials[item]))
 		_forge._character().add_coins(who, int(d.offers[giver].coins))

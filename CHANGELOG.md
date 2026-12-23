@@ -2,6 +2,319 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.191.0 — As músicas do Bora Bora
+
+- Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.
+- No salão a música toca inteira, no balcão um pouco abafada, e na rua só o grave atravessa a parede, mais claro perto da porta. Vale para o Bora Bora de qualquer região.
+- A música abaixa enquanto se conversa com um frequentador. Uma luta perto do bar traz a música do lugar de volta.
+- A máquina de música do salão foi consertada: cada ficha passa para a próxima, e o jogo diz o nome.
+- As músicas são feitas por `tools/audio/bares.cjs`, sem gravação, melodia nem banco de sons de terceiros. O jogo fica cerca de 10 MB maior.
+- A rede e o formato do save não mudam. Cada aparelho escolhe a sua música.
+- Limitações: a madrugada e a chuva esperam o relógio e o clima do mundo. O som não foi ouvido em celular.
+
+## v0.190.0 — O letreiro desde o primeiro instante
+
+- O letreiro "Casha.sha Adventury" aparece junto com a janela, na imagem parada do Godot, e ondula como bandeira na abertura. O caranguejo pula e bate nele.
+- A animação começa bem antes: 1,1 s depois de abrir, no lugar de 3,4 s, medidos no PC. Os módulos do jogo agora carregam em segundo plano, com a tela já se mexendo.
+- `ModuleRegistry.start()` monta os módulos. Só a tela de abertura adia essa chamada; testes e cenas abertas direto pelo editor continuam iguais.
+- Correção: o teste de fumaça esperava 18 módulos, e a v0.181.0 tem 20. Agora ele conta pela lista.
+- `-- --ate-o-titulo` abre o jogo, espera o título e fecha. O `tools/check` usa isso.
+- `PROTOCOL_VERSION` e o formato do save não mudam. Falta conferir em celular.
+
+## v0.181.0 — Missões e rumores do Bora Bora
+
+- Quatro missões secundárias, contadas pelos frequentadores do salão:
+  - **Minha Muié Me Deixou**, de Seu Ednaldo: siga os rastros da fotografia pela vila. Rende moedas, experiência, reputação e o título Conselheiro Amoroso.
+  - **Quem Ama Cuida**, de Dona Creuza: ouça os dois lados de uma briga antes de decidir. Há três decisões, e uma delas só aparece para quem investigar o chão.
+  - **Gaia Interdimensional**, de Jailson: entre na Gruta do Espelho, na trilha de Igarasselva. Rende o Fragmento Dimensional, a moldura com chifrinhos e o título Fiscal de Gaia.
+  - **O Último Romântico**, de Valdir: leve uma carta de ônibus até Jurema. Tem três finais.
+- As duas últimas pedem a passagem de ônibus. Depois de cada missão, o frequentador muda a conversa conforme o final.
+- 15 rumores: pergunte "O que o povo anda dizendo?" no salão. Cada um é verdade, meia verdade ou conversa fiada, e só se descobre indo conferir. Conferir rende 10 moedas, uma vez.
+- "Missões", no menu, virou o Diário: uma página de missões, com as amizades do Bora Bora, e outra de Rumores.
+- O mapa aponta as pistas que faltam e a porta do bar quando a pessoa está no salão. O brilho de uma pista só aparece para quem a procura.
+- A tela de Troféus rola, e aceita troféus que vêm de missões.
+- Correções: a fonte do jogo não tinha aspas, e elas saíam como um quadradinho. O retrato na conversa dentro dos cômodos voltou a abrir depois da caixa de fala nova.
+- No cooperativo, missões, pistas, finais e rumores são de cada jogador.
+- `PROTOCOL_VERSION` 69: os dois aparelhos precisam da mesma versão. O formato do save não muda: `journal.quests` ganha `clues` e `ending`, e `journal.rumors` é novo e opcional.
+- Limitações: "A Música que Ela Gostava" espera o Mestre Sanfona, e as músicas próprias, a chuva e a madrugada vêm depois. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+- Onde mexer: `data/quests.json`, `data/rumors.json`, `data/spots.json` (pistas) e `data/npcs.json` (`witness`, `after`, `clue`, `ending`, `needs`).
+
+## v0.180.0 — O salão do Bora Bora
+
+- O Bora Bora da vila natal ganhou um salão, por uma passagem ao lado do balcão. Ronaldo, Cleitinho e a loja continuam iguais. Nos outros mapas o bar ainda não tem salão.
+- O salão tem azulejo, piso quadriculado gasto, lâmpadas amareladas, ventiladores girando, televisão com futebol inventado, dominó, sinuca, máquina de música, caixa de som, palco, fotografias, quadro de avisos, relógio, calendário e janelas.
+- Sete frequentadores: Seu Ednaldo, Jailson, Robson, Dona Creuza, Valdir, Betinho e Gilvan. Cada um tem desenho, costumes, passeio e conversa com escolhas próprios, e lembra de quem já conversou.
+- 16 animações para cada um, de 6 a 10 quadros, e oito balões de pensamento.
+- Eles conversam entre si: 16 conversas, uma fala por vez, com pausa entre elas. Todas passam antes de uma se repetir. Quem chega perto ganha um oi.
+- No cooperativo o anfitrião comanda a cena, e todos no salão veem os mesmos gestos e falas. A conversa com o jogador é de cada um.
+- Móveis do salão ocupam lugar no chão. Portas internas, `zones`, `solid` e `decor` em `data/rooms.json` usam os mesmos nomes da branch `interiores`.
+- `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: ainda sem música nem sons próprios, e as janelas mostram sempre dia claro. As missões e os rumores vêm na próxima parte. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+- Onde mexer: `data/patrons.json` (lugar, costumes e passeio), `data/patron_chats.json` (conversas entre eles), `data/npcs.json` (conversas com o jogador) e `tools/sprites/salao_bora.gd` (desenhos).
+
+## v0.170.0 — World Alive, etapa 2: música, primeira parte
+
+- Cinco músicas no jogo. "Coração de Aventureiro" ou "Cantaroladas de um bebo" (xote ou brega) tocam no título, no salão, nas vilas, nos interiores e nos caminhos; "Punho de Aço", nas masmorras; "Baque da Fera", quando a sala do chefe se fecha.
+- Configurações > Áudio > Música de base escolhe entre as três. A escolha fica em cada aparelho, e na masmorra vale a partir da volta à vila.
+- Um gerenciador só (`MusicManager`) faz todas as passagens. A música não recomeça a cada sala, luta ou andar, e a de base volta de onde parou.
+- Na masmorra, a faixa começa abafada e abre com a luta: conta criaturas perto, elites, chefes, tiros, pouca vida, aliado caído, poder e domínio. Depois espera 4,5 s antes de acalmar.
+- A música abaixa com menu, mapa, bolsa e conversas, e na abertura de um domínio. Cala no resultado e no fliperama, que tem música própria.
+- `docs/AUDIO.md` explica os ajustes e registra a origem das faixas.
+- Testes: `test_music.gd` e `tests/musica.tscn`, que percorre o jogo do título ao chefe e pode gravar o som.
+- Limitações: as faixas são gravações prontas, então a intensidade abre um filtro em vez de somar instrumentos. As faixas de cada região, chefe e domínio, os sons ambientais e os novos canais de volume ficam para as próximas partes. Ao fechar o jogo tocando, o Godot avisa de 2 recursos em uso; não afeta a partida. Falta ouvir em celular.
+- Conferido: 584 testes, já com as duas armas, o caminho da música, trocas de tela e saídas sozinho e em dupla (dois jogos no mesmo computador, cada um com a sua música de base).
+- `PROTOCOL_VERSION` 68: junta as mudanças de rede da v0.168.0 e da v0.169.0. O formato do save não muda.
+
+## v0.169.0 — Duas armas por personagem
+
+- Cada personagem anda com duas armas, fora os punhos (`max_weapons` em `data/balance.json`). Pegar outra do chão troca pela que está na mão. A segunda arma ocupa sozinha o espaço vazio.
+- A arma trocada fica no chão, só para o dono, e usar de novo desfaz a troca. Como tudo no chão, ela se perde ao mudar de andar ou de mapa, e o jogo avisa. O anfitrião troca as instâncias de lugar, então nenhuma se duplica.
+- Campanhas com mais de duas armas não perdem nenhuma: ficam a que está na forja, a da mão e a do outro espaço, e o resto vai para o baú. O formato do save não muda.
+- Comprar e fabricar com as duas mãos ocupadas manda a arma da mão para o baú, e a tela diz qual foi. Retirar do baú troca do mesmo jeito. Vender e desmontar valem também para as armas do baú. Só a arma da mão fica presa para vender, desmontar e guardar.
+- A arma do chefe cai no chão para quem já tem duas. Na troca entre jogadores, dá para oferecer a arma da mão.
+- Não troca: com os punhos na mão, com arma acima do nível, com a arma da mão na forja ou com a Espada do Inferno na mão.
+- A caixinha do botão Arma mostra só as duas. O botão ganhou um ícone de setas quando há o que alternar.
+- O botão Usar saiu da tela. Atacar vira Usar quando há algo para usar e nenhum inimigo à vista a menos de 96 pontos ou do alcance da arma, depois de 0,35 s sem toque. Volta a Atacar na hora. Levantar um aliado caído vale mesmo na briga. As teclas e o controle continuam separados. A Técnica foi para o lugar do Usar.
+- A Fusão Arcana agora se chama Fusão Alcoólica, com o nome no alto da aba Fundir. As versões antigas deste arquivo mantêm o nome da época.
+- `PROTOCOL_VERSION` 67: os dois aparelhos precisam da mesma versão. Falta conferir em celular e em dois aparelhos.
+
+## v0.168.0 — World Alive, etapa 1: estabilidade
+
+- Rede: numa luta com 13 criaturas, o estado do mundo tinha 3.000 bytes, mais que o dobro do que o Wi-Fi leva inteiro (1.392). Perder um pedaço perdia o estado todo. Agora ele vai comprimido (952 bytes no mesmo caso) e, com muita criatura, as que sobram seguem em outro pacote.
+- Memória: abrir o terminal, entrar numa casa sem música, fechar o resultado do fliperama ou pedir a bolsa com outra janela aberta deixava uma peça esquecida na memória a cada vez. Não deixa mais.
+- Masmorras: nenhum recurso nasce encostado numa saída. Colher vem antes de sair, e com a bolsa cheia dava para ficar sem conseguir passar.
+- Os menus só pegam o foco se ainda estiverem na tela, o que acaba com 37 avisos de erro por rodada de testes.
+- `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Testes: um nó esquecido fora da árvore agora reprova; `tests/estabilidade.tscn` repete as trocas de tela e confere que nada se acumula; `tests/campanhas.tscn` abre, grava e reabre campanhas antigas. A suíte pode ser repartida com `--parte=1/3`.
+- Conferido: 565 testes, trocas de tela sozinho e em dupla (dois jogos no mesmo computador) e 4 campanhas da v0.21.0.
+- Limitações: ao fechar o jogo, o Godot ainda avisa de 8 objetos que sobram; durante o jogo a contagem não cresce. Não foi testado em celular nem em dois aparelhos.
+
+## v0.167.0 — Caixa para as falas
+
+- As falas dos NPCs aparecem numa caixa com letras brancas e fundo pixelado, que mistura preto suave, vermelho e laranja: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
+- Os avisos no alto da tela e a dica de com quem falar, que eram letras soltas sobre o cenário, usam a mesma caixa. Sem texto, a caixa some.
+- A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
+- O fundo é desenhado por `SpeechStyle`, no tamanho de cada caixa. A moldura fica em `assets/ui/fala.tres`, e tudo é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
+- Chefes e subchefes falam numa caixa própria: roxa, com dois chifres, caveiras nos cantos e o nome deles. Falam quando aparecem e quando a vida chega a 35%, sem parar a luta. As falas ficam em `data/boss_lines.json`.
+- O protocolo e o formato do save não mudam.
+
+## v0.166.0 — Abertura animada
+
+- O jogo abre numa tela animada (`scenes/menus/carregando.tscn`). O caranguejo da logo sai da imagem parada, pula na água, balança a garra e a lata e pisca, enquanto o sol nasce com o carregamento. No fim, uma onda cobre a tela e o título aparece por baixo.
+- A barra mostra o carregamento real do título, com 3 s no mínimo para a animação. Tocar ou apertar uma tecla passa assim que tudo carregou.
+- A imagem parada do Godot não tem mais tempo mínimo de 0,9 s. Ela continua aparecendo enquanto o motor inicia.
+- `PROTOCOL_VERSION` e o formato do save não mudam. Falta conferir em celular.
+
+## v0.165.0 — Salvar jogo, botões que respondem e ícones
+
+- "Salvar jogo" no menu, na campanha sozinha e na sala por Wi-Fi. O menu avisa se salvou. Na sala, quem grava é o aparelho do anfitrião, inclusive o personagem do amigo.
+- O jogo também salva sozinho a cada minuto. Antes, moedas, itens e armas pegos entre um acontecimento e outro se perdiam se o jogo fechasse de repente.
+- Salvar no meio da masmorra guarda o personagem, não a expedição: a volta é pela vila.
+- Todos os botões clareiam sob o mouse e respondem ao aperto, inclusive os de toque da exploração. Vale também para botões de telas novas (autoload `ButtonFeel`).
+- Configurações com um ícone em cada categoria e em cada opção. Missões em caixas, cada uma com o seu ícone. Encerrar o jogo ganhou ícone próprio.
+- Correção: na lista de teclas, a última linha ficava por baixo do aviso.
+- O formato do save e a rede não mudam.
+
+## v0.164.1 — Menu menor
+
+- A janela do menu encolheu e o escurecimento caiu pela metade, então o jogo aparece em volta. Vale também para as confirmações e para a aventura interrompida.
+- Nomes mais curtos para caber: Continuar, Ficha, Habilidades, Abandonar, Sair do mundo, Tela inicial e Fechar jogo. A confirmação continua explicando cada saída.
+- Os dados, os saves e a rede não mudam.
+
+## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
+
+- Domínio do Taroba, para quem tem o poder Hexu no nível 10. A sala vira um cofre de obsidiana, e as caixas viram jarros com caveiras, que continuam quebrando.
+- Entrada: braços negros prendem todos os inimigos da sala por 5 s. Prender impede de andar, não de atacar.
+- Queimadura na sala inteira: 2% da vida máxima por segundo nos comuns e 1% nos chefes, até tirar no máximo 50% da vida do chefe por domínio.
+- Cada inimigo que cai solta um demônio guiado. Ele converte um inimigo comum em aliado até o fim do domínio, ou tira 2% da vida máxima de elites, subchefes e chefes. Converter não solta outro demônio.
+- A Espada do Inferno ocupa a arma que estava na mão. Trocar de arma passa para a outra.
+- O Hexu ganha a forma infernal dentro do domínio, com o mesmo corpo e os mesmos bônus.
+- Missão "O tesouro lacrado", com o Mestre das Expansões: um pentagrama escondido nos arredores leva o grupo ao Cofre Rachado, uma sala com o Guardião das Rachaduras. Ele tem três golpes com aviso: chifrada em linha, braços que saem do chão e anel de fogo com abertura.
+- Os dados da missão dizem qual domínio ela libera (`domain`), onde as vitórias contam (`where`) e qual arena ela abre (`arena`).
+- `PROTOCOL_VERSION` 65: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Provisórios: dano e ritmo da espada, dos aliados e do Guardião. Faltam os sons e o teste em celular e em dois aparelhos.
+
+## v0.163.0 — Junta com as salas maiores e as caixas
+
+- Traz a v0.153.0: masmorras com o dobro da área, caixas que quebram, o combate novo e o Mestre das Expansões.
+- José Delivery escolhe a vaga nas salas maiores sem encostar em caixa e com caminho livre até ele.
+- `PROTOCOL_VERSION` 64. O formato do save não muda.
+
+## v0.162.0 — José Delivery
+
+- José Delivery para a moto em cada andar das masmorras depois da primeira luta vencida, e pisca o farol duas vezes ao chegar. Ele fica na sala vencida; se ela leva ao próximo andar ou é a do chefe, espera na sala de descanso ou na entrada.
+- A caixa segue a dificuldade: 4 selos na Cerveja, 5 no Chicletinho e 6 no Destilado, uma unidade de cada, sem taxa. Ele nunca traz épico nem lendário.
+- Cada andar traz outros rótulos, e voltar ao andar não repõe a caixa. Com criatura por perto ou sala fechada, ele não vende.
+- A vaga da moto sai do tamanho da sala e do que já está no chão, sem coordenada fixa.
+- `PROTOCOL_VERSION` 63. O formato do save não muda.
+- Limitações: não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+
+## v0.161.1 — Junta com as salas secretas
+
+- Traz a v0.120.0 das masmorras: sala secreta, baú trancado, recursos no chão e a barra de vida do chefe.
+- `PROTOCOL_VERSION` 62. O formato do save não muda.
+
+## v0.161.0 — Bora Bora, Ronaldo e Cleitinho
+
+- Todo mapa aberto tem um Bora Bora: as vilas, os arredores, Igarasselva e a trilha da mata. A placa traz um aratu vermelho entre dois B, e o telhado muda com o lugar: palha, folhas ou cobre. Onde o bar não cabe, entra um quiosque.
+- O salão tem saída à vista, balcão em L e varanda. Entrar toca duas notas, e só quem entra muda de tela.
+- Ronaldo traz 12 selos comuns, incomuns e raros. Cleitinho tem 4 épicos e 1 lendário, que só ele vende. O saldo aparece antes da prateleira, e a compra pede confirmação.
+- Cada compra vale 3 cargas. A remessa muda depois de uma expedição concluída, nunca pelo relógio. Sair, voltar ou fechar o jogo não repõe o que acabou, e um rótulo só volta depois que a fila inteira passou.
+- No cooperativo o estoque é um só, guardado por quem criou a partida: de dois pedidos pela última unidade, só o primeiro paga. Pedido repetido não cobra de novo.
+- Quem está dentro de um cômodo não é visto nem ferido pelas criaturas da rua.
+- O lugar do bar nos mapas fixos fica em `data/bars.json`; os vendedores, em `data/sellers.json`. Um mapa novo ganha o bar sozinho.
+- `PROTOCOL_VERSION` 61, com `bora.visit`, `bora.buy` e `bora.leave`. O formato do save continua 3: o estoque fica em `world_changes.bora`.
+- Limitações: José Delivery chega na próxima versão. Não foi testado em celular.
+
+## v0.160.0 — Selos no lugar das poções
+
+- As poções viraram 95 selos de coleção. Cada rótulo leva a receita de uma poção antiga, com o mesmo efeito, a mesma duração e a mesma recarga. Os 22 épicos e lendários mudam só o visual: raridade e preço nunca dão mais força.
+- Os rótulos são peças lacradas. A magia vem do selo: ninguém bebe, e não há embriaguez nem bônus por álcool. As moedas são só do jogo.
+- A bolsa ganhou o Álbum, com os rótulos já conseguidos, o efeito de cada um e quem vende. Dali o selo vai para um dos cinco atalhos.
+- Atalho sem cargas se completa sozinho com as da bolsa. Dois rótulos com o mesmo efeito dividem a recarga.
+- Saves antigos passam sozinhos: receita, cargas, apelido e efeitos ativos ficam iguais. Antes da passagem, o jogo guarda uma cópia da ficha. Uma poção que ele não reconheça fica guardada, sem uso, em vez de sumir.
+- O mapa das 300 receitas está em `docs/bora_bora/RELATORIO_POCOES.md`.
+- `PROTOCOL_VERSION` 60, com o pedido `alchemy.equip`. O formato do save continua 3, só com campos opcionais.
+- Testes: cada conjunto começa com a contagem de pedidos zerada, para a ordem deles não importar.
+- Limitações: por enquanto os selos só vêm do preparo; as lojas chegam na próxima versão. Não foi testado em celular.
+
+## v0.153.0 — Combate novo com salas maiores e domínio
+
+- Junta a v0.152.1 da main: salas com o dobro da área, caixas que quebram, Mestre das Expansões e Feijão com Farinha. Valem com as três dificuldades, os elites, as armadilhas, as salas secretas e os chefes novos.
+- O domínio também congela os inimigos humanoides, as armadilhas e os golpes de chefe durante a abertura e a disputa.
+- `PROTOCOL_VERSION` 52: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Falta testar em celular e em dois aparelhos.
+
+## v0.152.1 — Chefes atrás das caixas
+
+- Corrige chefes e criaturas que ficavam parados quando uma caixa escondia o jogador no começo da luta. Agora todos acordam quando a sala fecha.
+- Quem persegue segue o caminho livre em volta das caixas, sem ficar preso nas quinas.
+- `PROTOCOL_VERSION` 51 e o formato do save não mudam.
+
+## v0.152.0 — Masmorras maiores e com caixas
+
+- As salas das masmorras têm cerca do dobro da área: de 11 a 14 células de largura por 9 a 11 de altura, e 14 por 11 na do chefe. O número de salas não muda.
+- Caixas no meio das salas de luta, do tesouro e dos chefes. Elas bloqueiam a passagem, a visão e os tiros, e quebram com dois golpes. Ataques, tiros, explosões de poção, habilidades de linha e de explosão e a pancada dos chefes acertam as caixas.
+- As caixas ficam longe das paredes e das passagens, e nunca prendem ninguém. O anfitrião decide quando uma quebra, e o amigo vê o mesmo.
+- As criaturas enxergam a sala inteira e contornam as caixas para perseguir.
+- `PROTOCOL_VERSION` 51: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Provisórios: a arte e a quantidade de caixas, que ainda não soltam nada. Falta testar em celular e em dois aparelhos.
+
+## v0.151.0 — Mestre das Expansões e Feijão com Farinha
+
+- O Mestre das Expansões chega à praça da Vila Inicial. No nível 10, quem usa o poder Robô de Lixo recebe a missão O chamado das latas: derrotar três gosmas nos arredores e voltar.
+- A missão libera Feijão com Farinha, a expansão do Mendigo. Causar e receber dano na masmorra enche a barra. Com 100%, o botão Domínio ou a tecla G transforma a sala por até 60 s, com três robôs e chuva de entulho. Depois vêm 20 s de fadiga e a recarga.
+- Com dois Mendigos, um pode disputar o domínio do outro por toques. Se alguém cai da conexão, valem as regras da v0.150.0, e voltar não apaga a fadiga nem a recarga.
+- `PROTOCOL_VERSION` 50: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda, e fichas antigas continuam valendo.
+- Provisórios: a prova das três gosmas, dano dos robôs e do entulho e ritmo da carga. Os domínios dos outros personagens e dos chefes ainda não existem. Falta testar em celular e em dois aparelhos.
+
+## v0.150.0 — Regras da Expansão de Território
+
+- O núcleo preserva carga e penalidades ao atualizar a ficha. Trata desconexões e devolve a carga ao desafiante quando a sala encerra a disputa.
+- Limite provisório de 15 toques por segundo por jogador. Chefes elegíveis têm uma tentativa por batalha e ficam atordoados por 5 s se perderem a disputa.
+- O README e a referência de habilidades passam a exibir Cachorro Ouvido. O ID continua `peludinho`.
+- Oito testes novos para o núcleo. Combate, Mestre e multiplayer ficam para uma integração posterior. Protocolo 20 e save 3 preservados.
+
+## v0.120.0 — Salas secretas, baús trancados e recursos
+
+- Cada andar das expedições esconde uma sala secreta. A pista é uma parede rachada: chegue perto e use para derrubar. Se ela fica numa sala de luta, vença a sala antes. Dentro há um baú e recursos.
+- A sala do tesouro ganhou um baú trancado, que custa 40 moedas. Ele sai pelo menos raro, dá preferência a armas incomuns ou raras e inclui Ferro Bruto.
+- Quatro recursos por andar, entre minério e ingredientes. Em grupo, cada jogador colhe a sua parte.
+- Barra de vida com o nome do chefe ou subchefe no alto da tela. As cópias dele não aparecem nela.
+- Três perks que esperavam por isto agora entram nas ofertas: Olho de Águia, Chave Mestra e Caçador de Tesouros (20 pontos a mais no sorteio da raridade das armas dos baús).
+- Os testes passam em qualquer ordem: cada suíte numera os pedidos do zero.
+- `PROTOCOL_VERSION` 38: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: preços e quantidades são provisórios (`achados` em `balance.json`). O vendedor das masmorras vem com a expansão de bebidas. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.119.0 — Mago por dificuldade
+
+- O Mago muda com a escolha. Cerveja: rajada de Zero Um e 2 macacos. Chicletinho: feixes cruzados, 4 macacos e troca de portal. Destilado: tempestade binária, clones, macacos de elite e a fase final ERRO 404, em que o chão falha em xadrez.
+- Cinco inimigos novos na masmorra dele: Discípulo Zero, Vigia Um, Escriba Binária, Domador de Ecos e Sentinela 01.
+- Troféu do Mago: moldura e o título "404: Derrota Não Encontrada". Ele ainda não tem arma de chefe, por isso não há visual de arma.
+- `PROTOCOL_VERSION` 37. O formato do save não muda. Vida, dano e quantidades são provisórios.
+
+## v0.118.0 — Junção com Igarasselva
+
+- Junta a v0.100.1: saves protegidos, trilha e masmorra do Mago, e as armas por região.
+- A masmorra do Mago também pede Cerveja, Chicletinho ou Destilado, com elites, armadilhas e recorde. Os golpes dele ainda são os mesmos nas três.
+- `PROTOCOL_VERSION` 36: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+
+## v0.117.0 — Ilhinha de bebidas e troca de arma menor
+
+- A troca de arma virou uma caixinha no canto, perto do botão Arma, só com os desenhos e o nome da arma na mão. Um toque fora fecha.
+- As bebidas ficam numa ilhinha flutuante no alto da tela, só com as escolhidas. Os três pontinhos abrem a escolha; começa com as três primeiras.
+- As teclas 1 a 5 continuam servindo para as cinco bebidas, mesmo as que não estão na ilhinha.
+- A escolha fica guardada no aparelho (`drinks` nas preferências). `PROTOCOL_VERSION` continua 35.
+- Ainda não foi testado em celular.
+
+## v0.116.0 — Troféus das expedições
+
+- A primeira vitória com Rank S no Destilado contra Renato, Rita ou Malucaca rende três coisas: um visual exclusivo da arma daquele chefe, uma moldura para o retrato e um título.
+- Três desafios a mais dão títulos: vencer as três masmorras no Cerveja, vencer as três no Destilado e tirar Rank A nas três no Chicletinho.
+- Tela "Troféus", aberta pela ficha: mostra o que falta e põe ou tira cada parte. Nada disso muda atributos.
+- O visual da arma vale para quem ganhou o troféu. Numa troca entre jogadores, ela volta ao desenho normal.
+- O resultado da masmorra avisa quando sai um troféu novo.
+- `PROTOCOL_VERSION` 35: pedido `world.trophy` e o campo `trophies` no resultado. O save só ganha `journal.honor`, opcional.
+- Limitações: o Mago e o Obelisco ainda não têm troféu; não foi testado em celular.
+
+## v0.115.0 — Trocar de arma na luta
+
+- Segurar o botão Arma (ou a tecla dele) abre uma faixa com as armas que o personagem já consegue usar. Um toque põe a escolhida na mão. Sozinho, o jogo pausa enquanto a faixa está aberta, como na bolsa; em dupla, a luta continua.
+- Um toque rápido continua alternando entre as duas armas equipadas. Se as duas forem a mesma, ele abre a faixa.
+- Personagem novo continua começando só com os punhos, agora com um teste que cobre todas as linhagens.
+- `PROTOCOL_VERSION` continua 34. Ainda não foi testado em celular.
+
+## v0.114.0 — Chicletinho, aura vermelha e armadilhas
+
+- A dificuldade intermediária agora se chama Chicletinho, também no cartão.
+- Todo inimigo tem contorno e brilho vermelhos no chão. Os elites mantêm o contorno da cor do modificador, com o mesmo brilho vermelho embaixo.
+- Espinhos nas salas de luta em todas as dificuldades: avisam, sobem, acertam uma vez e recolhem. Runas que estouram no Chicletinho e no Destilado.
+- Só no Destilado: salas com névoa, lodo ou teto caindo; salas de sobrevivência de 40 segundos; e o subchefe pode aparecer numa sala comum. Os dois últimos, no máximo uma vez por andar.
+- `PROTOCOL_VERSION` 34: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.113.0 — Chefes por dificuldade
+
+- Renato: cortinas de fumaça no Cerveja; sósias e sumiços curtos no Chicletinho; no Destilado, sósias que atacam juntos e, na fase final, a fumaça toma parte da sala.
+- Rita: chicotes de cabelo no Cerveja; combos e quebra-chão em sequência no Chicletinho; no Destilado, ondas de choque, cabeçadas e troca entre cabelo e força bruta. Com meia vida, ela assume a segunda forma.
+- Malucaca: gosma e bananas no Cerveja; mais gosma e macacos no Chicletinho; no Destilado, chuva de bananas, bandos maiores e, na fase final, o chão vira gosma.
+- Os subchefes e o obelisco também ganham golpes no Chicletinho e no Destilado. A masmorra da campanha, sem dificuldade, não mudou.
+- Todo golpe tem aviso no chão de pelo menos 0,4 s. As cópias não valem prêmio e somem com o chefe.
+- `PROTOCOL_VERSION` 33: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.112.0 — Inimigos de elite
+
+- Qualquer sala de luta pode ter elites: 5% por inimigo no Cerveja, 15% no Chicletinho e 30% no Destilado, até um, dois e três por sala. A sala de elite dos andares sempre traz um.
+- Oito modificadores: Frenético, Blindado, Elétrico, Congelante, Duplicador, Regenerador, Sombrio e Guardião. No Destilado, um elite pode juntar dois que combinem.
+- Dá para reconhecer de longe: contorno brilhante, coroa, faíscas, nome colorido, barra de vida maior e o símbolo de cada modificador. Auras e pulsos aparecem no chão, e o pulso elétrico avisa antes.
+- Elites têm mais vida e dano e deixam mais moedas e materiais. A cópia do Duplicador some sozinha e não vale prêmio.
+- `PROTOCOL_VERSION` 32: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.111.0 — Cerveja, Chicletinho e Destilado
+
+- Toda masmorra pede uma dificuldade antes de ser gerada, inclusive as Ruínas Antigas. A tela mostra as três cartas, os modificadores, as recompensas, o melhor rank e quantas vezes você venceu. Tocar numa carta não começa nada: só Confirmar expedição.
+- A dificuldade muda vida, dano, velocidade, quantidade e tempo de aviso dos inimigos, a vida dos chefes, quantos atacam juntos, a reação deles e o que você ganha de XP, moedas e materiais. Nenhum golpe avisa por menos de 0,4 s.
+- Em dupla, o anfitrião propõe, o amigo vê e confirma, e só então o andar é gerado. Sem resposta em 30 segundos, o convite acaba. O aumento por jogador é separado da dificuldade e tem teto.
+- Rank D, C, B, A ou S ao vencer o chefe, pela vida perdida, pelas quedas e pelo tempo. Ele não depende da dificuldade. Agora o material do chefe e a missão que pede rank funcionam no jogo.
+- Tela de masmorra concluída, com rank, tempo, prêmio e aviso de recorde. Os recordes ficam separados por dificuldade.
+- `PROTOCOL_VERSION` 31: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números do rank e o prêmio em moedas são provisórios. Elites com modificadores e golpes novos dos chefes por dificuldade vêm nas próximas versões. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.110.0 — Inimigos humanoides e combate em três tempos
+
+- Quinze inimigos humanoides, cinco em cada masmorra inicial, com arte própria, quatro direções e doze ações animadas. Eles se juntam às criaturas que já existiam.
+- Cada um luta do seu jeito: combos, chicote, investida, arco, magia com teletransporte, escudo, martelo com onda de choque, cura e raízes.
+- Todo golpe deles tem aviso, execução e recuperação. A área aparece no chão antes, o dano só vale nos quadros em que a arma passa, e cada golpe acerta uma vez.
+- Em grupo, só dois atacam cada jogador ao mesmo tempo. Os outros cercam, procuram espaço, protegem quem atira ou curam.
+- Bloqueio pela frente, defesa que quebra e dano maior pelas costas. As reações deles levam um tempo, e nenhuma lê o seu comando.
+- Efeitos novos: poeira, fagulhas no escudo, lascas ao quebrar a defesa, onda de choque, brilho de conjuração, pausa de impacto e acerto crítico mais visível. O tremor da câmera segue a opção das Configurações.
+- Sons curtos para golpes, bloqueios, ondas e curas, no volume Efeitos.
+- As criaturas antigas também ficam abertas por um instante depois de atacar.
+- `PROTOCOL_VERSION` 30: os dois aparelhos precisam da mesma versão. Fichas antigas continuam valendo.
+- Os números são provisórios. Os cinco inimigos do Mago já têm a arte no projeto e entram com a masmorra de Igarasselva. Ainda não foi testado em celular.
+
 ## v0.104.0 — A Igreja dos Mariapolus
 
 - A igreja fica na clareira entre a vila e a lagoa e aparece no mapa depois de descoberta. A fachada tem azulejos, sino e asas douradas, e não dá para andar atrás dela.
@@ -287,15 +600,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Limitações: o resultado da aventura interrompida é provisório e não calcula rank; só existe o idioma português; Woodlist Old Town tem a regra de saída pronta, mas o lugar ainda não existe.
 - Testes: 15 novos na suíte e um roteiro com todas as saídas (`tests/saidas.tscn`), sozinho e em dupla no mesmo PC com Windows. Falta testar em Android e iPhone.
 
-## v0.42.0 — Cenário novo
-
-- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
-- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
-- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
-- Lago e arbustos da vila no mesmo estilo.
-- Colisões, mapas, missões, saves e rede não mudam.
-- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
-
 ## v0.60.0 — Perks das expedições
 
 - A cada dois andares concluídos, o grupo escolhe um de três elixires mágicos. A perk escolhida vale para todos até o fim da expedição. No coop há votação, e o anfitrião desempata.
@@ -317,6 +621,15 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - A aba Bônus separa os bônus permanentes dos que valem só na expedição.
 - O anfitrião valida cada evolução e grava na hora, também a do amigo.
 - Pendente: balancear os valores ([EVOLUCAO.md](docs/design/EVOLUCAO.md)) e trocar os ícones provisórios.
+
+## v0.42.0 — Cenário novo
+
+- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
+- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
+- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
+- Lago e arbustos da vila no mesmo estilo.
+- Colisões, mapas, missões, saves e rede não mudam.
+- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
 
 ## v0.41.0 — Tudo junto na main
 

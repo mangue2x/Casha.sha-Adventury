@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/carregando.gd" id="1"]
+
+[node name="Carregando" type="CanvasLayer"]
+layer = 90
+script = ExtResource("1")
+
+[node name="Fundo" type="Node2D" parent="."]
+texture_filter = 1
+
+[node name="Caranguejo" type="Node2D" parent="."]
+texture_filter = 4
+
+[node name="Frente" type="Node2D" parent="."]
+texture_filter = 1

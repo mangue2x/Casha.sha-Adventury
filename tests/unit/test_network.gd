@@ -297,11 +297,20 @@ func test_two_games_play_together() -> void:
 	var friend: String = _net().friend()
 	_play(0.5)
 	check(_host_scene._friends.has(friend), "amigo não aparece na tela do anfitrião")
+	world.place(friend, VillageMap.center_of(world.map.places[BarSite.PLACE]))
+	check(_play_until(func() -> bool: return _mod("character").sheet(friend).journal.decisions.any(func(d: Dictionary) -> bool:
+		return str(d.id).begins_with("seu_ednaldo/"))), "amigo não conversou no salão do Bora Bora")
 	world.travel_to("arredores")
 	combat.tick(0.0)
 	var start: Vector2 = world.actor(friend).get("position", Vector2.ZERO)
 	check(_play_until(func() -> bool: return world.actor(friend).get("position", start).distance_to(start) > 24.0), "amigo não andou")
 	_play(0.5)
+	combat.enemies.clear()
+	var character := ModuleRegistry.get_module("character")
+	character.sheet(friend).progression["coins"] = 500
+	world.place(friend, VillageMap.center_of(world.map.places[BarSite.PLACE]))
+	check(_play_until(func() -> bool: return int(character.sheet(friend).progression.coins) < 500), "amigo não comprou no Bora Bora")
+	check(_play_until(func() -> bool: return not _mod("scenery").inside.has(friend)), "amigo não saiu do bar")
 	world.travel_to("masmorra")
 	_play(0.5)
 	for room in (world.map as DungeonMap).rooms:
@@ -348,3 +357,48 @@ func _play_until(done: Callable) -> bool:
 		if done.call():
 			return true
 	return false
+
+
+## O estado do mundo cabe em pacotes que a rede não corta, mesmo com muita criatura,
+## e o amigo remonta tudo igual.
+func test_crowded_states_fit_the_network() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var pids: Array = []
+	for i in 2:
+		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+		check(GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": "Zefa"}), pid).ok, "ritual")
+		pids.append(pid)
+	_mod("world").enter_village(pids[0], "ardor", 5)
+	_mod("world").add_actor(pids[1])
+	_mod("world").travel_to("arredores")
+	var combat := _mod("combat")
+	combat.tick(0.0)
+	var kinds := DataRegistry.list_ids("enemies")
+	var at: Vector2 = _mod("world").actor(pids[0]).position
+	for i in 40:
+		combat.spawn_enemy(kinds[i % kinds.size()], at + Vector2(i * 4 - 80, (i * 37) % 160 - 80))
+	combat.tick(0.05)
+	var sent: Dictionary = _net().snapshot()
+	var rows: Array = sent.combat.enemies.duplicate()
+	check(rows.size() >= 40, "poucas criaturas: %d" % rows.size())
+	var got: Array = []
+	for packet: Dictionary in _net().split(sent):
+		var bytes: PackedByteArray = _net().pack(packet, true)
+		check(bytes.size() <= _net().SAFE_PACKET, "pacote de %d bytes" % bytes.size())
+		got.append(_net().unpack(bytes))
+	check(got.size() > 1, "não dividiu")
+	combat.enemies.clear()
+	combat.net_apply(got[0].combat)
+	for packet: Dictionary in got.slice(1):
+		combat.net_apply_enemies(packet.enemies)
+	check_eq(combat.enemies.size(), rows.size(), "criaturas do amigo")
+	for row: Array in rows:
+		check_eq(combat.enemies[row[0]].hp, row[3], "vida")
+	combat.net_apply(got[0].combat.merged({"alive": [rows[0][0]], "enemies": []}, true))
+	check_eq(combat.enemies.size(), 1, "criatura derrotada continuou no amigo")
+	combat.enemies.clear()
+	check(_net().unpack(var_to_bytes({"t": "z", "size": 1 << 30, "data": PackedByteArray()})) == null, "aceitou tamanho absurdo")
+	_mod("world").leave()
+	combat.tick(0.0)
+	_mod("character").unload_all()

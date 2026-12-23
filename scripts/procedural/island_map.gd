@@ -72,7 +72,7 @@ static func size_of(region: String, area: String) -> Vector2i:
 	return to_cell(_read(region, "vila" if area == "vila" else "trilha").size)
 
 
-static func generate(region: String, _world_seed: int) -> VillageMap:
+static func generate(region: String, world_seed: int) -> VillageMap:
 	var m := IslandMap.new()
 	m.region_id = region
 	m._draw("vila")
@@ -88,6 +88,7 @@ static func generate(region: String, _world_seed: int) -> VillageMap:
 	for id: String in m.places:
 		if DataRegistry.get_def("places", id).kind == DOOR:
 			m.exits["arredores"] = m.places[id]
+	BarSite.place(m, world_seed)
 	return m
 
 
@@ -101,9 +102,11 @@ static func generate_trail(region: String, world_seed: int) -> VillageMap:
 	m.npcs = {}
 	for rect in TRAIL_EDGES:
 		m._block(rect)
+	m._place_buildings()
 	m._place_spots()
 	m.spawn = TRAIL_ENTRY + Vector2i(0, -2)
 	m.exits = {"vila": TRAIL_ENTRY, "masmorra": TRAIL_END}
+	BarSite.place(m, world_seed)
 	m._populate(world_seed)
 	return m
 
@@ -119,16 +122,17 @@ func _populate(world_seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("trilha|%s|%d|%d" % [region_id, world_seed, Schema.GENERATOR_VERSION])
 	var open: Array = reachable_from(spawn).keys()
+	var doors: Array = exits.values() + places.values()  # nada espera na porta do bar
 	for tries in 2000:
 		var cell: Vector2i = open[rng.randi_range(0, open.size() - 1)]
-		if enemy_cells.size() < int(trail.enemy_count) and _is_away(cell, exits.values(), TRAIL_CLEARANCE) \
+		if enemy_cells.size() < int(trail.enemy_count) and _is_away(cell, doors, TRAIL_CLEARANCE) \
 				and _is_away(cell, enemy_cells, TRAIL_SPACING):
 			enemy_cells.append(cell)
 	var kinds: Array = trail.resources
 	for tries in 4000:
 		var cell: Vector2i = open[rng.randi_range(0, open.size() - 1)]
 		if resources.size() < int(trail.resource_count) and not paths.has(cell) and not reserved.has(cell) \
-				and _is_away(cell, exits.values(), TRAIL_SPACING) and _is_away(cell, resources.keys(), 3.0):
+				and _is_away(cell, doors, TRAIL_SPACING) and _is_away(cell, resources.keys(), 3.0):
 			resources[cell] = kinds[resources.size() % kinds.size()]
 
 

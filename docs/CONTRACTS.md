@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.41.0" | Cada entrega |
+| `GAME_VERSION` | "0.191.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 22 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 69 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -50,6 +50,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | passives.json | 03 | Passivas dos personagens |
 | upgrades.json | 03 | Aprimoramentos permanentes (Evoluir Habilidades) |
+| music_tracks.json, music_states.json, music_rules.json | 09 | Músicas, situações e intensidade (docs/AUDIO.md) |
 | powers.json | 06 | Poderes de Raça |
 | specs.json | 06 | Especializações |
 | blessings.json | 06 | Bênçãos da masmorra |
@@ -63,13 +64,17 @@ Mudança incompatível = incrementar versão + migração + teste.
 | expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, pasta da arte e região da entrada |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
-| enemies.json | 06 | Criaturas e comportamentos |
-| ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores das poções |
+| enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
+| ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores dos selos |
+| sellers.json | 05 | Vendedores do Bora Bora: fala, quantos rótulos de cada raridade por remessa e o estoque de cada um |
+| bars.json | 04 | Marcador do Bora Bora nos mapas de desenho fixo; sem marcador, `BarSite` procura o lugar |
+| seals.json | 05 | Os 95 selos: rótulo, raridade, preço, vendedores e a receita que cada um leva. Gerado por `tools/gera_selos.py` |
 | quests.json | 08 | Missões, etapas e recompensas |
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 | pets.json | 07 | 20 espécies de pet |
 | arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
+| trophies.json | 04 | Troféus das expedições: título, moldura e visual da arma do chefe |
 | spots.json | 04 | Pontos de interação das vilas e da trilha (`area`) |
 | weapon_stock.json | 11 | Armas liberadas em cada parada e de onde cada uma vem; as outras estão reservadas |
 | trails.json | 04 | Trilhas de desenho pronto: criaturas, níveis e coleta |
@@ -109,16 +114,19 @@ Envelope de todo arquivo:
 | `user://campaigns/<cmp>/players/<plr>.json` | player | `Schema.new_player_save()`: identity, progression, inventory, equipment, grimoire, active_effects, companions, journal, location |
 
 Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
-`inventory.items` são pilhas `{instance_id, def_id, qty}`; `inventory.shortcuts` são as cinco poções
-`{name, flask, color, primary, secondary, catalyst, doses}`. `grimoire` guarda `recipes`, `history` e `favorites`.
-`active_effects` são os elixires em uso `{id, slot, name, element, mods, visual, shield, left}`.
+`inventory.items` são pilhas `{instance_id, def_id, qty}`; `inventory.shortcuts` são os cinco atalhos
+`{name, seal, primary, secondary, catalyst, doses}`. `seal` é o rótulo em seals.json; fichas antigas ainda podem trazer `flask` e `color`, que ninguém lê.
+`inventory.album` (opcional) lista os rótulos já conseguidos, e `inventory.seals_version` marca a ficha que já passou pelo mapa de
+`data/bora_bora/migracao_v1.json`. Antes da primeira passagem, o save fica copiado em `<plr>.json.antes_dos_selos`. Na bolsa, cada unidade de `selo_XX` é uma carga. `grimoire` guarda `recipes`, `history` e `favorites`.
+`active_effects` são os selos em uso `{id, slot, name, element, mods, visual, shield, left}`.
 `journal.quests` (opcional) guarda `{id: {step, done}}`. `companions.active`, `reserve` e `sanctuary` guardam espécies;
 `companions.bonded` guarda `{especie: {instance_id, level, xp}}`.
 `pets` (opcional nas fichas antigas) guarda `{active, team, owned: {especie: {instance_id, name, level, xp, affinity, personality, form, wear, spec, cuddle_at, history}}}`. `form` -1 mostra a aparência mais nova.
 
 `arcade` (opcional) guarda `{records, medals, title, hidden}`, e `secrets` (opcional) é a lista dos segredos já achados.
-`equipment` guarda `weapons` (duas armas) e `active`. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
+`equipment` guarda `weapons` (duas armas) e `active`. A bolsa leva no máximo `max_weapons` armas (2), fora os punhos; o resto fica em `inventory.stored`. Uma arma largada na troca é um item do mapa com `instance` (a própria arma) e `owner`, que só o dono vê e pega. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
+`journal.records` (opcional) guarda os recordes por dificuldade, `{expedição: {dificuldade: {times, rank, time}}}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.
 `journal.reputation` (opcional) guarda a reputação por região.
 Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.

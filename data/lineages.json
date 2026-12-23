@@ -23,7 +23,7 @@
       },
       "passive": "pequena_demais",
       "strength": "20% mais experiência",
-      "weakness": "elixires 30% mais fracos e curtos",
+      "weakness": "selos 30% mais fracos e curtos",
       "mods": {
         "xp_pct": 20,
         "elixir_pct": -30
@@ -52,7 +52,7 @@
         "outfit": "manto"
       },
       "passive": "nada_se_perde",
-      "strength": "elixires 30% mais fortes e longos",
+      "strength": "selos 30% mais fortes e longos",
       "weakness": "50% mais dano de Água",
       "mods": {
         "elixir_pct": 30,
@@ -129,7 +129,7 @@
     },
     {
       "id": "peludinho",
-      "name": "Peludinho",
+      "name": "Cachorro Ouvido",
       "text": "Muito pelo, muita força e pouca conversa.",
       "body": "feral",
       "hearts": 6,

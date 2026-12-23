@@ -441,8 +441,7 @@
       "params": {
         "rare_pct": 20
       },
-      "needs": {},
-      "waits": "Falta a queda de equipamentos nas expedições."
+      "needs": {}
     },
     {
       "id": "mao_de_ouro",
@@ -850,8 +849,7 @@
       "loss": "",
       "mods": {},
       "params": {},
-      "needs": {},
-      "waits": "Faltam as salas secretas. O minimapa já existe."
+      "needs": {}
     },
     {
       "id": "chave_mestra",
@@ -865,8 +863,7 @@
       "params": {
         "per_floor": 1
       },
-      "needs": {},
-      "waits": "Faltam os baús trancados."
+      "needs": {}
     },
     {
       "id": "mochileiro",

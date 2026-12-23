@@ -144,7 +144,7 @@ func test_the_scene_announces_new_weapons() -> void:
 	_mod("forge").add_weapon(pid, "adaga", "achada")
 	scene._toast_left = 0.0
 	scene._watch_weapons()
-	check("em Armas" in scene._toast.text, scene._toast.text)
+	check("botão Arma" in scene._toast.text, scene._toast.text)
 	_end(scene)
 
 
@@ -153,7 +153,7 @@ func test_menu_pages_return_to_the_menu() -> void:
 	scene.open_menu()
 	var menu: GameMenu = scene.menu
 	for id: String in ExitRules.pages(_facts("vila")):
-		if id == "continuar":
+		if id in ["continuar", "salvar"]:
 			continue
 		menu.open(id)
 		var page := menu.page
@@ -171,7 +171,7 @@ func test_menu_pages_return_to_the_menu() -> void:
 
 func test_buttons_never_overlap() -> void:
 	var scene := _scene()
-	var keys := ["button_size", "button_side", "button_height", "minimap"]
+	var keys := ["button_size", "button_side", "button_height", "minimap", "drinks"]
 	var before := keys.map(func(key: String) -> Variant: return Settings.value(key))
 	var view: Rect2 = scene.get_viewport_rect()
 	for size: float in [0.8, 1.0, 1.2]:
@@ -179,11 +179,14 @@ func test_buttons_never_overlap() -> void:
 			for mini: bool in [true, false]:
 				for i in 4:
 					Settings.put(keys[i], [size, shift, shift, mini][i])
+				Settings.put("drinks", [31, 5][shift / 60])
 				check_eq(scene.minimap.visible, mini)
 				var used: Array[Rect2] = []
 				if mini:
 					used.append(Rect2(scene.minimap.position, scene.minimap.size))
 				for b: TouchScreenButton in scene._touch.get_children():
+					if b in scene._potion_buttons and not b.visible:
+						continue  # fora da ilhinha
 					var area := Rect2(b.position, b.texture_normal.get_size() * b.scale)
 					for other in used:
 						check(not area.intersects(other), "%s %s cobre %s (%s %s %s)" % [b.action, area, other, size, shift, mini])
@@ -191,7 +194,7 @@ func test_buttons_never_overlap() -> void:
 					check(view.encloses(area), "%s fora da tela" % b.action)
 				for pad: Array in scene._pads:
 					check(pad[0].position.x >= view.size.x * 0.5, "%s em cima do analógico" % pad[0].action)
-	for i in 4:
+	for i in keys.size():
 		Settings.put(keys[i], before[i])
 	_end(scene)
 
@@ -309,6 +312,67 @@ func test_menu_gives_up_waiting_for_the_host() -> void:
 	menu.free()
 
 
+func test_save_from_the_menu_and_by_itself() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var pid := GameSession.local_player_id
+	var save := _mod("save")
+	check(save.new_campaign().ok, "campanha")
+	var cid: String = save.campaign.campaign_id
+	var on_disk := func() -> int: return int(CampaignStore.open(cid, pid).player.progression.get("coins", 0))
+	var menu := _open_menu([])
+	_mod("character").sheet(pid).progression.coins = 41
+	check_eq(on_disk.call(), 0, "gravou antes da hora")
+	menu.open("salvar")
+	check_eq(on_disk.call(), 41, "Salvar jogo não gravou")
+	check_eq(menu._note.text, "Progresso salvo.")
+	check(menu.page == null and not menu.busy and not menu.saving, "não continuou no menu")
+	_mod("character").sheet(pid).progression.coins = 42
+	save.autosave()
+	check_eq(on_disk.call(), 42, "a gravação automática não gravou")
+	check(save._clock.wait_time <= 60.0 and not save._clock.is_stopped(), "sem relógio")
+	# Resposta que não chega: o menu avisa e continua respondendo.
+	menu.saving = true
+	menu._patience = 0.1
+	menu._process(1.0)
+	check(not menu.saving and "Não deu" in menu._note.text, menu._note.text)
+	menu.free()
+	save.close_campaign()
+
+
+func test_friend_asks_the_host_to_save() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var save := _mod("save")
+	var friend := Ids.new_id(Ids.PREFIX_PLAYER)
+	check(save.new_campaign().ok, "campanha")
+	var cid: String = save.campaign.campaign_id
+	check_eq(save.join_player(friend), OK)
+	_mod("character").sheet(friend).progression.coins = 13
+	check(_send(friend, "save.request").ok, "o anfitrião recusou")
+	check_eq(int(CampaignStore.open(cid, friend).player.progression.coins), 13, "não gravou o amigo")
+	save.close_campaign()
+
+
+func test_every_button_answers_to_the_mouse() -> void:
+	var b := MenuKit.button("Teste", Rect2(300, 200, 100, 30), Callable(), _root())
+	check(b.has_meta("feel"), "Button sem resposta")
+	check_eq(ButtonFeel.state_of(b), "")
+	b.disabled = true
+	check_eq(ButtonFeel.state_of(b), "")
+	b.free()
+	var pad := TouchScreenButton.new()
+	pad.texture_normal = load("res://assets/ui/atalho.png")
+	pad.position = Vector2(50, 50)
+	_root().add_child(pad)
+	check(pad.has_meta("feel"), "botão de toque sem resposta")
+	ButtonFeel.hover_at(Vector2(55, 55))
+	check(ButtonFeel.over == pad, "não viu o mouse")
+	ButtonFeel.hover_at(Vector2(5, 5))
+	check(ButtonFeel.over == null, "não viu o mouse sair")
+	ButtonFeel.hover_at(Vector2(55, 55))
+	pad.free()
+	check(ButtonFeel.over == null, "guardou um botão que não existe mais")
+
+
 func test_settings_validate_and_persist() -> void:
 	var before: Variant = Settings.value("button_size")
 	check_eq(Settings.accept("button_size", 99), 1.0)
@@ -331,9 +395,12 @@ func test_settings_page_shows_every_option() -> void:
 		for row: Array in SettingsPanel.TABS[tab]:
 			shown.append(row[0])
 			check(SettingsPanel.value_text(row) != "", "%s sem valor" % row[0])
+			check(row[0] == "minimap" or row[0] in MenuKit.ICONS, "%s sem ícone" % row[0])
 			if row[2] is Array:
 				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
 	var all := Settings.OPTIONS.keys()
+	all.erase("drinks")  # escolhida na ilhinha da tela
+	all.erase("base_music")  # tem página própria, MusicPage
 	shown.sort()
 	all.sort()
 	check_eq(shown, all)
@@ -406,4 +473,27 @@ func test_damage_lights_up_the_screen() -> void:
 	for i in 40:
 		scene._feel_hurt(0.05)
 	check(scene._camera.offset == Vector2.ZERO, "continua tremendo")
+	_end(scene)
+
+
+## A ilhinha mostra só as bebidas escolhidas; as teclas continuam valendo para todas.
+func test_drink_island_shows_the_picked_ones() -> void:
+	var scene := _scene()
+	var before: int = Settings.value("drinks")
+	Settings.put("drinks", 0)
+	var shown := func() -> Array: return range(5).filter(func(i: int) -> bool: return scene._potion_buttons[i].visible)
+	check_eq(shown.call(), [])
+	scene.open_drink_picker()
+	var panel: DrinkPicker = scene.inventory
+	panel.toggle(1)
+	panel.toggle(4)
+	check_eq(shown.call(), [1, 4])
+	check(scene._potion_buttons[4].position.x > scene._potion_buttons[1].position.x, "fora de ordem")
+	panel.toggle(1)
+	check_eq(shown.call(), [4])
+	panel.close()
+	check(scene.inventory == null, "não fechou")
+	Settings.put("drinks", 99)
+	check_eq(Settings.value("drinks"), 7, "valor estranho volta ao padrão")
+	Settings.put("drinks", before)
 	_end(scene)

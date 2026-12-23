@@ -5,7 +5,7 @@ extends GameModule
 
 const RESTING := ["banco", "rede"]
 const SNORE_S := 2.4
-const TALK_REACH := 56.0  # de quem passeia pela sala, com folga para a rede
+const TALK_REACH := 56.0  # de quem passeia pela sala, com folga para a mesa
 
 ## Tudo que o host decide e o amigo vê.
 var poses: Dictionary = {}  # player_id -> {spot, time}
@@ -82,6 +82,8 @@ func is_ready(player_id: String, spot: Dictionary) -> bool:
 	match spot.kind:
 		"segredo":
 			return not found(player_id, spot.id)
+		"pista":  # só quem procura vê: uma missão ou um rumor por conferir
+			return _quests().wants(player_id, spot.id) != "" or _rumors().is_waiting(player_id, spot.id)
 		"fruta":
 			return not picked.has(spot.id)
 		"banco", "rede":
@@ -160,6 +162,9 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			_character().sheet(pid).get_or_add("secrets", []).append(spot.id)
 			_character().add_coins(pid, int(spot.coins))
 			changes.coins = int(spot.coins)
+		"pista":
+			_quests().learn(pid, spot.id)
+	_rumors().check(pid, "ponto", spot.id)
 	return Intent.ok(changes)
 
 
@@ -201,8 +206,11 @@ func beside(player_id: String, npc: String) -> bool:
 		var me: Vector2 = _world().actor(player_id).get("position", Vector2.INF)
 		return spots().any(func(s: Dictionary) -> bool:
 			return s.get("npc", "") == npc and is_ready(player_id, s) and me.distance_to(base_of(s)) <= TALK_REACH)
-	return DataRegistry.get_def("rooms", here.room).items.any(func(i: Dictionary) -> bool:
-		return i.get("npc", "") == npc and ModuleRegistry.get_module("bell").shows(player_id, i) and here.at.distance_to(Vector2(i.at[0], i.at[1])) <= TALK_REACH)
+	return pieces(here.room, player_id).any(func(i: Dictionary) -> bool:
+		if i.get("npc", "") != npc:
+			return false
+		var at: Vector2 = ModuleRegistry.get_module("patrons").place_of(npc) if i.kind == "fregues" else Vector2(i.at[0], i.at[1])
+		return here.at.distance_to(at) <= TALK_REACH)
 
 
 ## Lugar da vila a que o cômodo pertence: ele mesmo, se não for um anexo.
@@ -210,9 +218,21 @@ static func place_of(room: String) -> String:
 	return str(DataRegistry.get_def("rooms", room).get("place", room))
 
 
+## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila"),
+## `quest`, a quem já aceitou a missão, e when/until, à hora de O Sino sem Corda.
+func pieces(room: String, player_id := "") -> Array:
+	var map: VillageMap = _world().map
+	return DataRegistry.get_def("rooms", room).get("items", []).filter(func(i: Dictionary) -> bool:
+		if i.has("quest") and not (_character().has_character(player_id) and _quests().has_started(player_id, i.quest)):
+			return false
+		if player_id != "" and not ModuleRegistry.get_module("bell").shows(player_id, i):
+			return false
+		return not i.has("only") or (map != null and map.area == i.only and not IslandMap.exists(map.region_id)))
+
+
 ## Há uma porta interna de um cômodo para o outro?
-static func linked(from: String, to: String) -> bool:
-	return DataRegistry.get_def("rooms", from).get("items", []).any(func(i: Dictionary) -> bool: return i.get("to", "") == to)
+func linked(from: String, to: String) -> bool:
+	return pieces(from).any(func(i: Dictionary) -> bool: return i.get("to", "") == to)
 
 
 ## Retângulos por onde se anda: `zones` ou, sem elas, `floor`.
@@ -307,6 +327,14 @@ func _homes() -> GameModule:
 	return ModuleRegistry.get_module("homes")
 
 
+func _quests() -> GameModule:
+	return ModuleRegistry.get_module("quests")
+
+
+func _rumors() -> GameModule:
+	return ModuleRegistry.get_module("rumors")
+
+
 func _combat() -> GameModule:
 	return ModuleRegistry.get_module("combat")
 
@@ -328,6 +356,6 @@ func self_test() -> PackedStringArray:
 				errs.append("gaveta com segredo que não existe em %s" % room.id)
 			if item.has("to") and (not DataRegistry.has_def("rooms", item.to) or place_of(item.to) != place_of(room.id)):
 				errs.append("porta de %s para um cômodo que não é da casa" % room.id)
-			elif item.has("to") and not linked(item.to, room.id):
+			elif item.has("to") and not DataRegistry.get_def("rooms", item.to).items.any(func(i: Dictionary) -> bool: return i.get("to", "") == room.id):
 				errs.append("porta de %s sem volta em %s" % [room.id, item.to])
 	return errs

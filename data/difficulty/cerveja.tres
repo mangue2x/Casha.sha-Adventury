@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="DungeonDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/procedural/dungeon_difficulty.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = "cerveja"
+color = Color(0.9059, 0.7216, 0.3608, 1)
+title = "Cerveja"
+grade = "Leve"
+text = "Uma expedição tranquila para conhecer a masmorra e aprender os padrões dos inimigos."
+enemy_hp = 0.8
+enemy_damage = 0.75
+enemy_speed = 0.9
+enemy_count = 0.85
+windup = 1.25
+boss_hp = 0.85
+elite_pct = 5.0
+attackers = 1
+aggression = -0.15
+reaction = 1.4
+skill = 0.6
+xp = 1.0
+coins = 1.0
+materials = 1.0
+elite_mods = 1
+elite_max = 1

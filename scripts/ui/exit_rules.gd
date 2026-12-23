@@ -23,10 +23,10 @@ const EXITS := {
 	"salao": [TO_TITLE],
 }
 const LABELS := {
-	"continuar": "Continuar aventura", "ficha": "Ficha do personagem", "inventario": "Inventário", "armas": "Armas",
-	"habilidades": "Evoluir habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
-	"configuracoes": "Configurações", LEAVE_DUNGEON: "Sair da masmorra", LEAVE_WORLD: "Salvar e sair do mundo",
-	TO_TITLE: "Voltar à tela inicial", QUIT: "Encerrar o jogo",
+	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
+	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
+	"configuracoes": "Configurações", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
+	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
 }
 ## Telas de outras entregas: a opção aparece quando o arquivo existir.
 const SKILLS := "res://scripts/ui/skills_panel.gd"
@@ -49,7 +49,7 @@ static func facts(place: String, trip := {}) -> Dictionary:
 
 
 static func pages(facts: Dictionary) -> Array[String]:
-	var out: Array[String] = ["continuar", "ficha", "inventario", "armas"]
+	var out: Array[String] = ["continuar", "salvar", "ficha", "inventario", "armas"]
 	if ResourceLoader.exists(SKILLS):
 		out.append("habilidades")
 	out.append("missoes")
@@ -93,7 +93,7 @@ static func icon(id: String) -> Texture2D:
 		TO_TITLE:
 			return load("res://assets/ui/seta_esquerda.png")
 		QUIT:
-			return MenuKit.icon("salvar")
+			return MenuKit.icon("jogo")
 	return MenuKit.icon(id)
 
 

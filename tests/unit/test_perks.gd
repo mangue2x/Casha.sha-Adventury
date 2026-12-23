@@ -5,7 +5,7 @@ const NEEDS := ["power", "passive", "lineage", "weapon", "companion", "life", "c
 const FIELDS := ["id", "name", "group", "rarity", "text", "gain", "loss", "mods", "params", "needs", "excludes", "waits", "pending"]
 ## Perks por parte do design, da 2 à 8.
 const GROUPS := {"combate": 12, "movimento": 12, "elementos": 12, "amaldicoadas": 12, "cooperacao": 12, "caoticas": 12, "raciais": 14}
-const WAITING := ["passo_fantasma", "cacador_tesouros", "olho_aguia", "chave_mestra", "intimidacao"]
+const WAITING := ["passo_fantasma", "intimidacao"]
 
 var _seq := 0
 
@@ -428,7 +428,7 @@ func test_projectiles() -> void:
 	bow.range = 4000
 	_combat().shoot(pid, bow, VillageMap.center_of(room.rect.get_center()), Vector2.UP, "", 1.0)
 	var bounced := false
-	for i in 200:
+	for i in 600:  # o centro da sala pode dar num corredor comprido
 		_combat()._tick_shots(0.02)
 		if _combat().shots.is_empty():
 			break

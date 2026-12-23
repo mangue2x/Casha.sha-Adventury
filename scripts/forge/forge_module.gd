@@ -1,5 +1,5 @@
 extends GameModule
-## Módulo 11 — Ferraria e Fusão Arcana.
+## Módulo 11 — Ferraria e Fusão Alcoólica.
 ## Dono das armas de cada jogador. Cada arma é uma instância em
 ## inventory.weapons ({instance_id, def_id, origin, ...}) e os dois espaços de
 ## equipment.weapons guardam instance_id. A profissão fica em progression.smith.
@@ -17,7 +17,7 @@ var deals := PlayerTrade.new(self)
 func _init() -> void:
 	id = "forge"
 	agent = 11
-	title = "Ferraria e Fusão Arcana"
+	title = "Ferraria e Fusão Alcoólica"
 	version = "0.1.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "world", "alchemy"]
@@ -81,10 +81,38 @@ func prepare(sheet: Dictionary) -> void:
 	if not equipment.has("weapons"):
 		equipment["weapons"] = [fists, fists]
 		equipment["active"] = 0
+	_trim(sheet)
 	for slot in 2:
 		if not owned.any(func(w: Dictionary) -> bool: return w.instance_id == equipment.weapons[slot]):
 			equipment.weapons[slot] = fists
 	_arm(sheet, fists)
+
+
+## Cada personagem anda com duas armas, fora os punhos. O que passar disso, como nas
+## campanhas antigas, vai para o baú: nada se perde, mesmo com o baú cheio. Ficam a
+## arma que está na forja, a da mão, a do outro espaço e depois as mais novas, as
+## que a pessoa já consegue usar antes das outras.
+func _trim(sheet: Dictionary) -> void:
+	var owned: Array = sheet.inventory.weapons
+	var limit := int(rules().max_weapons)
+	if owned.size() <= limit + 1:
+		return
+	var real := owned.filter(func(w: Dictionary) -> bool: return w.def_id != FISTS)
+	var slots: Array = sheet.equipment.weapons
+	var active := int(sheet.equipment.get("active", 0))
+	var order: Array = [sheet.inventory.get("forging", {}).get("weapon", ""), slots[active], slots[1 - active]]
+	for usable: bool in [true, false]:
+		for i in range(real.size() - 1, -1, -1):
+			if _can_use(sheet, real[i]) == usable:
+				order.append(real[i].instance_id)
+	var keep: Array = []
+	for id: String in order:
+		if keep.size() < limit and id not in keep and real.any(func(w: Dictionary) -> bool: return w.instance_id == id):
+			keep.append(id)
+	for w: Dictionary in real:
+		if w.instance_id not in keep:
+			owned.erase(w)
+			sheet.inventory.get_or_add("stored", []).append(w)
 
 
 ## A primeira arma que o jogador já consegue usar vai sozinha para a mão, uma vez
@@ -125,12 +153,123 @@ func _new_weapon(def_id: String, origin: String) -> Dictionary:
 func add_weapon(player_id: String, def_id: String, origin: String, extra := {}) -> Dictionary:
 	var w := _new_weapon(def_id, origin)
 	w.merge(extra)
-	weapons(player_id).append(w)
+	take(player_id, w)
 	return w
+
+
+## Só o host chama. Entrega uma arma longe do chão: compra, fabricação, prêmio. Com
+## as duas mãos ocupadas, ela troca com a da mão, que vai para o baú; se não der
+## para trocar, quem vai para o baú é ela. Retorna a que foi guardada, ou {}.
+func take(player_id: String, w: Dictionary) -> Dictionary:
+	var out := {}
+	if has_room(player_id):
+		weapons(player_id).append(w)
+		settle(player_id, w)
+	else:
+		out = w if swap_error(player_id, w) != "" else swap_held(player_id, w)
+		trade.chest(player_id).append(out)
+	Trophies.dress(player_id)
+	return out
 
 
 func has_room(player_id: String) -> bool:
 	return weapons(player_id).size() - 1 < int(rules().max_weapons)  # os punhos não ocupam lugar
+
+
+## Cabe mais uma arma, com o jogador ou no baú?
+func can_take(player_id: String) -> bool:
+	return has_room(player_id) or trade.chest(player_id).size() < int(rules().max_stored)
+
+
+## Uma arma recém-chegada ocupa um espaço vazio, isto é, com os punhos: primeiro o
+## que não está na mão. Os punhos na mão de quem é da classe deles não saem.
+func settle(player_id: String, w: Dictionary) -> void:
+	var sheet: Dictionary = _character().sheet(player_id)
+	prepare(sheet)
+	var slots: Array = sheet.equipment.weapons
+	if w.instance_id in slots or not _can_use(sheet, w):
+		return
+	var fists: String = find(player_id, FISTS).instance_id
+	var active := int(sheet.equipment.active)
+	if slots[1 - active] == fists:
+		slots[1 - active] = w.instance_id
+	elif slots[active] == fists and not CombatClasses.in_domain(
+			CombatClasses.def(str(sheet.progression.get("combat_class", ""))), DataRegistry.get_def("weapons", FISTS)):
+		slots[active] = w.instance_id
+
+
+func _can_use(sheet: Dictionary, w: Dictionary) -> bool:
+	return int(stats(w).min_level) <= int(sheet.get("progression", {}).get("level", 1))
+
+
+## Por que a arma da mão não pode dar lugar a esta agora, ou "".
+func swap_error(player_id: String, w: Dictionary) -> String:
+	if not _can_use(_character().sheet(player_id), w):
+		return "level_too_low"
+	if _combat().domain.has_sword(player_id):
+		return "sword_out"  # a Espada do Inferno cobre a arma de verdade
+	var out := outgoing(player_id)
+	if out.is_empty():
+		return "fists_in_hand"
+	return "in_forge" if fusion.pending(player_id).get("weapon", "") == out.instance_id else ""
+
+
+## A arma que sai numa troca: a da mão. Com os punhos na mão, sai uma que a pessoa
+## ainda não tem nível para segurar, senão ela nunca abriria lugar. {} se não houver.
+func outgoing(player_id: String) -> Dictionary:
+	var hand: Dictionary = _combat().held(player_id)
+	if not hand.is_empty() and hand.def_id != FISTS:
+		return hand
+	var sheet: Dictionary = _character().sheet(player_id)
+	for w: Dictionary in weapons(player_id):
+		if not _can_use(sheet, w):
+			return w
+	return {}
+
+
+## Só o host chama, depois de swap_error(). Põe `w` no lugar da arma que sai e
+## retorna a que saiu, que ainda precisa ir para algum lugar.
+func swap_held(player_id: String, w: Dictionary) -> Dictionary:
+	var out := outgoing(player_id)
+	var owned := weapons(player_id)
+	owned[owned.find(out)] = w
+	var slots: Array = _character().sheet(player_id).equipment.weapons
+	for slot in 2:
+		if slots[slot] == out.instance_id:
+			slots[slot] = w.instance_id
+	settle(player_id, w)
+	Trophies.dress(player_id)
+	return out
+
+
+## Só o host chama. Pega uma arma do chão. Com lugar, ela entra; sem lugar, troca
+## com a da mão, que fica no chão só para o dono. Retorna {error} ou {left}, com o
+## nome da que ficou.
+func pick_up(player_id: String, feature: Dictionary) -> Dictionary:
+	var loose: bool = feature.has("instance")  # uma arma que já tem dono
+	var w: Dictionary = feature.instance if loose else _new_weapon(feature.weapon, "achada")
+	var left := ""
+	if has_room(player_id):
+		take(player_id, w)
+	else:
+		var err := swap_error(player_id, w)
+		var spot: Vector2i = _world().drop_spot(player_id)
+		if err == "" and not loose and spot == _world().NOWHERE:
+			err = "no_room"
+		if err != "":
+			return {"error": err}
+		var out := swap_held(player_id, w)
+		left = stats(out).name
+		if loose:  # as duas só trocam de lugar
+			feature.weapon = out.def_id
+			feature.instance = out
+			return {"left": left}
+		_world().drop(player_id, spot, out)
+	if loose:
+		feature.used = true
+	else:
+		feature.taken.append(player_id)
+	return {"left": left}
 
 
 func is_equipped(player_id: String, instance_id: String) -> bool:
@@ -140,10 +279,14 @@ func is_equipped(player_id: String, instance_id: String) -> bool:
 ## Valores de combate: o modelo do catálogo com o que é próprio desta arma.
 func stats(w: Dictionary) -> Dictionary:
 	var def := DataRegistry.get_def("weapons", w.def_id)
+	var honor := Trophies.look_of(w)
 	if not w.get("fused", false):
-		return def
+		return def if honor.is_empty() else def.merged({"look": honor}, true)
 	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills,
 		"mastery": int(w.mastery), "look": w.get("look", {}), "rank": w.rank}
+	if not honor.is_empty():
+		own.look = own.look.merged(honor, true)
+		own.look.erase("modelo")  # o troféu é da forma do chefe
 	if SmithTrade.is_broken(w):
 		own.damage *= float(rules().broken_mult)
 	if w.element != "":
@@ -275,16 +418,17 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 			return Intent.fail("full")
 	elif int(_character().sheet(pid).progression.level) < int(weapon.min_level):
 		return Intent.fail("level_too_low")
-	elif not has_room(pid):
+	elif not can_take(pid):
 		return Intent.fail("no_room")
 	if not _character().spend_coins(pid, price):
 		return Intent.fail("not_enough_coins")
+	var stored := {}
 	if weapon.is_empty():
 		_alchemy().add_item(pid, def_id, 1)
 	else:
-		add_weapon(pid, def_id, "compra")
+		stored = take(pid, _new_weapon(def_id, "compra"))
 	EventBus.forge_used.emit(pid)
-	return Intent.ok({"player_id": pid, "id": def_id, "coins": price})
+	return Intent.ok({"player_id": pid, "id": def_id, "coins": price, "stored": "" if stored.is_empty() else stats(stored).name})
 
 
 func _on_craft(intent: Dictionary) -> Dictionary:
@@ -298,15 +442,17 @@ func _on_craft(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_recipe")
 	if smith_level(master) < int(recipe.smith_level):
 		return Intent.fail("smith_level_too_low")
-	if not has_room(pid):
+	if not can_take(pid):
 		return Intent.fail("no_room")
 	err = _pay(pid, recipe.materials, int(recipe.coins))
 	if err != "":
 		return Intent.fail(err)
-	var w := add_weapon(pid, recipe.weapon, "fabrica", {"maker": _character().sheet(master).identity.name,
-		"maker_id": master, "made_at": int(Time.get_unix_time_from_system())})
+	var w := _new_weapon(recipe.weapon, "fabrica")
+	w.merge({"maker": _character().sheet(master).identity.name, "maker_id": master, "made_at": int(Time.get_unix_time_from_system())})
+	var stored := take(pid, w)
 	var levels := made(pid, master, w, int(recipe.xp))
-	return Intent.ok({"player_id": pid, "weapon": w.duplicate(true), "xp": int(recipe.xp), "levels": levels})
+	return Intent.ok({"player_id": pid, "weapon": w.duplicate(true), "xp": int(recipe.xp), "levels": levels,
+		"stored": "" if stored.is_empty() else stats(stored).name})
 
 
 func _on_refine(intent: Dictionary) -> Dictionary:
@@ -352,7 +498,7 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 	for pid: String in enemy.hitters:
 		if not _character().has_character(pid):
 			continue
-		var coins := float(enemy.def.xp) * int(enemy.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0)
+		var coins: float = float(enemy.def.xp) * int(enemy.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0) * _combat().difficulty().coins
 		var amount := int(coins) + int(rng.randf() < fmod(coins, 1.0))
 		if amount > 0:
 			_show_loot(pid, enemy.pos + Vector2(0, 8), "moedas", _combat().perks.give_coins(pid, amount, true))
@@ -407,23 +553,27 @@ func _boss_weapon(player_id: String, rule: Dictionary, expedition_id: String) ->
 	if missing.is_empty():
 		return
 	var at: Vector2 = _world().actor(player_id).get("position", Vector2.ZERO) + Vector2(0, -26)
-	if not has_room(player_id):
-		_combat().notice(at, "Sem lugar para a arma do chefe!")
+	var w := _new_weapon(missing[rng.randi_range(0, missing.size() - 1)], "chefe")
+	var name: String = DataRegistry.get_def("weapons", w.def_id).name
+	var spot: Vector2i = _world().drop_spot(player_id)
+	if not has_room(player_id) and spot != _world().NOWHERE and _can_use(_character().sheet(player_id), w):
+		_world().drop(player_id, spot, w)  # quem já tem duas escolhe se troca
+		_combat().notice(at, "%s caiu no chão!" % name)
 		return
-	var w := add_weapon(player_id, missing[rng.randi_range(0, missing.size() - 1)], "chefe")
-	_combat().notice(at, "%s é sua!" % DataRegistry.get_def("weapons", w.def_id).name)
+	_combat().notice(at, "%s é sua!" % name if take(player_id, w).is_empty() else "%s foi para o baú!" % name)
 
 
 ## Entrada para a nota da expedição: quem calcula o rank emite
-## EventBus.expedition_ranked e cada chefe vencido deixa o material daquele rank.
+## EventBus.expedition_ranked e cada chefe vencido deixa o material
+## daquele rank. A dificuldade muda a quantidade.
 func _on_expedition_ranked(player_id: String, expedition_id: String, rank: String) -> void:
-	boss_reward(player_id, str(DataRegistry.get_def("expeditions", expedition_id).get("boss", "")), rank)
+	boss_reward(player_id, str(DataRegistry.get_def("expeditions", expedition_id).get("boss", "")), rank, _combat().perks.materials(1))
 
 
 ## Entrega o material do chefe para o rank. Retorna o id, ou "" se não houver.
-func boss_reward(player_id: String, boss: String, rank: String) -> String:
+func boss_reward(player_id: String, boss: String, rank: String, amount := 1) -> String:
 	for m in DataRegistry.list_defs("materials"):
-		if m.get("boss", "") == boss and rank in m.get("ranks", []) and _alchemy().add_item(player_id, m.id, 1) > 0:
+		if m.get("boss", "") == boss and rank in m.get("ranks", []) and _alchemy().add_item(player_id, m.id, amount) > 0:
 			EventBus.forge_used.emit(player_id)
 			return m.id
 	return ""

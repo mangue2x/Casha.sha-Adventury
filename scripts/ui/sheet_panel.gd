@@ -27,6 +27,12 @@ static func _name_of(category: String, id: String) -> String:
 	return str(DataRegistry.get_def(category, id).get("name", id))
 
 
+func _open_trophies() -> void:
+	var panel := TrophyPanel.new()
+	panel.closed.connect(refresh)
+	add_child(panel)
+
+
 func refresh() -> void:
 	super()
 	var character := ModuleRegistry.get_module("character")
@@ -35,6 +41,13 @@ func refresh() -> void:
 	var p: Dictionary = sheet.progression
 	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page).grab_focus()
 	_icon(CharacterComposer.detail(sheet.identity), Rect2(24, 24, 96, 96))
+	var frame := Trophies.frame_of(_pid)
+	if frame != null:
+		_icon(frame, Rect2(16, 16, 112, 112))
+	var title := Trophies.title_of(_pid)
+	if title != "":
+		_text(title, Rect2(24, 130, 112, 12), _page, 8, GOLD)
+	_button("Troféus", Rect2(536, 106, 88, 32), _open_trophies)
 	_icon(load("res://assets/ui/brasoes/%s.png" % sheet.identity.family), Rect2(544, 52, 64, 48))
 	_text(sheet.identity.name, Rect2(136, 20, 360, 20), _page, 16, GOLD)
 	_text(origin_text(sheet.identity), Rect2(136, 44, 400, 100), _page)

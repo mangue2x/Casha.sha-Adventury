@@ -25,6 +25,19 @@ func _snap(title: String) -> void:
 		await _photo(title)
 
 
+func _hover(point: Vector2) -> void:
+	var event := InputEventMouseMotion.new()
+	event.position = point
+	get_viewport().push_input(event, true)
+
+
+## Salva pelo menu, que já está aberto, e espera a resposta de quem grava.
+func _save_by_menu(expected: String) -> void:
+	_scene().menu.open("salvar")
+	await _until(func() -> bool: return not _scene().menu.saving, "resposta do salvamento")
+	_check(_scene().menu._note.text == expected, "aviso do salvamento: " + _scene().menu._note.text)
+
+
 ## Abre o menu, pede a saída e confirma com um toque duplo.
 func _exit_by(kind: String, photo := "caixa") -> void:
 	await _press("menu")
@@ -73,6 +86,7 @@ func _check_title() -> void:
 
 func _play_solo() -> void:
 	var campaigns := CampaignStore.list(_pid).size()
+	_hover(Vector2(240, 208))
 	await _snap("titulo")
 	_scene().show_settings()
 	for tab: String in SettingsPanel.TABS:
@@ -92,6 +106,7 @@ func _play_solo() -> void:
 	_check(_scene().menu == null, "o menu não fechou")
 	_go_through_portal()
 	await _settled("vila")
+	_hover(_scene()._bag.global_position + Vector2(10, 10))
 	await _snap("vila")
 	_character.sheet(_pid).progression.coins = 7
 	# Com o menu aberto nada anda, nem com a tecla apertada.
@@ -100,6 +115,9 @@ func _play_solo() -> void:
 	Input.action_press("move_left")
 	Input.action_press("dodge")
 	await _wait(0.4)
+	await _save_by_menu("Progresso salvo.")
+	_check(int(CampaignStore.open(_save.campaign.campaign_id, _pid).player.progression.coins) == 7, "Salvar jogo não gravou")
+	_hover(Vector2(400, 150))
 	await _snap("menu_vila")
 	_check(_world.actor(_pid).position == before, "andou com o menu aberto")
 	Input.action_release("move_left")
@@ -184,7 +202,9 @@ func _play_anfitriao() -> void:
 	await _press("menu")
 	_world.travel_to("arredores")
 	await _settled("arredores")
+	await _heard("coracao", "arredores")
 	await _leave_by("masmorra", "ruinas_fumaca")
+	await _heard("rock", "masmorra, com o amigo")
 	# Quem abandona é o amigo; o grupo sai junto.
 	await _results()
 	_check(_world.player_ids().size() == 2 and _network.friend() == friend, "o amigo ficou para trás")
@@ -220,9 +240,11 @@ func _enter() -> void:
 
 
 func _play_amigo() -> void:
+	Settings.put("base_music", 2)  # cada aparelho tem a sua
 	await _join()
 	await _create("crianca", "Tonha")
 	await _enter()
+	await _heard("brega", "vila, no amigo")
 	# Anda de um lado para o outro até o anfitrião conferir e viajar.
 	var turn := 0
 	while _world.map != null and _world.map.area == "vila" and Time.get_ticks_msec() < LIMIT_MS:
@@ -231,9 +253,17 @@ func _play_amigo() -> void:
 		await _wait(0.4)
 		Input.action_release(way)
 		turn += 1
+	await _until(func() -> bool: return _world.difficulty.waiting(), "convite da expedição")
+	if _scene().inventory != null:  # a escolha da classe ainda aberta segura o convite
+		_scene().inventory.close()
+	await _until(func() -> bool: return _world.difficulty.waiting() and _scene().get("dialogue") != null, "convite na tela")
+	_scene()._answer_proposal(true)
 	await _until(_is_playing_in.bind("masmorra"), "masmorra")
-	await _wait(1.0)
-	_check(_world.trip_time > 0.2, "sem o tempo da expedição")
+	await _heard("rock", "masmorra, no amigo")
+	await _until(func() -> bool: return _world.trip_time > 0.2, "tempo da expedição")
+	await _press("menu")
+	await _save_by_menu("Salvo. A volta será pela vila.")
+	await _press("menu")
 	await _exit_by("masmorra")
 	await _results()
 	_check(_coins(_pid) == 5, "sem as moedas")

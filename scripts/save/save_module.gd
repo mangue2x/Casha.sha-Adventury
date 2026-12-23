@@ -6,6 +6,12 @@ extends GameModule
 ## Campanha aberta (vazia = nenhuma).
 var campaign: Dictionary = {}
 
+## Segundos entre gravações automáticas: moedas, itens e armas pegos entre um
+## acontecimento e outro não se perdem se o jogo fechar de repente.
+const AUTOSAVE := 60.0
+var _clock: Timer
+var _warned := false
+
 
 func _init() -> void:
 	id = "save"
@@ -17,6 +23,7 @@ func _init() -> void:
 
 
 func setup() -> void:
+	start_autosave(ModuleRegistry)
 	GameSession.register_handler("save.request", func(_intent: Dictionary) -> Dictionary:
 		return Intent.ok() if checkpoint() == OK else Intent.fail("save_error"))
 	EventBus.character_created.connect(_checkpoint_for)
@@ -29,6 +36,25 @@ func setup() -> void:
 	EventBus.forge_used.connect(_checkpoint_for, CONNECT_DEFERRED)
 	EventBus.companion_bonded.connect(func(pid: String, _species: String) -> void: _checkpoint_for(pid))
 	EventBus.region_entered.connect(func(pid: String, _region: String) -> void: _checkpoint_for(pid))
+
+
+func start_autosave(host: Node) -> void:
+	_clock = Timer.new()
+	_clock.wait_time = AUTOSAVE
+	_clock.autostart = true
+	_clock.process_mode = Node.PROCESS_MODE_ALWAYS
+	_clock.timeout.connect(autosave)
+	host.add_child(_clock)
+
+
+## Avisa só na primeira falha seguida, para não encher a tela.
+func autosave() -> void:
+	if campaign.is_empty() or not GameSession.is_authority():
+		return
+	var failed := checkpoint() != OK
+	if failed and not _warned:
+		EventBus.toast_requested.emit("O jogo não conseguiu salvar. Veja o espaço livre.")
+	_warned = failed
 
 
 func new_campaign() -> Dictionary:

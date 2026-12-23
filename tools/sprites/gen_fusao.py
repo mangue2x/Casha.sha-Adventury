@@ -1,4 +1,4 @@
-"""Arte da Fusão Arcana: 34 armas (mão, ataque e projéteis), materiais e ícones de habilidade.
+"""Arte da Fusão Alcoólica: 34 armas (mão, ataque e projéteis), materiais e ícones de habilidade.
 
 Uso: python tools/sprites/gen_fusao.py. O desenho é em texto, um caractere por pixel, aponta
 para a direita e tem até 14 pixels de lado; o contorno sai sozinho.

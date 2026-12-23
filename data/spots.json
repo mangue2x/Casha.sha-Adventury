@@ -49,6 +49,12 @@
     {"id": "toco_acampamento_2", "kind": "banco", "label": "Sentar no toco", "region": "igarasselva", "base": [236, 472], "seat": 14},
     {"id": "placa_passarelas", "kind": "placa", "label": "Ler a placa", "region": "igarasselva", "base": [1096, 238], "art": "placa", "cell": [68, 14], "size": [1, 1], "text": "PASSARELAS DOS MACACOS. Antes de pular, eles marcam o chão. Viu o círculo encher? Saia de cima. Lá na masmorra é igual, só que dói."},
     {"id": "davi_no_acampamento", "kind": "pessoa", "label": "Falar com Davi", "npc": "davi", "until": "folha", "region": "igarasselva", "base": [206, 496], "gone": "Folha molhada guardada.\nDavi foi para a enfermaria."},
-    {"id": "flor_da_lagoa", "kind": "pulsos", "label": "Olhar a água", "region": "igarasselva", "base": [1290, 820], "text": "Uma flor de cinco pétalas, gravada na pedra do santuário. O reflexo dela na água tem uma pétala a mais."}
+    {"id": "flor_da_lagoa", "kind": "pulsos", "label": "Olhar a água", "region": "igarasselva", "base": [1290, 820], "text": "Uma flor de cinco pétalas, gravada na pedra do santuário. O reflexo dela na água tem uma pétala a mais."},
+    {"id": "rastro_praca", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [392, 332], "text": "Pelo caramelo no chão, e muito. Seu Ednaldo não disse que ela soltava tanto cabelo."},
+    {"id": "rastro_poco", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [392, 250], "text": "Um pedaço de moldura, com marca de dente. Dente pequeno. Isso ele também não contou."},
+    {"id": "rastro_lago", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [344, 522], "text": "Pegadas molhadas, de quatro patas. Vão para o leste da vila, na direção de um ronco."},
+    {"id": "fotografia", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [840, 458], "text": "A fotografia, meio enterrada junto de um osso. É um cachorro caramelo de gravata. No verso: \"Pra sempre teu, Xodó\"."},
+    {"id": "pegadas_gato", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [664, 540], "text": "Farelo de cuscuz, uma espinha e pegadas de gato. Alguém comeu dos dois lados desta briga."},
+    {"id": "botija", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [200, 508], "text": "Cavando com jeito, aparece uma lata. Dentro da lata, um papel: \"tente de novo, Ednaldo\"."}
   ]
 }
