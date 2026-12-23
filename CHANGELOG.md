@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.254.0 — Conversas e avisos
+
+- As falas aparecem letra por letra. O primeiro toque completa o texto, e só o segundo escolhe a resposta. Fala já lida na mesma sessão aparece inteira.
+- Opções, Interface: Velocidade das falas (Instantânea, Rápida, Normal ou Lenta).
+- Voltar do Android, Esc ou o botão de menu do controle agora saem da conversa da rua, em vez de abrir o menu por cima dela. Num convite, valem como "Agora não".
+- Avisos seguidos não se apagam mais: até três ficam na mesma caixa, e ganhos repetidos se somam, como "+1 Mel x2".
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: dois casos novos em `test_menu.gd`, e `tests/segundo_plano.tscn` confere os toques na fala.
+- Limitações: falta conferir em celular.
+
 ## v0.253.0 — O botão diz o que faz
 
 - O botão principal mostra a ação do que está perto: Falar, Entrar, Pegar, Abrir, Ler, Sentar, Jogar, Reanimar. Nas casas e no salão também.
