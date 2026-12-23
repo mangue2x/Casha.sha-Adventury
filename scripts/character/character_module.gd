@@ -284,7 +284,24 @@ func look_parts(player_id: String) -> Array:
 	return Ritual.WARDROBE if sheet(player_id).get("identity", {}).get("custom", false) else ["cloth"]
 
 
+## Preço de uma peça de roupa para este jogador: 0 se é de graça ou já é dele.
+func look_price(player_id: String, part: String, value: String) -> int:
+	var s := sheet(player_id)
+	if value in s.get("wardrobe", {}).get(part, []) or s.identity.appearance.get(part, "") == value:
+		return 0
+	return int(DataRegistry.get_def("balance", "provador").get(part, {}).get(value, 0))
+
+
+## A peça fica no guarda-roupa da campanha.
+func _keep_look(player_id: String, part: String, value: String) -> void:
+	if DataRegistry.get_def("balance", "provador").get(part, {}).has(value):
+		var kept: Array = sheet(player_id).get_or_add("wardrobe", {}).get_or_add(part, [])
+		if value not in kept:
+			kept.append(value)
+
+
 ## Troca várias partes da aparência de uma vez: ou valem todas, ou nenhuma.
+## As peças que o jogador ainda não tem são cobradas aqui.
 func _on_set_look(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	if not has_character(pid):
@@ -297,8 +314,17 @@ func _on_set_look(intent: Dictionary) -> Dictionary:
 	for part: Variant in look:
 		if part not in look_parts(pid) or not (look[part] is String and look[part] in Ritual.LOOK[part]):
 			return Intent.fail("bad_look")
-	(sheet(pid).identity.appearance as Dictionary).merge(look, true)
-	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
+	var worn: Dictionary = sheet(pid).identity.appearance
+	var total := 0
+	for part: String in look:
+		total += look_price(pid, part, look[part])
+	if not spend_coins(pid, total):
+		return Intent.fail("not_enough_coins")
+	for part: String in look:
+		_keep_look(pid, part, str(worn.get(part, "")))
+		_keep_look(pid, part, look[part])
+	worn.merge(look, true)
+	return Intent.ok({"player_id": pid, "coins": total, "identity": sheet(pid).identity.duplicate(true)})
 
 
 func in_city(player_id: String) -> bool:
@@ -308,6 +334,11 @@ func in_city(player_id: String) -> bool:
 
 func self_test() -> PackedStringArray:
 	var errs := PackedStringArray()
+	var prices := DataRegistry.get_def("balance", "provador")
+	for part: String in ["hat", "outfit", "accessory"]:
+		for value: String in Ritual.LOOK[part]:
+			if value != "nenhum" and not prices[part].has(value):
+				errs.append("provador sem preço para %s" % value)
 	for l in DataRegistry.list_defs("lineages"):
 		for a: String in [l.primary, l.secondary]:
 			if not DataRegistry.has_def("attributes", a):

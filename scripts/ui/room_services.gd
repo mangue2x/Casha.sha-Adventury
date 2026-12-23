@@ -76,9 +76,6 @@ static func open(service: String, room: RoomPanel) -> PagePanel:
 			var panel := TerminalPanel.new()
 			panel.chosen.connect(room.travel)
 			return panel
-		"vara":
-			room.say("Sua vara está no suporte, com a linha seca. O píer é logo ali fora." if ModuleRegistry.get_module("fishing").has_rod(pid)
-				else "Tem uma vaga no suporte. O Pescador, no píer, sabe quem merece uma vara.")
 		"carinho":
 			_cuddle(room)
 	return null
@@ -128,7 +125,7 @@ static func sell_rows(panel: CounterPanel, place: String) -> Array:
 
 
 static func cook_rows(panel: CounterPanel) -> Array:
-	return DataRegistry.list_defs("foods").map(func(f: Dictionary) -> Dictionary:
+	return DataRegistry.list_defs("foods").filter(func(f: Dictionary) -> bool: return not f.cost.is_empty()).map(func(f: Dictionary) -> Dictionary:
 		return {"icon": _alchemy().item_icon(f.id), "title": f.name, "enabled": _alchemy().can_pay(GameSession.local_player_id, f.cost),
 			"text": "%s\nGasta %s" % [InventoryPanel.food_text(f), cost_text(f.cost)], "button": "Cozinhar",
 			"action": func() -> void: panel.order("shops.cook", {"food": f.id}, func(_r: Dictionary) -> String:

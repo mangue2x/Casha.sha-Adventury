@@ -25,7 +25,7 @@ func _init() -> void:
 	id = "fishing"
 	agent = 4
 	title = "Pesca"
-	version = "0.1.0"
+	version = "0.2.0"
 	status = Status.WIP
 	dependencies = ["core", "character", "world", "alchemy"]
 
@@ -37,7 +37,17 @@ func setup() -> void:
 
 
 func has_rod(player_id: String) -> bool:
-	return _alchemy().count(player_id, ROD) > 0
+	return not _best(player_id, false).is_empty()
+
+
+## A melhor vara (ou isca) que o jogador tem na bolsa, ou {}.
+func _best(player_id: String, bait: bool) -> Dictionary:
+	var best := {}
+	for t in DataRegistry.list_defs("tools"):
+		if t.has("fishing") and t.get("bait", false) == bait and _alchemy().count(player_id, t.id) > 0 \
+				and int(t.tier) > int(best.get("tier", 0)):
+			best = t
+	return best
 
 
 ## Espécies que o jogador já pescou: {id: quantidade}.
@@ -81,15 +91,15 @@ func tick(delta: float) -> void:
 func _next_phase(pid: String, c: Dictionary) -> void:
 	match c.phase:
 		"lancar":
-			_set_phase(c, "esperar", rng.randf_range(WAIT.x, WAIT.y))
+			_set_phase(c, "esperar", rng.randf_range(WAIT.x, WAIT.y) * maxf(0.3, 1.0 + c.gear.wait_pct / 100.0))
 			c.tease = rng.randf() < TEASE_CHANCE
 		"esperar":
 			if c.tease:
 				c.tease = false
 				_set_phase(c, "beliscar", TIMES.beliscar)
 			else:
-				c.fish = roll(rng.randf())
-				_set_phase(c, "fisgar", float(DataRegistry.get_def("fish", c.fish).window_s)
+				c.fish = roll(rng.randf(), c.gear.luck_pct)
+				_set_phase(c, "fisgar", float(DataRegistry.get_def("fish", c.fish).window_s) * (1.0 + c.gear.window_pct / 100.0)
 					+ (0.0 if pid == GameSession.local_player_id else NET_GRACE))
 		"beliscar":
 			_set_phase(c, "esperar", rng.randf_range(0.8, 2.0))
@@ -108,14 +118,17 @@ func _set_phase(c: Dictionary, phase: String, time: float) -> void:
 
 
 ## Espécie sorteada por um número de 0 a 1, conforme o peso de cada uma.
-static func roll(at: float) -> String:
+## A sorte, em %, aumenta o peso das que não são comuns.
+static func roll(at: float, luck_pct := 0.0) -> String:
 	var fish := DataRegistry.list_defs("fish")
+	var weight := func(f: Dictionary) -> float:
+		return float(f.weight) * (1.0 if f.rarity == "comum" else 1.0 + luck_pct / 100.0)
 	var total := 0.0
 	for f: Dictionary in fish:
-		total += float(f.weight)
+		total += weight.call(f)
 	at *= total
 	for f: Dictionary in fish:
-		at -= float(f.weight)
+		at -= weight.call(f)
 		if at < 0.0:
 			return f.id
 	return fish[0].id
@@ -138,11 +151,18 @@ func _on_cast(intent: Dictionary) -> Dictionary:
 	for other: Dictionary in casts.values():
 		if other.spot == spot:
 			return Intent.fail("busy")
+	var gear := {"wait_pct": 0.0, "window_pct": 0.0, "luck_pct": 0.0}
+	var bait := _best(pid, true)
+	for tool: Dictionary in [_best(pid, false), bait]:
+		for key: String in tool.get("fishing", {}):
+			gear[key] += float(tool.fishing[key])
+	if not bait.is_empty():
+		_alchemy().spend(pid, bait.id, 1)
 	a.dir = Vector2.ZERO
 	a.facing = "right" if _world().map.fishing[spot][1].x > _world().map.fishing[spot][0].x else "left"
 	casts[pid] = {"phase": "lancar", "left": TIMES.lancar, "spot": spot, "fish": "", "fresh": false, "kept": true,
-		"tease": false, "from": a.position}
-	return Intent.ok({"player_id": pid, "spot": spot})
+		"tease": false, "from": a.position, "gear": gear}
+	return Intent.ok({"player_id": pid, "spot": spot, "bait": bait.get("id", "")})
 
 
 func _on_pull(intent: Dictionary) -> Dictionary:

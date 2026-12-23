@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "foods",
   "owner_agent": 5,
-  "note": "cost: itens gastos no fogareiro. heal_pct cura na hora; mods valem por duration_s, com as mesmas chaves dos ingredientes. Só uma comida faz efeito por vez, e ela não ocupa a vaga dos elixires. Arte provisória em assets/foods.",
+  "note": "cost: itens gastos no fogareiro. heal_pct cura na hora; mods valem por duration_s, com as mesmas chaves dos ingredientes. Só uma comida faz efeito por vez, e ela não ocupa a vaga dos elixires. Arte provisória em assets/foods. cost vazio: não se cozinha, só se compra.",
   "entries": [
     {
       "id": "piabinha_frita",
@@ -75,6 +75,10 @@
         "speed_pct": 8,
         "regen_pct": 0.4
       }
-    }
+    },
+    {"id": "cuscuz", "name": "Cuscuz", "text": "Quente, soltinho e sem discussão.", "rarity": "comum", "buy": 15, "cost": {}, "heal_pct": 25, "duration_s": 120, "mods": {"regen_pct": 0.3}},
+    {"id": "manga", "name": "Manga", "text": "Escorre até o cotovelo. Faz parte.", "rarity": "comum", "buy": 10, "cost": {}, "heal_pct": 12, "duration_s": 60, "mods": {"speed_pct": 4}},
+    {"id": "banana", "name": "Banana", "text": "Vem com embalagem de fábrica.", "rarity": "comum", "buy": 10, "cost": {}, "heal_pct": 12, "duration_s": 60, "mods": {"regen_pct": 0.2}},
+    {"id": "pinha", "name": "Pinha", "text": "Metade é caroço. A outra metade compensa.", "rarity": "comum", "buy": 10, "cost": {}, "heal_pct": 12, "duration_s": 60, "mods": {"defense": 4}}
   ]
 }

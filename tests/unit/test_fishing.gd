@@ -108,6 +108,36 @@ func test_chances_follow_weight() -> void:
 		and seen.traira_sombria > seen.peixe_luminoso, str(seen))
 
 
+func test_rods_and_baits() -> void:
+	var pid := _enter(false)
+	var alchemy := _m("alchemy")
+	var fishing := _m("fishing")
+	_m("character").add_coins(pid, 1000)
+	_stand(pid, _m("world").map.places.cabana_pesca)
+	check_eq(_send(pid, "homes.buy", {"item": "vara_encantada", "amount": 2}).get("error"), "full", "duas varas iguais")
+	for item: String in ["vara_reforcada", "vara_encantada", "isca_comum", "isca_especial"]:
+		check(_send(pid, "homes.buy", {"item": item, "amount": 1}).ok, item)
+	check_eq(_send(pid, "homes.buy", {"item": "vara_encantada", "amount": 1}).get("error"), "full")
+	var used := []
+	for i in 3:
+		_stand(pid, _m("world").map.fishing[0][0])
+		var r := _send(pid, "fishing.cast")
+		check(r.ok, str(r))
+		used.append(r.changes.bait)
+		if i == 0:
+			check_eq(fishing.casts[pid].gear, {"wait_pct": -65.0, "window_pct": 40.0, "luck_pct": 150.0})
+		fishing.casts.clear()
+	check_eq(used, ["isca_especial", "isca_comum", ""], "a melhor isca vai primeiro")
+	check_eq(alchemy.count(pid, "isca_especial") + alchemy.count(pid, "isca_comum"), 0)
+	var rare := [0, 0]
+	for i in 1000:
+		for k in 2:
+			if DataRegistry.get_def("fish", fishing.roll(i / 1000.0, k * 150.0)).rarity != "comum":
+				rare[k] += 1
+	check(rare[1] > rare[0] * 1.6, str(rare))
+	_m("world").leave()
+
+
 func test_sell_cook_and_eat() -> void:
 	var pid := _enter()
 	var alchemy := _m("alchemy")

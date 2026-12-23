@@ -41,6 +41,7 @@ func setup() -> void:
 	GameSession.register_handler("alchemy.gather", _on_gather)
 	GameSession.register_handler("alchemy.eat", _on_eat)
 	GameSession.register_handler("alchemy.favorite", _on_favorite)
+	GameSession.register_handler("alchemy.expand", _on_expand)
 	EventBus.player_defeated.connect(clear_effects)
 
 
@@ -124,9 +125,42 @@ func count(player_id: String, def_id: String) -> int:
 	return 0
 
 
-## Quanto cabe de um item na bolsa deste jogador.
-func stack_limit(_player_id: String, _def_id: String) -> int:
-	return int(_rules().max_stack)
+## Quanto deste item cabe na bolsa do jogador.
+func stack_limit(player_id: String, def_id: String) -> int:
+	var own := int(item_def(def_id).get("max", 0))
+	if own > 0:
+		return own
+	var level := bag_level(player_id)
+	return int(_rules().max_stack if level == 0 else _rules().bag_steps[level - 1].stack)
+
+
+## Ampliações da bolsa já compradas. Fichas antigas valem zero.
+func bag_level(player_id: String) -> int:
+	return clampi(int(_character().sheet(player_id).get("inventory", {}).get("bag", 0)), 0, _rules().bag_steps.size())
+
+
+## A próxima ampliação, {stack, coins}, ou {} se a bolsa já está no máximo.
+func next_bag(player_id: String) -> Dictionary:
+	var level := bag_level(player_id)
+	return _rules().bag_steps[level] if level < _rules().bag_steps.size() else {}
+
+
+## `level` é a ampliação que o jogador viu: dois toques não compram duas.
+func _on_expand(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid):
+		return Intent.fail("no_character")
+	if not "bolsa" in DataRegistry.get_def("places", _world().near_place(pid)).get("services", []):
+		return Intent.fail("too_far")
+	var step := next_bag(pid)
+	var seen: Variant = intent.payload.get("level")
+	if step.is_empty() or typeof(seen) not in [TYPE_INT, TYPE_FLOAT] or int(seen) != bag_level(pid):
+		return Intent.fail("old_offer")
+	if not _character().spend_coins(pid, int(step.coins)):
+		return Intent.fail("not_enough_coins")
+	_character().sheet(pid).inventory["bag"] = bag_level(pid) + 1
+	EventBus.inventory_changed.emit(pid)
+	return Intent.ok({"player_id": pid, "stack": int(step.stack), "coins": int(step.coins)})
 
 
 ## Só o host chama. Retorna quanto coube na pilha.
@@ -500,7 +534,7 @@ func _on_equip(intent: Dictionary) -> Dictionary:
 		if int(potion.doses) > 0:
 			if not Seals.is_pure(potion):
 				return Intent.fail("mixed_charges")
-			if count(pid, Seals.of(potion)) + int(potion.doses) > int(_rules().max_stack):
+			if count(pid, Seals.of(potion)) + int(potion.doses) > stack_limit(pid, Seals.of(potion)):
 				return Intent.fail("full")
 			add_item(pid, Seals.of(potion), int(potion.doses))
 			potion.doses = 0

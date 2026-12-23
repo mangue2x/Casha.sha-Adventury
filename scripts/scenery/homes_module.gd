@@ -180,7 +180,7 @@ func _on_store(intent: Dictionary) -> Dictionary:
 		return Intent.fail("not_enough_items")
 	if keep and stored(pid, item) + amount > int(rules().chest_stack):
 		return Intent.fail("no_room")
-	if not keep and here + amount > int(DataRegistry.get_def("balance", "alquimia").max_stack):
+	if not keep and here + amount > _alchemy().stack_limit(pid, item):
 		return Intent.fail("full")
 	var chest: Dictionary = _write(pid).get_or_add("chest", {})
 	if keep:
@@ -201,8 +201,18 @@ static func goods(place: String) -> Array:
 	var only: Array = shop.get("sells_only", [])  # o que a terra dá; vazio é tudo
 	for kind: String in shop.get("sells", []):
 		out += DataRegistry.list_defs(kind).filter(func(d: Dictionary) -> bool:
-			return int(d.get("buy", 0)) > 0 and d.get("available", true) and (only.is_empty() or only.has(d.id)))
+			return price_of(d) > 0 and d.get("available", true) and (only.is_empty() or only.has(d.id)))
 	return out
+
+
+## Preço no balcão. O do selo é o do catálogo, igual ao do Bora Bora.
+static func price_of(d: Dictionary) -> int:
+	return int(d.price) if d.has("catalyst") else int(d.get("buy", 0))
+
+
+## Quanto entra na bolsa a cada unidade: o selo vem com as cargas de um atalho.
+func pack(item: String) -> int:
+	return ModuleRegistry.get_module("bora").CHARGES if _alchemy().item_kind(item) == "seals" else 1
 
 
 func _on_buy(intent: Dictionary) -> Dictionary:
@@ -215,12 +225,14 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 		return Intent.fail("not_sold_here")
 	if amount < 1:
 		return Intent.fail("bad_amount")
-	if _alchemy().count(pid, item) + amount > int(DataRegistry.get_def("balance", "alquimia").max_stack):
+	if _alchemy().count(pid, item) + amount * pack(item) > _alchemy().stack_limit(pid, item):
 		return Intent.fail("full")
-	var price := amount * int(_alchemy().item_def(item).buy)
+	var price := amount * price_of(_alchemy().item_def(item))
 	if not _character().spend_coins(pid, price):
 		return Intent.fail("not_enough_coins")
-	_alchemy().add_item(pid, item, amount)
+	_alchemy().add_item(pid, item, amount * pack(item))
+	if _alchemy().item_kind(item) == "seals":
+		_alchemy().register(pid, item)
 	return Intent.ok({"item": item, "amount": amount, "coins": price})
 
 
@@ -297,6 +309,6 @@ func self_test() -> PackedStringArray:
 			errs.append("encomenda %s paga menos que o balcão" % o.id)
 	for p in DataRegistry.list_defs("places"):
 		for d: Dictionary in goods(p.id):
-			if int(d.get("price", 0)) >= int(d.buy):
+			if not d.has("catalyst") and int(d.get("price", 0)) >= int(d.buy):
 				errs.append("%s vende %s pelo preço de compra" % [p.id, d.id])
 	return errs

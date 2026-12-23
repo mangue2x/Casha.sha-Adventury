@@ -2,13 +2,22 @@
   "schema_version": 1,
   "category": "tools",
   "owner_agent": 5,
-  "note": "Itens que não se gastam. icon é o caminho em assets.",
+  "note": "Varas e iscas. icon é o caminho em assets; max, quantas cabem na bolsa. fishing: wait_pct muda a espera, window_pct o tempo para puxar e luck_pct a chance dos peixes que não são comuns. Vale a melhor vara da bolsa (tier) e, com bait, a melhor isca, que se gasta no lançamento.",
   "entries": [
     {
       "id": "vara_de_pesca",
       "name": "Vara de Pesca",
-      "text": "Emprestada para sempre pelo Pescador.",
-      "icon": "vila/pesca/vara_icone"
-    }
+      "text": "Simples e honesta. O Pescador dá uma igual a quem faz a missão dele.",
+      "icon": "vila/pesca/vara_icone",
+      "rarity": "comum",
+      "buy": 50,
+      "max": 1,
+      "tier": 1,
+      "fishing": {}
+    },
+    {"id": "vara_reforcada", "name": "Vara Reforçada", "text": "Peixe belisca antes e escapa menos.", "icon": "vila/pesca/vara_reforcada", "rarity": "raro", "buy": 180, "max": 1, "tier": 2, "fishing": {"wait_pct": -20, "window_pct": 25}},
+    {"id": "vara_encantada", "name": "Vara Encantada", "text": "Os peixes raros acham que é convite.", "icon": "vila/pesca/vara_encantada", "rarity": "epico", "buy": 400, "max": 1, "tier": 3, "fishing": {"wait_pct": -35, "window_pct": 40, "luck_pct": 50}},
+    {"id": "isca_comum", "name": "Isca Comum", "text": "Uma por lançamento. O peixe vem mais depressa.", "icon": "vila/pesca/isca_comum", "rarity": "comum", "buy": 5, "tier": 1, "bait": true, "fishing": {"wait_pct": -30}},
+    {"id": "isca_especial", "name": "Isca Especial", "text": "Uma por lançamento. Chama peixe raro e é usada antes da comum.", "icon": "vila/pesca/isca_especial", "rarity": "raro", "buy": 25, "tier": 2, "bait": true, "fishing": {"wait_pct": -30, "luck_pct": 100}}
   ]
 }
