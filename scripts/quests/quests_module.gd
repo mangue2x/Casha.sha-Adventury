@@ -173,7 +173,7 @@ func _old_enough(pid: String, quest: Dictionary) -> bool:
 
 
 func can_learn(pid: String, quest: Dictionary) -> bool:
-	return _character().has_character(pid) and int(_character().sheet(pid).progression.level) >= int(quest.min_level) \
+	return _character().has_character(pid) and _old_enough(pid, quest) \
 		and _character().power(pid) == quest.required_power
 
 

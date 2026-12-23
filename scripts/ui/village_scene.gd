@@ -54,7 +54,9 @@ const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], 
 const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
 const DUMMY_RANGE := WeaponMoves.DUMMY_RANGE
 ## Missões que se anunciam quando o nível delas chega.
-const LESSONS := {"tapa_mulesta": "Nível 20! Fale com Vó Mulesta, na praça."}
+const DOMAIN_CALL := "Nível 30! Fale com o Mestre das Expansões, na praça."
+const LESSONS := {"tapa_mulesta": "Nível 20! Fale com Vó Mulesta, na praça.",
+	"feijao_farinha": DOMAIN_CALL, "vou_contar": DOMAIN_CALL, "inferno_baiano": DOMAIN_CALL}
 const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
 const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo

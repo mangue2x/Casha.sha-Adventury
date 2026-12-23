@@ -1711,8 +1711,8 @@
       "appearance": {"skin":"humano_escuro","hair":"ondulado","hair_color":"preto","cloth":"verde","outfit":"tunica"},
       "start": "ola", "return": "volta",
       "nodes": {
-        "ola": {"text":"Todo poder tem uma sala inteira dentro dele. Volte no nível 10 com o Robô de Lixo, o Hexu ou o Choro, e eu mostro.", "options":[{"text":"Até logo.","goto":""}]},
-        "volta": {"text":"No nível 10, ensino Feijão com Farinha a quem tem o Robô de Lixo, Inferno Baiano a quem tem o Hexu e Eu Vou Contar Pra Minha Mãe a quem tem o Choro.", "options":[{"text":"Entendi.","goto":""}]},
+        "ola": {"text":"Todo poder tem uma sala inteira dentro dele. Volte no nível 30 com o Robô de Lixo, o Hexu ou o Choro, e eu mostro.", "options":[{"text":"Até logo.","goto":""}]},
+        "volta": {"text":"No nível 30, ensino Feijão com Farinha a quem tem o Robô de Lixo, Inferno Baiano a quem tem o Hexu e Eu Vou Contar Pra Minha Mãe a quem tem o Choro.", "options":[{"text":"Entendi.","goto":""}]},
         "missao_nova": {"text":"Ouvi três latas roncando nos arredores. Derrube três gosmas e volte aqui. Vou te ensinar a dobrar uma sala inteira.", "options":[{"text":"Aceitar a prova.","quest":"aceitar","goto":"aceita"},{"text":"Depois.","goto":""}]},
         "aceita": {"text":"Siga o marcador até o portão da vila. Quando a última gosma cair, volte à praça.", "options":[{"text":"Já vou.","goto":""}]},
         "missao_latas": {"text":"Falta limpar a trilha. As gosmas ficam nos arredores, além do portão.", "options":[{"text":"Vou terminar.","goto":""}]},

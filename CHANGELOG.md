@@ -6,6 +6,8 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 
 - O Flash Negro agora se chama Tapa da Mulesta e se aprende: no nível 20, com a Vó Mulesta, na praça da Vila Inicial. O treino é acertar três vezes, no boneco ao lado dela, a hora em que o anel fica preto. Vale para todos os personagens, e quem já passou do 20 também aprende com ela.
 - Sem a lição, o golpe carregado funciona como antes, sem o anel preto. O anfitrião confere quem aprendeu, e isso fica guardado na missão `tapa_mulesta`.
+- A expansão de domínio agora se aprende no nível 30, e não mais no 10, em todos os personagens. A prova do Mestre das Expansões é a mesma. Quem já aprendeu ou já aceitou a prova não perde nada.
+- Quando chega o nível de uma dessas lições, um aviso diz com quem falar.
 - Dez sinergias: duas perks certas dão um efeito a mais. Oxente, Agora Lascou; Parede de Tijolo; Ninguém Me Pega; Sol do Meio-Dia; Tempestade Polar; Cabra da Peste; Bala Perdida; Corte das Trevas; Anjo da Guarda; Café da Manhã dos Campeões.
 - Quando a dupla se fecha, os dois elixires se juntam na tela, com o nome e o efeito. A descoberta fica guardada na ficha, e o bônus acaba com a expedição.
 - A sala de elite agora dá uma escolha de perk, além da que vem a cada dois andares. Com uma escolha só por expedição, nenhuma sinergia aconteceria.

@@ -620,7 +620,7 @@
       "name": "O chamado das latas",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "robo_lixo",
       "domain": "mendigo",
       "steps": [
@@ -650,7 +650,7 @@
       "name": "Vou contar tudo",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "choro",
       "domain": "crianca",
       "steps": [
@@ -680,7 +680,7 @@
       "name": "O tesouro lacrado",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "hexu",
       "domain": "taroba",
       "steps": [
