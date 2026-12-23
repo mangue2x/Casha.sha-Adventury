@@ -4,6 +4,8 @@ extends PagePanel
 ## perto das peças e usa. O salão do arcade é um cômodo com máquinas. Portas
 ## internas trocam de cômodo sem sair desta tela.
 
+signal boarded(stop: String)  # escolheu uma viagem no guichê
+
 const ZOOM := 2.0
 const CORNER := Vector2(16, 40)
 const REACH := 26.0
@@ -13,6 +15,7 @@ const FADE_S := 0.18
 const TALK_BASE := 146.0  # a sala sobe na conversa até os pés de quem fala ficarem aqui
 const STUCK_S := 0.3      # parado contra um móvel, desiste do toque
 const BALLOON_WIDE := 200.0
+const STROLL_S := 5.0  # quanto um morador fica em cada ponta do passeio
 const SHARE_S := 0.1  # de quanto em quanto tempo o amigo fica sabendo onde estou
 
 var room: Dictionary
@@ -37,14 +40,20 @@ var _told := 0.0
 var _hint: Label
 var _speech: Label
 var _veil: ColorRect
-var _balloon: Label        # a fala que está no ar no salão
-var _moving: Array[Sprite2D] = []  # peças de vários quadros
+var _moving: Array[Dictionary] = []  # {node, anim, home}: detalhes que se mexem
 var _lights: Array[Sprite2D] = []
-var _stuck := 0.0
-var _music: AudioStreamPlayer
+var _music := AudioStreamPlayer.new()
 var _ambience: AudioStreamPlayer
 var _scenery: GameModule = ModuleRegistry.get_module("scenery")
 var _arcade: GameModule = ModuleRegistry.get_module("arcade")
+var _bell: GameModule = ModuleRegistry.get_module("bell")
+var _sound := AudioStreamPlayer.new()
+var _plate_seen := -1    # última placa que esta tela já mostrou
+var _plate_left := 0.0
+var _known := 0          # o que da missão do sino esta tela já mostra
+var _arrows: Array[Dictionary] = []  # {node, mark}: seta sobre quem a missão espera
+var _balloon: Label  # a fala que está no ar no salão
+var _stuck := 0.0
 var _patrons: GameModule = ModuleRegistry.get_module("patrons")
 
 
@@ -64,6 +73,11 @@ func _settle(id: String, arrive: Array) -> void:
 	lying = false
 
 
+## Estabelecimento a que este cômodo pertence, com a porta na rua.
+func street_place() -> String:
+	return _scenery.place_of(place_id)
+
+
 ## Atravessa uma porta interna.
 func go(id: String, arrive: Array) -> void:
 	_settle(id, arrive)
@@ -71,6 +85,7 @@ func go(id: String, arrive: Array) -> void:
 	_quiet = 0.3  # o mesmo toque não atravessa a porta de volta
 	_share_wait = 0.0
 	refresh()
+	_play_music()
 	_veil.color.a = 1.0
 	create_tween().tween_property(_veil, "color:a", 0.0, FADE_S)
 
@@ -78,16 +93,25 @@ func go(id: String, arrive: Array) -> void:
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super()
-	if room.music:
-		_music = AudioStreamPlayer.new()
-		_music.stream = ArcadeMusic.song()
-		_music.volume_db = -14.0
-		_music.bus = "Musica"
-		add_child(_music)
-		_music.play()
-		MusicManager.claim(self)
+	_music.stream = ArcadeMusic.song()
+	_music.volume_db = -14.0
+	_music.bus = "Musica"
+	add_child(_music)
+	_sound.bus = "Efeitos"
+	add_child(_sound)
+	_play_music()
 	if room.get("chime", false):
 		add_child(BoraPanel.chime())
+
+
+## O salão do arcade tem música própria; fora dele, a trilha do jogo volta.
+func _play_music() -> void:
+	if _music.playing != bool(room.music):
+		_music.playing = room.music
+	if room.music:
+		MusicManager.claim(self)
+	else:
+		MusicManager.release(self)
 
 
 func refresh() -> void:
@@ -96,6 +120,8 @@ func refresh() -> void:
 	_guests.clear()
 	_moving.clear()
 	_lights.clear()
+	_arrows.clear()
+	_known = _progress()
 	_text(room.name, Rect2(16, 12, 460, 20), _page, 16, GOLD)
 	_button("Sair", Rect2(530, 6, 94, 28), leave)
 	var wall := _icon(load(room.art), Rect2(CORNER, Vector2(304, 140) * ZOOM))
@@ -109,7 +135,8 @@ func refresh() -> void:
 		_furnish(d)
 	for item: Dictionary in _scenery.pieces(place_id, _pid):
 		_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
-	if room.music:
+		_add_arrow(item, _pieces[-1].sprite)
+	if room.music or room.has("decor_at"):
 		_show_decor()
 	for l: Array in room.get("lights", []):
 		var spot := Node2D.new()
@@ -156,6 +183,43 @@ func _surround() -> void:
 		_ambience.play()
 
 
+## Muda quando uma descoberta do sino troca peças ou pessoas de lugar.
+func _progress() -> int:
+	return hash([_bell.book(_pid).get("found", []), _bell.has(_pid, "mago"), _bell.has(_pid, "feita")])
+
+
+## Redesenha a sala no lugar, sem perder a fala que está na tela.
+func _renew() -> void:
+	var text := _speech.text
+	refresh()
+	_speech.text = text
+
+
+## Seta sobre quem a missão espera. Só aparece enquanto espera.
+func _add_arrow(item: Dictionary, sprite: Node2D) -> void:
+	var mark := str(item.get("mark", item.get("npc", "")))
+	if mark == "":
+		return
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/ui/seta_direita.png")
+	s.rotation = PI / 2.0
+	s.scale = Vector2(0.5, 0.5)
+	s.z_index = 4
+	s.hide()
+	_stage.add_child(s)
+	_arrows.append({"node": s, "mark": mark, "over": sprite})
+
+
+func _draw_arrows() -> void:
+	var wanted: String = "" if child != null else _bell.wanted(_pid)
+	for a in _arrows:
+		a.node.visible = a.mark == wanted
+		var high := 22.0
+		if a.over is Sprite2D:
+			high = minf(a.over.texture.get_height() / float(a.over.vframes) + 5.0, a.over.position.y - 6.0)
+		a.node.position = a.over.position + Vector2(0, -high + sin(_time * 4.0) * 1.5)
+
+
 func _body(pid: String) -> AnimatedSprite2D:
 	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(pid).identity
 	var body := AnimatedSprite2D.new()
@@ -179,11 +243,19 @@ func _piece(item: Dictionary) -> Node2D:
 	var at := Vector2(item.at[0], item.at[1])
 	if item.kind == "pessoa":
 		var who := AnimatedSprite2D.new()
-		who.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(item.npc))
+		who.sprite_frames = CharacterComposer.npc_frames(item.npc)
 		who.offset = PlayerView.OFFSET
 		who.position = at
+		if item.has("bed"):  # deitado, por cima do lençol
+			who.position = Vector2(item.bed[0], item.bed[1])
+			who.offset = Vector2(item.pose[0], item.pose[1])
+			var head := AtlasTexture.new()
+			head.atlas = CharacterComposer.npc_sheet(item.npc)
+			head.region = Rect2(0, 0, 16, 10)  # a coberta esconde o resto
+			who.sprite_frames.add_animation("deitado")
+			who.sprite_frames.add_frame("deitado", head)
 		_stage.add_child(who)
-		who.play("idle_down")
+		who.play("deitado" if item.has("bed") else "idle_down")
 		return who
 	if item.kind == "fregues":
 		return _patron(item)
@@ -202,6 +274,26 @@ func _piece(item: Dictionary) -> Node2D:
 		_stage.add_child(mark)
 		return mark
 	var s := _sprite(item)
+	match item.kind:
+		"vitrine":
+			var i := 0
+			for game in DataRegistry.list_defs("arcade_games"):
+				_cup_on(s, _arcade.medal(_pid, game.id), Vector2(-56 + i * 16, -20))
+				i += 1
+		"relogio":
+			var hands := Node2D.new()
+			hands.position = Vector2(0, s.offset.y)
+			hands.draw.connect(_draw_hands.bind(hands))
+			s.add_child(hands)
+			_moving.append({"node": hands, "anim": "relogio"})
+		"porta" when s.hframes == 2:  # grade fechada ou aberta
+			s.frame = 1 if _bell.is_open(_pid, item.to) else 0
+	if item.has("shows"):
+		var t: Dictionary = ModuleRegistry.get_module("homes").shown_trophy(_pid)
+		if not t.is_empty():
+			_cup_on(s, t.cup, Vector2(0, -s.texture.get_height() - 7))
+	if item.has("pet"):
+		_show_pet(item, at)
 	if item.kind == "maquina":
 		var cup := Sprite2D.new()  # medalha que o jogador já tem nesta máquina
 		cup.name = "Trofeu"
@@ -238,30 +330,149 @@ func _sprite(item: Dictionary) -> Sprite2D:
 		s.hframes = int(item.grid[0])
 		s.vframes = int(item.grid[1])
 		s.frame = int(item.get("frame", 0))
-	s.flip_h = item.get("flip", false)
-	s.offset = Vector2(0, -s.texture.get_height() / float(s.vframes) / 2.0)
 	var lift := float(item.get("lift", 0))  # peça alta: ordena por uma linha acima da base
+	s.offset = Vector2(0, lift - s.texture.get_height() / float(s.vframes) / 2.0)
 	s.position = at - Vector2(0, lift)
-	s.offset.y += lift
+	s.flip_h = item.get("flip", false)
 	_stage.add_child(s)
-	if item.get("anim", "") == "quadros":
-		_moving.append(s)
+	if item.has("glow"):
+		_moving.append({"node": s, "anim": "missao", "level": mission_level(item.glow)})
+	if item.has("anim"):
+		_moving.append({"node": s, "anim": item.anim, "home": s.offset})
+		if item.anim in ["borbulha", "peixes"]:
+			for i in 4:
+				var bubble := ColorRect.new()
+				bubble.size = Vector2.ONE * (1 + i % 2)
+				bubble.color = Color("d8fff4", 0.8)
+				bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				s.add_child(bubble)
 	return s
 
 
-## Peças sem uso. As da parede ficam atrás de quem anda, e `at` é o meio delas.
+## Peças sem uso. As do piso e da parede ficam atrás de quem anda.
 func _furnish(d: Dictionary) -> void:
 	var s := _sprite(d)
-	if d.get("on", "movel") == "parede":
-		s.offset.y = s.position.y
-		s.position.y = 0.0
+	match d.get("on", "movel"):
+		"piso":
+			s.offset.y += s.position.y
+			s.position.y = 0.0
+		"parede":  # at é o meio da peça
+			s.offset.y = s.position.y
+			s.position.y = 0.0
+		"frente":
+			s.z_index = 3
+	for m in _moving:
+		if m.node == s:
+			m.home = s.offset
+
+
+func _cup_on(owner_node: Node2D, medal: int, at: Vector2) -> void:
+	var cup := Sprite2D.new()
+	cup.texture = load("res://assets/arcade/trofeus.png")
+	cup.hframes = 4
+	cup.frame = medal
+	cup.position = at
+	owner_node.add_child(cup)
+
+
+## O pet que já é do jogador e não saiu com ele descansa na cama dele.
+func _show_pet(item: Dictionary, at: Vector2) -> void:
+	var pets := ModuleRegistry.get_module("pets")
+	if pets.owned(_pid).has(item.pet) and pets.walking(_pid) != item.pet:
+		var view := PetView.create(item.pet, pets.entry(_pid, item.pet), _stage)
+		var spot: Array = item.get("pet_at", [0, -12])
+		view.position = at + Vector2(0, 1)
+		view.offset += Vector2(spot[0], spot[1])
+		_moving.append({"node": view, "anim": "pet", "home": view.offset, "walk": float(item.get("pet_walk", 0))})
+
+
+## 0: missão por começar; 1: aceita; 2: concluída.
+func mission_level(quest: String) -> int:
+	var quests := ModuleRegistry.get_module("quests")
+	return 2 if quests.is_done(_pid, quest) else (0 if quests.current_step(_pid, quest).is_empty() else 1)
+
+
+## Hora do aparelho, com o ponteiro dos segundos aos saltos.
+func _draw_hands(hands: Node2D) -> void:
+	var now := Time.get_time_dict_from_system()
+	for part: Array in [[(now.hour % 12 + now.minute / 60.0) / 12.0, 5.0, Color("231a30")], [now.minute / 60.0, 8.0, Color("231a30")],
+			[now.second / 60.0, 8.0, Color("d8433f")]]:
+		hands.draw_line(Vector2.ZERO, Vector2.UP.rotated(part[0] * TAU) * part[1], part[2], 1.0)
+
+
+## Morador da sala: respira, passeia quando ninguém está perto, vira para quem
+## chega e gesticula enquanto fala.
+func _act(p: Dictionary) -> void:
+	var who: AnimatedSprite2D = p.sprite
+	if p.item.has("bed"):
+		return
+	who.offset.y = PlayerView.OFFSET.y - (1.0 if int(_time * 3.0 + p.item.at[0]) % 4 == 0 else 0.0)
+	var way := "down"
+	var step := "idle_"
+	var home := Vector2(p.item.at[0], p.item.at[1])
+	if child is TalkPanel and child.npc == p.item.npc:
+		way = CharacterSpriteBuilder.direction_from_vector(me - who.position)
+		step = "gesto_" if who.sprite_frames.has_animation("gesto_" + way) else "idle_"
+	elif me.distance_to(who.position) < 34.0:
+		way = CharacterSpriteBuilder.direction_from_vector(me - who.position)
+	elif p.item.has("stroll"):
+		# Anda até uma ponta, para, volta e para de novo. Continua de onde parou.
+		var goal: float = p.item.stroll[int(_time / STROLL_S + home.x) % 2]
+		if absf(goal - who.position.x) > 1.0:
+			way = "right" if goal > who.position.x else "left"
+			step = "walk_"
+			who.position.x = move_toward(who.position.x, goal, 14.0 * get_process_delta_time())
+	if who.animation != step + way:
+		who.play(step + way)
+
+
+func _animate() -> void:
+	for m in _moving:
+		var node: Node2D = m.node
+		match m.anim:
+			"pulso":
+				node.self_modulate = Color.WHITE * (1.0 + 0.18 * sin(_time * 2.4))
+				node.self_modulate.a = 1.0
+			"tear":
+				node.offset.x = m.home.x + (1.0 if int(_time * 3.0) % 6 == 0 else 0.0)
+			"balanco":
+				node.rotation = sin(_time * 1.3) * 0.05
+			"quadros":
+				node.frame = int(_time * 6.0) % node.hframes
+			"borbulha", "peixes":
+				for i in node.get_child_count():
+					var rise := fposmod(_time * (7.0 + i) + i * 9.0, 18.0)
+					node.get_child(i).position = Vector2(-3 + i * 3, -26 - rise) if m.anim == "borbulha" else Vector2(-16 + i * 11, -14 - rise)
+			"relogio":
+				node.queue_redraw()
+			"missao":
+				var light: float = [0.55, 0.8 + 0.2 * sin(_time * 3.0), 1.15 + 0.1 * sin(_time * 1.5)][m.level]
+				node.self_modulate = Color(light, light, light)
+			"pet":
+				_animate_pet(node, m)
+	for i in _lights.size():  # chama e lampião tremem um pouco
+		_lights[i].modulate.a = 0.22 + 0.04 * sin(_time * 5.0 + i * 2.0) + 0.02 * sin(_time * 13.0 + i)
+
+
+## Parado, dorme. Com caminho, vai e volta e descansa nas pontas; a ponte cede
+## um pouco no meio.
+func _animate_pet(view: PetView, m: Dictionary) -> void:
+	if m.walk <= 0.0:
+		view.pose(5, _time)
+		return
+	var part := fposmod(_time / 6.0, 2.0)
+	var way := clampf((part if part < 1.0 else 2.0 - part) * 1.4 - 0.2, 0.0, 1.0)
+	view.flip_h = part >= 1.0
+	view.offset = m.home + Vector2(m.walk * way, 7.0 * (1.0 - pow(way * 2.0 - 1.0, 2.0)))
+	view.pose(1 if way > 0.0 and way < 1.0 else 0, _time)
 
 
 func _show_decor() -> void:
 	for prize: Dictionary in _arcade.decor(_pid):
+		var at: Array = room.get("decor_at", {}).get(prize.id, prize.at)
 		var s := Sprite2D.new()
 		s.texture = load("res://assets/arcade/decor_%s.png" % prize.id)
-		s.position = Vector2(prize.at[0], prize.at[1])
+		s.position = Vector2(at[0], at[1])
 		if prize.on == "chao":
 			s.offset = Vector2(0, -s.texture.get_height() / 2.0)
 		else:
@@ -275,24 +486,28 @@ func _show_decor() -> void:
 
 
 func _process(delta: float) -> void:
+	if not ModuleRegistry.get_module("character").has_character(_pid):
+		return  # a conexão caiu e a ficha já saiu: a tela fica parada até a volta ao salão
 	_time += delta
 	for p in _pieces:
 		if p.item.kind == "maquina":
 			p.sprite.frame = int(p.item.frame) + (8 if int(_time * 2.5 + int(p.item.frame) * 0.4) % 2 else 0)
 			p.sprite.get_node("Trofeu").frame = _arcade.medal(_pid, p.item.game)
 		elif p.item.kind == "pessoa":
-			p.sprite.offset.y = PlayerView.OFFSET.y - (1.0 if int(_time * 3.0 + p.item.at[0]) % 4 == 0 else 0.0)
+			_act(p)
 		elif p.item.kind == "fregues":
-			_act(p, delta)
-	for s in _moving:
-		s.frame = int(_time * 8.0) % s.hframes
-	for i in _lights.size():  # lâmpada velha treme um pouco
-		_lights[i].modulate.a = 0.22 + 0.03 * sin(_time * 5.0 + i * 2.0)
+			_act_patron(p, delta)
+	_animate()
+	_glow_plates()
+	_draw_arrows()
 	_draw_balloon()
 	_share(delta)
 	_draw_guests(delta)
 	if child != null:
+		_hint.hide()  # não aparece por trás da caixa de conversa
 		return
+	if _known != _progress():
+		_renew()
 	_walk(delta)
 	_told = maxf(0.0, _told - delta)
 	_quiet = maxf(0.0, _quiet - delta)
@@ -360,6 +575,11 @@ func _share(delta: float) -> void:
 	_share_wait -= delta
 	if _share_wait > 0.0:
 		return
+	# Dois na mesma cama: fica quem o anfitrião aceitou primeiro.
+	if lying and _shared.get("lying", false) and not _scenery.inside.get(_pid, {}).get("lying", true) \
+			and _scenery.guests(_pid, place_id).any(func(pid: String) -> bool: return _scenery.inside[pid].lying):
+		lying = false
+		say("Já tem gente nesta cama.")
 	var now := {"room": place_id, "x": roundf(me.x), "y": roundf(me.y), "facing": _facing, "lying": lying,
 		"game": child.id if child is ArcadeGamePanel else ""}
 	if now != _shared and GameSession.submit_intent("scenery.room", now).ok:
@@ -428,9 +648,10 @@ func _place(body: AnimatedSprite2D, at: Vector2, in_bed: bool) -> void:
 	body.offset = PlayerView.OFFSET
 	if in_bed:
 		var bed := _bed()
+		var pose: Array = bed.get("pose", [0, -31])
 		body.position = Vector2(bed.at[0], bed.at[1]) + Vector2(0, 1)
 		body.play("idle_down")
-		body.offset = Vector2(0, -31)
+		body.offset = Vector2(pose[0], pose[1])
 
 
 func _bed() -> Dictionary:
@@ -470,10 +691,13 @@ func _gui_input(event: InputEvent) -> void:
 	_goal = _inside(point)
 	_tapped = {}
 	for p in _pieces:
-		var at := _at(p)
 		if p.item.kind == "movel":
 			continue
-		if Rect2(at + Vector2(-17, -44), Vector2(34, 48)).has_point(point):
+		var at := _at(p)
+		var half := Vector2(17, 44)
+		if p.sprite is Sprite2D:
+			half = half.max(Vector2(p.sprite.texture.get_width() / float(p.sprite.hframes) / 2.0, p.sprite.texture.get_height() / float(p.sprite.vframes)))
+		if Rect2(at - half, Vector2(half.x * 2.0, half.y + 4.0)).has_point(point):
 			_tapped = p
 			_goal = _inside(at + Vector2(0, 2))
 
@@ -493,8 +717,6 @@ func use(piece: Dictionary) -> void:
 			_open(BoraPanel.create(item.seller))
 		"saida":
 			leave()
-		"porta":
-			go(item.to, item.arrive)
 		"fregues", "conversa":
 			_talk(piece)
 		"musica":
@@ -504,7 +726,35 @@ func use(piece: Dictionary) -> void:
 				say("Já tem gente nesta cama.")
 				return
 			lying = true
-			say("Colchão de palha, travesseiro de verdade. Ande para levantar.")
+			say(item.get("rest", "Colchão de palha, travesseiro de verdade. Ande para levantar."))
+		"porta":
+			if _bell.is_open(_pid, item.to):
+				go(item.to, item.arrive)
+			else:
+				say(item.locked)
+		"pessoa" when item.has("talk"):
+			_talk(piece)
+		"placa_runica":
+			_touch(int(item.plate))
+		"altar":
+			_use_altar(piece)
+		"sino":
+			_sound.stream = BellOmen.SOUND
+			_sound.play()
+			_next_line(piece)
+		"servico":
+			var panel := RoomServices.open(item.service, self)
+			if panel != null:
+				_open(panel)
+		"nota":
+			_read_note(piece)
+		"emblema":
+			say(item.lines[mission_level(item.glow)])
+		"vitrine":
+			_open(ArcadeBoard.create("Recordes"))
+		"relogio":
+			var now := Time.get_time_dict_from_system()
+			say("São %02d:%02d. O ônibus sai quando a turma estiver pronta." % [now.hour, now.minute])
 		"gaveta":
 			piece.sprite.frame = 1
 			_search(piece)
@@ -512,11 +762,72 @@ func use(piece: Dictionary) -> void:
 			_next_line(piece)
 
 
+func _touch(plate: int) -> void:
+	GameSession.request("bell.touch", {"plate": plate}, func(r: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		if not r.ok:
+			if r.error == "busy":
+				say("Outra pessoa está no meio da ordem. Espere a vez dela.")
+			return
+		if r.changes.result in ["erro", "abriu"]:
+			_checkpoint()
+		if r.changes.result == "erro":
+			say("A água some e a ordem recomeça." + (" Irmão Bento, no arquivo, tem uma dica." if r.changes.hint else "")))
+
+
+## O altar da nave: sem a missão no ponto certo, só responde com uma fala.
+func _use_altar(piece: Dictionary) -> void:
+	if _bell.found(_pid, _bell.RESTORED):
+		say(piece.item.restored)
+	elif _bell.wanted(_pid) != piece.item.mark:
+		_next_line(piece)
+	else:
+		GameSession.request("bell.restore", {}, func(r: Dictionary) -> void:
+			if not is_inside_tree() or not r.ok:
+				return
+			_checkpoint()
+			_sound.stream = BellOmen.SOUND
+			_sound.play()
+			say("Você amarra a corda e o sino toca. Agora você é Guardião do Sino, com título e estola azul. Dá para guardar a estola em qualquer provador ou espelho."))
+
+
+## O que a placa respondeu, para todos que estão na cripta.
+func _tell_plate(now: Dictionary) -> void:
+	match now.result:
+		"certo":
+			say("A água responde. Sinal %d de %d." % [now.step, _bell.sequence().size()])
+		"recomeco":
+			say("A flor apaga tudo. A ordem começa do zero.")
+		"erro" when now.by != _pid:  # quem errou já ouviu
+			say("A água some. A ordem começa de novo.")
+		"abriu" when _bell.found(_pid, _bell.PULSES):
+			say("Três arcos acendem na parede, com o sino no meio. É o Mago que usa o sino para chamar os macacos.")
+		"abriu":
+			say("A cripta inteira acende. Para valer para você também, veja antes a água da lagoa piscar.")
+
+
+## Alguém pisou numa placa: ela acende e soa para todos que estão na cripta.
+func _glow_plates() -> void:
+	var now: Dictionary = _bell.plate
+	if int(now.n) != _plate_seen:
+		if _plate_seen >= 0 and int(now.n) > 0:
+			_plate_left = 1.8 if now.result == "abriu" else 0.7
+			_tell_plate(now)
+			_sound.stream = PulsePanel.SOUNDS[1 if int(now.plate) == 1 else 0]
+			_sound.play()
+		_plate_seen = int(now.n)
+	_plate_left = maxf(0.0, _plate_left - get_process_delta_time())
+	for p in _pieces:
+		if p.item.kind == "placa_runica":
+			p.sprite.frame = int(p.item.plate) + (3 if _plate_left > 0.0 and (now.result == "abriu" or int(now.plate) == int(p.item.plate)) else 0)
+
+
 # --- Os fregueses do salão
 
 
 ## Mostra o que o host decidiu para este freguês.
-func _act(p: Dictionary, delta: float) -> void:
+func _act_patron(p: Dictionary, delta: float) -> void:
 	var body: AnimatedSprite2D = p.sprite
 	var w: Dictionary = _patrons.who[p.item.npc]
 	body.position = w.at if body.position.distance_to(w.at) > 24.0 else body.position.move_toward(w.at, 48.0 * delta)
@@ -577,6 +888,38 @@ func _search(piece: Dictionary) -> void:
 			_next_line(piece))
 
 
+## Pista anotada: a primeira leitura vai para o mapa de papel.
+func _read_note(piece: Dictionary) -> void:
+	var note := DataRegistry.get_def("notes", piece.item.note)
+	var kin: Dictionary = piece.item.get("family", {})
+	var own := str(kin.get(ModuleRegistry.get_module("character").lineage(_pid).get("id", ""), ""))
+	if ModuleRegistry.get_module("homes").knows(_pid, note.id) and piece.says % 2 == 1:
+		_next_line(piece)
+		return
+	piece.says += 1
+	GameSession.request("homes.note", {"id": note.id}, func(r: Dictionary) -> void:
+		if is_inside_tree() and r.ok:
+			if r.changes.fresh:
+				_checkpoint()
+			say((note.text if own == "" else own) + (" (Anotado no mapa do cartógrafo.)" if r.changes.fresh else "")))
+
+
+func cheer_pet() -> void:
+	if _pet != null:
+		var t := create_tween()
+		for i in 2:
+			t.tween_property(_pet, "offset:y", _pet.offset.y - 6.0, 0.12)
+			t.tween_property(_pet, "offset:y", _pet.offset.y, 0.12)
+
+
+## Escolheu o destino no guichê: a tela da sala fecha e a cena cuida da viagem.
+func travel(stop: String) -> void:
+	if child != null:
+		child.close()
+	boarded.emit(stop)
+	leave()
+
+
 func _next_line(piece: Dictionary) -> void:
 	var lines: Array = piece.item.lines
 	say(lines[piece.says % lines.size()])
@@ -591,15 +934,15 @@ func say(text: String) -> void:
 ## Com `over`, a sala continua à vista por trás, sobe `lift` e não é refeita na volta.
 func _open(panel: PagePanel, over := false, lift := 0.0) -> void:
 	child = panel
+	_page.visible = over  # as luzes da sala não vazam por baixo do balcão
 	if over:
 		_page.position.y -= lift
-	if _music != null:
-		_music.stream_paused = panel is ArcadeGamePanel
+	_music.stream_paused = panel is ArcadeGamePanel
 	panel.closed.connect(func() -> void:
 		child = null
 		_quiet = 0.2
-		if _music != null:
-			_music.stream_paused = false
+		_music.stream_paused = false
+		_page.show()
 		_center()
 		if not over:
 			refresh())
@@ -614,5 +957,7 @@ func leave() -> void:
 func close() -> void:
 	if child != null:
 		child.close()
+	elif _told > 0.0:
+		_told = 0.0
 	else:
 		leave()

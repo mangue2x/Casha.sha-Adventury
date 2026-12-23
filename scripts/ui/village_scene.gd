@@ -25,6 +25,11 @@ const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "
 	"too_many_effects": "Só dois selos por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
+const WATER_SOUND := preload("res://assets/audio/cachoeira.wav")
+const WATER_REACH := 420.0  # pixels
+## Peças que acendem: centro da luz, cor e alcance.
+const PIECE_LIGHTS := {"cogumelo": [Vector2(20, 12), Color("e07bff"), 34.0], "cristal": [Vector2(16, 16), Color("b98cff"), 44.0],
+	"fogueira": [Vector2(22, 20), Color("ff9a4a"), 72.0]}
 const CALM_TIME := 0.35    # espera até o botão Atacar virar Usar
 const ENEMY_NEAR := 96.0   # inimigo a esta distância mantém o botão em Atacar
 const PICK_ERRORS := {"level_too_low": "Você ainda não tem nível para essa arma.", "in_forge": "A arma da sua mão está na forja.",
@@ -56,6 +61,13 @@ const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
 const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
 const PARTICLES := "particulas"
 
+var _access := ""  # expedição escolhida num acesso da vila, até o grupo chegar às ruínas
+var _falls: Array[Vector2] = []  # pés das cachoeiras do mapa
+var _water: AudioStreamPlayer = null
+var _lesson: MonkeyLesson = null
+var _people := {}          # ponto de data/spots.json -> AnimatedSprite2D de quem está nele
+var _bell_asked := false   # já pedi para ouvir o sino nesta visita
+var _bell: GameModule = ModuleRegistry.get_module("bell")
 ## Golpes que tremem a câmera, em pixels.
 const SHAKES := {"slam": 2.0, "guard_break": 2.0}
 const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
@@ -89,6 +101,7 @@ var _friends: Dictionary = {}  # player_id -> PlayerView
 var _recover_button: Button
 var _leaving := false
 var _entered := false
+var _resumed := false  # já olhou se o personagem estava numa casa
 var _asked_class := false
 var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _ground: Node2D       # chão da expedição, refeito quando uma sala secreta abre
@@ -406,6 +419,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	if _on_hold(delta):
 		return
+	if not _resumed and _world.map != null:
+		_resumed = true
+		_resume_room()
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
 	_hint.visible = _hint.text != ""  # sem texto, a caixa some
@@ -439,6 +455,10 @@ func _process(delta: float) -> void:
 	if _world.map.exits.size() != _drawn_exits:
 		_build_stage()  # uma saída nova no mesmo mapa
 	_track_room()
+	_follow_access()
+	if _lesson != null:
+		_lesson.update(delta, _world.actor(_pid).get("position", Vector2.INF))
+	_sound_water()
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
@@ -472,6 +492,7 @@ func _process(delta: float) -> void:
 		_asked_class = true
 		_open_page(MasterPanel.open(true))
 		return
+	_hear_bell()
 	var target := _target()
 	_refresh_action(target, delta)
 	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
@@ -571,9 +592,7 @@ func interact() -> void:
 			elif target.id in _world.map.exits:
 				_travel(target.id)
 			else:
-				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
-					if r.ok:
-						_show_dialogue(r.changes))
+				_talk_to(target.id)
 
 
 ## Um toque no botão Arma troca entre as duas equipadas; segurar mostra quais são.
@@ -789,40 +808,46 @@ func _watch_fishing() -> void:
 	_fishing_phase = phase
 
 
-## Porta de um estabelecimento. O laboratório já abre a bancada de poções; os
-## outros balcões chegam com cada oficina.
+## Porta de um estabelecimento: quem tem interior abre a sala; os outros, o
+## balcão direto ou uma batida na porta.
 func enter_place(id: String) -> void:
 	GameSession.request("quests.visit", {"place": id})
 	var place := DataRegistry.get_def("places", id)
-	if place.kind == "terminal":
-		open_terminal()
-		return
 	if place.kind == IslandMap.DOOR:
 		_travel("arredores")
+		return
+	if place.kind == _world.ACCESS:
+		_open_access(place.expedition)
+		return
+	if DataRegistry.has_def("rooms", id):
+		open_room(id)
+		return
+	if place.kind == "terminal":
+		open_terminal()
 		return
 	if place.kind == _pets.PLACE_KIND:
 		_open_page(PetsPanel.new())
 		return
-	if DataRegistry.has_def("rooms", id):
-		_open_page(RoomPanel.create(id))
-		return
-	if place.kind == "alquimia":
-		open_inventory()
-		return
-	if place.kind == "ferraria":
-		_open_page(ForgePanel.new())
-		return
 	if place.kind == "feira":
 		_open_page(ForgePanel.market(id, "tiao"))
 		return
-	if id == SmithTrade.CHEST_PLACE:
-		_open_page(ForgePanel.chest_panel())
-		return
-	if place.kind == "pesca":
-		open_counter(place, {"Vender": _sell_rows.bind(place), "Cozinhar": _cook_rows})
-		return
 	_knock(id)
 	_open_panel(place.name, place.text, [["Sair", _close_dialogue]])
+
+
+## Um lugar por dentro. Os serviços abrem por cima da sala.
+func open_room(id: String) -> void:
+	var room := RoomPanel.create(id)
+	room.boarded.connect(_board_bus, CONNECT_DEFERRED)
+	_open_page(room)
+
+
+## Quem salvou dentro de uma casa volta para dentro dela. Se a sala não existe
+## mais ou a porta mudou de lugar, o jogo segue na rua.
+func _resume_room() -> void:
+	var room: String = ModuleRegistry.get_module("homes").room_to_resume(_pid)
+	if room != "" and not _is_busy():
+		open_room(room)
 
 
 ## Bater numa porta fechada: a construção treme e todos ouvem.
@@ -843,11 +868,38 @@ func _wobble(node: Node2D) -> void:
 		t.tween_property(node, "position", home + Vector2(step, 0), 0.05)
 
 
+## Na primeira visita a Igarasselva o sino toca duas vezes, uma vez por
+## personagem. O controle nunca sai da mão de quem joga.
+func _hear_bell() -> void:
+	if _bell_asked or _tour_due != "" or _world.map.area != "vila" or _world.map.region_id != _bell.REGION \
+			or _bell.found(_pid, _bell.TOLL):
+		return
+	_bell_asked = true
+	GameSession.request("bell.toll", {}, func(r: Dictionary) -> void:
+		if not r.ok or not r.changes.fresh or _objects == null:
+			return
+		var lagoon: Vector2 = _scenery.base_of(_scenery.def(_bell.LAGOON))
+		BellOmen.create(_objects, _world.map, _world.actor(_pid).position, lagoon)
+		if _lesson != null:
+			_lesson.hold(BellOmen.LEAVE_S, lagoon)
+		toast("O sino tocou duas vezes. Os macacos olham a lagoa.", BellOmen.LEAVE_S)
+		ModuleRegistry.get_module("save").checkpoint())
+
+
+func _talk_to(npc: String) -> void:
+	GameSession.request("quests.talk", {"npc": npc}, func(r: Dictionary) -> void:
+		if r.ok:
+			_show_dialogue(r.changes))
+
+
 ## Usa um ponto do cenário e mostra o que aconteceu.
 func _use_spot(spot: Dictionary) -> void:
 	if spot.kind == "mapa":
 		open_map()
 		map_panel.show_tab("mundo")
+		return
+	if spot.kind == "pessoa":
+		_talk_to(spot.npc)
 		return
 	GameSession.request("scenery.use", {"spot": spot.id}, func(r: Dictionary) -> void:
 		if not r.ok:
@@ -867,6 +919,8 @@ func _use_spot(spot: Dictionary) -> void:
 			"fruta":
 				_wobble(node)
 				toast("%s! +%d %s" % [spot.fruit, r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])
+			"pulsos":
+				_show_pulses()
 			"pista":
 				_open_panel("Pista", spot.text, [["Fechar", _close_dialogue]])
 			"segredo":
@@ -874,11 +928,33 @@ func _use_spot(spot: Dictionary) -> void:
 	)
 
 
+## Os pulsos da lagoa. Ver até o fim é o que conta como descoberta.
+func _show_pulses() -> void:
+	var panel := PulsePanel.new()
+	panel.seen.connect(func() -> void:
+		GameSession.request("bell.watch", {}, func(r: Dictionary) -> void:
+			if r.ok and r.changes.fresh:
+				ModuleRegistry.get_module("save").checkpoint()))
+	_open_page(panel)
+
+
 ## Liga cada ponto à peça que está desenhada no lugar dele.
 func _find_spots() -> void:
 	_spot_nodes.clear()
+	_people.clear()
+	_bell_asked = false
 	for spot: Dictionary in _scenery.spots():
 		var base: Vector2 = _scenery.base_of(spot)
+		if spot.kind == "pessoa":
+			var who := AnimatedSprite2D.new()
+			who.sprite_frames = CharacterComposer.npc_frames(spot.npc)
+			who.offset = PlayerView.OFFSET
+			who.position = base
+			who.visible = _bell.shows(_pid, spot)
+			_objects.add_child(who)
+			who.play("idle_down")
+			_people[spot.id] = who
+			continue
 		if spot.kind in ["segredo", "pista"]:
 			var shine := Sprite2D.new()
 			shine.texture = load(VILLAGE_ART % "brilho")
@@ -912,6 +988,10 @@ func _draw_scenery() -> void:
 			"segredo", "pista":
 				node.visible = me.distance_to(node.position) < 56.0 and _scenery.is_ready(_pid, _scenery.def(id))
 				node.frame = int(_time * 5.0) % 4
+	for id: String in _people:  # vai embora quando a conversa termina
+		if _people[id].visible and dialogue == null and not _bell.shows(_pid, _scenery.def(id)):
+			_people[id].hide()
+			toast(_scenery.def(id).gone, 4.0)
 	_pose(_player)
 	for pid: String in _friends:
 		_pose(_friends[pid])
@@ -936,46 +1016,6 @@ func _pose(view: PlayerView) -> void:
 		view.offset = PlayerView.OFFSET + Vector2(0, -float(spot.get("seat", 8)))
 
 
-func open_counter(place: Dictionary, tabs: Dictionary) -> void:
-	_open_page(CounterPanel.create(place.text, tabs))
-
-
-## O que o jogador tem e este lugar compra.
-func _sell_rows(place: Dictionary) -> Array:
-	var rows: Array = []
-	for kind: String in place.buys:
-		for d in DataRegistry.list_defs(kind):
-			var amount: int = _alchemy.count(_pid, d.id)
-			if amount > 0:
-				rows.append({"icon": _alchemy.item_icon(d.id), "title": "%s x%d" % [d.name, amount],
-					"text": "%d moedas cada. %s" % [int(d.price), d.text], "button": "Vender 1",
-					"action": _order.bind("shops.sell", {"item": d.id}, func(r: Dictionary) -> String:
-						return "Vendido por %d moedas." % r.coins)})
-	return rows
-
-
-func _cook_rows() -> Array:
-	var rows: Array = []
-	for f in DataRegistry.list_defs("foods"):
-		rows.append({"icon": _alchemy.item_icon(f.id), "title": f.name, "enabled": _alchemy.can_pay(_pid, f.cost),
-			"text": "%s\nGasta %s" % [InventoryPanel.food_text(f), _cost_text(f.cost)], "button": "Cozinhar",
-			"action": _order.bind("shops.cook", {"food": f.id}, func(_r: Dictionary) -> String:
-				return "%s pronta! Está na bolsa, em Comidas." % f.name)})
-	return rows
-
-
-## "Tilápia 1/3, Folha Lunar 2/2": o que o jogador tem do que é pedido.
-func _cost_text(cost: Dictionary) -> String:
-	var parts := PackedStringArray()
-	for item: String in cost:
-		parts.append("%s %d/%d" % [_alchemy.item_def(item).name, _alchemy.count(_pid, item), int(cost[item])])
-	return ", ".join(parts)
-
-
-func _order(intent: String, payload: Dictionary, done: Callable) -> void:
-	(inventory as CounterPanel).order(intent, payload, done, SHOP_ERRORS)
-
-
 ## O boneco balança e mostra quanto a arma da mão tira, com todos os bônus.
 func _hit_dummy(dummy: Sprite2D) -> void:
 	_dummies[dummy] = 0.35
@@ -992,17 +1032,47 @@ func _travel(to: String) -> void:
 			toast("Levante seu aliado antes de descer."))
 
 
+## Todo acesso temático passa por aqui, só com o id da expedição. O grupo vai até
+## a entrada das ruínas, e a escolha abre lá já nela.
+func _open_access(expedition: String) -> void:
+	var place := DataRegistry.get_def("places", _world.near_place(_pid))
+	var leave := ["Sair", _close_dialogue]
+	if not place.get("after", false):
+		_open_panel(place.name, place.text, [["Ir até as ruínas", _take_access.bind(expedition)], leave])
+	elif _quests.expeditions_done(_pid, expedition) > 0:
+		_open_panel(place.name, place.open_text, [["Atravessar", _take_access.bind(expedition)], leave])
+	else:
+		_open_panel(place.name, place.text, [leave])
+
+
+func _take_access(expedition: String) -> void:
+	_close_dialogue()
+	GameSession.request("world.access", {"id": expedition}, func(r: Dictionary) -> void:
+		if r.ok:
+			_access = expedition)
+
+
+func _follow_access() -> void:
+	if _access == "" or _is_busy() or _world.waiting() or Transitions.busy:
+		return
+	var expedition := _access
+	_access = ""
+	if _world.near_exit(_pid) == "masmorra":
+		_show_expeditions(expedition)
+
+
 ## O andar atual, se o grupo estiver em uma expedição.
 func _expedition() -> DungeonMap:
 	var dungeon := _world.map as DungeonMap
 	return dungeon if dungeon != null and dungeon.expedition != "" else null
 
 
-func _show_expeditions() -> void:
+func _show_expeditions(first := "") -> void:
 	_close_dialogue()
 	_hint.text = ""
 	_touch.hide()
 	var panel := ExpeditionPanel.new()
+	panel.selected = first
 	panel.closed.connect(_close_dialogue)
 	panel.chosen.connect(_show_difficulty)
 	_hud.add_child(panel)
@@ -1604,6 +1674,9 @@ func _draw_player() -> void:
 	if a.is_empty():
 		return
 	_camera.position = a.position if _tour == null else _tour.camera.floor()
+	if _player.is_outdated():
+		_player.remove()
+		_player = PlayerView.create(_pid, _objects)
 	_player.refresh(_time)
 	_draw_friends()
 	var target: Dictionary = _combat.enemies.get(_combat.player(_pid).get("target", ""), {})
@@ -1626,6 +1699,9 @@ func _draw_friends() -> void:
 	for pid: String in _world.player_ids():
 		if pid == _pid or not ModuleRegistry.get_module("character").has_character(pid):
 			continue
+		if _friends.has(pid) and _friends[pid].is_outdated():
+			_friends[pid].remove()
+			_friends.erase(pid)
 		if not _friends.has(pid):
 			_friends[pid] = PlayerView.create(pid, _objects)
 		_friends[pid].refresh(_time)
@@ -2037,13 +2113,21 @@ func _build_village() -> void:
 
 ## Peças soltas de uma vila de desenho pronto, na posição exata delas.
 func _build_island(folder: String) -> void:
+	_falls.clear()
+	_lesson = null
 	for piece in (_world.map as IslandMap).pieces:
 		if piece.art == IslandMap.ARCH:
 			continue  # o arco é a própria entrada, animada
 		var s := Sprite2D.new()
 		s.texture = load(folder + piece.art + ".png")
 		s.centered = false
-		var flat: bool = IslandMap.BRIDGES.has(piece.art)
+		var flat: bool = piece.art in IslandMap.FLAT
+		var moving: Array = IslandMap.MOVING.get(piece.art, [1, 0])
+		s.hframes = moving[0]
+		if moving[1] > 0:
+			_animated.append([s, moving[0], moving[1]])
+		if str(piece.art).begins_with("cachoeira"):
+			_falls.append(piece.position + Vector2(s.texture.get_width() / 8.0, s.texture.get_height()))
 		s.offset = Vector2.ZERO if flat else Vector2(0, -s.texture.get_height())
 		s.position = piece.position - s.offset
 		(_stage if flat else _objects).add_child(s)
@@ -2053,6 +2137,41 @@ func _build_island(folder: String) -> void:
 			_buildings.append(s)
 		elif piece.art == "poste":
 			Glow.add(s, Vector2(16, 14.0 - s.texture.get_height()))
+		elif PIECE_LIGHTS.has(piece.art):
+			var light: Array = PIECE_LIGHTS[piece.art]
+			Glow.add(s, light[0] - Vector2(0, s.texture.get_height()), light[1], light[2])
+	for light: Array in (_world.map as IslandMap).lights:
+		var lamp := Node2D.new()
+		lamp.position = Vector2(light[0], light[1])
+		_objects.add_child(lamp)
+		Glow.add(lamp, Vector2.ZERO, Color(str(light[2])), float(light[3]))
+	if _world.map.area == "vila":
+		_lesson = MonkeyLesson.create(_stage, _objects, toast)
+
+
+## A água avisa da gruta: quanto mais perto das cachoeiras, mais alto.
+func _sound_water() -> void:
+	if _falls.is_empty() or inventory != null:
+		if _water != null:
+			_water.stop()
+		return
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.INF)
+	var near := INF
+	for fall in _falls:
+		near = minf(near, me.distance_to(fall))
+	if _water == null:
+		_water = AudioStreamPlayer.new()
+		var sound: AudioStreamWAV = WATER_SOUND.duplicate()
+		sound.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		sound.loop_end = int(sound.get_length() * sound.mix_rate)
+		_water.stream = sound
+		add_child(_water)
+	if near > WATER_REACH:
+		_water.stop()
+		return
+	_water.volume_db = lerpf(-8.0, -38.0, near / WATER_REACH)
+	if not _water.playing:
+		_water.play()
 
 
 func _loose(art: String, frames: int) -> Sprite2D:

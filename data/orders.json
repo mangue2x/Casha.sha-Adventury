@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "category": "orders",
+  "owner_agent": 5,
+  "note": "Encomendas do pescador, na ordem; depois da última, volta à primeira. wants: peixes que ele leva. coins: sempre mais que o balcão paga.",
+  "entries": [
+    {"id": "tira_gosto", "name": "Tira-gosto de sexta", "text": "A turma da praça vem com fome e sem dinheiro. Alguém precisa pagar.", "wants": {"piabinha": 3}, "coins": 10},
+    {"id": "almoco_domingo", "name": "Almoço de domingo", "text": "Doze parentes confirmaram. Vinte e um vêm.", "wants": {"tilapia": 3}, "coins": 15},
+    {"id": "festa_padroeira", "name": "Mesa da festa", "text": "Um dourado no meio da mesa e ninguém repara na cadeira quebrada.", "wants": {"cara_dourado": 1, "piabinha": 2}, "coins": 20},
+    {"id": "aposta_perdida", "name": "Aposta perdida", "text": "Jurei que existia traíra desse tamanho. Preciso provar.", "wants": {"traira_sombria": 1}, "coins": 34},
+    {"id": "caldo_reforcado", "name": "Caldo reforçado", "text": "Para levantar quem pescou na chuva.", "wants": {"tilapia": 2, "cara_dourado": 1}, "coins": 24}
+  ]
+}

@@ -6,6 +6,7 @@ extends GameModule
 ##
 ## O pet nunca se perde: sem vida ele cansa, descansa e volta.
 
+const SCENT := 220.0  # alcance do faro na vila, em pixels
 const PLACE_KIND := "companheiros"
 const MODES := {"seguir": "Seguir", "ficar": "Ficar", "atacar": "Atacar alvo", "proteger": "Proteger", "recuar": "Recuar"}
 const FOLLOW := 26.0
@@ -366,7 +367,7 @@ func _forage(pid: String, f: Dictionary, e: Dictionary, owner: Vector2, speed: f
 	var map: VillageMap = _world().map
 	var passive: String = def(f.species).passive.effect
 	if map.area == "vila":
-		return false
+		return passive == "faro" and _smell_secret(pid, f, e, owner, speed, dt)
 	if passive == "faro":
 		for cell: Vector2i in map.features:
 			var chest := VillageMap.center_of(cell)
@@ -389,6 +390,22 @@ func _forage(pid: String, f: Dictionary, e: Dictionary, owner: Vector2, speed: f
 			f.hold = HOLD_S
 			f.hold_state = "procurando"
 			return true
+	return false
+
+
+## Na vila não há baús comuns, mas o faro ainda acha os segredos com cheiro.
+func _smell_secret(pid: String, f: Dictionary, e: Dictionary, owner: Vector2, speed: float, dt: float) -> bool:
+	var scenery := ModuleRegistry.get_module("scenery")
+	for spot: Dictionary in scenery.spots():
+		var at: Vector2 = scenery.base_of(spot)
+		if not spot.get("scent", false) or scenery.found(pid, spot.id) or owner.distance_to(at) > maxf(SCENT, passive_value(f.species, e)):
+			continue
+		if not f.seen.has(spot.id):
+			f.seen[spot.id] = true
+			_combat().notice(f.pos, "Faro de Ouro!" if f.species == "caramelo" else "Achou algo!")
+		f.state = "procurando"
+		_walk(f, at, speed, dt, 14.0)
+		return true
 	return false
 
 

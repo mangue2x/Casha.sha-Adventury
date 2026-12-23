@@ -1,0 +1,251 @@
+class_name StorePanel
+extends PagePanel
+## Módulo 09 — mercearia e baú: vitrine de pilhas à esquerda e, à direita, a
+## escolhida com a quantidade, o total e o espaço livre. Cada aba devolve as
+## pilhas: {id, kind, icon, title, text, max, unit, verb, order}. `max` é quanto
+## dá para mover agora e `why`, o motivo quando é 0. Nenhuma regra fica aqui.
+
+const COLUMNS := 6
+const ROWS := 4
+const FILTERS := {"": "Tudo", "ingredients": "Essências", "fish": "Peixes", "foods": "Comidas", "materials": "Materiais", "weapons": "Armas"}
+const ERRORS := {"not_enough_items": "Você não tem tudo isso.", "not_enough_coins": "Moedas insuficientes.",
+	"full": "Não cabe na bolsa. Ficou tudo no lugar.", "no_room": "Não cabe no baú. Ficou tudo no lugar.",
+	"too_far": "Chegue mais perto do balcão.", "bad_amount": "Escolha uma quantidade.", "not_sold_here": "Isso não se vende aqui.",
+	"not_bought_here": "Isso ninguém compra aqui.", "equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
+	"permanent": "Essa arma é sua para sempre."}
+
+var tabs: Dictionary = {}  # nome -> Callable que devolve as pilhas
+var tab := ""
+var filter := ""
+var page := 0
+var selected := ""
+var amount := 1
+var place := ""
+var footer: Callable  # texto do rodapé
+
+var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
+var _homes: GameModule = ModuleRegistry.get_module("homes")
+var _shops: GameModule = ModuleRegistry.get_module("shops")
+var _forge: GameModule = ModuleRegistry.get_module("forge")
+var _waiting := false  # um pedido por vez: dois toques não valem dois
+
+
+static func market(at_place: String, first := "Comprar") -> StorePanel:
+	var p := StorePanel.new()
+	p.place = at_place
+	p.tabs = {"Comprar": p._goods, "Vender": p._bag_to_sell}
+	p.tab = first if p.tabs.has(first) else "Comprar"
+	return p
+
+
+static func chest() -> StorePanel:
+	var p := StorePanel.new()
+	p.tabs = {"Guardar": p._bag_to_keep, "Retirar": p._chest_items}
+	p.tab = "Guardar"
+	return p
+
+
+func show_tab(id: String) -> void:
+	tab = id
+	page = 0
+	selected = ""
+	amount = 1
+	message = ""
+	refresh()
+
+
+func show_filter(id: String) -> void:
+	filter = id
+	page = 0
+	selected = ""
+	amount = 1
+	refresh()
+
+
+func select(id: String) -> void:
+	selected = id
+	amount = 1
+	message = ""
+	refresh()
+
+
+func turn(step: int) -> void:
+	page += step
+	selected = ""
+	refresh()
+
+
+func change(step: int) -> void:
+	amount += step
+	refresh()
+
+
+func refresh() -> void:
+	super()
+	var x := 16
+	for id: String in tabs:
+		_button(id, Rect2(x, 8, 150, 32), show_tab.bind(id), id == tab)
+		x += 154
+	_button("Fechar", Rect2(530, 8, 94, 32), close)
+	var all: Array = tabs[tab].call()
+	var kinds := {"": true}
+	for s: Dictionary in all:
+		kinds[s.kind] = true
+	if not kinds.has(filter):
+		filter = ""
+	x = 16
+	for id: String in FILTERS:
+		if kinds.has(id) and kinds.size() > 2:
+			_button(FILTERS[id], Rect2(x, 46, 88, 24), show_filter.bind(id), id == filter)
+			x += 90
+	var list := all.filter(func(s: Dictionary) -> bool: return filter in ["", s.kind])
+	var pages := maxi(1, ceili(list.size() / float(COLUMNS * ROWS)))
+	page = clampi(page, 0, pages - 1)
+	var shown := list.slice(page * COLUMNS * ROWS, (page + 1) * COLUMNS * ROWS)
+	_text("Moedas: %d" % _shops.coins(_pid), Rect2(16, 336, 200, 14), _page, 8, GOLD)
+	_text(message, Rect2(140, 336, 480, 14), _page, 8, GOLD)
+	if shown.is_empty():
+		_text("Nada por aqui ainda.", Rect2(24, 90, 260, 40), _page)
+		return
+	var stack: Dictionary = shown[0]
+	for s: Dictionary in shown:
+		if s.id == selected:
+			stack = s
+	selected = stack.id
+	for i in shown.size():
+		var s: Dictionary = shown[i]
+		var b := _button("", Rect2(16 + i % COLUMNS * 47, 78 + floori(i / float(COLUMNS)) * 50, 45, 48), select.bind(s.id), s.id == selected)
+		_icon(s.icon, Rect2(6, 4, 32, 32), b).modulate = Color.WHITE if s.max > 0 else Color(0.45, 0.45, 0.5)
+		if s.get("have", 0) > 0:
+			_text("x%d" % s.have, Rect2(4, 36, 38, 10), b, 8)
+	if pages > 1:
+		_button("Antes", Rect2(16, 284, 64, 30), turn.bind(-1)).disabled = page == 0
+		_text("%d/%d" % [page + 1, pages], Rect2(92, 294, 40, 14), _page, 8)
+		_button("Mais", Rect2(128, 284, 64, 30), turn.bind(1)).disabled = page == pages - 1
+	_draw_stack(stack)
+
+
+func _draw_stack(s: Dictionary) -> void:
+	amount = clampi(amount, 1, maxi(1, s.max))
+	_icon(s.icon, Rect2(312, 80, 48, 48))
+	_text(s.title, Rect2(370, 80, 254, 40), _page, 16, GOLD)
+	_text(s.text, Rect2(312, 134, 312, 66), _page, 8)
+	var single: bool = s.kind == "weapons"
+	if not single:
+		var x := 312
+		for step: Array in [["-10", -10], ["-1", -1], ["+1", 1], ["+10", 10], ["Tudo", 9999]]:
+			_button(step[0], Rect2(x, 206, 60, 34), change.bind(step[1])).disabled = s.max < 1 or (step[1] < 0 and amount <= 1) or (step[1] > 0 and amount >= s.max)
+			x += 63
+	var unit := int(s.get("unit", 0))
+	var facts := PackedStringArray()
+	if not single:
+		facts.append("Quantidade: %d de %d" % [amount if s.max > 0 else 0, s.max])
+	if unit > 0:
+		facts.append("Total: %d x %d = %d moedas" % [amount, unit, amount * unit])
+	facts.append(s.space)
+	_text("\n".join(facts), Rect2(312, 246, 312, 40), _page, 8)
+	if s.max < 1:
+		_text(s.why, Rect2(312, 280, 312, 14), _page, 8, Color("ff8f7a"))
+	_button(s.verb, Rect2(312, 294, 312, 38), send.bind(s)).disabled = s.max < 1 or _waiting
+
+
+func send(s: Dictionary) -> void:
+	if _waiting:
+		return
+	_waiting = true
+	var intent: Array = s.order.call(amount)
+	GameSession.request(intent[0], intent[1], func(r: Dictionary) -> void:
+		_waiting = false
+		if r.ok:
+			_checkpoint()
+		if not is_inside_tree():
+			return
+		message = s.done.call(r.changes) if r.ok else ERRORS.get(r.error, "Não deu certo.")
+		amount = 1
+		refresh())
+
+
+# --- Pilhas
+
+
+func _limit() -> int:
+	return int(DataRegistry.get_def("balance", "alquimia").max_stack)
+
+
+## O que esta parte da bolsa tem, com o texto de cada item.
+func _stack(item: String, more: Dictionary) -> Dictionary:
+	var d: Dictionary = _alchemy.item_def(item)
+	return {"id": item, "kind": _alchemy.item_kind(item), "icon": _alchemy.item_icon(item), "title": d.name, "text": d.text}.merged(more)
+
+
+func _goods() -> Array:
+	return _homes.goods(place).map(func(d: Dictionary) -> Dictionary:
+		var have: int = _alchemy.count(_pid, d.id)
+		var room := _limit() - have
+		var afford := floori(_shops.coins(_pid) / float(d.buy))
+		return _stack(d.id, {"have": have, "unit": d.buy, "max": mini(room, afford), "verb": "Comprar",
+			"why": "Sua bolsa não cabe mais disso." if room < 1 else "Moedas insuficientes.",
+			"space": "Você tem %d. Cabem mais %d na bolsa." % [have, room],
+			"order": func(n: int) -> Array: return ["homes.buy", {"item": d.id, "amount": n}],
+			"done": func(c: Dictionary) -> String: return "Comprou %d por %d moedas." % [c.amount, c.coins]}))
+
+
+func _bag_to_sell() -> Array:
+	var out: Array = []
+	for kind: String in DataRegistry.get_def("places", place).get("buys", []):
+		for d in DataRegistry.list_defs(kind):
+			var have: int = _alchemy.count(_pid, d.id)
+			if have > 0:
+				out.append(_stack(d.id, {"have": have, "unit": d.price, "max": have, "verb": "Vender", "why": "",
+					"space": "Você tem %d." % have,
+					"order": func(n: int) -> Array: return ["shops.sell", {"item": d.id, "amount": n}],
+					"done": func(c: Dictionary) -> String: return "Vendeu %d por %d moedas." % [c.amount, c.coins]}))
+	return out
+
+
+func _bag_to_keep() -> Array:
+	var out: Array = []
+	var cap := int(_homes.rules().chest_stack)
+	for kind: String in _homes.STORED_KINDS:
+		for d in DataRegistry.list_defs(kind):
+			var have: int = _alchemy.count(_pid, d.id)
+			if have > 0:
+				var inside: int = _homes.stored(_pid, d.id)
+				out.append(_stack(d.id, {"have": have, "max": mini(have, cap - inside), "verb": "Guardar", "why": "O baú não cabe mais disso.",
+					"space": "No baú: %d de %d." % [inside, cap], "order": _move.bind(d.id, true),
+					"done": func(c: Dictionary) -> String: return "Guardou %d." % c.amount}))
+	return out + _weapons(true)
+
+
+func _chest_items() -> Array:
+	var out: Array = []
+	for kind: String in _homes.STORED_KINDS:
+		for d in DataRegistry.list_defs(kind):
+			var inside: int = _homes.stored(_pid, d.id)
+			if inside > 0:
+				var room := _limit() - int(_alchemy.count(_pid, d.id))
+				out.append(_stack(d.id, {"have": inside, "max": mini(inside, room), "verb": "Retirar", "why": "Sua bolsa não cabe mais disso.",
+					"space": "Cabem mais %d na bolsa." % room, "order": _move.bind(d.id, false),
+					"done": func(c: Dictionary) -> String: return "Retirou %d." % c.amount}))
+	return out + _weapons(false)
+
+
+func _move(n: int, item: String, keep: bool) -> Array:
+	return ["homes.store", {"item": item, "amount": n, "keep": keep}]
+
+
+func _weapons(keep: bool) -> Array:
+	var rules: Dictionary = DataRegistry.get_def("balance", "ferraria")
+	var list: Array = _forge.weapons(_pid) if keep else _forge.trade.chest(_pid)
+	var target: int = (_forge.trade.chest(_pid) if keep else _forge.weapons(_pid)).size()
+	var cap := int(rules.max_stored if keep else rules.max_weapons)
+	return list.map(func(w: Dictionary) -> Dictionary:
+		var look: Dictionary = _forge.stats(w)
+		var err: String = _forge.trade.release_error(_pid, w) if keep else ""
+		var state := SmithTrade.condition(w)
+		return {"id": w.instance_id, "kind": "weapons", "icon": ForgePanel.weapon_icon(look), "title": look.name,
+			"text": "Dano %s%s" % [ForgePanel.damage_text(float(look.damage) * int(look.pellets)), "" if state == "" else "   " + state],
+			"max": 1 if err == "" and target < cap else 0, "why": ERRORS.get(err, "Não cabem mais armas."),
+			"verb": "Guardar" if keep else "Retirar", "space": "%s: %d de %d armas." % ["No baú" if keep else "Com você", target, cap],
+			"order": func(_n: int) -> Array: return ["forge.store", {"weapon": w.instance_id, "keep": keep}],
+			"done": func(_c: Dictionary) -> String: return "Guardada no baú." if keep else "Está com você."})
