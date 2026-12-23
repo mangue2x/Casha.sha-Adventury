@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.258.0 — Escolha de caminhos
+
+- Na escada, vocês escolhem como será o andar seguinte:
+  - Trilha calma: uma sala de descanso a mais e um tesouro a menos.
+  - Rastro de moedas: um tesouro no lugar de uma luta, e criaturas um nível acima.
+  - Toca braba: uma elite no lugar de uma luta, com o elixir que toda elite dá.
+- Sozinho, escolher já desce. Em grupo, a janela abre para todos e vale o caminho mais votado. No empate, vale o voto do anfitrião.
+- A votação dura até 20 segundos. Quem não responde ou sai do jogo não segura o grupo, e ninguém desce com um aliado caído.
+- Tudo se ajusta em `data/floor_paths.json`.
+- `PROTOCOL_VERSION` 99: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_paths.gd`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.256.0 — Chefes em dupla
 
 - Com dois jogadores de pé, cada chefe grande ganha um golpe novo. Com um só, a luta fica como era.

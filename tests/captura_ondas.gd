@@ -55,6 +55,11 @@ func _ready() -> void:
 			side = -side
 		await _wait(combat, 0.45)
 		_shot(id + "_4_truques")
+		if id == "ruinas_fumaca":
+			get_child(-1)._choose_path()
+			await _wait(combat, 3.0)
+			_shot("caminhos")
+			get_child(-1)._close_dialogue()
 	get_tree().quit()
 
 

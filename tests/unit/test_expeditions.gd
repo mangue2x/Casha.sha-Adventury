@@ -291,6 +291,8 @@ func test_scene_shows_the_expedition() -> void:
 	check_eq(scene._portals.size(), 2, "a escada não apareceu")
 	_put(pid, _map().exits.descer)
 	scene.interact()
+	check(scene.dialogue != null and _map().floor_number == 1, "a escada não perguntou o caminho")
+	scene._travel("descer", "calma")
 	scene._process(0.016)
 	check_eq(_map().floor_number, 2)
 	_put(pid, _map().exits.arredores)

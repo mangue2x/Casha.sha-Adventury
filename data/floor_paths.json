@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "floor_paths",
+  "owner_agent": 4,
+  "note": "Caminhos que o grupo escolhe na escada, para o andar seguinte. drop tira uma sala de cada tipo listado, se houver, e add põe. levels soma ao nível das criaturas. A sala de descanso antes do chefe nunca sai.",
+  "entries": [
+    {"id": "calma", "name": "Trilha calma", "text": "mais descanso, menos tesouro", "drop": ["tesouro"], "add": ["descanso"], "levels": 0},
+    {"id": "moedas", "name": "Rastro de moedas", "text": "mais tesouro e perigo", "drop": ["combate"], "add": ["tesouro"], "levels": 1},
+    {"id": "braba", "name": "Toca braba", "text": "uma elite a mais, com elixir", "drop": ["combate"], "add": ["elite"], "levels": 0}
+  ]
+}

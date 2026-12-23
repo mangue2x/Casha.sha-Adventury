@@ -49,6 +49,7 @@ const REQUIRED_FIELDS := {
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],
 	"dungeon_scaling": ["name"],
 	"wave_templates": ["name"],
+	"floor_paths": ["name", "text", "drop", "add", "levels"],
 	"enemy_groups": ["name", "arena", "formations", "quirks"],
 	"room_rules": ["spikes", "spike_rest", "runes_pct", "rune_every", "modifier_pct", "arena_pct", "survival_pct", "subboss_pct"],
 	"elites": ["name", "color", "text", "clash"],

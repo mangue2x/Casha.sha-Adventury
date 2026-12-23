@@ -364,6 +364,10 @@ func _sync_proposal(peer_id: int) -> void:
 	if _sent[peer_id].proposal != proposal:
 		_sent[peer_id].proposal = proposal.duplicate(true)
 		_send(peer_id, {"t": "proposal", "proposal": proposal})
+	var ballot: Dictionary = _world().paths.ballot
+	if _sent[peer_id].get("ballot", {}) != ballot:
+		_sent[peer_id]["ballot"] = ballot.duplicate(true)
+		_send(peer_id, {"t": "ballot", "ballot": ballot})
 
 
 ## Hora e clima. Vão só de vez em quando, porque o amigo também conta o tempo.
@@ -404,6 +408,8 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			ModuleRegistry.get_module("sky").net_apply(packet.get("sky"))
 		"proposal":
 			_world().difficulty.proposal = packet.proposal
+		"ballot":
+			_world().paths.ballot = packet.ballot
 		"area":
 			if _world().apply_area(packet.area):
 				_combat().net_clear()

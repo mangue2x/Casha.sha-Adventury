@@ -36,7 +36,7 @@ Não foi testado em celular nem com dois aparelhos.
 - Parte 2: `combat_director.gd` limita os ataques, escolhe alvos e ajusta o ritmo; números em `balance.json`, `diretor`.
 - As criaturas a mais dividem o prêmio (`share`), para as ondas não multiplicarem moedas e materiais. `tests/medir_moedas.tscn` mede.
 - Falta testar em celular e com dois aparelhos.
-- Parte 3: formações próprias de cada masmorra, chefes em dupla e em fases, escolha de caminhos com voto.
+- Parte 3: formações, truques e perigos de cada masmorra (v0.255.0), chefes em dupla (v0.256.0) e escolha de caminhos com voto (v0.258.0). Falta: mais fases nos chefes fora do Destilado.
 - Parte 4: salas cooperativas, reanimação, perks por andar, prêmios, desempenho, simulação de 1.000 sorteios e relatório final.
 
 ## Auditoria (main em d236cf1, v0.191.0)
@@ -52,7 +52,7 @@ Não foi testado em celular nem com dois aparelhos.
 | Avisos | Humanoides e chefes avisam; tempo mínimo por dificuldade | Conferir cada golpe com a tabela de tempos |
 | Salas | Grade de 4 x 3 blocos de 16 x 13; ver medidas abaixo | Aumentos por tipo, formatos, câmera, indicadores |
 | Tipos de sala | Combate, elite, subchefe, chefe, tesouro, descanso, secreta; sobrevivência, runas, espinhos, névoa, lodo e tremor | O resto do catálogo |
-| Caminhos | Andar inteiro aberto, sem escolha de porta | Portas com símbolo e voto |
+| Caminhos | Voto na escada entre três caminhos (`floor_paths.json`, v0.258.0) | Portas com símbolo dentro do andar |
 | Perks | 86, votação, fim com a expedição; todas com raridade pendente | Sinergias, comparação antes e depois |
 | Insígnias | Troféus de expedição e títulos do Bora Bora e do arcade | Coleção com raridades, uso e exibição |
 | Chefes | Duas fases (vida em 50%), falas, barra própria, golpes por dificuldade | Introdução, terceira camada de golpes, vulnerabilidade |
