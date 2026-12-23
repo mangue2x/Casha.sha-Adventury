@@ -231,6 +231,8 @@ func tick(dt: float) -> void:
 			continue
 		if h.delay > 0.0:
 			h.delay -= dt
+			if h.has("follow") and h.delay > h.stop and _module._players.has(h.follow) and not _module.player(h.follow).down:
+				h.pos = _world().actor(h.follow).get("position", h.pos)
 			if h.delay <= 0.0:
 				_module.events.append({"type": "slam", "pos": h.pos, "radius": h.radius, "element": h.element})
 				for pid: String in _module._players:

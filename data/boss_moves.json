@@ -2,10 +2,11 @@
   "schema_version": 1,
   "category": "boss_moves",
   "owner_agent": 6,
-  "note": "Golpes extras dos chefes por dificuldade, usados por BossDifficultyController. kind: deixar (nuvem ou poça que fica), clones, salto, chicote, quebra, onda, investida, invocar, chuva, rajada, cruz (feixes do Zero Um em volta) ou falha (o chão em xadrez: primeiro metade, depois a outra). rest: segundos até repetir. mult multiplica o dano do chefe. delay: aviso no chão antes de valer. phase: só depois da fúria (2) ou da fase final (3). stance: no Destilado, Rita alterna entre os dois estilos. final: vida em que começa a fase final. pulse: quantos macacos saem dos portais do Mago, e quantos deles são elite.",
+  "note": "Golpes extras dos chefes por dificuldade, usados por BossDifficultyController. kind: deixar (nuvem ou poça que fica), clones, salto, chicote, quebra, onda, investida, invocar, chuva, rajada, cruz (feixes do Zero Um em volta) ou falha (o chão em xadrez: primeiro metade, depois a outra). rest: segundos até repetir. mult multiplica o dano do chefe. delay: aviso no chão antes de valer. phase: só depois da fúria (2) ou da fase final (3). stance: no Destilado, Rita alterna entre os dois estilos. final: vida em que começa a fase final. dupla: golpes que só entram com dois ou mais de pé, em qualquer dificuldade. each: uma cópia para cada jogador. marca: um impacto que segue um jogador e para stop segundos antes de cair, enquanto o chefe fica aberto por open_s. cacada: um bicho pequeno atrás de cada jogador. runas: uma vez, com at da vida, o chefe se protege até alguém pisar nas runas em ordem ou passarem seconds. pulse: quantos macacos saem dos portais do Mago, e quantos deles são elite.",
   "entries": [
     {
       "id": "renato",
+      "dupla": [{"id": "silhuetas", "name": "Um Renato para cada um", "kind": "clones", "rest": 18, "weight": 3, "each": true, "hp": 0.04, "mult": 0.5, "seconds": 10, "together": false, "windup": 0.7}],
       "cerveja": [
         {
           "id": "nuvens",
@@ -123,6 +124,7 @@
     },
     {
       "id": "rita",
+      "dupla": [{"id": "marca", "name": "Agora é com você!", "kind": "marca", "rest": 12, "weight": 3, "radius": 24, "delay": 2.2, "stop": 0.6, "mult": 1.3, "open_s": 2.6, "windup": 0.6}],
       "cerveja": [
         {
           "id": "chicote",
@@ -243,6 +245,7 @@
     },
     {
       "id": "malucaca",
+      "dupla": [{"id": "cacada", "name": "Um macaquinho para cada!", "kind": "cacada", "rest": 16, "weight": 2, "type": "mucacao", "hp": 0.45, "limit": 4, "windup": 0.8}],
       "cerveja": [
         {
           "id": "gosma",
@@ -401,6 +404,7 @@
     },
     {
       "id": "mago",
+      "dupla": [{"id": "runas", "name": "Escudo de runas", "kind": "runas", "at": 0.5, "count": 3, "radius": 14, "seconds": 20, "hold_s": 0.4, "open_s": 3.0, "weight": 0, "rest": 0, "windup": 0.8}],
       "cerveja": [
         {
           "id": "rajada",

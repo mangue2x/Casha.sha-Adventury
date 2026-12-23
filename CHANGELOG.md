@@ -13,6 +13,19 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: casos novos em `test_dungeon.gd`, `test_abertura.gd` e `test_touch_stick.gd`; `test_menu.gd` confere os botões também no modo canhoto. `tests/segundo_plano.tscn`, com dois jogos, derruba a conexão, reconecta e confere ficha e personagens. `tests/musica.tscn` não depende mais do objetivo sorteado na sala.
 - Limitações: falta conferir em celular e com dois aparelhos. Dentro das casas o menu não abre, então Estou preso só vale do lado de fora.
 
+## v0.256.0 — Chefes em dupla
+
+- Com dois jogadores de pé, cada chefe grande ganha um golpe novo. Com um só, a luta fica como era.
+- Renato manda uma silhueta de fumaça atrás de cada jogador.
+- Rita marca um jogador: o impacto o segue, para um pouco antes de cair, e enquanto isso ela fica aberta e leva 35% mais dano de todos.
+- Malucaca chama um macaquinho para perseguir cada um. Eles não dão prêmio.
+- O Mago, na metade da vida, ergue um escudo com três runas no chão. Pisar nelas na ordem derruba o escudo e o deixa aberto. Um jogador sozinho consegue terminar, e o escudo cai de qualquer jeito em 20 segundos.
+- Nuvens, gosma e chuva de bananas se dividem entre os dois.
+- Tudo se ajusta em `data/boss_moves.json`, na lista `dupla`.
+- `PROTOCOL_VERSION` 98: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_boss_duo.gd`, e `tests/captura_dupla.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.255.0 — A cara de cada masmorra
 
 - A última onda de uma sala com duas ou mais é uma formação da própria masmorra, com nome: Cortejo do Breu, Laço e Tesoura, Panela de Sebo, Última Versão e outras.

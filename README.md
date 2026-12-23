@@ -133,6 +133,8 @@ para 1 coração.
 - **Cara própria:** cada masmorra tem formações, perigos e truques só dela: inimigos que somem na
   fumaça, fios que puxam, gosma que se divide e macacos que trocam de lugar.
 - **Em dupla:** salas maiores, mais inimigos, chefes com mais vida e prêmio 10% maior para cada um.
+- **Chefes em dupla:** cada chefe grande tem um golpe a mais quando há dois de pé, e reparte os
+  outros entre vocês.
 - **Perks:** 86 elixires com bônus que duram até o fim da expedição, alguns com penalidade.
 
 ### Mundo
@@ -199,7 +201,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.257.0 são 866 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.257.0 são 872 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

@@ -156,15 +156,20 @@ func fell(e: Dictionary) -> void:
 	for i in int(q.parts):
 		var pos: Vector2 = ModuleRegistry.get_module("world").slide(e.pos, Vector2(-12.0 if i % 2 == 0 else 12.0, 0.0))
 		var small: Dictionary = _module.arrive(room, e.type, pos, e.level)
-		small.def = small.def.duplicate(true)
-		small.def.erase("profile")
-		small.def.merge({"mini": true, "xp": 0}, true)
-		small.max_hp = maxi(1, roundi(e.max_hp * float(q.hp)))
-		small.hp = small.max_hp
-		small.share = 0.0
-		small.mood = "filhote"
-		small.cooldown = 1.0
-		_module._set_state(small, _module.State.SPAWN, EnemyBase.APPEAR_TIME)
+		shrink(small, roundi(e.max_hp * float(q.hp)))
+
+
+## Versão menor de uma criatura: sem truque, sem perfil e sem prêmio.
+func shrink(small: Dictionary, hp: int) -> void:
+	small.def = small.def.duplicate(true)
+	small.def.erase("profile")
+	small.def.merge({"mini": true, "xp": 0}, true)
+	small.max_hp = maxi(1, hp)
+	small.hp = small.max_hp
+	small.share = 0.0
+	small.mood = "filhote"
+	small.cooldown = 1.0
+	_module._set_state(small, _module.State.SPAWN, EnemyBase.APPEAR_TIME)
 
 
 static func problems() -> PackedStringArray:
