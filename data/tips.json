@@ -6,7 +6,7 @@
   "entries": [
     {"id": "alvo", "text": "Toque numa criatura para fazer dela o seu alvo."},
     {"id": "esquiva", "text": "A esquiva vai para onde você anda ou, parado, olha."},
-    {"id": "flash_negro", "text": "Solte a carga quando o anel ficar preto: Flash Negro!"},
+    {"id": "flash_negro", "text": "No nível 20, Vó Mulesta ensina um tapa daqueles na praça."},
     {"id": "coronhada", "text": "Sem Alcoolismo, a arma vira porrete. Ative um selo."},
     {"id": "visao", "text": "Árvores e paredes tapam a visão das criaturas. Use isso."},
     {"id": "coleta", "text": "Os arredores têm todos os ingredientes da alquimia.", "in": ["salao", "vila", "arredores"]},

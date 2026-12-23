@@ -682,7 +682,7 @@ func _pick_target(pid: String) -> Dictionary:
 
 
 ## Sem alvo ao alcance, o golpe sai para onde o jogador olha. `level` é a força
-## de um golpe carregado, e `flash`, o Flash Negro.
+## de um golpe carregado, e `flash`, o Tapa da Mulesta.
 func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> void:
 	var p: Dictionary = _players[pid]
 	var w := _striking_weapon(pid)
@@ -895,7 +895,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
 	if hit.get("finish", false):
-		amount = maxi(amount, int(e.hp))  # golpe final do Flash Negro
+		amount = maxi(amount, int(e.hp))  # golpe final do Tapa da Mulesta
 	_apply_enemy_hit(e, pid, hit, amount)
 
 

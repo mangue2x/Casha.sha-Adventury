@@ -928,6 +928,7 @@
         "reputation": 2
       },
       "memory": "O dia em que a música de Betinho estreou, quarenta anos depois, com o final que Nair escolheu."
-    }
+    },
+    {"id": "tapa_mulesta", "name": "O Tapa da Mulesta", "type": "secundaria", "giver": "vo_mulesta", "min_level": 20, "steps": [{"id": "treino", "kind": "treinar", "target": "boneco_treino", "amount": 3, "text": "Solte a Carga no boneco da praça quando o anel ficar preto."}], "rewards": {"xp": 100, "items": {}, "reputation": 2}, "memory": "Aprendi o Tapa da Mulesta com a Vó Mulesta. O boneco da praça nunca mais foi o mesmo."}
   ]
 }

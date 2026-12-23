@@ -52,7 +52,9 @@ const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], 
 	"horta": [4, 0], "boneco_treino": [2, 0], "pesca/plantas_lago": [4, 0]}
 ## Fumaça das chaminés, a partir do canto superior esquerdo da construção.
 const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
-const DUMMY_RANGE := 26.0
+const DUMMY_RANGE := WeaponMoves.DUMMY_RANGE
+## Missões que se anunciam quando o nível delas chega.
+const LESSONS := {"tapa_mulesta": "Nível 20! Fale com Vó Mulesta, na praça."}
 const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
 const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
@@ -168,6 +170,7 @@ var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
 var _synergies: Array = []  # avisos de sinergia esperando a vez
 var _synergy: SynergyPopup
+var _told_lessons: Array = []  # lições já anunciadas nesta sessão
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
 var _tour: RegionTour = null
@@ -541,6 +544,7 @@ func _process(delta: float) -> void:
 	_watch_proposal()
 	_watch_result()
 	_watch_synergies()
+	_watch_lessons()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -1080,8 +1084,16 @@ func _pose(view: PlayerView) -> void:
 		view.offset = PlayerView.OFFSET + Vector2(0, -float(spot.get("seat", 8)))
 
 
+func _can_practice() -> bool:
+	var w: Dictionary = _combat.weapon(_pid)
+	return WeaponMoves.in_lesson(_pid) and WeaponMoves.can_charge(w) and w.kind == "corpo"
+
+
 ## O boneco balança e mostra quanto a arma da mão tira, com todos os bônus.
 func _hit_dummy(dummy: Sprite2D) -> void:
+	if WeaponMoves.in_lesson(_pid):
+		toast("Segure a Carga e solte quando o anel ficar preto." if _can_practice() else "Vó Mulesta só aceita arma de corpo a corpo. Os punhos servem.", 3.0)
+		return
 	_dummies[dummy] = 0.35
 	var w: Dictionary = _combat.weapon(_pid)
 	var haste: float = _combat.mastery_pct(_pid, w.category) + _combat.classes.mod(_pid, "haste_pct", w)
@@ -1203,6 +1215,17 @@ func _watch_synergies() -> void:
 	_synergy = SynergyPopup.create(fact.id, fact.fresh)
 	_synergy.position = Vector2(roundf((_hud.get_viewport().get_visible_rect().size.x - SynergyPopup.SIZE.x) / 2.0) - 24, _hud.get_viewport().get_visible_rect().size.y - 94)
 	_hud.add_child(_synergy)
+
+
+## Chegou o nível de uma lição que o jogador ainda não começou.
+func _watch_lessons() -> void:
+	if _is_busy() or _toast_left > 0.0 or not ModuleRegistry.get_module("character").has_character(_pid):
+		return
+	for id: String in LESSONS:
+		if id not in _told_lessons and not _quests.has_started(_pid, id) and _quests.is_open(_pid, DataRegistry.get_def("quests", id)):
+			_told_lessons.append(id)
+			toast(LESSONS[id], 4.0)
+			return
 
 
 ## O chefe caiu: cada um vê o próprio resultado.
@@ -2353,6 +2376,11 @@ func _animate_village(delta: float) -> void:
 		var call := "chamar" if fmod(_time, DRIVER_CALL) < 1.6 else "idle_down"
 		if _driver.animation != call:
 			_driver.play(call)
+	for fact: Dictionary in _combat.events:
+		if fact.type == "practice":
+			for dummy: Sprite2D in _dummies:
+				if fact.pos.distance_to(dummy.position + Vector2(8, -8)) < 4.0:
+					_dummies[dummy] = 0.35
 	for dummy: Sprite2D in _dummies:
 		_dummies[dummy] = maxf(0.0, _dummies[dummy] - delta)
 		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0
@@ -2718,7 +2746,8 @@ func _draw_wear(w: Dictionary) -> void:
 ## O botão da carga fica na primeira vaga ao lado dos outros e some quando não serve:
 ## na vila, com arma que não carrega ou no modo em que segurar Atacar já carrega.
 func _place_charge() -> void:
-	_charge_pad.visible = Settings.value("attack_mode") == 0 and _world.map.area != "vila" and WeaponMoves.can_charge(_combat.weapon(_pid))
+	_charge_pad.visible = Settings.value("attack_mode") == 0 and WeaponMoves.can_charge(_combat.weapon(_pid)) \
+		and (_world.map.area != "vila" or (_can_practice() and WeaponMoves.dummy_near(_world.map, _world.actor(_pid).position) != Vector2.INF))
 	var spot := Vector2(229, 168) if not _skill.visible else (Vector2(236, 88) if not _tech.visible else Vector2(309, 128))
 	if _pads[-1][1] != spot:
 		_pads[-1][1] = spot

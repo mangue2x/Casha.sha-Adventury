@@ -1,6 +1,6 @@
 class_name BlackFlash
 extends Node2D
-## Módulo 09 — Flash Negro: raios pretos de borda vermelha que estalam no ponto
+## Módulo 09 — Tapa da Mulesta: raios pretos de borda vermelha que estalam no ponto
 ## do impacto e somem. A versão parada, `cling`, envolve a criatura enfraquecida.
 
 const RED := Color("ff2238")
