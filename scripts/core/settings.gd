@@ -42,6 +42,7 @@ const OPTIONS := {
 	"slow_motion": [true, SWITCH],
 	"damage_numbers": [true, SWITCH],
 	"flashes": [true, SWITCH],
+	"ritual_anim": [0, [0, 1, 2]],  # cerimônia do ritual: completa, reduzida, instantânea
 }
 const BUSES := {"music_volume": "Musica", "sfx_volume": "Efeitos", "ambient_volume": "Ambiente"}
 const SAVE_WAIT := 0.4  # segundos sem mudança antes de gravar

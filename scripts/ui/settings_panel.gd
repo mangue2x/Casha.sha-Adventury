@@ -26,6 +26,7 @@ const TABS := {
 		["lights", "Iluminação", ON_OFF],
 		["fps_limit", "Quadros por segundo", ["30", "60", "Sem limite"]],
 		["screen_shake", "Tremor da câmera", ON_OFF],
+		["ritual_anim", "Animação do ritual", ["Completa", "Reduzida", "Instantânea"]],
 	],
 	"Controles": [
 		["button_size", "Tamanho dos botões", PERCENTS],

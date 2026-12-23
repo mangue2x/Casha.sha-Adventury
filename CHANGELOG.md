@@ -2,6 +2,29 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.259.0 — Novo Ritual da Casha
+
+- O ritual virou uma cerimônia de cerca de 6 segundos: o personagem entra na plataforma de pedra, as runas e as chamas acendem, os brasões passam cada vez mais devagar e a família aparece com a cor, o som e os efeitos da raridade dela.
+- Cada uma das 20 famílias tem brasão próprio, em três tamanhos, e uma frase de apresentação.
+- Chances novas:
+
+  | Raridade | Famílias | Cada uma | Total |
+  |---|---|---|---|
+  | Comum | 10 | 4,5% | 45% |
+  | Rara | 5 | 6% | 30% |
+  | Épica | 3 | 6% | 18% |
+  | Lendária | 2 | 3,5% | 7% |
+
+- O botão Chances mostra essa tabela antes do ritual. O ritual não custa nada, e a família é permanente naquela campanha.
+- A origem aparece item por item e termina numa ficha de registro da guilda, com Ver detalhes, Compartilhar ficha e Começar aventura. Compartilhar guarda uma imagem PNG no aparelho e não envia nada para ninguém.
+- Botão Pular durante a cerimônia e opção "Animação do ritual" em Configurações, Gráficos: Completa, Reduzida ou Instantânea.
+- O resultado é sorteado e salvo antes da animação. Pular, minimizar ou fechar o jogo não muda nem repete o sorteio: ao voltar, a mesma família aparece.
+- Personagens que já existem não mudam. As chances antigas ficam em `data/ritual_tables.json`, e cada personagem novo guarda a tabela com que nasceu.
+- Em grupo, o anfitrião sorteia e salva, como antes.
+- `PROTOCOL_VERSION` 100: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_ritual.gd` (100 mil sorteios conferidos por estatística) e `test_ceremony.gd`. Fotos: `tests/captura_ritual.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos. No iPhone, a imagem fica no app Arquivos, na pasta do jogo, que agora aparece lá junto com as campanhas salvas.
+
 ## v0.258.0 — Escolha de caminhos e barra do chefe nova
 
 - Na escada, vocês escolhem como será o andar seguinte:

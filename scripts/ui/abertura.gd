@@ -63,6 +63,8 @@ var moving := false
 var ui := CanvasLayer.new()
 var root := Control.new()
 var popup: Control
+var ceremony: RitualCeremony
+var record: RitualRecord  # ficha no fim do ritual
 var panel: Control  # configurações ou pergunta, por cima do título
 var menu: GameMenu
 var hint: Label
@@ -80,6 +82,7 @@ static var _again := false  # tentando voltar a uma partida que caiu
 var _lineage := ""  # personagem marcado na tela do ritual
 var _look := {}  # aparência em montagem do Personalizável
 var _casual := {}  # roupa casual escolhida no ritual, ou {}
+var _asking := false  # o ritual foi pedido e a resposta ainda não chegou
 var _name := ""  # nome digitado antes de montar a aparência
 
 
@@ -106,7 +109,7 @@ func _ready() -> void:
 		GameSession.set_mode(GameSession.Mode.SOLO)
 	_network.changed.connect(_on_network_changed)
 	if _character().has_character(GameSession.local_player_id):
-		enter_lobby()  # voltando da exploração
+		resume()  # voltando da exploração
 	elif _network.message != "":
 		show_network()  # a conexão caiu durante a exploração
 	else:
@@ -146,6 +149,8 @@ func clear_ui() -> void:
 	if menu != null:
 		menu.dismiss()
 	popup = null
+	ceremony = null
+	record = null
 	hint = null
 	room = null
 	if controls != null:
@@ -314,7 +319,7 @@ func _host_room(campaign_id: String) -> void:
 	if not _save().open_campaign(campaign_id).ok:
 		show_campaigns("Não foi possível abrir esta campanha.")
 	elif _network.host() == OK:
-		enter_lobby()
+		resume()
 	else:
 		var reason: String = _network.message
 		_save().close_campaign()
@@ -346,7 +351,7 @@ func _show_network_news() -> void:
 	if _network.state == _network.State.ONLINE:
 		_again = false
 		if _character().has_character(GameSession.local_player_id):
-			enter_lobby()
+			resume()
 		else:
 			show_ritual()
 	elif _network.state == _network.State.OFF and _network.message != "" and is_inside_tree():
@@ -486,14 +491,44 @@ func _open_campaign(campaign_id: String) -> void:
 	if not r.ok:
 		show_campaigns("Não foi possível abrir esta campanha.")
 	elif _character().has_character(GameSession.local_player_id):
-		enter_lobby()
+		resume()
 	else:
 		show_ritual()
 
 
+## Quem já tem personagem vai para o salão. Se o jogo fechou durante a
+## cerimônia, volta para a ficha, com o resultado que já estava gravado.
+func resume() -> void:
+	if _character().ritual_pending(GameSession.local_player_id):
+		show_origin()
+	else:
+		enter_lobby()
+
+
+## Pede o ritual ao anfitrião uma vez só: toques repetidos esperam a resposta.
+func _perform_ritual(payload: Dictionary, refused := Callable()) -> void:
+	if _asking:
+		return
+	_asking = true
+	GameSession.request("character.perform_ritual", payload.merged({"ceremony": true}), func(r: Dictionary) -> void:
+		_asking = false
+		if r.ok:
+			if payload.has("look") and not _casual.is_empty():
+				GameSession.request("character.set_casual", {"look": _casual}, func(_r: Dictionary) -> void: _save().checkpoint())
+			_name = ""
+			_look = {}
+			_casual = {}
+			show_ceremony()
+		elif refused.is_valid():
+			refused.call())
+
+
 func show_ritual() -> void:
+	_asking = false
 	open_page("Ritual da Casha")
-	center(caption("Escolha quem você é. A casha sorteia o resto.", Vector2(0, 58)))
+	center(caption("Escolha quem você é. A casha sorteia o resto.", Vector2(0, 55)))
+	center(caption("A família sorteada é permanente nesta campanha.", Vector2(0, 73), 8))
+	button("Chances", Vector2(520, 14), Vector2(108, 34), show_odds.bind(show_ritual))
 	var details := paragraph("", Vector2(60, 164), Vector2(520, 20))
 	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var numbers := paragraph("", Vector2(60, 184), Vector2(520, 46))
@@ -533,16 +568,23 @@ func show_ritual() -> void:
 			_name = field.text
 			show_look()
 			return
-		GameSession.request("character.perform_ritual", {"name": field.text, "lineage": "" if _lineage == CUSTOM else _lineage}, func(r: Dictionary) -> void:
-			if r.ok:
-				_name = ""
-				show_origin()
-			else:
-				warning.text = "Use um nome de %d a %d letras." % [Ritual.NAME_MIN, Ritual.NAME_MAX])
+		_perform_ritual({"name": field.text, "lineage": "" if _lineage == CUSTOM else _lineage}, func() -> void:
+			warning.text = "Use um nome de %d a %d letras." % [Ritual.NAME_MIN, Ritual.NAME_MAX])
 	field.text_submitted.connect(func(_text: String) -> void: perform.call())
 	button("Voltar", Vector2(100, 284), Vector2(120, 36), show_title)
 	button("Iniciar ritual", Vector2(340, 284), Vector2(200, 36), perform)
 	field.grab_focus()
+
+
+## As probabilidades do ritual, por cima da página, que volta como estava.
+func show_odds(back: Callable) -> void:
+	for child in root.get_children():
+		if child is LineEdit:
+			_name = child.text
+	clear_ui()
+	panel = RitualOdds.new()
+	(panel as RitualOdds).closed.connect(back)
+	ui.add_child(panel)
 
 
 func _card(i: int, text: String) -> Button:
@@ -559,6 +601,7 @@ func show_look() -> void:
 	if _look.is_empty():
 		_random_look()
 	open_page("Sua aparência")
+	button("Chances", Vector2(520, 14), Vector2(108, 34), show_odds.bind(show_look))
 	_portrait(Vector2(64, 82), root, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin,
 		"casual": _casual}, 144)
 	button("Casual", Vector2(64, 240), Vector2(144, 36), _open_casual)
@@ -576,15 +619,7 @@ func show_look() -> void:
 	button("Sortear", Vector2(212, 292), Vector2(130, 36), func() -> void:
 		_random_look()
 		show_look())
-	button("Iniciar ritual", Vector2(370, 292), Vector2(200, 36), func() -> void:
-		GameSession.request("character.perform_ritual", {"name": _name, "look": _look}, func(r: Dictionary) -> void:
-			if r.ok:
-				if not _casual.is_empty():
-					GameSession.request("character.set_casual", {"look": _casual}, func(_r: Dictionary) -> void: _save().checkpoint())
-				_name = ""
-				_look = {}
-				_casual = {}
-				show_origin()))
+	button("Iniciar ritual", Vector2(370, 292), Vector2(200, 36), func() -> void: _perform_ritual({"name": _name, "look": _look}))
 
 
 ## A fonte do jogo não tem os sinais de menor e maior: a seta é um ícone.
@@ -642,14 +677,32 @@ func show_casual() -> void:
 	popup.add_child(atelier)
 
 
-func show_origin() -> void:
-	var d: Dictionary = _sheet().identity
-	open_page(d.name)
-	_portrait(Vector2(60, 76), root, d)
-	_crest(Vector2(532, 76), root)
-	paragraph(SheetPanel.origin_text(d), Vector2(180, 72), Vector2(410, 90))
-	paragraph(_sheet().journal.biography, Vector2(60, 168), Vector2(530, 134))
-	button("Entrar no salão", Vector2(210, 304), Vector2(220, 36), enter_lobby).grab_focus()
+## A cerimônia mostra o resultado que já está gravado; na opção Instantânea, vai
+## direto para a ficha.
+func show_ceremony() -> void:
+	if int(Settings.value("ritual_anim")) == RitualCeremony.INSTANT:
+		show_origin()
+		return
+	_bare_page()
+	ceremony = RitualCeremony.create(_sheet().identity)
+	ceremony.finished.connect(show_origin.bind(true))
+	root.add_child(ceremony)
+
+
+## A ficha da guilda: a última tela do ritual.
+func show_origin(animated := false) -> void:
+	_bare_page()
+	record = RitualRecord.create(_sheet(), animated)
+	record.started.connect(enter_lobby)
+	root.add_child(record)
+
+
+## Tela inteira sem título, com o fundo de sempre.
+func _bare_page() -> void:
+	lobby = false
+	framed = true
+	clear_ui()
+	queue_redraw()
 
 
 func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96) -> void:
@@ -665,10 +718,10 @@ func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96) 
 ## Brasão da família, em escala 2.
 func _crest(pos: Vector2, parent: Control) -> void:
 	var picture := TextureRect.new()
-	picture.texture = load("res://assets/ui/brasoes/%s.png" % _sheet().identity.family)
+	picture.texture = Crest.of(_sheet().identity.family, 32)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.position = pos
-	picture.size = Vector2(64, 48)
+	picture.size = Vector2(64, 64)
 	parent.add_child(picture)
 
 
@@ -902,6 +955,8 @@ func spend_point(attribute: String) -> void:
 
 
 func enter_lobby() -> void:
+	if _character().ritual_pending(GameSession.local_player_id):
+		GameSession.request("character.finish_ritual", {}, func(_r: Dictionary) -> void: _save().checkpoint())
 	lobby = true
 	framed = false
 	hero = CharacterComposer.base_sheet(_sheet().identity)
@@ -1149,7 +1204,13 @@ func close_popup() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("menu") or event.is_action_pressed("ui_cancel"):
-		if panel is PagePanel:
+		if ceremony != null and not ceremony.at_result():
+			ceremony.skip()
+		elif ceremony != null:
+			show_origin(true)
+		elif record != null and record.close_window():
+			pass
+		elif panel is PagePanel:
 			(panel as PagePanel).close()
 		elif popup:
 			close_popup()
