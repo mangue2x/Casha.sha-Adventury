@@ -19,6 +19,11 @@ static func rules() -> Dictionary:
 	return DataRegistry.get_def("balance", "achados")
 
 
+## Células livres em volta de uma saída. Colher vem antes de sair: com a bolsa
+## cheia, um recurso encostado na saída não deixaria ninguém passar.
+const EXIT_ROOM := 4.0
+
+
 ## Prepara um andar novo. A masmorra da campanha, sem expedição, fica como está.
 func enter(map: VillageMap) -> void:
 	var dungeon := map as DungeonMap
@@ -40,7 +45,7 @@ func _drop_resource(map: DungeonMap, room: Dictionary) -> void:
 		var cell := inner.position + Vector2i(_combat.rng.randi_range(0, inner.size.x - 1), _combat.rng.randi_range(0, inner.size.y - 1))
 		# O centro e o canto de baixo são de fontes, baús e altares.
 		if cell == room.rect.get_center() or cell == room.rect.end - Vector2i(2, 2) or map.features.has(cell) \
-				or cell in map.exits.values() or not map.is_free(cell) or cell.distance_to(map.spawn) < 2.0:
+				or map.exits.values().any(func(e: Vector2i) -> bool: return cell.distance_to(e) < EXIT_ROOM) or not map.is_free(cell) or cell.distance_to(map.spawn) < 2.0:
 			continue
 		var amount: Array = rules().amount
 		map.features[cell] = {"kind": "recurso", "item": _roll_resource(), "used": false, "taken": [],
