@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.241.0 — Madrugada no Bora Bora e A Música que Ela Gostava
+
+- Das 23h às 5h o salão muda. A luz baixa e só fica quem não tem para quem voltar: Ednaldo, Valdir e Betinho na vila natal, Biu e Wellington em Igarasselva. Os outros se despedem, saem pela porta um por vez e voltam de manhã. Quem espera notícia de uma missão sua fica acordado.
+- De madrugada a máquina toca só as músicas mais tristes, e a turma que ficou tem conversas próprias.
+- As janelas mostram a hora e o clima: anoitece, chove, a neblina encosta e o raio clareia. O som da chuva entra mais no salão da mata, que não tem vidro. Os frequentadores comentam a chuva.
+- Missão "A Música que Ela Gostava", com Betinho, depois de "Passagem Só de Ida e Volta": junte quatro folhas de partitura, duas na vila e duas em Igarasselva, e leve ao Mestre Sanfona. Ele só toca com a sanfona inteira.
+- Sexta música do bar, instrumental, composta em `tools/audio/bares.cjs`. Ela entra na máquina de quem terminou a missão; em dupla, o progresso é de cada um.
+- Dados: `late`, `exit`, `bye` e `late_hello` em `patrons.json`, `when` em `patron_chats.json`, `windows`, `open`, `late` e `rain_lines` em `rooms.json`, `late` e `quest` em `music_tracks.json`, e `after` nas testemunhas de `npcs.json`.
+- `PROTOCOL_VERSION` 83: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: cinco em `test_patrons.gd` e dois em `test_sofrencia.gd`; `tests/captura_noite.tscn` tira as fotos.
+- Limitações: falta testar em celular e com dois aparelhos.
+
 ## v0.230.0 — World Alive, etapa 3: relógio e clima
 
 - O mundo tem hora. Um dia dura 24 minutos reais e começa às 07h30: a luz passa pela manhã, pelo entardecer e pela noite, e lanternas e fogueiras brilham mais no escuro.

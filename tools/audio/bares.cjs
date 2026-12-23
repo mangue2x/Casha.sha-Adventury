@@ -1,4 +1,4 @@
-// As cinco músicas do Bora Bora: composição e instrumentos feitos aqui, sem
+// As seis músicas do Bora Bora: composição e instrumentos feitos aqui, sem
 // gravação nem banco de sons de ninguém. Precisa do ffmpeg para gravar em OGG.
 //   node tools/audio/bares.cjs [musica ...]
 //
@@ -101,6 +101,25 @@ const SONGS = {
       },
     },
     form: ["intro", "a", "a:second", "b", "intro", "a", "b:both", "a:second", "intro:fim"],
+  },
+  // A de Betinho para Nair. Toca depois da missão de mesmo nome.
+  musica_dela: {
+    seed: 73, bpm: 78, key: "D", scale: MAJOR, groove: "toada", lead: "sanfona", second: "violao", pad: 0.7,
+    parts: {
+      intro: { chords: "D A7 Bm G/A7", tune: "3:1 4:.5 5:.5 1':2 7:1 6:.5 5:.5 2:2 1:1 3:.5 5:.5 6:2 5:.5 4:.5 3:.5 2:.5 2:1 -:1" },
+      a: {
+        chords: "D Bm G A7 D Bm G/A7 D",
+        tune: "5,:.5 1:.5 2:.5 3:.5 5:1.5 3:.5 2:.5 1:.5 1:2 -:1 6,:.5 1:.5 2:.5 4:.5 6:1.5 4:.5 3:1 2:2 -:1 " +
+          "5,:.5 1:.5 2:.5 3:.5 5:1.5 1':.5 7:.5 6:.5 6:2 -:1 4:.5 6:.5 5:.5 4:.5 3:.5 2:.5 7,:1 1:3 -:1",
+      },
+      b: {
+        chords: "G A7 F#m Bm Em A7 D D7",
+        tune: "1':1.5 7:.5 6:1 4:1 7:1.5 6:.5 5:1 2:1 3:.5 5:.5 7:1 5:2 6:1.5 5:.5 3:1 1:1 " +
+          "2:.5 4:.5 6:1 1':1 6:1 5:1 7:1 2':1 4':1 3':1.5 1':.5 5:1 3:1 7b:1 5:1 1':1 -:1",
+      },
+      fim: { chords: "G A7 D D", tune: "1':1.5 7:.5 6:1 4:1 3:1 2:1 7,:1 2:1 1:4 -:4" },
+    },
+    form: ["intro", "a", "a:second", "b", "a:both", "intro:second", "b:both", "a", "fim:fim"],
   },
 };
 
@@ -311,6 +330,8 @@ function drumsOf(rnd) {
 
 // Batidas de um compasso: instrumento, tempo (0 a 4), força, lado.
 const GROOVES = {
+  toada: [["bumbo", 0, 0.8], ["bumbo", 1.5, 0.5], ["bumbo", 2, 0.6], ["aro", 3, 0.35], ["congao", 1.5, 0.25, -0.3], ["conga", 3.5, 0.25, -0.35],
+    ...[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((t) => ["triangulo", t, t % 1 ? 0.12 : 0.05, 0.4]), ...[1, 3].map((t) => ["maraca", t, 0.25, 0.3])],
   balada: [["bumbo", 0, 0.9], ["bumbo", 1.5, 0.5], ["bumbo", 2, 0.75], ["aro", 1, 0.55], ["aro", 3, 0.6],
     ...[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((t) => ["chimbal", t, t % 1 ? 0.22 : 0.32, 0.3]), ["conga", 2.5, 0.3, -0.35], ["congao", 3.5, 0.32, -0.3]],
   bolero: [["bumbo", 0, 0.75], ["bumbo", 2.5, 0.5], ["aro", 2, 0.4],
@@ -323,6 +344,7 @@ const GROOVES = {
     ...[0.5, 1, 1.5, 2, 2.5, 3, 3.5].map((t) => ["maraca", t, 0.3, t % 1 ? 0.5 : -0.5]), ["congao", 1.5, 0.35, -0.4], ["conga", 3.25, 0.28, 0.35], ["conga", 3.5, 0.33, 0.35]],
 };
 const BASS = {
+  toada: [[0, 0, 1.4], [1.5, 7, 0.45], [2, 0, 0.9], [3, 7, 0.9]],
   balada: [[0, 0, 1.4], [1.5, 0, 0.45], [2, 7, 1.4], [3.5, 7, 0.4]],
   bolero: [[0, 0, 1.4], [2, 7, 0.9], [3, 12, 0.9]],
   brega: [[0, 0, 0.9], [1.5, 0, 0.4], [2, 7, 0.9], [3, 12, 0.45], [3.5, 7, 0.4]],

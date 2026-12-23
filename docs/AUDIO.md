@@ -53,7 +53,8 @@ outra. No salão a música vem inteira, no balcão um pouco abafada, e na rua s�
 grave atravessa a parede, a até 130 pontos da porta. Quem chega ao mapa já perto
 do bar ouve a música do lugar até andar para a porta, ou se afastar e voltar. Luta por perto cala o bar, e
 conversar com um frequentador abaixa a música. A máquina do salão passa para a
-próxima. Cada aparelho escolhe a sua.
+próxima. Cada aparelho escolhe a sua. Das 23h às 5h só tocam as marcadas com `late`, e a
+que tem `quest` só toca para quem terminou aquela missão.
 
 ### Ambiente
 
@@ -78,7 +79,7 @@ entra com o clima (docs/design/RELOGIO_E_CLIMA.md); a mudança de lugar leva 1,5
 | `musica/brega.ogg` | Cantaroladas de um bebo, brega | O mesmo pacote |
 | `musica/rock.ogg` | Punho de Aço | O mesmo pacote |
 | `musica/baque.ogg` | Baque da Fera | O mesmo pacote |
-| `musica/bares/*.ogg` | As cinco músicas do Bora Bora | Compostas e sintetizadas por `tools/audio/bares.cjs` |
+| `musica/bares/*.ogg` | As seis músicas do Bora Bora | Compostas e sintetizadas por `tools/audio/bares.cjs` |
 
 As músicas do Bora Bora não usam gravação, melodia nem banco de sons de terceiros:
 corda, sanfona, sax, órgão e percussão são calculados no próprio arquivo.

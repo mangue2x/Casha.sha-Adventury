@@ -3517,7 +3517,187 @@
             }
           ],
           "mood": "suspirando"
+        },
+        "missao_nova": {
+          "text": "Antes de aposentado eu fui músico. Fiz uma música para Nair, a moça da janela. Guardei tão bem guardada que o vento achou primeiro. Tu junta as folhas pra mim?",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "Eu junto essas folhas.",
+              "goto": "partitura_aceita",
+              "quest": "aceitar"
+            },
+            {
+              "text": "O que o povo anda dizendo?",
+              "goto": "novidade",
+              "rumor": true,
+              "else": "sem_novidade"
+            },
+            {
+              "text": "Agora não.",
+              "goto": ""
+            }
+          ]
+        },
+        "partitura_aceita": {
+          "text": "São quatro. Duas ficaram por esta vila, duas foram de ônibus. Papel também cansa de esperar.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Deixe comigo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_partitura_vila": {
+          "text": "Eu ensaiava andando. Uma folha caiu perto da casa dos companheiros. A outra, na rua de baixo, onde eu tomava coragem.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Vou procurar.",
+              "goto": ""
+            },
+            {
+              "text": "O que o povo anda dizendo?",
+              "goto": "novidade",
+              "rumor": true,
+              "else": "sem_novidade"
+            }
+          ]
+        },
+        "missao_partitura_mata": {
+          "text": "As outras duas estão em Igarasselva. Nair se mudou pra lá, e eu fui atrás. Cheguei até a feira. Depois eu voltei.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Por que voltou?",
+              "goto": "partitura_medo"
+            },
+            {
+              "text": "Eu vou até lá.",
+              "goto": ""
+            }
+          ]
+        },
+        "partitura_medo": {
+          "text": "O final não estava bom. Eu queria tocar só quando ficasse perfeito. Tu já viu alguma coisa ficar perfeita?",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Ainda não.",
+              "goto": ""
+            },
+            {
+              "text": "Já, um cuscuz.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "missao_partitura_sanfona": {
+          "text": "Tu achou as quatro? Não me mostre. Leve para o Mestre Sanfona, na praça. Se a sanfona dele estiver inteira, ele toca o que está escrito, e não o que eu lembro.",
+          "mood": "limpando",
+          "options": [
+            {
+              "text": "Eu levo.",
+              "goto": ""
+            }
+          ]
+        },
+        "missao_partitura_volta": {
+          "text": "Eu ouvi daqui. Ele tocou o final errado. Tocou o primeiro, que eu risquei quarenta vezes.",
+          "mood": "chorando",
+          "options": [
+            {
+              "text": "Tem um bilhete na última folha.",
+              "goto": "partitura_bilhete"
+            },
+            {
+              "text": "Foi Nair quem escolheu.",
+              "goto": "partitura_bilhete"
+            }
+          ]
+        },
+        "partitura_bilhete": {
+          "text": "A letra é dela... \"Betinho, pare de mudar o final. Eu escuto da janela desde a primeira.\" Ela escutava, {nome}. Esse tempo todo.",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "Ela gostava da música.",
+              "goto": "partitura_fim",
+              "quest": "concluir",
+              "reputation": 1
+            },
+            {
+              "text": "E o senhor nunca tocou pra ela?",
+              "goto": "partitura_tocou"
+            }
+          ]
+        },
+        "partitura_tocou": {
+          "text": "Toquei todo dia, então. Só não fui avisado.",
+          "mood": "limpando",
+          "options": [
+            {
+              "text": "Ela gostava da música.",
+              "goto": "partitura_fim",
+              "quest": "concluir",
+              "reputation": 1
+            }
+          ]
+        },
+        "partitura_fim": {
+          "text": "Mestre Sanfona gravou na máquina. Escute. Quarenta anos de ensaio, e a estreia é num bar. Está perfeito.",
+          "mood": "balancando",
+          "options": [
+            {
+              "text": "Está mesmo.",
+              "goto": ""
+            }
+          ]
+        },
+        "depois": {
+          "text": "{nome}! Quando ela toca, eu olho pra janela. O tempo passou hoje de novo. Dessa vez ele acenou.",
+          "mood": "balancando",
+          "options": [
+            {
+              "text": "O que o povo anda dizendo?",
+              "goto": "novidade",
+              "rumor": true,
+              "else": "sem_novidade"
+            },
+            {
+              "text": "Notícia de Nair?",
+              "goto": "partitura_nair"
+            },
+            {
+              "text": "Me dê um conselho.",
+              "goto": "vence"
+            },
+            {
+              "text": "Bonita música, mestre.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "partitura_nair": {
+          "text": "Mandei a gravação pelo ônibus. Ela respondeu: \"o final ficou bom\". Eu nem mexi.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Que notícia boa.",
+              "goto": ""
+            },
+            {
+              "text": "Me dê um conselho.",
+              "goto": "vence"
+            }
+          ]
         }
+      },
+      "after": {
+        "musica_dela": "depois"
       }
     },
     {
@@ -3726,7 +3906,7 @@
     {"id": "dona_iraci", "name": "Dona Iraci", "race": "humano", "appearance": {"skin": "humano_escuro", "hair": "careca", "hair_color": "branco", "cloth": "marrom", "outfit": "colete"}, "start": "ola", "return": "volta", "nodes": {"ola": {"text": "Sou raizeira. Tenho folha pra febre, casca pra tosse e garrafada pra dor de cotovelo. Adivinhe qual acaba primeiro.", "mood": "conversando", "options": [{"text": "A da dor de cotovelo?", "goto": "garrafada"}, {"text": "A senhora já precisou dela?", "goto": "precisou"}, {"text": "Eu tô bem de saúde.", "goto": ""}]}, "garrafada": {"text": "Vendo três por dia, e duas são pra Biu. A receita é simples: hortelã, mel e não ir atrás.", "mood": "rindo", "options": [{"text": "E funciona?", "goto": "funciona"}, {"text": "Qual parte é a mais difícil?", "goto": "dificil"}]}, "funciona": {"text": "A hortelã funciona sempre. O mel, quase sempre.", "mood": "balancando", "options": [{"text": "E não ir atrás?", "goto": "dificil"}, {"text": "Vou guardar a receita.", "goto": "", "reputation": 1}]}, "dificil": {"text": "A terceira. Já vi guerreiro de armadura completa voltar da porta e pedir pra eu trancar ele.", "mood": "apontando", "options": [{"text": "A senhora já precisou?", "goto": "precisou"}, {"text": "E a senhora trancou?", "goto": "trancou"}]}, "trancou": {"text": "Tranquei. Ele saiu pela janela. Aqui não tem vidro.", "mood": "rindo", "options": [{"text": "Bem que eu notei.", "goto": ""}]}, "precisou": {"text": "Meu marido foi buscar lenha faz vinte anos. A lenha chegou. Ele, não.", "mood": "foto", "options": [{"text": "A senhora ainda espera?", "goto": "espera"}, {"text": "Que história triste.", "goto": "", "reputation": 1}]}, "espera": {"text": "Eu? Eu plantei a lenha. Deu uma sombra que ele nunca deu.", "mood": "suspirando", "options": [{"text": "A senhora é forte.", "goto": "", "reputation": 1}, {"text": "Me fale da garrafada.", "goto": "garrafada"}]}, "volta": {"text": "{nome}! Deixe eu ver essa cara. Hum. Dormiu pouco e amou errado. Sente.", "mood": "cumprimentando", "options": [{"text": "Tem garrafada hoje?", "goto": "garrafada"}, {"text": "E a árvore da lenha?", "goto": "espera"}, {"text": "Só passei pra dar um oi.", "goto": ""}]}}},
     {"id": "biu_canoeiro", "name": "Biu Canoeiro", "race": "humano", "appearance": {"skin": "humano_escuro", "hair": "careca", "hair_color": "branco", "cloth": "marrom", "outfit": "colete"}, "start": "ola", "return": "volta", "nodes": {"ola": {"text": "Trinta anos levando gente de uma margem pra outra. No dia que eu quis atravessar, faltou canoa.", "mood": "suspirando", "options": [{"text": "Atravessar pra onde?", "goto": "onde"}, {"text": "E essa canoa aí no meio?", "goto": "canoa"}, {"text": "Força, seu Biu.", "goto": "", "reputation": 1}]}, "onde": {"text": "Pra perto dela. Lucineide. Ela morava do lado de lá, e eu passava por lá quarenta vezes ao dia, com frete.", "mood": "foto", "options": [{"text": "E o senhor falou com ela?", "goto": "falou"}, {"text": "Quarenta vezes!", "goto": "frete"}]}, "frete": {"text": "Quarenta e duas em dia de feira. Meu braço esquerdo é apaixonado e o direito é só cansado.", "mood": "rindo", "options": [{"text": "E o senhor falou com ela?", "goto": "falou"}, {"text": "Vá descansar.", "goto": ""}]}, "falou": {"text": "Falei. Eu disse: cuidado com o degrau. Ela disse: obrigada. Foi o melhor ano da minha vida.", "mood": "limpando", "options": [{"text": "E o que houve depois?", "goto": "depois"}, {"text": "Só isso?", "goto": "so_isso"}]}, "so_isso": {"text": "Tu diz só isso porque nunca ouviu ela dizer obrigada.", "mood": "chorando", "options": [{"text": "Tem razão. Desculpe.", "goto": "", "reputation": 1}, {"text": "E depois?", "goto": "depois"}]}, "depois": {"text": "Ela subiu na canoa com um rapaz e duas malas. Eu remei devagar, visse? Foi a travessia mais longa desse rio.", "mood": "mesa", "options": [{"text": "O senhor é um cavalheiro.", "goto": "", "reputation": 1}, {"text": "E essa canoa aí?", "goto": "canoa"}]}, "canoa": {"text": "Foi nela. Não tive coragem de vender nem de remar. Aí virou mesa, e agora ela segura meu copo.", "mood": "suspirando", "options": [{"text": "Atravessar pra onde?", "goto": "onde"}, {"text": "Bonito, isso.", "goto": "", "reputation": 1}]}, "volta": {"text": "Ô, {nome}. Hoje eu quase fui pro rio. Cheguei até a porta. Amanhã eu chego na lama.", "mood": "cumprimentando", "options": [{"text": "Um passo de cada vez.", "goto": "", "reputation": 1}, {"text": "Me conte da canoa.", "goto": "canoa"}, {"text": "E Lucineide?", "goto": "onde"}]}}},
     {"id": "wellington", "name": "Wellington", "race": "humano", "appearance": {"skin": "humano_escuro", "hair": "careca", "hair_color": "branco", "cloth": "marrom", "outfit": "colete"}, "start": "ola", "return": "volta", "nodes": {"ola": {"text": "Me mandaram pra essa mata consertar um código antigo. Era pra ser uma semana. Aí o terminal me deu bom dia.", "mood": "conversando", "options": [{"text": "Bom dia?", "goto": "bom_dia"}, {"text": "E o conserto?", "goto": "conserto"}, {"text": "Vou deixar vocês a sós.", "goto": ""}]}, "bom_dia": {"text": "Com meu nome e tudo! Ninguém no escritório sabia meu nome. Me chamavam de o rapaz do cabo.", "mood": "rindo", "options": [{"text": "Wellington, é um programa.", "goto": "programa"}, {"text": "Que coisa boa.", "goto": "", "reputation": 1}]}, "programa": {"text": "Eu sei. Fui eu que li o código. Tem uma linha que diz: se for Wellington, dê bom dia. Quem escreveu isso, {nome}?", "mood": "apontando", "options": [{"text": "Tu mesmo?", "goto": "tu_mesmo"}, {"text": "Que mistério.", "goto": "misterio"}]}, "tu_mesmo": {"text": "...Eu escrevo comentário em tudo que faço. E ali não tinha comentário. Mas a letra era parecida.", "mood": "suspirando", "options": [{"text": "Letra? No computador?", "goto": "letra"}, {"text": "Se cuide, visse?", "goto": "", "reputation": 1}]}, "letra": {"text": "Quem ama reconhece até a fonte.", "mood": "chorando", "options": [{"text": "Tá certo.", "goto": ""}, {"text": "E o conserto?", "goto": "conserto"}]}, "misterio": {"text": "Pergunto toda noite. Ela responde: CONTINUAR? E eu nunca sei se é uma pergunta ou um pedido.", "mood": "mesa", "options": [{"text": "Responda que sim.", "goto": "sim", "reputation": 1}, {"text": "Desligue isso, homem.", "goto": "desligue", "reputation": -1}]}, "sim": {"text": "E se ela continuar sem mim? Não. Deixe o cursor piscando. Enquanto pisca, tem esperança.", "mood": "suspirando", "options": [{"text": "Eu entendo.", "goto": ""}]}, "desligue": {"text": "Tu desligaria tua mãe? Pois então!", "mood": "apontando", "options": [{"text": "Desculpe.", "goto": ""}, {"text": "E o conserto?", "goto": "conserto"}]}, "conserto": {"text": "Consertei no segundo dia. Não contei a ninguém, senão me chamam de volta.", "mood": "rindo", "options": [{"text": "Teu segredo tá guardado.", "goto": "", "reputation": 1}, {"text": "E esse bom dia?", "goto": "bom_dia"}]}, "volta": {"text": "{nome}! Hoje ela me deu boa tarde. Boa TARDE. Isso não tava no código.", "mood": "cumprimentando", "options": [{"text": "Tem certeza?", "goto": "programa"}, {"text": "Fico feliz por vocês.", "goto": "", "reputation": 1}, {"text": "E o conserto?", "goto": "conserto"}]}}},
-    {"id": "mestre_sanfona", "name": "Mestre Sanfona", "race": "humano", "appearance": {"skin": "humano_medio", "hair": "curto", "hair_color": "branco", "cloth": "marrom", "outfit": "colete"}, "start": "ola", "return": "volta", "after": {"fole_perdido": "depois"}, "nodes": {"ola": {"text": "Bom dia, meu patrão! Sou o Mestre Sanfona. Sanfona, hoje, só no nome.", "options": [{"text": "O que aconteceu com ela?", "goto": "caixa", "reputation": 1}, {"text": "Mestre de quê, então?", "goto": "mestre"}, {"text": "Bom dia. Até mais.", "goto": ""}]}, "caixa": {"text": "Abri a caixa de manhã e o fole tinha sumido. Ficaram as teclas, os botões e a minha vergonha.", "options": [{"text": "A gente dá um jeito.", "goto": "", "reputation": 1}, {"text": "E dá para tocar sem ele?", "goto": "sem_fole"}]}, "sem_fole": {"text": "Dá. O som é igualzinho ao de um velho apertando botão.", "options": [{"text": "Entendi. Até mais.", "goto": ""}]}, "mestre": {"text": "De esperar. Zé e Chico já tocaram três músicas inteiras, e eu só balancei a cabeça no tempo certo.", "options": [{"text": "O que aconteceu com a sanfona?", "goto": "caixa"}, {"text": "Até mais.", "goto": ""}]}, "volta": {"text": "Escute esses dois, {nome}. Sem mim é forró pela metade. A metade que faz barulho.", "options": [{"text": "O que aconteceu com a sanfona?", "goto": "caixa"}, {"text": "Até mais.", "goto": ""}]}, "missao_nova": {"text": "Tu que é de andar, {nome}: meu fole sumiu ontem depois da festa. Zé diz que foi Chico, Chico diz que foi Zé. Pergunta aos dois pra mim?", "options": [{"text": "Eu acho esse fole.", "goto": "aceita", "quest": "aceitar"}, {"text": "Agora não.", "goto": ""}]}, "aceita": {"text": "Vá com jeito. Os dois são meus amigos, e um deles é um péssimo mentiroso. Só não sei qual.", "options": [{"text": "Deixe comigo.", "goto": ""}]}, "missao_fole_versoes": {"text": "Já ouviu os dois? Zé tá na zabumba e Chico tá no triângulo. Se trocarem de lugar, é culpa.", "options": [{"text": "Vou falar com eles.", "goto": ""}]}, "missao_fole_rastro": {"text": "Pena na horta? Ou meu fole criou asa, ou alguém criou coragem. Vá ver, meu patrão.", "options": [{"text": "Já volto.", "goto": ""}]}, "missao_fole_ninho": {"text": "Milho na direção do lago... Fole não come milho. Que eu saiba.", "options": [{"text": "Vou seguir o milho.", "goto": ""}]}, "missao_fole_volta": {"text": "Meu fole! E quentinho... Por que ele tá quentinho?", "options": [{"text": "Uma galinha chocou nele.", "goto": "galinha"}, {"text": "Melhor o senhor sentar.", "goto": "galinha"}]}, "galinha": {"text": "Uma galinha? Vinte anos de estrada, e a única que quis ficar abraçada com ele foi uma galinha.", "options": [{"text": "Ela botou três ovos.", "goto": "ovos"}, {"text": "Ela tem bom gosto.", "goto": "ovos", "reputation": 1}]}, "ovos": {"text": "Pois o primeiro pinto se chama Baião. Agora saia da frente, que eu tô atrasado desde ontem.", "options": [{"text": "Toque, Mestre!", "goto": "fim", "quest": "concluir"}]}, "fim": {"text": "Essa se chama Bom Dia, Meu Patrão. Fiz agora. O patrão é tu.", "options": [{"text": "É uma honra.", "goto": ""}]}, "depois": {"text": "Olhe quem chegou, {nome}! A gente toca das sete da manhã às dez da noite. Se chover, a gente toca a panela, em casa.", "options": [{"text": "E a galinha?", "goto": "baiao"}, {"text": "Bom som!", "goto": ""}]}, "baiao": {"text": "Vem toda tarde. Fica olhando pro fole com uma saudade... Eu toco virado de lado.", "options": [{"text": "Cuide bem dele. Até mais.", "goto": ""}]}}},
+    {"id": "mestre_sanfona", "name": "Mestre Sanfona", "race": "humano", "appearance": {"skin": "humano_medio", "hair": "curto", "hair_color": "branco", "cloth": "marrom", "outfit": "colete"}, "start": "ola", "return": "volta", "after": {"fole_perdido": "depois"}, "nodes": {"ola": {"text": "Bom dia, meu patrão! Sou o Mestre Sanfona. Sanfona, hoje, só no nome.", "options": [{"text": "O que aconteceu com ela?", "goto": "caixa", "reputation": 1}, {"text": "Mestre de quê, então?", "goto": "mestre"}, {"text": "Bom dia. Até mais.", "goto": ""}]}, "caixa": {"text": "Abri a caixa de manhã e o fole tinha sumido. Ficaram as teclas, os botões e a minha vergonha.", "options": [{"text": "A gente dá um jeito.", "goto": "", "reputation": 1}, {"text": "E dá para tocar sem ele?", "goto": "sem_fole"}]}, "sem_fole": {"text": "Dá. O som é igualzinho ao de um velho apertando botão.", "options": [{"text": "Entendi. Até mais.", "goto": ""}]}, "mestre": {"text": "De esperar. Zé e Chico já tocaram três músicas inteiras, e eu só balancei a cabeça no tempo certo.", "options": [{"text": "O que aconteceu com a sanfona?", "goto": "caixa"}, {"text": "Até mais.", "goto": ""}]}, "volta": {"text": "Escute esses dois, {nome}. Sem mim é forró pela metade. A metade que faz barulho.", "options": [{"text": "O que aconteceu com a sanfona?", "goto": "caixa"}, {"text": "Até mais.", "goto": ""}]}, "missao_nova": {"text": "Tu que é de andar, {nome}: meu fole sumiu ontem depois da festa. Zé diz que foi Chico, Chico diz que foi Zé. Pergunta aos dois pra mim?", "options": [{"text": "Eu acho esse fole.", "goto": "aceita", "quest": "aceitar"}, {"text": "Agora não.", "goto": ""}]}, "aceita": {"text": "Vá com jeito. Os dois são meus amigos, e um deles é um péssimo mentiroso. Só não sei qual.", "options": [{"text": "Deixe comigo.", "goto": ""}]}, "missao_fole_versoes": {"text": "Já ouviu os dois? Zé tá na zabumba e Chico tá no triângulo. Se trocarem de lugar, é culpa.", "options": [{"text": "Vou falar com eles.", "goto": ""}]}, "missao_fole_rastro": {"text": "Pena na horta? Ou meu fole criou asa, ou alguém criou coragem. Vá ver, meu patrão.", "options": [{"text": "Já volto.", "goto": ""}]}, "missao_fole_ninho": {"text": "Milho na direção do lago... Fole não come milho. Que eu saiba.", "options": [{"text": "Vou seguir o milho.", "goto": ""}]}, "missao_fole_volta": {"text": "Meu fole! E quentinho... Por que ele tá quentinho?", "options": [{"text": "Uma galinha chocou nele.", "goto": "galinha"}, {"text": "Melhor o senhor sentar.", "goto": "galinha"}]}, "galinha": {"text": "Uma galinha? Vinte anos de estrada, e a única que quis ficar abraçada com ele foi uma galinha.", "options": [{"text": "Ela botou três ovos.", "goto": "ovos"}, {"text": "Ela tem bom gosto.", "goto": "ovos", "reputation": 1}]}, "ovos": {"text": "Pois o primeiro pinto se chama Baião. Agora saia da frente, que eu tô atrasado desde ontem.", "options": [{"text": "Toque, Mestre!", "goto": "fim", "quest": "concluir"}]}, "fim": {"text": "Essa se chama Bom Dia, Meu Patrão. Fiz agora. O patrão é tu.", "options": [{"text": "É uma honra.", "goto": ""}]}, "depois": {"text": "Olhe quem chegou, {nome}! A gente toca das sete da manhã às dez da noite. Se chover, a gente toca a panela, em casa.", "options": [{"text": "E a galinha?", "goto": "baiao"}, {"text": "Bom som!", "goto": ""}]}, "baiao": {"text": "Vem toda tarde. Fica olhando pro fole com uma saudade... Eu toco virado de lado.", "options": [{"text": "Cuide bem dele. Até mais.", "goto": ""}]}, "partitura": {"text": "Isso é letra de Betinho! Ele tocava nesta praça antes de mim. Dizia que faltava só o final. Faz quarenta anos.", "options": [{"text": "Agora estão as quatro folhas.", "goto": "partitura_folhas"}]}, "partitura_folhas": {"text": "Olhe... Aqui ele riscou o final quarenta vezes. E aqui embaixo alguém escreveu, com outra letra, que o primeiro era o certo.", "options": [{"text": "É a letra de Nair.", "goto": "partitura_toca"}, {"text": "Então toque o primeiro.", "goto": "partitura_toca"}]}, "partitura_toca": {"text": "Então é o dela que eu toco. Zé, bem devagar. Chico, faça de conta que está chovendo.", "options": [{"text": "Escutar até o fim.", "goto": "partitura_fim", "clue": "musica_tocada"}]}, "partitura_fim": {"text": "Vixe. Entrou um cisco no fole. Vá dizer a ele que ficou pronta, {nome}. Eu gravo para a máquina do Bora Bora.", "options": [{"text": "Eu digo.", "goto": ""}]}}, "witness": [{"clue": "musica_tocada", "node": "partitura", "after": "fole_perdido"}]},
     {"id": "ze_zabumba", "name": "Zé da Zabumba", "race": "humano", "appearance": {"skin": "humano_escuro", "hair": "careca", "hair_color": "preto", "cloth": "verde", "outfit": "tunica"}, "start": "ola", "return": "volta", "witness": [{"clue": "fole_ze", "node": "versao"}], "after": {"fole_perdido": "depois"}, "nodes": {"ola": {"text": "Tum! Desculpe. É que eu cumprimento assim. Zé da Zabumba, ao seu dispor.", "options": [{"text": "Tum pra você também.", "goto": "tum", "reputation": 1}, {"text": "Até mais, Zé.", "goto": ""}]}, "tum": {"text": "Tu tem ritmo! Um pouco atrasado, mas Chico também tem, e a gente deixa ele tocar.", "options": [{"text": "Até mais, Zé.", "goto": ""}]}, "volta": {"text": "O segredo da zabumba é bater em cima e pedir desculpa embaixo.", "options": [{"text": "Tum!", "goto": "tum"}, {"text": "Até mais, Zé.", "goto": ""}]}, "versao": {"text": "O fole? Foi Chico! Ele vive dizendo que o triângulo merece mais espaço. E eu vi ele perto da horta, ontem à noite.", "options": [{"text": "E você, estava onde?", "goto": "horta"}, {"text": "Vou anotar.", "goto": "", "clue": "fole_ze"}]}, "horta": {"text": "Na horta também. Mas eu tava comendo milho, que é outra coisa. Deixei a caixa da sanfona bem fechada. Quase.", "options": [{"text": "Quase?", "goto": "quase"}]}, "quase": {"text": "Encostada. Aberta. Com milho dentro. Não conte ao Mestre.", "options": [{"text": "Não prometo nada.", "goto": "", "clue": "fole_ze"}]}, "depois": {"text": "Três ovos dentro do fole! E eu achando que o som tava saindo cozido.", "options": [{"text": "E o milho na caixa, Zé?", "goto": "milho"}, {"text": "Até mais, Zé.", "goto": ""}]}, "milho": {"text": "Que milho? Tum! Tum! Não tô ouvindo, a zabumba é muito alta.", "options": [{"text": "Sei. Até mais.", "goto": ""}]}}},
     {"id": "chico_triangulo", "name": "Chico do Triângulo", "race": "humano", "appearance": {"skin": "humano_medio", "hair": "ondulado", "hair_color": "preto", "cloth": "azul", "outfit": "tunica"}, "start": "ola", "return": "volta", "witness": [{"clue": "fole_chico", "node": "versao"}], "after": {"fole_perdido": "depois"}, "nodes": {"ola": {"text": "Tlim. Chico do Triângulo. Dizem que é o instrumento mais fácil. Quem diz nunca segurou um por quatro horas.", "options": [{"text": "Eu acho difícil.", "goto": "dificil", "reputation": 1}, {"text": "Até mais, Chico.", "goto": ""}]}, "dificil": {"text": "Obrigado! São três lados, e eu só posso bater em dois. O terceiro é reserva.", "options": [{"text": "Até mais, Chico.", "goto": ""}]}, "volta": {"text": "Tlim, tlim. Isso foi um oi e um tudo bem.", "options": [{"text": "Tlim.", "goto": "dificil"}, {"text": "Até mais, Chico.", "goto": ""}]}, "versao": {"text": "Foi Zé! Ele disse que sanfona tampa o som da zabumba. Nada tampa o som da zabumba. Eu durmo do lado dela.", "options": [{"text": "Você viu alguma coisa?", "goto": "viu"}, {"text": "Vou anotar.", "goto": "", "clue": "fole_chico"}]}, "viu": {"text": "Ver, não vi. Ouvi um cocoricó afinado em sol, lá pros lados da horta. Achei que era Zé ensaiando.", "options": [{"text": "Boa pista, Chico.", "goto": "", "clue": "fole_chico"}]}, "depois": {"text": "Eu falei do cocoricó! Ninguém ouve o triângulo.", "options": [{"text": "Eu ouvi.", "goto": "ouvi", "reputation": 1}, {"text": "Até mais, Chico.", "goto": ""}]}, "ouvi": {"text": "Tlim. Esse foi um obrigado.", "options": [{"text": "Tlim. Até mais.", "goto": ""}]}}}
   ]

@@ -418,10 +418,12 @@ func _by_ending(player_id: String, quest_id: String, npc_id: String, node: Strin
 	return own if DataRegistry.get_def("npcs", npc_id).nodes.has(own) else node
 
 
-## O que alguém tem a dizer sobre a missão de outra pessoa, ou "".
+## O que alguém tem a dizer sobre a missão de outra pessoa, ou "". Com `after`,
+## só depois de resolver o próprio problema.
 func _witness_node(player_id: String, npc: Dictionary) -> String:
 	for w: Dictionary in npc.get("witness", []):
-		if wants(player_id, w.clue) != "":
+		var waits: bool = DataRegistry.has_def("quests", w.get("after", "")) and not is_done(player_id, w.after)
+		if not waits and wants(player_id, w.clue) != "":
 			return w.node
 	return ""
 
