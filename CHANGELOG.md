@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.259.0 — Bolsa mais fácil de usar e botões que respondem
+
+- Bolsa, Álbum: busca pelo nome, ordem por preço, nome ou cargas, e o filtro Só os meus. A busca não revela o nome de rótulo que falta.
+- O que chegou desde a última olhada aparece em verde, com um ponto na aba. A marca vale enquanto o jogo está aberto.
+- Bolsa, Materiais: agora tem páginas. Com mais de 16 materiais, os últimos saíam da tela.
+- A bolsa reabre na aba e na página em que foi fechada.
+- Armas: ordem por chegada, dano ou nível, e uma linha que compara a arma escolhida com a da mão.
+- Vender item raro ou de chefe no mercado pede um segundo toque, como já era na ferraria.
+- Todo botão encolhe de leve e faz um som curto ao toque. Configurações, Geral: Som dos botões, ligado, e Vibrar ao tocar, só no celular e desligado. No Android entra a permissão de vibrar.
+- Itens no chão, baús e fontes não podem mais ser usados através da parede.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: casos novos em `test_alchemy.gd`, `test_arsenal.gd`, `test_menu.gd` e `test_dungeon.gd`.
+- Limitações: falta conferir em celular, inclusive o teclado sobre a busca e a vibração.
+
 ## v0.258.0 — Escolha de caminhos e barra do chefe nova
 
 - Na escada, vocês escolhem como será o andar seguinte:

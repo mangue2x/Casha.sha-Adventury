@@ -481,7 +481,8 @@ func near_feature_cell(player_id: String) -> Vector2i:
 	var best_distance := INF
 	for cell: Vector2i in map.features:
 		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
-		if distance > TALK_RANGE or not is_available(map.features[cell], player_id):
+		if distance > TALK_RANGE or not is_available(map.features[cell], player_id) \
+				or not map.in_reach(VillageMap.cell_of(_actors[player_id].position), cell):
 			continue
 		if map.features[cell].has("instance"):
 			distance += TALK_RANGE  # a arma que a pessoa largou não passa na frente do resto
