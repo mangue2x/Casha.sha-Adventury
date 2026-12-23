@@ -2,14 +2,27 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.194.0 — O Bora Bora de cada região
+## v0.203.0 — O Bora Bora de cada região
 
 - Igarasselva ganha o próprio salão, no Bora Bora da trilha: tábua, palha, três janelas abertas para a mata, rede, ventiladores e uma canoa que virou mesa. Ao fundo, a copa pingando.
 - Três frequentadores novos, só de lá: Dona Iraci, a raizeira; Biu Canoeiro, que remou a própria desilusão; e Wellington, que veio consertar um código antigo e se apaixonou pelo terminal. Cada um tem conversa com o jogador, 16 animações, costumes e passeio, e os três conversam entre si.
 - Nas vilas natais, a janela do salão mostra o lugar: o vulcão em Ardor, a roça em Ludegreens e o mar em Piratobas. Cada uma tem uma lembrança na parede e uma conversa que só se ouve lá.
 - Só um salão vive por vez, o da região em que o grupo está, e o pacote de rede leva só a turma dele.
 - `region` em `data/rooms.json` guarda uma peça para uma região, e `room` em `data/patrons.json` diz o salão de cada um. As próximas regiões entram por esses arquivos.
+- Rede: a lista de criaturas vivas vai com um número curto no lugar do id inteiro. Com muita criatura o pacote passava do limite de vez em quando, e o teste reprovava por sorte.
 - Limitações: Woodlist Old Town, Jangateros e Hellcity ainda não são jogáveis e ficam sem salão. A madrugada, a chuva e a missão 05 esperam o relógio, o clima e o Mestre Sanfona. Não testado em celular.
+
+## v0.200.0 — Cada arma com o seu jeito de bater
+
+- Cada tipo de arma tem uma sequência própria de golpes, que recomeça quando se para de bater. A espada termina numa estocada, a adaga atravessa o inimigo, o martelo esmaga em volta, a lança varre, a foice puxa e o cajado termina numa explosão. O dano por segundo de cada arma continua perto do que era.
+- **Golpe carregado**: segure o botão Carga (L no teclado) e solte. Há três níveis, com anel e som que crescem. Carregar deixa o passo mais lento, conforme o peso da arma, e esquivar cancela.
+- **Esquiva perfeita**: esquivar no instante do golpe deixa o próximo ataque 25% mais forte por até 2 segundos, sem acumular. Cada classe ganha também uma resposta própria, como recuperar escudo ou adiantar a Técnica.
+- Os golpes têm peso: pausa curta na tela, criatura que amassa, faíscas na direção do golpe e som conforme o que foi atingido. As armas improvisadas têm sons e pedaços próprios. A pausa é só do desenho, e a partida em dupla não para.
+- **Configurações > Combate**: atacar segurando ou com um golpe por toque, impacto dos golpes, câmera lenta e números de dano. Em Interface dá para desligar os clarões.
+- Um toque em Atacar um pouco antes da hora agora vale. Golpes seguidos na mesma criatura somam num número só.
+- As sequências ficam em `data/weapon_moves.json` e os sons das armas improvisadas em `data/weapon_feels.json`. `tests/captura_golpes.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 75: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos. Arcos carregam, mas não têm sequência; armas de disparo e totens não têm nenhum dos dois.
 
 ## v0.192.0 — O Sino sem Corda e os interiores
 
@@ -26,11 +39,13 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 70: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
 - Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
 
-## v0.191.1 — Consertos para os instaladores voltarem a sair
+## v0.191.1 — Testes da main de volta
 
-- Quem chega à vila ou à trilha ouve a música do lugar. A do Bora Bora só começa quando a pessoa se aproxima da porta (antes ela tomava o lugar logo na chegada).
-- O anfitrião não manda mais as recargas de poção de quem já saiu, que podiam deixar o pacote de rede grande demais.
-- Testes: o executor espera os testes que levam alguns quadros, e a prova de estabilidade espera a passagem da música antes de contar o que sobrou na memória. Nenhum teste foi retirado.
+- Na chegada à vila, toca primeiro a música do lugar. A do Bora Bora entra quando a pessoa anda até a porta, ou se afasta e volta. Antes, ela tomava o lugar da outra logo na chegada, porque a vila começa ao lado do bar.
+- O anfitrião não manda mais pela rede a recarga dos selos de quem já saiu. Com muita criatura, isso deixava o estado maior que um pacote.
+- O corredor de testes espera os testes que levam alguns quadros. O do balcão do Bora Bora terminava depois da contagem, e o resultado dele não valia.
+- A prova de estabilidade espera a música da masmorra sair da memória antes de contar. Com o computador ocupado, ela reprovava às vezes.
+- `PROTOCOL_VERSION` e o formato do save não mudam.
 
 ## v0.191.0 — As músicas do Bora Bora
 

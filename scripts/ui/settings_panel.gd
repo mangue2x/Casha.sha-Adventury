@@ -31,10 +31,17 @@ const TABS := {
 		["button_height", "Altura", ["0", "1", "2", "3", "4", "5", "6"]],
 		["button_opacity", "Opacidade", PERCENTS],
 	],
+	"Combate": [
+		["attack_mode", "Botão de atacar", ["Segurar repete", "Um por toque"]],
+		["impact", "Impacto dos golpes", ["Desligado", "Leve", "Completo"]],
+		["slow_motion", "Câmera lenta", ON_OFF],
+		["damage_numbers", "Números de dano", ON_OFF],
+	],
 	"Interface": [
 		["compact_hud", "HUD reduzida", ON_OFF],
 		["minimap", "Minimapa", ON_OFF],
 		["toast_size", "Tamanho dos alertas", ["Pequeno", "Médio", "Grande"]],
+		["flashes", "Clarões na tela", ON_OFF],
 	],
 }
 const NOTES := {
@@ -42,10 +49,11 @@ const NOTES := {
 	"Áudio": "Os volumes valem para todos os sons do jogo.",
 	"Gráficos": "Em aparelhos mais simples, 30 quadros por segundo economizam bateria.",
 	"Controles": "Vale para os botões de toque da exploração.",
+	"Combate": "Em Um por toque, segurar o botão carrega o golpe. A câmera lenta só vale para quem joga sozinho.",
 	"Interface": "A HUD reduzida mostra só nome, vida e escudo.",
 }
 const TAB_ICONS := {"Geral": "configuracoes", "Áudio": "master_volume", "Gráficos": "graficos",
-	"Controles": "controles", "Interface": "interface"}
+	"Controles": "controles", "Combate": "impact", "Interface": "interface"}
 ## Só fazem sentido em um tipo de aparelho.
 const DESKTOP_ONLY := ["fullscreen"]
 const MOBILE_ONLY := ["pause_on_leave"]
@@ -65,13 +73,19 @@ func refresh() -> void:
 	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page)
 	var x := 16
 	for id: String in TABS:
-		var wide := id.length() * 12 + 24
+		var wide := id.length() * 12 + 8
 		var b := MenuKit.button("", Rect2(x, 44, wide, 44), show_tab.bind(id), _page, null, id == tab)
-		MenuKit.picture(MenuKit.icon(TAB_ICONS[id]), Rect2(floorf(wide / 2.0) - 8, 5, 16, 16), b)
+		var art := MenuKit.icon(TAB_ICONS[id])
+		if art.get_width() > 16:  # só o miolo, sem a moldura redonda
+			var core := AtlasTexture.new()
+			core.atlas = art
+			core.region = Rect2(6, 6, 12, 12)
+			art = core
+		MenuKit.picture(art, Rect2((Vector2(wide / 2.0, 13) - art.get_size() / 2.0).floor(), art.get_size()), b)
 		MenuKit.text(id, Rect2(0, 21, wide, 20), b, 16, GOLD if id == tab else MenuKit.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if id == tab and is_inside_tree():
 			b.grab_focus()
-		x += wide + 6
+		x += wide + 5
 	_draw_rows()
 
 

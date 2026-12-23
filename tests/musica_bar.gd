@@ -28,7 +28,7 @@ func _ready() -> void:
 	_stand(door + Vector2(0, 230))
 	await _wait(1.5)
 	_check(MusicManager.track == MusicManager.base_track(), "a base toca longe do bar")
-	_stand(door + Vector2(0, 50))
+	_stand(door + Vector2(0, 90))
 	await _wait(1.5)
 	var song := MusicManager.track
 	_check(song in BarMusic.songs(), "a música do bar chega à rua")

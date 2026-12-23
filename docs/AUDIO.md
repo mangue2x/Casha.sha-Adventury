@@ -50,8 +50,8 @@ fica no canal `Musica`; o de efeito, em `Efeitos`.
 
 `BarMusic` toca as faixas marcadas com `bar` em `music_tracks.json`, uma depois da
 outra. No salão a música vem inteira, no balcão um pouco abafada, e na rua só o
-grave atravessa a parede, a até 64 pontos da porta; quem chega ao mapa
-ouve primeiro a música do lugar. Luta por perto cala o bar, e
+grave atravessa a parede, a até 130 pontos da porta. Quem chega ao mapa já perto
+do bar ouve a música do lugar até andar para a porta, ou se afastar e voltar. Luta por perto cala o bar, e
 conversar com um frequentador abaixa a música. A máquina do salão passa para a
 próxima. Cada aparelho escolhe a sua.
 

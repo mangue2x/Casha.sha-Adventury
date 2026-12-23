@@ -221,7 +221,7 @@ func refresh(time: float) -> void:
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
 	# Clarão branco no golpe e, em seguida, um piscar vermelho.
 	var since := time - hurt_at
-	if since < 0.1:
+	if since < 0.1 and Settings.value("flashes"):
 		modulate = Color(4, 4, 4, modulate.a)
 	elif since < 0.5 and int(since * 16.0) % 2 == 0:
 		modulate = Color(2.2, 0.5, 0.5, modulate.a)
@@ -365,6 +365,8 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 		held.flip_h = false
 		held.frame = pose
 		held.rotation = dir.angle()
+		# O disparo empurra a arma para trás por um instante.
+		held.position -= dir * float(WeaponMoves.family(weapon).get("kick", 0.0)) * maxf(0.0, 1.0 - p.get("since_attack", 10.0) / 0.14)
 		# O desenho aponta para a direita; à esquerda ele é virado para não ficar de ponta-cabeça.
 		held.flip_v = dir.x < 0.0
 		held.show_behind_parent = dir.y < -0.5
