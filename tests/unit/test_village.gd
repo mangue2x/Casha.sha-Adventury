@@ -329,3 +329,22 @@ func test_portals_stop_the_player() -> void:
 				_world()._move(_world().actor(pid), Vector2(0, 3))
 			check(_world().actor(pid).position.distance_to(middle) > 16.0, "preso no portal " + id)
 	_world().leave()
+
+
+## A Vó Mulesta e o boneco seguram quem anda, ficam fora das estradas das
+## masmorras, e dá para chegar perto dos dois.
+func test_mulesta_and_her_dummy_leave_the_way_free() -> void:
+	var pid := _enter()
+	var m: VillageMap = _world().map
+	var seen := m.reachable_from(VillageMap.SPAWN_CELL)
+	for cell: Vector2i in [VillageMap.NPC_CELLS.vo_mulesta, Vector2i(25, 19)]:
+		check(not m.paths.has(cell), "no meio da estrada: %s" % cell)
+		check([Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT].any(func(d: Vector2i) -> bool: return seen.has(cell + d)), "ninguém chega em %s" % cell)
+		var middle := VillageMap.center_of(cell)
+		for way: Vector2 in [Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
+			if _world()._fits(middle + way * 27.0):
+				var stop := _walk_into(pid, middle + way * 27.0, middle)
+				check((stop - middle).dot(way) > 3.0, "atravessou %s vindo de %s" % [cell, way])
+	for place: Dictionary in VillageMap.places_of("ardor").filter(func(p: Dictionary) -> bool: return p.kind == "acesso"):
+		check([Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT].any(func(d: Vector2i) -> bool: return seen.has(m.places[place.id] + d)), "sem caminho até " + str(place.id))
+	_world().leave()

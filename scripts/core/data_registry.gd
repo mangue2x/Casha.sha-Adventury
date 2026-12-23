@@ -22,6 +22,7 @@ const REQUIRED_FIELDS := {
 	"specs": ["name", "element", "instructor", "passive", "mods", "technique", "trial"],
 	"blessings": ["name", "tiers"],
 	"perks": ["name", "group", "rarity", "text", "gain", "loss", "mods", "params", "needs"],
+	"synergies": ["name", "perks", "gain", "params"],
 	"powers": ["name", "text", "shout", "duration", "recharge", "mods", "after", "tint", "scale"],
 	"passives": ["name", "text", "mods"],
 	"upgrades": ["name", "category"],

@@ -59,6 +59,23 @@ static func tier(pick: Array) -> Dictionary:
 	return {"text": i.gain if i.loss == "" else "%s %s" % [i.gain, i.loss], "mods": i.mods}
 
 
+## Antes e depois dos limites do jogador `p`, se a escolha mexer neles.
+static func preview(pick: Array, p: Dictionary) -> String:
+	var extra: Dictionary = info(pick).mods
+	var out: PackedStringArray = []
+	if (extra.has("hearts") or extra.has("hearts_mult")) and p.has("max_hp"):
+		var life: int = int(p.max_hp)
+		if extra.has("hearts"):
+			life = maxi(2, life + 2 * int(extra.hearts))
+		if extra.has("hearts_mult"):
+			life = maxi(2, 2 * ceili(life * float(extra.hearts_mult) / 2.0))
+		out.append("Vida: %s para %s" % [CharacterRules.hearts_text(p.max_hp), CharacterRules.hearts_text(life)])
+	if extra.has("shield") and p.has("max_shield"):
+		out.append("Escudo: %s para %s" % [CharacterRules.hearts_text(p.max_shield),
+			CharacterRules.hearts_text(maxi(0, int(p.max_shield) + 2 * int(extra.shield)))])
+	return ". ".join(out)
+
+
 func has(id: String) -> bool:
 	return picks.any(func(pick: Array) -> bool: return pick[0] == id)
 
@@ -95,6 +112,13 @@ func cleared(unit: String) -> void:
 		return
 	_done += 1
 	if _done % int(_rules().every) == 0:
+		_due += 1
+
+
+## Algumas salas guardam um selo lacrado: uma oferta a mais, fora da conta dos
+## andares. Quais são fica em balance.json (bencaos.seal_rooms).
+func found_seal(kind: String) -> void:
+	if kind in _rules().seal_rooms:
 		_due += 1
 
 
@@ -148,11 +172,21 @@ func _open(old: Array = []) -> void:
 			pool = _pool(options + old, RARITIES)
 		if pool.is_empty():
 			pool = _pool(options, RARITIES)
+		# Metade de uma sinergia chama a outra, sem mexer na raridade sorteada.
+		if not options.any(_completes):
+			var pairs := pool.filter(_completes)
+			if not pairs.is_empty() and _combat.rng.randf() * 100.0 < float(_rules().partner_pct):
+				pool = pairs
 		if not pool.is_empty():
 			options.append(pool[_combat.rng.randi_range(0, pool.size() - 1)])
 	if not options.is_empty():
 		offer = {"options": options, "votes": {}, "left": float(_rules().vote_s), "swap": swap_price(),
 			"looks": options.map(func(_o: Array) -> int: return _look_rng.randi())}
+
+
+## true se esta opção fecha uma sinergia com o que o grupo já tem.
+func _completes(option: Array) -> bool:
+	return not Synergies.completed_by(option[0], picks).is_empty()
 
 
 ## O que ainda pode aparecer, sem repetir o tipo na mesma oferta. As perks sem

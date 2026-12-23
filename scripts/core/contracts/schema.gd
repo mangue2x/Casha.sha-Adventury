@@ -6,7 +6,7 @@ extends RefCounted
 ## (ver docs/CONTRACTS.md e scripts/save/save_migrations.gd).
 
 ## Versão do jogo exibida ao jogador e checada no lobby.
-const GAME_VERSION := "0.250.0"
+const GAME_VERSION := "0.251.0"
 ## Versão do formato dos saves (envelope + conteúdo).
 const SAVE_SCHEMA_VERSION := 3
 ## Versão do gerador procedural (Módulo 04). Seeds só reproduzem o mesmo mundo

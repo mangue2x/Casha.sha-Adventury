@@ -14,7 +14,7 @@ const SPAWN_CELL := Vector2i(30, 8)
 const GATE_CELL := Vector2i(5, 10)  # saída para os arredores
 const GATE_TOP := 9                 # acima disso a estrada some na mata
 const NPC_CELLS := {
-	"mestre_expansoes": Vector2i(26, 21),
+	"mestre_expansoes": Vector2i(26, 21), "vo_mulesta": Vector2i(27, 19),
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
 	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),
@@ -228,6 +228,7 @@ func _furnish_village() -> void:
 	_block(Rect2i(29, 20, 3, 2))
 	for cell: Vector2i in [Vector2i(25, 16), Vector2i(35, 16), Vector2i(25, 22), Vector2i(35, 22)]:
 		_solid_prop("lanterna", cell, Vector2i(1, 2))
+	_solid_prop("boneco_treino", Vector2i(25, 18), Vector2i(1, 2))  # o boneco da Vó Mulesta
 	_solid_prop("banco", Vector2i(20, 21), Vector2i(2, 1))
 	# Terminal: placa, banco de espera, lampião e o ônibus na vaga
 	_solid_prop("viagem/rota", Vector2i(21, 23), Vector2i(2, 2))

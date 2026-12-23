@@ -73,6 +73,7 @@ func test_mission_from_square_to_domain() -> void:
 	check(not quests.is_open(pid, DataRegistry.get_def("quests", QUEST)), "linhagem errada")
 	leave()
 	enter()
+	character.sheet(pid).progression.level = 30
 	check(send("quests.talk", {"npc": MASTER}).ok, "conversa")
 	check(send("quests.choose", {"option": 0}).ok, "aceite")
 	check_eq(quests.current_step(pid, QUEST).get("arena"), "cofre_rachado")

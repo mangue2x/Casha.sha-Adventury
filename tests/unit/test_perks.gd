@@ -5,7 +5,7 @@ const NEEDS := ["power", "passive", "lineage", "weapon", "companion", "life", "c
 const FIELDS := ["id", "name", "group", "rarity", "text", "gain", "loss", "mods", "params", "needs", "excludes", "waits", "pending"]
 ## Perks por parte do design, da 2 à 8.
 const GROUPS := {"combate": 12, "movimento": 12, "elementos": 12, "amaldicoadas": 12, "cooperacao": 12, "caoticas": 12, "raciais": 14}
-const WAITING := ["passo_fantasma", "intimidacao"]
+const WAITING := ["intimidacao"]
 
 var _seq := 0
 
@@ -186,13 +186,20 @@ func test_compatibility() -> void:
 	_leave()
 
 
+## A maior linha de sinergia que o cartão desta perk pode mostrar.
+func _pair_line(id: String) -> String:
+	return PerksPage.pair_text(id, DataRegistry.list_defs("perks").filter(func(d: Dictionary) -> bool: return d.id != id).map(
+		func(d: Dictionary) -> Array: return [d.id, d.rarity]), "")
+
+
 ## Todo texto cabe no cartão, e o visual só depende da semente.
 func test_cards_and_elixirs() -> void:
 	var font: Font = PerksPage.FONT
 	var card: Vector2 = (load("res://scripts/ui/village_scene.gd") as GDScript).get_script_constant_map().CARD
 	for d in DataRegistry.list_defs("perks"):
 		var tall := 24.0 + ElixirArt.SIZE.y * 2
-		for line: Array in [[d.name, 16], ["Raridade a definir", 8], [d.text, 8], [d.gain, 8], ["Penalidade: " + d.loss if d.loss != "" else "", 8], ["2 votos", 8]]:
+		for line: Array in [[d.name, 16], ["Raridade a definir", 8], [d.text, 8], [d.gain, 8], ["Penalidade: " + d.loss if d.loss != "" else "", 8],
+				[Blessings.preview([d.id, d.rarity], {"max_hp": 20, "max_shield": 10}), 8], [_pair_line(d.id), 8], ["2 votos", 8]]:
 			if line[0] != "":
 				tall += 5.0 + font.get_multiline_string_size(line[0], HORIZONTAL_ALIGNMENT_CENTER, card.x - 24.0, line[1]).y
 		check(tall <= card.y, "%s passa do cartão: %d" % [d.id, tall])
@@ -422,7 +429,7 @@ func test_things_on_the_ground() -> void:
 func test_projectiles() -> void:
 	var pid := _enter()
 	_take(["ricochete", "tiro_duplo"])
-	check_eq(_perks().bounces(pid), 1)
+	check_eq(_perks().bounces(pid), 2, "um do Ricochete e um da Bala Perdida")
 	var room: Dictionary = _mod("world").map.rooms[0]
 	var bow: Dictionary = DataRegistry.list_defs("weapons").filter(func(w: Dictionary) -> bool: return w.kind == "projetil")[0].duplicate()
 	bow.range = 4000

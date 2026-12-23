@@ -178,7 +178,7 @@ func test_whole_expeditions() -> void:
 				break
 			if number == 2:
 				check_eq(types, [def.subboss])
-			check_eq(picks, floori(number / 2.0), "perks ao fim do andar %d" % number)
+			check_eq(picks, floori(number / 2.0) + number - 1, "perks ao fim do andar %d" % number)  # a conta dos andares e uma por sala de elite
 			var p: Dictionary = combat.player(pid)
 			p.hp = 1.0
 			p.power_rest = 20.0
