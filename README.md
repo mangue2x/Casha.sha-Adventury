@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.210.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.211.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -191,7 +191,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.210.0 são 694 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.211.0 são 702 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

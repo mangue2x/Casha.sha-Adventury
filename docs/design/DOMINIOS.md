@@ -26,6 +26,18 @@ O Mestre fica na célula (26, 21) da praça, e o domínio usa a tecla G. A rede 
 - Espada do Inferno (provisória): no mínimo 4 de dano, ou 1 a mais que a arma que ela substitui.
 - Guardião das Rachaduras: 160 de vida, chifrada, braços e anel em rodízio (tudo provisório).
 
+## Eu Vou Contar Pra Minha Mãe • v0.211.0
+
+**Missão da Criança (Choro, nível 10).** "Vou contar tudo": derrotar três gosmas nos arredores da Vila Inicial e voltar ao Mestre.
+
+- A mãe pula no meio da sala a cada 2 s e solta 12 bolinhas por pulo, até os 58 s. Elas andam devagar, param no chão e ficam lá.
+- Só inimigos gastam as bolinhas. Cada uma tira 2 de vida no nível 10 e 0,1 a mais por nível (provisório). A mesma criatura leva no máximo 5 por segundo.
+- A mãe não barra ninguém e fica transparente quando tem alguém atrás dela.
+- O caminho de cada bolinha sai da sala e do número dela. A rede leva só o relógio e um bit por bolinha, até 44 bytes.
+- `tests/captura_mae.tscn` tira as fotos no jogo.
+
+## Dados das missões
+
 `domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre.
 
 ## Da vila ao fim da expedição
@@ -54,7 +66,7 @@ Pixel art 8-bit, chão, paredes e adereços substituídos visualmente, iluminaç
 Lixão industrial de ferrugem e grafite, guindastes, TVs piscando, líquido radioativo e aura verde. Três robôs de sucata autônomos mais chuva periódica de entulho com dano em área.
 
 ### Criança • Eu Vou Contar Pra Minha Mãe
-Papel e desenhos de giz de cera animados. Mãe gigante e redonda pula a cada 2 s, lançando projéteis lentos em todas as direções. Eles param e acumulam no chão. Apenas inimigos os consomem ao contato, recebendo dano. Limpar ao encerrar.
+Papel e desenhos de giz de cera animados, com a mãe gigante no meio da sala. As regras em vigor estão em "Eu Vou Contar Pra Minha Mãe • v0.211.0".
 
 ### CLT • Salário Mínimo, Esforço Máximo
 Escritório infernal, computadores em chamas, papéis voando, câmeras e relógios presos às 17h59. Sem patrão gigante. Demissão em Massa executa apenas comuns abaixo de 20% de vida. Carimbo DEMITIDO.

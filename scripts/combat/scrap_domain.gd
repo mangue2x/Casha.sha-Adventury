@@ -1,8 +1,9 @@
 extends "res://scripts/combat/territory.gd"
 ## Domínios em jogo: sala, ativação e disputa valem para todos; os efeitos mudam
-## com o personagem. Feijão com Farinha (Mendigo) fica aqui, e Inferno Baiano
-## (Taroba), em inferno.gd. O anfitrião é o único que escolhe alvos e aplica dano.
-const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano"}
+## com o personagem. Feijão com Farinha (Mendigo) fica aqui; Inferno Baiano
+## (Taroba), em inferno.gd; e Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd.
+## O anfitrião é o único que escolhe alvos e aplica dano.
+const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano", "crianca": "Eu Vou Contar\nPra Minha Mãe"}
 const Effects := preload("res://scripts/combat/territory_effects.gd")
 const ROBOT_PERIOD := 1.2
 const RAIN_PERIOD := 4.0
@@ -12,12 +13,14 @@ var bots: Array = []
 var rain: Array = []
 var _next_rain := 0.0
 var inferno: RefCounted
+var mother: RefCounted
 var _combat: GameModule
 
 
 func _init(combat: GameModule) -> void:
 	_combat = combat
 	inferno = preload("res://scripts/combat/inferno.gd").new(combat)
+	mother = preload("res://scripts/combat/mother.gd").new(combat)
 	penalty.connect(_penalty)
 	started.connect(_deploy)
 
@@ -32,6 +35,7 @@ func clear_effects() -> void:
 	bots.clear()
 	rain.clear()
 	inferno.clear()
+	mother.clear()
 	room = Rect2i()
 
 
@@ -136,8 +140,12 @@ func _deploy(pid: String) -> void:
 	bots.clear()
 	rain.clear()
 	inferno.clear()
+	mother.clear()
 	if kind(pid) == "taroba":
 		inferno.deploy(pid, targets(room))
+		return
+	if kind(pid) == "crianca":
+		mother.deploy()
 		return
 	_next_rain = 2.0
 	var pos: Vector2 = _combat._world().actor(pid).position
@@ -166,6 +174,9 @@ func simulate(dt: float) -> void:
 		return
 	if kind(owner) == "taroba":
 		inferno.simulate(dt, owner, live)
+		return
+	if kind(owner) == "crianca":
+		mother.simulate(dt, owner, live, room)
 		return
 	var level := int(players[owner].level)
 	for i in bots.size():
@@ -201,7 +212,7 @@ func simulate(dt: float) -> void:
 func snapshot() -> Dictionary:
 	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
 		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps,
-		"inferno": inferno.snapshot()}.duplicate(true)
+		"inferno": inferno.snapshot(), "mother": mother.snapshot()}.duplicate(true)
 
 
 func apply(data: Dictionary) -> void:
@@ -217,3 +228,4 @@ func apply(data: Dictionary) -> void:
 	round_id = data.get("round_id", 0)
 	taps = data.get("taps", {})
 	inferno.apply(data.get("inferno", {}))
+	mother.apply(data.get("mother", {}))

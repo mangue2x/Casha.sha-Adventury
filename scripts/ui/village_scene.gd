@@ -90,6 +90,7 @@ var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _scrap_view
 var _inferno_view
+var _crayon_view
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
@@ -287,6 +288,9 @@ func finish_stage() -> void:
 	_inferno_view = preload("res://scripts/ui/inferno_view.gd").new()
 	_inferno_view.install(ground, _objects, _combat)
 	_stage.add_child(_inferno_view)
+	_crayon_view = preload("res://scripts/ui/crayon_view.gd").new()
+	_crayon_view.install(ground, _objects, _combat)
+	_stage.add_child(_crayon_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
 	_fishing_view = FishingView.new()
@@ -512,6 +516,7 @@ func _process(delta: float) -> void:
 	_draw_player()
 	_inferno_view.refresh(delta, _world)
 	_inferno_view.pose(_player, _friends)
+	_crayon_view.refresh(delta, _world)
 	_draw_hud()
 	_watch_deal()
 	if _tour_due != "":

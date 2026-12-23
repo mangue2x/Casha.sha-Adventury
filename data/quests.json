@@ -646,6 +646,36 @@
       "memory": "Aprendi Feijão com Farinha com o Mestre das Expansões. Agora três latas lutam por mim."
     },
     {
+      "id": "vou_contar",
+      "name": "Vou contar tudo",
+      "type": "secundaria",
+      "giver": "mestre_expansoes",
+      "min_level": 10,
+      "required_power": "choro",
+      "domain": "crianca",
+      "steps": [
+        {
+          "id": "birra",
+          "where": "arredores",
+          "kind": "derrotar",
+          "target": "slime",
+          "amount": 3,
+          "text": "Derrote 3 gosmas nos arredores da Vila Inicial."
+        },
+        {
+          "id": "bilhete",
+          "kind": "falar",
+          "text": "Volte ao Mestre das Expansões na praça."
+        }
+      ],
+      "rewards": {
+        "xp": 100,
+        "items": {},
+        "reputation": 2
+      },
+      "memory": "Contei tudo pra minha mãe. Agora ela vem quando eu chamo, e ela pula."
+    },
+    {
       "id": "inferno_baiano",
       "name": "O tesouro lacrado",
       "type": "secundaria",
