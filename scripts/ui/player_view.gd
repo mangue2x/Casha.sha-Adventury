@@ -6,6 +6,7 @@ extends AnimatedSprite2D
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const HEXU_INFERNO := "hexu_inferno"  # a forma do Hexu dentro do Inferno Baiano
+const HEXU_UNARMED := "hexu_inferno_sem_espada"
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
@@ -58,7 +59,8 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 		if d.has("form"):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
 			if d.id == "hexu":
-				CharacterSpriteBuilder.add_form(view.sprite_frames, HEXU_INFERNO, {"sheet": "res://assets/characters/formas/%s.png" % HEXU_INFERNO})
+				for variant: String in [HEXU_INFERNO, HEXU_UNARMED]:
+					CharacterSpriteBuilder.add_form(view.sprite_frames, variant, {"sheet": "res://assets/characters/formas/%s.png" % variant})
 		for shape: String in d.get("forms", {}):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, shape, d.forms[shape])
 		if d.has("run"):
@@ -196,7 +198,7 @@ func refresh(time: float) -> void:
 			offset = _form_offset(shape)
 			var prefix: String = p.shape if p.get("shape", "") != "" else p.power
 			if prefix == "hexu" and _combat.domain.infernal(pid):
-				prefix = HEXU_INFERNO
+				prefix = HEXU_INFERNO if _combat.domain.has_sword(pid) else HEXU_UNARMED
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif p.get("down", false):
 		offset = SKIN_OFFSET if _is_big(skin) else OFFSET

@@ -155,6 +155,7 @@ func _striking_weapon(pid: String) -> Dictionary:
 
 func tick(delta: float) -> void:
 	events.clear()
+	moves.tell()
 	var world := _world()
 	if world.map == null or not GameSession.is_authority():
 		if _map != null and GameSession.is_authority():
@@ -253,7 +254,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
 		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
 		"attack": "", "raged": false, "wounds": {}, "rank": "", "hen": 0.0,
-		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "marks": {},
+		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "flash": 0.0, "marks": {},
 		"casts": 0, "pulses": 0, "struck": [],  # só para chefes com feixe e pulso
 	}
 	enemies[eid].merge(EnemyBase.blank())
@@ -456,7 +457,7 @@ func _spot_in(room: Dictionary) -> Vector2:
 ## afastam aos poucos, sem atravessar paredes.
 func _spread_enemies(dt: float) -> void:
 	var awake := enemies.values().filter(func(e: Dictionary) -> bool:
-		return e.state not in [State.DEFEATED, State.ATTACK] and e.held <= 0.0 \
+		return e.state not in [State.DEFEATED, State.ATTACK] and e.held <= 0.0 and not domain.enemy_bound(e.id) \
 			and _nearest_player(e.pos).get("distance", INF) <= (ROOM_SIGHT if _map is DungeonMap else ACTIVE_DISTANCE))
 	for i in awake.size():
 		for j in range(i + 1, awake.size()):
@@ -683,8 +684,8 @@ func _pick_target(pid: String) -> Dictionary:
 
 
 ## Sem alvo ao alcance, o golpe sai para onde o jogador olha. `level` é a força
-## de um golpe carregado.
-func _attack(pid: String, target: Dictionary, level := 0) -> void:
+## de um golpe carregado, e `flash`, o Flash Negro.
+func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> void:
 	var p: Dictionary = _players[pid]
 	var w := _striking_weapon(pid)
 	if not domain.active(pid):
@@ -704,6 +705,11 @@ func _attack(pid: String, target: Dictionary, level := 0) -> void:
 	var focus := moves.spend_focus(p, w)
 	w = focus[0]
 	var luck: float = float(step.get("damage", 1.0)) * float(focus[1])
+	flash = flash and int(step.get("level", 0)) > 0
+	p.flash_due = flash
+	if flash:
+		w = w.merged({"flash": true}, true)
+		luck *= float(WeaponMoves.rules().flash_mult)
 	if w.get("wild", false) and not domain.active(pid):
 		var roll := rng.randf()
 		if roll < 0.01:
@@ -719,7 +725,7 @@ func _attack(pid: String, target: Dictionary, level := 0) -> void:
 	if not step.is_empty():
 		var big: bool = step.get("last", false) or level > 0
 		events.append({"type": "move", "player": pid, "pos": pos, "dir": dir, "weight": int(step.weight), "level": level,
-			"name": step.name if big else "", "range": float(w.range), "arc": float(w.arc) if w.kind == "corpo" else 0.0})
+			"name": step.name if big and not flash else "", "range": float(w.range), "arc": float(w.arc) if w.kind == "corpo" else 0.0})
 		if step.get("wave", false):
 			events.append({"type": "slam", "pos": pos, "amount": 0, "crit": false, "element": _weapon_element(pid, w), "radius": float(w.range)})
 	_land_attack(pid, target, w, pos, dir, luck)
@@ -834,7 +840,9 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	strike(e, pid, {"raw": raw, "crit": crit, "element": _weapon_element(pid, w),
 		"push": dir * float(w.knockback) * (1.0 + _character().trait_of(pid, "push_pct") / 100.0),
 		"stun": stun, "category": w.category, "instance": w.get("instance_id", ""),
-		"weight": int(w.get("weight", 0)), "arm": w.id})
+		"weight": int(w.get("weight", 0)), "arm": w.id, "flash": w.get("flash", false)})
+	if w.get("flash", false):
+		moves.flash_hit(pid, p, e)
 	skills.on_hit(pid, w, e)
 	perks.landed(pid, e, crit, raw)
 	if e.state == State.DEFEATED and not p.down:
@@ -879,7 +887,22 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
 	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e)
+	if e.flash > 0.0:
+		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
+	_apply_enemy_hit(e, pid, hit, amount)
+
+
+## Dano percentual já calculado pelo domínio, com o fluxo normal de derrota.
+func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> void:
+	if e.hp <= 0 or e.state == State.DEFEATED or amount <= 0:
+		return
+	_apply_enemy_hit(e, pid, {"category": category, "crit": false, "element": "",
+		"push": Vector2.ZERO, "stun": 0.0, "burn": category == "fogo_infernal"}, amount)
+
+
+func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
+	var element: String = hit.element
 	domain.damage(pid, minf(e.hp, amount), 1.0)
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
@@ -888,7 +911,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	push(e, pid, hit.push)
 	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element,
 		"burn": hit.get("burn", false) or hit.get("wound", false), "weight": hit.get("weight", 0), "by": pid, "dir": hit.push.normalized(),
-		"arm": hit.get("arm", ""), "surface": e.def.get("surface", ""), "last": e.hp == 0 and e.def.behavior == "chefe" and e.fades <= 0.0})
+		"arm": hit.get("arm", ""), "flash": hit.get("flash", false), "surface": e.def.get("surface", ""), "last": e.hp == 0 and e.def.behavior == "chefe" and e.fades <= 0.0})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)
@@ -901,7 +924,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 
 ## Quem já armou o golpe não é empurrado; só o atordoamento interrompe.
 func push(e: Dictionary, pid: String, motion: Vector2) -> void:
-	if e.state in [State.PREPARE, State.ATTACK] or motion == Vector2.ZERO:
+	if e.state in [State.PREPARE, State.ATTACK] or motion == Vector2.ZERO or domain.enemy_bound(e.id):
 		return
 	var from: Vector2 = e.pos
 	motion *= float(e.def.get("push_pct", 100)) / 100.0
@@ -1102,9 +1125,11 @@ func _foe_of(e: Dictionary) -> Dictionary:
 func _tick_enemy(e: Dictionary, dt: float) -> void:
 	e.timer -= dt
 	e.cooldown = maxf(0.0, e.cooldown - dt)
-	for key: String in ["slow", "held", "blind", "weak"]:
+	for key: String in ["slow", "held", "blind", "weak", "flash"]:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
+	if domain.enemy_bound(e.id):
+		return
 	if e.state != State.DEFEATED:
 		bosses.tick(e, dt)
 	var foe := _foe_of(e)
@@ -1116,7 +1141,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			e.pos = e.home
 			e.hp = e.max_hp
 			e.hitters = {}
-			e.merge({"slow": 0.0, "held": 0.0, "blind": 0.0, "weak": 0.0}, true)
+			e.merge({"slow": 0.0, "held": 0.0, "blind": 0.0, "weak": 0.0, "flash": 0.0}, true)
 			e.wounds.clear()
 			e.marks.clear()
 			e.hen = 0.0
@@ -1716,7 +1741,7 @@ func net_state() -> Dictionary:
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
-				e.span, e.side, e.elite, e.fades, e.mood, e.spot])
+				e.span, e.side, e.elite, e.fades, e.mood, e.spot, e.flash])
 	out["alive"] = PackedInt32Array(out.enemies.map(func(e: Array) -> int: return tag(e[0])))
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
@@ -1776,7 +1801,7 @@ func net_apply_enemies(rows: Array) -> void:
 			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
 		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
 			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11],
-			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15], "mood": n[16], "spot": n[17]}, true)
+			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15], "mood": n[16], "spot": n[17], "flash": n[18]}, true)
 
 
 ## Arma de um tiro que veio do host: a da mão do dono, com o visual dela, ou só o modelo.
@@ -1807,6 +1832,7 @@ func net_advance(delta: float) -> void:
 		goals.view.left = maxf(0.0, goals.view.left - delta)
 	for e: Dictionary in enemies.values():
 		e.timer -= delta
+		e.flash = maxf(0.0, e.flash - delta)
 		e.pos = _world().net_glide(e.pos, e.net_pos, delta)
 	for s: Dictionary in shots:
 		s.pos += s.vel * delta

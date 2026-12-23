@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.220.0" | Cada entrega |
+| `GAME_VERSION` | "0.222.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 90 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 92 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -65,6 +65,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, pasta da arte e região da entrada |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
+| room_goals.json | 06 | Objetivos das salas de luta: andar, peso no sorteio, criaturas, moedas e parâmetros. `RoomGoals` roda no host e manda à tela o `goal` do estado de rede |
 | enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
 | ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores dos selos |
 | sellers.json | 05 | Vendedores do Bora Bora: fala, quantos rótulos de cada raridade por remessa e o estoque de cada um |
@@ -162,5 +163,5 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - Sala interna (`place` diferente do próprio id): o host só aceita quem já está na sala do outro lado da porta, ou quem salvou ali dentro (`closed_door`). A cama é de quem deitou primeiro.
 - Casas: `homes.note {id}`, `homes.study {id}`, `homes.store {item, amount, keep}`, `homes.buy {item, amount}`, `homes.order {n}`, `homes.trophy {id}` e `character.set_look {look}`. O host confere a porta, o espaço e o preço; ou tudo muda, ou nada muda. Selo comprado em loja vem com `bora.CHARGES` cargas e entra no álbum. `alchemy.expand {level}` amplia a bolsa (`inventory.bag`, opcional) e `sheet.wardrobe`, também opcional, guarda as peças pagas no provador.
 - Ficha: `home` opcional `{notes, plants, chest, trophy, orders, room}`. Ficha sem ele vale.
-- Golpes: `combat.attack {hold, tap}` (`tap` é um golpe só, que espera até 0,15 s a arma ficar pronta) e `combat.charge {hold, cancel}`. O host conta o tempo da carga e a janela da esquiva; o cliente só desenha.
+- Golpes: `combat.attack {hold, tap}` (`tap` é um golpe só, que espera até 0,15 s a arma ficar pronta) e `combat.charge {hold, cancel, held}` (`held` é o tempo de carga que o cliente viu; o host só o aceita se diferir do seu em até `flash_lag_s`). O fato "hit" traz `flash` quando o golpe é um Flash Negro, e cada criatura leva `flash`, os segundos que faltam de defesa menor. O host conta o tempo da carga e a janela da esquiva; o cliente só desenha.
 - Módulos com estado de mundo têm `net_state()` no host e `net_apply()` e `net_advance()` no cliente.

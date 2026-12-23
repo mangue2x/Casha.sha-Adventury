@@ -28,6 +28,7 @@ const SOUNDS := {
 	"perfect": [700.0, 1600.0, 0.2, 0.0, 0.2],
 	"charge_1": [330.0, 440.0, 0.1, 0.0, 0.14],
 	"charge_2": [440.0, 880.0, 0.16, 0.0, 0.18],
+	"flash": [1500.0, 45.0, 0.42, 0.55, 0.4],
 	"boss_down": [220.0, 30.0, 0.6, 0.5, 0.36],
 }
 const REST := 0.05  # o mesmo som não se repete antes disso
@@ -70,6 +71,8 @@ func hear(fact: Dictionary) -> void:
 
 ## O golpe soa conforme a arma, o que ela acertou e o peso, nesta ordem.
 static func hit_sound(fact: Dictionary) -> String:
+	if fact.get("flash", false):
+		return "flash"
 	if fact.get("last", false):
 		return "boss_down"
 	if fact.get("crit", false):

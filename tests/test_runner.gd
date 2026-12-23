@@ -46,6 +46,7 @@ func _ready() -> void:
 			continue
 		var suite: TestCase = instance
 		GameSession._last_seq.clear()  # cada suíte numera os pedidos do zero, em qualquer ordem
+		ModuleRegistry.get_module("world").leave()  # um mapa deixado aberto por outra suíte não vale nesta
 		for m in suite.get_method_list():
 			var name: String = m.name
 			if not name.begins_with("test_"):
