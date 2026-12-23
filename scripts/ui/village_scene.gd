@@ -398,6 +398,8 @@ func _process(delta: float) -> void:
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
 	_hint.visible = _hint.text != ""  # sem texto, a caixa preta some
+	if menu == null or GameSession.mode != GameSession.Mode.SOLO:
+		ModuleRegistry.get_module("patrons").tick(delta)  # o salão vive com a página dele aberta
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
 	if (dialogue is ExpeditionPanel or dialogue is DifficultySelection) and GameSession.mode == GameSession.Mode.SOLO:

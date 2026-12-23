@@ -1592,6 +1592,1156 @@
         "aprendeu": {"text":"Feijão com Farinha liberado! Cause ou receba dano na masmorra. Com 100%, toque em Domínio ou aperte G numa sala em combate.", "options":[{"text":"Como funciona?","goto":"guia"},{"text":"Bora testar!","goto":""}]},
         "guia": {"text":"Três robôs lutam com você e chove entulho. Dura até 60 s ou até limpar a sala. Depois vem a fadiga. Guarde uma esquiva!", "options":[{"text":"Entendi.","goto":""}]}
       }
+    },
+    {
+      "id": "seu_ednaldo",
+      "name": "Seu Ednaldo",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Minha muié me deixou, meu garçom... Ah, tu não é o garçom? Pois sente aí do mesmo jeito, que tristeza não escolhe público.",
+          "mood": "chorando",
+          "options": [
+            {
+              "text": "O que foi que aconteceu?",
+              "goto": "gaia",
+              "reputation": 1
+            },
+            {
+              "text": "Tem coisa pior. Eu enfrento dragão.",
+              "goto": "dragao"
+            },
+            {
+              "text": "Vou deixar o senhor quieto.",
+              "goto": ""
+            }
+          ]
+        },
+        "gaia": {
+          "text": "Eu dei minha vida por aquela mulher e ela me deu foi gaia.",
+          "mood": "limpando",
+          "options": [
+            {
+              "text": "Mas ela não explicou nada?",
+              "goto": "espaco"
+            },
+            {
+              "text": "O senhor merece coisa melhor.",
+              "goto": "consolo",
+              "reputation": 1
+            }
+          ]
+        },
+        "espaco": {
+          "text": "Ela disse que precisava de espaço. Hoje mora com outro. Num quarto e sala! Que espaço é esse, me diga?",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Rapaz, é aperreio mesmo.",
+              "goto": "consolo",
+              "reputation": 1
+            },
+            {
+              "text": "Ela foi é com o corretor.",
+              "goto": "corretor",
+              "reputation": -1
+            }
+          ]
+        },
+        "corretor": {
+          "text": "E tu acertou, visse? Ele vendeu a casa pra gente. Depois ficou com a casa e com a sala de visita.",
+          "mood": "mesa",
+          "options": [
+            {
+              "text": "Desculpe, eu não sabia.",
+              "goto": "consolo"
+            },
+            {
+              "text": "Se cuide, visse?",
+              "goto": ""
+            }
+          ]
+        },
+        "dragao": {
+          "text": "Tu já derrotou um dragão? Pois tente esquecer uma mulher que tu gosta pra ver o que é difícil.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "O senhor já tentou?",
+              "goto": "tentou"
+            },
+            {
+              "text": "Prefiro o dragão.",
+              "goto": ""
+            }
+          ]
+        },
+        "tentou": {
+          "text": "Todo dia, das oito às onze. Faço uma pausa pro almoço e recomeço. Eu guardava até uma fotografia, mas nem ela ficou comigo.",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "Força, Seu Ednaldo.",
+              "goto": "consolo",
+              "reputation": 1
+            },
+            {
+              "text": "Se cuide, visse?",
+              "goto": ""
+            }
+          ]
+        },
+        "consolo": {
+          "text": "Tu tem um coração bom. Se um dia ele quebrar, tem uma cadeira vazia aqui do meu lado.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Eu lembro do convite.",
+              "goto": ""
+            },
+            {
+              "text": "E o dragão, tu acha que é fácil?",
+              "goto": "dragao"
+            }
+          ]
+        },
+        "volta": {
+          "text": "Olhe quem voltou, {nome}! Hoje eu só chorei duas vezes. Uma foi por causa da cebola.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Me conte de novo como foi.",
+              "goto": "gaia"
+            },
+            {
+              "text": "Ainda pensa nela?",
+              "goto": "tentou"
+            },
+            {
+              "text": "Que progresso! Se cuide, visse?",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "jailson",
+      "name": "Jailson",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Opa, meu patrão! Puxe uma cadeira. Aqui é o cantinho de quem já perdoou demais.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Perdoou quantas vezes?",
+              "goto": "vezes"
+            },
+            {
+              "text": "Tu parece até feliz.",
+              "goto": "feliz",
+              "reputation": 1
+            },
+            {
+              "text": "Quem é Renata?",
+              "goto": "renata"
+            }
+          ]
+        },
+        "vezes": {
+          "text": "Eu perdoei três vezes. Na quarta eu descobri que já era a oitava.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "E doeu?",
+              "goto": "doeu"
+            },
+            {
+              "text": "Tu contou errado?",
+              "goto": "conta"
+            }
+          ]
+        },
+        "conta": {
+          "text": "Contei nos dedos, pô. Só que ela contava na outra mão.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "E doeu?",
+              "goto": "doeu"
+            },
+            {
+              "text": "Tá certo, Jailson.",
+              "goto": ""
+            }
+          ]
+        },
+        "doeu": {
+          "text": "Gaia só dói quando a gente descobre, visse? Antes disso é só um aperreio no pé da nuca.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Isso é até bonito.",
+              "goto": "feliz",
+              "reputation": 1
+            },
+            {
+              "text": "Isso é problema de coluna.",
+              "goto": ""
+            }
+          ]
+        },
+        "feliz": {
+          "text": "Meu irmão, eu era feliz e nem sabia. Depois eu soube.",
+          "mood": "balancando",
+          "options": [
+            {
+              "text": "Soube que era feliz?",
+              "goto": "soube"
+            },
+            {
+              "text": "Quem é Renata?",
+              "goto": "renata"
+            }
+          ]
+        },
+        "soube": {
+          "text": "Não, homem. Soube do resto.",
+          "mood": "chorando",
+          "options": [
+            {
+              "text": "Vixe. Sinto muito.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "Jogue seu dominó, vá.",
+              "goto": ""
+            }
+          ]
+        },
+        "renata": {
+          "text": "Eu fui enfrentar Renato e quem me derrotou foi Renata. Ele era o chefe da masmorra. Ela era a dona do meu juízo.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "E Renato, tu venceu?",
+              "goto": "renato"
+            },
+            {
+              "text": "Perdoou ela também?",
+              "goto": "vezes"
+            }
+          ]
+        },
+        "renato": {
+          "text": "Venci nada. Ele me viu chorando e desistiu da luta. Me deu até um copo d'água.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Que chefe educado.",
+              "goto": ""
+            },
+            {
+              "text": "Tu é uma figura, Jailson.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "volta": {
+          "text": "Chegou {nome}! Tô ganhando de Gilvan no dominó. Sorte no jogo, tu já sabe o resto.",
+          "mood": "cumprimentando",
+          "options": [
+            {
+              "text": "Conta aquela das oito vezes.",
+              "goto": "vezes"
+            },
+            {
+              "text": "E Renata, deu notícia?",
+              "goto": "renata"
+            },
+            {
+              "text": "Boa sorte aí.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "robson",
+      "name": "Robson",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Tu tem cara de quem ainda entra em masmorra. Eu também entrava. Tenho as cicatrizes, o reumatismo e o boleto.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Qual foi o pior monstro?",
+              "goto": "monstro"
+            },
+            {
+              "text": "Por que o senhor parou?",
+              "goto": "parou"
+            },
+            {
+              "text": "Tem alguma dica pra mim?",
+              "goto": "dica"
+            }
+          ]
+        },
+        "monstro": {
+          "text": "Já enfrentei criatura que tinha três cabeça, mas quem acabou comigo foi uma baixinha de um metro e cinquenta.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Era uma feiticeira?",
+              "goto": "baixinha"
+            },
+            {
+              "text": "Por isso o senhor parou?",
+              "goto": "parou"
+            }
+          ]
+        },
+        "baixinha": {
+          "text": "Era minha esposa. Mas agora que tu falou, faz sentido.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "E o senhor parou por isso?",
+              "goto": "parou"
+            },
+            {
+              "text": "Vixe!",
+              "goto": ""
+            }
+          ]
+        },
+        "parou": {
+          "text": "Eu tinha uma espada lendária, uma armadura e um casamento. Hoje só tenho a espada.",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "E a armadura?",
+              "goto": "armadura"
+            },
+            {
+              "text": "Pelo menos a espada é lendária.",
+              "goto": "espada",
+              "reputation": 1
+            }
+          ]
+        },
+        "armadura": {
+          "text": "Ela levou. Disse que combinava com o sofá.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Que maldade.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "Tem alguma dica pra mim?",
+              "goto": "dica"
+            }
+          ]
+        },
+        "espada": {
+          "text": "É, visse? Uso pra cortar macaxeira. Nunca tive uma macaxeira tão bem derrotada.",
+          "mood": "balancando",
+          "options": [
+            {
+              "text": "Tem alguma dica pra mim?",
+              "goto": "dica"
+            },
+            {
+              "text": "Respeito, seu Robson.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "dica": {
+          "text": "Tem uma passagem atrás daquela cachoeira de Igarasselva. Descobri quando fui procurar minha ex.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "E ela estava lá?",
+              "goto": "cachoeira"
+            },
+            {
+              "text": "Vou ficar de olho.",
+              "goto": ""
+            }
+          ]
+        },
+        "cachoeira": {
+          "text": "Tava nada. Mas eu voltei molhado, com três morcego na barba e uma história. Quando for, leve luz.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Valeu pela dica.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "Qual foi o pior monstro?",
+              "goto": "monstro"
+            }
+          ]
+        },
+        "volta": {
+          "text": "Fala, {nome}! Ainda inteiro? Confira os braços direitinho, que às vezes a gente só nota em casa.",
+          "mood": "cumprimentando",
+          "options": [
+            {
+              "text": "Fale de novo da cachoeira.",
+              "goto": "dica"
+            },
+            {
+              "text": "E a tal da baixinha?",
+              "goto": "monstro"
+            },
+            {
+              "text": "Tudo no lugar!",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "dona_creuza",
+      "name": "Dona Creuza",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Eu não gosto de fofoca, não. Agora sente aqui que tu precisa saber de uma coisa.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Sou todo ouvidos.",
+              "goto": "silvestre"
+            },
+            {
+              "text": "Falar dos outros é feio, Dona Creuza.",
+              "goto": "feio"
+            },
+            {
+              "text": "Agora não posso.",
+              "goto": ""
+            }
+          ]
+        },
+        "silvestre": {
+          "text": "Tu conhece Seu Silvestre? Pois pronto, a história começa com ele.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "E termina como?",
+              "goto": "onibus"
+            },
+            {
+              "text": "Quem mais tem história aqui?",
+              "goto": "salao"
+            }
+          ]
+        },
+        "onibus": {
+          "text": "Termina no ônibus, né? O homem dirige pra todo canto e nunca diz onde dorme. Eu já perguntei em quatro paradas!",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Pode ser só reservado.",
+              "goto": "reservado",
+              "reputation": 1
+            },
+            {
+              "text": "Isso aí tem coisa.",
+              "goto": "coisa"
+            }
+          ]
+        },
+        "reservado": {
+          "text": "Pode ser. Mas gente reservada é só fofoca que ainda não amadureceu.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Essa eu vou anotar.",
+              "goto": ""
+            },
+            {
+              "text": "E o povo daqui?",
+              "goto": "salao"
+            }
+          ]
+        },
+        "coisa": {
+          "text": "É isso que eu digo! Não diga que fui eu que contei, viu?",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Contou o quê?",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "E o povo daqui?",
+              "goto": "salao"
+            }
+          ]
+        },
+        "salao": {
+          "text": "Ednaldo chora, Jailson perdoa e Valdir escreve. Betinho faz que não ouve, mas ouve tudo. Não diga que fui eu que contei, viu?",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Minha boca é um túmulo.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "E a senhora, tem história?",
+              "goto": "ela"
+            }
+          ]
+        },
+        "ela": {
+          "text": "Eu? Eu fui muito namoradeira, meu bem. Mas isso já não é fofoca, é patrimônio histórico.",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "Um dia a senhora me conta.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "E Seu Silvestre?",
+              "goto": "silvestre"
+            }
+          ]
+        },
+        "feio": {
+          "text": "Feio é não saber, {nome}. Eu não falo de ninguém: eu informo. Tem diferença.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Então me informe.",
+              "goto": "silvestre"
+            },
+            {
+              "text": "Tá bom, Dona Creuza.",
+              "goto": ""
+            }
+          ]
+        },
+        "volta": {
+          "text": "{nome}! Eu tava falando de tu agorinha. Bem! Falando bem.",
+          "mood": "cumprimentando",
+          "options": [
+            {
+              "text": "O que a senhora disse?",
+              "goto": "disse"
+            },
+            {
+              "text": "Quais são as novas?",
+              "goto": "salao"
+            },
+            {
+              "text": "Melhor eu nem saber.",
+              "goto": ""
+            }
+          ]
+        },
+        "disse": {
+          "text": "Que tu é da família {familia} e que não quebra promessa. O resto eu guardei pra contar depois.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Que resto?",
+              "goto": "coisa"
+            },
+            {
+              "text": "Agradecido, eu acho.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "valdir",
+      "name": "Valdir",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Com licença... Tu acha que \"saudade\" rima com \"arrebentado por dentro\"?",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Rimar, não rima.",
+              "goto": "rima"
+            },
+            {
+              "text": "O que tu tá escrevendo?",
+              "goto": "poesia"
+            },
+            {
+              "text": "Boa sorte aí.",
+              "goto": ""
+            }
+          ]
+        },
+        "rima": {
+          "text": "Foi o que eu pensei. Mas a dor não respeita métrica.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Pra quem é a carta?",
+              "goto": "poesia"
+            },
+            {
+              "text": "Respeite a métrica, rapaz.",
+              "goto": "",
+              "reputation": -1
+            }
+          ]
+        },
+        "poesia": {
+          "text": "Fiz uma poesia pra ela. Ela respondeu com um joinha.",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "Joinha já é resposta.",
+              "goto": "joinha",
+              "reputation": 1
+            },
+            {
+              "text": "Tentou outra coisa?",
+              "goto": "flor"
+            }
+          ]
+        },
+        "joinha": {
+          "text": "Foi o que eu disse a mamãe! Mandei emoldurar. O joinha tá na parede da sala.",
+          "mood": "balancando",
+          "options": [
+            {
+              "text": "Tentou outra coisa?",
+              "goto": "flor"
+            },
+            {
+              "text": "Isso é amor mesmo.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "flor": {
+          "text": "Eu dei uma flor. Ela me apresentou o namorado.",
+          "mood": "chorando",
+          "options": [
+            {
+              "text": "E como ele era?",
+              "goto": "namorado"
+            },
+            {
+              "text": "E tu ainda escreve?",
+              "goto": "mago"
+            }
+          ]
+        },
+        "namorado": {
+          "text": "Um cabra gente fina. Gostou da flor. Pediu até a poesia emprestada pra dar a ela.",
+          "mood": "limpando",
+          "options": [
+            {
+              "text": "Tu não emprestou, né?",
+              "goto": "emprestou"
+            },
+            {
+              "text": "Que situação, Valdir.",
+              "goto": ""
+            }
+          ]
+        },
+        "emprestou": {
+          "text": "Emprestei. Ela chorou de emoção. Com ele.",
+          "mood": "mesa",
+          "options": [
+            {
+              "text": "Vixe, homem...",
+              "goto": "mago",
+              "reputation": 1
+            },
+            {
+              "text": "Tu escreve bem demais, então.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "mago": {
+          "text": "Tu acha que se eu derrotar o Mago ela volta?",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Derrote por tu, não por ela.",
+              "goto": "maduro",
+              "reputation": 1
+            },
+            {
+              "text": "Com certeza!",
+              "goto": "treino",
+              "reputation": -1
+            },
+            {
+              "text": "O Mago não tem culpa disso.",
+              "goto": "treino"
+            }
+          ]
+        },
+        "maduro": {
+          "text": "Por mim... Rapaz, isso dá uma poesia. Me dê licença que a inspiração chegou.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Escreva, homem.",
+              "goto": ""
+            },
+            {
+              "text": "Depois eu leio.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "treino": {
+          "text": "Vou começar a treinar segunda-feira. Já tenho até o hino da derrota, por garantia.",
+          "mood": "cantando",
+          "options": [
+            {
+              "text": "Comece com uma aranha.",
+              "goto": ""
+            },
+            {
+              "text": "Boa sorte, poeta.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "volta": {
+          "text": "{nome}! Troquei \"coração\" por \"fígado\" no terceiro verso. Ficou mais honesto.",
+          "mood": "cumprimentando",
+          "options": [
+            {
+              "text": "Leia pra mim.",
+              "goto": "leia"
+            },
+            {
+              "text": "Ela respondeu mais alguma coisa?",
+              "goto": "poesia"
+            },
+            {
+              "text": "Tá ficando bom, poeta.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "leia": {
+          "text": "\"Meu fígado é teu, minha flor de caju. Se não quiser ele inteiro, eu mando metade pro cuscuz.\"",
+          "mood": "cantando",
+          "options": [
+            {
+              "text": "Lindo. Triste, mas lindo.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "Volte pro coração.",
+              "goto": "mago"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "betinho",
+      "name": "Betinho",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "A vida é igual uma masmorra. Quando tu pensa que acabou, aparece outro problema.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "E como se vence?",
+              "goto": "vence"
+            },
+            {
+              "text": "O senhor é filósofo?",
+              "goto": "filosofo"
+            },
+            {
+              "text": "Vou pensar nisso.",
+              "goto": ""
+            }
+          ]
+        },
+        "vence": {
+          "text": "Descansando na sala do meio. O povo só lembra do chefe, mas quem salva é o banquinho.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "E dinheiro, ajuda?",
+              "goto": "dinheiro"
+            },
+            {
+              "text": "Vou descansar mais.",
+              "goto": "",
+              "reputation": 1
+            }
+          ]
+        },
+        "filosofo": {
+          "text": "Sou aposentado. É a mesma coisa, só que com horário de remédio.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Então me diga: e dinheiro?",
+              "goto": "dinheiro"
+            },
+            {
+              "text": "E o amor?",
+              "goto": "amor"
+            }
+          ]
+        },
+        "dinheiro": {
+          "text": "Dinheiro não compra felicidade, mas compra uma espada lendária, que já ajuda muito.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "E o amor?",
+              "goto": "amor"
+            },
+            {
+              "text": "Faz sentido.",
+              "goto": ""
+            }
+          ]
+        },
+        "amor": {
+          "text": "Quem inventou o amor nunca precisou dividir o loot.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "O senhor já amou?",
+              "goto": "amou"
+            },
+            {
+              "text": "Eu divido certinho.",
+              "goto": "divide",
+              "reputation": 1
+            }
+          ]
+        },
+        "amou": {
+          "text": "Uma vez. Ela levou metade de tudo. Eu fiquei com a metade que olha pela janela.",
+          "mood": "foto",
+          "options": [
+            {
+              "text": "É uma boa metade.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "E o que tem na janela?",
+              "goto": "janela"
+            }
+          ]
+        },
+        "divide": {
+          "text": "Então case ou abra um cartório. O mundo carece de gente assim.",
+          "mood": "balancando",
+          "options": [
+            {
+              "text": "Vou pensar no cartório.",
+              "goto": ""
+            },
+            {
+              "text": "O senhor já amou?",
+              "goto": "amou"
+            }
+          ]
+        },
+        "janela": {
+          "text": "O tempo, {nome}. Ele passa toda tarde nessa rua. Nunca acenou de volta.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "Eu aceno pro senhor.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "E como se vence isso?",
+              "goto": "vence"
+            }
+          ]
+        },
+        "volta": {
+          "text": "{nome}. Eu sabia que tu voltava. Todo mundo volta. Ou não volta. Um dos dois eu acerto.",
+          "mood": "cumprimentando",
+          "options": [
+            {
+              "text": "Me dê um conselho.",
+              "goto": "vence"
+            },
+            {
+              "text": "Fale do amor de novo.",
+              "goto": "amor"
+            },
+            {
+              "text": "Até mais, mestre.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "gilvan",
+      "name": "Gilvan",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_escuro",
+        "hair": "careca",
+        "hair_color": "branco",
+        "cloth": "marrom",
+        "outfit": "colete"
+      },
+      "start": "ola",
+      "return": "volta",
+      "nodes": {
+        "ola": {
+          "text": "Tá vendo aquele ali de camisa aberta? Eu avisei a ele. Agora tá ali chorando desde terça.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Avisou o quê?",
+              "goto": "avisou"
+            },
+            {
+              "text": "Tu avisa todo mundo?",
+              "goto": "todos"
+            },
+            {
+              "text": "Deixe o homem chorar.",
+              "goto": "deixe",
+              "reputation": 1
+            }
+          ]
+        },
+        "avisou": {
+          "text": "Confie em mim, meu patrão. Aquela ali era um boss disfarçado.",
+          "mood": "conversando",
+          "options": [
+            {
+              "text": "Como tu descobriu?",
+              "goto": "boss"
+            },
+            {
+              "text": "Ela tinha barra de vida?",
+              "goto": "barra"
+            }
+          ]
+        },
+        "boss": {
+          "text": "Ela entrou no salão e a porta fechou atrás. A música mudou! Só ele que não ouviu.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Era sinal mesmo.",
+              "goto": "todos"
+            },
+            {
+              "text": "Tu é exagerado, Gilvan.",
+              "goto": "",
+              "reputation": -1
+            }
+          ]
+        },
+        "barra": {
+          "text": "Tinha, mas era a dele que ia baixando!",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Essa foi boa.",
+              "goto": "todos",
+              "reputation": 1
+            },
+            {
+              "text": "Se cuide, visse?",
+              "goto": ""
+            }
+          ]
+        },
+        "todos": {
+          "text": "Aviso, e ninguém escuta. Avisei Jailson oito vezes. Avisei Valdir por carta, pra ele entender.",
+          "mood": "suspirando",
+          "options": [
+            {
+              "text": "E quem avisa tu?",
+              "goto": "tu"
+            },
+            {
+              "text": "Então me avise também.",
+              "goto": "aviso"
+            }
+          ]
+        },
+        "tu": {
+          "text": "...Ninguém. Por isso que eu tô solteiro e devendo no dominó.",
+          "mood": "mesa",
+          "options": [
+            {
+              "text": "Eu te aviso, meu amigo.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "Tá avisado: Jailson tá roubando.",
+              "goto": "roubando"
+            }
+          ]
+        },
+        "roubando": {
+          "text": "Eu sei! Deixo. O homem já perdeu demais nessa vida.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Tu é gente boa, Gilvan.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "Então tá certo.",
+              "goto": ""
+            }
+          ]
+        },
+        "aviso": {
+          "text": "Pois tome: antes de entrar em masmorra, olhe a bolsa. E antes de entrar em namoro, olhe duas vezes.",
+          "mood": "apontando",
+          "options": [
+            {
+              "text": "Anotado.",
+              "goto": "",
+              "reputation": 1
+            },
+            {
+              "text": "E quem avisa tu?",
+              "goto": "tu"
+            }
+          ]
+        },
+        "deixe": {
+          "text": "Bora mudar de assunto, que esse homem já contou essa história cinco vezes.",
+          "mood": "rindo",
+          "options": [
+            {
+              "text": "Cinco? Eu ouvi duas.",
+              "goto": "avisou"
+            },
+            {
+              "text": "Bora. Quem tá ganhando?",
+              "goto": "tu"
+            }
+          ]
+        },
+        "volta": {
+          "text": "Eita, {nome}! Senta, mas não puxe assunto com Ednaldo, que ele tava quase parando.",
+          "mood": "cumprimentando",
+          "options": [
+            {
+              "text": "Quase parando de chorar?",
+              "goto": "deixe"
+            },
+            {
+              "text": "Me dê um aviso.",
+              "goto": "aviso"
+            },
+            {
+              "text": "Vou de fininho, então.",
+              "goto": ""
+            }
+          ]
+        }
+      }
     }
   ]
 }

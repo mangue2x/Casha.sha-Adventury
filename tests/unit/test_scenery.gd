@@ -145,7 +145,6 @@ func test_rooms_match_places() -> void:
 	for room in DataRegistry.list_defs("rooms"):
 		check(ResourceLoader.exists(room.art), room.art)
 		for item: Dictionary in room.items:
-			check(item.kind == "pessoa" or ResourceLoader.exists(item.art), str(item))
-			var floor_box := Rect2(room.floor[0], room.floor[1], room.floor[2], room.floor[3])
+			check(not item.has("art") or ResourceLoader.exists(item.art), str(item))
 			var at := Vector2(item.at[0], item.at[1])
-			check(at.clamp(floor_box.position, floor_box.end).distance_to(at) <= 26.0, "peça longe do chão em %s: %s" % [room.id, item])
+			check(_mod("scenery").clamp_to_floor(room.id, at).distance_to(at) <= 26.0, "peça longe do chão em %s: %s" % [room.id, item])

@@ -24,6 +24,9 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("quests.talk", _on_talk)
 	GameSession.register_handler("quests.choose", _on_choose)
+	GameSession.register_handler("quests.leave", func(intent: Dictionary) -> Dictionary:
+		_talks.erase(intent.player_id)
+		return Intent.ok())
 	GameSession.register_handler("quests.visit", _on_visit)
 	GameSession.register_handler("quests.portal", _on_portal)
 	EventBus.region_entered.connect(_on_region_entered)
@@ -375,6 +378,19 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 
 
 # --- Conversas
+
+
+func is_talking(player_id: String) -> bool:
+	return _talks.has(player_id)
+
+
+## Como este morador reage ao que está dizendo a um jogador, ou "" se ninguém
+## ao lado está falando com ele.
+func mood_with(npc_id: String) -> String:
+	for pid: String in _talks:
+		if _talks[pid].npc == npc_id and _world().is_near_npc(pid, npc_id):
+			return DataRegistry.get_def("npcs", npc_id).nodes[_talks[pid].node].get("mood", "conversando")
+	return ""
 
 
 func _on_talk(intent: Dictionary) -> Dictionary:

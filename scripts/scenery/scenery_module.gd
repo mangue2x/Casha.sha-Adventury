@@ -5,6 +5,7 @@ extends GameModule
 
 const RESTING := ["banco", "rede"]
 const SNORE_S := 2.4
+const TALK_REACH := 56.0  # de quem passeia pela sala, com folga para a mesa
 
 ## Tudo que o host decide e o amigo vê.
 var poses: Dictionary = {}  # player_id -> {spot, time}
@@ -106,7 +107,7 @@ func tick(delta: float) -> void:
 		_combat().notice(door, "Toc, toc!")
 	_knocks.clear()
 	for pid: String in inside.keys():  # saiu da porta ou da sala de jogo
-		if _world().near_place(pid) != inside[pid].room:
+		if _world().near_place(pid) != place_of(inside[pid].room):
 			inside.erase(pid)
 	for spot: String in picked.keys():
 		picked[spot] -= delta
@@ -134,7 +135,7 @@ func _on_use(intent: Dictionary) -> Dictionary:
 		poses.erase(pid)
 		return Intent.ok({"kind": "levantar", "spot": spot.id})
 	if spot.has("room"):
-		if _world().near_place(pid) != spot.room:
+		if _world().near_place(pid) != place_of(spot.room):
 			return Intent.fail("too_far")
 	elif spot not in spots() or _world().actor(pid).get("position", Vector2.INF).distance_to(base_of(spot)) > float(rules().range):
 		return Intent.fail("too_far")
@@ -170,8 +171,12 @@ func _on_room(intent: Dictionary) -> Dictionary:
 		return Intent.ok()
 	if not DataRegistry.has_def("rooms", room):
 		return Intent.fail("bad_room")
-	if _world().near_place(pid) != room:
+	if _world().near_place(pid) != place_of(room):
 		return Intent.fail("too_far")
+	# Um cômodo de dentro só se alcança pela porta interna.
+	var from: String = inside.get(pid, {}).get("room", "")
+	if room != place_of(room) and from != room and not linked(from, room):
+		return Intent.fail("closed_door")
 	for key: String in ["x", "y"]:
 		if (p.get(key) is not float and p.get(key) is not int) or not is_finite(p[key]):
 			return Intent.fail("bad_position")
@@ -182,9 +187,73 @@ func _on_room(intent: Dictionary) -> Dictionary:
 	return Intent.ok()
 
 
+## O jogador está num cômodo, ao lado desta pessoa?
+func beside(player_id: String, npc: String) -> bool:
+	var here: Dictionary = inside.get(player_id, {})
+	return not here.is_empty() and pieces(here.room).any(func(i: Dictionary) -> bool:
+		if i.get("npc", "") != npc:
+			return false
+		var at: Vector2 = ModuleRegistry.get_module("patrons").place_of(npc) if i.kind == "fregues" else Vector2(i.at[0], i.at[1])
+		return here.at.distance_to(at) <= TALK_REACH)
+
+
+## Lugar da vila a que o cômodo pertence: ele mesmo, se não for um anexo.
+static func place_of(room: String) -> String:
+	return str(DataRegistry.get_def("rooms", room).get("place", room))
+
+
+## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila").
+func pieces(room: String) -> Array:
+	var map: VillageMap = _world().map
+	return DataRegistry.get_def("rooms", room).get("items", []).filter(func(i: Dictionary) -> bool:
+		return not i.has("only") or (map != null and map.area == i.only and not IslandMap.exists(map.region_id)))
+
+
+## Há uma porta interna de um cômodo para o outro?
+func linked(from: String, to: String) -> bool:
+	return pieces(from).any(func(i: Dictionary) -> bool: return i.get("to", "") == to)
+
+
+## Retângulos por onde se anda: `zones` ou, sem elas, `floor`.
+static func zones(room: String) -> Array:
+	var def_room := DataRegistry.get_def("rooms", room)
+	return def_room.get("zones", [def_room.floor]).map(func(z: Array) -> Rect2: return Rect2(z[0], z[1], z[2], z[3]))
+
+
+## O que os móveis ocupam no chão.
+static func solids(room: String) -> Array:
+	var def_room := DataRegistry.get_def("rooms", room)
+	return (def_room.items + def_room.get("decor", [])).filter(func(i: Dictionary) -> bool: return i.has("solid")).map(func(i: Dictionary) -> Rect2:
+		return Rect2(i.at[0] - i.solid[0] / 2.0, i.at[1] - i.solid[1], i.solid[0], i.solid[1]))
+
+
+## Ponto livre mais perto de `point`: dentro de uma zona e fora dos móveis.
 static func clamp_to_floor(room: String, point: Vector2) -> Vector2:
-	var f: Array = DataRegistry.get_def("rooms", room).floor
-	return point.clamp(Vector2(f[0], f[1]), Vector2(f[0] + f[2], f[1] + f[3]))
+	var areas := zones(room)
+	var best := _nearest(areas, point)
+	var blocks := solids(room)
+	if not _covered(blocks, best):
+		return best
+	var out := Vector2.INF
+	for b: Rect2 in blocks:
+		for edge: Vector2 in [Vector2(best.x, b.end.y), Vector2(best.x, b.position.y), Vector2(b.position.x, best.y), Vector2(b.end.x, best.y)]:
+			if _nearest(areas, edge) == edge and not _covered(blocks, edge) and edge.distance_to(best) < out.distance_to(best):
+				out = edge
+	return best if out == Vector2.INF else out
+
+
+static func _nearest(areas: Array, point: Vector2) -> Vector2:
+	var best := Vector2.INF
+	for a: Rect2 in areas:
+		var spot := point.clamp(a.position, a.end)
+		if best == Vector2.INF or spot.distance_to(point) < best.distance_to(point):
+			best = spot
+	return best
+
+
+static func _covered(blocks: Array, point: Vector2) -> bool:
+	return blocks.any(func(b: Rect2) -> bool:
+		return point.x > b.position.x and point.x < b.end.x and point.y > b.position.y and point.y < b.end.y)
 
 
 ## Os outros jogadores que estão no mesmo cômodo.
@@ -243,11 +312,15 @@ func self_test() -> PackedStringArray:
 		if spot.has("room") and not DataRegistry.has_def("rooms", spot.room):
 			errs.append("ponto %s num cômodo que não existe" % spot.id)
 	for room in DataRegistry.list_defs("rooms"):
-		if not DataRegistry.has_def("places", room.id):
+		if not DataRegistry.has_def("places", place_of(room.id)):
 			errs.append("cômodo sem lugar: %s" % room.id)
 		for item: Dictionary in room.items:
 			if item.has("game") and not DataRegistry.has_def("arcade_games", item.game):
 				errs.append("máquina sem jogo em %s" % room.id)
 			if item.has("secret") and not DataRegistry.has_def("spots", item.secret):
 				errs.append("gaveta com segredo que não existe em %s" % room.id)
+			if item.has("to") and (not DataRegistry.has_def("rooms", item.to) or place_of(item.to) != place_of(room.id)):
+				errs.append("porta de %s para um cômodo que não é da casa" % room.id)
+			elif item.has("to") and not DataRegistry.get_def("rooms", item.to).items.any(func(i: Dictionary) -> bool: return i.get("to", "") == room.id):
+				errs.append("porta de %s sem volta em %s" % [room.id, item.to])
 	return errs
