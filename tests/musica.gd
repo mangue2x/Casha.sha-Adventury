@@ -73,6 +73,7 @@ func _play_musica() -> void:
 	combat.player(_pid).hp = 1.0e6
 	var rooms: Array = (_world.map as DungeonMap).rooms
 	var fight: Dictionary = rooms.filter(func(r: Dictionary) -> bool: return r.kind == "combate")[0]
+	fight.goal = ""  # um objetivo sorteado pediria mais do que vencer, ou começaria sem criaturas
 	_world.actor(_pid).position = VillageMap.center_of(fight.rect.get_center())
 	await _until(func() -> bool: return MusicManager.intensity >= 20.0, "a intensidade sobe na luta")
 	_mark("luta comum")
