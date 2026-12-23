@@ -262,6 +262,7 @@ func _on_visit(intent: Dictionary) -> Dictionary:
 	if why != "":
 		return Intent.fail(why)
 	visits[pid] = {"id": Crypto.new().generate_random_bytes(8).hex_encode(), "seller": seller, "key": key_of(seller), "goods": goods(seller)}
+	ModuleRegistry.get_module("rumors").check(pid, "vendedor", seller)
 	return Intent.ok(visits[pid].duplicate(true))
 
 

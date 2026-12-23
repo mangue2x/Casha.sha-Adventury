@@ -193,7 +193,8 @@ func snapshot() -> Dictionary:
 	return {"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(), "clock": _world().trip_time,
 		"actors": _world().net_state(), "combat": _combat().net_state(),
 		"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "pets": _pets().net_state(),
-		"scenery": _scenery().net_state(), "fishing": _fishing().net_state(), "bora": _bora().net_state()}
+		"scenery": _scenery().net_state(), "fishing": _fishing().net_state(), "bora": _bora().net_state(),
+		"patrons": _patrons().net_state()}
 
 
 func _on_frame() -> void:
@@ -390,6 +391,7 @@ func _client_receive(bytes: PackedByteArray) -> void:
 				_pets().out.clear()
 				_scenery().clear()
 				_bora().visits.clear()
+				_patrons().clear()
 				_events.clear()
 		"welcome":
 			host_id = packet.host
@@ -421,6 +423,7 @@ func _client_receive(bytes: PackedByteArray) -> void:
 				_scenery().net_apply(packet.scenery)
 				_fishing().net_apply(packet.fishing)
 				_bora().net_apply(packet.bora)
+				_patrons().net_apply(packet.patrons)
 
 
 # --- Envio
@@ -505,6 +508,10 @@ func _fishing() -> GameModule:
 
 func _scenery() -> GameModule:
 	return ModuleRegistry.get_module("scenery")
+
+
+func _patrons() -> GameModule:
+	return ModuleRegistry.get_module("patrons")
 
 
 func _bora() -> GameModule:

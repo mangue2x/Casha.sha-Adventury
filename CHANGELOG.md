@@ -2,6 +2,37 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.181.0 — Missões e rumores do Bora Bora
+
+- Quatro missões secundárias, contadas pelos frequentadores do salão:
+  - **Minha Muié Me Deixou**, de Seu Ednaldo: siga os rastros da fotografia pela vila. Rende moedas, experiência, reputação e o título Conselheiro Amoroso.
+  - **Quem Ama Cuida**, de Dona Creuza: ouça os dois lados de uma briga antes de decidir. Há três decisões, e uma delas só aparece para quem investigar o chão.
+  - **Gaia Interdimensional**, de Jailson: entre na Gruta do Espelho, na trilha de Igarasselva. Rende o Fragmento Dimensional, a moldura com chifrinhos e o título Fiscal de Gaia.
+  - **O Último Romântico**, de Valdir: leve uma carta de ônibus até Jurema. Tem três finais.
+- As duas últimas pedem a passagem de ônibus. Depois de cada missão, o frequentador muda a conversa conforme o final.
+- 15 rumores: pergunte "O que o povo anda dizendo?" no salão. Cada um é verdade, meia verdade ou conversa fiada, e só se descobre indo conferir. Conferir rende 10 moedas, uma vez.
+- "Missões", no menu, virou o Diário: uma página de missões, com as amizades do Bora Bora, e outra de Rumores.
+- O mapa aponta as pistas que faltam e a porta do bar quando a pessoa está no salão. O brilho de uma pista só aparece para quem a procura.
+- A tela de Troféus rola, e aceita troféus que vêm de missões.
+- Correções: a fonte do jogo não tinha aspas, e elas saíam como um quadradinho. O retrato na conversa dentro dos cômodos voltou a abrir depois da caixa de fala nova.
+- No cooperativo, missões, pistas, finais e rumores são de cada jogador.
+- `PROTOCOL_VERSION` 69: os dois aparelhos precisam da mesma versão. O formato do save não muda: `journal.quests` ganha `clues` e `ending`, e `journal.rumors` é novo e opcional.
+- Limitações: "A Música que Ela Gostava" espera o Mestre Sanfona, e as músicas próprias, a chuva e a madrugada vêm depois. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+- Onde mexer: `data/quests.json`, `data/rumors.json`, `data/spots.json` (pistas) e `data/npcs.json` (`witness`, `after`, `clue`, `ending`, `needs`).
+
+## v0.180.0 — O salão do Bora Bora
+
+- O Bora Bora da vila natal ganhou um salão, por uma passagem ao lado do balcão. Ronaldo, Cleitinho e a loja continuam iguais. Nos outros mapas o bar ainda não tem salão.
+- O salão tem azulejo, piso quadriculado gasto, lâmpadas amareladas, ventiladores girando, televisão com futebol inventado, dominó, sinuca, máquina de música, caixa de som, palco, fotografias, quadro de avisos, relógio, calendário e janelas.
+- Sete frequentadores: Seu Ednaldo, Jailson, Robson, Dona Creuza, Valdir, Betinho e Gilvan. Cada um tem desenho, costumes, passeio e conversa com escolhas próprios, e lembra de quem já conversou.
+- 16 animações para cada um, de 6 a 10 quadros, e oito balões de pensamento.
+- Eles conversam entre si: 16 conversas, uma fala por vez, com pausa entre elas. Todas passam antes de uma se repetir. Quem chega perto ganha um oi.
+- No cooperativo o anfitrião comanda a cena, e todos no salão veem os mesmos gestos e falas. A conversa com o jogador é de cada um.
+- Móveis do salão ocupam lugar no chão. Portas internas, `zones`, `solid` e `decor` em `data/rooms.json` usam os mesmos nomes da branch `interiores`.
+- `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: ainda sem música nem sons próprios, e as janelas mostram sempre dia claro. As missões e os rumores vêm na próxima parte. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+- Onde mexer: `data/patrons.json` (lugar, costumes e passeio), `data/patron_chats.json` (conversas entre eles), `data/npcs.json` (conversas com o jogador) e `tools/sprites/salao_bora.gd` (desenhos).
+
 ## v0.170.0 — World Alive, etapa 2: música, primeira parte
 
 - Cinco músicas no jogo. "Coração de Aventureiro" ou "Cantaroladas de um bebo" (xote ou brega) tocam no título, no salão, nas vilas, nos interiores e nos caminhos; "Punho de Aço", nas masmorras; "Baque da Fera", quando a sala do chefe se fecha.
@@ -498,15 +529,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Limitações: o resultado da aventura interrompida é provisório e não calcula rank; só existe o idioma português; Woodlist Old Town tem a regra de saída pronta, mas o lugar ainda não existe.
 - Testes: 15 novos na suíte e um roteiro com todas as saídas (`tests/saidas.tscn`), sozinho e em dupla no mesmo PC com Windows. Falta testar em Android e iPhone.
 
-## v0.42.0 — Cenário novo
-
-- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
-- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
-- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
-- Lago e arbustos da vila no mesmo estilo.
-- Colisões, mapas, missões, saves e rede não mudam.
-- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
-
 ## v0.60.0 — Perks das expedições
 
 - A cada dois andares concluídos, o grupo escolhe um de três elixires mágicos. A perk escolhida vale para todos até o fim da expedição. No coop há votação, e o anfitrião desempata.
@@ -528,6 +550,15 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - A aba Bônus separa os bônus permanentes dos que valem só na expedição.
 - O anfitrião valida cada evolução e grava na hora, também a do amigo.
 - Pendente: balancear os valores ([EVOLUCAO.md](docs/design/EVOLUCAO.md)) e trocar os ícones provisórios.
+
+## v0.42.0 — Cenário novo
+
+- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
+- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
+- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
+- Lago e arbustos da vila no mesmo estilo.
+- Colisões, mapas, missões, saves e rede não mudam.
+- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
 
 ## v0.41.0 — Tudo junto na main
 

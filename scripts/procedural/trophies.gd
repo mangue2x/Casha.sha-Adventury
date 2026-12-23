@@ -1,9 +1,11 @@
 class_name Trophies
 extends RefCounted
-## Módulo 04 — troféus das expedições (data/trophies.json): título, moldura do
-## retrato e visual exclusivo da arma do chefe. Nenhum muda atributos.
+## Módulo 04 — troféus das expedições e de algumas missões (data/trophies.json):
+## título, moldura do retrato e visual exclusivo da arma do chefe. Nenhum muda
+## atributos.
 ##
-## Ter um troféu sai sempre dos recordes de DifficultyManager; a ficha só guarda
+## Ter um troféu sai sempre dos recordes de DifficultyManager ou da missão feita
+## (need.quest); a ficha só guarda
 ## a escolha em journal.honor {title, frame, plain: [armas sem o visual]}.
 
 const FRAME := "res://assets/ui/molduras/%s.png"
@@ -11,16 +13,28 @@ const KINDS := ["title", "frame", "look"]
 
 
 static func has(pid: String, id: String) -> bool:
-	return DataRegistry.has_def("trophies", id) and count(pid, id) >= DataRegistry.get_def("trophies", id).need.expeditions.size()
+	return DataRegistry.has_def("trophies", id) and count(pid, id) >= goal(id)
+
+
+## Quantas partes o desafio tem.
+static func goal(id: String) -> int:
+	return DataRegistry.get_def("trophies", id).need.get("expeditions", [""]).size()
+
+
+static func of_quest(quest: String) -> Array:
+	return DataRegistry.list_defs("trophies").filter(func(def: Dictionary) -> bool: return def.need.get("quest", "") == quest) \
+		.map(func(def: Dictionary) -> String: return def.id)
 
 
 ## Quantas expedições do desafio já foram cumpridas.
 static func count(pid: String, id: String) -> int:
 	var need: Dictionary = DataRegistry.get_def("trophies", id).need
+	if need.has("quest"):
+		return int(ModuleRegistry.get_module("quests").is_done(pid, need.quest))
 	var manager: DifficultyManager = ModuleRegistry.get_module("world").difficulty
-	var goal := DifficultyManager.RANKS.find(need.rank)
+	var least := DifficultyManager.RANKS.find(need.rank)
 	return need.expeditions.filter(func(place: String) -> bool:
-		return DifficultyManager.RANKS.find(str(manager.record(pid, place, need.mode).get("rank", ""))) >= goal).size()
+		return DifficultyManager.RANKS.find(str(manager.record(pid, place, need.mode).get("rank", ""))) >= least).size()
 
 
 static func all(pid: String) -> Array:

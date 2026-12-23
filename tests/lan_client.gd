@@ -12,6 +12,7 @@ var _since := 0
 var _scene: Node
 var _start := Vector2.ZERO
 var _busy := false
+var _visited := false  # já passou no salão do Bora Bora
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
 @onready var _world: GameModule = ModuleRegistry.get_module("world")
 @onready var _combat: GameModule = ModuleRegistry.get_module("combat")
@@ -60,6 +61,10 @@ func _process(_delta: float) -> void:
 				_start = _world.actor(_pid).position
 				_next("cena")
 		3:
+			# Antes, na vila, o anfitrião deixa o amigo na porta do Bora Bora.
+			if not _visited and _world.map.area == "vila" and _world.near_place(_pid) == BarSite.PLACE:
+				_visited = true
+				_hall()
 			# O anfitrião leva o grupo para os arredores e aparece ao lado.
 			if _world.map.area == "arredores" and _scene._friends.size() == 1 and not _combat.enemies.is_empty():
 				_start = _world.actor(_pid).position
@@ -115,6 +120,34 @@ func _shop() -> void:
 	await _ask("bora.leave", {})
 	GameSession.submit_intent("scenery.room", {"room": ""})  # o anfitrião não responde a este
 	_next("comprou")
+
+
+## No salão, o amigo vê os fregueses que o anfitrião comanda e conversa com eles.
+func _hall() -> void:
+	var patrons := ModuleRegistry.get_module("patrons")
+	GameSession.submit_intent("scenery.room", {"room": BarSite.PLACE, "x": 268.0, "y": 122.0})
+	GameSession.submit_intent("scenery.room", {"room": patrons.ROOM, "x": 140.0, "y": 124.0})
+	var limit := Time.get_ticks_msec() + 15000
+	while patrons.line.is_empty() and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	if patrons.line.is_empty():
+		return _finish("o salão não chegou ao amigo")
+	var talk: Dictionary = await _ask("quests.talk", {"npc": "seu_ednaldo"})
+	if not talk.ok:
+		return _finish("Ednaldo não conversou: %s" % talk.error)
+	print("LAN conversou no salão")
+	await _ask("quests.choose", {"option": 2})
+	# O amigo aceita uma missão: ela entra no diário dele, e só no dele.
+	await _ask("quests.talk", {"npc": "seu_ednaldo"})
+	await _ask("quests.choose", {"option": 0})
+	var quests := ModuleRegistry.get_module("quests")
+	limit = Time.get_ticks_msec() + 5000
+	while not quests.has_started(_pid, "muie_me_deixou") and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	if not quests.has_started(_pid, "muie_me_deixou") or quests.has_started(_network.host_id, "muie_me_deixou"):
+		return _finish("a missão não chegou só ao diário do amigo")
+	print("LAN aceitou missão no salão")
+	GameSession.submit_intent("scenery.room", {"room": ""})
 
 
 func _ask(type: String, payload: Dictionary) -> Dictionary:

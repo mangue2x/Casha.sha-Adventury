@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "spots",
   "owner_agent": 4,
-  "note": "Pontos de interação das vilas. region vazia: Vila Inicial. area: arredores para a trilha da mata (sem o campo, a vila). base: ponto do chão, em pixels. art, cell e size: peça nova em assets/vila, que bloqueia a linha de baixo; sem art, o ponto usa uma peça que já existe. segredo paga coins uma vez por personagem; room: fica dentro de um cômodo.",
+  "note": "Pontos de interação das vilas. region vazia: Vila Inicial. area: arredores para a trilha da mata (sem o campo, a vila). base: ponto do chão, em pixels. art, cell e size: peça nova em assets/vila, que bloqueia a linha de baixo; sem art, o ponto usa uma peça que já existe. segredo paga coins uma vez por personagem; room: fica dentro de um cômodo. pista só aparece para quem a procura, por uma missão ou um rumor.",
   "entries": [
     {"id": "banco_praca", "kind": "banco", "label": "Sentar no banco", "region": "", "base": [336, 352], "seat": 9},
     {"id": "banco_terminal", "kind": "banco", "label": "Sentar no banco", "region": "", "base": [240, 480], "seat": 9},
@@ -42,6 +42,12 @@
     {"id": "pena_azul", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [408, 72], "cell": [25, 4], "coins": 15, "text": "Uma pena azul, comprida como um remo."},
     {"id": "disquete", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [168, 264], "cell": [10, 16], "coins": 15, "text": "Um quadradinho de plástico. Alguém escreveu: não apagar."},
     {"id": "anel_de_cipo", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [232, 296], "cell": [14, 18], "coins": 15, "text": "Um anel de cipó que ainda está crescendo."},
-    {"id": "moeda_furada", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [328, 88], "cell": [20, 5], "coins": 15, "text": "Uma moeda furada, com um fio de rede de pesca."}
+    {"id": "moeda_furada", "kind": "segredo", "label": "Olhar o brilho", "region": "igarasselva", "base": [328, 88], "cell": [20, 5], "coins": 15, "text": "Uma moeda furada, com um fio de rede de pesca."},
+    {"id": "rastro_praca", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [392, 332], "text": "Pelo caramelo no chão, e muito. Seu Ednaldo não disse que ela soltava tanto cabelo."},
+    {"id": "rastro_poco", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [392, 250], "text": "Um pedaço de moldura, com marca de dente. Dente pequeno. Isso ele também não contou."},
+    {"id": "rastro_lago", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [344, 522], "text": "Pegadas molhadas, de quatro patas. Vão para o leste da vila, na direção de um ronco."},
+    {"id": "fotografia", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [840, 458], "text": "A fotografia, meio enterrada junto de um osso. É um cachorro caramelo de gravata. No verso: \"Pra sempre teu, Xodó\"."},
+    {"id": "pegadas_gato", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [664, 540], "text": "Farelo de cuscuz, uma espinha e pegadas de gato. Alguém comeu dos dois lados desta briga."},
+    {"id": "botija", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [200, 508], "text": "Cavando com jeito, aparece uma lata. Dentro da lata, um papel: \"tente de novo, Ednaldo\"."}
   ]
 }

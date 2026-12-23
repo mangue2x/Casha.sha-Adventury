@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "category": "patrons",
+  "owner_agent": 5,
+  "note": "Frequentadores do salão do Bora Bora. seat: a cadeira, em pixels do salão. flip: vira para a esquerda. walk: o caminho do passeio; a volta é o mesmo caminho. walk_thought e habits: [animação, pensamento] de scripts/bora/patrons.gd. hello: o oi para quem chega perto. A conversa com o jogador fica em npcs.json; mood, em cada nó, é a animação de quem fala.",
+  "entries": [
+    {"id": "seu_ednaldo", "seat": [140, 112], "flip": false, "walk": [[136, 82], [182, 82], [186, 70]], "walk_thought": "musica", "habits": [["chorando", "coracao_partido"], ["limpando", "lagrimas"], ["foto", "fotografia"], ["mesa", "saudade"], ["suspirando", "coracao_partido"], ["sentado", ""], ["cantando", "musica"]], "hello": ["Chegue... sente, que hoje eu tô só o bagaço.", "Tu tem um lenço aí?"]},
+    {"id": "jailson", "seat": [66, 100], "flip": false, "walk": [[60, 82], [182, 82], [186, 70]], "walk_thought": "musica", "habits": [["domino", ""], ["domino", "interrogacao"], ["balancando", "musica"], ["rindo", ""], ["suspirando", "coracao_partido"], ["sentado", ""]], "hello": ["Opa, meu patrão! Tudo na paz?", "Sabe jogar dominó? Não conte pra Gilvan."]},
+    {"id": "robson", "seat": [274, 112], "flip": true, "walk": [[264, 126], [184, 126], [182, 82]], "walk_thought": "saudade", "habits": [["sentado", ""], ["foto", "fotografia"], ["suspirando", "saudade"], ["balancando", "musica"], ["conversando", "raiva"], ["mesa", ""]], "hello": ["Essa arma aí já viu masmorra, foi?", "Olha o joelho, visse? Cuide enquanto é novo."]},
+    {"id": "dona_creuza", "seat": [28, 82], "flip": false, "walk": [[30, 66], [24, 60]], "walk_thought": "interrogacao", "habits": [["sentado", ""], ["rindo", ""], ["apontando", "interrogacao"], ["balancando", "musica"], ["foto", "fotografia"], ["sentado", "interrogacao"]], "hello": ["Venha cá, meu bem, que eu tenho uma pra contar.", "Tu é filho de quem mesmo?"]},
+    {"id": "valdir", "seat": [82, 134], "flip": false, "walk": [[118, 120], [122, 82], [62, 82], [62, 62]], "walk_thought": "coracao_reconstruido", "habits": [["suspirando", "saudade"], ["foto", "coracao_partido"], ["cantando", "coracao_reconstruido"], ["limpando", "lagrimas"], ["sentado", "interrogacao"], ["mesa", "coracao_partido"]], "hello": ["Tu entende de poesia?", "Psiu. Tô no terceiro verso."]},
+    {"id": "betinho", "seat": [142, 70], "flip": false, "walk": [[134, 82], [62, 82], [58, 62]], "walk_thought": "fotografia", "habits": [["sentado", ""], ["suspirando", "saudade"], ["balancando", "musica"], ["sentado", "interrogacao"], ["apontando", ""], ["foto", "fotografia"]], "hello": ["Quem entra também já está saindo. Pense nisso.", "Boa tarde. Ou não."]},
+    {"id": "gilvan", "seat": [118, 100], "flip": true, "walk": [[124, 82], [98, 82], [98, 62]], "walk_thought": "raiva", "habits": [["domino", ""], ["domino", "raiva"], ["rindo", ""], ["apontando", ""], ["balancando", "musica"], ["sentado", "interrogacao"]], "hello": ["Entre, mas eu já aviso: aqui se sofre.", "Não pergunte a Ednaldo como ele tá. Eu avisei."]}
+  ]
+}

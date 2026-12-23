@@ -172,6 +172,7 @@ var _gates: Dictionary = {}     # célula -> Sprite2D da passagem fechada
 var _features: Dictionary = {}  # célula -> Sprite2D
 var _follower_nodes: Dictionary = {}  # player_id -> Sprite2D
 var _objective: Label
+var _rumor_states := {}  # rumor -> estado, para avisar quando muda
 var _masks: Dictionary = {}
 var _sent_dir := Vector2.ZERO
 var _sent_run := false
@@ -407,6 +408,8 @@ func _process(delta: float) -> void:
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
 	_hint.visible = _hint.text != ""  # sem texto, a caixa some
+	if menu == null or GameSession.mode != GameSession.Mode.SOLO:
+		ModuleRegistry.get_module("patrons").tick(delta)  # o salão vive com a página dele aberta
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
 	if (dialogue is ExpeditionPanel or dialogue is DifficultySelection) and GameSession.mode == GameSession.Mode.SOLO:
@@ -863,6 +866,8 @@ func _use_spot(spot: Dictionary) -> void:
 			"fruta":
 				_wobble(node)
 				toast("%s! +%d %s" % [spot.fruit, r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])
+			"pista":
+				_open_panel("Pista", spot.text, [["Fechar", _close_dialogue]])
 			"segredo":
 				_open_panel("Achou! +%d moedas" % r.changes.coins, spot.text, [["Fechar", _close_dialogue]])
 	)
@@ -873,7 +878,7 @@ func _find_spots() -> void:
 	_spot_nodes.clear()
 	for spot: Dictionary in _scenery.spots():
 		var base: Vector2 = _scenery.base_of(spot)
-		if spot.kind == "segredo":
+		if spot.kind in ["segredo", "pista"]:
 			var shine := Sprite2D.new()
 			shine.texture = load(VILLAGE_ART % "brilho")
 			shine.hframes = 4
@@ -903,8 +908,8 @@ func _draw_scenery() -> void:
 					glow.visible = lit and Settings.value("lights")
 			"fruta":
 				node.frame = 1 if _scenery.picked.has(id) else 0
-			"segredo":
-				node.visible = me.distance_to(node.position) < 56.0 and not _scenery.found(_pid, id)
+			"segredo", "pista":
+				node.visible = me.distance_to(node.position) < 56.0 and _scenery.is_ready(_pid, _scenery.def(id))
 				node.frame = int(_time * 5.0) % 4
 	_pose(_player)
 	for pid: String in _friends:
@@ -2275,6 +2280,7 @@ func _draw_hud() -> void:
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
 	_objective.text = _quests.objective(_pid)
+	_watch_rumors()
 	var mode: String = _world.difficulty.current.title
 	_info.text = "%s  Nv %d%s\n%s" % [sheet.identity.name, level, "" if mode == "" else "  " + mode, place]
 	var p: Dictionary = _combat.player(_pid)
@@ -2544,3 +2550,13 @@ func _close_dialogue() -> void:
 		dialogue.queue_free()
 		dialogue = null
 		_refresh_touch()
+
+
+## Avisa quando algo que o jogador viu ou ouviu resolve um rumor.
+func _watch_rumors() -> void:
+	var now := {}
+	for r: Dictionary in ModuleRegistry.get_module("rumors").heard(_pid):
+		now[r.def.id] = r.state
+		if r.state != "" and _rumor_states.get(r.def.id) == "":
+			toast("Rumor conferido: %s! Veja no menu, em Missões." % ModuleRegistry.get_module("rumors").TRUTHS[r.state].to_lower(), 4.0)
+	_rumor_states = now

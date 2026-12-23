@@ -57,8 +57,9 @@ func test_friends_share_a_room() -> void:
 func test_every_spot_can_be_reached() -> void:
 	check(_mod("scenery").self_test().is_empty(), str(_mod("scenery").self_test()))
 	for s in [1, 7, 99]:
-		for region: String in ["", "igarasselva"]:
-			var map: VillageMap = IslandMap.generate(region, s) if region != "" else VillageMap.generate("ardor", s)
+		for region: String in ["", "igarasselva", "trilha"]:
+			var map: VillageMap = IslandMap.generate_trail("igarasselva", s) if region == "trilha" \
+				else (IslandMap.generate(region, s) if region != "" else VillageMap.generate("ardor", s))
 			var seen := {map.spawn: true}
 			var queue: Array[Vector2i] = [map.spawn]
 			while not queue.is_empty():
@@ -68,7 +69,9 @@ func test_every_spot_can_be_reached() -> void:
 					if not seen.has(next) and not map.blocked.has(next) and Rect2i(Vector2i.ZERO, map.size).has_point(next):
 						seen[next] = true
 						queue.append(next)
-			for spot: Dictionary in VillageMap.spots_of(map.region_id):
+			for place: String in map.places:
+				check(seen.has(map.places[place]), "porta fora de alcance: %s, semente %d" % [place, s])
+			for spot: Dictionary in VillageMap.spots_of(map.region_id, map.area):
 				if not spot.has("room"):
 					var base: Vector2 = _mod("scenery").base_of(spot)
 					check(seen.keys().any(func(c: Vector2i) -> bool: return VillageMap.center_of(c).distance_to(base) <= 22.0),
@@ -145,7 +148,6 @@ func test_rooms_match_places() -> void:
 	for room in DataRegistry.list_defs("rooms"):
 		check(ResourceLoader.exists(room.art), room.art)
 		for item: Dictionary in room.items:
-			check(item.kind == "pessoa" or ResourceLoader.exists(item.art), str(item))
-			var floor_box := Rect2(room.floor[0], room.floor[1], room.floor[2], room.floor[3])
+			check(not item.has("art") or ResourceLoader.exists(item.art), str(item))
 			var at := Vector2(item.at[0], item.at[1])
-			check(at.clamp(floor_box.position, floor_box.end).distance_to(at) <= 26.0, "peça longe do chão em %s: %s" % [room.id, item])
+			check(_mod("scenery").clamp_to_floor(room.id, at).distance_to(at) <= 26.0, "peça longe do chão em %s: %s" % [room.id, item])

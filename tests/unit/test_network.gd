@@ -297,6 +297,9 @@ func test_two_games_play_together() -> void:
 	var friend: String = _net().friend()
 	_play(0.5)
 	check(_host_scene._friends.has(friend), "amigo não aparece na tela do anfitrião")
+	world.place(friend, VillageMap.center_of(world.map.places[BarSite.PLACE]))
+	check(_play_until(func() -> bool: return _mod("character").sheet(friend).journal.decisions.any(func(d: Dictionary) -> bool:
+		return str(d.id).begins_with("seu_ednaldo/"))), "amigo não conversou no salão do Bora Bora")
 	world.travel_to("arredores")
 	combat.tick(0.0)
 	var start: Vector2 = world.actor(friend).get("position", Vector2.ZERO)
