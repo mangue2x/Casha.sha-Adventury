@@ -49,13 +49,67 @@ func test_every_category_has_a_name_and_art() -> void:
 	for w in DataRegistry.list_defs("weapons"):
 		check(names.has(w.category), w.id + " sem nome de categoria")
 		check(ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite), w.id + " sem desenho")
-		if w.get("art", "") == "corpo":
+		if w.kind == "corpo":
+			check_eq(w.get("art", ""), "golpe", w.id + " sem desenho de golpe")
+			var size := (load("res://assets/weapons/golpe/%s.png" % w.sprite) as Texture2D).get_size()
+			check(size in [Vector2(512, 192), Vector2(512, 384)], "%s com folha %s" % [w.id, size])
+			check(w.move in ["corte", "estocada", "soco", "giro", "som"], w.id + " sem movimento")
+			check(WeaponArt.reach(w) >= 6.0 and WeaponArt.reach(w) <= 32.0, "%s com ponta em %s" % [w.id, WeaponArt.reach(w)])
+		elif w.get("art", "") == "corpo":
 			for folder: String in ["corpo", "efeito"]:
 				check_eq((load("res://assets/weapons/%s/%s.png" % [folder, w.sprite]) as Texture2D).get_size(), Vector2(576, 192), w.id)
 		else:
 			check_eq((load("res://assets/weapons/ataque/%s.png" % w.sprite) as Texture2D).get_size(), Vector2(384, 32), w.id)
 		if w.kind == "projetil":
 			check(ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite), w.id + " sem projétil")
+
+
+## O golpe varre o arco em volta da mira, volta ao repouso e espelha à esquerda.
+func test_melee_view_swings_and_rests() -> void:
+	var view := MeleeView.new()
+	var sword := DataRegistry.get_def("weapons", "espada")
+	view.pose(sword, "right", Vector2.RIGHT, 10.0, 0.0)
+	var rest := [view.sprite.frame, view.sprite.position]
+	check_eq(rest[0], 20, "em pé, um pouco para a frente")
+	view.pose(sword, "right", Vector2.RIGHT, 0.0, 0.0)
+	var from := view.sprite.frame
+	view.pose(sword, "right", Vector2.RIGHT, MeleeView.duration(sword) * 0.5, 0.0)
+	check(from > 12 and view.sprite.frame < 12, "não atravessou a mira")
+	view.pose(sword, "right", Vector2.RIGHT, MeleeView.duration(sword), 0.0)
+	check_eq([view.sprite.frame, view.sprite.position], rest, "não voltou")
+	view.pose(sword, "left", Vector2.LEFT, 10.0, 0.0)
+	check(view.sprite.flip_h and view.sprite.position.x == -rest[1].x, "não espelhou")
+	# Quem muda de forma no golpe usa a segunda metade da folha, só durante ele.
+	var whip := DataRegistry.get_def("weapons", "chicote_fios_negros")
+	view.pose(whip, "right", Vector2.RIGHT, 0.05, 0.0)
+	check(view.sprite.frame >= MeleeView.TURNS, "o chicote não esticou")
+	view.pose(whip, "right", Vector2.RIGHT, 10.0, 0.0)
+	check(view.sprite.frame < MeleeView.TURNS, "o chicote ficou esticado")
+	view.free()
+
+
+## Cada golpe da sequência e o carregado têm o seu movimento, e a arma não se solta da mão.
+func test_melee_view_follows_the_sequence() -> void:
+	var known := ["corte", "volta", "duplo", "estocada", "soco", "gancho", "uppercut", "giro", "esmaga", "som"]
+	var view := MeleeView.new()
+	for w in DataRegistry.list_defs("weapons").filter(WeaponArt.melee):
+		var own: Dictionary = w.merged({"move": WeaponArt.model(w).move}, true)
+		var steps: Array = WeaponMoves.family(w).get("steps", [])
+		for look: Dictionary in range(steps.size() + 1).map(func(i: int) -> Dictionary: return MeleeView.strike(own, i, 0)) + [MeleeView.strike(own, 0, 1), MeleeView.strike(own, 0, 2)]:
+			check(look.move in known, "%s: movimento %s" % [w.id, look.move])
+			for i in 11:
+				view.pose(look, "right", Vector2.RIGHT, MeleeView.duration(look) * i / 10.0, 0.0)
+				check(view.sprite.position.distance_to(MeleeView.CENTER) < 14.0, "%s: a arma se soltou da mão" % w.id)
+	var sword := DataRegistry.get_def("weapons", "espada")
+	sword = sword.merged({"move": WeaponArt.model(sword).move}, true)
+	check_eq(range(1, 4).map(func(i: int) -> String: return MeleeView.strike(sword, i, 0).move), ["corte", "volta", "estocada"])
+	check_eq(MeleeView.strike(sword, 0, 2).move, "giro")
+	# Segurar a carga leva a arma para trás; soltar devolve o repouso.
+	view.pose(sword, "right", Vector2.RIGHT, 10.0, 0.0, 1.0)
+	check(view.sprite.frame in range(13, 18), "não armou o golpe")
+	view.pose(sword, "right", Vector2.RIGHT, 10.0, 0.0)
+	check_eq(view.sprite.frame, 20, "não voltou ao repouso")
+	view.free()
 
 
 func test_everyone_starts_with_the_fists() -> void:

@@ -220,7 +220,7 @@ func test_restyle_changes_only_the_look() -> void:
 	w.rank = "A"
 	check("efeito_mestre" not in Fusion.choices(w, "efeito"), "selo de mestre fora do rank S")
 	check_eq(_send(pid, "forge.restyle", {"weapon": _mod("forge").weapons(pid)[0].instance_id, "name": "Comum", "look": {}}).get("error"), "not_fused")
-	for folder: String in ["mao", "ataque"]:
+	for folder: String in ["mao", "golpe"]:
 		var art := WeaponArt.texture(folder, after)
 		check_eq(art.get_size(), WeaponArt.texture(folder, DataRegistry.get_def("weapons", "espada")).get_size())
 	_leave()

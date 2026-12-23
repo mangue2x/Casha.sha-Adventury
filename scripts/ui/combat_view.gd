@@ -457,6 +457,9 @@ func _impact(fact: Dictionary) -> void:
 func _show_move(fact: Dictionary) -> void:
 	if fact.name != "":
 		_text(fact.name + "!", fact.pos + Vector2(0, -12), Color("ffcb54") if fact.level < 2 else Color("ff8a3c"))
+	# A arma corpo a corpo já traz o próprio rastro; esta linha fica para as formas de poder.
+	if WeaponArt.melee(_combat.weapon(fact.player)) and RacePowers.shape(_combat.player(fact.player)).is_empty():
+		return
 	if Settings.value("impact") < 2 or fact.weight < 1 or fact.arc <= 0.0 or get_child_count() > MAX_LOOSE:
 		return
 	var line := Line2D.new()
