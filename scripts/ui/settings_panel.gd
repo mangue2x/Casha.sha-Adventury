@@ -13,6 +13,8 @@ const TABS := {
 		["language", "Idioma", ["Português"]],
 		["fullscreen", "Tela cheia", ON_OFF],
 		["pause_on_leave", "Pausar ao minimizar", ON_OFF],
+		["button_sound", "Som dos botões", ON_OFF],
+		["vibration", "Vibrar ao tocar", ON_OFF],
 	],
 	"Áudio": [
 		["master_volume", "Volume geral", PERCENTS],
@@ -68,7 +70,7 @@ const TAB_ICONS := {"Geral": "configuracoes", "Áudio": "master_volume", "Gráfi
 	"Controles": "controles", "Combate": "impact", "Interface": "interface"}
 ## Só fazem sentido em um tipo de aparelho.
 const DESKTOP_ONLY := ["fullscreen"]
-const MOBILE_ONLY := ["pause_on_leave"]
+const MOBILE_ONLY := ["pause_on_leave", "vibration"]
 
 var tab := "Geral"
 ## No computador, Controles mostra as teclas; um botão leva aos botões de toque.

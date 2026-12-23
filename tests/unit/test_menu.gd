@@ -400,6 +400,21 @@ func test_every_button_answers_to_the_mouse() -> void:
 	check_eq(ButtonFeel.state_of(b), "")
 	b.disabled = true
 	check_eq(ButtonFeel.state_of(b), "")
+	b.disabled = false
+	b.button_down.emit()
+	check(b.scale.x < 1.0, "não encolheu ao ser apertado")
+	b.button_up.emit()
+	check_eq([b.scale, b.pivot_offset], [Vector2.ONE, Vector2.ZERO], "não voltou ao tamanho")
+	var touch := Shortcuts.touch
+	Shortcuts.touch = true
+	for on: bool in [true, false]:
+		Settings.put("button_sound", on)
+		Settings.put("vibration", on)
+		var before := [ButtonFeel.clicks, ButtonFeel.buzzes]
+		b.pressed.emit()
+		check_eq([ButtonFeel.clicks - before[0], ButtonFeel.buzzes - before[1]], [int(on), int(on)], "som e vibração: %s" % on)
+	Settings.put("button_sound", true)
+	Shortcuts.touch = touch
 	b.free()
 	var pad := TouchScreenButton.new()
 	pad.texture_normal = load("res://assets/ui/atalho.png")
