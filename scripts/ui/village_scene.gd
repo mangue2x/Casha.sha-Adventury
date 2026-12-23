@@ -80,6 +80,7 @@ var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
 var residents := ResidentWalk.new()
+var touch_sounds := TouchSounds.new()
 var people := {}  # id do morador -> sprite dele no mapa
 var offer_panel: Control = null
 var map_panel: MapPanel = null
@@ -239,6 +240,7 @@ func enter_world() -> void:
 	add_child(_camera)
 	_camera.make_current()
 	add_child(PlazaBand.create(self))
+	add_child(touch_sounds)
 	add_child(BarMusic.create(self))
 	_combat.tick(0.0)
 
@@ -709,6 +711,7 @@ func use_pet_special() -> void:
 func _cuddle() -> void:
 	GameSession.request("pets.cuddle", {}, func(r: Dictionary) -> void:
 		if r.ok:
+			touch_sounds.touch("carinho")
 			toast("%s gostou!\nAfinidade maior." % r.changes.name if r.changes.fresh else "%s adorou o carinho." % r.changes.name))
 
 
@@ -914,6 +917,7 @@ func _resume_room() -> void:
 ## Bater numa porta fechada: a construção treme e todos ouvem.
 func _knock(id: String) -> void:
 	GameSession.request("scenery.knock")
+	touch_sounds.touch("porta")
 	var door := VillageMap.center_of(_world.map.places[id])
 	for b in _buildings:
 		var width := b.texture.get_width() / float(b.hframes)
@@ -967,16 +971,17 @@ func _use_spot(spot: Dictionary) -> void:
 			toast("Sua bolsa não cabe mais disso." if r.error == "full" else "Agora não dá.")
 			return
 		var node: Sprite2D = _spot_nodes.get(spot.id)
+		touch_sounds.touch(r.changes.kind)
 		match r.changes.kind:
 			"placa":
 				_wobble(node)
-				_open_panel("Placa", spot.text, [["Fechar", _close_dialogue]])
+				_open_panel("Placa", _scenery.text_of(spot), [["Fechar", _close_dialogue]])
 			"poco":
 				var t := node.create_tween()
 				t.tween_property(node, "frame", 1, 0.0)
 				t.tween_interval(0.7)
 				t.tween_property(node, "frame", 0, 0.0)
-				_open_panel("Poço", spot.lines[randi() % spot.lines.size()], [["Fechar", _close_dialogue]])
+				_open_panel("Poço", _scenery.text_of(spot), [["Fechar", _close_dialogue]])
 			"fruta":
 				_wobble(node)
 				toast("%s! +%d %s" % [spot.fruit, r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])

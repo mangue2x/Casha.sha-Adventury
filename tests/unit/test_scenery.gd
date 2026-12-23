@@ -99,9 +99,9 @@ func test_lamps_and_fruit() -> void:
 	var pid := _enter()
 	_go(pid, "lampiao_1")
 	_use("lampiao_1")
-	check(_mod("scenery").dark.has("lampiao_1"), "não apagou")
+	check(not _mod("scenery").dark.has("lampiao_1"), "não acendeu de manhã")
 	_use("lampiao_1")
-	check(not _mod("scenery").dark.has("lampiao_1"), "não acendeu")
+	check(_mod("scenery").dark.has("lampiao_1"), "não apagou")
 	_go(pid, "cajueiro_1")
 	var item: String = _mod("scenery").def("cajueiro_1").item
 	var before: int = _mod("alchemy").count(pid, item)
@@ -110,6 +110,38 @@ func test_lamps_and_fruit() -> void:
 	check(not _use("cajueiro_1").ok, "colheu duas vezes")
 	_mod("scenery").tick(float(_mod("scenery").rules().fruit_s) + 1.0)
 	check(_use("cajueiro_1").ok, "a fruta não voltou")
+
+
+func test_lamps_follow_the_night() -> void:
+	var pid := _enter()
+	var scenery := _mod("scenery")
+	var sky := _mod("sky")
+	var before: float = sky.minutes()
+	sky._book()["minutes"] = 12 * 60.0
+	scenery.tick(0.1)
+	check(scenery.dark.has("lampiao_1") and scenery.label(pid, scenery.def("lampiao_1")) == "Acender o lampião", "aceso ao meio-dia")
+	_go(pid, "lampiao_1")
+	_use("lampiao_1")
+	scenery.tick(0.1)
+	check(not scenery.dark.has("lampiao_1") and scenery.dark.has("lampiao_2"), "não acendeu só um")
+	sky._book()["minutes"] = 21 * 60.0
+	scenery.tick(0.1)
+	check(scenery.dark.is_empty(), "apagado à noite")
+	_use("lampiao_1")
+	scenery.tick(0.1)
+	check(scenery.dark.has("lampiao_1"), "não deixou apagar")
+	check(scenery.text_of(scenery.def("poco_vila")) in scenery.def("poco_vila").night, "o poço não sabe que é noite")
+	sky._book()["minutes"] = 12 * 60.0
+	check(scenery.text_of(scenery.def("poco_vila")) in scenery.def("poco_vila").lines, "o poço não sabe que é dia")
+	sky._book()["minutes"] = before
+
+
+func test_every_touch_has_a_sound() -> void:
+	for spot in DataRegistry.list_defs("spots"):
+		if spot.kind not in ["mapa", "pessoa", "pulsos"]:  # os três abrem uma tela própria
+			check(TouchSounds.has(spot.kind), "%s sem som" % spot.kind)
+	for kind: String in ["porta", "carinho"]:
+		check(TouchSounds.has(kind), "%s sem som" % kind)
 
 
 func test_secrets_pay_once() -> void:
