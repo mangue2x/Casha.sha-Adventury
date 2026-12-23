@@ -124,6 +124,20 @@ func test_family_is_the_lineage_not_a_borrowed_passive() -> void:
 	check(not _talk("padre_amaro").changes.text.contains("sangue dos Mariapolus"), "passiva emprestada não é família")
 
 
+## Quem é da família e adia a conversa ainda recebe a missão na volta.
+func test_family_can_put_the_quest_off() -> void:
+	var pid := _enter("mariapolus")
+	_room(CHURCH)
+	_room("enfermaria_igreja")
+	for p: Dictionary in _mod("scenery").pieces("enfermaria_igreja", pid):
+		if p.get("npc", "") == "irma_luzia":
+			_room("enfermaria_igreja", Vector2(p.at[0], p.at[1] + 6))
+	var first: Dictionary = _talk("irma_luzia").changes
+	check(first.text.begins_with("Uma pessoa Mariapolus"), "saudação da família")
+	check(GameSession.submit_intent("quests.choose", {"option": first.options.find("Já volto.")}).ok, "adiar")
+	check(_talk("irma_luzia").changes.options.has("Deixe comigo."), "a missão sumiu para a família")
+
+
 func test_plates_need_the_crypt() -> void:
 	var pid := _enter()
 	check_eq(GameSession.submit_intent("bell.touch", {"plate": 0}).error, "too_far")

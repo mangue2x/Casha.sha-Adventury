@@ -104,7 +104,9 @@ func _quest() -> void:
 	await _use(room, "Ir para a enfermaria")
 	_check(not room._pieces.any(func(p: Dictionary) -> bool: return p.item.get("npc", "") == "davi"), "Davi está em dois lugares")
 	await _shot("m2_enfermaria_sem_davi")
-	await _say(room, "Irmã Luzia", ["Ele está bem?", "Eu busco o Davi.", "Deixe comigo."], "m2_luzia")
+	# Quem é da família ouve primeiro a saudação própria.
+	var kin: Array = ["O que houve por aqui?"] if ModuleRegistry.get_module("character").lineage(_pid).get("id", "") == "mariapolus" else []
+	await _say(room, "Irmã Luzia", kin + ["Ele está bem?", "Eu busco o Davi.", "Deixe comigo."], "m2_luzia")
 	_check(book.call() == 0, "a missão não começou")
 	room.leave()
 	await _frames(4)
