@@ -245,6 +245,7 @@ func _clear_floor() -> void:
 	_combat.player(_pid).grace = 1.0e6
 	_world.actor(_pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 1))
 	await _until(func() -> bool: return not last.enemies.is_empty(), "luta da última sala")
+	_combat.waves.stop()  # só a escada interessa aqui
 	for eid: String in last.enemies:
 		_combat.companion_hit(_pid, eid, 1.0e6, "")
 	await _until(func() -> bool: return _world.map.exits.has("descer"), "escada apareceu")

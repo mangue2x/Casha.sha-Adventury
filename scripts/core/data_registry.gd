@@ -44,6 +44,8 @@ const REQUIRED_FIELDS := {
 	"room_shapes": ["name", "group", "size", "cut"],
 	"room_goals": ["name", "text", "floor", "weight", "crowd", "coins", "params"],
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],
+	"dungeon_scaling": ["name"],
+	"wave_templates": ["name"],
 	"room_rules": ["spikes", "spike_rest", "runes_pct", "rune_every", "modifier_pct", "survival_pct", "subboss_pct"],
 	"elites": ["name", "color", "text", "clash"],
 	"expeditions": ["name", "text", "stars", "floors", "art", "enemies", "subboss", "boss"],

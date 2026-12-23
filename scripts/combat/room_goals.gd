@@ -48,7 +48,7 @@ func start(room: Dictionary, level: int, types: Array, entry: Vector2) -> void:
 		return
 	var p: Dictionary = def.params
 	now = {"room": room, "def": def, "level": level, "types": types, "done": false, "lost": false, "next": 0.0,
-		"crowd": maxi(1, room.enemies.size()), "prey": "", "order": [], "beat": 0.0, "show": -1, "standing": {}}
+		"prey": "", "order": [], "beat": 0.0, "show": -1, "standing": {}}
 	view = {"id": def.id, "left": float(p.get("time_s", 0.0)), "count": 0, "total": 0, "marks": []}
 	var center := _center()
 	match def.id:
@@ -56,7 +56,7 @@ func start(room: Dictionary, level: int, types: Array, entry: Vector2) -> void:
 			_choose_prey(float(p.hp_mult))
 		"invasao":
 			view.count = 1
-			view.total = int(p.waves)
+			view.total = int(_module.waves.now.total)
 		"resgate":
 			_marks("jaula", [center])
 		"cristal":
@@ -113,17 +113,13 @@ func tick(dt: float) -> void:
 				view.marks[0].pos = prey.pos
 				view.marks[0].part = clampf(float(prey.hp) / float(prey.max_hp), 0.0, 1.0)
 		"invasao":
-			if _alive().is_empty():
-				if view.count >= view.total:
-					_finish()
-				else:
-					view.count += 1
-					_module.notice(_center(), "Onda %d de %d!" % [view.count, view.total])
-					_module._fill_room(now.room, now.crowd, now.level, now.types)
+			view.count = int(_module.waves.now.wave) + 1  # as ondas são de WaveManager
+			if _spent():
+				_finish()
 		"resgate":
 			if not view.marks[0].on and _hold(view.marks[0], float(p.hold_s), dt):
 				_module.notice(view.marks[0].pos, "Valeu, meu rei! Tô livre!")
-			if view.marks[0].on and _alive().is_empty():
+			if view.marks[0].on and _spent():
 				_finish()
 		"cristal":
 			_defend(p, dt)
@@ -132,7 +128,7 @@ func tick(dt: float) -> void:
 			if view.count == view.total:
 				if now.def.id == "mecanismos":
 					_module.challenge.clear_spikes()
-				if _alive().is_empty():
+				if _spent():
 					_finish()
 		"memoria":
 			_remember(float(p.beat_s), dt)
@@ -140,7 +136,7 @@ func tick(dt: float) -> void:
 			_flee(p, dt)
 		"instavel":
 			_crack_floor(float(p.every_s), float(p.warn_s), dt)
-			if _alive().is_empty():
+			if _spent():
 				_finish()
 
 
@@ -302,6 +298,11 @@ func _marks(kind: String, spots: Array) -> void:
 func _alive() -> Array:
 	return now.room.enemies.map(func(eid: String) -> Dictionary: return _module.enemies[eid]).filter(
 		func(e: Dictionary) -> bool: return e.state != _module.State.DEFEATED)
+
+
+## Ninguém de pé e nenhuma onda por vir.
+func _spent() -> bool:
+	return _alive().is_empty() and not _module.waves.pending()
 
 
 func _standing() -> Array:

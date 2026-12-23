@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.245.0 — Ondas nas masmorras
+
+- As salas de luta das masmorras agora vêm em ondas: de uma a quatro, conforme o tamanho da sala e do grupo. Cada onda tem uma mistura diferente, e o elite chega na última. As Ruínas Antigas ficam em até duas. O chefe e o subchefe lutam sem ondas.
+- Entre as ondas há 2,5 segundos, com contagem no alto da tela e o lugar de cada criatura marcado no chão, no estilo da masmorra. Se alguém está sendo levantado, a próxima onda espera até 10 segundos.
+- Uma barra pequena no alto mostra masmorra, andar, onda e quantos inimigos faltam.
+- Em dupla, as salas de luta têm 45% mais área e 55% mais inimigos, com 15% mais vida (chefes, 65%). Cada um ganha 10% a mais por sala, e quem cura ou protege recebe o mesmo que quem bate.
+- Quem cai da conexão deixa só as próximas ondas menores. Quem volta, volta com a vida que tinha e ao lado do grupo.
+- Uma criatura presa fora da sala volta para dentro.
+- A câmera se afasta mais nas salas grandes, e o minimapa acompanha o herói quando o andar não cabe nele. Sons novos para onda, última onda, elite e sala limpa.
+- Tudo se ajusta em `data/dungeon_scaling.json` e `data/wave_templates.json`. As contas de três e quatro jogadores já existem, mas a sala continua com dois.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_waves.gd`, e `tests/captura_ondas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.244.0 — Objetivos nas salas
 
 - Nove objetivos novos nas salas de luta das expedições com dificuldade: caçada, invasão, resgate, defesa do cristal, mecanismos, sala da memória, escuridão, fuga e chão instável. Quase metade das salas comuns tem um, sem repetir no mesmo andar.

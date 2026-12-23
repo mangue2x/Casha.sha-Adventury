@@ -11,12 +11,13 @@ const BORDER := Vector2i(2, 2)
 const ARENA := "chefe_aberta"
 const ARENA_EDGE := Vector2i(4, 4)
 const LARGE_PCT := 35.0          # salas de luta comuns que saem do grupo grande
+const SMALL_PCT := 18.0          # e do pequeno, para nem toda luta ser longa
 ## Formatos de cada tipo de sala, em data/room_shapes.json. O resto é "comum".
 const SHAPE_GROUPS := {"entrada": "pequena", "descanso": "pequena", "secreta": "pequena", "tesouro": "pequena",
 	"elite": "elite", "subchefe": "subchefe", "chefe": "chefe"}
 ## Muda quando a mesma semente passa a dar outra masmorra. Fica separada de
 ## Schema.GENERATOR_VERSION, que mudaria também vilas e arredores.
-const ROOMS_VERSION := 4
+const ROOMS_VERSION := 5
 const CRATE_HITS := 2
 const CRATE_EDGE := 2  # faixa livre junto às paredes e entre dois grupos de caixas
 ## Grupos de caixas por tipo de sala. A do chefe tem poucos, para sobrar arena.
@@ -48,11 +49,13 @@ var rooms: Array[Dictionary] = []
 ## Id em expeditions.json. Vazio na masmorra de um andar da campanha.
 var expedition := ""
 var floor_number := 1
+var party := 1  # tamanho do grupo quando o andar abriu: as salas de luta crescem com ele
 var crates := {}  # Vector2i -> golpes que a caixa ainda aguenta
 
 
-static func generate(region: String, world_seed: int) -> VillageMap:
+static func generate(region: String, world_seed: int, players := 1) -> VillageMap:
 	var m := DungeonMap.new()
+	m.party = DungeonScaling.size_of(players)
 	m.region_id = region
 	m.area = "masmorra"
 	m.npcs = {}
@@ -65,8 +68,9 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 
 
 ## Um andar de uma expedição. Não depende da região em que o grupo está.
-static func generate_floor(region: String, id: String, number: int, floor_seed: int) -> DungeonMap:
+static func generate_floor(region: String, id: String, number: int, floor_seed: int, players := 1) -> DungeonMap:
 	var m := DungeonMap.new()
+	m.party = DungeonScaling.size_of(players)
 	m.region_id = region
 	m.area = "masmorra"
 	m.npcs = {}
@@ -199,7 +203,7 @@ func _layout(rng: RandomNumberGenerator, amount: int) -> int:
 ## Uma sala só, com o chefe no meio e o grupo entrando por baixo. A saída aparece
 ## com a vitória; antes dela, dá para abandonar pelo menu.
 func _build_arena() -> void:
-	var extent := VillageMap.to_cell(DataRegistry.get_def("room_shapes", ARENA).size)
+	var extent := DungeonScaling.extent(VillageMap.to_cell(DataRegistry.get_def("room_shapes", ARENA).size), party)
 	size = extent + ARENA_EDGE * 2
 	_add_room({}, Vector2i.ZERO)
 	rooms[0].kind = "chefe"
@@ -345,13 +349,14 @@ func _carve(rng: RandomNumberGenerator) -> void:
 	_measure_blocks(rng)
 	for room in rooms:
 		var shape := DataRegistry.get_def("room_shapes", room.shape)
-		var extent := VillageMap.to_cell(shape.size)
+		var extent := _extent(room, shape)
 		var slack: Vector2i = room.block.size - extent - Vector2i(1, 1)
 		room.rect = Rect2i(room.block.position + Vector2i(rng.randi_range(1, slack.x), rng.randi_range(1, slack.y) + 1), extent)
 		if room.found:
 			_fill(plaza, room.rect)
 			for cut: Array in shape.cut:
-				_fill(room.holes, Rect2i(room.rect.position + Vector2i(int(cut[0]), int(cut[1])), Vector2i(int(cut[2]), int(cut[3]))))
+				var hole := DungeonScaling.cut(Rect2i(int(cut[0]), int(cut[1]), int(cut[2]), int(cut[3])), _party_of(room))
+				_fill(room.holes, Rect2i(room.rect.position + hole.position, hole.size))
 			for cell: Vector2i in room.holes:
 				plaza.erase(cell)
 	for a in rooms.size():
@@ -391,16 +396,27 @@ func _measure_blocks(rng: RandomNumberGenerator) -> void:
 	wide.resize(GRID.x)
 	tall.resize(GRID.y)
 	for room in rooms:
-		var group: String = SHAPE_GROUPS.get(room.kind, "grande" if rng.randf() * 100.0 < LARGE_PCT else "comum")
+		var draw := rng.randf() * 100.0
+		var group: String = SHAPE_GROUPS.get(room.kind, "grande" if draw < LARGE_PCT else ("pequena" if draw >= 100.0 - SMALL_PCT else "comum"))
 		var options := DataRegistry.list_defs("room_shapes").filter(func(s: Dictionary) -> bool: return s.group == group)
 		var pick: Dictionary = options[rng.randi_range(0, options.size() - 1)]
 		room.shape = pick.id
-		wide[room.grid.x] = maxi(wide[room.grid.x], int(pick.size[0]) + GAP.x)
-		tall[room.grid.y] = maxi(tall[room.grid.y], int(pick.size[1]) + GAP.y)
+		var extent := _extent(room, pick)
+		wide[room.grid.x] = maxi(wide[room.grid.x], extent.x + GAP.x)
+		tall[room.grid.y] = maxi(tall[room.grid.y], extent.y + GAP.y)
 	for room in rooms:
 		var corner := Vector2i(_sum(wide.slice(0, room.grid.x)), _sum(tall.slice(0, room.grid.y)))
 		room.block = Rect2i(corner, Vector2i(wide[room.grid.x], tall[room.grid.y]))
 	size = Vector2i(_sum(wide), _sum(tall)) + BORDER
+
+
+## Descanso, tesouro e segredo não crescem com o grupo.
+func _party_of(room: Dictionary) -> int:
+	return party if room.kind in FIGHTS else 1
+
+
+func _extent(room: Dictionary, shape: Dictionary) -> Vector2i:
+	return DungeonScaling.extent(VillageMap.to_cell(shape.size), _party_of(room))
 
 
 static func _sum(numbers: Array) -> int:

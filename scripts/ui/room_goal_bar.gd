@@ -4,6 +4,7 @@ extends Control
 ## Módulo 09 — símbolo, nome e andamento do objetivo da sala. Uma sala com
 ## objetivo nunca tem chefe.
 
+const HEIGHT := 26.0
 const WIDTH := 144.0  # cabe entre as barras do jogador e o botão Domínio
 const SYMBOL := "res://assets/masmorras/objetivos/simbolo_%s.png"
 
@@ -14,7 +15,7 @@ var _state: Label
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	size = Vector2(WIDTH, 26)
+	size = Vector2(WIDTH, HEIGHT)
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_icon.position = Vector2(4, 1)
 	add_child(_icon)
@@ -35,7 +36,7 @@ func refresh(view: Dictionary) -> void:
 static func state_text(view: Dictionary) -> String:
 	match view.id:
 		"invasao":
-			return "Onda %d de %d" % [view.count, view.total]
+			return "Aguente até o fim"  # a contagem das ondas é de WaveHud
 		"mecanismos", "escuridao":
 			return "%d de %d" % [view.count, view.total] if view.count < view.total else "Derrote quem sobrou"
 		"memoria":

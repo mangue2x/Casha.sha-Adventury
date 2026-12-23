@@ -63,6 +63,8 @@ static func intensity(world: GameModule, combat: GameModule, pid: String) -> flo
 			crowd += float(rules.enemy) + (float(rules.elite) if not e.get("elite", "").is_empty() else 0.0)
 		if away < float(rules.near):
 			crowd += float(rules.near_bonus)
+	if not combat.waves.view.is_empty():
+		crowd += float(rules.enemy)  # entre duas ondas a luta continua
 	total += minf(crowd, float(rules.enemies_max))
 	if combat.domain.owner != "":
 		total += float(rules.domain)

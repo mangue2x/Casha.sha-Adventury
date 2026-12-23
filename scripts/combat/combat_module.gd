@@ -16,7 +16,7 @@ const SHOT_STEP := 6.0          # avanço máximo do projétil por checagem
 const PLAYER_RADIUS := 7.0
 const ENEMY_RADIUS := 8.0
 const ACTIVE_DISTANCE := 300.0  # criaturas mais longe que isso não são processadas
-const ROOM_SIGHT := 440.0       # visão mínima nas masmorras, para a sala inteira acordar
+const ROOM_SIGHT := 660.0       # visão mínima nas masmorras, para a sala inteira acordar
 const DETOUR_TIME := 0.6        # por quanto tempo segue o caminho em volta das caixas
 const LEASH := 200.0            # distância máxima de casa durante a perseguição
 const DETECT_TIME := 0.35
@@ -44,6 +44,7 @@ var events: Array = []
 var rng := RandomNumberGenerator.new()
 
 var _players: Dictionary = {}
+var _away: Dictionary = {}  # quem caiu da conexão nesta expedição: o estado espera a volta
 var _impacts: Array = []  # explosões de poção à espera do próximo tick
 var _map: VillageMap = null
 var _powers := RacePowers.new(self)
@@ -62,6 +63,7 @@ var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
 var challenge := RoomChallenge.new(self)
 var goals := RoomGoals.new(self)
+var waves := WaveManager.new(self)
 var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
@@ -168,11 +170,13 @@ func tick(delta: float) -> void:
 	for pid: String in _players.keys():
 		if world.actor(pid).is_empty():
 			domain.player_left(pid)  # a ficha fica, para a volta não apagar a fadiga
+			_away[pid] = _players[pid]
 			_players.erase(pid)  # saiu da sala
 	for pid: String in world.player_ids():
 		if not _players.has(pid):
 			_players[pid] = _new_player(pid)
 			domain.bind_player(pid)
+			_come_back(pid)
 	if _map is DungeonMap:
 		domain.simulate(dt)
 		if domain.frozen():
@@ -193,6 +197,7 @@ func tick(delta: float) -> void:
 	tricks.tick(dt)
 	_tick_shots(dt)
 	perks.tick(dt)
+	waves.tick(dt)
 	challenge.tick(dt)
 	goals.tick(dt)
 	_tick_rooms()
@@ -207,6 +212,7 @@ func _enter_map(map: VillageMap) -> void:
 	brain.combat.hazards.clear()
 	challenge.reset()
 	goals.reset()
+	waves.reset()
 	_impacts.clear()
 	specs.reset()
 	skills.reset()
@@ -217,6 +223,7 @@ func _enter_map(map: VillageMap) -> void:
 		_keep_players()
 	else:
 		_players.clear()
+		_away.clear()
 		_powers.reset()
 		run.reset()
 		_end_expedition()
@@ -243,12 +250,45 @@ func _keep_players() -> void:
 			"zone": _world().actor(pid).get("position", Vector2.ZERO)}, true)
 
 
-func spawn_enemy(type: String, pos: Vector2, level := 1) -> String:
+## Quem volta para a mesma expedição volta como saiu, sem vida nem escudo novos, e
+## ao lado do grupo quando a luta já fechou a sala.
+func _come_back(pid: String) -> void:
+	if not _away.has(pid):
+		return
+	var before: Dictionary = _away[pid]
+	_away.erase(pid)
+	if not _map is DungeonMap:
+		return
+	var p: Dictionary = _players[pid]
+	for key: String in ["down", "down_time", "alcoholism", "power_rest", "tech_rest", "skill_rest", "kills", "robbed"]:
+		if before.has(key):
+			p[key] = before[key]
+	p.hp = minf(before.hp, p.max_hp)
+	p.shield = minf(before.shield, p.max_shield)
+	if p.down:
+		_world().set_frozen(pid, true)
+	for room in (_map as DungeonMap).rooms:
+		if room.closed:
+			for other: String in _players:
+				var at: Vector2 = _world().actor(other).position
+				if other != pid and room.rect.has_point(VillageMap.cell_of(at)):
+					_world().place(pid, at)
+					return
+
+
+func spawn_enemy(type: String, pos: Vector2, level := 1, rank := "") -> String:
 	var mode := difficulty()
 	var def := mode.tune(DataRegistry.get_def("enemies", type))
+	var party := waves.party() if mode.id != "" else 1
+	rank = DungeonScaling.rank_of(def, rank)
+	if mode.id != "" and (party > 1 or not waves.now.is_empty()):
+		def = def.duplicate(true)
+		def.damage = float(def.damage) * DungeonScaling.damage(rank, party)
+		if int(def.xp) > 0:
+			def.xp = maxi(1, roundi(int(def.xp) * waves.share(rank)))
 	var eid := Ids.new_id(Ids.PREFIX_ENTITY)
 	var hp := roundi(float(def.hp) * (100 + int(_rules().level_hp_pct) * (level - 1)) / 100.0 \
-		* mode.hp_mult(def) * party_mult("party_boss_hp_pct" if def.behavior == "chefe" else "party_hp_pct"))
+		* mode.hp_mult(def) * DungeonScaling.hp(rank, party))
 	enemies[eid] = {
 		"id": eid, "type": type, "def": def, "level": level, "home": pos, "pos": pos,
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
@@ -269,19 +309,12 @@ func difficulty() -> DungeonDifficulty:
 	return _world().difficulty.current
 
 
-## Aumento por jogador a mais, à parte da dificuldade e com teto, para os dois
-## não se multiplicarem sem limite. Só vale numa expedição com dificuldade.
-func party_mult(key: String) -> float:
-	var rules := DataRegistry.get_def("balance", "inimigos")
-	if difficulty().id == "":
-		return 1.0
-	return minf(float(rules.party_max), 1.0 + float(rules[key]) / 100.0 * maxi(0, _players.size() - 1))
-
-
-## Quantas criaturas comuns entram numa sala que normalmente teria `amount`.
+## Quantas criaturas comuns entram numa sala sem ondas que normalmente teria
+## `amount`. O aumento por jogador só vale numa expedição com dificuldade.
 func room_amount(amount: int) -> int:
-	var many := amount * difficulty().enemy_count * party_mult("party_count_pct")
-	return mini(int(DataRegistry.get_def("balance", "inimigos").room_max), CharacterRules.round_damage(many, rng.randf()))
+	var party := waves.party() if difficulty().id != "" else 1
+	var many := amount * difficulty().enemy_count * DungeonScaling.mult("enemies", party)
+	return mini(DungeonScaling.limit("active_enemies", party), CharacterRules.round_damage(many, rng.randf()))
 
 
 ## Quem pode aparecer neste andar. O primeiro apresenta a masmorra com menos variedade.
@@ -339,13 +372,16 @@ func _tick_rooms() -> void:
 				if not _players[pid].down and room.rect.grow(-1).has_point(cell):
 					_start_room(dungeon, room, pid)
 					break
-		elif not challenge.holds(room) and not goals.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+		elif not challenge.holds(room) and not goals.holds(room) and not waves.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
 			challenge.ended(room)
 			goals.ended(room)
 			if domain.room == room.rect:
 				domain.stop()
 			dungeon.open_room(room)
+			waves.settle(room, WaveManager.Step.REWARD)
 			_room_won(dungeon, room)
+			waves.settle(room, WaveManager.Step.EXIT_UNLOCKED)
+			waves.ended(room)
 			notice(VillageMap.center_of(room.rect.get_center()), "Passagem aberta!")
 
 
@@ -370,6 +406,7 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 		if not room.rect.grow(-1).has_point(VillageMap.cell_of(_world().actor(other).position)):
 			_world().place(other, entry)
 	dungeon.close_room(room)
+	waves.enter(room)
 	var level := 1 + int(room.depth / 2.0)
 	var center := VillageMap.center_of(room.rect.get_center())
 	var types := _types_for("masmorra")
@@ -387,11 +424,11 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 			room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
 			enemies[room.enemies[-1]].rank = room.kind
 			notice(center, DataRegistry.get_def("enemies", boss).name)
+		"elite" when waves.fits(room):
+			waves.start(level, types, {"type": elite, "level": elite_level})
 		"elite":
 			room.enemies.append(spawn_enemy(elite, _spot_in(room), elite_level))
 			enemies[room.enemies[-1]].rank = "elite"
-			if difficulty().id != "":
-				elites.crown(enemies[room.enemies[-1]], elites.roll(), false)
 			_fill_room(room, room_amount(1), level, types)
 			if not def.is_empty():
 				notice(center, "Elite: %s!" % DataRegistry.get_def("enemies", elite).name)
@@ -402,18 +439,27 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 				enemies[room.enemies[-1]].rank = "elite"
 				notice(center, "%s apareceu!" % DataRegistry.get_def("enemies", guest).name)
 				_fill_room(room, room_amount(1), level, types)
+			elif waves.fits(room):
+				waves.start(level, types)
 			else:
 				_fill_room(room, goals.crowd(room, room_amount(3 + mini(1, int(room.depth / 3.0)))), level, types)
 	for eid: String in room.enemies:  # ninguém apanha no instante em que a porta fecha
 		enemies[eid].cooldown = maxf(enemies[eid].cooldown, ROOM_GRACE)
 	challenge.start(room, level, types)
+	if challenge.holds(room):
+		waves.stop()
 	goals.start(room, level, types, entry)
+
+
+## Uma criatura entra na conta da sala.
+func arrive(room: Dictionary, type: String, pos: Vector2, level: int, rank := "") -> Dictionary:
+	room.enemies.append(spawn_enemy(type, pos, level, rank))
+	return enemies[room.enemies[-1]]
 
 
 func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void:
 	for i in amount:
-		room.enemies.append(spawn_enemy(_pick_type(room, types), _spot_in(room), level))
-		var e: Dictionary = enemies[room.enemies[-1]]
+		var e := arrive(room, _pick_type(room, types), _spot_in(room), level)
 		if EnemyBase.is_one(e):
 			_set_state(e, State.SPAWN, EnemyBase.APPEAR_TIME)
 		var crowned: int = room.enemies.filter(func(eid: String) -> bool: return not enemies[eid].elite.is_empty()).size()
@@ -435,7 +481,7 @@ func _pick_type(room: Dictionary, types: Array) -> String:
 
 ## Ponto da sala longe das outras criaturas e dos jogadores: o melhor de alguns
 ## sorteios. Passado um limite, mais distância não conta.
-func _spot_in(room: Dictionary) -> Vector2:
+func _spot_in(room: Dictionary, taken: Array = []) -> Vector2:
 	var inner: Rect2i = room.rect.grow(-1)
 	var best := Vector2.ZERO
 	var best_score := -INF
@@ -447,6 +493,8 @@ func _spot_in(room: Dictionary) -> Vector2:
 		var score := minf(_nearest_player(point).get("distance", 0.0), 90.0)
 		for eid: String in room.enemies:
 			score = minf(score, (point.distance_to(enemies[eid].pos) - _radius(enemies[eid]) - ENEMY_RADIUS) * 3.0)
+		for other: Vector2 in taken:
+			score = minf(score, (point.distance_to(other) - ENEMY_RADIUS * 2.0) * 3.0)
 		if score > best_score:
 			best = point
 			best_score = score
@@ -950,6 +998,9 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	profiles.fell(e)
 	if e.fades > 0.0:
 		return  # cópias não valem prêmio
+	if _map is DungeonMap and difficulty().id != "":
+		for ally: String in _players:  # quem cura ou defende também luta
+			e.hitters[ally] = true
 	if e.def.behavior == "chefe":
 		bosses.fell(e)
 	domain.defeated(e, category)
@@ -1180,7 +1231,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 				e.pos = _world().slide(e.pos, e.dir * _speed(e) * 0.4 * dt)
 				if e.timer <= 0.0:
 					_set_state(e, State.IDLE, rng.randf_range(0.8, 2.2))
-		State.DETECT, State.STUNNED, State.RECOVERY:
+		State.SPAWN, State.DETECT, State.STUNNED, State.RECOVERY:
 			if e.timer <= 0.0:
 				_set_state(e, State.CHASE)
 		State.CHASE:
@@ -1734,7 +1785,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "allies": tricks.net_state(),
+		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1772,6 +1823,7 @@ func net_apply(data: Dictionary) -> void:
 	domain.apply(data.get("domain", {}))
 	guardian.apply(data.guardian)
 	goals.apply(data.goal)
+	waves.apply(data.wave)
 	_players.clear()
 	for pid: String in data.players:
 		var p: Array = data.players[pid]
@@ -1833,6 +1885,7 @@ func net_advance(delta: float) -> void:
 	for h: Dictionary in brain.combat.hazards:
 		h["delay" if h.delay > 0.0 else "left"] -= delta
 	guardian.advance(delta)
+	waves.advance(delta)
 	if not goals.view.is_empty():
 		goals.view.left = maxf(0.0, goals.view.left - delta)
 	for e: Dictionary in enemies.values():
@@ -1848,6 +1901,7 @@ func net_clear() -> void:
 	domain.apply({})
 	guardian.reset()
 	goals.reset()
+	waves.reset()
 	enemies.clear()
 	shots.clear()
 	brain.combat.hazards.clear()

@@ -55,11 +55,15 @@ func _win(pid: String, room: Dictionary) -> Array:
 	_mod("combat").tick(0.0)
 	check(room.closed, "sala %s não fechou" % room.kind)
 	var types: Array = room.enemies.map(func(eid: String) -> String: return _mod("combat").enemies[eid].type)
-	for turn in 3:
+	for turn in 400:  # todas as ondas, com a pausa entre elas
+		if room.cleared:
+			break
 		for eid: String in room.enemies.duplicate():
 			if _mod("combat").enemies[eid].state != _mod("combat").State.DEFEATED:
 				_mod("combat").companion_hit(pid, eid, 1.0e6, "")
-		_mod("combat").tick(0.0)
+				if not _mod("combat").enemies[eid].type in types:
+					types.append(_mod("combat").enemies[eid].type)
+		_mod("combat").tick(0.0 if turn < 3 else 0.1)
 	check(room.cleared, "sala %s não abriu" % room.kind)
 	_mod("combat").tick(0.0)
 	if not _mod("combat").blessings.offer.is_empty():

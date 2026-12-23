@@ -115,5 +115,6 @@ func _around(sounds: Array, what: String) -> void:
 
 
 func _win(combat: GameModule, room: Dictionary) -> void:
+	combat.waves.stop()
 	for id: String in room.enemies:
 		combat.enemies[id].state = combat.State.DEFEATED

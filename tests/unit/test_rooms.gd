@@ -51,7 +51,9 @@ func _hazards(kind: String) -> Array:
 	return _combat().brain.combat.hazards.filter(func(h: Dictionary) -> bool: return h.kind == kind)
 
 
+## Derruba todos e dispensa as ondas que faltam: elas estão em test_waves.gd.
 func _wipe(room: Dictionary) -> void:
+	_combat().waves.stop()
 	for eid: String in room.enemies:
 		_combat()._set_state(_combat().enemies[eid], _combat().State.DEFEATED, 99.0)
 
