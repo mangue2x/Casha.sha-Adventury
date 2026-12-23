@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "category": "lobby_wings",
+  "owner_agent": 9,
+  "note": "Alas do Salão da Casha. door: a porta na parede do salão. at: o pé da peça, na tela de 640x360; os desenhos saem em dobro. solid: largura e altura do que ela ocupa no chão. Peça sem kind é só enfeite.",
+  "entries": [
+    {"id": "patio", "name": "Pátio de treino", "door": [258, 48], "tint": "d8c9a8", "pieces": [
+      {"kind": "boneco", "name": "Bater no boneco", "art": "res://assets/vila/boneco_treino.png", "frames": 2, "at": [110, 150], "solid": [24, 12]},
+      {"kind": "boneco", "name": "Bater no boneco", "art": "res://assets/vila/boneco_treino.png", "frames": 2, "at": [190, 150], "solid": [24, 12]},
+      {"kind": "boneco", "name": "Bater no boneco", "art": "res://assets/vila/boneco_treino.png", "frames": 2, "at": [270, 150], "solid": [24, 12]},
+      {"kind": "suporte", "name": "Trocar de arma", "art": "res://assets/vila/suporte_armas.png", "at": [360, 136], "solid": [56, 14]},
+      {"kind": "casinha", "name": "Companheiros", "art": "res://assets/interiores/casinha_palha.png", "at": [540, 146], "solid": [72, 18]},
+      {"art": "res://assets/interiores/cama_gato.png", "at": [446, 146], "solid": [56, 14]},
+      {"kind": "banco", "name": "Sentar e esperar", "art": "res://assets/vila/banco.png", "at": [180, 262], "solid": [56, 10]},
+      {"kind": "banco", "name": "Sentar e esperar", "art": "res://assets/vila/banco.png", "at": [330, 238], "solid": [56, 10]},
+      {"kind": "mesa", "name": "Mesa de espera", "art": "res://assets/interiores/mesa_cha.png", "at": [250, 250], "solid": [40, 12]}
+    ]},
+    {"id": "memoria", "name": "Ala da memória", "door": [382, 48], "tint": "b9a8e0", "pieces": [
+      {"kind": "trofeus", "name": "Sala de troféus", "art": "res://assets/interiores/prateleira_trofeus.png", "at": [60, 146], "solid": [50, 14]},
+      {"kind": "biblioteca", "name": "Biblioteca de descobertas", "art": "res://assets/interiores/estante.png", "at": [136, 130], "solid": [66, 14]},
+      {"kind": "armas", "name": "Exposição de armas lendárias", "art": "res://assets/interiores/vitrine.png", "at": [320, 132], "solid": [264, 16]},
+      {"kind": "conquistas", "name": "Quadro de conquistas", "art": "res://assets/interiores/mural.png", "at": [526, 112], "solid": [80, 10]},
+      {"kind": "primordial", "species": "brask", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [64, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "glacim", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [128, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "mossu", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [192, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "noxu", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [256, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "zipp", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [320, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "bluum", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [384, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "rokk", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [448, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "lumii", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [512, 226], "solid": [28, 10]},
+      {"kind": "primordial", "species": "voryx", "name": "Pedestal dos Primordiais", "art": "res://assets/interiores/pedestal.png", "at": [576, 226], "solid": [28, 10]}
+    ]}
+  ]
+}

@@ -56,6 +56,9 @@ const LOOK_NAMES := {"humano_claro": "Clara", "humano_medio": "Média", "humano_
 	"terrano": "Terrana", "umbrano": "Umbrana", "tranca": "Trança", "teal": "Turquesa", "chapeu": "Chapéu", "chapeu_mago": "De mago",
 	"tunica": "Túnica"}
 const PORTAL_POS := Vector2(320, 75)
+const GUEST_POS := Vector2(320, 178)  # onde o outro jogador espera
+const FLASH_S := 0.5   # o clarão do portal
+const ARRIVE_S := 2.0  # do clarão até parar
 const ART := "res://assets/ui/abertura/"
 var lobby := false
 var player_pos := Vector2(320, 280)
@@ -76,6 +79,9 @@ var touch_dir := Vector2.ZERO
 var touch_group: Control
 var room: Label  # aviso da sala no salão
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
+var wing: LobbyWing = null  # ala do salão em que o jogador está; null é o salão
+var touch_sounds := TouchSounds.new()
+var guest := {}  # o outro jogador no salão: {pid, art, name, at, since}
 var _note_left := 0.0
 var _network_news := false  # a rede mudou durante uma troca de tela
 static var last_address := ""
@@ -87,6 +93,7 @@ var _name := ""  # nome digitado antes de montar a aparência
 func _ready() -> void:
 	add_child(crab)
 	add_child(ui)
+	add_child(touch_sounds)
 	ui.add_child(root)
 	for arg in OS.get_cmdline_user_args():
 		if arg == "--smoke" or arg.begins_with("--screenshot="):
@@ -860,8 +867,16 @@ func enter_lobby() -> void:
 		traveler_art[t.id] = TRAVELER_LAYERS.map(func(layer: String) -> Texture2D:
 			return load("res://assets/lobby/elenco/%s/%s.png" % [layer, t.id]))
 	player_pos = Vector2(320, 280)
+	wing = null
+	guest = {}
+	_meet_guest(false)
+	_dress_lobby()
+
+
+## Os botões e avisos do salão ou da ala em que o jogador está.
+func _dress_lobby() -> void:
 	clear_ui()
-	caption("Salão da Casha", Vector2(12, 8))
+	caption(wing.def.name if wing != null else "Salão da Casha", Vector2(12, 8))
 	button("Menu", Vector2(552, 8), Vector2(80, 32), open_menu)
 	hint = caption("", Vector2(12, 336))
 	room = caption("", Vector2(12, 28), 8)
@@ -906,21 +921,65 @@ func _process(delta: float) -> void:
 			else:
 				facing = 0 if dir.y > 0 else 1
 			var next := (player_pos + dir.normalized() * 85 * delta).clamp(Vector2(40, 54), Vector2(600, 316))
-			var blocked := false
-			for s in STATIONS + TRAVELERS:
-				if next.distance_to(s.pos) < 20:
-					blocked = true
-			if not blocked:
+			if not _is_blocked(next):
+				if wing != null:
+					wing.seat = {}
 				player_pos = next
+		if Input.is_action_just_pressed("attack") and nearby().get("id", "") == "boneco":
+			interact()
 		var target := nearby()
 		_note_left -= delta
 		room.text = room_text()
 		if hint and _note_left <= 0.0:
 			hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.get("name", "")) if not target.is_empty() else traveler_line()
+	if wing != null:
+		wing.tick(delta)
+	_meet_guest(true)
 	queue_redraw()
 
 
+func _is_blocked(point: Vector2) -> bool:
+	if wing != null:
+		return wing.blocked(point)
+	return (STATIONS + TRAVELERS).any(func(s: Dictionary) -> bool: return point.distance_to(s.pos) < 20)
+
+
+## Quem está na sala com o jogador aparece no salão. `arrives`: sai do portal; sem
+## isso, já estava aqui. Quando o anfitrião atravessa para a vila, ele some.
+func _meet_guest(arrives: bool) -> void:
+	var other: String = _network.friend() if _network.state == _network.State.HOSTING else \
+		_network.host_id if _network.state == _network.State.ONLINE else ""
+	if other != "" and (not _character().has_character(other) or ModuleRegistry.get_module("world").map != null):
+		other = ""
+	if other == guest.get("pid", ""):
+		return
+	guest = {}
+	if other == "":
+		return
+	var identity: Dictionary = _character().sheet(other).identity
+	guest = {"pid": other, "art": CharacterComposer.base_sheet(identity), "name": str(identity.name), "since": elapsed if arrives else elapsed - ARRIVE_S}
+	if arrives:
+		touch_sounds.touch("segredo")
+		if hint != null:
+			hint.text = "%s chegou pelo portal!" % guest.name
+			_note_left = 3.0
+
+
+func go_to_wing(id: String) -> void:
+	var from := "" if wing == null else wing.id
+	wing = LobbyWing.open(id) if id != "" else null
+	player_pos = LobbyWing.START if wing != null else LobbyWing.door_of(DataRegistry.get_def("lobby_wings", from)) + Vector2(0, 16)
+	facing = 1 if wing != null else 0
+	touch_sounds.touch("porta")
+	_dress_lobby()
+
+
 func nearby() -> Dictionary:
+	if wing != null:
+		return wing.nearby(player_pos)
+	var door := LobbyWing.door_near(player_pos)
+	if not door.is_empty():
+		return {"id": "ala", "name": door.name, "wing": door.id}
 	if player_pos.distance_to(PORTAL_POS) < 42:
 		return {"id":"portal", "name":"Portal para a vila"}
 	for s in STATIONS:
@@ -931,6 +990,8 @@ func nearby() -> Dictionary:
 
 ## Fala do viajante mais próximo, ou a dica padrão.
 func traveler_line() -> String:
+	if wing != null:
+		return wing.training_text() if wing.hits > 0 else "Ande até uma peça ou volte pela porta."
 	for t: Dictionary in TRAVELERS:
 		if player_pos.distance_to(t.pos) < 34:
 			return t.line
@@ -946,6 +1007,11 @@ func interact() -> void:
 	if target.id == "portal":
 		enter_portal()
 		return
+	if target.id == "ala" or target.id == "saida":
+		go_to_wing(target.get("wing", ""))
+		return
+	if _use_wing(target):
+		return
 	popup = ColorRect.new()
 	(popup as ColorRect).color = Color(0.08, 0.05, 0.12, 0.92)
 	popup.size = Vector2(640, 360)
@@ -953,14 +1019,54 @@ func interact() -> void:
 	if target.id == "personagem":
 		show_sheet()
 		return
-	if target.id == "forja":
+	if target.id == "forja" or target.id == "suporte":
 		show_weapons()
 		return
-	var page: PagePanel = QuestsPanel.new() if target.id == "missoes" else InventoryPanel.new()
-	if target.id != "missoes":
+	var page: PagePanel
+	if target.id == "conquistas":
+		page = ArcadeBoard.create("Conquistas")
+	elif LobbyExhibit.TITLES.has(target.id):
+		page = LobbyExhibit.create(target.id)
+	else:
+		page = QuestsPanel.new() if target.id == "missoes" else InventoryPanel.new()
+	if target.id in ["bau", "alquimia"]:
 		page.set("tab", "ingredientes" if target.id == "bau" else "selos")
 	page.closed.connect(close_popup)
 	popup.add_child(page)
+
+
+## Peças da ala que não abrem tela. Retorna true se já resolveu.
+func _use_wing(target: Dictionary) -> bool:
+	match target.id:
+		"boneco":
+			if wing.strike(target.piece) > 0.0:
+				touch_sounds.touch("placa")
+				hint.text = wing.training_text()
+				_note_left = 2.0
+		"banco":
+			if wing.seat.is_empty():
+				wing.seat = target.piece
+				player_pos = LobbyWing.at(target.piece) + Vector2(0, -8)
+				facing = 0
+				touch_sounds.touch("banco")
+			else:
+				_stand()
+		"mesa":
+			hint.text = "%s já está no salão." % guest.name if not guest.is_empty() else "Cadeira guardada para o amigo que entrar pela sala."
+			_note_left = 3.0
+		"casinha":
+			hint.text = "%d no pátio. Os cuidados ficam na Casa dos Companheiros." % wing.pets.size() if not wing.pets.is_empty() \
+				else "Vazia. A Nalva, na vila, conhece quem quer morar aqui."
+			_note_left = 3.0
+		_:
+			return false
+	return true
+
+
+## Sai do banco para o chão livre na frente dele.
+func _stand() -> void:
+	player_pos = LobbyWing.at(wing.seat) + Vector2(0, LobbyWing.BODY + 2)
+	wing.seat = {}
 
 
 ## O amigo só atravessa depois do anfitrião, que é quem abre o mundo.
@@ -1017,28 +1123,61 @@ func _draw() -> void:
 			draw_texture_rect_region(TITLE_SPIRITS[i][0], Rect2(TITLE_SPIRITS[i][1], Vector2(32, 32)),
 				Rect2(frame * 16, 0, 16, 16))
 		return
+	var tint := Color(wing.def.tint) if wing != null else Color.WHITE
 	for y in 23:
 		for x in 40:
 			var variant := 0
 			if (x * 7 + y * 11) % 13 == 0:
 				variant = 1 + (x + y) % 2
-			draw_texture(FLOORS[variant], Vector2(x * 16, y * 16))
+			draw_texture(FLOORS[variant], Vector2(x * 16, y * 16), tint)
 	for x in 40:
 		for y in 3:
-			draw_texture(WALL, Vector2(x * 16, y * 16))
+			draw_texture(WALL, Vector2(x * 16, y * 16), tint)
+	draw_line(Vector2(0, 48), Vector2(640, 48), Color("d5a451"), 2)
+	if wing != null:
+		wing.draw(self, player_pos.y, false)
+		_draw_hero()
+		wing.draw(self, player_pos.y, true)
+		return
 	for x in [216, 408]:
 		draw_texture(BANNER, Vector2(x, 8))
-	draw_line(Vector2(0, 48), Vector2(640, 48), Color("d5a451"), 2)
+	LobbyWing.draw_doors(self)
 	var pf := int(elapsed * 6) % 4
 	draw_texture_rect_region(PORTAL, Rect2(PORTAL_POS - Vector2(36, 36), Vector2(72,72)),
 		Rect2(pf * 48, 0, 48, 48))
 	for s in STATIONS:
 		draw_texture_rect(s.tex, Rect2(s.pos - Vector2(24,24), Vector2(48,48)), false)
 	_draw_travelers(false)
+	_draw_guest(false)
+	_draw_hero()
+	_draw_travelers(true)
+	_draw_guest(true)
+
+
+func _draw_hero() -> void:
 	var col := (int(elapsed * 8) % 4) + 2 if moving else int(elapsed * 2) % 2
 	draw_texture_rect_region(hero, Rect2(player_pos - Vector2(16,16), Vector2(32,32)),
 		Rect2(col * 16, facing * 16, 16, 16))
-	_draw_travelers(true)
+
+
+## O outro jogador: o portal brilha, ele surge e anda até o lugar dele.
+func _draw_guest(in_front: bool) -> void:
+	if guest.is_empty():
+		return
+	var time: float = elapsed - guest.since
+	var walked := clampf((time - FLASH_S) / (ARRIVE_S - FLASH_S), 0.0, 1.0)
+	var at := (PORTAL_POS + Vector2(0, 20)).lerp(GUEST_POS, walked)
+	if (at.y > player_pos.y) != in_front:
+		return
+	if time < FLASH_S * 2.0:
+		var glow := 1.0 - time / (FLASH_S * 2.0)
+		for ring in 3:
+			draw_arc(PORTAL_POS, 20.0 + 26.0 * (1.0 - glow) + ring * 7.0, 0.0, TAU, 40, Color(0.75, 0.6, 1.0, glow * (0.8 - ring * 0.2)), 3.0)
+	var col := (int(elapsed * 8) % 4) + 2 if walked > 0.0 and walked < 1.0 else int(elapsed * 2) % 2
+	draw_texture_rect_region(guest.art, Rect2(at - Vector2(16, 16), Vector2(32, 32)), Rect2(col * 16, 0, 16, 16),
+		Color(1, 1, 1, clampf(time / FLASH_S, 0.0, 1.0)))
+	var wide := FONT.get_string_size(guest.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	draw_string(FONT, at + Vector2(-wide / 2.0, -19), guest.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffcb54"))
 
 
 ## Quem está mais embaixo na tela aparece na frente do jogador.

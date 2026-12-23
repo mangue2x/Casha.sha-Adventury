@@ -485,6 +485,21 @@ func _new_player(pid: String) -> Dictionary:
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank())
 
 
+## O que a arma da mão faz num boneco de treino. No salão ainda não há ninguém em
+## combate, então vale um jogador recém-chegado, só para a conta.
+func practice(pid: String) -> Dictionary:
+	var guest := not _players.has(pid)
+	if guest:
+		_players[pid] = _new_player(pid)
+	var w := weapon(pid)
+	var haste: float = mastery_pct(pid, w.category) + classes.mod(pid, "haste_pct", w)
+	var out := {"name": w.name, "damage": raw_damage(pid, w) * int(w.pellets), "interval": float(w.interval) / (1.0 + haste / 100.0),
+		"crit_pct": float(_stats(pid).crit_pct) + float(w.crit_pct), "crit_mult": perks.crit_mult(pid, float(_rules().crit_mult))}
+	if guest:
+		_players.erase(pid)
+	return out
+
+
 ## Bônus temporário de movimento, em %: elixires, Instinto Selvagem e poder.
 func speed_pct(pid: String) -> float:
 	if not _players.has(pid):
