@@ -61,7 +61,8 @@ próxima. Cada aparelho escolhe a sua.
 `data/ambient_places.json`. Vale a primeira entrada que existir: `região_área`,
 `elemento_área` (o elemento da região) e a área. Lugar novo é uma linha nova. A
 água entra sozinha, pela distância até a célula de água mais perto. Os sons
-estão em `data/ambients.json`; a mudança de lugar leva 1,5 s.
+estão em `data/ambients.json`. À noite os grilos tomam o lugar dos pássaros, e a chuva
+entra com o clima (docs/design/RELOGIO_E_CLIMA.md); a mudança de lugar leva 1,5 s.
 
 ### Canais
 

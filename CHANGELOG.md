@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.230.0 — World Alive, etapa 3: relógio e clima
+
+- O mundo tem hora. Um dia dura 24 minutos reais e começa às 07h30: a luz passa pela manhã, pelo entardecer e pela noite, e lanternas e fogueiras brilham mais no escuro.
+- Cinco climas: sol, nublado, neblina, chuva e tempestade, com raios e trovões. Cada região tem o seu: Igarasselva chove mais, e Ardor quase não chove.
+- A hora e o clima aparecem no canto do minimapa.
+- À noite os pássaros dão lugar aos grilos. Na chuva, os bichos se calam, e dentro de casa ela chega abafada. Três sons novos, calculados por `tools/audio/ambiente.cjs`.
+- Em dupla, os dois veem a mesma hora e o mesmo clima. Reabrir a campanha não troca a chuva.
+- Para outros sistemas: `ModuleRegistry.get_module("sky")`, em `docs/design/RELOGIO_E_CLIMA.md`.
+- `PROTOCOL_VERSION` 82: os dois aparelhos precisam da mesma versão. O formato do save não muda, e campanhas antigas começam às 07h30.
+- Testes: `test_sky.gd` e o passeio `tests/ceu.tscn`.
+- Limitações: os moradores ainda não têm rotina, e nada no combate ou na pesca muda com a hora. Com o minimapa desligado, a hora não aparece. Falta testar em celular e com dois aparelhos.
+
 ## v0.211.0 — Eu Vou Contar Pra Minha Mãe
 
 - O domínio da Criança está no jogo. A sala vira um desenho de giz de cera, e a mãe pula no meio dela a cada 2 segundos, soltando bolinhas que ficam no chão e só machucam inimigos.

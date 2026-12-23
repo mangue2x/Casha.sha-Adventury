@@ -4,7 +4,7 @@ extends Control
 ## embaixo da HUD e só aparece a céu aberto. Não decide nada: lê o módulo sky.
 
 const CHANGE := 6.0  # segundos até um clima virar o outro
-const DROPS := 90
+const DROPS := 150
 const SPLASHES := 26
 const FALL := Vector2(-150, 520)
 const FOG_SCALE := 5.0
