@@ -34,20 +34,6 @@ const STATIONS := [
 	{"id":"forja", "name":"Forja", "pos":Vector2(520, 228), "tex":preload("res://assets/lobby/forja.png")},
 	{"id":"missoes", "name":"Missões", "pos":Vector2(220, 82), "tex":preload("res://assets/lobby/missoes.png")},
 ]
-## Viajantes que descansam no salão. As camadas ficam em assets/lobby/elenco.
-const TRAVELER_LAYERS := ["corpo", "traje", "cabelo", "extra"]
-const TRAVELER_FRAMES := 12
-const TRAVELER_FRAME_TIME := 0.12
-const TRAVELERS := [
-	{"id":"brasa", "pos":Vector2(50, 175), "line":"Brasa: Se cheirar a queimado, fui eu."},
-	{"id":"mare", "pos":Vector2(590, 175), "line":"Maré: Trouxe o mar no bolso. Vazou."},
-	{"id":"caju", "pos":Vector2(210, 150), "line":"Caju: Eu vi primeiro. O que era mesmo?"},
-	{"id":"lua", "pos":Vector2(430, 150), "line":"Lua: De dia eu só finjo que acordei."},
-	{"id":"duna", "pos":Vector2(210, 215), "line":"Duna: Tem areia até no meu elixir."},
-	{"id":"raio", "pos":Vector2(430, 215), "line":"Raio: Cheguei antes de sair de casa!"},
-	{"id":"coral", "pos":Vector2(180, 300), "line":"Coral: A flor é cheirosa. E morde."},
-	{"id":"nevoa", "pos":Vector2(460, 300), "line":"Névoa: Você me viu? Que pena."},
-]
 const CUSTOM := "personalizavel"
 const LOOK_PARTS := {"skin": "Pele", "hair": "Cabelo", "hair_color": "Cor do cabelo", "eye": "Olhos", "hat": "Chapéu",
 	"outfit": "Roupa", "cloth": "Cor da roupa", "accessory": "Acessório", "gear": "Detalhe"}
@@ -63,7 +49,7 @@ const ART := "res://assets/ui/abertura/"
 var lobby := false
 var player_pos := Vector2(320, 280)
 var hero: Texture2D
-var traveler_art := {}  # id -> texturas na ordem de TRAVELER_LAYERS
+var friends: LobbyFriends  # os amigos que vivem no salão
 var framed := false  # título e telas de texto desenham a moldura larga
 var elapsed := 0.0
 var crab := Sprite2D.new()
@@ -863,9 +849,7 @@ func enter_lobby() -> void:
 	lobby = true
 	framed = false
 	hero = CharacterComposer.base_sheet(_sheet().identity)
-	for t: Dictionary in TRAVELERS:
-		traveler_art[t.id] = TRAVELER_LAYERS.map(func(layer: String) -> Texture2D:
-			return load("res://assets/lobby/elenco/%s/%s.png" % [layer, t.id]))
+	friends = LobbyFriends.new()
 	player_pos = Vector2(320, 280)
 	wing = null
 	guest = {}
@@ -931,9 +915,11 @@ func _process(delta: float) -> void:
 		_note_left -= delta
 		room.text = room_text()
 		if hint and _note_left <= 0.0:
-			hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.get("name", "")) if not target.is_empty() else traveler_line()
+			hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.get("name", "")) if not target.is_empty() else friend_line()
 	if wing != null:
 		wing.tick(delta)
+	else:
+		friends.tick(delta, player_pos)
 	_meet_guest(true)
 	queue_redraw()
 
@@ -941,7 +927,9 @@ func _process(delta: float) -> void:
 func _is_blocked(point: Vector2) -> bool:
 	if wing != null:
 		return wing.blocked(point)
-	return (STATIONS + TRAVELERS).any(func(s: Dictionary) -> bool: return point.distance_to(s.pos) < 20)
+	# Quem já está encostado sempre pode se afastar.
+	return STATIONS.any(func(s: Dictionary) -> bool: return point.distance_to(s.pos) < 20) \
+		or (friends.blocks(point) and not friends.blocks(player_pos))
 
 
 ## Quem está na sala com o jogador aparece no salão. `arrives`: sai do portal; sem
@@ -988,13 +976,13 @@ func nearby() -> Dictionary:
 	return {}
 
 
-## Fala do viajante mais próximo, ou a dica padrão.
-func traveler_line() -> String:
+## Fala do amigo mais próximo, ou a dica padrão.
+func friend_line() -> String:
 	if wing != null:
 		return wing.training_text() if wing.hits > 0 else "Ande até uma peça ou volte pela porta."
-	for t: Dictionary in TRAVELERS:
-		if player_pos.distance_to(t.pos) < 34:
-			return t.line
+	var friend := friends.near(player_pos)
+	if not friend.is_empty():
+		return friend.def.lines[friend.line]
 	return "Ande até uma estação ou ao portal."
 
 
@@ -1147,10 +1135,10 @@ func _draw() -> void:
 		Rect2(pf * 48, 0, 48, 48))
 	for s in STATIONS:
 		draw_texture_rect(s.tex, Rect2(s.pos - Vector2(24,24), Vector2(48,48)), false)
-	_draw_travelers(false)
+	friends.draw(self, player_pos.y, false, FONT)
 	_draw_guest(false)
 	_draw_hero()
-	_draw_travelers(true)
+	friends.draw(self, player_pos.y, true, FONT)
 	_draw_guest(true)
 
 
@@ -1178,15 +1166,3 @@ func _draw_guest(in_front: bool) -> void:
 		Color(1, 1, 1, clampf(time / FLASH_S, 0.0, 1.0)))
 	var wide := FONT.get_string_size(guest.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 	draw_string(FONT, at + Vector2(-wide / 2.0, -19), guest.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("ffcb54"))
-
-
-## Quem está mais embaixo na tela aparece na frente do jogador.
-func _draw_travelers(in_front: bool) -> void:
-	for i in TRAVELERS.size():
-		var t: Dictionary = TRAVELERS[i]
-		if (t.pos.y > player_pos.y) != in_front:
-			continue
-		var frame := (int(elapsed / TRAVELER_FRAME_TIME) + i * 5) % TRAVELER_FRAMES
-		for texture: Texture2D in traveler_art[t.id]:
-			draw_texture_rect_region(texture, Rect2(t.pos - Vector2(16, 16), Vector2(32, 32)),
-				Rect2(frame * 16, 0, 16, 16))

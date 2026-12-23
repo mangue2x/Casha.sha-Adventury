@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.246.0 — World Alive, etapa 4: os 13 amigos
+
+- Pedro, Nicolau, Zé, Tavares, Diego, Henryco, Heitor, Rafael, Nicolas Sousa, Rômulo, Júlio, Augusto e Anthony, o Tururu, vivem no Salão da Casha, no lugar dos oito viajantes.
+- Cada um passeia perto do seu canto, vira para quem chega, tem três falas e um gesto só dele: Pedro ouve o fone, Tavares ajeita os óculos, Nicolas Sousa faz embaixadinha, Anthony confere o relógio.
+- Pedro, Nicolau, Tavares, Diego, Nicolas Sousa e Anthony seguem a descrição do pedido. Os outros sete foram inventados e esperam correção.
+- Só a aparência do salão muda: linhagens, classes, atributos e personagens das campanhas continuam iguais. Os desenhos dos viajantes antigos continuam em `assets/lobby/elenco`.
+- Os amigos ficam em `data/friends.json`, e os desenhos saem de `tools/sprites/amigos.gd`.
+- Testes: `test_lobby_friends.gd` (3).
+- Limitações: eles ainda não sentam, não conversam entre si e não brincam com os pets.
+
 ## v0.245.0 — World Alive, etapa 4: as alas do Salão da Casha
 
 - Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.

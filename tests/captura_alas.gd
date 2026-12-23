@@ -27,6 +27,13 @@ func _ready() -> void:
 	hall.queue_redraw()
 	await _shot("salao")
 	hall.guest = {}
+	# Todos fazendo o gesto, com o nome em cima.
+	for f: Dictionary in hall.friends.all:
+		f.state = "gesto"
+		f.time = 0.25
+	hall.player_pos = Vector2(320, 316)
+	hall.queue_redraw()
+	await _shot("amigos")
 	hall.set_process(true)
 	var pets := ModuleRegistry.get_module("pets")
 	for species: String in ["caramelo"] + Array(DataRegistry.list_ids("pets")).slice(3, 6):

@@ -78,10 +78,7 @@ static func area_art(region: String, area: String, map: VillageMap = null) -> Pa
 
 
 static func lobby_art() -> PackedStringArray:
-	var out := PackedStringArray()
-	for layer: String in ["corpo", "traje", "cabelo", "extra"]:
-		out.append_array(_folder("res://assets/lobby/elenco/%s/" % layer))
-	return out
+	return _folder("res://assets/lobby/amigos/")
 
 
 static func ritual_art() -> PackedStringArray:
