@@ -506,3 +506,57 @@ func test_boss_bar_follows_the_boss() -> void:
 	combat.tick(0.0)
 	check(BossBar.pick(combat, Vector2.ZERO).is_empty(), "barra depois da vitória")
 	_leave()
+
+
+func test_boss_bar_changes_color_with_the_life() -> void:
+	for step: Array in [[1.0, BossBar.YELLOW], [0.67, BossBar.YELLOW], [0.66, BossBar.ORANGE], [0.34, BossBar.ORANGE], [0.33, BossBar.RED], [0.0, BossBar.RED]]:
+		check_eq(BossBar.tone(step[0]), step[1], "cor com %d%% da vida" % roundi(step[0] * 100))
+
+
+func test_boss_bar_names_every_boss() -> void:
+	var bar := BossBar.new()
+	bar.place(Vector2(8, 6), 358.0)  # a tela mais estreita, 640x360
+	for def in DataRegistry.list_defs("enemies").filter(func(d: Dictionary) -> bool: return d.behavior == "chefe"):
+		bar.refresh({"id": def.id, "def": def, "hp": 50.0, "max_hp": 100.0}, 0.1)
+		check(bar.visible, def.id)
+		check(bar._name.get_minimum_size().x <= bar.size.x, "nome fora da barra: " + def.id)
+	bar.free()
+
+
+## Quem entrou na sala do amigo recebe o chefe pela rede e vê a mesma barra.
+func test_boss_bar_shows_for_the_guest() -> void:
+	var combat := _mod("combat")
+	combat.enemies.clear()
+	combat.net_apply_enemies([["ent_chefe", "renato", Vector2.ZERO, 30.0, 100.0, combat.State.CHASE, 0.0, Vector2.DOWN, 0.0, "", false, 0.0, 0.0, 1, {}, 0.0, "", Vector2.ZERO]])
+	var boss := BossBar.pick(combat, Vector2.ZERO)
+	check_eq(boss.get("type"), "renato")
+	check_eq(BossBar.tone(boss.hp / boss.max_hp), BossBar.RED)
+	combat.enemies.clear()
+
+
+## A barra toma o lugar do nome do jogador e não encosta em nada que se toca ou se lê.
+func test_boss_bar_keeps_the_rest_of_the_screen_free() -> void:
+	var character := _mod("character")
+	var save := _mod("save")
+	var pid: String = GameSession.local_player_id
+	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
+	save.campaign = {"seed": 12, "participants": []}
+	character.sheet(pid).progression["combat_class"] = ""
+	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
+	save.campaign = {}
+	_floor("ruinas_fumaca", 3, 7)
+	scene._process(0.016)
+	check(scene._info.visible and not scene._boss_bar.visible, "barra sem chefe")
+	_put(pid, _last().rect.get_center())
+	_mod("combat").tick(0.0)
+	scene._process(0.016)
+	check(scene._boss_bar.visible and not scene._info.visible, "sem barra na luta")
+	var view: Vector2 = scene.get_viewport_rect().size
+	var bar := Rect2(scene._boss_bar.position, scene._boss_bar.size)
+	check(bar.size.x > view.x * 0.5, "barra pequena: %s" % bar)
+	check(bar.end.x < scene._drinks_pad.position.x + scene._drinks.position.x, "barra nas bebidas")
+	check(bar.end.y <= scene._hearts.position.y - HeartsBar.PIXEL, "barra nos corações")
+	scene.free()
+	_leave()

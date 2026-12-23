@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.242.0 — A barra do chefe
+
+- Na luta contra chefe ou subchefe, a vida dele aparece numa barra enorme no alto da tela, com o nome em letra grande. Ela vai do canto esquerdo até a ilha das bebidas: num celular comprido, três vezes mais larga que a anterior.
+- A cor acompanha a vida que resta, um terço para cada: amarela, laranja e vermelha. Dois riscos marcam onde a cor muda, e a vida perdida escorre em branco.
+- A barra ocupa o lugar do nome do jogador e do lugar, que voltam quando o chefe cai. Botões, bebidas, corações e minimapa ficam onde estavam.
+- Vale para todos os chefes e para quem joga na sala de um amigo. `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `test_expeditions.gd`, e `tests/captura_chefe.tscn` tira as fotos.
+
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.241.0 — Madrugada no Bora Bora e A Música que Ela Gostava
 
 - Das 23h às 5h o salão muda. A luz baixa e só fica quem não tem para quem voltar: Ednaldo, Valdir e Betinho na vila natal, Biu e Wellington em Igarasselva. Os outros se despedem, saem pela porta um por vez e voltam de manhã. Quem espera notícia de uma missão sua fica acordado.
@@ -78,7 +88,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Vilas, ilhas e arredores não mudam: as masmorras têm a sua própria versão de gerador (`DungeonMap.ROOMS_VERSION`).
 - Quem chega aos arredores bem em cima da porta do Bora Bora volta a ouvir a música do lugar, e não a do bar.
 - `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
-- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.214.0 — Inferno Baiano, o julgamento
 
