@@ -24,11 +24,13 @@ const NPC_CELLS := {
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
 	Rect2i(5, 0, 2, 28), Rect2i(5, 17, 20, 2), Rect2i(36, 17, 19, 2), Rect2i(5, 26, 48, 2), Rect2i(29, 24, 3, 2),
-	Rect2i(21, 12, 2, 5), Rect2i(38, 12, 2, 5), Rect2i(47, 10, 2, 7), Rect2i(45, 10, 10, 2),
+	Rect2i(21, 12, 2, 5), Rect2i(47, 10, 2, 7), Rect2i(45, 10, 10, 2),
 	Rect2i(16, 16, 1, 1), Rect2i(41, 16, 1, 1), Rect2i(52, 16, 1, 1), Rect2i(10, 24, 1, 2), Rect2i(43, 24, 2, 2),
 	Rect2i(51, 24, 1, 2), Rect2i(41, 28, 2, 6), Rect2i(32, 32, 13, 2), Rect2i(11, 28, 2, 8), Rect2i(8, 34, 8, 2),
 	Rect2i(8, 33, 1, 1), Rect2i(15, 33, 1, 1),
 	Rect2i(16, 10, 4, 2), Rect2i(19, 12, 2, 2),  # arcade
+	# Os acessos das masmorras ficam nas pontas: Fumaça a nordeste, Fios a leste e Gosma a sudoeste.
+	Rect2i(53, 6, 2, 4), Rect2i(53, 26, 4, 2), Rect2i(3, 35, 5, 2),
 ]
 const STONE_ROAD := Rect2i(29, 4, 3, 12)
 const TRAINING := Rect2i(43, 5, 7, 5)

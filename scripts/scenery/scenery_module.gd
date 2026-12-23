@@ -5,6 +5,7 @@ extends GameModule
 
 const RESTING := ["banco", "rede"]
 const SNORE_S := 2.4
+const HALF_BODY := 5.0    # meia largura de quem anda: o ombro também não entra no móvel
 const TALK_REACH := 56.0  # de quem passeia pela sala, com folga para a mesa
 
 ## Tudo que o host decide e o amigo vê.
@@ -262,16 +263,27 @@ static func solids(room: String) -> Array:
 		return Rect2(i.at[0] - i.solid[0] / 2.0, i.at[1] - i.solid[1], i.solid[0], i.solid[1]))
 
 
+## O mesmo, com a folga do corpo: onde o ponto dos pés de quem anda não entra.
+static func _barriers(room: String) -> Array:
+	return solids(room).map(func(r: Rect2) -> Rect2: return r.grow_individual(HALF_BODY, 0.0, HALF_BODY, 0.0))
+
+
+## Dá para pisar neste ponto?
+static func is_free(room: String, point: Vector2) -> bool:
+	return _nearest(zones(room), point) == point and not _covered(_barriers(room), point)
+
+
 ## Ponto livre mais perto de `point`: dentro de uma zona e fora dos móveis.
 static func clamp_to_floor(room: String, point: Vector2) -> Vector2:
 	var areas := zones(room)
 	var best := _nearest(areas, point)
-	var blocks := solids(room)
+	var blocks := _barriers(room)
 	if not _covered(blocks, best):
 		return best
 	var out := Vector2.INF
 	for b: Rect2 in blocks:
-		for edge: Vector2 in [Vector2(best.x, b.end.y), Vector2(best.x, b.position.y), Vector2(b.position.x, best.y), Vector2(b.end.x, best.y)]:
+		for edge: Vector2 in [Vector2(best.x, b.end.y), Vector2(best.x, b.position.y), Vector2(b.position.x, best.y), Vector2(b.end.x, best.y),
+				b.position, b.end, Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y)]:
 			if _nearest(areas, edge) == edge and not _covered(blocks, edge) and edge.distance_to(best) < out.distance_to(best):
 				out = edge
 	return best if out == Vector2.INF else out
