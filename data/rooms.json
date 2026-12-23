@@ -110,11 +110,12 @@
         {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
       ]},
     {"id": "laboratorio", "name": "Estufa de essências", "art": "res://assets/interiores/fundo_estufa.png", "start": [152, 130], "floor": [10, 66, 284, 66], "music": false,
-      "decor": [{"art": "res://assets/interiores/janela_estufa.png", "at": [134, 32], "on": "parede"}, {"art": "res://assets/interiores/tapete_folha.png", "at": [152, 136], "on": "piso"}, {"art": "res://assets/interiores/planta_vaso.png", "at": [268, 66], "on": "movel"}],
+      "decor": [{"art": "res://assets/interiores/janela_estufa.png", "at": [134, 32], "on": "parede"}, {"art": "res://assets/interiores/tapete_folha.png", "at": [152, 136], "on": "piso"}],
       "lights": [[60, 62, "5dffd0", 56], [212, 62, "6ff7d6", 48]],
       "items": [
         {"kind": "servico", "label": "Livro de receitas", "service": "alquimia:grimorio", "solid": [72, 14], "art": "res://assets/interiores/bancada_livro.png", "at": [134, 78]},
         {"kind": "servico", "label": "Alambique: preparar elixires", "service": "alquimia:selos", "solid": [50, 16], "anim": "borbulha", "art": "res://assets/interiores/alambique.png", "at": [212, 86]},
+        {"kind": "servico", "label": "Prateleira: selos do alquimista", "service": "mercado:Comprar", "art": "res://assets/interiores/prateleira_potes.png", "at": [264, 62]},
         {"kind": "servico", "label": "Canteiro de pimentas", "service": "plantas", "solid": [34, 14], "art": "res://assets/interiores/canteiro_pimenta.png", "at": [32, 112]},
         {"kind": "servico", "label": "Canteiro de lavanda", "service": "plantas", "solid": [34, 14], "art": "res://assets/interiores/canteiro_lavanda.png", "at": [272, 114]},
         {"kind": "fala", "label": "Cristal da estufa", "solid": [20, 8], "anim": "pulso", "lines": ["Ele brilha mais quando alguém acerta a receita. Hoje está piscando de curiosidade."], "art": "res://assets/interiores/cristal_verde.png", "at": [60, 72]},
@@ -147,7 +148,7 @@
         {"kind": "servico", "label": "Bancada: vender peixe", "service": "vender_peixe", "solid": [48, 12], "art": "res://assets/interiores/bancada_peixe.png", "at": [70, 82]},
         {"kind": "servico", "label": "Fogareiro", "service": "cozinhar", "grid": [3, 1], "frame": 0, "anim": "quadros", "solid": [18, 8], "art": "res://assets/interiores/fogareiro.png", "at": [116, 72]},
         {"kind": "servico", "label": "Aquário e fichário", "service": "especies", "solid": [48, 14], "anim": "peixes", "art": "res://assets/interiores/aquario.png", "at": [256, 82]},
-        {"kind": "servico", "label": "Suporte das varas", "service": "vara", "solid": [20, 12], "art": "res://assets/interiores/varas.png", "at": [22, 112]},
+        {"kind": "servico", "label": "Varas e iscas", "service": "mercado:Comprar", "solid": [20, 12], "art": "res://assets/interiores/varas.png", "at": [22, 112]},
         {"kind": "servico", "label": "Quadro de encomendas", "service": "encomendas", "art": "res://assets/interiores/mural.png", "at": [212, 58]},
         {"kind": "fala", "label": "Covos", "solid": [28, 14], "lines": ["Peixe entra e não sai. Conheço gente que comprou casa assim."], "art": "res://assets/interiores/covos.png", "at": [280, 130]},
         {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}

@@ -160,7 +160,7 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - `location.map` (opcional) guarda a edição do mapa de Igarasselva; sem ele, a posição antiga é deslocada para o mapa ampliado. `explored.mapa` faz o mesmo com o que já foi descoberto.
 - Dentro de um cômodo: `scenery.room {room, x, y, facing, lying, game}`, só quando algo muda; `room` vazio sai. O estado `scenery.inside` mostra quem está em qual cômodo.
 - Sala interna (`place` diferente do próprio id): o host só aceita quem já está na sala do outro lado da porta, ou quem salvou ali dentro (`closed_door`). A cama é de quem deitou primeiro.
-- Casas: `homes.note {id}`, `homes.study {id}`, `homes.store {item, amount, keep}`, `homes.buy {item, amount}`, `homes.order {n}`, `homes.trophy {id}` e `character.set_look {look}`. O host confere a porta, o espaço e o preço; ou tudo muda, ou nada muda.
+- Casas: `homes.note {id}`, `homes.study {id}`, `homes.store {item, amount, keep}`, `homes.buy {item, amount}`, `homes.order {n}`, `homes.trophy {id}` e `character.set_look {look}`. O host confere a porta, o espaço e o preço; ou tudo muda, ou nada muda. Selo comprado em loja vem com `bora.CHARGES` cargas e entra no álbum. `alchemy.expand {level}` amplia a bolsa (`inventory.bag`, opcional) e `sheet.wardrobe`, também opcional, guarda as peças pagas no provador.
 - Ficha: `home` opcional `{notes, plants, chest, trophy, orders, room}`. Ficha sem ele vale.
 - Golpes: `combat.attack {hold, tap}` (`tap` é um golpe só, que espera até 0,15 s a arma ficar pronta) e `combat.charge {hold, cancel}`. O host conta o tempo da carga e a janela da esquiva; o cliente só desenha.
 - Módulos com estado de mundo têm `net_state()` no host e `net_apply()` e `net_advance()` no cliente.

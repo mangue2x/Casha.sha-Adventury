@@ -49,7 +49,7 @@ const REQUIRED_FIELDS := {
 	"ingredients": ["name", "element", "text", "mods"],
 	"fish": ["name", "rarity", "weight", "window_s", "price", "text"],
 	"foods": ["name", "text", "cost", "heal_pct", "duration_s", "mods"],
-	"tools": ["name", "text", "icon"],
+	"tools": ["name", "text", "icon", "rarity", "buy", "tier", "fishing"],
 	"sellers": ["name", "art", "line", "offers", "stock"],
 	"bars": ["cell", "kind"],
 	"seals": ["number", "frame", "name", "file", "collection", "rarity", "price", "sellers", "family", "primary", "secondary", "catalyst", "look_of"],

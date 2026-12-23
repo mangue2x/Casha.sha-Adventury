@@ -14,6 +14,18 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
+## v0.213.0 — O comércio da vila
+
+- Estufa do alquimista: uma prateleira com cinco selos do Bora Bora, um para cada uso: Ypióca (cura), Matuta (escudo), São João da Barra (velocidade), Gregório (força) e Devassa (elemento na arma). Cada um vem com três cargas, pelo preço do catálogo, e entra no álbum. As essências também estão à venda.
+- Mercado: cuscuz, manga, banana e pinha, além das essências e do ferro. A aba Serviços amplia a bolsa três vezes: 150, 250 e 400 de cada item.
+- Oficina do pescador: vara básica, reforçada e encantada, isca comum e especial. A melhor vara da bolsa é usada sozinha, e cada lançamento gasta uma isca, a especial primeiro. A missão do Pescador continua dando a vara básica de graça.
+- Provador: chapéus, roupas e acessórios custam moedas e ficam na campanha. O que o personagem já usa continua dele. Cores, cabelo e detalhes são de graça.
+- Balcões: retrato e nome de quem atende, raridade do item e um segundo toque para confirmar a compra. O anfitrião confere tudo.
+- Preços em `data/foods.json`, `data/tools.json` e `data/balance.json` (`alquimia.bag_steps` e `provador`). Quais selos o alquimista vende fica em `data/places.json`.
+- `PROTOCOL_VERSION` 83: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; `inventory.bag` e `wardrobe` são opcionais.
+- Arte provisória dos itens novos, em `tools/sprites/gen_vila.py`. O alquimista não tem estoque limitado, como têm os vendedores do bar.
+- Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.211.0 — Eu Vou Contar Pra Minha Mãe
 
 - O domínio da Criança está no jogo. A sala vira um desenho de giz de cera, e a mãe pula no meio dela a cada 2 segundos, soltando bolinhas que ficam no chão e só machucam inimigos.
