@@ -379,7 +379,13 @@ func test_crowded_states_fit_the_network() -> void:
 	for i in 40:
 		combat.spawn_enemy(kinds[i % kinds.size()], at + Vector2(i * 4 - 80, (i * 37) % 160 - 80))
 	combat.tick(0.05)
+	var gone := Ids.new_id(Ids.PREFIX_PLAYER)
+	_mod("alchemy")._cooldowns[gone] = [30.0, 30.0, 30.0, 30.0, 30.0]
+	_mod("alchemy")._families[gone] = {"nevasca": 30.0}
 	var sent: Dictionary = _net().snapshot()
+	check(not sent.alchemy.cooldowns.has(gone) and not sent.alchemy.families.has(gone), "mandou a recarga de quem saiu")
+	_mod("alchemy")._cooldowns.erase(gone)
+	_mod("alchemy")._families.erase(gone)
 	var rows: Array = sent.combat.enemies.duplicate()
 	check(rows.size() >= 40, "poucas criaturas: %d" % rows.size())
 	var got: Array = []

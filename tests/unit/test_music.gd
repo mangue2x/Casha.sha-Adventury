@@ -6,6 +6,11 @@ const Manager := preload("res://scripts/audio/music_manager.gd")
 var _seq := 0
 
 
+## O que BarMusic lê da cena da vila.
+class BarScene extends Node:
+	var inventory: Node = null
+
+
 func _mod(id: String) -> GameModule:
 	return ModuleRegistry.get_module(id)
 
@@ -198,6 +203,37 @@ func test_the_bar_is_heard_through_the_wall() -> void:
 	_go(m, "vila")
 	check_eq(_playing(m), ["coracao"])
 	m.free()
+
+
+## A vila começa ao lado do bar: a música do lugar vem primeiro, e a do bar só
+## quando a pessoa anda até a porta.
+func test_the_bar_waits_for_who_just_arrived() -> void:
+	var pid := GameSession.local_player_id
+	_enter(pid)
+	var world := _mod("world")
+	world.enter_village(pid, "ludegreens", 12)
+	var scene := BarScene.new()
+	var bar := BarMusic.create(scene)
+	var door := VillageMap.center_of(world.map.places[BarSite.PLACE])
+	world.actor(pid).position = door + Vector2(0, 80)
+	check_eq(bar.openness(), -1.0, "tocou na chegada")
+	world.actor(pid).position = door + Vector2(0, 70)
+	check_eq(bar.openness(), -1.0, "tocou com um passo")
+	world.actor(pid).position = door + Vector2(0, 40)
+	check(bar.openness() > 0.0, "não tocou perto da porta")
+	world.actor(pid).position = door + Vector2(0, 80)
+	check(bar.openness() > 0.0, "parou sem a pessoa se afastar")
+	world.enter_village(pid, "ludegreens", 13)
+	door = VillageMap.center_of(world.map.places[BarSite.PLACE])
+	world.actor(pid).position = door + Vector2(0, 80)
+	check_eq(bar.openness(), -1.0, "tocou ao chegar em outro mapa")
+	world.actor(pid).position = door + Vector2(0, 200)
+	bar.openness()
+	world.actor(pid).position = door + Vector2(0, 80)
+	check(bar.openness() > 0.0, "não tocou para quem se afastou e voltou")
+	bar.free()
+	scene.free()
+	world.leave()
 
 
 ## As cinco do Bora Bora têm de 2 a 4 minutos, andamento lento, e giram todas.
