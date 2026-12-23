@@ -13,14 +13,13 @@ config_version=5
 config/name="Casha.sha Adventury"
 config/description="RPG mobile em pixel art 8-bit com alquimia, mundo procedural e cooperação por Wi-Fi local."
 config/version="0.180.0"
-run/main_scene="res://scenes/menus/abertura.tscn"
+run/main_scene="res://scenes/menus/carregando.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/quit_on_go_back=false
 config/icon="res://assets/logo/icone.png"
 config/windows_native_icon="res://assets/logo/icone.ico"
 boot_splash/bg_color=Color(0.20784314, 0.15686275, 0.36078432, 1)
 boot_splash/image="res://assets/logo/carregamento.png"
-boot_splash/minimum_display_time=900
 config/company_name="Manguex Development"
 
 [autoload]
