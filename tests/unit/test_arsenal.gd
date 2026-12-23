@@ -285,14 +285,15 @@ func test_picked_weapon_goes_to_the_hand_only_when_chosen() -> void:
 	_leave()
 
 
-func test_full_bag_leaves_the_weapon_on_the_floor() -> void:
+func test_fists_in_hand_leave_the_third_weapon_on_the_floor() -> void:
 	var pid := _begin()
 	var world: GameModule = _mod("world")
 	while _mod("forge").has_room(pid):
 		_mod("forge").add_weapon(pid, "espada", "achada")
+	_send(pid, "combat.equip", {"weapon": "punhos", "slot": 0})
 	var before: int = _mod("forge").weapons(pid).size()
 	world.map.features[VillageMap.cell_of(world.actor(pid).position)] = {"kind": "arma", "weapon": "espada", "used": false, "taken": []}
-	check_eq(_send(pid, "combat.use").get("error"), "no_room")
+	check_eq(_send(pid, "combat.use").get("error"), "fists_in_hand")
 	check_eq(_mod("forge").weapons(pid).size(), before)
 	check(not world.near_feature(pid).is_empty(), "sumiu do chão")
 	_leave()
@@ -329,24 +330,25 @@ func test_new_hero_starts_with_fists_only() -> void:
 		_leave()
 
 
-## No meio da luta, o menu rápido põe na mão qualquer arma que o jogador já usa.
+## No meio da luta, o menu rápido mostra só as duas armas; os punhos, só se ocuparem um espaço.
 func test_quick_swap_during_the_fight() -> void:
 	var pid := _enter("espada")
 	var forge := _mod("forge")
 	forge.add_weapon(pid, "adaga", "bau")
-	forge.add_weapon(pid, "martelo", "bau")
 	_mod("character").sheet(pid).progression.level = 1
 	var before: String = GameSession.local_player_id
 	GameSession.local_player_id = pid
 	GameSession._local_seq = maxi(GameSession._local_seq, _seq)
 	_foe(pid, Vector2(40, 0))
-	check_eq(WeaponSwap.choices(pid).size(), 4)
-	for id: String in ["adaga", "martelo", "punhos", "adaga"]:
+	check_eq(WeaponSwap.choices(pid).map(func(w: Dictionary) -> String: return w.def_id), ["espada", "adaga"])
+	for id: String in ["adaga", "espada", "adaga"]:
 		var panel := WeaponSwap.new()
 		Engine.get_main_loop().root.get_child(-1).add_child(panel)
 		panel.pick(forge.find(pid, id).instance_id)
 		panel.free()
 		check_eq(_combat().held(pid).def_id, id)
+	GameSession.submit_intent("combat.equip", {"weapon": "punhos", "slot": 0})
+	check_eq(WeaponSwap.choices(pid).size(), 3, "com os punhos na mão, as duas armas seguem à vista")
 	_mod("character").sheet(pid).progression.level = 0
 	check_eq(WeaponSwap.choices(pid).filter(func(w: Dictionary) -> bool: return int(forge.stats(w).min_level) > 0).size(), 0, "mostrou arma de nível maior")
 	GameSession.local_player_id = before

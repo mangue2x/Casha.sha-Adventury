@@ -82,7 +82,10 @@ func test_old_campaign_keeps_every_weapon() -> void:
 	check_eq([models, r.data.equipment.active, r.data.equipment.specs], [["rifle", "panela"], 1, ["brasa", ""]])
 	_mod("character").load_sheet(r.data)
 	check_eq(_mod("combat").weapon("plr_0000000000000001").id, "panela")
-	check_eq(_forge().weapons("plr_0000000000000001").size(), 28, "só os punhos entram")
+	var kept: Array = _forge().weapons("plr_0000000000000001").map(func(w: Dictionary) -> String: return w.def_id)
+	kept.sort()
+	check_eq(kept, ["panela", "punhos", "rifle"], "ficam as duas equipadas")
+	check_eq(_forge().trade.chest("plr_0000000000000001").size(), 25, "o resto vai para o baú, sem perder nenhuma")
 	var blank := SaveMigrations.migrate(Schema.KIND_PLAYER, 2, Schema.new_player_save("cmp_0000000000000001", "plr_0000000000000002"))
 	check(blank.ok and blank.data.inventory.weapons.is_empty(), "ficha sem ritual ganhou armas")
 

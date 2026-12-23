@@ -1824,18 +1824,20 @@ func roll_weapon(least := "comum") -> String:
 	return "bastao_de_madeira"
 
 
-## Pega um item do chão. O que não cabe continua lá.
+## Pega um item do chão. O que não cabe continua lá; uma arma a mais troca com a
+## da mão (forge.pick_up).
 func _pick_up(pid: String, feature: Dictionary) -> Dictionary:
 	var picked := feature.duplicate(true)
 	if feature.kind == "arma":
-		if not _forge().has_room(pid):
-			return Intent.fail("no_room")
-		_forge().add_weapon(pid, feature.weapon, "achada")
-	else:
-		_alchemy().potions(pid)
-		picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
-		if picked.amount < 1:
-			return Intent.fail("full")
+		var got: Dictionary = _forge().pick_up(pid, feature)
+		if got.has("error"):
+			return Intent.fail(got.error)
+		picked["left"] = got.left
+		return Intent.ok(picked)
+	_alchemy().potions(pid)
+	picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
+	if picked.amount < 1:
+		return Intent.fail("full")
 	feature.taken.append(pid)
 	return Intent.ok(picked)
 

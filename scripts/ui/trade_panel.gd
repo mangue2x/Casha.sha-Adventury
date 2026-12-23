@@ -8,7 +8,7 @@ const ROWS := 4
 const ERRORS := {
 	"offer_changed": "A oferta mudou. Confira de novo.", "empty_trade": "Coloque algo na mesa primeiro.",
 	"bad_offer": "Não cabe mais nada na oferta.", "not_enough_items": "Falta material para essa troca.",
-	"no_room": "Um de vocês não tem espaço para mais armas.", "full": "Um de vocês não tem espaço para esse material.",
+	"no_room": "Cada um só anda com duas armas. Troque uma pela outra.", "full": "Um de vocês não tem espaço para esse material.",
 }
 
 var page := 0
@@ -55,11 +55,11 @@ func refresh() -> void:
 	_button("Esperando" if ready else "Confirmar", Rect2(310, 304, 314, 40), confirm, ready).disabled = ready
 
 
-## Armas livres e materiais que ainda não estão na mesa.
+## Armas e materiais que ainda não estão na mesa.
 func _draw_shelf(offer: Dictionary) -> void:
 	var pieces: Array = []
 	for w: Dictionary in _forge.weapons(_pid):
-		if w.instance_id not in offer.weapons and _forge.trade.release_error(_pid, w) == "":
+		if w.instance_id not in offer.weapons and _forge.trade.release_error(_pid, w) in ["", "equipped"]:
 			pieces.append({"icon": ForgePanel.weapon_icon(_forge.stats(w)), "text": weapon_details(w), "add": add_weapon.bind(w.instance_id)})
 	for m in DataRegistry.list_defs("materials"):
 		var left: int = _alchemy.count(_pid, m.id) - int(offer.materials.get(m.id, 0))

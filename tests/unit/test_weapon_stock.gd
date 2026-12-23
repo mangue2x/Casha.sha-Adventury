@@ -92,7 +92,10 @@ func test_mago_leaves_one_new_weapon_each_time() -> void:
 	var pool: Array = WeaponStock.from("igarasselva", "chefe")
 	for i in 7:
 		forge._on_expedition_completed(pid, "masmorra_mago")
-	var got: Array = forge.weapons(pid).map(func(w: Dictionary) -> String: return w.def_id).filter(func(id: String) -> bool: return id in pool)
+		for w: Dictionary in forge.weapons(pid).filter(func(one: Dictionary) -> bool: return one.def_id != "punhos"):
+			forge.weapons(pid).erase(w)  # guarda, para sempre haver lugar
+			forge.trade.chest(pid).append(w)
+	var got: Array = forge.trade.chest(pid).map(func(w: Dictionary) -> String: return w.def_id).filter(func(id: String) -> bool: return id in pool)
 	got.sort()
 	pool.sort()
 	check_eq(got, pool, "as cinco, sem repetir")

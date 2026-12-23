@@ -1,4 +1,4 @@
-"""Desenhos da Fusão Arcana, um caractere por pixel. Usado por gen_fusao.py."""
+"""Desenhos da Fusão Alcoólica, um caractere por pixel. Usado por gen_fusao.py."""
 COLORS={
  "O":"191523","W":"effaff","S":"aebed5","s":"747f9f","d":"41445f",                      # contorno e aço
  "G":"ffd064","o":"db8141","b":"7a4a2c","t":"54301f","y":"e8c98a","q":"f8efd6",          # ouro, madeira e papel

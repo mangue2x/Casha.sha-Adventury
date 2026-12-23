@@ -48,7 +48,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Correr | Analógico até o fim | Shift | |
 | Atacar (segurar repete) | Atacar | J ou botão esquerdo do mouse | Botão superior esquerdo |
 | Esquivar | Esquiva | Espaço ou botão direito do mouse | B |
-| Usar, conversar e pegar do chão | Usar | E | A |
+| Usar, conversar e pegar do chão | Atacar, que vira Usar | E | A |
 | Poder de Raça | Poder | Q | X |
 | Técnica | Técnica | F | Botão superior direito |
 | Habilidade da arma fundida | Magia | K | Apertar o analógico esquerdo |
@@ -157,7 +157,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.170.0 são 573 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.170.0 são 584 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

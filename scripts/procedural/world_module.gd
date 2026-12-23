@@ -435,15 +435,44 @@ func near_feature_cell(player_id: String) -> Vector2i:
 	var best_distance := INF
 	for cell: Vector2i in map.features:
 		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
-		if is_available(map.features[cell], player_id) and distance <= TALK_RANGE and distance < best_distance:
+		if distance > TALK_RANGE or not is_available(map.features[cell], player_id):
+			continue
+		if map.features[cell].has("instance"):
+			distance += TALK_RANGE  # a arma que a pessoa largou não passa na frente do resto
+		if distance < best_distance:
 			best = cell
 			best_distance = distance
 	return best
 
 
-## O que cai no chão é de cada um: `taken` guarda quem já pegou a sua parte.
+## O que cai no chão é de cada um: `taken` guarda quem já pegou a sua parte, e
+## `owner`, o dono de uma arma trocada, que só ele vê.
 static func is_available(feature: Dictionary, player_id: String) -> bool:
-	return not feature.used and player_id not in feature.get("taken", [])
+	return not feature.used and player_id not in feature.get("taken", []) and feature.get("owner", player_id) == player_id
+
+
+## Célula livre mais perto do jogador para uma arma ficar no chão, ou NOWHERE.
+func drop_spot(player_id: String) -> Vector2i:
+	if map == null or not _actors.has(player_id):
+		return NOWHERE
+	var from := VillageMap.cell_of(_actors[player_id].position)
+	for ring in 6:
+		for y in range(-ring, ring + 1):
+			for x in range(-ring, ring + 1):
+				if maxi(absi(x), absi(y)) == ring and _can_hold(from, from + Vector2i(x, y)):
+					return from + Vector2i(x, y)
+	return NOWHERE
+
+
+## Deixa no chão uma arma com dono. É a própria instância, uma só para a sala.
+func drop(player_id: String, cell: Vector2i, weapon: Dictionary) -> void:
+	map.features[cell] = {"kind": "arma", "weapon": weapon.def_id, "instance": weapon, "owner": player_id, "used": false,
+		"taken": [], "from": VillageMap.cell_of(_actors[player_id].position)}
+
+
+func _can_hold(from: Vector2i, cell: Vector2i) -> bool:
+	return _fits(VillageMap.center_of(cell)) and not map.features.has(cell) and cell not in map.exits.values() \
+		and map.has_sight(VillageMap.center_of(from), VillageMap.center_of(cell))
 
 
 ## Espalha itens no chão em volta de uma célula. Some tudo com o mapa: trocar de
@@ -464,12 +493,9 @@ func _free_around(from: Vector2i, amount: int) -> Array[Vector2i]:
 			for x in range(-ring, ring + 1):
 				if maxi(absi(x), absi(y)) == ring and Vector2i(x, y) not in cells:
 					cells.append(Vector2i(x, y))
-	var center := VillageMap.center_of(from)
 	for offset in cells:
-		var cell := from + offset
-		if out.size() < amount and _fits(VillageMap.center_of(cell)) and not map.features.has(cell) \
-				and cell not in map.exits.values() and map.has_sight(center, VillageMap.center_of(cell)):
-			out.append(cell)
+		if out.size() < amount and _can_hold(from, from + offset):
+			out.append(from + offset)
 	return out
 
 

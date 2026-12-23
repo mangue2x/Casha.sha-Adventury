@@ -12,8 +12,21 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `docs/AUDIO.md` explica os ajustes e registra a origem das faixas.
 - Testes: `test_music.gd` e `tests/musica.tscn`, que percorre o jogo do título ao chefe e pode gravar o som.
 - Limitações: as faixas são gravações prontas, então a intensidade abre um filtro em vez de somar instrumentos. As faixas de cada região, chefe e domínio, os sons ambientais e os novos canais de volume ficam para as próximas partes. Ao fechar o jogo tocando, o Godot avisa de 2 recursos em uso; não afeta a partida. Falta ouvir em celular.
-- Conferido: 573 testes, o caminho da música, trocas de tela e saídas sozinho e em dupla (dois jogos no mesmo computador, cada um com a sua música de base).
-- A rede e o formato do save não mudam.
+- Conferido: 584 testes, já com as duas armas, o caminho da música, trocas de tela e saídas sozinho e em dupla (dois jogos no mesmo computador, cada um com a sua música de base).
+- `PROTOCOL_VERSION` 68: junta as mudanças de rede da v0.168.0 e da v0.169.0. O formato do save não muda.
+
+## v0.169.0 — Duas armas por personagem
+
+- Cada personagem anda com duas armas, fora os punhos (`max_weapons` em `data/balance.json`). Pegar outra do chão troca pela que está na mão. A segunda arma ocupa sozinha o espaço vazio.
+- A arma trocada fica no chão, só para o dono, e usar de novo desfaz a troca. Como tudo no chão, ela se perde ao mudar de andar ou de mapa, e o jogo avisa. O anfitrião troca as instâncias de lugar, então nenhuma se duplica.
+- Campanhas com mais de duas armas não perdem nenhuma: ficam a que está na forja, a da mão e a do outro espaço, e o resto vai para o baú. O formato do save não muda.
+- Comprar e fabricar com as duas mãos ocupadas manda a arma da mão para o baú, e a tela diz qual foi. Retirar do baú troca do mesmo jeito. Vender e desmontar valem também para as armas do baú. Só a arma da mão fica presa para vender, desmontar e guardar.
+- A arma do chefe cai no chão para quem já tem duas. Na troca entre jogadores, dá para oferecer a arma da mão.
+- Não troca: com os punhos na mão, com arma acima do nível, com a arma da mão na forja ou com a Espada do Inferno na mão.
+- A caixinha do botão Arma mostra só as duas. O botão ganhou um ícone de setas quando há o que alternar.
+- O botão Usar saiu da tela. Atacar vira Usar quando há algo para usar e nenhum inimigo à vista a menos de 96 pontos ou do alcance da arma, depois de 0,35 s sem toque. Volta a Atacar na hora. Levantar um aliado caído vale mesmo na briga. As teclas e o controle continuam separados. A Técnica foi para o lugar do Usar.
+- A Fusão Arcana agora se chama Fusão Alcoólica, com o nome no alto da aba Fundir. As versões antigas deste arquivo mantêm o nome da época.
+- `PROTOCOL_VERSION` 67: os dois aparelhos precisam da mesma versão. Falta conferir em celular e em dois aparelhos.
 
 ## v0.168.0 — World Alive, etapa 1: estabilidade
 
