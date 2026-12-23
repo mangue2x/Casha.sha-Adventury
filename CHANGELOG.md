@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.247.0 — Ateliê: roupa casual
+
+- Aba Casual com 319 peças: camisas de times, marcas e casuais, calças, calçados, cabelos, barbas, óculos, chapéus, acessórios e tons de pele. Fica no ritual (em Criar), na estação Personagem do salão (botão Roupas) e no provador e no espelho da vila.
+- A prévia grande gira e anda, e cada miniatura já mostra a peça vestida. Tem busca sem acentos, filtros Times, Marcas e Casual, Desfazer, Confirmar e aviso ao sair sem confirmar.
+- Perfis: salve a roupa com um nome, use em qualquer campanha, exporte e importe o mesmo arquivo JSON do `Atelie.html`, ou copie e cole o texto. Pedro e Nicolas Sousa vêm de exemplo.
+- É só o desenho: linhagem, atributos, poderes e equipamento não mudam. O botão Fantasia volta ao visual de antes, e fichas antigas continuam iguais.
+- O arquivo importado é conferido peça por peça contra o catálogo. Nome repetido só troca o perfil antigo depois de confirmar.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda; `identity.casual` é opcional.
+- Testes: `test_casual.gd` e um caso em `test_network.gd`; `tests/captura_atelie.tscn` tira as fotos. Detalhes em `docs/design/ATELIE.md`.
+- Limitações: falta conferir em celular, com controle e com dois aparelhos. Nomes de times e marcas precisam de permissão antes de uma versão vendida. Ligar um perfil a um amigo do salão fica para a próxima.
+
 ## v0.243.0 — O golpe final
 
 - O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.

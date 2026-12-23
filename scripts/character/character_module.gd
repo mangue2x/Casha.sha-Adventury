@@ -22,6 +22,7 @@ func setup() -> void:
 	GameSession.register_handler("character.set_build", _on_set_build)
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
 	GameSession.register_handler("character.set_look", _on_set_look)
+	GameSession.register_handler("character.set_casual", _on_set_casual)
 	GameSession.register_handler("character.evolve", _on_evolve)
 	GameSession.register_handler("character.reset_skills", _on_reset_skills)
 
@@ -275,6 +276,7 @@ func _on_set_cloth(intent: Dictionary) -> Dictionary:
 	if not (cloth is String and cloth in Ritual.CLOTHS):
 		return Intent.fail("unknown_cloth")
 	sheet(pid).identity.appearance.cloth = cloth
+	sheet(pid).identity.erase("casual")
 	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
 
 
@@ -324,7 +326,27 @@ func _on_set_look(intent: Dictionary) -> Dictionary:
 		_keep_look(pid, part, str(worn.get(part, "")))
 		_keep_look(pid, part, look[part])
 	worn.merge(look, true)
+	sheet(pid).identity.erase("casual")  # quem mexe na fantasia quer ser visto com ela
 	return Intent.ok({"player_id": pid, "coins": total, "identity": sheet(pid).identity.duplicate(true)})
+
+
+## Veste uma roupa casual do Ateliê; {} volta para a fantasia. É só o desenho:
+## linhagem, atributos, poderes e equipamento não mudam.
+func _on_set_casual(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if not in_city(pid):
+		return Intent.fail("not_in_city")
+	var look: Variant = intent.payload.get("look")
+	var identity: Dictionary = sheet(pid).identity
+	if look is Dictionary and look.is_empty():
+		identity.erase("casual")
+	elif Casual.is_look(look):
+		identity.casual = (look as Dictionary).duplicate()
+	else:
+		return Intent.fail("bad_look")
+	return Intent.ok({"player_id": pid, "identity": identity.duplicate(true)})
 
 
 func in_city(player_id: String) -> bool:

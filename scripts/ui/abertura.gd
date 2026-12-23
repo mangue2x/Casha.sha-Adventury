@@ -81,6 +81,7 @@ var _network_news := false  # a rede mudou durante uma troca de tela
 static var last_address := ""
 var _lineage := ""  # personagem marcado na tela do ritual
 var _look := {}  # aparência em montagem do Personalizável
+var _casual := {}  # roupa casual escolhida no ritual, ou {}
 var _name := ""  # nome digitado antes de montar a aparência
 
 
@@ -539,7 +540,9 @@ func show_look() -> void:
 	if _look.is_empty():
 		_random_look()
 	open_page("Sua aparência")
-	_portrait(Vector2(64, 92), root, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin}, 144)
+	_portrait(Vector2(64, 82), root, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin,
+		"casual": _casual}, 144)
+	button("Casual", Vector2(64, 240), Vector2(144, 36), _open_casual)
 	var y := 60
 	for part: String in LOOK_PARTS:
 		var value: String = _look[part]
@@ -557,8 +560,11 @@ func show_look() -> void:
 	button("Iniciar ritual", Vector2(370, 292), Vector2(200, 36), func() -> void:
 		GameSession.request("character.perform_ritual", {"name": _name, "look": _look}, func(r: Dictionary) -> void:
 			if r.ok:
+				if not _casual.is_empty():
+					GameSession.request("character.set_casual", {"look": _casual}, func(_r: Dictionary) -> void: _save().checkpoint())
 				_name = ""
 				_look = {}
+				_casual = {}
 				show_origin()))
 
 
@@ -569,13 +575,16 @@ func _arrow(side: String, at: Vector2, part: String, step: int) -> void:
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
+## Mexer na fantasia tira a roupa casual: a mudança tem de aparecer.
 func _random_look() -> void:
+	_casual = {}
 	for part: String in Ritual.LOOK:
 		_look[part] = (Ritual.LOOK[part] as Array).pick_random()
 
 
 func _turn_look(part: String, step: int) -> void:
 	var options: Array = Ritual.LOOK[part]
+	_casual = {}
 	_look[part] = options[posmod(options.find(_look[part]) + step, options.size())]
 	show_look()
 
@@ -592,6 +601,26 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 	details.text = l.text
 	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
 		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + SheetPanel.traits_text(l, l.passive, l.power)
+
+
+## Roupa casual já no ritual: fica guardada até a ficha existir.
+func _open_casual() -> void:
+	var atelier := AtelierPanel.create(_casual, true)
+	atelier.confirmed.connect(func(chosen: Dictionary) -> void: _casual = chosen)
+	atelier.closed.connect(show_look)
+	clear_ui()
+	panel = atelier
+	ui.add_child(atelier)
+
+
+## No salão, pela ficha do personagem.
+func show_casual() -> void:
+	for child in popup.get_children():
+		child.queue_free()
+	var atelier := AtelierPanel.create(Casual.worn(_sheet().identity))
+	atelier.confirmed.connect(func(_chosen: Dictionary) -> void: hero = CharacterComposer.base_sheet(_sheet().identity))
+	atelier.closed.connect(show_sheet)
+	popup.add_child(atelier)
 
 
 func show_origin() -> void:
@@ -647,6 +676,7 @@ func show_sheet() -> void:
 		if int(p.points) > 0:
 			button("+", pos + Vector2(142, 0), Vector2(36, 36), spend_point.bind(a.id), popup)
 		i += 1
+	button("Roupas", Vector2(368, 320), Vector2(112, 32), show_casual, popup)
 	if s.identity.get("custom", false):
 		button("Poderes", Vector2(488, 92), Vector2(112, 32), func() -> void: show_build(s.identity.passive, s.identity.power), popup)
 	else:
