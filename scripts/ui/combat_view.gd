@@ -413,7 +413,7 @@ func _show_fact(fact: Dictionary) -> void:
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
 			_text("+%d %s" % [fact.amount, _alchemy.item_def(fact.item).get("name", fact.item)],
-				fact.pos + Vector2(0, -10), Color("9ce6d1"))
+				fact.pos + Vector2(0, -10), CoinPurse.GOLD if fact.item == "moedas" else Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))
 		"guard":

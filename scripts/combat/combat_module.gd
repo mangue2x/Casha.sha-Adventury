@@ -89,6 +89,8 @@ func setup() -> void:
 	GameSession.register_handler("combat.help", _on_help)
 	GameSession.register_handler("combat.choose", func(intent: Dictionary) -> Dictionary:
 		return blessings.vote(intent.player_id, intent.payload.get("option")))
+	GameSession.register_handler("combat.swap_offer", func(intent: Dictionary) -> Dictionary:
+		return blessings.swap(intent.player_id, intent.payload.get("price")))
 	GameSession.register_handler("combat.domain", domain.request)
 	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary:
 		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _powers.use(intent.player_id))
@@ -295,6 +297,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1, rank := "") -> String:
 		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
 		"attack": "", "raged": false, "wounds": {}, "rank": "", "hen": 0.0,
 		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "flash": 0.0, "marks": {},
+		"share": waves.share(rank) if mode.id != "" else 1.0,  # parte do prêmio: mais criaturas, menos de cada uma
 		"casts": 0, "pulses": 0, "struck": [],  # só para chefes com feixe e pulso
 	}
 	enemies[eid].merge(EnemyBase.blank())
@@ -1011,7 +1014,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 		if _players.has(hitter):
 			gain_alcoholism(hitter, float(_rules().kill_alcoholism) * (1.0 + _character().trait_of(hitter, "kill_alcoholism_pct") / 100.0))
 		_character().grant_xp(hitter, roundi(int(e.def.xp) * int(e.level) * difficulty().xp))
-		var item: String = _alchemy().drop_from(hitter, e.def.element)
+		var item: String = _alchemy().drop_from(hitter, e.def.element, e.share)
 		if item != "":
 			var amount := perks.materials(1)
 			if amount > 1:

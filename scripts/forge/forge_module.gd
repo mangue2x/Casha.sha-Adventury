@@ -281,8 +281,11 @@ func stats(w: Dictionary) -> Dictionary:
 	var def := DataRegistry.get_def("weapons", w.def_id)
 	var honor := Trophies.look_of(w)
 	if not w.get("fused", false):
-		return def if honor.is_empty() else def.merged({"look": honor}, true)
-	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills,
+		var plain := {} if honor.is_empty() else {"look": honor}
+		if SmithTrade.plus_of(w) > 0:
+			plain.merge({"name": def.name + SmithTrade.mark(w), "damage": float(def.damage) * SmithTrade.boost_mult(w)})
+		return def if plain.is_empty() else def.merged(plain, true)
+	var own := {"instance_id": w.instance_id, "name": w.name + SmithTrade.mark(w), "damage": float(w.damage) * SmithTrade.boost_mult(w), "fused": true, "skills": w.skills,
 		"mastery": int(w.mastery), "look": w.get("look", {}), "rank": w.rank}
 	if not honor.is_empty():
 		own.look = own.look.merged(honor, true)
@@ -505,13 +508,13 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 		for m in DataRegistry.list_defs("materials"):
 			if not m.available or not m.has("drop_pct") or m.region not in ["", _world().map.region_id]:
 				continue
-			if not elite and rng.randf() * 100.0 >= float(m.drop_pct):
+			if not elite and rng.randf() * 100.0 >= float(m.drop_pct) * float(enemy.share):
 				continue
 			var ore: int = _combat().perks.materials(2 if elite else 1)
 			if _alchemy().add_item(pid, m.id, ore) > 0:
 				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, ore)
 	var drop := WeaponStock.rule(stop_here(), "criatura")
-	if _world().map.area == drop.get("area", "") and rng.randf() * 100.0 < float(drop.pct):
+	if _world().map.area == drop.get("area", "") and rng.randf() * 100.0 < float(drop.pct) * float(enemy.share):
 		var fitting: Array = drop.weapons.filter(func(id: String) -> bool: return _combat().fits_party(id))
 		if not fitting.is_empty():
 			_world().scatter(VillageMap.cell_of(enemy.pos), [{"kind": "arma", "weapon": fitting[rng.randi_range(0, fitting.size() - 1)]}])

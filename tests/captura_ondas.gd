@@ -1,16 +1,14 @@
 extends Node
 ## Fotos das ondas: entrada da sala, luta, pausa com os avisos no chão e sala limpa.
-##   godot --path . --rendering-driver opengl3 res://tests/captura_ondas.tscn -- --pasta=/caminho [--dupla]
+##   godot --path . --rendering-driver opengl3 res://tests/captura_ondas.tscn -- --pasta=/caminho
 
 var _folder := "user://ondas"
-var _pair := false
 
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--pasta="):
 			_folder = arg.trim_prefix("--pasta=")
-		_pair = _pair or arg == "--dupla"
 	DirAccess.make_dir_recursive_absolute(_folder)
 	var menu: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
 	add_child(menu)
@@ -21,11 +19,6 @@ func _ready() -> void:
 	var combat := ModuleRegistry.get_module("combat")
 	var pid := GameSession.local_player_id
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
-	if _pair:
-		var friend := Ids.new_id(Ids.PREFIX_PLAYER)
-		ModuleRegistry.get_module("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", friend))
-		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", friend, 1, {"name": "Zefa", "lineage": "crianca"}), friend)
-		world.add_actor(friend)
 	for id: String in ["ruinas_fumaca", "masmorra_fios", "templo_gosma", "masmorra_mago"]:
 		world.start_expedition(id, 5, "chicletinho")
 		combat.tick(0.0)

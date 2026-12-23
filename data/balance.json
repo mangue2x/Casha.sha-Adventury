@@ -73,7 +73,8 @@
         "B": 55,
         "C": 35
       },
-      "coins": 20
+      "coins": 40,
+      "prize": {"S": 1.5, "A": 1.25, "B": 1.0, "C": 0.75, "D": 0.5}
     },
     {
       "id": "alquimia",
@@ -109,6 +110,7 @@
       "every": 2,
       "unit": "andar",
       "vote_s": 30,
+      "swap_coins": [50, 100, 200, 400],
       "chances": {
         "comum": 40,
         "raro": 35,
@@ -196,6 +198,14 @@
         }
       ],
       "restyle_coins": 100,
+      "boost_pct": 5,
+      "boosts": [
+        {"coins": 80, "materials": {"ferro_bruto": 1}},
+        {"coins": 160, "materials": {"ferro_bruto": 2}},
+        {"coins": 320, "materials": {"ferro_bruto": 4}},
+        {"coins": 600, "materials": {"aco_da_vila": 1}},
+        {"coins": 1000, "materials": {"aco_da_vila": 2}}
+      ],
       "wear": 1,
       "wear_pace_s": 0.8,
       "low_pct": 20,
@@ -315,7 +325,7 @@
     {"id": "golpes", "chain_s": 0.7, "charge_s": [0.45, 1.1], "charge_mult": [1.0, 1.7, 2.8], "perfect_s": 0.15, "perfect_rest_s": 1.0, "focus_s": 2.0, "focus_pct": 25, "force_pct": 40, "precise_crit": 30, "flash_s": [1.05, 1.3], "flash_lag_s": 0.3, "flash_mult": 2.0, "flash_time_s": 2.0, "flash_boss_s": 2.0, "flash_weak_pct": 30, "flash_alcoholism_pct": 50, "flash_push": 16, "flash_finish_pct": 15, "flash_finish_boss_pct": 5, "flash_finish_s": 0.7, "flash_finish_boss_s": 1.2, "answer_part": 0.6, "pulse_radius": 44, "answer_radius": 48, "shield_points": 2, "recharge_s": 1.5},
     {"id": "arcade", "medal_coins": [10, 20, 40]},
     {"id": "scenery", "range": 26, "fruit_s": 180, "fruit_amount": 1},
-    {"id": "homes", "chest_stack": 999},
+    {"id": "homes", "chest_stack": 999, "deals": 3, "deal_mult": 3, "deal_tier": 2},
     {"id": "provador", "hat": {"capuz": 100, "chapeu": 150, "elmo": 300, "chapeu_mago": 500}, "outfit": {"tunica": 150, "colete": 300, "manto": 500, "armadura": 800}, "accessory": {"cachecol": 100, "capa": 600}},
     {"id": "sino", "sequence": [0, 1, 0], "pulse_s": 1.0, "tries_before_hint": 3, "turn_s": 12.0}
   ]

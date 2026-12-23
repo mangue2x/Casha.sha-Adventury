@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.245.0 — Ondas nas masmorras
+## v0.245.0 — Ondas e objetivos nas masmorras
 
 - As salas de luta das masmorras agora vêm em ondas: de uma a quatro, conforme o tamanho da sala e do grupo. Cada onda tem uma mistura diferente, e o elite chega na última. As Ruínas Antigas ficam em até duas. O chefe e o subchefe lutam sem ondas.
 - Entre as ondas há 2,5 segundos, com contagem no alto da tela e o lugar de cada criatura marcado no chão, no estilo da masmorra. Se alguém está sendo levantado, a próxima onda espera até 10 segundos.
@@ -11,20 +11,27 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Quem cai da conexão deixa só as próximas ondas menores. Quem volta, volta com a vida que tinha e ao lado do grupo.
 - Uma criatura presa fora da sala volta para dentro.
 - A câmera se afasta mais nas salas grandes, e o minimapa acompanha o herói quando o andar não cabe nele. Sons novos para onda, última onda, elite e sala limpa.
-- Tudo se ajusta em `data/dungeon_scaling.json` e `data/wave_templates.json`. As contas de três e quatro jogadores já existem, mas a sala continua com dois.
-- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
-- Testes: `test_waves.gd`, e `tests/captura_ondas.tscn` tira as fotos.
-- Limitações: falta conferir em celular e com dois aparelhos.
-
-## v0.244.0 — Objetivos nas salas
-
 - Nove objetivos novos nas salas de luta das expedições com dificuldade: caçada, invasão, resgate, defesa do cristal, mecanismos, sala da memória, escuridão, fuga e chão instável. Quase metade das salas comuns tem um, sem repetir no mesmo andar.
 - Uma barra no alto diz o que fazer e quanto falta, e a seta dourada aponta o objetivo fora da tela.
 - Todos se resolvem com um jogador só. Cumprir dá moedas; perder o cristal ou o tempo da fuga não prende ninguém: a sala abre sem o prêmio.
 - Tudo se ajusta em `data/room_goals.json`.
-- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. O formato do save não muda.
-- Testes: `test_room_goals.gd`, e `tests/captura_objetivos.tscn` tira as fotos.
+- Tudo se ajusta em `data/dungeon_scaling.json` e `data/wave_templates.json`. As contas de três e quatro jogadores já existem, mas a sala continua com dois.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_waves.gd` e `test_room_goals.gd`; `tests/captura_ondas.tscn` e `tests/captura_objetivos.tscn` tiram as fotos.
 - Limitações: falta conferir em celular e com dois aparelhos. Salas espelho, de gravidade, cooperativas e de enigma ficam para depois.
+
+## v0.244.0 — Moeda na mão
+
+- O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
+- O resultado da expedição mostra tudo o que você ganhou nela e quanto disso foi prêmio.
+- O prêmio do fim dobrou de base e agora depende da nota: S paga 50% a mais e D paga a metade.
+- Ferraria: a aba Reforçar deixa a arma até +5, com 5% a mais de dano por nível. Custa moedas e minério, e a fusão mantém o reforço.
+- Mercado: a aba Ofertas tem três materiais raros, um de cada, que mudam a cada expedição vencida.
+- Elixires: dá para pagar e trocar os três da votação. O preço sobe a cada troca da mesma expedição.
+- Preços e prêmios ficam em `data/balance.json`. `tests/medir_moedas.tscn` mede quanto cada masmorra rende.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. As fichas antigas continuam valendo.
+- Testes: `test_coins.gd`, e `tests/captura_moedas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.243.0 — O golpe final
 
