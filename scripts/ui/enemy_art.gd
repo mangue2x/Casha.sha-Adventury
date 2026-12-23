@@ -144,7 +144,7 @@ static func mood(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 		"some":
 			for i in 3:
 				var rise := fmod(now * 1.2 + i / 3.0, 1.0)
-				canvas.draw_circle((e.pos + Vector2(-5 + i * 5, -14.0 * rise)).floor(), 2.0 + 2.0 * rise, Color("b9b3c7", 0.5 * (1.0 - rise)))
+				canvas.draw_circle((e.pos + Vector2(-5 + i * 5, -14.0 * rise)).floor(), 3.0 + 3.0 * rise, Color("b9b3c7", 0.55 * (1.0 - rise)))
 		"busca":
 			canvas.draw_arc(top, 3.0, 0.0, TAU, 12, SPARK, 1.0)
 			canvas.draw_line(top + Vector2(2, 2), top + Vector2(5, 5), SPARK, 2.0)
