@@ -100,8 +100,12 @@ func _draw_shelf(pieces: Array) -> void:
 	var pages := maxi(1, ceili(pieces.size() / float(per_page)))
 	page = clampi(page, 0, pages - 1)
 	var shown := pieces.slice(page * per_page, (page + 1) * per_page)
+	var top := 46
+	if tab == "Fundir":  # poucas peças: sobra altura para o nome
+		_text("Fusão Alcoólica", Rect2(16, top, 276, 20), _page, 16, GOLD)
+		top += 26
 	if shown.is_empty():
-		_text("Nada por aqui ainda.", Rect2(24, 60, 260, 40), _page)
+		_text("Nada por aqui ainda.", Rect2(24, top + 14, 260, 40), _page)
 		return
 	var piece: Dictionary = shown[0]
 	for p: Dictionary in shown:
@@ -110,7 +114,7 @@ func _draw_shelf(pieces: Array) -> void:
 	selected = piece.id
 	for i in shown.size():
 		var p: Dictionary = shown[i]
-		var b := _button("", Rect2(16 + i % COLUMNS * 45, 46 + int(i / float(COLUMNS)) * 44, 43, 42), select.bind(p.id), p.id == selected)
+		var b := _button("", Rect2(16 + i % COLUMNS * 45, top + int(i / float(COLUMNS)) * 44, 43, 42), select.bind(p.id), p.id == selected)
 		_icon(p.icon, Rect2(5, 5, 32, 32), b).modulate = Color(0.4, 0.4, 0.45) if p.get("dim", false) else Color.WHITE
 	if pages > 1:
 		_button("Antes", Rect2(16, 268, 64, 30), turn.bind(-1)).disabled = page == 0

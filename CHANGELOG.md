@@ -12,7 +12,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Não troca: com os punhos na mão, com arma acima do nível, com a arma da mão na forja ou com a Espada do Inferno na mão.
 - A caixinha do botão Arma mostra só as duas. O botão ganhou um ícone de setas quando há o que alternar.
 - O botão Usar saiu da tela. Atacar vira Usar quando há algo para usar e nenhum inimigo à vista a menos de 96 pontos ou do alcance da arma, depois de 0,35 s sem toque. Volta a Atacar na hora. Levantar um aliado caído vale mesmo na briga. As teclas e o controle continuam separados. A Técnica foi para o lugar do Usar.
-- A Fusão Arcana agora se chama Fusão Alcoólica. As versões antigas deste arquivo mantêm o nome da época.
+- A Fusão Arcana agora se chama Fusão Alcoólica, com o nome no alto da aba Fundir. As versões antigas deste arquivo mantêm o nome da época.
 - `PROTOCOL_VERSION` 67: os dois aparelhos precisam da mesma versão. Falta conferir em celular e em dois aparelhos.
 
 ## v0.167.0 — Caixa para as falas
