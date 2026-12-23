@@ -243,6 +243,7 @@ func _ready() -> void:
 	AppLife.left.connect(_drop_commands)
 	AppLife.suspended.connect(_on_suspended)
 	AppLife.returned.connect(_on_returned)
+	InventoryPanel.remember()
 	if not Transitions.staging:
 		_call_all(LoadingJobs.VILLAGE_ENTRY)
 
@@ -1613,7 +1614,7 @@ func _on_used(r: Dictionary) -> void:
 
 
 func open_inventory() -> void:
-	_open_page(InventoryPanel.new())
+	_open_page(InventoryPanel.reopen())
 
 
 func open_skills() -> void:

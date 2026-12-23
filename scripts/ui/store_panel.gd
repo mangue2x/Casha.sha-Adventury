@@ -188,14 +188,19 @@ func _draw_stack(s: Dictionary) -> void:
 	_text("\n".join(facts), Rect2(312, 246, 312, 40), _page, 8)
 	if s.max < 1:
 		_text(s.why, Rect2(312, 280, 312, 14), _page, 8, Color("ff8f7a"))
-	_button("Confirmar compra" if asking else s.verb, Rect2(312, 294, 312, 38), press.bind(s), asking).disabled = s.max < 1 or _waiting
+	_button(("Confirmar venda" if s.get("rare", false) else "Confirmar compra") if asking else s.verb, Rect2(312, 294, 312, 38), press.bind(s), asking).disabled = s.max < 1 or _waiting
 
 
-## Gastar moedas pede um segundo toque.
+## Gastar moedas ou vender algo raro pede um segundo toque.
 func press(s: Dictionary) -> void:
 	if s.get("spends", false) and not asking:
 		asking = true
 		message = "%d moedas. Você fica com %d." % [amount * int(s.unit), _shops.coins(_pid) - amount * int(s.unit)]
+		refresh()
+		return
+	if s.get("rare", false) and not asking:
+		asking = true
+		message = "Isso é difícil de achar. Vender %d por %d moedas?" % [amount, amount * int(s.unit)]
 		refresh()
 		return
 	send(s)
@@ -293,7 +298,7 @@ func _bag_to_sell() -> Array:
 		for d in DataRegistry.list_defs(kind):
 			var have: int = _alchemy.count(_pid, d.id)
 			if have > 0:
-				out.append(_stack(d.id, {"have": have, "unit": d.price, "max": have, "verb": "Vender", "why": "",
+				out.append(_stack(d.id, {"have": have, "unit": d.price, "max": have, "verb": "Vender", "why": "", "rare": rarity_of(d.id) != "comum" or d.get("kind", "") == "chefe",
 					"space": "Você tem %d." % have,
 					"order": func(n: int) -> Array: return ["shops.sell", {"item": d.id, "amount": n}],
 					"done": func(c: Dictionary) -> String: return "Vendeu %d por %d moedas." % [c.amount, c.coins]}))

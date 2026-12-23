@@ -233,6 +233,36 @@ func test_survives_save_and_load() -> void:
 	_leave()
 
 
+## Busca, ordem, itens novos e páginas da bolsa.
+func _check_bag(panel: InventoryPanel, pid: String) -> void:
+	panel.show_tab("selos")
+	var item: String = DataRegistry.list_ids("materials")[0]
+	check(not panel.has_fresh("materiais"), "novidade sem nada ter chegado")
+	for id: String in DataRegistry.list_ids("materials"):
+		_alchemy().add_item(pid, id, 1)
+	check(panel.is_fresh(item), "o que chegou não está marcado")
+	panel.show_tab("materiais")
+	check(panel.is_fresh(item), "a marca sumiu antes de a pessoa ver")
+	panel.turn_materials(1)
+	check_eq(panel.material_page, 1)
+	for l: Label in panel._page.find_children("*", "Label", true, false):
+		check(l.get_global_rect().end.y <= panel._page.global_position.y + 360.0, "fora da tela: %s" % l.text)
+	panel.show_tab("album")
+	check(not panel.has_fresh("materiais"), "a marca ficou depois de olhar")
+	var known: String = _alchemy().album(pid)[0]
+	panel.find_label(InventoryPanel._plain(Seals.def(known).name).to_upper())
+	check(panel.labels().any(func(s: Dictionary) -> bool: return s.id == known), "a busca não achou o rótulo")
+	panel.find_label("zzzz")
+	check(panel.labels().is_empty(), "a busca achou o que não existe")
+	panel.find_label("")
+	for i in InventoryPanel.ORDERS.size():
+		panel.turn_order()
+		check_eq(panel.labels().size(), DataRegistry.list_ids("seals").size(), "a ordem perdeu rótulos")
+	panel.toggle_mine()
+	check(panel.labels().all(func(s: Dictionary) -> bool: return _alchemy().count(pid, s.id) > 0), "filtro dos meus")
+	panel.toggle_mine()
+
+
 func test_scene_inventory_and_potions() -> void:
 	var character := ModuleRegistry.get_module("character")
 	var save := ModuleRegistry.get_module("save")
@@ -262,6 +292,7 @@ func test_scene_inventory_and_potions() -> void:
 	check_eq(_alchemy().potions(pid)[4].name, "Tapa na Cara")
 	for tab: String in InventoryPanel.TABS:
 		panel.show_tab(tab)
+	_check_bag(panel, pid)
 	panel.toggle_favorite("choque_termico")
 	panel.use_recipe("choque_termico")
 	check_eq(panel.tab, "selos")
@@ -270,6 +301,14 @@ func test_scene_inventory_and_potions() -> void:
 		check(panel.preview_text() != "", a)
 	panel.close()
 	check(scene.inventory == null, "bolsa não fechou")
+	scene.open_inventory()
+	check_eq(scene.inventory.tab, "selos", "a bolsa não voltou à mesma aba")
+	scene.inventory.show_tab("comidas")
+	scene.inventory.close()
+	scene.open_inventory()
+	check_eq(scene.inventory.tab, "comidas", "a bolsa não voltou à mesma aba")
+	scene.inventory.show_tab("selos")
+	scene.inventory.close()
 	_world().travel_to("arredores")
 	scene._process(0.016)
 	_combat().enemies.clear()

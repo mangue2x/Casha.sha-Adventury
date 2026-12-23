@@ -61,7 +61,7 @@ func _checkpoint() -> void:
 # --- Peças
 
 
-func _button(text: String, rect: Rect2, action: Callable, selected := false) -> Button:
+func _button(text: String, rect: Rect2, action: Callable, selected := false, parent: Control = _page) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.position = rect.position
@@ -85,7 +85,7 @@ func _button(text: String, rect: Rect2, action: Callable, selected := false) -> 
 		b.add_child(frame)
 	if action.is_valid():
 		b.pressed.connect(action)
-	_page.add_child(b)
+	parent.add_child(b)
 	return b
 
 
