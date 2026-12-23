@@ -32,6 +32,7 @@ GameSession="*res://scripts/core/game_session.gd"
 Settings="*res://scripts/core/settings.gd"
 ModuleRegistry="*res://scripts/core/module_registry.gd"
 Transitions="*res://scripts/core/transitions.gd"
+ButtonFeel="*res://scripts/ui/button_feel.gd"
 
 [display]
 

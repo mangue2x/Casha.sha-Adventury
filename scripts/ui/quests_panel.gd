@@ -20,31 +20,53 @@ func refresh() -> void:
 	var quests := ModuleRegistry.get_module("quests")
 	var open: Array = quests.open_quests(_pid)
 	if open.is_empty():
-		_row("Nenhuma missão em aberto.", list)
+		_box("missoes", "Missões", ["Nenhuma missão em aberto."], list)
 	for quest: Dictionary in open:
-		_row(quest.name, list, 16, GOLD)
 		var step: Dictionary = quests.current_step(_pid, quest.id)
 		var text: String = quests.step_text(_pid, quest)
 		if not step.is_empty():
 			text = "Etapa %d de %d. %s" % [quest.steps.find(step) + 1, quest.steps.size(), text]
-		_row(text, list, 8)
+		_box("missoes", quest.name, [text], list)
 	var companions := ModuleRegistry.get_module("companions")
 	var species: String = companions.active(_pid)
 	var bond: Dictionary = companions.bonded(_pid, species)
-	_row("Primordial", list, 16, GOLD)
-	_row("Nenhum ainda." if bond.is_empty() else "%s, nível %d" % [DataRegistry.get_def("companions", species).name, int(bond.level)], list, 8)
-	_row("Regiões descobertas", list, 16, GOLD)
+	_box("primordial", "Primordial", ["Nenhum ainda." if bond.is_empty()
+		else "%s, nível %d" % [DataRegistry.get_def("companions", species).name, int(bond.level)]], list)
 	var transport := ModuleRegistry.get_module("transport")
+	var places := []
 	for stop in DataRegistry.list_defs("routes"):
 		if transport.visited(_pid, stop.id):
-			_row("%s. %s" % [stop.name, stop.text], list, 8)
-	_row("Livro de Memórias", list, 16, GOLD)
-	var memories: Array = ModuleRegistry.get_module("character").sheet(_pid).journal.memories
-	if memories.is_empty():
-		_row("Em branco, por enquanto.", list, 8)
-	for memory: Dictionary in memories.slice(-5):
-		_row(memory.text, list, 8)
+			places.append("%s. %s" % [stop.name, stop.text])
+	_box("lugar", "Regiões descobertas", places if not places.is_empty() else ["Nenhuma ainda."], list)
+	var memories: Array = ModuleRegistry.get_module("character").sheet(_pid).journal.memories.slice(-5).map(
+		func(memory: Dictionary) -> String: return memory.text)
+	_box("memorias", "Livro de Memórias", memories if not memories.is_empty() else ["Em branco, por enquanto."], list)
+
+
+func _box(icon_id: String, title: String, lines: Array, list: Node) -> void:
+	var frame := PanelContainer.new()
+	frame.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
+	frame.mouse_filter = Control.MOUSE_FILTER_PASS  # a roda do mouse chega à lista
+	list.add_child(frame)
+	var pad := MarginContainer.new()
+	for side: String in ["left", "top", "right", "bottom"]:
+		pad.add_theme_constant_override("margin_" + side, 4)
+	pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(pad)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pad.add_child(row)
+	var art := MenuKit.picture(MenuKit.icon(icon_id), Rect2(0, 0, 24, 24), row)
+	art.custom_minimum_size = Vector2(24, 24)
+	art.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var texts := VBoxContainer.new()
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(texts)
+	_row(title, texts, 16, GOLD)
+	for line: String in lines:
+		_row(line, texts, 8)
 
 
 func _row(content: String, list: Node, font_size := 16, tint := Color("f4e7c9")) -> void:
-	_text(content, Rect2(0, 0, 580, 12), list, font_size, tint).custom_minimum_size.x = 572
+	_text(content, Rect2(0, 0, 510, 12), list, font_size, tint).custom_minimum_size.x = 510

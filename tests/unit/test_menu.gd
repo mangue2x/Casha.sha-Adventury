@@ -153,7 +153,7 @@ func test_menu_pages_return_to_the_menu() -> void:
 	scene.open_menu()
 	var menu: GameMenu = scene.menu
 	for id: String in ExitRules.pages(_facts("vila")):
-		if id == "continuar":
+		if id in ["continuar", "salvar"]:
 			continue
 		menu.open(id)
 		var page := menu.page
@@ -312,6 +312,67 @@ func test_menu_gives_up_waiting_for_the_host() -> void:
 	menu.free()
 
 
+func test_save_from_the_menu_and_by_itself() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var pid := GameSession.local_player_id
+	var save := _mod("save")
+	check(save.new_campaign().ok, "campanha")
+	var cid: String = save.campaign.campaign_id
+	var on_disk := func() -> int: return int(CampaignStore.open(cid, pid).player.progression.get("coins", 0))
+	var menu := _open_menu([])
+	_mod("character").sheet(pid).progression.coins = 41
+	check_eq(on_disk.call(), 0, "gravou antes da hora")
+	menu.open("salvar")
+	check_eq(on_disk.call(), 41, "Salvar jogo não gravou")
+	check_eq(menu._note.text, "Progresso salvo.")
+	check(menu.page == null and not menu.busy and not menu.saving, "não continuou no menu")
+	_mod("character").sheet(pid).progression.coins = 42
+	save.autosave()
+	check_eq(on_disk.call(), 42, "a gravação automática não gravou")
+	check(save._clock.wait_time <= 60.0 and not save._clock.is_stopped(), "sem relógio")
+	# Resposta que não chega: o menu avisa e continua respondendo.
+	menu.saving = true
+	menu._patience = 0.1
+	menu._process(1.0)
+	check(not menu.saving and "Não deu" in menu._note.text, menu._note.text)
+	menu.free()
+	save.close_campaign()
+
+
+func test_friend_asks_the_host_to_save() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var save := _mod("save")
+	var friend := Ids.new_id(Ids.PREFIX_PLAYER)
+	check(save.new_campaign().ok, "campanha")
+	var cid: String = save.campaign.campaign_id
+	check_eq(save.join_player(friend), OK)
+	_mod("character").sheet(friend).progression.coins = 13
+	check(_send(friend, "save.request").ok, "o anfitrião recusou")
+	check_eq(int(CampaignStore.open(cid, friend).player.progression.coins), 13, "não gravou o amigo")
+	save.close_campaign()
+
+
+func test_every_button_answers_to_the_mouse() -> void:
+	var b := MenuKit.button("Teste", Rect2(300, 200, 100, 30), Callable(), _root())
+	check(b.has_meta("feel"), "Button sem resposta")
+	check_eq(ButtonFeel.state_of(b), "")
+	b.disabled = true
+	check_eq(ButtonFeel.state_of(b), "")
+	b.free()
+	var pad := TouchScreenButton.new()
+	pad.texture_normal = load("res://assets/ui/atalho.png")
+	pad.position = Vector2(50, 50)
+	_root().add_child(pad)
+	check(pad.has_meta("feel"), "botão de toque sem resposta")
+	ButtonFeel.hover_at(Vector2(55, 55))
+	check(ButtonFeel.over == pad, "não viu o mouse")
+	ButtonFeel.hover_at(Vector2(5, 5))
+	check(ButtonFeel.over == null, "não viu o mouse sair")
+	ButtonFeel.hover_at(Vector2(55, 55))
+	pad.free()
+	check(ButtonFeel.over == null, "guardou um botão que não existe mais")
+
+
 func test_settings_validate_and_persist() -> void:
 	var before: Variant = Settings.value("button_size")
 	check_eq(Settings.accept("button_size", 99), 1.0)
@@ -334,6 +395,7 @@ func test_settings_page_shows_every_option() -> void:
 		for row: Array in SettingsPanel.TABS[tab]:
 			shown.append(row[0])
 			check(SettingsPanel.value_text(row) != "", "%s sem valor" % row[0])
+			check(row[0] == "minimap" or row[0] in MenuKit.ICONS, "%s sem ícone" % row[0])
 			if row[2] is Array:
 				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
 	var all := Settings.OPTIONS.keys()

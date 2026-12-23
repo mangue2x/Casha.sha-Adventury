@@ -44,6 +44,8 @@ const NOTES := {
 	"Controles": "Vale para os botões de toque da exploração.",
 	"Interface": "A HUD reduzida mostra só nome, vida e escudo.",
 }
+const TAB_ICONS := {"Geral": "configuracoes", "Áudio": "master_volume", "Gráficos": "graficos",
+	"Controles": "controles", "Interface": "interface"}
 ## Só fazem sentido em um tipo de aparelho.
 const DESKTOP_ONLY := ["fullscreen"]
 const MOBILE_ONLY := ["pause_on_leave"]
@@ -61,10 +63,13 @@ func refresh() -> void:
 	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page)
 	var x := 16
 	for id: String in TABS:
-		var b := MenuKit.button(id, Rect2(x, 48, id.length() * 12 + 28, 32), show_tab.bind(id), _page, null, id == tab)
+		var wide := id.length() * 12 + 24
+		var b := MenuKit.button("", Rect2(x, 44, wide, 44), show_tab.bind(id), _page, null, id == tab)
+		MenuKit.picture(MenuKit.icon(TAB_ICONS[id]), Rect2(floorf(wide / 2.0) - 8, 5, 16, 16), b)
+		MenuKit.text(id, Rect2(0, 21, wide, 20), b, 16, GOLD if id == tab else MenuKit.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if id == tab and is_inside_tree():
 			b.grab_focus()
-		x += id.length() * 12 + 32
+		x += wide + 6
 	_draw_rows()
 
 
@@ -98,7 +103,8 @@ func _draw_rows() -> void:
 		frame.size = Vector2(608, 48)
 		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_content.add_child(frame)
-		MenuKit.text(row[1], Rect2(32, y + 15, 280, 20), _content)
+		MenuKit.picture(MenuKit.icon("mapa" if row[0] == "minimap" else row[0]), Rect2(28, y + 12, 24, 24), _content)
+		MenuKit.text(row[1], Rect2(64, y + 15, 270, 20), _content)
 		var shown := MenuKit.text(value_text(row), Rect2(380, y + 15, 180, 20), _content, 16, GOLD)
 		shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var fixed: bool = Settings.OPTIONS[row[0]][1].size() < 2
