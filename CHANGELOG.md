@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.180.0 — O salão do Bora Bora
+
+- O Bora Bora da vila natal ganhou um salão, por uma passagem ao lado do balcão. Ronaldo, Cleitinho e a loja continuam iguais. Nos outros mapas o bar ainda não tem salão.
+- O salão tem azulejo, piso quadriculado gasto, lâmpadas amareladas, ventiladores girando, televisão com futebol inventado, dominó, sinuca, máquina de música, caixa de som, palco, fotografias, quadro de avisos, relógio, calendário e janelas.
+- Sete frequentadores: Seu Ednaldo, Jailson, Robson, Dona Creuza, Valdir, Betinho e Gilvan. Cada um tem desenho, costumes, passeio e conversa com escolhas próprios, e lembra de quem já conversou.
+- 16 animações para cada um, de 6 a 10 quadros, e oito balões de pensamento.
+- Eles conversam entre si: 16 conversas, uma fala por vez, com pausa entre elas. Todas passam antes de uma se repetir. Quem chega perto ganha um oi.
+- No cooperativo o anfitrião comanda a cena, e todos no salão veem os mesmos gestos e falas. A conversa com o jogador é de cada um.
+- Móveis do salão ocupam lugar no chão. Portas internas, `zones`, `solid` e `decor` em `data/rooms.json` usam os mesmos nomes da branch `interiores`.
+- `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: ainda sem música nem sons próprios, e as janelas mostram sempre dia claro. As missões e os rumores vêm na próxima parte. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+- Onde mexer: `data/patrons.json` (lugar, costumes e passeio), `data/patron_chats.json` (conversas entre eles), `data/npcs.json` (conversas com o jogador) e `tools/sprites/salao_bora.gd` (desenhos).
+
 ## v0.165.0 — Caixa preta para as falas
 
 - As falas dos NPCs aparecem numa caixa preta com letras brancas: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
@@ -9,6 +22,22 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
 - O estilo fica em `assets/ui/fala.tres` e é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
 - O protocolo e o formato do save não mudam.
+
+## v0.165.0 — Salvar jogo, botões que respondem e ícones
+
+- "Salvar jogo" no menu, na campanha sozinha e na sala por Wi-Fi. O menu avisa se salvou. Na sala, quem grava é o aparelho do anfitrião, inclusive o personagem do amigo.
+- O jogo também salva sozinho a cada minuto. Antes, moedas, itens e armas pegos entre um acontecimento e outro se perdiam se o jogo fechasse de repente.
+- Salvar no meio da masmorra guarda o personagem, não a expedição: a volta é pela vila.
+- Todos os botões clareiam sob o mouse e respondem ao aperto, inclusive os de toque da exploração. Vale também para botões de telas novas (autoload `ButtonFeel`).
+- Configurações com um ícone em cada categoria e em cada opção. Missões em caixas, cada uma com o seu ícone. Encerrar o jogo ganhou ícone próprio.
+- Correção: na lista de teclas, a última linha ficava por baixo do aviso.
+- O formato do save e a rede não mudam.
+
+## v0.164.1 — Menu menor
+
+- A janela do menu encolheu e o escurecimento caiu pela metade, então o jogo aparece em volta. Vale também para as confirmações e para a aventura interrompida.
+- Nomes mais curtos para caber: Continuar, Ficha, Habilidades, Abandonar, Sair do mundo, Tela inicial e Fechar jogo. A confirmação continua explicando cada saída.
+- Os dados, os saves e a rede não mudam.
 
 ## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
 

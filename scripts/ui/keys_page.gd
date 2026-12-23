@@ -4,7 +4,7 @@ extends Control
 ## ação espera a próxima tecla; Esc desiste.
 
 const COLUMNS := 2
-const ROW := Vector2(300, 19)
+const ROW := Vector2(300, 18)
 
 var waiting := ""
 var _keys: Dictionary = {}  # ação -> Button
@@ -16,7 +16,7 @@ func _ready() -> void:
 	var rows := ceili(Shortcuts.ACTIONS.size() / float(COLUMNS))
 	var i := 0
 	for action: String in Shortcuts.ACTIONS:
-		var at := Vector2(16 + int(i / float(rows)) * 308, 88 + i % rows * (ROW.y + 1))
+		var at := Vector2(16 + int(i / float(rows)) * 308, 92 + i % rows * ROW.y)
 		MenuKit.text(Shortcuts.ACTIONS[action], Rect2(at + Vector2(4, 6), Vector2(180, 12)), self, 8)
 		_keys[action] = MenuKit.button("", Rect2(at + Vector2(188, 0), Vector2(108, ROW.y)), ask.bind(action), self)
 		i += 1
