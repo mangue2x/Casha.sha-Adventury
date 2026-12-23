@@ -207,14 +207,28 @@ static func place_of(room: String) -> String:
 	return str(DataRegistry.get_def("rooms", room).get("place", room))
 
 
-## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila") e
-## `quest`, a quem já aceitou a missão.
+## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila"),
+## `region`, a uma região (e `only`, então, a uma área dela) e `quest`, a quem já
+## aceitou a missão.
 func pieces(room: String, player_id := "") -> Array:
-	var map: VillageMap = _world().map
 	return DataRegistry.get_def("rooms", room).get("items", []).filter(func(i: Dictionary) -> bool:
 		if i.has("quest") and not (_character().has_character(player_id) and _quests().has_started(player_id, i.quest)):
 			return false
-		return not i.has("only") or (map != null and map.area == i.only and not IslandMap.exists(map.region_id)))
+		return _belongs(i))
+
+
+## Os móveis sem uso do cômodo neste mapa.
+func decor(room: String) -> Array:
+	return DataRegistry.get_def("rooms", room).get("decor", []).filter(_belongs)
+
+
+func _belongs(i: Dictionary) -> bool:
+	if not i.has("only") and not i.has("region"):
+		return true
+	var map: VillageMap = _world().map
+	if map == null or map.area != i.get("only", map.area):
+		return false
+	return map.region_id == i.region if i.has("region") else not IslandMap.exists(map.region_id)
 
 
 ## Há uma porta interna de um cômodo para o outro?
