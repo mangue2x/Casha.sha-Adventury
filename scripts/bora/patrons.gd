@@ -4,7 +4,7 @@ extends RefCounted
 ## (tools/sprites/salao_bora.gd) e os quadros de cada animação.
 
 const ART := "res://assets/bora_bora/salao/"
-const SIDE := 32
+const SIDE := 32  # o boneco tem o tamanho do jogador; o resto é espaço para os braços
 const OFFSET := Vector2(0, -14)  # os pés ficam na linha 29
 ## Animação: [quadros, quadros por segundo, repete].
 const ANIMS := {
@@ -52,7 +52,7 @@ static func frames(npc: String) -> SpriteFrames:
 
 ## Rosto para a caixa de conversa.
 static func portrait(npc: String) -> Texture2D:
-	return _cell(load(ART + npc + ".png"), Rect2(5, 1, 22, 22))
+	return _cell(load(ART + npc + ".png"), Rect2(8, 15, 16, 16))
 
 
 static func _cell(sheet: Texture2D, region: Rect2) -> AtlasTexture:

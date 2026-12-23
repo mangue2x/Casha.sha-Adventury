@@ -17,7 +17,7 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
-	"moto": "res://assets/bora_bora/npcs/32/jose_delivery.png",
+	"moto": "res://assets/bora_bora/npcs/moto.png",
 	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")

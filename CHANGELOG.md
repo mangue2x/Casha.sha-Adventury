@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.240.0 — Todo mundo do mesmo tamanho
+
+- Os 32 moradores do jogo e o José Delivery agora têm o tamanho e as proporções do personagem do jogador: quadro de 16x16, cabeça maior que o corpo e contorno escuro.
+- Redesenhados: os onze fregueses dos salões do Bora Bora (com as 16 animações de cada um), Ronaldo, Cleitinho, José Delivery com a moto e Seu Silvestre. Os outros já seguiam o padrão.
+- Cadeiras e mesas do salão diminuíram para combinar. Balões de fala e de pensamento desceram junto com as cabeças.
+- Ronaldo e Cleitinho usam a folha comum dos moradores e se mexem atrás do balcão. Os retratos grandes da loja continuam os mesmos.
+- Arte em `tools/sprites/moradores.gd` e `tools/sprites/salao_bora.gd`. `test_npc_size.gd` reprova morador fora do tamanho.
+- Inimigos, chefes, animais e a mãe do domínio da Criança não mudam. O protocolo de rede e o formato do save também não.
+- Ainda não foi testado em celular.
+
 ## v0.213.0 — O comércio da vila
 
 - Estufa do alquimista: uma prateleira com cinco selos do Bora Bora, um para cada uso: Ypióca (cura), Matuta (escudo), São João da Barra (velocidade), Gregório (força) e Devassa (elemento na arma). Cada um vem com três cargas, pelo preço do catálogo, e entra no álbum. As essências também estão à venda.

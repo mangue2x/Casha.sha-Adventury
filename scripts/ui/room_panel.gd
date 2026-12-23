@@ -257,6 +257,14 @@ func _piece(item: Dictionary) -> Node2D:
 		_stage.add_child(who)
 		who.play("deitado" if item.has("bed") else "idle_down")
 		return who
+	if item.kind == "vendedor":
+		var keeper := AnimatedSprite2D.new()
+		keeper.sprite_frames = CharacterComposer.npc_frames(item.seller)
+		keeper.offset = PlayerView.OFFSET - Vector2(0, item.get("raise", 0))  # o degrau atrás do balcão
+		keeper.position = at
+		_stage.add_child(keeper)
+		keeper.play("idle_down")
+		return keeper
 	if item.kind == "fregues":
 		return _patron(item)
 	if item.kind == "conversa":  # desenhado como freguês, mas fica no lugar
@@ -316,7 +324,7 @@ func _patron(item: Dictionary) -> AnimatedSprite2D:
 	thought.texture = load(Patrons.ART + "pensamentos.png")
 	thought.hframes = 6
 	thought.vframes = Patrons.THOUGHTS.size()
-	thought.position = Vector2(8, -34)
+	thought.position = Vector2(8, -23)
 	thought.z_index = 1
 	body.add_child(thought)
 	return body
@@ -857,7 +865,7 @@ func _draw_balloon() -> void:
 		_balloon.size = Vector2.ZERO
 	for p in _pieces:
 		if p.item.get("npc", "") == said.npc:
-			var head: Vector2 = CORNER + (p.sprite.position + Vector2(0, -30)) * ZOOM
+			var head: Vector2 = CORNER + (p.sprite.position + Vector2(0, -18)) * ZOOM
 			SpeechBox.fit(_balloon, head.x, head.y)
 			_balloon.position.x = clampf(_balloon.position.x, 2.0, SCREEN.x - _balloon.size.x - 2.0)
 			_balloon.position.y = maxf(_balloon.position.y, 2.0)
