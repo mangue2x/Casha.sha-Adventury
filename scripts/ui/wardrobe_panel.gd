@@ -143,7 +143,7 @@ func refresh() -> void:
 	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
 	var cost := total()
 	_button("Confirmar" if cost == 0 else "Comprar", Rect2(134, 298, 112, 36), confirm).disabled = trial.is_empty() or cost > coins
-	_text("Moedas: %d" % coins, Rect2(262, 304, 120, 12), _page, 8, GOLD)
+	_purse(Vector2(262, 300), false)
 	if cost > 0:
 		_text("Total: %d moedas. %s" % [cost, "Faltam %d." % (cost - coins) if cost > coins else "A peça fica sua nesta campanha."],
 			Rect2(262, 320, 360, 12), _page, 8, Color("ff8f7a") if cost > coins else GOLD)

@@ -13,6 +13,19 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_casual.gd` e um caso em `test_network.gd`; `tests/captura_atelie.tscn` tira as fotos. Detalhes em `docs/design/ATELIE.md`.
 - Limitações: falta conferir em celular, com controle e com dois aparelhos. Nomes de times e marcas precisam de permissão antes de uma versão vendida. Ligar um perfil a um amigo do salão fica para a próxima.
 
+## v0.244.0 — Moeda na mão
+
+- O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
+- O resultado da expedição mostra tudo o que você ganhou nela e quanto disso foi prêmio.
+- O prêmio do fim dobrou de base e agora depende da nota: S paga 50% a mais e D paga a metade.
+- Ferraria: a aba Reforçar deixa a arma até +5, com 5% a mais de dano por nível. Custa moedas e minério, e a fusão mantém o reforço.
+- Mercado: a aba Ofertas tem três materiais raros, um de cada, que mudam a cada expedição vencida.
+- Elixires: dá para pagar e trocar os três da votação. O preço sobe a cada troca da mesma expedição.
+- Preços e prêmios ficam em `data/balance.json`. `tests/medir_moedas.tscn` mede quanto cada masmorra rende.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. As fichas antigas continuam valendo.
+- Testes: `test_coins.gd`, e `tests/captura_moedas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.243.0 — O golpe final
 
 - O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.

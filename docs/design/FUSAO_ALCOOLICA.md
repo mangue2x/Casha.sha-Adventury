@@ -51,6 +51,8 @@ Dados em `data/forge_rarities.json`. O campo `pending` lista o que ainda espera 
 - Um ponto só para ganhar (`character.add_coins`) e um só para gastar (`character.spend_coins`, que não gasta nada se faltar saldo).
 - Criaturas deixam moedas para quem bateu nelas: 8% da experiência ❓, em dobro nos elites e chefes ❓.
 - Preços das armas em `data/weapons.json`; do minério, em `data/materials.json`.
+- Reforçar ❓: até +5, cada nível com 5% a mais de dano. Custa 80, 160, 320, 600 e 1000 moedas, mais ferro bruto nos três primeiros e Aço da Vila nos dois últimos. A fusão mantém o reforço; vender e desmontar não devolvem nada dele.
+- Para acertar preços, `tests/medir_moedas.tscn` mede quanto cada masmorra rende por dificuldade e nível.
 
 ## 7. Chefes e nota da expedição ⏳
 
