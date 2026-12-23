@@ -1710,7 +1710,7 @@ func net_state() -> Dictionary:
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
 				e.span, e.side, e.elite, e.fades, e.mood, e.spot])
-	out["alive"] = out.enemies.map(func(e: Array) -> String: return e[0])
+	out["alive"] = PackedInt32Array(out.enemies.map(func(e: Array) -> int: return tag(e[0])))
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
 	out["hazards"] = brain.combat.hazards.map(func(h: Dictionary) -> Array:
@@ -1723,6 +1723,12 @@ func _in_net_range(pos: Vector2) -> bool:
 		if pos.distance_to(_world().actor(pid).position) <= NET_DISTANCE:
 			return true
 	return false
+
+
+## Número curto que faz as vezes do id na lista de quem existe: o id inteiro de
+## cada criatura ocupava quase metade do pacote.
+static func tag(eid: String) -> int:
+	return eid.hash() & 0x7fffffff
 
 
 func net_apply(data: Dictionary) -> void:
@@ -1746,7 +1752,7 @@ func net_apply(data: Dictionary) -> void:
 	brain.combat.hazards = data.hazards.map(func(h: Array) -> Dictionary:
 		return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7]})
 	for eid: String in enemies.keys():
-		if eid not in data.alive:
+		if tag(eid) not in data.alive:
 			enemies.erase(eid)
 	net_apply_enemies(data.enemies)
 	shots.clear()
@@ -1959,7 +1965,7 @@ func self_test() -> PackedStringArray:
 			errs.append("arma %s com Alcoolismo ou crítico fora do limite" % w.id)
 		if not ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite):
 			errs.append("arma %s sem sprite" % w.id)
-		for folder: String in ["corpo", "efeito"] if w.get("art", "") == "corpo" else ["ataque"]:
+		for folder: String in {"corpo": ["corpo", "efeito"], "golpe": ["golpe"]}.get(w.get("art", ""), ["ataque"]):
 			if not ResourceLoader.exists("res://assets/weapons/%s/%s.png" % [folder, w.sprite]):
 				errs.append("arma %s sem animação de ataque" % w.id)
 		if (w.kind == "projetil" or w.has("reflect")) and not ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite):

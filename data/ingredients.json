@@ -2,13 +2,14 @@
   "schema_version": 1,
   "category": "ingredients",
   "owner_agent": 5,
-  "note": "Cada ingrediente carrega a essência de um elemento. mods: damage_pct, defense, crit_pct, haste_pct, speed_pct, regen_pct (vida por segundo), shield_pct (da vida máxima), sight_pct (visão das criaturas), slow_s (lentidão causada pela arma), infuse 1 dá o elemento à arma.",
+  "note": "Cada ingrediente carrega a essência de um elemento. mods: damage_pct, defense, crit_pct, haste_pct, speed_pct, regen_pct (vida por segundo), shield_pct (da vida máxima), sight_pct (visão das criaturas), slow_s (lentidão causada pela arma), infuse 1 dá o elemento à arma. buy: preço na mercearia.",
   "entries": [
     {
       "id": "raiz_carmim",
       "name": "Raiz Carmim",
       "element": "fogo",
       "text": "Arde só de olhar.",
+      "buy": 12,
       "mods": {
         "damage_pct": 20,
         "infuse": 1
@@ -19,6 +20,7 @@
       "name": "Concha Azul",
       "element": "agua",
       "text": "Dá para ouvir a maré reclamando.",
+      "buy": 12,
       "mods": {
         "regen_pct": 2.5
       }
@@ -28,6 +30,7 @@
       "name": "Folha Lunar",
       "element": "natureza",
       "text": "Cresce de noite, por preguiça do sol.",
+      "buy": 10,
       "mods": {
         "regen_pct": 1,
         "defense": 12
@@ -38,6 +41,7 @@
       "name": "Baga Noturna",
       "element": "sombra",
       "text": "Some do bolso quando apaga a luz.",
+      "buy": 14,
       "mods": {
         "sight_pct": -45,
         "crit_pct": 8
@@ -48,6 +52,7 @@
       "name": "Flor Dourada",
       "element": "luz",
       "text": "Brilha até em dia de feira.",
+      "buy": 16,
       "mods": {
         "crit_pct": 12,
         "infuse": 1
@@ -58,6 +63,7 @@
       "name": "Sal de Vento",
       "element": "vento",
       "text": "Melhor segurar com as duas mãos.",
+      "buy": 12,
       "mods": {
         "speed_pct": 25
       }
@@ -67,6 +73,7 @@
       "name": "Semente-Faísca",
       "element": "eletricidade",
       "text": "Dá choque e pede desculpa.",
+      "buy": 14,
       "mods": {
         "haste_pct": 25,
         "infuse": 1
@@ -77,6 +84,7 @@
       "name": "Mineral Cinza",
       "element": "metal",
       "text": "Pesado que só conversa de fila.",
+      "buy": 12,
       "mods": {
         "defense": 30
       }
@@ -86,6 +94,7 @@
       "name": "Cogumelo Âmbar",
       "element": "terra",
       "text": "Tem gosto de quintal molhado.",
+      "buy": 10,
       "mods": {
         "shield_pct": 25
       }
@@ -95,6 +104,7 @@
       "name": "Cristal Violeta",
       "element": "gelo",
       "text": "Nunca derrete. Nem em Ardor.",
+      "buy": 18,
       "mods": {
         "slow_s": 1.5,
         "infuse": 1

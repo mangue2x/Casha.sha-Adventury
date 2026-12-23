@@ -73,6 +73,8 @@ const REQUIRED_FIELDS := {
 	"arcade_games": ["name", "text", "keys", "action", "seconds", "medals", "max", "min_s", "tune"],
 	"arcade_prizes": ["name", "kind", "need", "text"],
 	"rooms": ["name", "art", "start", "floor", "items"],
+	"notes": ["name", "text", "room"],
+	"orders": ["name", "text", "wants", "coins"],
 	"spots": ["kind", "label", "region", "base"],
 	"loading": ["name", "art", "particle", "drift"],
 	"tips": ["text"],

@@ -164,6 +164,8 @@ func test_prizes_titles_and_decor() -> void:
 	for def in DataRegistry.list_defs("arcade_games"):
 		check(_finish(pid, def.id, int(def.medals[2])).ok, def.id)
 	_mod("character").sheet(pid)["secrets"] = DataRegistry.list_defs("spots").filter(func(s: Dictionary) -> bool: return s.kind == "segredo").map(func(s: Dictionary) -> String: return s.id)
+	for quest: String in defs.filter(func(p: Dictionary) -> bool: return p.need.has("quest")).map(func(p: Dictionary) -> String: return p.need.quest):
+		_mod("quests")._quests_of(pid)[quest] = {"step": 9, "done": true}
 	for p in defs:
 		check(arcade.has_prize(pid, p.id), "conquista impossível: %s" % p.id)
 	check(GameSession.submit_intent("arcade.title", {"id": title}).ok, "título")

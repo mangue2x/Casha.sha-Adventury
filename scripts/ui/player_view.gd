@@ -21,6 +21,9 @@ var pid := ""
 var held := Sprite2D.new()
 var burst := Sprite2D.new()  # brilho do golpe das armas desenhadas em volta do corpo
 var twin: Sprite2D  # a segunda arma da Hora Extra
+var melee := MeleeView.new()  # arma corpo a corpo
+var melee_twin := MeleeView.new()
+var _loaded := 0  # nível do golpe carregado que está saindo
 var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
 var fire := Sprite2D.new()  # telefone e fogo da Hora Extra de quem não tem folha própria
 var speech := Label.new()  # fala da chefia
@@ -29,10 +32,9 @@ var head := Sprite2D.new()  # Cabeção: a parte de cima do quadro, ampliada
 var dancer := AnimatedSprite2D.new()  # cópia do Molejo
 var copies: Array[AnimatedSprite2D] = []
 
+var _look := 0  # aparência com que este desenho foi montado
 var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
 
-var _punch := 10.0  # tempo desde o último golpe visto
-var _left_hand := false
 var _title: Label = null
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _combat: GameModule = ModuleRegistry.get_module("combat")
@@ -44,6 +46,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	var view := PlayerView.new()
 	view.pid = player_id
 	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(player_id).identity
+	view._look = _look_of(identity)
 	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
 	CharacterSpriteBuilder.merge(view.sprite_frames,
 		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)))
@@ -99,7 +102,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	SpeechBox.dress(view.speech)
 	view.speech.z_index = 1
 	view.add_child(view.speech)
-	view.held.texture = load("res://assets/weapons/ataque/espada.png")
+	view.held.texture = load("res://assets/weapons/ataque/pistola.png")
 	view.held.hframes = WEAPON_FRAMES
 	view.held.centered = false
 	view.held.offset = GRIP
@@ -108,9 +111,20 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.twin = view.held.duplicate()
 	view.held.add_child(view.burst)
 	view.add_child(view.twin)
+	view.add_child(view.melee_twin)
+	view.add_child(view.melee)
 	if player_id != GameSession.local_player_id:
 		view._add_name(str(identity.name))
 	return view
+
+
+static func _look_of(identity: Dictionary) -> int:
+	return hash([identity.get("lineage"), identity.get("appearance"), identity.get("stole", false)])
+
+
+## O personagem trocou de roupa depois que este desenho foi montado?
+func is_outdated() -> bool:
+	return _look != _look_of(ModuleRegistry.get_module("character").sheet(pid).get("identity", {}))
 
 
 ## Título conquistado no arcade, acima da cabeça.
@@ -201,7 +215,7 @@ func refresh(time: float) -> void:
 		play((skin if _is_big(skin) else "") + "esquiva_" + facing)
 	else:
 		play(skin + ("walk_" if moving else "idle_") + facing)
-	_draw_weapon(p, facing, dodging)
+	_draw_weapon(p, facing, dodging, moving)
 	speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
 	cry.visible = p.get("power", "") == "choro"
 	cry.frame = int(time * 7.0) % 4
@@ -326,14 +340,21 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 
 ## Arma na mão fora da vila. No ataque, a animação começa no quadro do golpe,
 ## porque o dano já foi aplicado pelo host.
-func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
+func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) -> void:
 	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
 		and RacePowers.shape(p).is_empty()
 	held.visible = held.visible and animation != "pose"
 	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
+	melee.visible = held.visible
+	melee_twin.visible = twin.visible
 	if not held.visible:
 		return
 	var weapon: Dictionary = _combat.weapon(pid)
+	if WeaponArt.melee(weapon):
+		_draw_melee(p, weapon, facing, moving)
+		return
+	melee.visible = false
+	melee_twin.visible = false
 	var pose := int(weapon.strike_frame) + int(p.get("since_attack", 10.0) * WEAPON_FPS)
 	var dir: Vector2 = FACING[facing]
 	if pose < WEAPON_FRAMES:
@@ -373,24 +394,37 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool) -> void:
 		twin.position = held.position + dir.orthogonal() * 7.0
 
 
-## Arma desenhada em volta do corpo, uma linha por direção. Os punhos alternam
-## as mãos a cada soco.
+func _draw_melee(p: Dictionary, weapon: Dictionary, facing: String, moving: bool) -> void:
+	held.visible = false
+	twin.visible = false
+	var since: float = p.get("since_attack", 10.0)
+	var charge: float = p.get("charge", -1.0)
+	# Quem solta a carga ataca no quadro seguinte: o nível é o da última carga vista.
+	if charge >= 0.0:
+		_loaded = WeaponMoves.charge_level(charge)
+	elif since > MeleeView.LONGEST or int(p.get("step", 0)) > 0:
+		_loaded = 0
+	var look := weapon.merged({"move": WeaponArt.model(weapon).move, "rest": WeaponArt.model(weapon).get("rest", MeleeView.REST_ANGLE)}, true)
+	look = MeleeView.strike(look, int(p.get("step", 0)), _loaded if charge < 0.0 else 0)
+	# Carregando, a mira segue o olhar; no golpe, a direção dele.
+	var aim: Vector2 = FACING[facing] if charge >= 0.0 else p.attack_dir
+	# A mão acompanha o passo do corpo.
+	var step := -1.0 if moving and frame % 2 == 1 else 0.0
+	melee.pose(look, facing, aim, since, step, charge)
+	if melee_twin.visible:
+		melee_twin.position = aim.orthogonal() * 7.0 if since < MeleeView.duration(look) else Vector2(-12 if facing in ["down", "up"] else -4, 0)
+		melee_twin.pose(look, facing, aim, since, step, charge)
+
+
+## Arma à distância desenhada em volta do corpo, uma linha por direção.
 func _draw_around(weapon: Dictionary, pose: int, facing: String) -> void:
-	var since: float = _combat.player(pid).get("since_attack", 10.0)
-	if since < _punch:
-		_left_hand = not _left_hand
-	_punch = since
-	var swap: bool = _left_hand and weapon.id == "punhos"
 	held.rotation = 0.0
 	held.flip_v = false
-	held.flip_h = swap and facing in ["down", "up"]
-	if swap and not held.flip_h:
-		held.position.y -= 3.0
+	held.flip_h = false
 	held.show_behind_parent = facing == "up"
 	held.frame_coords = Vector2i(pose, BODY_ROWS.find(facing))
 	burst.frame = 0
 	burst.texture = WeaponArt.texture("efeito", weapon)
 	burst.hframes = WEAPON_FRAMES
 	burst.vframes = BODY_ROWS.size()
-	burst.flip_h = held.flip_h
 	burst.frame_coords = held.frame_coords

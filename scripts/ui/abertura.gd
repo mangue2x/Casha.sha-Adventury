@@ -958,7 +958,7 @@ func interact() -> void:
 		return
 	var page: PagePanel = QuestsPanel.new() if target.id == "missoes" else InventoryPanel.new()
 	if target.id != "missoes":
-		page.set("tab", "ingredientes" if target.id == "bau" else "pocoes")
+		page.set("tab", "ingredientes" if target.id == "bau" else "selos")
 	page.closed.connect(close_popup)
 	popup.add_child(page)
 

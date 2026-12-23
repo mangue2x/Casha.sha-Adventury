@@ -401,7 +401,7 @@ func test_crowded_states_fit_the_network() -> void:
 	check_eq(combat.enemies.size(), rows.size(), "criaturas do amigo")
 	for row: Array in rows:
 		check_eq(combat.enemies[row[0]].hp, row[3], "vida")
-	combat.net_apply(got[0].combat.merged({"alive": [rows[0][0]], "enemies": []}, true))
+	combat.net_apply(got[0].combat.merged({"alive": PackedInt32Array([combat.tag(rows[0][0])]), "enemies": []}, true))
 	check_eq(combat.enemies.size(), 1, "criatura derrotada continuou no amigo")
 	combat.enemies.clear()
 	check(_net().unpack(var_to_bytes({"t": "z", "size": 1 << 30, "data": PackedByteArray()})) == null, "aceitou tamanho absurdo")
