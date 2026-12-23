@@ -41,7 +41,7 @@ var _balloon: Label        # a fala que está no ar no salão
 var _moving: Array[Sprite2D] = []  # peças de vários quadros
 var _lights: Array[Sprite2D] = []
 var _stuck := 0.0
-var _music := AudioStreamPlayer.new()
+var _music: AudioStreamPlayer
 var _scenery: GameModule = ModuleRegistry.get_module("scenery")
 var _arcade: GameModule = ModuleRegistry.get_module("arcade")
 var _patrons: GameModule = ModuleRegistry.get_module("patrons")
@@ -78,11 +78,13 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super()
 	if room.music:
+		_music = AudioStreamPlayer.new()
 		_music.stream = ArcadeMusic.song()
 		_music.volume_db = -14.0
 		_music.bus = "Musica"
 		add_child(_music)
 		_music.play()
+		MusicManager.claim(self)
 	if room.get("chime", false):
 		add_child(BoraPanel.chime())
 
@@ -568,11 +570,13 @@ func _open(panel: PagePanel, over := false, lift := 0.0) -> void:
 	child = panel
 	if over:
 		_page.position.y -= lift
-	_music.stream_paused = panel is ArcadeGamePanel
+	if _music != null:
+		_music.stream_paused = panel is ArcadeGamePanel
 	panel.closed.connect(func() -> void:
 		child = null
 		_quiet = 0.2
-		_music.stream_paused = false
+		if _music != null:
+			_music.stream_paused = false
 		_center()
 		if not over:
 			refresh())

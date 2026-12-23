@@ -33,6 +33,7 @@ Settings="*res://scripts/core/settings.gd"
 ModuleRegistry="*res://scripts/core/module_registry.gd"
 Transitions="*res://scripts/core/transitions.gd"
 ButtonFeel="*res://scripts/ui/button_feel.gd"
+MusicManager="*res://scripts/audio/music_manager.gd"
 
 [display]
 

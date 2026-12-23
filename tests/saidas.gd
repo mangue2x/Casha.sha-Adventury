@@ -202,7 +202,9 @@ func _play_anfitriao() -> void:
 	await _press("menu")
 	_world.travel_to("arredores")
 	await _settled("arredores")
+	await _heard("coracao", "arredores")
 	await _leave_by("masmorra", "ruinas_fumaca")
+	await _heard("rock", "masmorra, com o amigo")
 	# Quem abandona é o amigo; o grupo sai junto.
 	await _results()
 	_check(_world.player_ids().size() == 2 and _network.friend() == friend, "o amigo ficou para trás")
@@ -238,9 +240,11 @@ func _enter() -> void:
 
 
 func _play_amigo() -> void:
+	Settings.put("base_music", 2)  # cada aparelho tem a sua
 	await _join()
 	await _create("crianca", "Tonha")
 	await _enter()
+	await _heard("brega", "vila, no amigo")
 	# Anda de um lado para o outro até o anfitrião conferir e viajar.
 	var turn := 0
 	while _world.map != null and _world.map.area == "vila" and Time.get_ticks_msec() < LIMIT_MS:
@@ -255,8 +259,8 @@ func _play_amigo() -> void:
 	await _until(func() -> bool: return _world.difficulty.waiting() and _scene().get("dialogue") != null, "convite na tela")
 	_scene()._answer_proposal(true)
 	await _until(_is_playing_in.bind("masmorra"), "masmorra")
-	await _wait(1.0)
-	_check(_world.trip_time > 0.2, "sem o tempo da expedição")
+	await _heard("rock", "masmorra, no amigo")
+	await _until(func() -> bool: return _world.trip_time > 0.2, "tempo da expedição")
 	await _press("menu")
 	await _save_by_menu("Salvo. A volta será pela vila.")
 	await _press("menu")

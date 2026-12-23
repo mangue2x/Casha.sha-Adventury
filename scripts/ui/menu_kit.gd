@@ -50,6 +50,15 @@ static func _focus() -> StyleBoxFlat:
 	return s
 
 
+## Dá o foco no fim do quadro, se o botão ainda estiver na tela.
+static func focus_later(control: Control) -> void:
+	var id := control.get_instance_id()
+	(func() -> void:
+		var target := instance_from_id(id) as Control
+		if target != null and target.is_inside_tree():
+			target.grab_focus()).call_deferred()
+
+
 static func text(content: String, rect: Rect2, parent: Node, font_size := 16, tint := CREAM) -> Label:
 	var l := Label.new()
 	l.position = rect.position

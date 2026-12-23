@@ -144,7 +144,7 @@ func test_the_scene_announces_new_weapons() -> void:
 	_mod("forge").add_weapon(pid, "adaga", "achada")
 	scene._toast_left = 0.0
 	scene._watch_weapons()
-	check("em Armas" in scene._toast.text, scene._toast.text)
+	check("botão Arma" in scene._toast.text, scene._toast.text)
 	_end(scene)
 
 
@@ -400,6 +400,7 @@ func test_settings_page_shows_every_option() -> void:
 				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
 	var all := Settings.OPTIONS.keys()
 	all.erase("drinks")  # escolhida na ilhinha da tela
+	all.erase("base_music")  # tem página própria, MusicPage
 	shown.sort()
 	all.sort()
 	check_eq(shown, all)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "forge_rarities",
   "owner_agent": 5,
-  "note": "Raridades da Fusão Arcana. slots e coins foram aprovados. Os campos em pending são provisórios e esperam balanceamento. materials: gasto da fusão; essence: essências por elemento; boss_material: materiais de chefe exigidos; repair: moedas por ponto de durabilidade.",
+  "note": "Raridades da Fusão Alcoólica. slots e coins foram aprovados. Os campos em pending são provisórios e esperam balanceamento. materials: gasto da fusão; essence: essências por elemento; boss_material: materiais de chefe exigidos; repair: moedas por ponto de durabilidade.",
   "entries": [
     {
       "id": "comum",

@@ -30,4 +30,7 @@ echo "== Trocas de tela"
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=abertura
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=solo
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=viagem
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/musica.tscn -- --papel=musica
+echo "== Estabilidade"
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/estabilidade.tscn
 echo "== TUDO OK"

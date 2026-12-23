@@ -1,6 +1,6 @@
 class_name Fusion
 extends RefCounted
-## Módulo 11 — Fusão Arcana: confere o pedido, cobra tudo de uma vez, guarda a
+## Módulo 11 — Fusão Alcoólica: confere o pedido, cobra tudo de uma vez, guarda a
 ## forja em andamento em inventory.forging e, no fim do minigame, transforma a
 ## arma base. A forja em andamento sobrevive a fechar o jogo: nada se perde.
 

@@ -333,6 +333,17 @@ func _check_secret(m: DungeonMap, where: String) -> void:
 				m.blocked.erase(cell)
 
 
+## Colher vem antes de sair: nenhum recurso pode nascer encostado numa saída.
+func test_resources_leave_the_exits_free() -> void:
+	var pid := _arrive()
+	for s in 40:
+		_floor("templo_gosma", 1 + s % 3, s)
+		for exit: String in _map().exits:
+			_put(pid, _map().exits[exit])
+			check(_mod("world").near_feature(pid).get("kind", "") != "recurso", "recurso na saída %s, semente %d" % [exit, s])
+	_leave()
+
+
 func _cells(kind: String) -> Array:
 	return _map().features.keys().filter(func(c: Vector2i) -> bool: return _map().features[c].kind == kind)
 

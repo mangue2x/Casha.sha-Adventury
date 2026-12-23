@@ -16,7 +16,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - A tela de Troféus rola, e aceita troféus que vêm de missões.
 - Correções: a fonte do jogo não tinha aspas, e elas saíam como um quadradinho. O retrato na conversa dentro dos cômodos voltou a abrir depois da caixa de fala nova.
 - No cooperativo, missões, pistas, finais e rumores são de cada jogador.
-- `PROTOCOL_VERSION` continua 66. O formato do save não muda: `journal.quests` ganha `clues` e `ending`, e `journal.rumors` é novo e opcional.
+- `PROTOCOL_VERSION` 69: os dois aparelhos precisam da mesma versão. O formato do save não muda: `journal.quests` ganha `clues` e `ending`, e `journal.rumors` é novo e opcional.
 - Limitações: "A Música que Ela Gostava" espera o Mestre Sanfona, e as músicas próprias, a chuva e a madrugada vêm depois. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
 - Onde mexer: `data/quests.json`, `data/rumors.json`, `data/spots.json` (pistas) e `data/npcs.json` (`witness`, `after`, `clue`, `ending`, `needs`).
 
@@ -32,6 +32,43 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Limitações: ainda sem música nem sons próprios, e as janelas mostram sempre dia claro. As missões e os rumores vêm na próxima parte. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
 - Onde mexer: `data/patrons.json` (lugar, costumes e passeio), `data/patron_chats.json` (conversas entre eles), `data/npcs.json` (conversas com o jogador) e `tools/sprites/salao_bora.gd` (desenhos).
+
+## v0.170.0 — World Alive, etapa 2: música, primeira parte
+
+- Cinco músicas no jogo. "Coração de Aventureiro" ou "Cantaroladas de um bebo" (xote ou brega) tocam no título, no salão, nas vilas, nos interiores e nos caminhos; "Punho de Aço", nas masmorras; "Baque da Fera", quando a sala do chefe se fecha.
+- Configurações > Áudio > Música de base escolhe entre as três. A escolha fica em cada aparelho, e na masmorra vale a partir da volta à vila.
+- Um gerenciador só (`MusicManager`) faz todas as passagens. A música não recomeça a cada sala, luta ou andar, e a de base volta de onde parou.
+- Na masmorra, a faixa começa abafada e abre com a luta: conta criaturas perto, elites, chefes, tiros, pouca vida, aliado caído, poder e domínio. Depois espera 4,5 s antes de acalmar.
+- A música abaixa com menu, mapa, bolsa e conversas, e na abertura de um domínio. Cala no resultado e no fliperama, que tem música própria.
+- `docs/AUDIO.md` explica os ajustes e registra a origem das faixas.
+- Testes: `test_music.gd` e `tests/musica.tscn`, que percorre o jogo do título ao chefe e pode gravar o som.
+- Limitações: as faixas são gravações prontas, então a intensidade abre um filtro em vez de somar instrumentos. As faixas de cada região, chefe e domínio, os sons ambientais e os novos canais de volume ficam para as próximas partes. Ao fechar o jogo tocando, o Godot avisa de 2 recursos em uso; não afeta a partida. Falta ouvir em celular.
+- Conferido: 584 testes, já com as duas armas, o caminho da música, trocas de tela e saídas sozinho e em dupla (dois jogos no mesmo computador, cada um com a sua música de base).
+- `PROTOCOL_VERSION` 68: junta as mudanças de rede da v0.168.0 e da v0.169.0. O formato do save não muda.
+
+## v0.169.0 — Duas armas por personagem
+
+- Cada personagem anda com duas armas, fora os punhos (`max_weapons` em `data/balance.json`). Pegar outra do chão troca pela que está na mão. A segunda arma ocupa sozinha o espaço vazio.
+- A arma trocada fica no chão, só para o dono, e usar de novo desfaz a troca. Como tudo no chão, ela se perde ao mudar de andar ou de mapa, e o jogo avisa. O anfitrião troca as instâncias de lugar, então nenhuma se duplica.
+- Campanhas com mais de duas armas não perdem nenhuma: ficam a que está na forja, a da mão e a do outro espaço, e o resto vai para o baú. O formato do save não muda.
+- Comprar e fabricar com as duas mãos ocupadas manda a arma da mão para o baú, e a tela diz qual foi. Retirar do baú troca do mesmo jeito. Vender e desmontar valem também para as armas do baú. Só a arma da mão fica presa para vender, desmontar e guardar.
+- A arma do chefe cai no chão para quem já tem duas. Na troca entre jogadores, dá para oferecer a arma da mão.
+- Não troca: com os punhos na mão, com arma acima do nível, com a arma da mão na forja ou com a Espada do Inferno na mão.
+- A caixinha do botão Arma mostra só as duas. O botão ganhou um ícone de setas quando há o que alternar.
+- O botão Usar saiu da tela. Atacar vira Usar quando há algo para usar e nenhum inimigo à vista a menos de 96 pontos ou do alcance da arma, depois de 0,35 s sem toque. Volta a Atacar na hora. Levantar um aliado caído vale mesmo na briga. As teclas e o controle continuam separados. A Técnica foi para o lugar do Usar.
+- A Fusão Arcana agora se chama Fusão Alcoólica, com o nome no alto da aba Fundir. As versões antigas deste arquivo mantêm o nome da época.
+- `PROTOCOL_VERSION` 67: os dois aparelhos precisam da mesma versão. Falta conferir em celular e em dois aparelhos.
+
+## v0.168.0 — World Alive, etapa 1: estabilidade
+
+- Rede: numa luta com 13 criaturas, o estado do mundo tinha 3.000 bytes, mais que o dobro do que o Wi-Fi leva inteiro (1.392). Perder um pedaço perdia o estado todo. Agora ele vai comprimido (952 bytes no mesmo caso) e, com muita criatura, as que sobram seguem em outro pacote.
+- Memória: abrir o terminal, entrar numa casa sem música, fechar o resultado do fliperama ou pedir a bolsa com outra janela aberta deixava uma peça esquecida na memória a cada vez. Não deixa mais.
+- Masmorras: nenhum recurso nasce encostado numa saída. Colher vem antes de sair, e com a bolsa cheia dava para ficar sem conseguir passar.
+- Os menus só pegam o foco se ainda estiverem na tela, o que acaba com 37 avisos de erro por rodada de testes.
+- `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Testes: um nó esquecido fora da árvore agora reprova; `tests/estabilidade.tscn` repete as trocas de tela e confere que nada se acumula; `tests/campanhas.tscn` abre, grava e reabre campanhas antigas. A suíte pode ser repartida com `--parte=1/3`.
+- Conferido: 565 testes, trocas de tela sozinho e em dupla (dois jogos no mesmo computador) e 4 campanhas da v0.21.0.
+- Limitações: ao fechar o jogo, o Godot ainda avisa de 8 objetos que sobram; durante o jogo a contagem não cresce. Não foi testado em celular nem em dois aparelhos.
 
 ## v0.167.0 — Caixa para as falas
 
@@ -492,15 +529,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Limitações: o resultado da aventura interrompida é provisório e não calcula rank; só existe o idioma português; Woodlist Old Town tem a regra de saída pronta, mas o lugar ainda não existe.
 - Testes: 15 novos na suíte e um roteiro com todas as saídas (`tests/saidas.tscn`), sozinho e em dupla no mesmo PC com Windows. Falta testar em Android e iPhone.
 
-## v0.42.0 — Cenário novo
-
-- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
-- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
-- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
-- Lago e arbustos da vila no mesmo estilo.
-- Colisões, mapas, missões, saves e rede não mudam.
-- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
-
 ## v0.60.0 — Perks das expedições
 
 - A cada dois andares concluídos, o grupo escolhe um de três elixires mágicos. A perk escolhida vale para todos até o fim da expedição. No coop há votação, e o anfitrião desempata.
@@ -522,6 +550,15 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - A aba Bônus separa os bônus permanentes dos que valem só na expedição.
 - O anfitrião valida cada evolução e grava na hora, também a do amigo.
 - Pendente: balancear os valores ([EVOLUCAO.md](docs/design/EVOLUCAO.md)) e trocar os ícones provisórios.
+
+## v0.42.0 — Cenário novo
+
+- Grama, terra, areia, pedra e água redesenhadas em Ludegreens, Ardor, Piratobas e Tarabajira. As falhas que apareciam na borda dos caminhos a cada quadro sumiram.
+- Um em cada quatro quadros do meio do terreno usa uma de três variações, com flores, pedrinhas e musgo.
+- Duas árvores e duas casas por região: macieira e pinheiro, mandacaru e umbuzeiro, coqueiro e árvore de copa, e as árvores retorcidas de Tarabajira.
+- Lago e arbustos da vila no mesmo estilo.
+- Colisões, mapas, missões, saves e rede não mudam.
+- Limitação: as construções especiais da vila e as masmorras continuam com arte provisória.
 
 ## v0.41.0 — Tudo junto na main
 

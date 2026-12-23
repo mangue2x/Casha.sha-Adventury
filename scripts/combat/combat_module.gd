@@ -1641,6 +1641,7 @@ func net_state() -> Dictionary:
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
 				e.span, e.side, e.elite, e.fades])
+	out["alive"] = out.enemies.map(func(e: Array) -> String: return e[0])
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
 	out["hazards"] = brain.combat.hazards.map(func(h: Dictionary) -> Array:
@@ -1675,21 +1676,24 @@ func net_apply(data: Dictionary) -> void:
 	perks.things.assign(data.things.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2], "owner": t[3]}))
 	brain.combat.hazards = data.hazards.map(func(h: Array) -> Dictionary:
 		return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7]})
-	var seen := {}
-	for n: Array in data.enemies:
-		seen[n[0]] = true
+	for eid: String in enemies.keys():
+		if eid not in data.alive:
+			enemies.erase(eid)
+	net_apply_enemies(data.enemies)
+	shots.clear()
+	for n: Array in data.shots:
+		shots.append({"pos": n[0], "vel": n[1], "flown": n[2], "owner": n[3],
+			"weapon": _shot_weapon(n[3], n[4]), "element": n[5]})
+
+
+## Criaturas que o host descreveu. As que não vieram ficam como estavam.
+func net_apply_enemies(rows: Array) -> void:
+	for n: Array in rows:
 		if not enemies.has(n[0]):
 			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
 		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
 			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11],
 			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15]}, true)
-	for eid: String in enemies.keys():
-		if not seen.has(eid):
-			enemies.erase(eid)
-	shots.clear()
-	for n: Array in data.shots:
-		shots.append({"pos": n[0], "vel": n[1], "flown": n[2], "owner": n[3],
-			"weapon": _shot_weapon(n[3], n[4]), "element": n[5]})
 
 
 ## Arma de um tiro que veio do host: a da mão do dono, com o visual dela, ou só o modelo.
@@ -1820,18 +1824,20 @@ func roll_weapon(least := "comum") -> String:
 	return "bastao_de_madeira"
 
 
-## Pega um item do chão. O que não cabe continua lá.
+## Pega um item do chão. O que não cabe continua lá; uma arma a mais troca com a
+## da mão (forge.pick_up).
 func _pick_up(pid: String, feature: Dictionary) -> Dictionary:
 	var picked := feature.duplicate(true)
 	if feature.kind == "arma":
-		if not _forge().has_room(pid):
-			return Intent.fail("no_room")
-		_forge().add_weapon(pid, feature.weapon, "achada")
-	else:
-		_alchemy().potions(pid)
-		picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
-		if picked.amount < 1:
-			return Intent.fail("full")
+		var got: Dictionary = _forge().pick_up(pid, feature)
+		if got.has("error"):
+			return Intent.fail(got.error)
+		picked["left"] = got.left
+		return Intent.ok(picked)
+	_alchemy().potions(pid)
+	picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
+	if picked.amount < 1:
+		return Intent.fail("full")
 	feature.taken.append(pid)
 	return Intent.ok(picked)
 
