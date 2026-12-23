@@ -55,6 +55,7 @@ var _arrows: Array[Dictionary] = []  # {node, mark}: seta sobre quem a missão e
 var _balloon: Label  # a fala que está no ar no salão
 var _stuck := 0.0
 var _patrons: GameModule = ModuleRegistry.get_module("patrons")
+var _controls := WalkControls.new()
 
 
 static func create(id: String) -> RoomPanel:
@@ -93,6 +94,8 @@ func go(id: String, arrive: Array) -> void:
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE  # o toque no chão é do analógico
+	add_child(_controls)
 	_music.stream = ArcadeMusic.song()
 	_music.volume_db = -14.0
 	_music.bus = "Musica"
@@ -513,6 +516,7 @@ func _process(delta: float) -> void:
 	_draw_balloon()
 	_share(delta)
 	_draw_guests(delta)
+	_controls.show_controls(child == null)
 	if child != null:
 		_hint.hide()  # não aparece por trás da caixa de conversa
 		return
@@ -522,8 +526,9 @@ func _process(delta: float) -> void:
 	_told = maxf(0.0, _told - delta)
 	_quiet = maxf(0.0, _quiet - delta)
 	var near := near_piece()
+	_controls.offer(lying or not near.is_empty())
 	_speech.visible = _told > 0.0
-	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Toque: ") + name_of(near.item)
+	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + name_of(near.item)
 	_hint.visible = _told <= 0.0 and _hint.text != ""
 	_hint.size = Vector2.ZERO  # encolhe até o texto novo
 	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
@@ -536,6 +541,8 @@ func _process(delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir == Vector2.ZERO:
+		dir = _controls.stick.direction
 	if dir != Vector2.ZERO:
 		_goal = Vector2.INF
 		_tapped = {}
@@ -698,8 +705,14 @@ static func name_of(item: Dictionary) -> String:
 	return DataRegistry.get_def("arcade_games", item.game).name if item.kind == "maquina" else item.label
 
 
-## Tocar numa peça leva até ela e usa; tocar no chão só anda.
-func _gui_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if Settings.value("tap_walk"):
+		_tap(event)
+
+
+## Para quem liga em Configurações: tocar numa peça leva até ela e usa; tocar no
+## chão só anda.
+func _tap(event: InputEvent) -> void:
 	if child != null or not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var point: Vector2 = (event.position - _page.position - CORNER) / ZOOM
