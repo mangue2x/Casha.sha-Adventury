@@ -4,11 +4,13 @@ extends RefCounted
 ## família de arma tem os seus golpes em data/weapon_moves.json; os tempos e as
 ## forças ficam em balance.json, em `golpes`. Só o host muda estado; a tela lê
 ## `step`, `charge` e `focus_left` do jogador e os fatos "move" e "perfect".
+## Soltar a carga na hora em que ela se completa, com arma corpo a corpo, dá o Flash Negro.
 
 const THROUGH := 16.0     # até onde a adaga sai do outro lado do alvo
 const FAN := 14.0         # abertura mínima, em graus, de um disparo múltiplo
 
 var _combat: GameModule
+var _told: Array = []  # fatos do golpe solto, que esperam o próximo quadro
 
 
 func _init(combat: GameModule) -> void:
@@ -16,7 +18,8 @@ func _init(combat: GameModule) -> void:
 
 
 static func blank() -> Dictionary:
-	return {"step": 0, "charge": -1.0, "focus_left": 0.0, "focus_pct": 0.0, "focus_crit": 0.0, "perfect_rest": 0.0}
+	return {"step": 0, "charge": -1.0, "focus_left": 0.0, "focus_pct": 0.0, "focus_crit": 0.0, "perfect_rest": 0.0,
+		"flash_due": false}
 
 
 static func rules() -> Dictionary:
@@ -43,6 +46,18 @@ static func can_charge(w: Dictionary) -> bool:
 ## Nível da carga: 0 ainda é o golpe comum, 1 é parcial e 2 é completa.
 static func charge_level(seconds: float) -> int:
 	return rules().charge_s.filter(func(s: float) -> bool: return seconds >= s).size()
+
+
+## true se soltar a carga agora dá o Flash Negro.
+static func in_flash(w: Dictionary, seconds: float) -> bool:
+	var window: Array = rules().flash_s
+	return seconds >= float(window[0]) and seconds <= float(window[1]) and w.get("kind", "") == "corpo" and can_charge(w)
+
+
+## Entrega os fatos dos golpes soltos desde o quadro anterior.
+func tell() -> void:
+	_combat.events.append_array(_told)
+	_told.clear()
 
 
 func tick(pid: String, p: Dictionary, dt: float) -> void:
@@ -87,8 +102,19 @@ func on_charge(intent: Dictionary) -> Dictionary:
 	p.charge = -1.0
 	if held < 0.0 or p.down or intent.payload.get("cancel") == true:
 		return Intent.ok()
-	_combat._attack(pid, _combat._pick_target(pid), charge_level(held))
-	return Intent.ok({"level": charge_level(held)})
+	# O amigo solta pelo que vê na tela dele, que chega um pouco atrasada.
+	var seen: Variant = intent.payload.get("held")
+	if seen is float and absf(seen - held) <= float(rules().flash_lag_s):
+		held = seen
+	var flash := in_flash(_combat._striking_weapon(pid), held)
+	var level: int = rules().charge_s.size() if flash else charge_level(held)
+	# O pedido chega entre dois quadros, e cada quadro começa limpando os fatos:
+	# sem guardar os deste golpe, o número, o som e as faíscas não apareceriam.
+	var before: int = _combat.events.size()
+	_combat._attack(pid, _combat._pick_target(pid), level, flash)
+	_told.append_array(_combat.events.slice(before))
+	_combat.events.resize(before)
+	return Intent.ok({"level": level, "flash": flash})
 
 
 ## Próximo golpe da sequência, ou o carregado. {} se a arma não tem família.
@@ -149,6 +175,31 @@ func move_body(pid: String, target: Dictionary, step: Dictionary, dir: Vector2) 
 		_combat.player(pid).grace = maxf(_combat.player(pid).grace, 0.15)
 	_world().shove(pid, dir * length)
 	_combat.events.append({"type": "dust", "pos": _pos(pid)})
+
+
+# --- Flash Negro
+
+
+## O golpe acertou esta criatura: defesa menor, passo lento e nenhum ataque por um
+## tempo. Quem bateu recupera Alcoolismo e as esperas, uma vez por golpe.
+func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
+	if p.flash_due:
+		p.flash_due = false
+		_combat.gain_alcoholism(pid, p.max_alcoholism * float(rules().flash_alcoholism_pct) / 100.0)
+		p.tech_rest = 0.0
+		p.power_rest = 0.0
+		p.skill_rest = 0.0
+		_combat.held(pid).erase("rest")
+		_combat.domain.end_rest(pid)
+	if e.state == _combat.State.DEFEATED:
+		return
+	var time := float(rules().flash_time_s)
+	e.flash = time
+	e.slow = maxf(e.slow, time)
+	e.blind = maxf(e.blind, float(rules().flash_boss_s) if e.def.behavior == "chefe" else time)
+	if e.state in [_combat.State.PREPARE, _combat.State.ATTACK, _combat.State.BLOCK]:
+		_combat.brain.coordinator.release(e)
+		_combat._set_state(e, _combat.State.CHASE)
 
 
 # --- Esquiva perfeita

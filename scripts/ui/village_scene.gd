@@ -1608,7 +1608,7 @@ func _send_charge(down: bool, delta: float) -> void:
 	elif not down and _charging:
 		_charging = false
 		_charge_ask = 0.0
-		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": _is_busy()})
+		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": _is_busy(), "held": float(_combat.player(_pid).get("charge", -1.0))})
 
 
 ## Segurar J, o botão ou o clique numa criatura repete o ataque. No modo manual,
