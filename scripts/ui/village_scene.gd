@@ -882,7 +882,7 @@ func _hear_bell() -> void:
 		BellOmen.create(_objects, _world.map, _world.actor(_pid).position, lagoon)
 		if _lesson != null:
 			_lesson.hold(BellOmen.LEAVE_S, lagoon)
-		toast("O sino tocou duas vezes.\nOs macacos olham a lagoa.", BellOmen.LEAVE_S)
+		toast("O sino tocou duas vezes. Os macacos olham a lagoa.", BellOmen.LEAVE_S)
 		ModuleRegistry.get_module("save").checkpoint())
 
 

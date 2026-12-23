@@ -162,3 +162,33 @@ func test_church_does_not_refill_anything() -> void:
 	_room(CHURCH)
 	_room("")
 	check_eq(_mod("world").actor(pid), before)
+
+
+## Sem teclado: tocar numa placa ou numa porta anda até ela e usa.
+func test_touch_walks_and_uses() -> void:
+	var pid := _enter()
+	ModuleRegistry.get_module("bell").discover(pid, "pulsos")
+	var panel := RoomPanel.create("igreja_mariapolus")
+	ModuleRegistry.add_child(panel)
+	for to: String in ["enfermaria_igreja", "igreja_mariapolus", "arquivo_igreja", "igreja_mariapolus", "cripta_igreja"]:
+		var door: Dictionary = panel._pieces.filter(func(p: Dictionary) -> bool: return p.item.get("to", "") == to)[0].item
+		_tap(panel, door)
+		check_eq(panel.place_id, to, "o toque não atravessou a porta")
+	var before: int = ModuleRegistry.get_module("bell").plate.n
+	_tap(panel, panel._pieces.filter(func(p: Dictionary) -> bool: return p.item.get("plate", -1) == 1)[0].item)
+	check(int(ModuleRegistry.get_module("bell").plate.n) > before, "o toque não acendeu a placa")
+	panel.free()
+	ModuleRegistry.get_module("world").leave()
+
+
+func _tap(panel: RoomPanel, item: Dictionary) -> void:
+	var tap := InputEventMouseButton.new()
+	tap.button_index = MOUSE_BUTTON_LEFT
+	tap.pressed = true
+	tap.position = panel._page.position + RoomPanel.CORNER + Vector2(item.at[0], item.at[1] - 6) * RoomPanel.ZOOM
+	var from := panel.place_id
+	panel._gui_input(tap)
+	for i in 300:
+		panel._process(0.05)
+		if panel.place_id != from or panel._goal == Vector2.INF:
+			break

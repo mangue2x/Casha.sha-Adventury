@@ -2,6 +2,21 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.192.0 — O Sino sem Corda e os interiores
+
+- Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
+- Missão O Sino sem Corda, em seis etapas: a folha molhada de Davi, o registro de Irmão Bento, os pulsos da lagoa, as placas da cripta, o Mago e a corda de volta no altar.
+- Na primeira chegada a Igarasselva o sino toca duas vezes, e os macacos olham a lagoa.
+- Davi sai do acampamento para a enfermaria quando entrega a folha, e fica de pé no fim da missão.
+- A ordem das placas é a dos pulsos. Errar recomeça sem castigo, e depois de três erros Irmão Bento dá uma dica.
+- Descobrir algo antes de aceitar a missão conta, e quem já venceu o Mago não precisa vencer de novo.
+- Recompensa: 60 de XP, reputação, o título Guardião do Sino e a estola azul, que se veste ou guarda em qualquer provador ou espelho. Sai uma vez por personagem, mesmo com a bolsa cheia.
+- Na dupla, cada um tem o seu progresso, e só uma pessoa por vez monta a ordem das placas. Se a conexão dela cai, a vez fica livre.
+- As conversas dentro das salas usam a caixa de fala nova. O Bora Bora de Igarasselva acompanhou o mapa maior.
+- Correções: a roupa trocada no provador aparece logo na rua, e a mesa de poções do salão abre a página dos selos.
+- `PROTOCOL_VERSION` 70: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
+- Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
+
 ## v0.191.0 — As músicas do Bora Bora
 
 - Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.

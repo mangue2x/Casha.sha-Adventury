@@ -75,7 +75,7 @@ func _visit(place: String) -> void:
 	if room == null:
 		return
 	await _look(room, place)
-	for item: Dictionary in room.room.items.duplicate():
+	for item: Dictionary in ModuleRegistry.get_module("scenery").pieces(place, _pid):
 		if item.kind == "porta":
 			_use(room, item)
 			_check(room.place_id == item.to, "a porta de %s não levou a %s" % [place, item.to])
@@ -95,7 +95,7 @@ func _look(room: RoomPanel, id: String) -> void:
 	await _shot(id)
 	if not _services:
 		return
-	for item: Dictionary in room.room.items.duplicate():
+	for item: Dictionary in ModuleRegistry.get_module("scenery").pieces(id, _pid):
 		if item.kind == "servico":
 			_use(room, item)
 			await _frames(4)

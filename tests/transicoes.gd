@@ -645,13 +645,17 @@ func _play_viagem_anfitriao() -> void:
 	var friend: String = _world.player_ids().filter(func(pid: String) -> bool: return pid != _pid)[0]
 	_clear_first_region()
 	await _choose_stop("igarasselva")
+	await _until(func() -> bool: return _scene().dialogue != null, "resposta do Silvestre")
 	_check(ModuleRegistry.get_module("transport").trip.get("state", "") != "convite", "saiu sem o amigo ter liberado")
 	_scene()._close_dialogue()
 	for id: String in DataRegistry.get_def("routes", "igarasselva").needs:
 		ModuleRegistry.get_module("quests")._on_expedition_completed(friend, id)
 	for turn in 2:  # na primeira o amigo recusa
+		var before: int = ModuleRegistry.get_module("transport").trip.get("id", 0)
 		await _choose_stop("igarasselva")
-		await _until(func() -> bool: return ModuleRegistry.get_module("transport").trip.state != "convite", "resposta do amigo")
+		await _until(func() -> bool:
+			var trip: Dictionary = ModuleRegistry.get_module("transport").trip
+			return int(trip.get("id", 0)) != before and trip.state != "convite", "resposta do amigo")
 		_check(ModuleRegistry.get_module("transport").trip.state == ["recusada", "viajando"][turn], "resposta errada")
 		await _wait(0.2)
 	await _ride("dupla")

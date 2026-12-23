@@ -465,6 +465,8 @@ func _show_decor() -> void:
 
 
 func _process(delta: float) -> void:
+	if not ModuleRegistry.get_module("character").has_character(_pid):
+		return  # a conexão caiu e a ficha já saiu: a tela fica parada até a volta ao salão
 	_time += delta
 	for p in _pieces:
 		if p.item.kind == "maquina":
@@ -481,6 +483,7 @@ func _process(delta: float) -> void:
 	_share(delta)
 	_draw_guests(delta)
 	if child != null:
+		_hint.hide()  # não aparece por trás da caixa de conversa
 		return
 	if _known != _progress():
 		_renew()
