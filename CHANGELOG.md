@@ -2,6 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.166.0 — Abertura animada
+
+- O jogo abre numa tela animada (`scenes/menus/carregando.tscn`). O caranguejo da logo sai da imagem parada, pula na água, balança a garra e a lata e pisca, enquanto o sol nasce com o carregamento. No fim, uma onda cobre a tela e o título aparece por baixo.
+- A barra mostra o carregamento real do título, com 3 s no mínimo para a animação. Tocar ou apertar uma tecla passa assim que tudo carregou.
+- A imagem parada do Godot não tem mais tempo mínimo de 0,9 s. Ela continua aparecendo enquanto o motor inicia.
+- `PROTOCOL_VERSION` e o formato do save não mudam. Falta conferir em celular.
+
 ## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
 
 - Domínio do Taroba, para quem tem o poder Hexu no nível 10. A sala vira um cofre de obsidiana, e as caixas viram jarros com caveiras, que continuam quebrando.
