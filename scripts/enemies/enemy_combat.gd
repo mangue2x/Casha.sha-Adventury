@@ -236,7 +236,7 @@ func tick(dt: float) -> void:
 				for pid: String in _module._players:
 					if _can_hit(pid) and _module.touches(pid, h.pos, h.radius - 4.0):
 						h.struck[pid] = true
-						if h.kind == "raiz" and not _world().is_dodging(pid):
+						if h.kind in ["raiz", "fio"] and not _world().is_dodging(pid):
 							_module.player(pid).snare = SNARE_TIME
 						_hurt(pid, h.level, h.damage, h.element)
 			alive.append(h)

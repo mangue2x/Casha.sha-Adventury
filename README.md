@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.255.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.257.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -130,6 +130,8 @@ para 1 coração.
   trancados e José Delivery, que para a moto em cada andar para vender selos.
 - **Ondas:** nas salas de luta, os inimigos chegam em até quatro ondas, cada uma com outra
   mistura. O chefe luta sem ondas.
+- **Cara própria:** cada masmorra tem formações, perigos e truques só dela: inimigos que somem na
+  fumaça, fios que puxam, gosma que se divide e macacos que trocam de lugar.
 - **Em dupla:** salas maiores, mais inimigos, chefes com mais vida e prêmio 10% maior para cada um.
 - **Perks:** 86 elixires com bônus que duram até o fim da expedição, alguns com penalidade.
 
@@ -197,7 +199,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.255.0 são 858 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.257.0 são 866 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

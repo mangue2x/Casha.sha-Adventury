@@ -73,7 +73,7 @@ func _draw_ground() -> void:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e):
+		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e) or e.get("mood", "") == "some":
 			continue
 		EnemyArt.aura(ground, e, _time)
 		if not e.elite.is_empty():
@@ -282,6 +282,10 @@ func _draw_enemy(e: Dictionary) -> void:
 	(bar.get_child(0) as ColorRect).size.x = (bar.size.x - 2.0) * e.hp / e.max_hp
 	if e.fades > 0.0 and state != _combat.State.DEFEATED:
 		body.modulate.a = 0.55 + 0.1 * sin(_time * 9.0)  # cópia de um Duplicador
+	if e.get("mood", "") == "some":
+		body.visible = false  # só a fumaça de EnemyArt.mood mostra onde está
+	elif e.get("mood", "") == "filhote":
+		body.scale *= 0.65
 	if not e.elite.is_empty():
 		EliteArt.dress(body, bar, e, _time)
 		bar.visible = e.hp > 0

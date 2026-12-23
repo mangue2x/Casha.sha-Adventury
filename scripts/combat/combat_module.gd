@@ -59,6 +59,7 @@ var moves := WeaponMoves.new(self)
 var brain := EnemyStateMachine.new(self)
 var run := DungeonRun.new(self)
 var profiles := EnemyProfiles.new(self)
+var quirks := DungeonQuirks.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
 var challenge := RoomChallenge.new(self)
@@ -306,6 +307,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1, rank := "") -> String:
 	enemies[eid].merge(EnemyBase.blank())
 	enemies[eid].merge(CombatDirector.blank())
 	enemies[eid].merge(EnemyProfiles.blank())
+	enemies[eid].merge(DungeonQuirks.blank())
 	enemies[eid].merge(EliteModifier.blank())
 	enemies[eid].merge(BossDifficultyController.blank())
 	return eid
@@ -1026,6 +1028,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	profiles.fell(e)
 	if e.fades > 0.0:
 		return  # cópias não valem prêmio
+	quirks.fell(e)
 	if _map is DungeonMap and difficulty().id != "":
 		for ally: String in _players:  # quem cura ou defende também luta
 			e.hitters[ally] = true
@@ -1241,7 +1244,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		and (_map is DungeonMap or _map.has_sight(e.pos, foe.pos))
 	if goals.steer(e, foe, dt):
 		return
-	if profiles.tick(e, foe, sees, dt):
+	if quirks.tick(e, foe, sees, dt) or profiles.tick(e, foe, sees, dt):
 		return
 	if EnemyBase.is_one(e) and e.state not in [State.IDLE, State.PATROL]:
 		brain.tick(e, foe, sees, dt)
@@ -2112,6 +2115,7 @@ func self_test() -> PackedStringArray:
 				errs.append("criatura %s com elemento inexistente %s" % [e.id, element])
 	errs.append_array(BossDifficultyController.problems())
 	errs.append_array(EnemyProfiles.problems())
+	errs.append_array(DungeonQuirks.problems())
 	errs.append_array(WeaponMoves.problems())
 	for s: String in Ritual.CLASS_WEAPON.values():
 		if int(DataRegistry.get_def("weapons", s).get("min_level", 99)) > 1:

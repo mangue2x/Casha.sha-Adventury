@@ -2,13 +2,35 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.255.0 — Voltar para a partida e "Estou preso"
+## v0.257.0 — O analógico do seu jeito
+
+- Configurações, Controles, Analógico: tamanho, sensibilidade, opacidade e a escolha entre nascer onde o dedo encosta ou ficar preso no canto.
+- Modo canhoto: o analógico vai para a direita e os botões para a esquerda, na exploração, no salão e nas casas.
+- O padrão de cada opção é o jeito de antes.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: um caso novo em `test_touch_stick.gd`, e `test_menu.gd` confere que nenhum botão cobre outro também no modo canhoto.
+- Limitações: falta conferir em celular.
+
+## v0.256.0 — Voltar para a partida e "Estou preso"
 
 - Se a conexão da dupla cair, aparece "Conexão com a partida interrompida.", com Tentar reconectar e Voltar ao menu. Quem volta entra com o mesmo personagem, e o anfitrião manda o mundo inteiro outra vez. Se a tentativa falhar, dá para tentar de novo.
 - Menu, Estou preso: na vila, leva para a entrada; fora dela, para o chão livre mais próximo. Não tira ninguém de uma sala trancada, não serve a quem caiu em combate e tem espera de 10 segundos. Em dupla, quem decide é o anfitrião.
 - `world.unstick` é um pedido novo. `PROTOCOL_VERSION` e formato do save não mudam.
 - Testes: `test_dungeon.gd` e `test_abertura.gd` ganharam um caso cada. `tests/segundo_plano.tscn`, com dois jogos, derruba a conexão, reconecta e confere ficha e personagens.
 - Limitações: falta conferir em celular e com dois aparelhos. Dentro das casas o menu não abre, então Estou preso só vale do lado de fora.
+
+## v0.255.0 — A cara de cada masmorra
+
+- A última onda de uma sala com duas ou mais é uma formação da própria masmorra, com nome: Cortejo do Breu, Laço e Tesoura, Panela de Sebo, Última Versão e outras.
+- Ruínas da Fumaça: fumacitos e espadachins machucados somem por um instante e voltam pelo lado. Dá para acertar quem sumiu.
+- Masmorra dos Fios: cabeludos e trancistas avisam uma linha no chão e puxam quem ficar nela. Não machuca, e sair da linha ou esquivar evita.
+- Templo da Gosma: sebosos e mucacões viram dois menores ao cair, sem prêmio extra.
+- Masmorra do Mago: zerildos e macacos binários machucados trocam de lugar.
+- Cada masmorra tem um perigo de arena só dela: névoa, fios soltos, lodo ou runas digitais. Aparece em um quarto das salas comuns sem objetivo na Cerveja, e em mais salas nas outras dificuldades.
+- Tudo se ajusta em `data/enemy_groups.json` e na entrada `arena_pct` de `data/room_rules.json`.
+- `PROTOCOL_VERSION` 97: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_quirks.gd`, e `tests/captura_ondas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos. As Ruínas Antigas só ganharam uma formação.
 
 ## v0.254.0 — Conversas e avisos
 

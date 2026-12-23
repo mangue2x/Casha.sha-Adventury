@@ -1817,7 +1817,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameSession.submit_intent("world.dodge")
 		return
 	if event.button_index != MOUSE_BUTTON_LEFT or _over_button(event.position) \
-			or (not desktop and event.position.x < get_viewport_rect().size.x * _stick.width_ratio):
+			or (not desktop and _stick.on_side(event.position)):
 		return
 	_mouse_attack = desktop  # no computador, o clique ataca até no vazio
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
@@ -2999,6 +2999,8 @@ func _layout_touch() -> void:
 	_domain_hud.layout(view, margin)
 	_goal_bar.position = Vector2(roundf(minf((view.x - RoomGoalBar.WIDTH) / 2.0, view.x - margin.z - 280 - RoomGoalBar.WIDTH)), margin.y + 52)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
+	if Settings.value("left_handed"):  # os botões estão do outro lado
+		_boss_speech.base.x = roundf(minf(maxf((view.x - BossSpeech.WIDTH) / 2.0, margin.x + 244), view.x - margin.z - BossSpeech.WIDTH - 8))
 	var corner := view - Vector2(margin.z, margin.w)
 	var mini: bool = Settings.value("minimap")
 	var reach := Vector2.ZERO
@@ -3007,7 +3009,7 @@ func _layout_touch() -> void:
 	var fit := WalkControls.fit_buttons(view, reach)
 	for pad in _pads:
 		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale * (pad[2] if pad.size() > 2 else 1.0)
-		pad[0].position = corner - pad[1] * fit.scale - fit.shift
+		pad[0].position = WalkControls.place(pad[0], fit.corner - pad[1] * fit.scale - fit.shift)
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
 	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
 	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)

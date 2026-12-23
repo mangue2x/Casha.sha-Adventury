@@ -71,7 +71,7 @@ func start(level: int, types: Array, leader := {}) -> void:
 	var budget := maxi(total, _module.goals.crowd(room, roundi(amount)))
 	now.merge({"waved": true, "level": level, "types": types, "wave": 0, "total": total, "budget": budget,
 		"sizes": split(budget, kinds(total)), "scale": now.party, "queue": [], "coming": [], "left": 0.0, "waited": 0.0,
-		"leader": leader, "last_mix": {}, "crowned": 0, "back": Step.IDLE, "check": 1.0, "lost": {}, "time": 0.0, "arrived": 0}, true)
+		"leader": leader, "last_mix": {}, "crowned": 0, "back": Step.IDLE, "check": 1.0, "lost": {}, "time": 0.0, "arrived": 0, "formation": ""}, true)
 	_draw_wave()
 	for entry: Dictionary in _take(_limit()):
 		_arrive(entry, _module._spot_in(room))
@@ -175,6 +175,8 @@ func ended(room: Dictionary) -> void:
 func _begin() -> void:
 	now.step = Step.WAVE_START
 	_tell("wave_last" if now.wave == now.total - 1 and now.total > 1 else "wave_start")
+	if now.formation != "":
+		_module.notice(VillageMap.center_of(now.room.rect.get_center()), now.formation + "!")
 	now.step = Step.WAVE_ACTIVE
 	_show()
 
@@ -294,6 +296,10 @@ func _draw_wave() -> void:
 			mix[type] = int(mix.get(type, 0)) + 1
 		if mix != now.last_mix:  # nenhuma onda repete a anterior
 			break
+	var special: Dictionary = _module.quirks.formation(now.types) if now.wave == now.total - 1 and now.total > 1 else {}
+	if not special.is_empty():
+		picked = DungeonQuirks.fill(special.types, size, DungeonScaling.limit("healers", now.party))
+	now.formation = special.get("name", "")
 	now.last_mix = mix
 	var places := mini(DungeonScaling.limit("elites", now.party), _module.difficulty().elite_max - now.crowned)
 	now.queue = []
