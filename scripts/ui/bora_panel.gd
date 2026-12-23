@@ -145,7 +145,7 @@ func portrait(side: int) -> Texture2D:
 func _draw_greeting(coins: int) -> void:
 	_icon(portrait(64), Rect2(48, 84, 128, 128))
 	_text(seller.name, Rect2(216, 84, 380, 20), _page, 16, GOLD)
-	SpeechBox.dress(_text(seller.line, Rect2(208, 106, 396, 70), _page)).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	SpeechBox.dress(_text(seller.line, Rect2(203, 104, 406, 78), _page)).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_text("Suas moedas: %d" % coins, Rect2(216, 184, 380, 16), _page, 8, GOLD)
 	_text(message, Rect2(216, 200, 380, 16), _page, 8, Color("ff8f7a"))
 	var open := _focusable(_button("Ver os selos", Rect2(216, 224, 196, 44), browse))

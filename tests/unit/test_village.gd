@@ -280,4 +280,4 @@ func test_tile_masks() -> void:
 
 
 func _black_box(style: StyleBox) -> bool:
-	return style is StyleBoxFlat and style.bg_color == Color.BLACK
+	return style is StyleBoxTexture and style.texture.get_image().get_pixel(14, 14) == Color.BLACK

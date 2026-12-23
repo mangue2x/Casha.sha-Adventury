@@ -76,9 +76,9 @@ func refresh() -> void:
 		_show_decor()
 	_player = _body(_pid)
 	_pet = _pet_of(_pid, me)
-	_hint = SpeechBox.dress(_text("", Rect2(16, 326, 0, 0), _page, 16))
+	_hint = SpeechBox.dress(_text("", Rect2(16, 323, 0, 0), _page, 16))
 	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF  # a caixa acompanha o texto
-	_speech = SpeechBox.dress(_text("", Rect2(16, 322, 608, 34), _page, 8))
+	_speech = SpeechBox.dress(_text("", Rect2(16, 316, 608, 42), _page, 8))
 	_speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_draw()
 

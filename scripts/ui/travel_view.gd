@@ -351,7 +351,7 @@ func _draw_front() -> void:
 		_front.draw_texture_rect(tree, Rect2(Vector2(i * NEAR_GAP - shift, size.y - 24.0 - posmod(i * 11, 14)).floor(), extent), false,
 			Color(0.55, 0.55, 0.62))
 	if _speech.visible:
-		_front.draw_rect(Rect2(_driver.position.x - 3, _speech.position.y + _speech.size.y, 6, 5), Color.WHITE)
+		_front.draw_rect(Rect2(_driver.position.x - 3, _speech.position.y + _speech.size.y - 2.0, 6, 5), OUTLINE)
 	if phase == DRIVE:
 		var flash := 1.0 - absf(_phase_time - ROAD * 0.38 - 0.35) / 0.25
 		if flash > 0.0:

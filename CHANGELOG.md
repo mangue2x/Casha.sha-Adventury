@@ -4,9 +4,10 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 
 ## v0.165.0 — Caixa preta para as falas
 
-- As falas dos NPCs aparecem numa caixa preta com borda e letras brancas: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
+- As falas dos NPCs aparecem numa caixa preta com letras brancas: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
 - Os avisos no alto da tela e a dica de com quem falar, que eram letras soltas sobre o cenário, usam a mesma caixa. Sem texto, a caixa some.
-- O estilo fica em `assets/ui/fala.tres` e é aplicado por `SpeechBox`.
+- A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
+- O estilo fica em `assets/ui/fala.tres` e é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
 - O protocolo e o formato do save não mudam.
 
 ## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras

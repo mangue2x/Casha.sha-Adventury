@@ -2420,7 +2420,8 @@ func _label(text: String, parent: Node) -> Label:
 	l.add_theme_color_override("font_color", Color("f4e7c9"))
 	l.add_theme_color_override("font_shadow_color", Color("1b1424"))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(l)
+	if parent != null:
+		parent.add_child(l)
 	return l
 
 
@@ -2443,10 +2444,13 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	_hud.add_child(panel)
 	var box := VBoxContainer.new()
 	panel.add_child(box)
-	SpeechBox.white(_label(title, box))
+	var gap := Control.new()  # lugar das bandeirinhas
+	gap.custom_minimum_size.y = 6
+	box.add_child(gap)
+	SpeechBox.adorn(panel, _label(title, null))
 	var text := SpeechBox.white(_label(body, box))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x = 536
+	text.custom_minimum_size.x = 534
 	for i in options.size():
 		var b := _menu_button(options[i][0], box, options[i][1])
 		if i == 0:
