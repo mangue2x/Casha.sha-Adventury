@@ -527,7 +527,7 @@ func test_boss_bar_names_every_boss() -> void:
 func test_boss_bar_shows_for_the_guest() -> void:
 	var combat := _mod("combat")
 	combat.enemies.clear()
-	combat.net_apply_enemies([["ent_chefe", "renato", Vector2.ZERO, 30.0, 100.0, combat.State.CHASE, 0.0, Vector2.DOWN, 0.0, "", false, 0.0, 0.0, 1, {}, 0.0, "", Vector2.ZERO]])
+	combat.net_apply_enemies([["ent_chefe", "renato", Vector2.ZERO, 30.0, 100.0, combat.State.CHASE, 0.0, Vector2.DOWN, 0.0, "", false, 0.0, 0.0, 1, {}, 0.0, "", Vector2.ZERO, 0.0]])
 	var boss := BossBar.pick(combat, Vector2.ZERO)
 	check_eq(boss.get("type"), "renato")
 	check_eq(BossBar.tone(boss.hp / boss.max_hp), BossBar.RED)

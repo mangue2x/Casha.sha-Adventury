@@ -97,7 +97,7 @@ func test_village_trail_and_dungeon_are_linked() -> void:
 	check(_map() is IslandMap and _map().area == "arredores" and _map().region_id == ISLAND, "não é a trilha")
 	var types: Array = _mod("combat").enemies.values().map(func(e: Dictionary) -> String: return e.type)
 	check(not types.is_empty() and types.all(func(t: String) -> bool: return t in IslandMap.trail_of(ISLAND).enemies), str(types))
-	check_eq(_mod("scenery").spots().map(func(s: Dictionary) -> String: return s.id), ["bau_da_trilha"])
+	check_eq(_mod("scenery").spots().map(func(s: Dictionary) -> String: return s.id), ["bau_da_trilha", "folha_trilha"])
 	_put(pid, _map().exits.masmorra)
 	check_eq(GameSession.submit_intent("world.expedition", {"id": "ruinas_fumaca"}).get("error"), "unknown_expedition")
 	check_eq(_mod("world").expeditions_here().map(func(d: Dictionary) -> String: return d.id), ["masmorra_mago"])
