@@ -29,8 +29,10 @@ static func create(scene: Node) -> BarMusic:
 	return b
 
 
+## As músicas do bar a esta hora: de madrugada, só as mais tristes.
 static func songs() -> Array:
-	return DataRegistry.list_defs("music_tracks").filter(func(t: Dictionary) -> bool: return t.get("bar", false)) \
+	var late: bool = ModuleRegistry.get_module("patrons").is_late()
+	return DataRegistry.list_defs("music_tracks").filter(func(t: Dictionary) -> bool: return t.get("bar", false) and (not late or t.get("late", false))) \
 		.map(func(t: Dictionary) -> String: return t.id)
 
 

@@ -10,6 +10,9 @@ const FALL := Vector2(-150, 520)
 const FOG_SCALE := 5.0
 const THUNDER := "res://assets/audio/ambiente/trovao.ogg"
 
+## O clarão do último raio, para as janelas de quem está dentro de casa.
+static var bolt := 0.0
+
 ## Quanto chove na tela agora, de 0 a 1.
 var rain := 0.0
 
@@ -91,6 +94,7 @@ func refresh(delta: float, map: VillageMap, camera: Vector2) -> void:
 	rain = move_toward(rain, float(def.rain) if out else 0.0, step)
 	_fog = move_toward(_fog, float(def.fog) if out else 0.0, step)
 	_flash = move_toward(_flash, 0.0, delta * 1.5)
+	bolt = _flash
 	_time += delta
 	_from = camera
 	var hour: float = _sky.hour()
