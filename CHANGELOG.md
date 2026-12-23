@@ -13,7 +13,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 
 ## v0.201.0 — O Sino sem Corda e os interiores
 
-
 - Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
 - Missão O Sino sem Corda, em seis etapas: a folha molhada de Davi, o registro de Irmão Bento, os pulsos da lagoa, as placas da cripta, o Mago e a corda de volta no altar.
 - Na primeira chegada a Igarasselva o sino toca duas vezes, e os macacos olham a lagoa.
@@ -24,6 +23,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Na dupla, cada um tem o seu progresso, e só uma pessoa por vez monta a ordem das placas. Se a conexão dela cai, a vez fica livre.
 - As conversas dentro das salas usam a caixa de fala nova. O Bora Bora de Igarasselva acompanhou o mapa maior.
 - Correções: a roupa trocada no provador aparece logo na rua, e a mesa de poções do salão abre a página dos selos.
+- Rede: a lista de criaturas vivas vai com um número curto no lugar do id. Com muita criatura, o estado passava do tamanho de um pacote.
 - `PROTOCOL_VERSION` 76: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
 - Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
 
