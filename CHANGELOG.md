@@ -10,6 +10,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Setas na borda mostram inimigos da sala e aliados fora da tela. O desenho muda junto com a cor: aliado tem um quadrado, e caído tem uma cruz.
 - A caixa fica transparente quando alguém passa atrás dela, e o minimapa mostra o formato de cada sala.
 - Vilas, ilhas e arredores não mudam: as masmorras têm a sua própria versão de gerador (`DungeonMap.ROOMS_VERSION`).
+- Quem chega aos arredores bem em cima da porta do Bora Bora volta a ouvir a música do lugar, e não a do bar.
 - `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
