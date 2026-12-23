@@ -76,6 +76,7 @@ var _note_left := 0.0
 var _quiet := 0.0  # o toque que fecha uma tela não abre outra
 var _network_news := false  # a rede mudou durante uma troca de tela
 static var last_address := ""
+static var _again := false  # tentando voltar a uma partida que caiu
 var _lineage := ""  # personagem marcado na tela do ritual
 var _look := {}  # aparência em montagem do Personalizável
 var _casual := {}  # roupa casual escolhida no ritual, ou {}
@@ -194,6 +195,7 @@ func button(text: String, pos: Vector2, extent: Vector2, action: Callable, paren
 
 
 func show_title() -> void:
+	_again = false
 	lobby = false
 	framed = false
 	if not _save().campaign.is_empty():
@@ -248,6 +250,9 @@ func _shade(b: TextureButton) -> void:
 
 ## Um aparelho cria a sala e o outro entra pelo endereço mostrado no salão.
 func show_network() -> void:
+	if (_network.dropped or _again) and last_address != "":
+		show_dropped()
+		return
 	open_page("Wi-Fi Local")
 	paragraph("Dois aparelhos no mesmo Wi-Fi. Um cria a sala; o outro escreve o endereço que aparece no salão de quem criou.",
 		Vector2(100, 66), Vector2(440, 60))
@@ -270,6 +275,20 @@ func show_network() -> void:
 		text = "Para criar a sala, comece antes uma campanha."
 	center(caption(text, Vector2(0, 244)))
 	button("Voltar", Vector2(260, 284), Vector2(120, 36), show_title).grab_focus()
+
+
+## A partida do amigo caiu. Voltar entra de novo pela porta normal: o anfitrião
+## guarda a ficha e manda o mundo inteiro outra vez.
+func show_dropped() -> void:
+	open_page("Wi-Fi Local")
+	center(caption("Conexão com a partida interrompida.", Vector2(0, 96)))
+	paragraph("Seu personagem está guardado com o anfitrião. Confira o Wi-Fi e o jogo aberto nos dois aparelhos."
+		if _network.dropped else _network.message, Vector2(100, 128), Vector2(440, 60))
+	button("Tentar reconectar", Vector2(190, 200), Vector2(260, 36), func() -> void:
+		_again = true
+		join_room(last_address)).grab_focus()
+	button("Voltar ao menu", Vector2(190, 246), Vector2(260, 36), func() -> void:
+		show_title())
 
 
 func host_room(campaign_id: String) -> void:
@@ -325,6 +344,7 @@ func _on_network_changed() -> void:
 func _show_network_news() -> void:
 	_network_news = false
 	if _network.state == _network.State.ONLINE:
+		_again = false
 		if _character().has_character(GameSession.local_player_id):
 			enter_lobby()
 		else:

@@ -158,3 +158,29 @@ func test_hall_portal_and_stations_are_solid() -> void:
 	check(found.has("portal"), "não se alcança o portal")
 	scene.free()
 	character.unload_all()
+
+
+## A partida do amigo caiu: a abertura oferece voltar, e a oferta continua se a
+## tentativa falhar. Sair para o menu esquece a queda.
+func test_dropped_game_offers_to_reconnect() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var network := ModuleRegistry.get_module("network")
+	var scene: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
+	var labels := func() -> Array:
+		return scene.root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
+			return not b.is_queued_for_deletion()).map(func(b: Button) -> String: return b.text)
+	scene.last_address = "127.0.0.1"
+	network.close("Conexão com a partida interrompida.", true)
+	scene.show_network()
+	check("Tentar reconectar" in labels.call() and "Voltar ao menu" in labels.call(), "sem oferta: %s" % [labels.call()])
+	scene._again = true
+	network.close("Nenhuma sala respondeu nesse endereço.")
+	scene.show_network()
+	check("Tentar reconectar" in labels.call(), "a oferta sumiu depois de uma tentativa")
+	scene.show_title()
+	scene.show_network()
+	check("Criar sala" in labels.call() and "Tentar reconectar" not in labels.call(), "a queda não foi esquecida")
+	scene.last_address = ""
+	network.close()
+	scene.free()

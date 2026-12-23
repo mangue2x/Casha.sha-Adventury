@@ -43,6 +43,7 @@ var rooms_before := 0
 ## Resumo da expedição que o grupo acabou de abandonar pelo menu (ver trip()).
 ## Vale até a próxima mudança de mapa.
 var interrupted: Dictionary = {}
+const UNSTICK_WAIT := 10.0  # segundos entre dois pedidos de "Estou preso"
 var _loading: Dictionary = {}  # host: quem ainda carrega a área atual
 var _held := false             # cliente: o anfitrião ainda espera alguém
 var _waited := 0.0
@@ -62,6 +63,7 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("world.input", _on_input)
 	GameSession.register_handler("world.dodge", _on_dodge)
+	GameSession.register_handler("world.unstick", _on_unstick)
 	GameSession.register_handler("world.travel", _on_travel)
 	GameSession.register_handler("world.expedition", _on_expedition)
 	GameSession.register_handler("world.access", _on_access)
@@ -576,6 +578,46 @@ func _on_dodge(intent: Dictionary) -> Dictionary:
 	a.dodge_left = DODGE_TIME
 	a.dodge_cooldown = DODGE_COOLDOWN * a.dodge_wait
 	return Intent.ok()
+
+
+## "Estou preso". Na vila, volta para a entrada. Fora dela, vai só até o chão livre
+## mais próximo, sem sair de uma sala trancada: não serve para fugir nem cortar caminho.
+func _on_unstick(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	var a: Dictionary = _actors[intent.player_id]
+	if a.frozen:
+		return Intent.fail("down")
+	var now := Time.get_ticks_msec()
+	if now < int(a.get("unstick_at", 0)):
+		return Intent.fail("cooldown")
+	var spot := _free_point_near(map.spawn) if map.area == SAFE_CHECKPOINT else _way_out(a.position)
+	if not spot.is_finite():
+		return Intent.fail("no_room")
+	a.unstick_at = now + int(UNSTICK_WAIT * 1000.0)
+	a.position = spot
+	a.dir = Vector2.ZERO
+	a.dodge_left = 0.0
+	return Intent.ok()
+
+
+func _way_out(from: Vector2) -> Vector2:
+	var start: Vector2i = map.spawn
+	var inside := Rect2i()
+	var dungeon := map as DungeonMap
+	if dungeon != null:
+		for room in dungeon.rooms:
+			if room.closed and room.rect.has_point(VillageMap.cell_of(from)):
+				inside = room.rect
+				start = VillageMap.cell_of(_free_point_near(inside.get_center()))
+	var best := Vector2.INF
+	for cell: Vector2i in map.reachable_from(start):
+		var point := VillageMap.center_of(cell)
+		var far := from.distance_to(point)
+		if far >= VillageMap.TILE * 0.75 and far < from.distance_to(best) \
+				and (not inside.has_area() or inside.has_point(cell)) and _fits(point):
+			best = point
+	return best
 
 
 func _on_travel(intent: Dictionary) -> Dictionary:
