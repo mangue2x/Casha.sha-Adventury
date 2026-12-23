@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.203.0 — O Bora Bora de cada região
+
+- Igarasselva ganha o próprio salão, no Bora Bora da trilha: tábua, palha, três janelas abertas para a mata, rede, ventiladores e uma canoa que virou mesa. Ao fundo, a copa pingando.
+- Três frequentadores novos, só de lá: Dona Iraci, a raizeira; Biu Canoeiro, que remou a própria desilusão; e Wellington, que veio consertar um código antigo e se apaixonou pelo terminal. Cada um tem conversa com o jogador, 16 animações, costumes e passeio, e os três conversam entre si.
+- Nas vilas natais, a janela do salão mostra o lugar: o vulcão em Ardor, a roça em Ludegreens e o mar em Piratobas. Cada uma tem uma lembrança na parede e uma conversa que só se ouve lá.
+- Só um salão vive por vez, o da região em que o grupo está, e o pacote de rede leva só a turma dele.
+- `region` em `data/rooms.json` guarda uma peça para uma região, e `room` em `data/patrons.json` diz o salão de cada um. As próximas regiões entram por esses arquivos.
+- Limitações: Woodlist Old Town, Jangateros e Hellcity ainda não são jogáveis e ficam sem salão. A madrugada, a chuva e a missão 05 esperam o relógio, o clima e o Mestre Sanfona. Não testado em celular.
+
 ## v0.202.0 — Armas corpo a corpo redesenhadas
 
 - As 98 armas corpo a corpo têm desenho novo, uma a uma: espada tem fio e guarda, foice tem cabo comprido, lança tem ponta. Antes, muitas eram um bloco colorido de 14 pixels, e várias dividiam o mesmo desenho em outra cor.
