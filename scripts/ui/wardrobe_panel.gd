@@ -69,6 +69,16 @@ func confirm() -> void:
 		refresh())
 
 
+## A estola do Guardião do Sino entra e sai por cima de qualquer roupa.
+func wear_stole(on: bool) -> void:
+	GameSession.request("bell.stole", {"on": on}, func(r: Dictionary) -> void:
+		if r.ok:
+			_checkpoint()
+		if is_inside_tree():
+			message = ("Estola no lugar." if on else "Estola guardada.") if r.ok else "Agora não dá para trocar."
+			refresh())
+
+
 func refresh() -> void:
 	super()
 	_views.clear()
@@ -101,6 +111,9 @@ func refresh() -> void:
 		y += 34
 	if not _character.sheet(_pid).identity.get("custom", false):
 		_text("Seu personagem tem desenho próprio, então aqui se troca a cor da roupa.", Rect2(262, y + 6, 356, 30), _page, 8, MenuKit.SOFT)
+	if ModuleRegistry.get_module("bell").has(_pid, "feita"):
+		var on: bool = _character.sheet(_pid).identity.get("stole", false)
+		_button("Estola do Guardião: " + ("vestida" if on else "guardada"), Rect2(262, 298, 358, 36), wear_stole.bind(not on), on)
 	_button("Desfazer", Rect2(16, 298, 112, 36), undo).disabled = trial.is_empty()
 	_button("Confirmar", Rect2(134, 298, 112, 36), confirm).disabled = trial.is_empty()
 	_text(message if message != "" else "Prove à vontade: só vale quando confirmar.", Rect2(16, 342, 600, 14), _page, 8, GOLD)

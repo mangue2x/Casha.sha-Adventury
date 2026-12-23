@@ -1,7 +1,8 @@
 extends Node
 ## A igreja de ponta a ponta com o jogo aberto: clareira, nave, conversas com
 ## retrato, grade fechada, pulsos da lagoa, cripta e volta. Uso:
-##   godot --path . res://tests/igreja.tscn -- [--pasta=/caminho] [--linhagem=mariapolus]
+##   godot --path . res://tests/igreja.tscn -- [--pasta=/caminho] [--linhagem=mariapolus] [--missao]
+## Com --missao joga O Sino sem Corda inteira, da chegada até a estola.
 ## Sem --pasta só confere (serve com --headless). Sai com 0 se tudo deu certo.
 
 const ISLAND := "igarasselva"
@@ -9,6 +10,7 @@ const CHURCH := "igreja_mariapolus"
 
 var _folder := ""
 var _lineage := "taroba"
+var _mission := false
 var _errors := 0
 var _world: GameModule
 var _bell: GameModule
@@ -23,10 +25,12 @@ func _ready() -> void:
 			DirAccess.make_dir_recursive_absolute(_folder)
 		elif arg.begins_with("--linhagem="):
 			_lineage = arg.trim_prefix("--linhagem=")
+		elif arg == "--missao":
+			_mission = true
 	_world = ModuleRegistry.get_module("world")
 	_bell = ModuleRegistry.get_module("bell")
 	_pid = GameSession.local_player_id
-	get_tree().create_timer(100.0).timeout.connect(get_tree().quit.bind(2))
+	get_tree().create_timer(170.0).timeout.connect(get_tree().quit.bind(2))
 	_check(ModuleRegistry.get_module("save").new_campaign().ok, "campanha")
 	_check(GameSession.submit_intent("character.perform_ritual", {"name": "Tonho", "lineage": _lineage}).ok, "ritual")
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
@@ -39,7 +43,10 @@ func _ready() -> void:
 	_scene = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
 	add_child(_scene)
 	await _frames(20)
-	await _tour()
+	if _mission:
+		await _quest()
+	else:
+		await _tour()
 	print("RESULTADO: %d erros" % _errors)
 	get_tree().quit(0 if _errors == 0 else 1)
 
@@ -78,6 +85,120 @@ func _tour() -> void:
 	room.leave()
 	await _frames(4)
 	_check(_scene.inventory == null and _world.near_place(_pid) == CHURCH, "não saiu da igreja")
+
+
+func _quest() -> void:
+	var quests := ModuleRegistry.get_module("quests")
+	var book := func() -> int: return int(quests._quests_of(_pid).get("o_sino_sem_corda", {}).get("step", -1))
+	await _until(func() -> bool: return _bell.found(_pid, "chegada"), "o sino da chegada")
+	var from: Vector2 = _world.actor(_pid).position
+	Input.action_press("move_right")
+	await _frames(12)
+	Input.action_release("move_right")
+	_check(_world.actor(_pid).position != from, "o sino prendeu o jogador")
+	await get_tree().create_timer(1.6).timeout
+	await _shot("m1_chegada")
+	var door := VillageMap.center_of(_world.map.places[CHURCH])
+	await _go(door)
+	var room := await _enter()
+	await _use(room, "Ir para a enfermaria")
+	_check(not room._pieces.any(func(p: Dictionary) -> bool: return p.item.get("npc", "") == "davi"), "Davi está em dois lugares")
+	await _shot("m2_enfermaria_sem_davi")
+	await _say(room, "Irmã Luzia", ["Ele está bem?", "Eu busco o Davi.", "Deixe comigo."], "m2_luzia")
+	_check(book.call() == 0, "a missão não começou")
+	room.leave()
+	await _frames(4)
+	var camp: Dictionary = DataRegistry.get_def("spots", "davi_no_acampamento")
+	await _go(ModuleRegistry.get_module("scenery").base_of(camp) + Vector2(10, 6))
+	_check(_scene._target().get("spot", {}).get("id", "") == camp.id, "Davi não chama: %s" % _scene._target())
+	await _shot("m3_acampamento")
+	_scene._use_spot(camp)
+	await _frames(6)
+	await _shot("m3_davi")
+	_scene.choose(0)
+	await _frames(6)
+	_scene.choose(0)
+	await _frames(6)
+	_check(book.call() == 1 and not _scene._people[camp.id].visible, "Davi não foi embora")
+	await _shot("m3_davi_partiu")
+	await _go(door)
+	room = await _enter()
+	await _use(room, "Ir para a enfermaria")
+	await _shot("m3_davi_na_cama")
+	await _use(room, "Voltar para a nave")
+	await _use(room, "Ir para o arquivo")
+	await _say(room, "Irmão Bento", ["Trouxe esta folha molhada.", "Que reflexo?", "Vou olhar a água."], "m4_bento")
+	_check(book.call() == 2, "Bento não reconheceu a folha")
+	room.leave()
+	await _frames(4)
+	await _watch_lagoon()
+	_check(book.call() == 3, "a lagoa não contou")
+	await _go(door)
+	room = await _enter()
+	await _shot("m5_seta_da_cripta")
+	await _use(room, "Passagem atrás do altar")
+	for i in 3:
+		await _use(room, "Pisar na placa do traço")
+	_check(room._speech.text.contains("Bento"), "a dica não foi oferecida: " + room._speech.text)
+	await _shot("m5_erro")
+	await _use(room, "Subir para a nave")
+	await _use(room, "Ir para o arquivo")
+	await _say(room, "Irmão Bento", ["Agora vai."], "m5_dica")
+	await _use(room, "Voltar para a nave")
+	await _use(room, "Passagem atrás do altar")
+	for label: String in ["Pisar na placa do círculo", "Pisar na placa do traço", "Pisar na placa do círculo"]:
+		await _use(room, label)
+	await _shot("m5_abriu")
+	_check(book.call() == 4, "as placas não abriram")
+	await _use(room, "Mural dos três arcos")
+	await _use(room, "Subir para a nave")
+	await _use(room, "Altar das asas")
+	_check(book.call() == 4, "o altar aceitou antes do Mago")
+	quests._on_expedition_completed(_pid, "masmorra_mago")
+	_check(book.call() == 5, "a vitória sobre o Mago não contou")
+	await _frames(10)
+	await _shot("m6_altar_espera")
+	await _use(room, "Altar das asas")
+	_check(quests.is_done(_pid, "o_sino_sem_corda"), "a missão não terminou")
+	await _shot("m6_sino_restaurado")
+	await _use(room, "Tocar o sino")
+	await _use(room, "Ir para o arquivo")
+	await _use(room, "Livro de registros")
+	await _shot("m6_livro")
+	await _use(room, "Voltar para a nave")
+	await _use(room, "Ir para a enfermaria")
+	await _say(room, "Davi", ["Que bom te ver assim."], "m6_davi_de_pe")
+	room.leave()
+	await _frames(20)
+	await _shot("m6_titulo_e_estola")
+	_scene._open_page(WardrobePanel.new())
+	await _frames(6)
+	await _shot("m6_provador")
+	_scene.inventory.wear_stole(false)
+	await _frames(4)
+	_check(not ModuleRegistry.get_module("character").sheet(_pid).identity.stole, "a estola não sai")
+	_scene.inventory.close()
+	await _frames(4)
+	_scene._open_page(ArcadeBoard.create("Conquistas"))
+	await _frames(6)
+	await _shot("m6_conquistas")
+
+
+## Conversa escolhendo as respostas pelo texto. Fotografa a primeira fala.
+func _say(room: RoomPanel, who: String, answers: Array, photo: String) -> void:
+	await _use(room, who)
+	await _shot(photo)
+	for answer: String in answers:
+		var panel := room.child as TalkPanel
+		var at: int = -1 if panel == null else panel._view.options.find(answer)
+		_check(at >= 0, "%s não oferece: %s %s" % [who, answer, "" if panel == null else panel._view])
+		if at < 0:
+			break
+		panel._choose(at)
+		await _frames(5)
+	if room.child != null:
+		room.close()
+	await _frames(12)
 
 
 func _enter() -> RoomPanel:

@@ -53,6 +53,9 @@ var _access := ""  # expedição escolhida num acesso da vila, até o grupo cheg
 var _falls: Array[Vector2] = []  # pés das cachoeiras do mapa
 var _water: AudioStreamPlayer = null
 var _lesson: MonkeyLesson = null
+var _people := {}          # ponto de data/spots.json -> AnimatedSprite2D de quem está nele
+var _bell_asked := false   # já pedi para ouvir o sino nesta visita
+var _bell: GameModule = ModuleRegistry.get_module("bell")
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
@@ -434,6 +437,7 @@ func _process(delta: float) -> void:
 		_asked_class = true
 		_open_page(MasterPanel.open(true))
 		return
+	_hear_bell()
 	var target := _target()
 	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
 	_hold_help(target)
@@ -527,9 +531,7 @@ func interact() -> void:
 			elif target.id in _world.map.exits:
 				_travel(target.id)
 			else:
-				GameSession.request("quests.talk", {"npc": target.id}, func(r: Dictionary) -> void:
-					if r.ok:
-						_show_dialogue(r.changes))
+				_talk_to(target.id)
 
 
 func open_pet_commands() -> void:
@@ -770,11 +772,38 @@ func _wobble(node: Node2D) -> void:
 		t.tween_property(node, "position", home + Vector2(step, 0), 0.05)
 
 
+## Na primeira visita a Igarasselva o sino toca duas vezes, uma vez por
+## personagem. O controle nunca sai da mão de quem joga.
+func _hear_bell() -> void:
+	if _bell_asked or _tour_due != "" or _world.map.area != "vila" or _world.map.region_id != _bell.REGION \
+			or _bell.found(_pid, _bell.TOLL):
+		return
+	_bell_asked = true
+	GameSession.request("bell.toll", {}, func(r: Dictionary) -> void:
+		if not r.ok or not r.changes.fresh or _objects == null:
+			return
+		var lagoon: Vector2 = _scenery.base_of(_scenery.def(_bell.LAGOON))
+		BellOmen.create(_objects, _world.map, _world.actor(_pid).position, lagoon)
+		if _lesson != null:
+			_lesson.hold(BellOmen.LEAVE_S, lagoon)
+		toast("O sino tocou duas vezes.\nOs macacos olham a lagoa.", BellOmen.LEAVE_S)
+		ModuleRegistry.get_module("save").checkpoint())
+
+
+func _talk_to(npc: String) -> void:
+	GameSession.request("quests.talk", {"npc": npc}, func(r: Dictionary) -> void:
+		if r.ok:
+			_show_dialogue(r.changes))
+
+
 ## Usa um ponto do cenário e mostra o que aconteceu.
 func _use_spot(spot: Dictionary) -> void:
 	if spot.kind == "mapa":
 		open_map()
 		map_panel.show_tab("mundo")
+		return
+	if spot.kind == "pessoa":
+		_talk_to(spot.npc)
 		return
 	GameSession.request("scenery.use", {"spot": spot.id}, func(r: Dictionary) -> void:
 		if not r.ok:
@@ -814,8 +843,20 @@ func _show_pulses() -> void:
 ## Liga cada ponto à peça que está desenhada no lugar dele.
 func _find_spots() -> void:
 	_spot_nodes.clear()
+	_people.clear()
+	_bell_asked = false
 	for spot: Dictionary in _scenery.spots():
 		var base: Vector2 = _scenery.base_of(spot)
+		if spot.kind == "pessoa":
+			var who := AnimatedSprite2D.new()
+			who.sprite_frames = CharacterComposer.npc_frames(spot.npc)
+			who.offset = PlayerView.OFFSET
+			who.position = base
+			who.visible = _bell.shows(_pid, spot)
+			_objects.add_child(who)
+			who.play("idle_down")
+			_people[spot.id] = who
+			continue
 		if spot.kind == "segredo":
 			var shine := Sprite2D.new()
 			shine.texture = load(VILLAGE_ART % "brilho")
@@ -849,6 +890,10 @@ func _draw_scenery() -> void:
 			"segredo":
 				node.visible = me.distance_to(node.position) < 56.0 and not _scenery.found(_pid, id)
 				node.frame = int(_time * 5.0) % 4
+	for id: String in _people:  # vai embora quando a conversa termina
+		if _people[id].visible and dialogue == null and not _bell.shows(_pid, _scenery.def(id)):
+			_people[id].hide()
+			toast(_scenery.def(id).gone, 4.0)
 	_pose(_player)
 	for pid: String in _friends:
 		_pose(_friends[pid])
@@ -1381,6 +1426,9 @@ func _draw_player() -> void:
 	if a.is_empty():
 		return
 	_camera.position = a.position if _tour == null else _tour.camera.floor()
+	if _player.is_outdated():
+		_player.remove()
+		_player = PlayerView.create(_pid, _objects)
 	_player.refresh(_time)
 	_draw_friends()
 	var target: Dictionary = _combat.enemies.get(_combat.player(_pid).get("target", ""), {})
@@ -1403,6 +1451,9 @@ func _draw_friends() -> void:
 	for pid: String in _world.player_ids():
 		if pid == _pid or not ModuleRegistry.get_module("character").has_character(pid):
 			continue
+		if _friends.has(pid) and _friends[pid].is_outdated():
+			_friends[pid].remove()
+			_friends.erase(pid)
 		if not _friends.has(pid):
 			_friends[pid] = PlayerView.create(pid, _objects)
 		_friends[pid].refresh(_time)

@@ -170,6 +170,31 @@ def doors():
     im.save(f"{OUT}/placas_runicas.png")
 
 
+def bell_quest():
+    # Mural que acende quando as placas abrem: três arcos, o sino e os riscos
+    im, d = new(32, 40)
+    d.rounded_rectangle((0, 0, 31, 39), 4, fill="#241f3c", outline=INK)
+    d.rounded_rectangle((2, 2, 29, 37), 3, outline="#4d6a94")
+    for x, y, w, h in ((3, 21, 8, 15), (12, 15, 8, 21), (21, 21, 8, 15)):
+        d.rounded_rectangle((x, y, x + w - 1, y + h + 6), 4, fill="#12344e", outline=CYAN)
+    d.rectangle((2, 36, 29, 37), fill="#4d6a94"); d.rectangle((1, 38, 30, 38), fill="#241f3c"); d.rectangle((0, 39, 31, 39), fill=INK)
+    d.polygon([(14, 10), (15, 5), (16, 5), (17, 10)], fill=GOLD); d.point([(15, 11), (16, 11)], fill="#fff4c8")
+    for a, b in (((13, 11), (7, 19)), ((18, 11), (24, 19))):
+        d.line((*a, *b), fill="#c9f6ff")
+    for x, y in ((5, 28), (14, 23), (23, 28)):  # um macaco em cada arco
+        d.rectangle((x, y, x + 2, y + 2), fill="#ffe9a8"); d.point([(x - 1, y), (x + 3, y)], fill="#ffe9a8")
+    im.save(f"{OUT}/mural_arcos.png")
+    # Sino com a corda nova
+    im, d = new(13, 62)
+    d.rectangle((1, 0, 11, 1), fill="#5e3220", outline=INK)
+    d.polygon([(4, 3), (8, 3), (10, 11), (2, 11)], fill=GOLD, outline=INK)
+    d.line((1, 12, 11, 12), fill=INK); d.line((2, 11, 10, 11), fill="#b87a2a"); d.line((5, 4, 4, 9), fill="#fff4c8")
+    for y in range(13, 56):
+        d.point((5, y), fill=INK); d.point((7, y), fill=INK); d.point((6, y), fill="#f0d9a0" if y % 4 < 2 else "#b98a52")
+    d.rectangle((4, 55, 8, 60), fill="#3a6fe0", outline=INK); d.point((6, 57), fill=GOLD)
+    im.save(f"{OUT}/corda_sino.png")
+
+
 def tone(path, parts, seconds, rate=22050):
     """Soma de senos que somem: (frequência, volume, tempo de queda)."""
     data = bytearray()
@@ -189,6 +214,7 @@ if __name__ == "__main__":
     street_door("nave", "#d9c4b4")
     crypt()
     doors()
+    bell_quest()
     tone("assets/audio/sino.wav", [(392, .34, .9), (786, .2, .6), (1050, .14, .4), (196, .16, 1.1), (1568, .06, .2)], 1.8)
     tone("assets/audio/pulso_zero.wav", [(294, .4, .35), (588, .12, .2)], 0.7)
     tone("assets/audio/pulso_um.wav", [(587, .34, .12), (1174, .14, .08)], 0.35)

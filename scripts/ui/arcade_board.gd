@@ -72,21 +72,21 @@ func _prizes() -> void:
 	var i := 0
 	var book: Dictionary = _arcade.book(_pid)
 	for p in DataRegistry.list_defs("arcade_prizes"):
-		var at := Vector2(16 + i % 3 * 206, 48 + floori(i / 3.0) * 58)
+		var at := Vector2(16 + i % 3 * 206, 46 + floori(i / 3.0) * 52)
 		var won: bool = _arcade.has_prize(_pid, p.id)
 		var part: Array = _arcade.progress(_pid, p.id)
 		_text(p.name, Rect2(at, Vector2(196, 12)), _page, 8, GOLD if won else MenuKit.SOFT)
 		_text(p.text, Rect2(at + Vector2(0, 12), Vector2(196, 26)), _page, 8)
 		if not won:
-			_text("%s  %d/%d" % [KINDS[p.kind], mini(part[0], part[1]), part[1]], Rect2(at + Vector2(0, 38), Vector2(196, 12)), _page, 8, MenuKit.SOFT)
+			_text("%s  %d/%d" % [KINDS[p.kind], mini(part[0], part[1]), part[1]], Rect2(at + Vector2(0, 25), Vector2(196, 12)), _page, 8, MenuKit.SOFT)
 		elif p.kind == "titulo":
 			var on: bool = book.get("title", "") == p.id
-			_button("Usando" if on else "Usar título", Rect2(at + Vector2(0, 25), Vector2(150, 28)), use_title.bind("" if on else p.id), on)
+			_button("Usando" if on else "Usar título", Rect2(at + Vector2(0, 22), Vector2(150, 28)), use_title.bind("" if on else p.id), on)
 		elif p.kind == "decoracao":
 			var shown: bool = p.id not in book.get("hidden", [])
-			_button("No salão" if shown else "Guardada", Rect2(at + Vector2(0, 25), Vector2(150, 28)), toggle_decor.bind(p.id), shown)
+			_button("No salão" if shown else "Guardada", Rect2(at + Vector2(0, 22), Vector2(150, 28)), toggle_decor.bind(p.id), shown)
 		else:
-			_text("Vista na Casa dos Companheiros", Rect2(at + Vector2(0, 38), Vector2(196, 12)), _page, 8, MenuKit.SOFT)
+			_text("Vista na Casa dos Companheiros", Rect2(at + Vector2(0, 25), Vector2(196, 12)), _page, 8, MenuKit.SOFT)
 		i += 1
 
 

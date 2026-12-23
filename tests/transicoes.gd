@@ -5,10 +5,13 @@ extends Node
 ##   ... --papel=amigo       para o cooperativo no mesmo computador
 ##   ... --papel=viagem      o ônibus até Igarasselva, sozinho
 ##   ... --papel=viagem_anfitriao e --papel=viagem_amigo, a mesma viagem em dupla
+##   ... --papel=igreja_anfitriao e --papel=igreja_amigo, a viagem em dupla e
+##       depois a missão O Sino sem Corda, com queda e volta à sala
 ## Com --fotos=/pasta (sem --headless) salva uma imagem de cada tela.
 ## Sai com 0 se tudo deu certo.
 
 const LIMIT_MS := 120000
+const LONG_MS := 260000  # a missão em dupla
 
 var _role := "solo"
 var _photos := ""
@@ -19,6 +22,7 @@ var _last_progress := 0.0
 var _slowest := 0.0
 var _count := 0
 var _title := ""
+var _waiting := ""
 var _frame_start := 0
 @onready var _world: GameModule = ModuleRegistry.get_module("world")
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
@@ -50,8 +54,10 @@ func _process(_delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	var spent := (now - _frame_start) / 1000.0
 	_frame_start = now
-	if Time.get_ticks_msec() > LIMIT_MS:
-		_problems.append("tempo esgotado, rede %s" % _network.State.keys()[_network.state])
+	if Time.get_ticks_msec() > (LONG_MS if _role.begins_with("igreja") else LIMIT_MS):
+		var open: Array = ["inventory", "dialogue", "defeat_panel", "offer_panel", "map_panel", "menu", "results_panel", "_tour"].filter(
+			func(part: String) -> bool: return _scene() != null and _scene().get(part) != null)
+		_problems.append("tempo esgotado esperando: %s. Rede %s, na tela %s" % [_waiting, _network.State.keys()[_network.state], open])
 		_finish()
 		return
 	if Transitions.busy:
@@ -93,6 +99,7 @@ func _check(ok: bool, text: String) -> void:
 
 
 func _until(done: Callable, what: String) -> void:
+	_waiting = what
 	while not done.call():
 		if not _problems.is_empty() and Time.get_ticks_msec() > LIMIT_MS:
 			return
@@ -636,6 +643,8 @@ func _play_viagem_anfitriao() -> void:
 	await _meet("arcade_igarasselva", friend)
 	await _until(func() -> bool: return _scene().inventory._guests.is_empty(), "o amigo saiu do salão")
 	_scene().inventory.leave()
+	if _role.begins_with("igreja"):
+		await _church_host(friend)
 	await _wait(1.0)
 	_network.close()
 
@@ -670,12 +679,169 @@ func _play_viagem_amigo() -> void:
 	var host: String = _world.player_ids().filter(func(pid: String) -> bool: return pid != _pid)[0]
 	await _meet("arcade_igarasselva", host)
 	_scene().inventory.leave()
+	if _role.begins_with("igreja"):
+		await _church_friend(host)
 	await _until(_is_in_lobby, "sala fechada")
+
+
+func _play_igreja_anfitriao() -> void:
+	await _play_viagem_anfitriao()
+
+
+func _play_igreja_amigo() -> void:
+	await _play_viagem_amigo()
+
+
+const CHURCH := "igreja_mariapolus"
+const BELL_QUEST := "o_sino_sem_corda"
+@onready var _bell: GameModule = ModuleRegistry.get_module("bell")
+@onready var _scenery: GameModule = ModuleRegistry.get_module("scenery")
+@onready var _quests: GameModule = ModuleRegistry.get_module("quests")
+
+
+func _put(pid: String, at: Vector2) -> void:
+	_world.actor(pid).position = at
+
+
+func _room_of(pid: String) -> String:
+	return _scenery.inside.get(pid, {}).get("room", "")
+
+
+## O anfitrião leva cada um até o lugar; quem fala, olha e pisa é cada aparelho.
+func _church_host(friend: String) -> void:
+	var door := VillageMap.center_of(_world.map.places[CHURCH])
+	await _until(func() -> bool: return _bell.found(friend, "chegada") and _bell.found(_pid, "chegada"), "o sino tocou para os dois")
+	_put(friend, _scenery.base_of(_scenery.def("davi_no_acampamento")) + Vector2(10, 6))
+	_put(_pid, door)
+	await _until(func() -> bool: return _bell.found(friend, "folha"), "o amigo falou com Davi")
+	_check(not _bell.found(_pid, "folha"), "a folha do amigo veio para mim")
+	_put(friend, _scenery.base_of(_scenery.def("flor_da_lagoa")) + Vector2(0, 6))
+	await _until(func() -> bool: return _bell.found(friend, "pulsos"), "o amigo viu a lagoa")
+	_put(friend, door)
+	await _until(func() -> bool: return not _scene()._is_busy(), "tela livre")
+	_scene().enter_place(CHURCH)
+	var room: RoomPanel = _scene().inventory
+	await _until(func() -> bool: return _room_of(friend) == "enfermaria_igreja", "o amigo na enfermaria")
+	room.go("arquivo_igreja", [278, 78])
+	await _wait(0.6)
+	_check(room._guests.is_empty(), "o amigo aparece em outra sala")
+	room.go(CHURCH, [26, 78])
+	await _until(func() -> bool: return room._guests.has(friend), "o amigo de volta na nave")
+	# Eu ainda não vi a lagoa: entro na cripta porque o amigo já viu.
+	_check(_bell.is_open(_pid, "cripta_igreja"), "a cripta não abre para a dupla")
+	room.go("cripta_igreja", [104, 118])
+	await _until(func() -> bool: return _bell.plate.by == friend and _bell.holder() == friend, "o amigo começou a ordem")
+	await _wait(0.3)
+	room.me = Vector2(152, 124)
+	await _wait(0.3)
+	_check(GameSession.submit_intent("bell.touch", {"plate": 1}).get("error") == "busy", "duas pessoas nas placas")
+	await _until(func() -> bool: return _bell.found(friend, "placas"), "o amigo resolveu as placas")
+	_check(not _bell.found(_pid, "placas"), "valeu para quem não viu a lagoa")
+	await _wait(0.5)
+	# A volta ao altar: os dois na mesma etapa, pedindo no mesmo instante.
+	for pid: String in [_pid, friend]:
+		for what: String in ["folha", "registro", "pulsos", "placas"]:
+			_bell.discover(pid, what)
+		_quests._quests_of(pid)[BELL_QUEST] = {"step": 0, "done": false}
+		_quests._on_expedition_completed(pid, "masmorra_mago")
+	room.go(CHURCH, [152, 80])
+	await _until(func() -> bool: return _room_of(friend) == CHURCH, "o amigo no altar")
+	await _wait(0.5)
+	room.use(room._pieces.filter(func(p: Dictionary) -> bool: return p.item.get("mark", "") == "altar")[0])
+	await _until(func() -> bool: return _quests.is_done(friend, BELL_QUEST) and _quests.is_done(_pid, BELL_QUEST), "os dois terminaram")
+	for pid: String in [_pid, friend]:
+		var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(pid)
+		_check(sheet.journal.memories.filter(func(m: Dictionary) -> bool: return m.id == BELL_QUEST).size() == 1, "recompensa repetida")
+		_check(sheet.identity.get("stole", false), "faltou a estola")
+	await _wait(0.5)
+	await _photo("sino_dupla")
+	# O amigo começa a ordem, a conexão cai e a vez fica livre.
+	room.go("cripta_igreja", [104, 118])
+	await _until(func() -> bool: return _bell.holder() == friend, "o amigo pisou de novo")
+	await _until(func() -> bool: return _network.friend() == "", "a conexão do amigo caiu")
+	await _wait(0.5)
+	_check(_room_of(friend) == "" and _bell.holder() == "", "a queda prendeu as placas")
+	_check(GameSession.submit_intent("bell.touch", {"plate": 0}).ok, "a vez não voltou")
+	await _until(func() -> bool: return _world.player_ids().size() == 2 and not _world.waiting(), "o amigo voltou ao mundo")
+	_check(_quests.is_done(friend, BELL_QUEST), "o amigo perdeu a missão")
+	room.leave()
+	await _wait(2.0)
+	_check(_world.near_place(_pid) == CHURCH and _scene().inventory == null, "não voltei para a clareira")
+
+
+func _church_friend(host: String) -> void:
+	await _until(func() -> bool: return _bell.found(_pid, "chegada"), "o sino da chegada")
+	await _until(func() -> bool: return _scene()._target().get("spot", {}).get("id", "") == "davi_no_acampamento", "Davi ao lado")
+	await _until(func() -> bool: return not _scene()._is_busy(), "tela livre")
+	_scene()._talk_to("davi")
+	await _until(func() -> bool: return _scene().dialogue != null, "Davi respondeu")
+	_scene().choose(0)
+	await _until(func() -> bool: return _bell.found(_pid, "folha"), "a folha chegou")
+	_scene()._close_dialogue()
+	await _until(func() -> bool: return _scene()._target().get("spot", {}).get("id", "") == "flor_da_lagoa", "a lagoa ao lado")
+	_check(not _scene()._people["davi_no_acampamento"].visible, "Davi ainda está no acampamento")
+	_scene()._show_pulses()
+	await _until(func() -> bool: return _bell.found(_pid, "pulsos"), "os pulsos valeram")
+	_scene().inventory.close()
+	await _until(func() -> bool: return _world.near_place(_pid) == CHURCH and not _scene()._is_busy(), "porta da igreja")
+	_scene().enter_place(CHURCH)
+	var room: RoomPanel = _scene().inventory
+	await _until(func() -> bool: return _room_of(_pid) == CHURCH, "entrei na nave")
+	room.go("enfermaria_igreja", [26, 78])
+	await _until(func() -> bool: return _room_of(_pid) == "enfermaria_igreja", "enfermaria")
+	_check(room._pieces.any(func(p: Dictionary) -> bool: return p.item.get("npc", "") == "davi"), "Davi não está na cama")
+	await _until(func() -> bool: return _room_of(host) == "arquivo_igreja", "o anfitrião no arquivo")
+	room.go(CHURCH, [278, 78])
+	await _until(func() -> bool: return _room_of(host) == "cripta_igreja", "o anfitrião desceu")
+	room.go("cripta_igreja", [36, 82])
+	await _until(func() -> bool: return _room_of(_pid) == "cripta_igreja", "desci também")
+	var order: Array = _bell.sequence()
+	await _step_on(room, order[0])
+	await _wait(1.5)  # tempo de o anfitrião tentar entrar no meio
+	for i in range(1, order.size()):
+		await _step_on(room, order[i])
+	await _until(func() -> bool: return _bell.found(_pid, "placas"), "as placas valeram")
+	await _wait(0.4)
+	await _photo("cripta_dupla")
+	_check(room._pieces.any(func(p: Dictionary) -> bool: return p.item.label == "Mural dos três arcos"), "o mural não apareceu")
+	await _until(func() -> bool: return _bell.wanted(_pid) == "altar", "falta só o altar")
+	room.go(CHURCH, [152, 80])
+	await _until(func() -> bool: return _room_of(_pid) == CHURCH, "nave")
+	# Dois toques seguidos: a recompensa sai uma vez.
+	var altar: Dictionary = room._pieces.filter(func(p: Dictionary) -> bool: return p.item.get("mark", "") == "altar")[0]
+	room.use(altar)
+	room.use(altar)
+	await _until(func() -> bool: return _quests.is_done(_pid, BELL_QUEST), "terminei a missão")
+	await _until(func() -> bool: return _room_of(host) == "cripta_igreja", "o anfitrião desceu de novo")
+	room.go("cripta_igreja", [36, 82])
+	await _until(func() -> bool: return _room_of(_pid) == "cripta_igreja", "cripta de novo")
+	await _step_on(room, order[0])
+	await _wait(1.0)
+	_network.close()
+	await _until(_is_in_lobby, "caí da sala")
+	await _wait(1.0)
+	while _network.state != _network.State.ONLINE:
+		_scene().join_room("127.0.0.1")
+		await _settled("voltando à sala")
+		await _wait(0.3)
+	_go_through_portal()
+	await _settled("voltei")
+	await _until(_is_playing_in.bind("vila"), "Igarasselva de novo")
+	_check(_quests.is_done(_pid, BELL_QUEST) and _world.map.region_id == "igarasselva", "voltei sem a missão")
+
+
+func _step_on(room: RoomPanel, plate: int) -> void:
+	var before: int = _bell.plate.n
+	var piece: Dictionary = room._pieces.filter(func(p: Dictionary) -> bool: return p.item.get("plate", -1) == plate)[0]
+	room.me = room._inside(Vector2(piece.item.at[0], piece.item.at[1] + 6))
+	await _wait(0.5)
+	room.use(piece)
+	await _until(func() -> bool: return int(_bell.plate.n) != before, "a placa respondeu")
 
 
 ## Os dois dentro do mesmo cômodo: corpo, pet, passos e o jogo de cada um.
 func _meet(place: String, friend: String) -> void:
-	var is_host: bool = _role == "viagem_anfitriao"
+	var is_host: bool = _role.ends_with("_anfitriao")
 	await _until(func() -> bool: return not _scene()._is_busy(), "tela livre")
 	_scene().enter_place(place)
 	var room: RoomPanel = _scene().inventory

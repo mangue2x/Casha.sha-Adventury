@@ -10,6 +10,8 @@ const BASE_CLOTH := "vermelho"
 const BASE_GEAR := "ferro"
 const EYES := {"preto": "#1b1424", "brilho": "#f2e24a", "azul": "#2a6ad0"}
 
+const STOLE: Array[Color] = [Color("f6f1e4"), Color("4f86f2"), Color("4f86f2"), Color("ffcb54")]
+
 static var _manifest: Dictionary = {}
 
 
@@ -167,7 +169,8 @@ static func action_sheet(identity: Dictionary) -> ImageTexture:
 static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> ImageTexture:
 	var own := own_sheet(identity)
 	if own != null:
-		return pick_columns(own, OWN_COLUMNS[sheet])
+		var picked := pick_columns(own, OWN_COLUMNS[sheet])
+		return _with_stole(picked.get_image()) if identity.get("stole", false) else picked
 	_load_manifest()
 	var look: Dictionary = identity.appearance
 	var options: Dictionary = _manifest.options
@@ -199,7 +202,38 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> Ima
 		img.convert(Image.FORMAT_RGBA8)
 		_recolor(img, layer[1])
 		out.blend_rect(img, Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
-	return ImageTexture.create_from_image(out)
+	return _with_stole(out) if identity.get("stole", false) else ImageTexture.create_from_image(out)
+
+
+## Estola do Guardião do Sino: duas faixas azuis com ponta dourada na frente, uma
+## de lado e a gola atrás. Acompanha o corpo em cada quadro e nunca sai dele.
+static func _with_stole(img: Image) -> ImageTexture:
+	for row in 4:
+		for col in img.get_width() / 16:
+			var used := img.get_region(Rect2i(col * 16, row * 16, 16, 16)).get_used_rect()
+			if used.size.y < 8:
+				continue
+			var corner := Vector2i(col, row) * 16
+			var face := img.get_region(Rect2i(corner + Vector2i(0, used.position.y), Vector2i(16, 5))).get_used_rect()
+			var middle := face.position.x + face.size.x / 2
+			var foot := used.end.y - 1
+			var dots: Array = []
+			match row:
+				0:
+					for y in 4:
+						for x: int in [middle - 2, middle + 1]:
+							dots.append([x, foot - 5 + y, STOLE[y]])
+				1:
+					for x in range(middle - 2, middle + 2):
+						dots.append([x, foot - 5, STOLE[1]])
+				_:
+					for y in 4:
+						dots.append([middle, foot - 5 + y, STOLE[y]])
+			for dot: Array in dots:
+				var at := corner + Vector2i(dot[0], dot[1])
+				if img.get_pixelv(at).a > 0.9:
+					img.set_pixelv(at, dot[2])
+	return ImageTexture.create_from_image(img)
 
 
 static func _load_manifest() -> void:

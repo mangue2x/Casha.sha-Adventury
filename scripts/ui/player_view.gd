@@ -28,6 +28,7 @@ var head := Sprite2D.new()  # Cabeção: a parte de cima do quadro, ampliada
 var dancer := AnimatedSprite2D.new()  # cópia do Molejo
 var copies: Array[AnimatedSprite2D] = []
 
+var _look := 0  # aparência com que este desenho foi montado
 var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
 
 var _punch := 10.0  # tempo desde o último golpe visto
@@ -43,6 +44,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	var view := PlayerView.new()
 	view.pid = player_id
 	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(player_id).identity
+	view._look = _look_of(identity)
 	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
 	CharacterSpriteBuilder.merge(view.sprite_frames,
 		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)))
@@ -109,6 +111,15 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	if player_id != GameSession.local_player_id:
 		view._add_name(str(identity.name))
 	return view
+
+
+static func _look_of(identity: Dictionary) -> int:
+	return hash([identity.get("lineage"), identity.get("appearance"), identity.get("stole", false)])
+
+
+## O personagem trocou de roupa depois que este desenho foi montado?
+func is_outdated() -> bool:
+	return _look != _look_of(ModuleRegistry.get_module("character").sheet(pid).get("identity", {}))
 
 
 ## Título conquistado no arcade, acima da cabeça.

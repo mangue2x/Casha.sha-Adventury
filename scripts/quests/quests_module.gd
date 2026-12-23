@@ -47,6 +47,7 @@ func _on_expedition_completed(player_id: String, expedition_id: String) -> void:
 	if not journal.has("expeditions"):
 		journal["expeditions"] = {}
 	journal.expeditions[expedition_id] = expeditions_done(player_id, expedition_id) + 1
+	settle(player_id)
 
 
 # --- Missões
@@ -206,6 +207,16 @@ func _check_trip(player_id: String, quest_id: String) -> void:
 		_advance(player_id, quest_id)
 
 
+## Etapas "sino" leem as descobertas da igreja. O que já foi achado passa direto,
+## uma etapa atrás da outra.
+func settle(player_id: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		while step.get("kind", "") == "sino" and _bell().has(player_id, step.target):
+			_advance(player_id, quest_id)
+			step = current_step(player_id, quest_id)
+
+
 ## Marca um alvo de "visitar" ou "conversar". A ordem não importa.
 func _mark(player_id: String, kind: String, target: String) -> void:
 	for quest_id in DataRegistry.list_ids("quests"):
@@ -280,6 +291,7 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 				_quests_of(player_id)[quest.id] = {"step": 0, "done": false}
 				EventBus.quest_updated.emit(quest.id, "0")
 				_check_trip(player_id, quest.id)
+				settle(player_id)
 				return ""
 			"entregar":
 				if step.get("kind", "") != "entregar" or not _alchemy().spend(player_id, step.item, int(step.amount)):
@@ -317,6 +329,10 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 	if known:
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", npc["return"])
+		for own: Dictionary in npc.get("openings", []):  # assunto do momento
+			if _bell().shows(pid, own):
+				_talks[pid].node = own.node
+				break
 	_mark(pid, "conversar", npc.id)
 	return Intent.ok(_view(pid))
 
@@ -340,15 +356,17 @@ func _on_choose(intent: Dictionary) -> Dictionary:
 	if not _world().is_near_npc(pid, talk.npc):
 		_talks.erase(pid)
 		return Intent.fail("too_far")
-	var node: Dictionary = DataRegistry.get_def("npcs", talk.npc).nodes[talk.node]
+	var options := _options(pid)
 	var raw: Variant = intent.payload.get("option")
-	if typeof(raw) not in [TYPE_INT, TYPE_FLOAT] or int(raw) < 0 or int(raw) >= node.options.size():
+	if typeof(raw) not in [TYPE_INT, TYPE_FLOAT] or int(raw) < 0 or int(raw) >= options.size():
 		return Intent.fail("bad_option")
-	var option: Dictionary = node.options[int(raw)]
+	var option: Dictionary = options[int(raw)]
 	if option.has("quest"):
 		var err := _quest_action(pid, talk.npc, option.quest)
 		if err != "":
 			return Intent.fail(err)
+	if option.has("bell"):
+		_bell().discover(pid, option.bell)
 	_record(pid, "%s/%s" % [talk.npc, talk.node], int(raw), int(option.get("reputation", 0)))
 	if option.goto == "":
 		_talks.erase(pid)
@@ -378,6 +396,13 @@ func _add_reputation(player_id: String, amount: int) -> void:
 	journal.reputation[region] = value
 
 
+## Respostas que fazem sentido agora. Uma resposta com when ou until some fora da
+## hora dela.
+func _options(player_id: String) -> Array:
+	var talk: Dictionary = _talks[player_id]
+	return DataRegistry.get_def("npcs", talk.npc).nodes[talk.node].options.filter(func(o: Dictionary) -> bool: return _bell().shows(player_id, o))
+
+
 func _view(player_id: String) -> Dictionary:
 	var talk: Dictionary = _talks[player_id]
 	var npc := DataRegistry.get_def("npcs", talk.npc)
@@ -388,9 +413,11 @@ func _view(player_id: String) -> Dictionary:
 		"familia": DataRegistry.get_def("families", d.family).name,
 		"regiao": DataRegistry.get_def("regions", _world().map.region_id).name,
 		"afinidade": DataRegistry.get_def("elements", d.affinity).name,
+		"sinal": ["um círculo", "um traço"][_bell().sequence()[0]],
+		"sinais": _bell().sequence().size(),
 	})
 	return {"player_id": player_id, "ended": false, "npc": npc.id, "text": text,
-		"options": node.options.map(func(o: Dictionary) -> String: return o.text)}
+		"options": _options(player_id).map(func(o: Dictionary) -> String: return o.text)}
 
 
 func _character() -> GameModule:
@@ -413,6 +440,10 @@ func _transport() -> GameModule:
 	return ModuleRegistry.get_module("transport")
 
 
+func _bell() -> GameModule:
+	return ModuleRegistry.get_module("bell")
+
+
 func _forge() -> GameModule:
 	return ModuleRegistry.get_module("forge")
 
@@ -423,8 +454,11 @@ func self_test() -> PackedStringArray:
 		for first: String in [npc.start, npc["return"], npc.get("kin", {}).get("start", npc.start), npc.get("kin", {}).get("return", npc.start)]:
 			if not npc.nodes.has(first):
 				errs.append("%s: conversa inexistente %s" % [npc.id, first])
+		for own: Dictionary in npc.get("openings", []):
+			if not npc.nodes.has(own.node):
+				errs.append("%s: assunto inexistente %s" % [npc.id, own.node])
 		for node_id: String in npc.nodes:
-			if npc.nodes[node_id].options.is_empty():
+			if npc.nodes[node_id].options.all(func(o: Dictionary) -> bool: return o.has("when") or o.has("until")):
 				errs.append("%s/%s sem saída" % [npc.id, node_id])
 			for o: Dictionary in npc.nodes[node_id].options:
 				if o.goto != "" and not npc.nodes.has(o.goto):

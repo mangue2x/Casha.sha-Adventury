@@ -105,6 +105,8 @@ func test_priests_only_answer_in_their_room() -> void:
 	for room in DataRegistry.list_defs("rooms"):
 		for item: Dictionary in room.items:
 			if item.has("talk"):
+				if item.npc == "davi":
+					continue  # muda de lugar na missão: ver test_sino.gd
 				check(not homes.has(item.npc) and not _mod("world").map.npcs.has(item.npc), "%s em dois lugares" % item.npc)
 				homes[item.npc] = room.id
 
@@ -135,7 +137,7 @@ func test_plates_need_the_crypt() -> void:
 	for bad: Variant in [7, -1, "0", null]:
 		check_eq(GameSession.submit_intent("bell.touch", {"plate": bad}).error, "bad_plate")
 	var state: Dictionary = _mod("scenery").net_state()
-	_mod("bell").plate = {"n": 0, "plate": -1, "by": ""}
+	_mod("bell").plate = {"n": 0, "plate": -1, "by": "", "step": 0, "result": ""}
 	_mod("scenery").net_apply(state)
 	check_eq(_mod("bell").plate.plate, 0)
 

@@ -86,6 +86,8 @@ func is_ready(player_id: String, spot: Dictionary) -> bool:
 			return not picked.has(spot.id)
 		"banco", "rede":
 			return not poses.values().any(func(p: Dictionary) -> bool: return p.spot == spot.id)
+		"pessoa":
+			return ModuleRegistry.get_module("bell").shows(player_id, spot)
 	return true
 
 
@@ -191,11 +193,16 @@ func _on_room(intent: Dictionary) -> Dictionary:
 	return Intent.ok()
 
 
-## O jogador está numa sala, ao lado desta pessoa?
+## O jogador está ao lado desta pessoa, numa sala ou num ponto da rua? Quem muda
+## de lugar durante a missão só conta onde este jogador o vê.
 func beside(player_id: String, npc: String) -> bool:
 	var here: Dictionary = inside.get(player_id, {})
-	return not here.is_empty() and DataRegistry.get_def("rooms", here.room).items.any(func(i: Dictionary) -> bool:
-		return i.get("npc", "") == npc and here.at.distance_to(Vector2(i.at[0], i.at[1])) <= TALK_REACH)
+	if here.is_empty():
+		var me: Vector2 = _world().actor(player_id).get("position", Vector2.INF)
+		return spots().any(func(s: Dictionary) -> bool:
+			return s.get("npc", "") == npc and is_ready(player_id, s) and me.distance_to(base_of(s)) <= TALK_REACH)
+	return DataRegistry.get_def("rooms", here.room).items.any(func(i: Dictionary) -> bool:
+		return i.get("npc", "") == npc and ModuleRegistry.get_module("bell").shows(player_id, i) and here.at.distance_to(Vector2(i.at[0], i.at[1])) <= TALK_REACH)
 
 
 ## Lugar da vila a que o cômodo pertence: ele mesmo, se não for um anexo.

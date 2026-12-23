@@ -278,6 +278,6 @@
     {"id": "arcade", "medal_coins": [10, 20, 40]},
     {"id": "scenery", "range": 26, "fruit_s": 180, "fruit_amount": 1},
     {"id": "homes", "chest_stack": 999},
-    {"id": "sino", "sequence": [0, 1, 0], "pulse_s": 1.0}
+    {"id": "sino", "sequence": [0, 1, 0], "pulse_s": 1.0, "tries_before_hint": 3, "turn_s": 12.0}
   ]
 }

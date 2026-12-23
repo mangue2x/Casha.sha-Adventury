@@ -21,6 +21,7 @@ var phase := REST
 var streak := 0      # quantas marcas o jogador já evitou seguidas
 
 var _left := REST_S
+var _still := 0.0    # o sino tocou: ninguém pula, todos olham para um lado
 var _who := 0
 var _target := Vector2.ZERO
 var _aimed := false  # a marca caiu no jogador
@@ -51,7 +52,26 @@ static func create(floor_node: Node, objects: Node, say: Callable) -> MonkeyLess
 	return l
 
 
+## Todos param e olham para `at` por alguns segundos.
+func hold(seconds: float, at: Vector2) -> void:
+	_still = seconds
+	phase = REST
+	_left = REST_S
+	_mark.hide()
+	for i in _monkeys.size():
+		_monkeys[i].position = PERCHES[i]
+		_monkeys[i].offset.y = -CELL / 2.0
+		_monkeys[i].frame = FRAMES.sentar
+		_monkeys[i].flip_h = at.x < PERCHES[i].x
+
+
 func update(delta: float, player: Vector2) -> void:
+	if _still > 0.0:
+		_still -= delta
+		if _still <= 0.0:
+			for i in _monkeys.size():
+				_monkeys[i].flip_h = PERCHES[i].x > PLANKS.get_center().x
+		return
 	# Longe da ponte não há aula, e os macacos só descansam.
 	if phase == REST and not PLANKS.grow(150.0).has_point(player):
 		return

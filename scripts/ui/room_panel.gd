@@ -47,6 +47,8 @@ var _bell: GameModule = ModuleRegistry.get_module("bell")
 var _sound := AudioStreamPlayer.new()
 var _plate_seen := -1    # última placa que esta tela já mostrou
 var _plate_left := 0.0
+var _known := 0          # o que da missão do sino esta tela já mostra
+var _arrows: Array[Dictionary] = []  # {node, mark}: seta sobre quem a missão espera
 
 
 static func create(id: String) -> RoomPanel:
@@ -105,6 +107,8 @@ func refresh() -> void:
 	_guests.clear()
 	_moving.clear()
 	_lights.clear()
+	_arrows.clear()
+	_known = _progress()
 	_text(room.name, Rect2(16, 12, 460, 20), _page, 16, GOLD)
 	_button("Sair", Rect2(530, 6, 94, 28), leave)
 	var wall := _icon(load(room.art), Rect2(CORNER, Vector2(304, 140) * ZOOM))
@@ -117,7 +121,9 @@ func refresh() -> void:
 	for d: Dictionary in room.get("decor", []):
 		_furnish(d)
 	for item: Dictionary in room.items:
-		_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
+		if _bell.shows(_pid, item):
+			_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
+			_add_arrow(item, _pieces[-1].sprite)
 	if room.music or room.has("decor_at"):
 		_show_decor()
 	for l: Array in room.get("lights", []):
@@ -138,6 +144,43 @@ func refresh() -> void:
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.add_child(_veil)
 	_draw()
+
+
+## Muda quando uma descoberta do sino troca peças ou pessoas de lugar.
+func _progress() -> int:
+	return hash([_bell.book(_pid).get("found", []), _bell.has(_pid, "mago"), _bell.has(_pid, "feita")])
+
+
+## Redesenha a sala no lugar, sem perder a fala que está na tela.
+func _renew() -> void:
+	var text := _speech.text
+	refresh()
+	_speech.text = text
+
+
+## Seta sobre quem a missão espera. Só aparece enquanto espera.
+func _add_arrow(item: Dictionary, sprite: Node2D) -> void:
+	var mark := str(item.get("mark", item.get("npc", "")))
+	if mark == "":
+		return
+	var s := Sprite2D.new()
+	s.texture = load("res://assets/ui/seta_direita.png")
+	s.rotation = PI / 2.0
+	s.scale = Vector2(0.5, 0.5)
+	s.z_index = 4
+	s.hide()
+	_stage.add_child(s)
+	_arrows.append({"node": s, "mark": mark, "over": sprite})
+
+
+func _draw_arrows() -> void:
+	var wanted: String = "" if child != null else _bell.wanted(_pid)
+	for a in _arrows:
+		a.node.visible = a.mark == wanted
+		var high := 22.0
+		if a.over is Sprite2D:
+			high = minf(a.over.texture.get_height() / float(a.over.vframes) + 5.0, a.over.position.y - 6.0)
+		a.node.position = a.over.position + Vector2(0, -high + sin(_time * 4.0) * 1.5)
 
 
 func _body(pid: String) -> AnimatedSprite2D:
@@ -384,10 +427,13 @@ func _process(delta: float) -> void:
 			_act(p)
 	_animate()
 	_glow_plates()
+	_draw_arrows()
 	_share(delta)
 	_draw_guests(delta)
 	if child != null:
 		return
+	if _known != _progress():
+		_renew()
 	_walk(delta)
 	_told = maxf(0.0, _told - delta)
 	_quiet = maxf(0.0, _quiet - delta)
@@ -593,7 +639,13 @@ func use(piece: Dictionary) -> void:
 		"pessoa" when item.has("talk"):
 			_talk(item.npc)
 		"placa_runica":
-			GameSession.request("bell.touch", {"plate": int(item.plate)})
+			_touch(int(item.plate))
+		"altar":
+			_use_altar(piece)
+		"sino":
+			_sound.stream = BellOmen.SOUND
+			_sound.play()
+			_next_line(piece)
 		"saida":
 			leave()
 		"servico":
@@ -623,19 +675,65 @@ func _talk(npc: String) -> void:
 			_open(TalkPanel.create(r.changes), true))
 
 
+func _touch(plate: int) -> void:
+	GameSession.request("bell.touch", {"plate": plate}, func(r: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		if not r.ok:
+			if r.error == "busy":
+				say("Outra pessoa está no meio da ordem. Espere a vez dela.")
+			return
+		if r.changes.result in ["erro", "abriu"]:
+			_checkpoint()
+		if r.changes.result == "erro":
+			say("A água some e a ordem recomeça." + (" Irmão Bento, no arquivo, tem uma dica." if r.changes.hint else "")))
+
+
+## O altar da nave: sem a missão no ponto certo, só responde com uma fala.
+func _use_altar(piece: Dictionary) -> void:
+	if _bell.found(_pid, _bell.RESTORED):
+		say(piece.item.restored)
+	elif _bell.wanted(_pid) != piece.item.mark:
+		_next_line(piece)
+	else:
+		GameSession.request("bell.restore", {}, func(r: Dictionary) -> void:
+			if not is_inside_tree() or not r.ok:
+				return
+			_checkpoint()
+			_sound.stream = BellOmen.SOUND
+			_sound.play()
+			say("Você amarra a corda e o sino toca. Agora você é Guardião do Sino, com título e estola azul. Dá para guardar a estola em qualquer provador ou espelho."))
+
+
+## O que a placa respondeu, para todos que estão na cripta.
+func _tell_plate(now: Dictionary) -> void:
+	match now.result:
+		"certo":
+			say("A água responde. Sinal %d de %d." % [now.step, _bell.sequence().size()])
+		"recomeco":
+			say("A flor apaga tudo. A ordem começa do zero.")
+		"erro" when now.by != _pid:  # quem errou já ouviu
+			say("A água some. A ordem começa de novo.")
+		"abriu" when _bell.found(_pid, _bell.PULSES):
+			say("Três arcos acendem na parede, com o sino no meio. É o Mago que usa o sino para chamar os macacos.")
+		"abriu":
+			say("A cripta inteira acende. Para valer para você também, veja antes a água da lagoa piscar.")
+
+
 ## Alguém pisou numa placa: ela acende e soa para todos que estão na cripta.
 func _glow_plates() -> void:
 	var now: Dictionary = _bell.plate
 	if int(now.n) != _plate_seen:
 		if _plate_seen >= 0 and int(now.n) > 0:
-			_plate_left = 0.7
+			_plate_left = 1.8 if now.result == "abriu" else 0.7
+			_tell_plate(now)
 			_sound.stream = PulsePanel.SOUNDS[1 if int(now.plate) == 1 else 0]
 			_sound.play()
 		_plate_seen = int(now.n)
 	_plate_left = maxf(0.0, _plate_left - get_process_delta_time())
 	for p in _pieces:
 		if p.item.kind == "placa_runica":
-			p.sprite.frame = int(p.item.plate) + (3 if _plate_left > 0.0 and int(now.plate) == int(p.item.plate) else 0)
+			p.sprite.frame = int(p.item.plate) + (3 if _plate_left > 0.0 and (now.result == "abriu" or int(now.plate) == int(p.item.plate)) else 0)
 
 
 ## Gaveta autorizada: a primeira vez pode ter alguma coisa.
