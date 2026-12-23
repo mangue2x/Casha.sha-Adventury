@@ -1919,7 +1919,7 @@ func self_test() -> PackedStringArray:
 			errs.append("arma %s com Alcoolismo ou crítico fora do limite" % w.id)
 		if not ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite):
 			errs.append("arma %s sem sprite" % w.id)
-		for folder: String in ["corpo", "efeito"] if w.get("art", "") == "corpo" else ["ataque"]:
+		for folder: String in {"corpo": ["corpo", "efeito"], "golpe": ["golpe"]}.get(w.get("art", ""), ["ataque"]):
 			if not ResourceLoader.exists("res://assets/weapons/%s/%s.png" % [folder, w.sprite]):
 				errs.append("arma %s sem animação de ataque" % w.id)
 		if (w.kind == "projetil" or w.has("reflect")) and not ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite):

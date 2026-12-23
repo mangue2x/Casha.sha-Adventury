@@ -64,7 +64,7 @@ tipo de arma. Os bonecos dizem o dano e o ritmo de cada golpe, para experimentar
 
 ## 5. Armas novas ✅
 
-129 armas com a arte do kit enviado, em `data/weapons.json`. Dano, preço, nível e intervalo são provisórios ❓,
+129 armas em `data/weapons.json`. As à distância usam a arte do kit enviado; as corpo a corpo ganharam desenho próprio na v0.202.0. Dano, preço, nível e intervalo são provisórios ❓,
 menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e o custo de cada arma).
 
 | Grupo | Quantas | De onde vêm |
@@ -97,6 +97,6 @@ Campos de cada arma, em `scripts/combat/weapon_tricks.gd`: `returns`, `bounce`, 
 
 - São 9 classes, como na última lista, ou 10, como nos ícones do kit (Bárbaro, Lanceiro e Suporte)?
 - Qual das duas listas de disparadores vale? Por enquanto, a última.
-- As 61 armas que já existem ficam com a arte atual ou passam para a do kit? Por enquanto, a atual.
+- As armas à distância que já existiam ficam com a arte atual ou passam para a do kit? Por enquanto, a atual.
 - O texto das armas míticas chegou cortado. Elas esperam o resto; nenhuma habilidade foi inventada.
   As híbridas e as secretas do kit também não têm descrição no pedido e ficaram de fora.

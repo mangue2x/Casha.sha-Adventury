@@ -7,6 +7,7 @@ import math
 from PIL import Image
 from sprite_utils import ROOT, save_png, preview
 from fusao_desenhos import COLORS, WEAPONS, SHOTS, MATERIALS, SKILLS
+from golpe_desenhos import W as MELEE
 
 ANGLES=[0,-30,-70,-95,-50,0,42,60,52,32,12,0]
 THRUST=[0,-1,-2,-2,1,5,4,2,1,0,0,0]
@@ -96,6 +97,7 @@ def shot(d):
 def main():
     shown=[]
     for name,d in WEAPONS.items():
+        if name in MELEE: continue                               # corpo a corpo: gen_golpe.py
         save_png(held(d),OUT/f"weapons/mao/{name}.png"); save_png(attack(d),OUT/f"weapons/ataque/{name}.png")
         shown.append((name,held(d)))
     for name,d in SHOTS.items(): save_png(shot(d),OUT/f"weapons/projeteis/{name}.png")

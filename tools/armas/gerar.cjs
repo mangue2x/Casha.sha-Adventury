@@ -106,6 +106,7 @@ function load(file) {
 }
 
 for (const [id, def] of Object.entries(WEAPONS)) {
+  if (fs.existsSync(DIR + "golpe/" + id + ".png")) continue; // corpo a corpo: tools/sprites/gen_golpe.py
   const base = held(def);
   save(DIR + "mao/" + id + ".png", base);
   save(DIR + "ataque/" + id + ".png", attack(def, base));

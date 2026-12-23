@@ -12,6 +12,20 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Limitações: os sons são iguais de dia e de noite, até o relógio do jogo existir. Falta ouvir em celular.
 - A rede e o formato do save não mudam.
 
+## v0.202.0 — Armas corpo a corpo redesenhadas
+
+- As 98 armas corpo a corpo têm desenho novo, uma a uma: espada tem fio e guarda, foice tem cabo comprido, lança tem ponta. Antes, muitas eram um bloco colorido de 14 pixels, e várias dividiam o mesmo desenho em outra cor.
+- A arma fica em pé, na mão do personagem, do lado certo em cada direção, e acompanha o passo. Antes ela saía deitada do meio do corpo.
+- O tamanho acompanha o alcance: um espadão parece um espadão, e a ponta chega perto de onde o golpe acerta.
+- Golpes refeitos, com rastro: corte em arco, estocada, soco com uma mão de cada vez, giro completo e instrumentos que balançam. A direção segue a mira, e o ritmo segue a velocidade da arma.
+- Cada golpe da sequência da v0.200.0 tem o seu movimento: corte de ida e de volta, estocada, gancho, uppercut, corte duplo, giro e pancada de cima para baixo. Segurar a carga arma o golpe para trás, e o carregado sai com rastro dourado ou laranja, conforme o nível.
+- Sombrinhas, guarda-chuva e leques andam fechados e abrem no golpe. Chicote, corrente e mangual esticam.
+- A arma nunca é girada pelo jogo: cada uma vem desenhada em 24 ângulos, e os pixels ficam inteiros.
+- Os ícones dessas armas no menu, na ferraria e no chão são os novos. Cor, cabo, enfeite e efeito da personalização continuam valendo.
+- Dano, alcance, ritmo, rede e save não mudam. `PROTOCOL_VERSION` continua o mesmo.
+- Limitações: armas à distância continuam com a arte anterior. Falta conferir em celular.
+- Onde mexer: `tools/sprites/golpe_desenhos.py` (desenhos), `scripts/ui/melee_view.gd` (movimento), `move` e `rest` em `data/weapons.json` e `move` em cada golpe de `data/weapon_moves.json`. Fotos: `tests/captura_armas_corpo.tscn`.
+
 ## v0.201.0 — O Sino sem Corda e os interiores
 
 - Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
