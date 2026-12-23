@@ -29,6 +29,7 @@ static func rules() -> Dictionary:
 ## Roda junto da simulação: para no menu de quem joga sozinho.
 func tick(delta: float) -> void:
 	_book()["minutes"] = minutes() + delta * float(rules().minutes_per_second)
+	Routines.follow(ModuleRegistry.get_module("world").map, self)
 
 
 ## Minutos do mundo desde a meia-noite do primeiro dia.

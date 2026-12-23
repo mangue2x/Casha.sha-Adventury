@@ -79,6 +79,7 @@ const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
+var residents := ResidentWalk.new()
 var people := {}  # id do morador -> sprite dele no mapa
 var offer_panel: Control = null
 var map_panel: MapPanel = null
@@ -514,6 +515,7 @@ func _process(delta: float) -> void:
 	if _lesson != null:
 		_lesson.update(delta, _world.actor(_pid).get("position", Vector2.INF))
 	_sound_water()
+	residents.refresh(delta, _world.map, people)
 	_sky_view.refresh(delta, _world.map, _camera.get_screen_center_position())
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
@@ -1677,6 +1679,8 @@ func _target() -> Dictionary:
 	var best := INF if place == "" else me.distance_to(VillageMap.center_of(_world.map.places[place]))
 	var found := {} if place == "" else {"id": "porta", "place": place, "label": DataRegistry.get_def("places", place).name}
 	for npc: String in _world.map.npcs:
+		if residents.walking(npc):
+			continue
 		var distance := me.distance_to(VillageMap.center_of(_world.map.npcs[npc]))
 		if _world.is_near_npc(_pid, npc) and distance < best:
 			best = distance
@@ -2122,6 +2126,8 @@ func _build_objects() -> void:
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)
 		npc.play("idle_down")
+	Routines.follow(_world.map, ModuleRegistry.get_module("sky"))
+	residents.arrive(_world.map, people)
 	_friends.clear()
 	_player = PlayerView.create(_pid, _objects)
 	_marker = Sprite2D.new()
