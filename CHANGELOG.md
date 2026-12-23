@@ -10,7 +10,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Missão "A Música que Ela Gostava", com Betinho, depois de "Passagem Só de Ida e Volta": junte quatro folhas de partitura, duas na vila e duas em Igarasselva, e leve ao Mestre Sanfona. Ele só toca com a sanfona inteira.
 - Sexta música do bar, instrumental, composta em `tools/audio/bares.cjs`. Ela entra na máquina de quem terminou a missão; em dupla, o progresso é de cada um.
 - Dados: `late`, `exit`, `bye` e `late_hello` em `patrons.json`, `when` em `patron_chats.json`, `windows`, `open`, `late` e `rain_lines` em `rooms.json`, `late` e `quest` em `music_tracks.json`, e `after` nas testemunhas de `npcs.json`.
-- `PROTOCOL_VERSION` 84: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- `PROTOCOL_VERSION` 92: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: cinco em `test_patrons.gd` e dois em `test_sofrencia.gd`; `tests/captura_noite.tscn` tira as fotos.
 - Limitações: falta testar em celular e com dois aparelhos.
 
@@ -45,6 +45,44 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 82: os dois aparelhos precisam da mesma versão. O formato do save não muda, e campanhas antigas começam às 07h30.
 - Testes: `test_sky.gd` e o passeio `tests/ceu.tscn`.
 - Limitações: os moradores ainda não têm rotina, e nada no combate ou na pesca muda com a hora. Com o minimapa desligado, a hora não aparece. Falta testar em celular e com dois aparelhos.
+
+## v0.221.0 — Flash Negro
+
+- Soltar a carga na hora certa, com arma corpo a corpo, dá o Flash Negro: o dobro do dano do golpe carregado, com raios pretos e vermelhos no impacto, som próprio e uma pausa maior.
+- A hora certa vai de 1,05 a 1,3 segundo de carga. O anel do herói fica preto e vermelho enquanto ela dura.
+- A criatura atingida fica 2 segundos com a defesa menor (recebe 30% a mais de dano), mais lenta e sem atacar. O golpe que ela preparava é cortado. Nos chefes vale igual, e o tempo deles sem atacar tem um ajuste à parte (`flash_boss_s`).
+- Ao acertar, o herói recupera metade do Alcoolismo máximo e zera a espera da habilidade da arma, da técnica, do poder de raça e do domínio. A barra do domínio não enche. Acertar várias criaturas não multiplica o prêmio, e errar o golpe não dá nada.
+- Tudo se ajusta em `data/balance.json`, na entrada `golpes` (`flash_*`).
+- Conserto: o número, o som e as faíscas do golpe carregado não apareciam, porque o golpe saía entre dois quadros.
+- `PROTOCOL_VERSION` 91: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_black_flash.gd`, e `tests/captura_flash.tscn` tira os quadros do GIF.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.220.0 — Salas maiores
+
+- As salas das masmorras cresceram em área útil: pequenas 25%, comuns 60%, grandes 90%, elite 100%, subchefe 110% e chefe 140%. O número de inimigos continua o mesmo; o espaço a mais tem colunas, blocos, caixas e chão livre.
+- Vinte e dois formatos: quadrado, comprido, fundo, em L, em T, em cruz, com colunas, com corredores, com blocos e arenas abertas. Ficam em `data/room_shapes.json`.
+- Câmera de masmorra: olha um pouco para a frente do herói e para os inimigos, mostra a sala em vez da parede e se afasta de leve contra subchefes e chefes.
+- Setas na borda mostram inimigos da sala e aliados fora da tela. O desenho muda junto com a cor: aliado tem um quadrado, e caído tem uma cruz.
+- A caixa fica transparente quando alguém passa atrás dela, e o minimapa mostra o formato de cada sala.
+- Vilas, ilhas e arredores não mudam: as masmorras têm a sua própria versão de gerador (`DungeonMap.ROOMS_VERSION`).
+- Quem chega aos arredores bem em cima da porta do Bora Bora volta a ouvir a música do lugar, e não a do bar.
+- `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.214.0 — Inferno Baiano, o julgamento
+
+- O domínio do Taroba foi refeito. A cada 10 segundos cai uma espada em cada inimigo, com um pentagrama e a espada avisando 1 segundo antes. Aos 60 segundos vem a Sentença Final: uma espada colossal que atinge a sala inteira.
+- Inimigo comum ou elite que fica com pouca vida depois da espada é executado. Subchefes e chefes não.
+- Fogo, mãos e demônios têm força própria para comuns, elites, subchefes e chefes. Quem as mãos seguram não anda nem ataca. A tabela está em `docs/design/DOMINIOS.md`.
+- No fim do domínio, os inimigos convertidos explodem e ferem quem estiver perto. Se o dono perde a disputa, viram cinzas.
+- Visual novo: o Hexu infernal com asas, armadura e a própria espada, e a sala com lava, fogo negro, correntes, fumaça e pentagrama.
+- A Espada do Inferno bate 25% mais forte que a arma que ela substitui, com no mínimo 5 de dano.
+- Correção: sem a transformação do Hexu, a Espada do Inferno sumia da mão e dava erro desde o visual novo das armas. Agora ela tem a folha de golpes dela.
+- Correção: quem saía da sala de um amigo ficava com o domínio dele ativo.
+- `PROTOCOL_VERSION` 84: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_inferno.gd`, e `tests/inferno_rede.tscn` joga o domínio inteiro em um ou dois processos.
+- Limitações: raio da explosão provisório. O roteiro em dois processos passou antes da junção com a v0.213.0 e não foi repetido depois. Falta testar em celular e com dois aparelhos.
 
 ## v0.213.0 — O comércio da vila
 

@@ -142,6 +142,8 @@ static func _draw_rooms(image: Image, map: DungeonMap, explored: int) -> void:
 		var room: Dictionary = map.rooms[i]
 		if states[i] != MapDiscovery.HIDDEN:
 			image.fill_rect(room.rect, [Color.TRANSPARENT, ROOM_KNOWN, ROOM_VISITED, ROOM_CLEARED][states[i]])
+			for cell: Vector2i in room.holes:
+				image.set_pixelv(cell, Color.TRANSPARENT)
 		if room.closed:
 			for cell: Vector2i in room.doors:
 				image.set_pixelv(cell, DOOR_CLOSED)

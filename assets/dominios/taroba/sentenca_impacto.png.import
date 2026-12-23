@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djt1te45ocqyh"
-path="res://.godot/imported/espada_inferno.png-07c9c663d17dc75c297fd45861b01d70.ctex"
+uid="uid://gckntk7b72lf"
+path="res://.godot/imported/sentenca_impacto.png-19bd0fa0306dcc5a00a50180374cdfbc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/weapons/ataque/espada_inferno.png"
-dest_files=["res://.godot/imported/espada_inferno.png-07c9c663d17dc75c297fd45861b01d70.ctex"]
+source_file="res://assets/dominios/taroba/sentenca_impacto.png"
+dest_files=["res://.godot/imported/sentenca_impacto.png-19bd0fa0306dcc5a00a50180374cdfbc.ctex"]
 
 [params]
 

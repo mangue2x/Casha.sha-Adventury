@@ -31,10 +31,10 @@ func _penalty(pid: String, lost: bool) -> void:
 		p.alcoholism = alcohol_after(p.alcoholism, lost)
 
 
-func clear_effects() -> void:
+func clear_effects(keep_impacts := false) -> void:
 	bots.clear()
 	rain.clear()
-	inferno.clear()
+	inferno.clear(keep_impacts)
 	mother.clear()
 	room = Rect2i()
 
@@ -72,6 +72,10 @@ func has_sword(pid: String) -> bool:
 func defeated(foe: Dictionary, category: String) -> void:
 	if infernal(owner) and room.has_point(VillageMap.cell_of(foe.pos)):
 		inferno.defeated(foe, category)
+
+
+func enemy_bound(id: String) -> bool:
+	return infernal(owner) and inferno.bound(id)
 
 
 func locked(pid: String) -> bool:
@@ -139,11 +143,15 @@ func targets(bounds: Rect2i) -> Array:
 func _deploy(pid: String) -> void:
 	bots.clear()
 	rain.clear()
+	var ashes: Array = inferno.allies.map(func(a: Dictionary) -> Dictionary:
+		return {"pos": a.pos, "kind": "cinzas_aliado", "left": inferno.IMPACT_TIME})
 	inferno.clear()
 	mother.clear()
 	if kind(pid) == "taroba":
 		inferno.deploy(pid, targets(room))
+		inferno.impacts.assign(ashes)
 		return
+	inferno.impacts.assign(ashes)
 	if kind(pid) == "crianca":
 		mother.deploy()
 		return
@@ -161,6 +169,23 @@ func _hit(foe: Dictionary, amount: float) -> void:
 func simulate(dt: float) -> void:
 	if not owner.is_empty() and (not _standing(owner) or (challenger != "" and not _standing(challenger))):
 		stop()
+	if not frozen() and not infernal(owner):
+		inferno.age_impacts(dt)
+	if infernal(owner) and not frozen():
+		var live := targets(room)
+		if live.is_empty():
+			stop()
+		else:
+			var step := minf(dt, left)
+			var ending := step >= left
+			inferno.simulate(DURATION - left, step, owner, live, (Vector2(room.position) + Vector2(room.size) * 0.5) * 16.0)
+			tick(dt)
+			if owner.is_empty():
+				clear_effects(ending)
+			elif targets(room).is_empty():
+				clear_room()
+				clear_effects(true)
+		return
 	tick(dt)
 	if owner.is_empty():
 		if room.has_area():
@@ -173,7 +198,6 @@ func simulate(dt: float) -> void:
 	if frozen():
 		return
 	if kind(owner) == "taroba":
-		inferno.simulate(dt, owner, live)
 		return
 	if kind(owner) == "crianca":
 		mother.simulate(dt, owner, live, room)

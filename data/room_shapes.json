@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "category": "room_shapes",
+  "owner_agent": 4,
+  "note": "Formatos das salas de masmorra, em células. size: largura e altura; cut: retângulos de parede [x, y, largura, altura] tirados do chão. O meio da sala e o canto de cima à esquerda, uma célula para dentro, ficam livres nas salas pequenas e nas do chefe. Usado por scripts/procedural/dungeon_map.gd.",
+  "entries": [
+    {"id": "pequena_reta", "name": "Quarto", "group": "pequena", "size": [14, 11], "cut": []},
+    {"id": "pequena_quadrada", "name": "Quarto quadrado", "group": "pequena", "size": [13, 12], "cut": []},
+    {"id": "pequena_oitavada", "name": "Quarto de cantos cortados", "group": "pequena", "size": [15, 11], "cut": [[0, 0, 1, 1], [14, 0, 1, 1], [0, 10, 1, 1], [14, 10, 1, 1]]},
+    {"id": "comum_quadrada", "name": "Salão quadrado", "group": "comum", "size": [14, 14], "cut": []},
+    {"id": "comum_deitada", "name": "Salão comprido", "group": "comum", "size": [19, 11], "cut": []},
+    {"id": "comum_em_pe", "name": "Salão fundo", "group": "comum", "size": [13, 15], "cut": []},
+    {"id": "comum_l", "name": "Salão em L", "group": "comum", "size": [18, 13], "cut": [[12, 8, 6, 5]]},
+    {"id": "comum_t", "name": "Salão em T", "group": "comum", "size": [19, 13], "cut": [[0, 8, 5, 5], [14, 8, 5, 5]]},
+    {"id": "comum_cruz", "name": "Salão em cruz", "group": "comum", "size": [19, 13], "cut": [[0, 0, 4, 3], [15, 0, 4, 3], [0, 10, 4, 3], [15, 10, 4, 3]]},
+    {"id": "comum_pilares", "name": "Salão de colunas", "group": "comum", "size": [17, 12], "cut": [[4, 3, 1, 1], [12, 3, 1, 1], [4, 8, 1, 1], [12, 8, 1, 1]]},
+    {"id": "comum_corredores", "name": "Salão de corredores", "group": "comum", "size": [19, 12], "cut": [[3, 3, 5, 1], [11, 3, 5, 1], [3, 8, 5, 1], [11, 8, 5, 1]]},
+    {"id": "comum_ilhas", "name": "Salão de blocos", "group": "comum", "size": [18, 12], "cut": [[4, 3, 2, 2], [12, 3, 2, 2], [4, 7, 2, 2], [12, 7, 2, 2]]},
+    {"id": "grande_aberta", "name": "Arena aberta", "group": "grande", "size": [19, 13], "cut": []},
+    {"id": "grande_l", "name": "Galpão em L", "group": "grande", "size": [20, 14], "cut": [[13, 8, 7, 6]]},
+    {"id": "grande_cruz", "name": "Galpão em cruz", "group": "grande", "size": [20, 14], "cut": [[0, 0, 4, 3], [16, 0, 4, 3], [0, 11, 4, 3], [16, 11, 4, 3]]},
+    {"id": "grande_pilares", "name": "Galpão de colunas", "group": "grande", "size": [20, 12], "cut": [[4, 3, 1, 1], [9, 2, 1, 1], [15, 3, 1, 1], [4, 8, 1, 1], [9, 9, 1, 1], [15, 8, 1, 1]]},
+    {"id": "elite_colunas", "name": "Arena de colunas", "group": "elite", "size": [20, 13], "cut": [[4, 3, 1, 1], [15, 3, 1, 1], [4, 9, 1, 1], [15, 9, 1, 1]]},
+    {"id": "elite_blocos", "name": "Arena de blocos", "group": "elite", "size": [20, 13], "cut": [[4, 4, 2, 2], [14, 7, 2, 2]]},
+    {"id": "subchefe_oitavada", "name": "Arena de cantos cortados", "group": "subchefe", "size": [20, 14], "cut": [[0, 0, 2, 2], [18, 0, 2, 2], [0, 12, 2, 2], [18, 12, 2, 2]]},
+    {"id": "subchefe_aberta", "name": "Arena do subchefe", "group": "subchefe", "size": [20, 13], "cut": []},
+    {"id": "chefe_aberta", "name": "Arena do chefe", "group": "chefe", "size": [25, 15], "cut": []},
+    {"id": "chefe_colunas", "name": "Arena do chefe com colunas", "group": "chefe", "size": [25, 15], "cut": [[5, 3, 1, 1], [19, 3, 1, 1], [5, 11, 1, 1], [19, 11, 1, 1]]}
+  ]
+}

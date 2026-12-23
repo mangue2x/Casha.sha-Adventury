@@ -15,15 +15,29 @@ Especificação de jogo • base 0.98.1 • protótipo isolado
 
 O Mestre fica na célula (26, 21) da praça, e o domínio usa a tecla G. A rede usa protocolo 50, e o save continua 3. As branches de combate, interiores, vila e bebidas precisam ser ajustadas sobre esta versão. Falta levar para os dados da missão qual domínio ela libera e em que área conta.
 
-## Inferno Baiano • v0.164.0
+## Inferno Baiano • v0.214.0
 
 **Missão do Taroba (Hexu, nível 10).** "O tesouro lacrado": achar o pentagrama escondido nos arredores da Vila Inicial, vencer o Guardião das Rachaduras no Cofre Rachado e voltar ao Mestre. O pentagrama leva o grupo inteiro. O marcador da missão mostra só os arredores.
 
-- Queimadura de 2% da vida máxima por segundo nos comuns e 1% nos chefes, até 50% da vida do chefe por domínio. Elites e subchefes seguem a regra dos chefes.
-- Braços prendem por 5 s (provisório). Quem está preso ainda ataca de perto.
-- Demônio: converte um comum ou tira 2% da vida máxima de quem não pode ser convertido. Converter não gera outro demônio.
-- O aliado convertido não leva dano e vira cinzas no fim. Se o dono vence a disputa na defesa, os aliados continuam.
-- Espada do Inferno (provisória): no mínimo 4 de dano, ou 1 a mais que a arma que ela substitui.
+Os danos percentuais usam a vida máxima do alvo.
+
+| Alvo | Fogo por segundo | Mãos | Espada da chuva | Execução | Sentença Final | Execução final | Demônio |
+|---|---|---|---|---|---|---|---|
+| Comum | 3% | 5 s | 10% | abaixo de 20% | 20% | abaixo de 40% | converte |
+| Elite | 2% | 5 s | 5% | abaixo de 10% | 10% | abaixo de 20% | 5% |
+| Subchefe | 2% | 3 s | 5% | imune | 10% | imune | 5% |
+| Chefe | 1% | 3 s | 3% | imune | 6% | imune | 2% |
+
+- Só o chefe tem teto de queimadura: 50% da vida máxima por domínio. Os outros danos não contam nesse teto.
+- **Julgamento Infernal.** Aos 10, 20, 30, 40 e 50 s cai uma espada em cada inimigo, sem errar e sem área. O pentagrama e a espada avisam 1 s antes. A execução confere a vida depois do dano.
+- **Sentença Final.** O pentagrama gigante aparece aos 59 s, e aos 60 s uma espada colossal atinge todos, antes da limpeza. Se o domínio acaba antes, ela não vem.
+- As mãos impedem movimento e ataque.
+- Quem morre pelo fogo ou pelas espadas solta um demônio. Quem é convertido ou morre na explosão dos aliados, não.
+- O convertido não leva dano. No fim normal ele explode: 2% nos inimigos a até 48 px (raio provisório), no máximo 6% por alvo, sem ferir jogadores.
+- Se o dono perde a disputa, os convertidos viram cinzas, sem explosão nem Sentença. Se vence na defesa, tudo continua de onde parou.
+- Espada do Inferno: 125% do dano da arma que substitui, no mínimo 5. Usa os golpes da família da espada e não interfere na chuva.
+- O anfitrião decide alvos, dano e mortes. O amigo desenha o que recebe, pelo relógio do domínio.
+- `tests/inferno_rede.tscn` joga o domínio inteiro na cena real, em um ou dois processos.
 - Guardião das Rachaduras: 160 de vida, chifrada, braços e anel em rodízio (tudo provisório).
 
 ## Eu Vou Contar Pra Minha Mãe • v0.211.0
@@ -72,7 +86,7 @@ Papel e desenhos de giz de cera animados, com a mãe gigante no meio da sala. As
 Escritório infernal, computadores em chamas, papéis voando, câmeras e relógios presos às 17h59. Sem patrão gigante. Demissão em Massa executa apenas comuns abaixo de 20% de vida. Carimbo DEMITIDO.
 
 ### Taroba • Inferno Baiano
-“Com esse tesouro, eu invoco o INFERNO!” Obsidiana negra, rachaduras carmesim, correntes, olhos e fogo negro. As regras em vigor estão em "Inferno Baiano • v0.164.0".
+“Com esse tesouro, eu invoco o INFERNO!” Obsidiana negra, rachaduras carmesim, correntes, olhos e fogo negro. As regras em vigor estão em "Inferno Baiano • v0.214.0".
 
 ### Cachorro Ouvido • O Bicho Vai Pegar
 Selva primordial, lua cheia vermelha, olhos, névoa, totens e espíritos. Cinco lobos espectrais. Rugido a cada 8 s provoca fuga por 3 s. Alternar Lobisomem, Gorila e Sapo musculoso a cada 10 s. Os três usam os bônus originais do Lobisomem somados aos do domínio.

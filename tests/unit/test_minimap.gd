@@ -237,6 +237,8 @@ func test_links_match_the_real_corridors() -> void:
 			var cells := {}
 			for room in m.rooms:
 				m._fill(cells, room.rect)
+				for cell: Vector2i in room.holes:
+					cells.erase(cell)
 			for a in m.rooms.size():
 				for b: int in m.rooms[a].links:
 					check(a in m.rooms[b].links, "ligação de um lado só")

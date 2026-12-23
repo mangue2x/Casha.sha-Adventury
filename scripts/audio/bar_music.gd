@@ -11,6 +11,7 @@ const HALL := 1.0
 const COUNTER := 0.7
 const STREET := 0.4   # na porta, do lado de fora
 const EVERY := 0.1
+const MOVED := -1.0
 const STEP := 24.0    # quanto andar até a porta para ouvir o bar, chegando já perto dele
 
 static var song := ""   # a que toca ou tocou por último
@@ -21,7 +22,7 @@ var _scene: Node
 var _wait := 0.0
 var _on := false
 var _map: VillageMap  # mapa em que o jogador chegou por último
-var _arrival := 0.0   # distância da porta na chegada; 0 depois que ele se mexe
+var _arrival := MOVED  # distância da porta na chegada, que pode ser 0; MOVED depois que ele se mexe
 
 
 static func create(scene: Node) -> BarMusic:
@@ -84,7 +85,7 @@ func openness() -> float:
 		if ModuleRegistry.get_module("scenery").place_of(room) != BarSite.PLACE:
 			return -1.0
 		_map = world.map
-		_arrival = 0.0
+		_arrival = MOVED
 		return COUNTER if room == BarSite.PLACE else HALL
 	if world.map == null or world.map is DungeonMap or not world.map.places.has(BarSite.PLACE) or MusicManager.fighting():
 		return -1.0
@@ -101,11 +102,11 @@ func _just_arrived(map: VillageMap, distance: float) -> bool:
 	if not is_same(map, _map):
 		_map = map
 		_arrival = distance
-	elif _arrival > 0.0:
+	elif _arrival >= 0.0:
 		_arrival = maxf(_arrival, distance)
 	if distance > FAR or distance < _arrival - STEP:
-		_arrival = 0.0
-	return _arrival > 0.0
+		_arrival = MOVED
+	return _arrival >= 0.0
 
 
 static func from_door(distance: float, playing := false) -> float:

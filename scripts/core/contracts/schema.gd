@@ -13,7 +13,7 @@ const SAVE_SCHEMA_VERSION := 3
 ## com a mesma versão do gerador.
 const GENERATOR_VERSION := 3
 ## Versão do protocolo de rede (Módulo 02). Host recusa clientes divergentes.
-const PROTOCOL_VERSION := 84
+const PROTOCOL_VERSION := 92
 ## Versão dos arquivos em data/*.json.
 const DATA_SCHEMA_VERSION := 1
 

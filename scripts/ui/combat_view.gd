@@ -34,6 +34,7 @@ var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos s
 ## Pausa do golpe na tela, em segundos, por peso. A simulação nunca para.
 const STOPS := [0.02, 0.035, 0.055]
 const CRIT_STOP := 0.065
+const FLASH_STOP := 0.14
 const LAST_STOP := 0.12
 const SQUASH_TIME := 0.16
 const SUM_TIME := 0.25      # golpes mais juntos que isto viram um número
@@ -121,6 +122,8 @@ func _draw() -> void:
 			PerkArt.hen(self, e.pos, e.dir.x < 0.0, _time)
 		elif EnemyBase.is_one(e):
 			EnemyArt.over(self, e, _combat.State, _time)
+		if e.flash > 0.0 and e.state != _combat.State.DEFEATED:
+			BlackFlash.cling(self, e.pos + Vector2(0, -8), _time)
 		if e.state != _combat.State.DEFEATED and e.hen <= 0.0:
 			EnemyArt.mood(self, e, _time)
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
@@ -159,7 +162,11 @@ func _draw_charges() -> void:
 		for goal: float in goals:
 			var mark := Vector2.from_angle(TAU * goal / float(goals[-1]) - PI / 2.0)
 			draw_line(at + mark * 12.0, at + mark * 18.0, Color.WHITE, 1.0)
-		if level == goals.size():
+		if WeaponMoves.in_flash(_combat.weapon(pid), held):  # a hora de soltar
+			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.RED, 6.0)
+			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.BLACK, 3.0)
+			BlackFlash.cling(self, at, _time)
+		elif level == goals.size():
 			draw_arc(at, 18.0 + 2.0 * sin(_time * 18.0), 0.0, TAU, 28, Color(color, 0.6), 1.0)
 
 
@@ -354,7 +361,9 @@ func _show_fact(fact: Dictionary) -> void:
 				_struck[fact.get("id", "")] = _time
 				_effect(effect_texture(fact.element), fact.pos)
 				_impact(fact)
-			if fact.crit:
+			if fact.get("flash", false):
+				_black_flash(fact)
+			elif fact.crit:
 				_ring(fact.pos + Vector2(0, -8), 18.0, Color("ffcb54"))
 				_bits(fact.pos + Vector2(0, -8), Color("ffe9a8"), 8, 26.0)
 			_number(fact)
@@ -434,7 +443,7 @@ func _impact(fact: Dictionary) -> void:
 	var weight := int(fact.get("weight", 0))
 	var full: int = Settings.value("impact")
 	if full > 0:
-		var stop: float = LAST_STOP if fact.get("last", false) else (CRIT_STOP if fact.crit else STOPS[weight])
+		var stop: float = FLASH_STOP if fact.get("flash", false) else LAST_STOP if fact.get("last", false) else (CRIT_STOP if fact.crit else STOPS[weight])
 		_stopped[fact.id] = _time + stop * (1.0 if full == 2 else 0.5)
 	var dir: Vector2 = fact.get("dir", Vector2.ZERO)
 	var at: Vector2 = fact.pos + Vector2(0, -8)
@@ -457,6 +466,18 @@ func _impact(fact: Dictionary) -> void:
 			_bits(at, color, int(feel.amount), 16.0, 3.0)
 		_:
 			_bits(at, color, int(feel.amount), 22.0)
+
+
+## Raios pretos e vermelhos no ponto do impacto.
+func _black_flash(fact: Dictionary) -> void:
+	var at: Vector2 = fact.pos + Vector2(0, -8)
+	var label := _text("FLASH NEGRO!", fact.pos + Vector2(0, -26), BlackFlash.RED, 16)
+	label.add_theme_color_override("font_outline_color", BlackFlash.BLACK)
+	label.add_theme_constant_override("outline_size", 4)
+	label.position.x = fact.pos.x - label.get_minimum_size().x / 2.0
+	_ring(at, 34.0, BlackFlash.RED)
+	if Settings.value("particles"):
+		BlackFlash.burst(self, at, fact.get("dir", Vector2.ZERO))
 
 
 ## Rastro do golpe do jogador e o nome de quem fecha a sequência.
