@@ -32,7 +32,7 @@ func _ready() -> void:
 		scene.enter_place(BarSite.PLACE)
 		await _wait(0.4)
 		var room: RoomPanel = scene.inventory
-		room.go("salao_mata" if stop[0] == "igarasselva" else patrons.ROOM, [120, 124] if stop[0] == "igarasselva" else [36, 124])
+		room.go("salao_mata" if stop[0] == "igarasselva" else patrons.ROOM, [152, 92] if stop[0] == "igarasselva" else [36, 124])
 		await _wait(3.0)
 		await _shot(stop[0])
 		if stop[0] == "igarasselva":
