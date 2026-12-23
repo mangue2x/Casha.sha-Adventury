@@ -25,7 +25,7 @@ const EXITS := {
 const LABELS := {
 	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
 	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
-	"configuracoes": "Configurações", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
+	"configuracoes": "Configurações", "preso": "Estou preso", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
 	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
 }
 ## Telas de outras entregas: a opção aparece quando o arquivo existir.
@@ -57,6 +57,7 @@ static func pages(facts: Dictionary) -> Array[String]:
 		out.append("perks")
 	if facts.place != "salao":
 		out.append("mapa")
+		out.append("preso")
 	out.append("configuracoes")
 	return out
 
@@ -92,6 +93,8 @@ static func icon(id: String) -> Texture2D:
 			return MenuKit.portal()
 		TO_TITLE:
 			return load("res://assets/ui/seta_esquerda.png")
+		"preso":
+			return load("res://assets/ui/icone_tap_walk.png")
 		QUIT:
 			return MenuKit.icon("jogo")
 	return MenuKit.icon(id)

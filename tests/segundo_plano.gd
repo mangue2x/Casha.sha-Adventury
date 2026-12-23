@@ -457,6 +457,9 @@ func _play_fundo_anfitriao() -> void:
 		await _until(func() -> bool: return _world.actor(friend).get("dir", Vector2.ZERO) == Vector2.ZERO, "o amigo parou")
 		_check(Time.get_ticks_msec() - start < FROZEN_MS - 700, "o amigo seguiu andando com o aparelho fora do jogo")
 		_check(not _combat.player(friend).attacking, "o amigo seguiu atacando com o aparelho fora do jogo")
+	await _until(func() -> bool: return _network.friend() == "", "o amigo caiu")
+	_check(_world.player_ids().size() == 1, "quem caiu ficou parado no mundo")
+	await _until(func() -> bool: return _network.friend() == friend and _world.player_ids().size() == 2, "o amigo voltou")
 	await _until(func() -> bool: return _network.friend() == "", "o amigo saiu")
 
 
@@ -489,3 +492,31 @@ func _play_fundo_amigo() -> void:
 		_check(_network.state == _network.State.ONLINE, "caiu da sala")
 		await _wait(0.6)
 	_check(_world.player_ids().size() == 2, "personagem repetido ou perdido")
+	await _reconnect()
+
+
+## A conexão cai de verdade: a tela oferece voltar, e o mesmo personagem volta ao mundo.
+func _reconnect() -> void:
+	var pid := GameSession.local_player_id
+	var before: Dictionary = ModuleRegistry.get_module("character").sheet(pid).duplicate(true)
+	_network._peer.close()
+	await _soon(func() -> bool: return _network.state == _network.State.OFF, "queda percebida")
+	await _settled("de volta à abertura")
+	var retry: Array = _scene().find_children("*", "Button", true, false).filter(func(b: Button) -> bool:
+		return b.text == "Tentar reconectar" and not b.is_queued_for_deletion())
+	_check(retry.size() == 1, "sem Tentar reconectar depois da queda")
+	if retry.is_empty():
+		return
+	await _wait(1.0)
+	retry[0].pressed.emit()
+	await _settled("reconectando")
+	_check(_network.state == _network.State.ONLINE, "não reconectou: " + _network.message)
+	_check(_scene().lobby, "não voltou ao salão")
+	await _until(func() -> bool: return _world.map != null, "o mundo chegou de novo")
+	_go_through_portal()
+	await _settled("de volta ao mundo")
+	var after: Dictionary = ModuleRegistry.get_module("character").sheet(pid)
+	for key: String in ["identity", "progression", "inventory"]:
+		_check(after.get(key) == before.get(key), "%s mudou na volta" % key)
+	_check(_world.player_ids().size() == 2 and _world.player_ids().count(pid) == 1, "personagem repetido na volta: %s" % [_world.player_ids()])
+	await _wait(1.0)

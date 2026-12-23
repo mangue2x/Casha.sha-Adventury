@@ -186,7 +186,7 @@ func test_menu_pages_return_to_the_menu() -> void:
 	scene.open_menu()
 	var menu: GameMenu = scene.menu
 	for id: String in ExitRules.pages(_facts("vila")):
-		if id in ["continuar", "salvar"]:
+		if id in ["continuar", "salvar", "preso"]:  # agem na hora, sem abrir tela
 			continue
 		menu.open(id)
 		var page := menu.page

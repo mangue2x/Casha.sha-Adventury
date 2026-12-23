@@ -57,6 +57,10 @@ var _state_wait := 0.0
 var _sheet_wait := 0.0
 
 
+## A partida do amigo caiu sem ninguém pedir para sair. A abertura oferece voltar.
+var dropped := false
+
+
 func _init() -> void:
 	id = "network"
 	agent = 2
@@ -109,8 +113,9 @@ func join(address: String) -> Error:
 
 
 ## Encerra a sala ou a conexão e volta ao jogo de um jogador.
-func close(reason := "") -> void:
+func close(reason := "", lost := false) -> void:
 	message = reason
+	dropped = lost
 	if state == State.OFF:
 		return
 	var was_client := state in [State.CONNECTING, State.ONLINE]
@@ -242,7 +247,10 @@ func poll(delta: float) -> void:
 	elif _peer != null:
 		_wait += delta
 		if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
-			close("A conexão com o anfitrião caiu." if state == State.ONLINE else "Nenhuma sala respondeu nesse endereço.")
+			if state == State.ONLINE:
+				close("Conexão com a partida interrompida.", true)
+			else:
+				close("Nenhuma sala respondeu nesse endereço.")
 		elif state == State.CONNECTING and _wait > CONNECT_TIMEOUT:
 			close("Nenhuma sala respondeu nesse endereço.")
 

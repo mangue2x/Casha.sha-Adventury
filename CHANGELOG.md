@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.255.0 — Voltar para a partida e "Estou preso"
+
+- Se a conexão da dupla cair, aparece "Conexão com a partida interrompida.", com Tentar reconectar e Voltar ao menu. Quem volta entra com o mesmo personagem, e o anfitrião manda o mundo inteiro outra vez. Se a tentativa falhar, dá para tentar de novo.
+- Menu, Estou preso: na vila, leva para a entrada; fora dela, para o chão livre mais próximo. Não tira ninguém de uma sala trancada, não serve a quem caiu em combate e tem espera de 10 segundos. Em dupla, quem decide é o anfitrião.
+- `world.unstick` é um pedido novo. `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `test_dungeon.gd` e `test_abertura.gd` ganharam um caso cada. `tests/segundo_plano.tscn`, com dois jogos, derruba a conexão, reconecta e confere ficha e personagens.
+- Limitações: falta conferir em celular e com dois aparelhos. Dentro das casas o menu não abre, então Estou preso só vale do lado de fora.
+
 ## v0.254.0 — Conversas e avisos
 
 - As falas aparecem letra por letra. O primeiro toque completa o texto, e só o segundo escolhe a resposta. Fala já lida na mesma sessão aparece inteira.

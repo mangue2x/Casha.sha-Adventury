@@ -140,6 +140,9 @@ func open(id: String) -> void:
 		"salvar":
 			save_progress()
 			return
+		"preso":
+			unstick()
+			return
 		"ficha":
 			panel = SheetPanel.new()
 		"inventario":
@@ -158,6 +161,22 @@ func open(id: String) -> void:
 			panel = SettingsPanel.new()
 	panel.connect("closed", _back)
 	_show(panel)
+
+
+const STUCK := {"down": "Espere alguém levantar você.", "cooldown": "Espere um pouco para usar de novo.",
+	"no_room": "Não achei um lugar livre por perto."}
+
+
+## Pede ao anfitrião um lugar livre e volta ao jogo.
+func unstick() -> void:
+	GameSession.request("world.unstick", {}, func(r: Dictionary) -> void:
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+		if r.ok:
+			close()
+			EventBus.toast_requested.emit("Pronto, você está em um lugar livre.")
+		else:
+			_note.text = STUCK.get(r.error, "Agora não dá."))
 
 
 ## Grava na hora e continua no menu. Na sala do amigo, quem grava é o anfitrião.

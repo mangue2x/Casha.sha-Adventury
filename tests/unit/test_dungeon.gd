@@ -466,3 +466,39 @@ func test_objects_stop_the_player() -> void:
 		check(a.position.y > middle.y, "atravessou %s" % cell)
 		check(world.near_feature_cell(pid) == cell or world.near_exit(pid) != "", "botão longe de %s" % cell)
 	_leave()
+
+
+## "Estou preso" solta de dentro da parede, mas não tira de sala trancada, não
+## serve a quem caiu e tem espera.
+func test_unstick_frees_without_shortcuts() -> void:
+	var pid := _enter()
+	var world := _mod("world")
+	check(_send(pid, "world.unstick").ok, "não soltou na vila")
+	check(VillageMap.cell_of(world.actor(pid).position).distance_to(world.map.spawn) < 3.0, "na vila, longe da entrada")
+	world.travel_to("masmorra")
+	_run(0.05)
+	world.actor(pid).unstick_at = 0
+	var map: DungeonMap = world.map
+	var room := _room("combate")
+	map.close_room(room)
+	var a: Dictionary = world.actor(pid)
+	a.position = VillageMap.center_of(room.rect.get_center())
+	check(_send(pid, "world.unstick").ok, "não soltou na sala trancada")
+	check(room.rect.has_point(VillageMap.cell_of(a.position)) and world._fits(a.position), "saiu da sala trancada: %s" % a.position)
+	check_eq(_send(pid, "world.unstick").get("error"), "cooldown")
+	a.unstick_at = 0
+	map.open_room(room)
+	var wall := Vector2.INF
+	for y in range(room.rect.position.y - 2, room.rect.end.y + 2):
+		var cell := Vector2i(room.rect.position.x - 1, y)
+		if not map.is_free(cell):
+			wall = VillageMap.center_of(cell)
+	check(wall.is_finite(), "sala sem parede")
+	a.position = wall
+	check(_send(pid, "world.unstick").ok and world._fits(a.position), "continuou na parede")
+	check(a.position.distance_to(wall) < 64.0, "foi longe demais: %s" % a.position.distance_to(wall))
+	a.unstick_at = 0
+	a.frozen = true
+	check_eq(_send(pid, "world.unstick").get("error"), "down")
+	a.frozen = false
+	_leave()

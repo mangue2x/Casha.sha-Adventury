@@ -374,7 +374,7 @@ func load_failed() -> void:
 	elif load_valid() and GameSession.is_authority():
 		_build_stage()
 	elif load_valid():
-		_network.close("O anfitrião não respondeu.")
+		_network.close("O anfitrião não respondeu.", true)
 		return_to_lobby()
 	elif _world.map == null:
 		return_to_lobby()
