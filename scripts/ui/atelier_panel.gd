@@ -68,6 +68,8 @@ func refresh() -> void:
 	MenuKit.button("Cancelar", Rect2(8, 318, 116, 36), close, _page).name = "Cancelar"
 	_undo_button = MenuKit.button("Desfazer", Rect2(128, 318, 116, 36), undo, _page)
 	MenuKit.button("Fantasia", Rect2(248, 318, 116, 36), take_off, _page).name = "Fantasia"
+	if sends:  # no ritual ainda não há ficha para guardar a escolha
+		MenuKit.button("Amigos", Rect2(368, 318, 116, 36), open_friends, _page).name = "Amigos"
 	MenuKit.button("Confirmar", Rect2(492, 318, 140, 36), confirm, _page).name = "Confirmar"
 	show_category(category)
 	_dress()
@@ -341,10 +343,19 @@ func open_shelf() -> void:
 		_saved = look.duplicate()
 		_name.text = profile.nome
 		say("Perfil na prévia. Confirme para vestir."))
-	shelf.closed.connect(func() -> void:
+	_cover(shelf)
+
+
+func open_friends() -> void:
+	_page.hide()
+	_cover(AtelierFriends.new())
+
+
+func _cover(page: PagePanel) -> void:
+	page.closed.connect(func() -> void:
 		_page.show()
 		_refocus())
-	add_child(shelf)
+	add_child(page)
 
 
 func _unhandled_input(event: InputEvent) -> void:

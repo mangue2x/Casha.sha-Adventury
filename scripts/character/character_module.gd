@@ -23,6 +23,7 @@ func setup() -> void:
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
 	GameSession.register_handler("character.set_look", _on_set_look)
 	GameSession.register_handler("character.set_casual", _on_set_casual)
+	GameSession.register_handler("character.dress_friend", _on_dress_friend)
 	GameSession.register_handler("character.evolve", _on_evolve)
 	GameSession.register_handler("character.reset_skills", _on_reset_skills)
 
@@ -347,6 +348,34 @@ func _on_set_casual(intent: Dictionary) -> Dictionary:
 	else:
 		return Intent.fail("bad_look")
 	return Intent.ok({"player_id": pid, "identity": identity.duplicate(true)})
+
+
+## Roupa do Ateliê que um amigo do salão usa, ou {} para o desenho dele. Vale a
+## escolha do anfitrião, que chega ao outro jogador dentro da ficha.
+func friend_look(friend: String) -> Dictionary:
+	var host: String = ModuleRegistry.get_module("network").host_id
+	var looks: Variant = sheet(host if host != "" else GameSession.local_player_id).get("friend_looks")
+	return Casual.worn({"casual": looks.get(friend)}) if looks is Dictionary else {}
+
+
+## Só quem criou a sala. {} devolve o desenho original.
+func _on_dress_friend(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if pid != GameSession.local_player_id:
+		return Intent.fail("not_host")
+	var friend: Variant = intent.payload.get("friend")
+	var look: Variant = intent.payload.get("look")
+	if not (friend is String and DataRegistry.has_def("friends", friend)):
+		return Intent.fail("unknown_friend")
+	if look is Dictionary and look.is_empty():
+		sheet(pid).get("friend_looks", {}).erase(friend)
+	elif Casual.is_look(look):
+		sheet(pid).get_or_add("friend_looks", {})[friend] = (look as Dictionary).duplicate()
+	else:
+		return Intent.fail("bad_look")
+	return Intent.ok({"player_id": pid, "friend": friend})
 
 
 func in_city(player_id: String) -> bool:

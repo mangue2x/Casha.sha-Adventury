@@ -950,6 +950,7 @@ func _process(delta: float) -> void:
 		wing.tick(delta)
 	else:
 		friends.tick(delta, player_pos)
+		_redress_guest()
 	_meet_guest(true)
 	queue_redraw()
 
@@ -960,6 +961,14 @@ func _is_blocked(point: Vector2) -> bool:
 	# Quem já está encostado sempre pode se afastar.
 	return STATIONS.any(func(s: Dictionary) -> bool: return point.distance_to(s.pos) < 20) \
 		or (friends.blocks(point) and not friends.blocks(player_pos))
+
+
+## Quem está na sala trocou de roupa no Ateliê.
+func _redress_guest() -> void:
+	var identity: Dictionary = _character().sheet(guest.get("pid", "")).get("identity", {})
+	if not identity.is_empty() and identity.get("casual") != guest.casual:
+		guest.casual = identity.get("casual")
+		guest.art = CharacterComposer.base_sheet(identity)
 
 
 ## Quem está na sala com o jogador aparece no salão. `arrives`: sai do portal; sem
@@ -975,7 +984,7 @@ func _meet_guest(arrives: bool) -> void:
 	if other == "":
 		return
 	var identity: Dictionary = _character().sheet(other).identity
-	guest = {"pid": other, "art": CharacterComposer.base_sheet(identity), "name": str(identity.name), "since": elapsed if arrives else elapsed - ARRIVE_S}
+	guest = {"pid": other, "art": CharacterComposer.base_sheet(identity), "casual": identity.get("casual"), "name": str(identity.name), "since": elapsed if arrives else elapsed - ARRIVE_S}
 	if arrives:
 		touch_sounds.touch("segredo")
 		if hint != null:

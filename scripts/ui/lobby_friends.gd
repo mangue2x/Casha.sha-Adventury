@@ -13,18 +13,32 @@ const PERSONAL := 26.0     # ninguém chega mais perto do que isto do jogador
 const BODY := 18.0
 const TALK := 36.0
 const GESTURE_CELL := Vector2(24, 20)
+const USE_COLUMN := 6      # quatro quadros de uso, na folha de ações
 const GESTURE_PAD := Vector2(4, 4)
 
 var all: Array = []        # {def, at, goal, state, left, time, facing, walk, gesture, line}
 var _time := 0.0
 var _near := ""
+var _character: GameModule = ModuleRegistry.get_module("character")
 
 
 func _init() -> void:
 	for d in DataRegistry.list_defs("friends"):
 		var home := Vector2(d.at[0], d.at[1])
 		all.append({"def": d, "at": home, "goal": home, "state": "parado", "left": randf_range(1.0, 6.0), "time": randf() * 3.0, "facing": 0,
-			"walk": load(ART % d.id), "gesture": load(ART % (d.id + "_gesto")), "line": 0})
+			"walk": load(ART % d.id), "gesture": load(ART % (d.id + "_gesto")), "line": 0, "look": {}, "moves": null})
+	dress()
+
+
+## Quem ganhou um perfil do Ateliê troca de folha; quem perdeu volta à dele.
+func dress() -> void:
+	for f: Dictionary in all:
+		var look: Dictionary = _character.friend_look(f.def.id)
+		if look == f.look:
+			continue
+		f.look = look
+		f.walk = load(ART % f.def.id) if look.is_empty() else Casual.sheet(look)
+		f.moves = null if look.is_empty() else Casual.sheet(look, true)
 
 
 static func home(f: Dictionary) -> Vector2:
@@ -48,6 +62,7 @@ func near(point: Vector2) -> Dictionary:
 
 func tick(delta: float, player: Vector2) -> void:
 	_time += delta
+	dress()
 	var close := near(player)
 	var id: String = close.def.id if not close.is_empty() else ""
 	if id != _near:
@@ -109,7 +124,10 @@ func draw(on: CanvasItem, player_y: float, front: bool, font: Font) -> void:
 	order.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at.y < b.at.y)
 	for f: Dictionary in order:
 		var corner: Vector2 = (f.at - Vector2(16, 16)).round()
-		if f.state == "gesto":
+		if f.state == "gesto" and f.moves != null:  # o gesto próprio tem a roupa antiga
+			var use := USE_COLUMN + int(f.time / GESTURE_S) % 4
+			on.draw_texture_rect_region(f.moves, Rect2(corner, Vector2(32, 32)), Rect2(use * 16, 0, 16, 16))
+		elif f.state == "gesto":
 			var step := int(f.time / GESTURE_S) % 4
 			on.draw_texture_rect_region(f.gesture, Rect2(corner - GESTURE_PAD * 2.0, GESTURE_CELL * 2.0), Rect2(Vector2(step * GESTURE_CELL.x, 0), GESTURE_CELL))
 		else:

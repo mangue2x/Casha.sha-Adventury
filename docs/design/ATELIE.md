@@ -47,6 +47,13 @@ perfil antigo depois de confirmar.
 `character.set_casual {look}`, e `{}` volta à fantasia. O anfitrião confere tudo e a ficha leva os ids
 ao amigo. Se faltar uma peça, o jogo desenha a aparência anterior e não apaga nada.
 
+## Amigos do salão
+
+O botão Amigos do Ateliê (`scripts/ui/atelier_friends.gd`) veste um amigo de `data/friends.json` com um
+perfil. A cópia das camadas fica em `friend_looks`, na ficha do anfitrião, e chega ao outro jogador com
+ela. Apagar o perfil depois não muda o amigo. Lugar, passeio, colisão e falas não mudam. O gesto próprio
+tem a roupa antiga, então o amigo vestido usa o gesto de usar um item.
+
 ## Limites conhecidos
 
 - De roupa casual, valem o cansaço e a ligação da Hora Extra de quem não tem folha própria, e a esquiva

@@ -195,6 +195,31 @@ func test_panel_saves_and_shelf_brings_back() -> void:
 		panel.free())
 
 
+func test_salon_friends_wear_a_profile_only_when_chosen() -> void:
+	var pid := _hero()
+	var hall := LobbyFriends.new()
+	var original: Array = hall.all.map(func(f: Dictionary) -> Texture2D: return f.walk)
+	check(hall.all.all(func(f: Dictionary) -> bool: return f.look.is_empty()), "alguém já veio trocado")
+	var page := AtelierFriends.new()
+	ModuleRegistry.add_child(page)
+	page.choose("ze")
+	page.dress("ze", _pedro())
+	hall.tick(0.01, Vector2(-500, -500))
+	for i in hall.all.size():
+		check((hall.all[i].walk != original[i]) == (hall.all[i].def.id == "ze"), "folha errada: %s" % hall.all[i].def.id)
+	var again: Dictionary = JSON.parse_string(JSON.stringify(_character().sheet(pid)))
+	check_eq(again.friend_looks, {"ze": _pedro()}, "não sobrevive ao save")
+	for bad: Array in [["ze", {"Camisa": "look_008"}], ["ninguem", _pedro()], [3, _pedro()], ["ze", null]]:
+		check(not GameSession.submit_intent("character.dress_friend", {"friend": bad[0], "look": bad[1]}).ok, "aceitou %s" % str(bad).left(40))
+	page.dress("ze", {})
+	hall.tick(0.01, Vector2(-500, -500))
+	check(hall.all.map(func(f: Dictionary) -> Texture2D: return f.walk) == original, "o desenho original não voltou")
+	_character().sheet(pid)["friend_looks"] = {"ze": {"Camisa": "look_999"}}
+	hall.tick(0.01, Vector2(-500, -500))
+	check(hall.all.map(func(f: Dictionary) -> Texture2D: return f.walk) == original, "peça desconhecida apagou o amigo")
+	page.free()
+
+
 ## Só com as setas, Enter e Voltar, como no teclado e no controle.
 func test_panel_works_without_a_mouse() -> void:
 	var pid := _hero()

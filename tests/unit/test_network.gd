@@ -165,6 +165,8 @@ func test_friend_dresses_through_the_host() -> void:
 	check(_of(packets, "sheet").any(func(p: Dictionary) -> bool: return p.sheet.player_id == pid and Casual.worn(p.sheet.identity) == look),
 		"a roupa não voltou para o amigo")
 	check(not _mod("character").sheet(GameSession.local_player_id).identity.has("casual"), "vestiu o anfitrião")
+	_send(peer, {"t": "intent", "intent": Intent.make("character.dress_friend", pid, 4, {"friend": "ze", "look": look})})
+	check_eq(_of(_receive(peer), "result").map(func(p: Dictionary) -> String: return p.result.get("error", "")), ["not_host"])
 	# A roupa do anfitrião também chega ao amigo.
 	GameSession.submit_intent("character.set_casual", {"look": look})
 	packets = []
