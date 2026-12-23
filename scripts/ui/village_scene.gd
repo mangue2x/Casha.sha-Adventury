@@ -208,6 +208,8 @@ var _sent_run := false
 var _time := 0.0
 var _sent_help := false
 var _offer_note: Label
+var _offer_shown: Array = []  # as opções desenhadas: outra oferta redesenha
+var _purse: CoinPurse
 var _offer_votes: Array[Label] = []
 
 
@@ -1270,6 +1272,9 @@ func _draw_offer() -> void:
 			offer_panel = null
 			_refresh_touch()
 		return
+	if offer_panel != null and _offer_shown != offer.options:
+		offer_panel.queue_free()  # alguém pagou para trocar
+		offer_panel = null
 	if offer_panel == null:
 		_show_offer(offer)
 	var mine: int = offer.votes.get(_pid, -1)
@@ -1287,6 +1292,7 @@ func _draw_offer() -> void:
 
 
 func _show_offer(offer: Dictionary) -> void:
+	_offer_shown = offer.options.duplicate(true)
 	_close_dialogue()
 	_close_map()
 	_close_menu()
@@ -1312,6 +1318,12 @@ func _show_offer(offer: Dictionary) -> void:
 			b.grab_focus()
 	_offer_note = _label("", column)
 	_offer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if offer.has("swap"):
+		var price := int(offer.swap)
+		var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+		var other := _menu_button("Trocar os três por %d moedas (você tem %d)" % [price, coins], column, swap_offer.bind(price))
+		other.name = "Trocar"
+		other.disabled = coins < price
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -1342,6 +1354,12 @@ func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> But
 		if child is Label:
 			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return b
+
+
+func swap_offer(price: int) -> void:
+	GameSession.request("combat.swap_offer", {"price": price})
+	if GameSession.mode == GameSession.Mode.SOLO:
+		_draw_offer()
 
 
 func choose_blessing(option: int) -> void:
@@ -2361,6 +2379,8 @@ func _build_hud() -> void:
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
 	_xp_bar = _bar("xp", corner + Vector2(0, 84))
+	_purse = CoinPurse.create(corner + Vector2(100, 80))
+	_hud.add_child(_purse)
 	_boss_bar = BossBar.new()
 	_hud.add_child(_boss_bar)
 	_hud.add_child(_boss_speech)

@@ -18,6 +18,7 @@ func _init(forge: GameModule) -> void:
 
 func setup() -> void:
 	GameSession.register_handler("forge.repair", _on_repair)
+	GameSession.register_handler("forge.boost", _on_boost)
 	GameSession.register_handler("forge.sell", _on_sell)
 	GameSession.register_handler("forge.dismantle", _on_dismantle)
 	GameSession.register_handler("forge.store", _on_store)
@@ -74,6 +75,67 @@ static func repair_cost(w: Dictionary) -> int:
 		return 0
 	var missing := float(w.max_durability) - float(w.durability)
 	return ceili(missing * float(DataRegistry.get_def("forge_rarities", w.rarity).repair))
+
+
+# --- Reforço: moedas e metal por mais dano, em qualquer arma menos as permanentes
+
+
+## Um passo por nível: {coins, materials}.
+static func boosts() -> Array:
+	return _rules().boosts
+
+
+static func plus_of(w: Dictionary) -> int:
+	return clampi(int(w.get("plus", 0)), 0, boosts().size())
+
+
+static func can_boost(w: Dictionary) -> bool:
+	return not DataRegistry.get_def("weapons", w.def_id).get("permanent", false)
+
+
+## O próximo passo, ou {} no máximo.
+static func next_boost(w: Dictionary) -> Dictionary:
+	return {} if plus_of(w) >= boosts().size() else boosts()[plus_of(w)]
+
+
+static func boost_pct(plus: int) -> int:
+	return plus * int(_rules().boost_pct)
+
+
+static func boost_mult(w: Dictionary) -> float:
+	return 1.0 + boost_pct(plus_of(w)) / 100.0
+
+
+## " +2" no nome da arma reforçada.
+static func mark(w: Dictionary) -> String:
+	return " +%d" % plus_of(w) if plus_of(w) > 0 else ""
+
+
+## `plus` é o reforço que o jogador viu: dois toques não compram dois.
+func _on_boost(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var err: String = _forge._counter_error(pid)
+	if err != "":
+		return Intent.fail(err)
+	var w := exact(_forge.weapons(pid), intent.payload.get("weapon"))
+	if w.is_empty():
+		return Intent.fail("not_owned")
+	if not can_boost(w):
+		return Intent.fail("permanent")
+	if _forge.fusion.pending(pid).get("weapon", "") == w.instance_id:
+		return Intent.fail("in_forge")
+	var step := next_boost(w)
+	if step.is_empty():
+		return Intent.fail("max_boost")
+	var seen: Variant = intent.payload.get("plus")
+	if typeof(seen) not in [TYPE_INT, TYPE_FLOAT] or int(seen) != plus_of(w):
+		return Intent.fail("old_offer")
+	err = _forge._pay(pid, step.materials, int(step.coins))
+	if err != "":
+		return Intent.fail(err)
+	w["plus"] = plus_of(w) + 1
+	EventBus.forge_used.emit(pid)
+	return Intent.ok({"player_id": pid, "weapon": w.duplicate(true), "coins": int(step.coins)})
 
 
 # --- Valor

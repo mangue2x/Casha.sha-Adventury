@@ -168,7 +168,8 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Os móveis vieram das artes do pacote de interiores, recortados e reduzidos. Paredes, pisos e peças pequenas saem de `python tools/sprites/gen_interiores.py`.
 - Conferir no jogo: `res://tests/interiores.tscn`, com `--pasta` para as fotos e `--servicos` para abrir cada tela.
 - Igarasselva (v0.102.0): terminal, refúgio da Jurema, feira e Arcade com a Sala 01. A feira só vende o que a mata dá (`sells_only`). Os pets aparecem nas peças com `pet`, e o 01 do emblema segue a missão em `glow`.
-- Provisórios, para decidir: preços da mercearia, pedidos do quadro de encomendas e o limite de 999 por pilha no baú.
+- Ofertas do mercado: três materiais raros por vez, um de cada, pelo triplo do preço de venda. Mudam a cada expedição vencida, e os de nota S nunca aparecem.
+- Provisórios, para decidir: preços da mercearia, preço das ofertas, pedidos do quadro de encomendas e o limite de 999 por pilha no baú.
 
 ## 11. Trilha da mata, masmorra e Mago
 

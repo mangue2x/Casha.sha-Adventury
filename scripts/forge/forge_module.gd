@@ -281,8 +281,11 @@ func stats(w: Dictionary) -> Dictionary:
 	var def := DataRegistry.get_def("weapons", w.def_id)
 	var honor := Trophies.look_of(w)
 	if not w.get("fused", false):
-		return def if honor.is_empty() else def.merged({"look": honor}, true)
-	var own := {"instance_id": w.instance_id, "name": w.name, "damage": float(w.damage), "fused": true, "skills": w.skills,
+		var plain := {} if honor.is_empty() else {"look": honor}
+		if SmithTrade.plus_of(w) > 0:
+			plain.merge({"name": def.name + SmithTrade.mark(w), "damage": float(def.damage) * SmithTrade.boost_mult(w)})
+		return def if plain.is_empty() else def.merged(plain, true)
+	var own := {"instance_id": w.instance_id, "name": w.name + SmithTrade.mark(w), "damage": float(w.damage) * SmithTrade.boost_mult(w), "fused": true, "skills": w.skills,
 		"mastery": int(w.mastery), "look": w.get("look", {}), "rank": w.rank}
 	if not honor.is_empty():
 		own.look = own.look.merged(honor, true)
