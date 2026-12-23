@@ -11,8 +11,13 @@ const BELOW_POTIONS := 66.0  # as poções e a bolsa ficam no alto
 
 var view := MapView.new()
 var caption: Label
+var clock: Label
 
 var _world: GameModule = ModuleRegistry.get_module("world")
+var _sky: GameModule = ModuleRegistry.get_module("sky")
+var _plate := Panel.new()
+var _icon := TextureRect.new()
+var _shown := ""
 
 
 ## Canto superior direito, abaixo das poções e dentro da área segura.
@@ -28,7 +33,37 @@ func _ready() -> void:
 	caption = MapArt.label("", self, Rect2(0, 67, SIZE.x, 20))
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.add_theme_constant_override("line_spacing", 0)
+	_build_clock()
 	refresh(0.0)
+
+
+## Hora e clima, numa plaquinha no canto do mapa.
+func _build_clock() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("1b1424d8")
+	style.corner_radius_bottom_right = 3
+	_plate.add_theme_stylebox_override("panel", style)
+	_plate.position = Vector2(BORDER, BORDER)
+	_plate.size = Vector2(50, 16)
+	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_plate)
+	_icon.position = Vector2(2, 2)
+	_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_plate.add_child(_icon)
+	clock = MapArt.label("", _plate, Rect2(17, 3, 32, 10))
+	clock.add_theme_font_size_override("font_size", 8)
+
+
+## O desenho é o do clima; com céu limpo, à noite, é a lua.
+func _draw_clock() -> void:
+	clock.text = _sky.clock()
+	var art: String = _sky.weather()
+	if art == "sol" and _sky.is_night():
+		art = "lua"
+	if art != _shown:
+		_shown = art
+		_icon.texture = load("res://assets/ui/clima_%s.png" % art)
 
 
 func _process(delta: float) -> void:
@@ -36,6 +71,7 @@ func _process(delta: float) -> void:
 
 
 func refresh(delta: float) -> void:
+	_draw_clock()
 	if view.refresh(delta):
 		var done := MapDiscovery.progress(_world.map, _world.explored)
 		var amount := "Salas %d/%d" % [done.x, done.y] if _world.map is DungeonMap else "Visto %d%%" % floori(100.0 * done.x / done.y)

@@ -15,6 +15,7 @@ const OPTIONS := {
 	"master_volume": [1.0, PERCENT],
 	"music_volume": [0.8, PERCENT],
 	"sfx_volume": [0.8, PERCENT],
+	"ambient_volume": [0.7, PERCENT],
 	"muted": [false, SWITCH],
 	"base_music": [0, [0, 1, 2]],  # ordem das faixas com base em music_tracks.json
 	"particles": [true, SWITCH],
@@ -35,7 +36,7 @@ const OPTIONS := {
 	"damage_numbers": [true, SWITCH],
 	"flashes": [true, SWITCH],
 }
-const BUSES := {"music_volume": "Musica", "sfx_volume": "Efeitos"}
+const BUSES := {"music_volume": "Musica", "sfx_volume": "Efeitos", "ambient_volume": "Ambiente"}
 const SAVE_WAIT := 0.4  # segundos sem mudança antes de gravar
 
 var _values: Dictionary = {}
@@ -121,7 +122,7 @@ func _apply(key: String) -> void:
 		"master_volume", "muted":
 			AudioServer.set_bus_volume_db(0, linear_to_db(_values.master_volume))
 			AudioServer.set_bus_mute(0, _values.muted)
-		"music_volume", "sfx_volume":
+		"music_volume", "sfx_volume", "ambient_volume":
 			AudioServer.set_bus_volume_db(AudioServer.get_bus_index(BUSES[key]), linear_to_db(_values[key]))
 		"fps_limit":
 			Engine.max_fps = _values[key]

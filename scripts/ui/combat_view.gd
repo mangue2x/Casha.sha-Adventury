@@ -71,7 +71,7 @@ func _draw_ground() -> void:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if e.state == _combat.State.DEFEATED or e.hen > 0.0:
+		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e):
 			continue
 		EnemyArt.aura(ground, e, _time)
 		if not e.elite.is_empty():
@@ -79,8 +79,12 @@ func _draw_ground() -> void:
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if e.state == _combat.State.PREPARE and EnemyBase.is_one(e) and e.hen <= 0.0:
+		if EnemyProfiles.is_hidden(e):
+			EnemyArt.disguise(ground, e, _time)
+		elif e.state == _combat.State.PREPARE and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
+			if e.def.behavior == "chefe":
+				EnemyArt.warn_skill(ground, e, _combat.bosses.skill(e, e.attack))
 	GuardianArt.draw_floor(ground, _combat, _time)
 	_draw_loot_glow()
 
@@ -117,6 +121,8 @@ func _draw() -> void:
 			PerkArt.hen(self, e.pos, e.dir.x < 0.0, _time)
 		elif EnemyBase.is_one(e):
 			EnemyArt.over(self, e, _combat.State, _time)
+		if e.state != _combat.State.DEFEATED and e.hen <= 0.0:
+			EnemyArt.mood(self, e, _time)
 		if e.state == _combat.State.PREPARE and e.attack == "pancada":
 			var radius := float(e.def.slam_radius)
 			var filled := 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0)
@@ -231,7 +237,7 @@ func _draw_enemy(e: Dictionary) -> void:
 		_nodes[e.id] = _new_enemy(e)
 	var body: Node2D = _nodes[e.id]
 	var state: int = e.state
-	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0
+	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0 and not EnemyProfiles.is_hidden(e)
 	var struck: float = _time - _struck.get(e.id, -1.0)
 	if _time < _stopped.get(e.id, 0.0):
 		if Settings.value("flashes"):

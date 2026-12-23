@@ -2,6 +2,49 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.230.0 — World Alive, etapa 3: relógio e clima
+
+- O mundo tem hora. Um dia dura 24 minutos reais e começa às 07h30: a luz passa pela manhã, pelo entardecer e pela noite, e lanternas e fogueiras brilham mais no escuro.
+- Cinco climas: sol, nublado, neblina, chuva e tempestade, com raios e trovões. Cada região tem o seu: Igarasselva chove mais, e Ardor quase não chove.
+- A hora e o clima aparecem no canto do minimapa.
+- À noite os pássaros dão lugar aos grilos. Na chuva, os bichos se calam, e dentro de casa ela chega abafada. Três sons novos, calculados por `tools/audio/ambiente.cjs`.
+- Em dupla, os dois veem a mesma hora e o mesmo clima. Reabrir a campanha não troca a chuva.
+- Para outros sistemas: `ModuleRegistry.get_module("sky")`, em `docs/design/RELOGIO_E_CLIMA.md`.
+- `PROTOCOL_VERSION` 82: os dois aparelhos precisam da mesma versão. O formato do save não muda, e campanhas antigas começam às 07h30.
+- Testes: `test_sky.gd` e o passeio `tests/ceu.tscn`.
+- Limitações: os moradores ainda não têm rotina, e nada no combate ou na pesca muda com a hora. Com o minimapa desligado, a hora não aparece. Falta testar em celular e com dois aparelhos.
+
+## v0.211.0 — Eu Vou Contar Pra Minha Mãe
+
+- O domínio da Criança está no jogo. A sala vira um desenho de giz de cera, e a mãe pula no meio dela a cada 2 segundos, soltando bolinhas que ficam no chão e só machucam inimigos.
+- Missão "Vou contar tudo", com o Mestre das Expansões: no nível 10 e com o poder Choro, derrotar três gosmas nos arredores e voltar à praça.
+- Em dupla, a rede leva só o relógio do domínio e quais bolinhas já foram gastas. Cada aparelho calcula o resto.
+- Arte e sala de demonstração do cenário, geradas por `tools/sprites/gen_dominio_crianca.py`.
+- `PROTOCOL_VERSION` 81: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_mother.gd`, e `tests/captura_mae.tscn` tira as fotos.
+- Limitações: dano provisório. Falta testar em celular e com dois aparelhos.
+
+## v0.210.0 — Inimigos com jeito próprio
+
+- Dez perfis de inimigos: covarde, protetor, estrategista, emboscador, curandeiro, berserker, ladrão, mímico, caçador e controlador. O covarde foge com pouca vida, o emboscador chega por trás das caixas, o mímico finge ser uma delas e o ladrão corre com algumas moedas, que voltam quando ele cai.
+- Todo golpe agora mostra no chão o que vai atingir, também o das criaturas comuns e os dos chefes. A forma diz o que fazer: cone, faixa, círculo, tracejado de tiro ou o vulto de quem vai reaparecer. No fim do aviso a borda engrossa e clareia.
+- As criaturas comuns também esperam a vez. Atacam juntas até 2 na Cerveja, 3 no Chicletinho e 4 no Destilado; as outras procuram um lado livre.
+- Quem morde só acerta para a frente: dá para sair do cone. Golpes de um coração ou mais avisam por mais tempo.
+- Justiça: ninguém ataca no primeiro segundo depois que a porta fecha, tiro não nasce mais dentro do jogador, mordida e pancada de chefe não atravessam parede, e quem atira dá a volta na caixa em vez de atirar nela.
+- Os perfis ficam em `data/enemy_profiles.json` e a explicação em `docs/design/INIMIGOS.md`. `tests/captura_perigos.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 80: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.204.0 — World Alive, etapa 2: sons de ambiente
+
+- Cada lugar tem o seu som: pássaros e mata em Ludegreens e Igarasselva, ondas em Piratobas, brasa em Ardor, vento nos lugares abertos, gotas com eco nas masmorras. A tela inicial tem o mar, e o salão, a brasa.
+- A água cresce perto de lagos e rios. Dentro de uma casa, tudo chega baixo e abafado. Na luta e com uma janela aberta, o ambiente abaixa.
+- "Ambiente" em Configurações > Áudio, com volume próprio.
+- Sete sons sem emenda, calculados por `tools/audio/ambiente.cjs`, sem gravação de ninguém. A mistura de cada lugar fica em `data/ambient_places.json`.
+- Testes: `test_ambient.gd`, e `tests/musica.tscn` agora confere o ambiente em cada lugar.
+- Limitações: os sons são iguais de dia e de noite, até o relógio do jogo existir. Falta ouvir em celular.
+- A rede e o formato do save não mudam.
+
 ## v0.203.0 — O Bora Bora de cada região
 
 - Igarasselva ganha o próprio salão, no Bora Bora da trilha: tábua, palha, três janelas abertas para a mata, rede, ventiladores e uma canoa que virou mesa. Ao fundo, a copa pingando.

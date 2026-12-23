@@ -40,6 +40,7 @@ const REQUIRED_FIELDS := {
 	"trophies": ["name", "text", "need"],
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
+	"enemy_profiles": ["name", "text"],
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],
 	"room_rules": ["spikes", "spike_rest", "runes_pct", "rune_every", "modifier_pct", "survival_pct", "subboss_pct"],
 	"elites": ["name", "color", "text", "clash"],
@@ -80,6 +81,10 @@ const REQUIRED_FIELDS := {
 	"music_tracks": ["name", "text", "file", "gain_db", "bpm", "base"],
 	"music_states": ["track", "priority", "fade", "reacts"],
 	"music_rules": [],
+	"weathers": ["name", "tint", "rain", "fog", "thunder"],
+	"climates": ["weights"],
+	"ambients": ["file", "gain_db"],
+	"ambient_places": ["layers"],
 }
 
 var _defs: Dictionary = {}  # categoria -> { id -> Dictionary }

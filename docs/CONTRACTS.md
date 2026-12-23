@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.203.0" | Cada entrega |
+| `GAME_VERSION` | "0.230.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador procedural muda resultado para a mesma seed |
-| `PROTOCOL_VERSION` | 77 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 82 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -50,6 +50,8 @@ Mudança incompatível = incrementar versão + migração + teste.
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
 | passives.json | 03 | Passivas dos personagens |
 | upgrades.json | 03 | Aprimoramentos permanentes (Evoluir Habilidades) |
+| weathers.json, climates.json | 04 | Climas, chance de cada um por região, e as regras do relógio (docs/design/RELOGIO_E_CLIMA.md) |
+| ambients.json, ambient_places.json | 09 | Sons de ambiente e a mistura de cada lugar (docs/AUDIO.md) |
 | music_tracks.json, music_states.json, music_rules.json | 09 | Músicas, situações e intensidade (docs/AUDIO.md) |
 | powers.json | 06 | Poderes de Raça |
 | specs.json | 06 | Especializações |
@@ -151,6 +153,7 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - O cliente se apresenta com `hello` e só depois envia intenções. Versão diferente é recusada.
 - O `player_id` de uma intenção é sempre o da conexão.
 - Telas que usam o resultado de uma ação chamam `GameSession.request(tipo, dados, retorno)`, que funciona nos dois lados.
+- Relógio e clima: o host manda `sky {minutes, weather}` a quem entra, a cada 15 minutos do mundo e quando o clima muda. A campanha guarda `world_changes.sky.minutes`, opcional (docs/design/RELOGIO_E_CLIMA.md).
 - Viagem de ônibus: `transport.board {to}` (na dupla, só o anfitrião) e `transport.answer {id, yes}`. O host manda `trip` com o convite ou a viagem sempre antes da área nova.
 - Passagens e portal 01: `world.access {id}` leva o grupo à entrada das ruínas; recusa com `too_far`, `not_conquered` ou `down`. Na tela, todas passam por `VillageScene._open_access(expedição)`.
 - Igreja: `bell.watch {}` junto da pedra da lagoa anota os pulsos em `sheet.bell.found` (opcional); `bell.touch {plate}` acende uma placa da cripta. A última placa vai no estado de `scenery`. Uma sala com `needs` recusa `scenery.room` com `locked_door`.

@@ -305,6 +305,7 @@ func _play_amigo() -> void:
 		_go_through_portal()
 		await _settled("entrei")
 		_check(not _world.actor(_pid).is_empty(), "sem personagem no mundo")
+		_check(not ModuleRegistry.get_module("sky")._seen.is_empty(), "a hora do anfitrião não chegou")
 		if visit == 0:
 			for area: String in ["arredores", "masmorra", "vila"]:
 				if area == "masmorra":
