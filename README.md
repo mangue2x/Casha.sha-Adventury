@@ -191,7 +191,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.213.0 são 697 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.213.0 são 705 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

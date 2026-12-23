@@ -14,6 +14,16 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Arte provisória dos itens novos, em `tools/sprites/gen_vila.py`. O alquimista não tem estoque limitado, como têm os vendedores do bar.
 - Ainda não foi testado em celular nem em dois aparelhos.
 
+## v0.211.0 — Eu Vou Contar Pra Minha Mãe
+
+- O domínio da Criança está no jogo. A sala vira um desenho de giz de cera, e a mãe pula no meio dela a cada 2 segundos, soltando bolinhas que ficam no chão e só machucam inimigos.
+- Missão "Vou contar tudo", com o Mestre das Expansões: no nível 10 e com o poder Choro, derrotar três gosmas nos arredores e voltar à praça.
+- Em dupla, a rede leva só o relógio do domínio e quais bolinhas já foram gastas. Cada aparelho calcula o resto.
+- Arte e sala de demonstração do cenário, geradas por `tools/sprites/gen_dominio_crianca.py`.
+- `PROTOCOL_VERSION` 81: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_mother.gd`, e `tests/captura_mae.tscn` tira as fotos.
+- Limitações: dano provisório. Falta testar em celular e com dois aparelhos.
+
 ## v0.210.0 — Inimigos com jeito próprio
 
 - Dez perfis de inimigos: covarde, protetor, estrategista, emboscador, curandeiro, berserker, ladrão, mímico, caçador e controlador. O covarde foge com pouca vida, o emboscador chega por trás das caixas, o mímico finge ser uma delas e o ladrão corre com algumas moedas, que voltam quando ele cai.
