@@ -71,6 +71,8 @@ func on_ally(e: Dictionary) -> bool:
 
 func prepare(e: Dictionary, m: Dictionary) -> void:
 	e.attack = m.id
+	if m.kind == "teleporte":
+		e.spot = _blink_spot(e, float(m.jump))  # a silhueta mostra onde ele vai sair
 	_module._set_state(e, _module.State.PREPARE, maxf(MIN_WARNING, float(m.get("windup", e.def.windup))))
 
 
@@ -164,7 +166,7 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 			for i in amount:
 				var angle := 0.0 if amount == 1 else deg_to_rad(float(m.fan)) * (float(i) / (amount - 1) - 0.5)
 				_module.shots.append({"pos": e.pos, "vel": e.dir.rotated(angle) * float(m.speed), "left": float(m.reach),
-					"flown": 0.0, "owner": "", "weapon": {}, "damage": damage, "element": e.def.element, "level": e.level})
+					"hold": _module.shot_hold(e.pos), "flown": 0.0, "owner": "", "weapon": {}, "damage": damage, "element": e.def.element, "level": e.level})
 		"onda":
 			hazards.append(_hazard("onda", e.pos + e.dir * float(m.get("offset", 0)), float(m.radius), 0.0,
 				float(m.radius) / WAVE_SPEED, damage, e))
@@ -185,7 +187,7 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 			_module.events.append({"type": "pulse", "pos": e.pos, "radius": float(m.reach), "element": "natureza"})
 		"teleporte":
 			_module.events.append({"type": "puff", "pos": e.pos})
-			e.pos = _blink_spot(e, float(m.jump))
+			e.pos = e.spot
 			_module.events.append({"type": "puff", "pos": e.pos})
 
 

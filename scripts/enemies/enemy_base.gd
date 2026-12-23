@@ -8,6 +8,7 @@ const BEHAVIOR := "humanoide"
 const ROLES := ["frente", "flanco", "pesado", "guarda", "distancia", "apoio"]
 const RANGED := ["distancia", "apoio"]
 const AI_KEYS := ["reaction", "prefer", "aggression", "dodge_pct", "block_pct", "recover", "coordination"]
+const COMMON := {"coordination": 0.5}   # o que uma criatura comum tem de grupo
 const APPEAR_TIME := 0.66
 
 
@@ -18,11 +19,11 @@ static func is_one(e: Dictionary) -> bool:
 ## Campos que toda criatura carrega para a máquina de estados dos humanoides.
 static func blank() -> Dictionary:
 	return {"span": 0.0, "claim": false, "alarm": -1.0, "wary": 0.0, "seen_at": Vector2.ZERO, "lost": 0.0,
-		"orbit": 1.0, "guard": 0.0, "struck": {}, "swing": 0.0, "side": 1.0, "heal_rest": 0.0}
+		"orbit": 1.0, "guard": 0.0, "struck": {}, "swing": 0.0, "side": 1.0, "heal_rest": 0.0, "spot": Vector2.ZERO}
 
 
 static func ai(e: Dictionary, key: String) -> float:
-	return float(e.def.ai[key])
+	return float(e.def.get("ai", COMMON)[key])
 
 
 static func move(e: Dictionary, id: String) -> Dictionary:
@@ -33,7 +34,7 @@ static func move(e: Dictionary, id: String) -> Dictionary:
 
 
 static func is_ranged(e: Dictionary) -> bool:
-	return e.def.get("role", "") in RANGED
+	return e.def.get("role", "") in RANGED or e.def.behavior == "atirador"
 
 
 ## Problemas na definição, para o self_test do módulo de combate.

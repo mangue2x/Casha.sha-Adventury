@@ -113,6 +113,10 @@ func _position(e: Dictionary, foe: Dictionary, sees: bool, dt: float) -> void:
 		coordinator.release(e)
 		enter(e, _module.State.SUPPORT, SEARCH_TIME)
 		return
+	if not _world().map.has_sight(e.pos, foe.pos):  # atrás de uma caixa: dá a volta
+		coordinator.release(e)
+		_module._walk(e, coordinator.steer(e, e.dir), dt)
+		return
 	var ready: bool = e.cooldown <= 0.0 and sees and e.blind <= 0.0
 	if ready and coordinator.claim(e, foe.id):
 		var chosen := combat.choose(e, foe.distance)
@@ -205,7 +209,7 @@ func _support(e: Dictionary, foe: Dictionary, dt: float) -> void:
 
 func _lose(e: Dictionary) -> void:
 	coordinator.release(e)
-	enter(e, _module.State.INVESTIGATE, SEARCH_TIME)
+	enter(e, _module.State.INVESTIGATE, SEARCH_TIME * (2.0 if e.def.get("profile", "") == "cacador" else 1.0))
 
 
 func _search(e: Dictionary, sees: bool, dt: float) -> void:

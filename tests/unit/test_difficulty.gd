@@ -135,7 +135,7 @@ func test_rooms_and_attackers_grow_with_the_mode() -> void:
 			total += combat.room_amount(4)
 		totals.append(total / 800.0)
 		_near(totals[-1], DungeonDifficulty.of(id).enemy_count, 0.05, id)
-		check_eq(combat.brain.coordinator.limit(), DungeonDifficulty.ORDER.find(id) + 1)
+		check_eq(combat.brain.coordinator.limit(), DungeonDifficulty.ORDER.find(id) + 2)
 		_leave()
 	check(totals[0] < totals[1] and totals[1] < totals[2], "quantidade")
 

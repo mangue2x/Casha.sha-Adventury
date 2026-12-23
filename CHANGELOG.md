@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.210.0 — Inimigos com jeito próprio
+
+- Dez perfis de inimigos: covarde, protetor, estrategista, emboscador, curandeiro, berserker, ladrão, mímico, caçador e controlador. O covarde foge com pouca vida, o emboscador chega por trás das caixas, o mímico finge ser uma delas e o ladrão corre com algumas moedas, que voltam quando ele cai.
+- Todo golpe agora mostra no chão o que vai atingir, também o das criaturas comuns e os dos chefes. A forma diz o que fazer: cone, faixa, círculo, tracejado de tiro ou o vulto de quem vai reaparecer. No fim do aviso a borda engrossa e clareia.
+- As criaturas comuns também esperam a vez. Atacam juntas até 2 na Cerveja, 3 no Chicletinho e 4 no Destilado; as outras procuram um lado livre.
+- Quem morde só acerta para a frente: dá para sair do cone. Golpes de um coração ou mais avisam por mais tempo.
+- Justiça: ninguém ataca no primeiro segundo depois que a porta fecha, tiro não nasce mais dentro do jogador, mordida e pancada de chefe não atravessam parede, e quem atira dá a volta na caixa em vez de atirar nela.
+- Os perfis ficam em `data/enemy_profiles.json` e a explicação em `docs/design/INIMIGOS.md`. `tests/captura_perigos.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 80: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.200.0 — Cada arma com o seu jeito de bater
 
 - Cada tipo de arma tem uma sequência própria de golpes, que recomeça quando se para de bater. A espada termina numa estocada, a adaga atravessa o inimigo, o martelo esmaga em volta, a lança varre, a foice puxa e o cajado termina numa explosão. O dano por segundo de cada arma continua perto do que era.

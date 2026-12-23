@@ -77,3 +77,30 @@ verdade. O pacote não traz animação própria de bloquear, recarregar, sacar o
 guardar a arma: o bloqueio usa os quadros de preparo com o arco do escudo por cima,
 e a recarga, os de recuperação. Os brilhos e fumaças do pacote têm transparência
 parcial, mantida como veio. O contorno foi ajustado para `#1b1424`.
+
+## Perfis (v0.210.0)
+
+`profile`, em `data/enemies.json`, aponta para `data/enemy_profiles.json`. Vale para humanoides e criaturas
+comuns; chefes não têm. O código fica em `scripts/enemies/enemy_profiles.gd`, e `mood` vai pela rede.
+
+| Perfil | O que faz |
+|---|---|
+| Covarde | Com pouca vida, foge por 2,5 s e volta |
+| Protetor | Fica entre o jogador e quem atira, cura ou está ferido |
+| Estrategista | Dá a ordem, e dois aliados atacam em seguida, dentro do limite |
+| Emboscador | Procura uma caixa ou coluna e chega por trás dela |
+| Curandeiro | Cura o mais ferido |
+| Berserker | Na metade da vida, anda e ataca mais rápido; o aviso não encurta |
+| Ladrão | Leva até 15 moedas (no máximo um quinto) e foge; elas voltam quando ele cai ou o mapa muda |
+| Mímico | Tem 35% de chance de começar como caixa; sozinho na sala, se entrega |
+| Caçador | Vai até onde viu o jogador pela última vez |
+| Controlador | Põe no chão uma poça que deixa lento, com 1 s de aviso |
+
+As moedas roubadas nunca saem da ficha: `robbed`, no combate, só impede de gastar. Fechar o jogo não perde nada.
+
+**Vez de atacar.** Criaturas comuns também pedem a vez. O limite por jogador é 2 na Cerveja, 3 no
+Chicletinho e 4 no Destilado, com contas separadas para perto e para longe. Quem espera procura um lado livre.
+
+**Avisos.** Cone: saia da frente. Faixa: saia do caminho. Círculo: saia de perto. Tracejado: tiro. Vulto roxo:
+onde alguém vai aparecer. No último quarto do tempo a borda engrossa e clareia. Nenhum golpe avisa por menos
+de 0,4 s, e os de um coração ou mais avisam por 0,6 s ou mais.

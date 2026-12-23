@@ -19,7 +19,8 @@ func setup() -> void:
 
 
 func coins(player_id: String) -> int:
-	return int(_character().sheet(player_id).get("progression", {}).get("coins", 0))
+	return int(_character().sheet(player_id).get("progression", {}).get("coins", 0)) \
+		- int(ModuleRegistry.get_module("combat").player(player_id).get("robbed", 0))
 
 
 ## Lugar onde o jogador está, na porta. Vazio longe das portas.

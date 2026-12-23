@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "category": "enemy_profiles",
+  "owner_agent": 6,
+  "note": "Jeito de cada inimigo, usado por scripts/enemies/enemy_profiles.gd. seconds: quanto dura; rest: espera até repetir; speed: velocidade enquanto dura; at: parte da vida que dispara. Distâncias em pixels.",
+  "entries": [
+    {"id": "covarde", "name": "Covarde", "text": "Com pouca vida, foge por um instante.", "at": 0.35, "seconds": 2.5, "rest": 9, "speed": 1.2},
+    {"id": "protetor", "name": "Protetor", "text": "Fica entre você e os aliados mais fracos."},
+    {"id": "estrategista", "name": "Estrategista", "text": "Dá a ordem e os aliados atacam em seguida.", "seconds": 0.8, "rest": 7, "radius": 170, "allies": 2},
+    {"id": "emboscador", "name": "Emboscador", "text": "Chega por trás de caixas e colunas.", "seconds": 4, "rest": 5, "near": 80, "speed": 1.2},
+    {"id": "curandeiro", "name": "Curandeiro", "text": "Cura primeiro quem está mais ferido."},
+    {"id": "berserker", "name": "Berserker", "text": "Na metade da vida, anda e ataca mais rápido.", "at": 0.5, "speed": 1.2, "haste": 0.6},
+    {"id": "ladrao", "name": "Ladrão", "text": "Leva algumas moedas e foge. Elas voltam quando ele cai.", "coins": 15, "part": 0.2, "seconds": 6, "rest": 4, "speed": 1.15},
+    {"id": "mimico", "name": "Mímico", "text": "Às vezes finge ser uma caixa.", "chance_pct": 35, "wake": 36},
+    {"id": "cacador", "name": "Caçador", "text": "Vai até onde viu você pela última vez.", "memory": 0.8, "seconds": 6, "rest": 2},
+    {"id": "controlador", "name": "Controlador", "text": "Deixa no chão áreas que atrapalham.", "seconds": 0.5, "rest": 8, "reach": 150, "hazard": "poca", "radius": 26, "delay": 1.0, "lasts": 3.5, "mult": 0.5}
+  ]
+}
