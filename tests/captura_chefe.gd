@@ -36,6 +36,12 @@ func _ready() -> void:
 		await get_tree().create_timer(0.25).timeout
 		await _shot("vida_%d" % int(part * 100))
 		await get_tree().create_timer(0.7).timeout
+	boss.hp = boss.max_hp * 0.8
+	for id: String in ["rita", "malucaca", "mago", "guardiao"]:  # o nome de cada um
+		boss.def = DataRegistry.get_def("enemies", id)
+		get_child(-1)._boss_bar._enemy = ""
+		await get_tree().create_timer(0.1).timeout
+		await _shot("nome_" + id)
 	get_child(-1).toast("Um aviso qualquer no meio da luta.")
 	await get_tree().create_timer(0.2).timeout
 	await _shot("aviso")

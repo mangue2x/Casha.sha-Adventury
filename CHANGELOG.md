@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.258.0 — Escolha de caminhos
+## v0.258.0 — Escolha de caminhos e barra do chefe nova
 
 - Na escada, vocês escolhem como será o andar seguinte:
   - Trilha calma: uma sala de descanso a mais e um tesouro a menos.
@@ -11,6 +11,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Sozinho, escolher já desce. Em grupo, a janela abre para todos e vale o caminho mais votado. No empate, vale o voto do anfitrião.
 - A votação dura até 20 segundos. Quem não responde ou sai do jogo não segura o grupo, e ninguém desce com um aliado caído.
 - Tudo se ajusta em `data/floor_paths.json`.
+- A barra de vida do chefe foi refeita, menor e toda em pixel: caveira de chifres, nome em letra dourada, título ao lado e vida em blocos com moldura de ferro. No último terço da vida, os olhos da caveira acendem e a barra pisca.
 - `PROTOCOL_VERSION` 99: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: `test_paths.gd`.
 - Limitações: falta conferir em celular e com dois aparelhos.
