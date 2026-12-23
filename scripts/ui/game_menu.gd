@@ -18,6 +18,8 @@ var facts: Callable
 var page: Control = null
 ## Uma saída já foi confirmada: nada mais responde.
 var busy := false
+## "Salvar jogo" esperando a resposta de quem grava.
+var saving := false
 
 var _shade := ColorRect.new()
 var _base := Control.new()
@@ -104,6 +106,9 @@ func open(id: String) -> void:
 		"continuar":
 			close()
 			return
+		"salvar":
+			save_progress()
+			return
 		"ficha":
 			panel = SheetPanel.new()
 		"inventario":
@@ -124,6 +129,30 @@ func open(id: String) -> void:
 	_show(panel)
 
 
+## Grava na hora e continua no menu. Na sala do amigo, quem grava é o anfitrião.
+func save_progress() -> void:
+	if saving:
+		return
+	saving = true
+	_patience = ANSWER_TIME
+	_note.text = "Salvando..."
+	_turn += 1
+	ModuleRegistry.get_module("save").save_now(_on_progress.bind(_turn))
+
+
+func _on_progress(ok: bool, turn: int) -> void:
+	if not saving or turn != _turn or is_queued_for_deletion():
+		return
+	saving = false
+	if not ok:
+		_note.text = "Não deu para salvar."
+	elif facts.call().place == "masmorra":
+		_note.text = "Salvo. A volta será pela vila."
+	else:
+		_note.text = "Progresso salvo."
+	_note.add_theme_color_override("font_color", MenuKit.GOLD if ok else Color("ff6b5a"))
+
+
 ## Pergunta antes de uma saída.
 func ask(kind: String) -> void:
 	if busy or page != null:
@@ -135,6 +164,7 @@ func ask(kind: String) -> void:
 
 
 func _go(kind: String, force := false) -> void:
+	saving = false
 	busy = true
 	page = null
 	_window.show()
@@ -161,6 +191,11 @@ func _on_saved(ok: bool, kind: String, turn: int) -> void:
 
 ## Sem resposta do anfitrião, a pessoa não fica presa no menu.
 func _process(delta: float) -> void:
+	if saving:
+		_patience -= delta
+		if _patience <= 0.0:
+			_on_progress(false, _turn)
+		return
 	if not busy or Transitions.busy:
 		return
 	_patience -= delta

@@ -23,7 +23,7 @@ const EXITS := {
 	"salao": [TO_TITLE],
 }
 const LABELS := {
-	"continuar": "Continuar", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
+	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
 	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
 	"configuracoes": "Configurações", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
 	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
@@ -49,7 +49,7 @@ static func facts(place: String, trip := {}) -> Dictionary:
 
 
 static func pages(facts: Dictionary) -> Array[String]:
-	var out: Array[String] = ["continuar", "ficha", "inventario", "armas"]
+	var out: Array[String] = ["continuar", "salvar", "ficha", "inventario", "armas"]
 	if ResourceLoader.exists(SKILLS):
 		out.append("habilidades")
 	out.append("missoes")
@@ -93,7 +93,7 @@ static func icon(id: String) -> Texture2D:
 		TO_TITLE:
 			return load("res://assets/ui/seta_esquerda.png")
 		QUIT:
-			return MenuKit.icon("salvar")
+			return MenuKit.icon("jogo")
 	return MenuKit.icon(id)
 
 
