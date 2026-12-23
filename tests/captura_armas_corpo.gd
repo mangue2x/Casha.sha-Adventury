@@ -1,6 +1,6 @@
 extends Node
 ## Prancha das armas em jogo: uma linha por arma, parada nas quatro direções e durante o golpe. Uso:
-##   godot --path . --rendering-driver opengl3 res://tests/captura_golpes.tscn -- --pasta=/caminho [--armas=espada,lanca]
+##   godot --path . --rendering-driver opengl3 res://tests/captura_armas_corpo.tscn -- --pasta=/caminho [--armas=espada,lanca]
 
 const HALF := Vector2i(120, 110)  # recorte em volta do jogador, em pixels da janela
 const PHASES := [0.0, 0.05, 0.1, 0.17, 0.25, 0.35]

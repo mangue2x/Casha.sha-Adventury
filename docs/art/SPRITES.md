@@ -79,4 +79,4 @@ As armas corpo a corpo ficam em `assets/weapons/golpe`: quadros de 64x64 com a m
 já virada em 24 ângulos de 15 graus, 8 por linha. As que mudam de forma no golpe (sombrinhas, leques,
 chicote, corrente e mangual) têm mais 24 quadros. Desenhos em `tools/sprites/golpe_desenhos.py`,
 gerados por `tools/sprites/gen_golpe.py`, que também faz o ícone delas em `mao`. O movimento e o rastro
-são de `scripts/ui/melee_view.gd`. `res://tests/captura_golpes.tscn` fotografa as armas em jogo.
+são de `scripts/ui/melee_view.gd`. `res://tests/captura_armas_corpo.tscn` fotografa as armas em jogo.
