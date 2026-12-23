@@ -4,6 +4,7 @@ extends Node2D
 ## Só lê o módulo de combate; não decide nada.
 
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
+const GuardianArt := preload("res://scripts/ui/guardian_art.gd")
 const EFFECTS := "res://assets/effects/%s.png"
 ## Elementos sem efeito próprio usam o mais parecido.
 const RARITY_COLORS := {"comum": Color("f4e7c9"), "incomum": Color("8fd66a"), "rara": Color("6fb7ee")}
@@ -69,6 +70,7 @@ func _draw_ground() -> void:
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.PREPARE and EnemyBase.is_one(e) and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
+	GuardianArt.draw_floor(ground, _combat, _time)
 	_draw_loot_glow()
 
 
@@ -110,10 +112,11 @@ func _draw() -> void:
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
 		var beam: bool = e.def.has("beam") and (e.attack == "zero_um" or _combat.bosses.cross(e) > 0)
-		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and e.attack not in ["pancada", "tiros", "pulso"]:
+		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and not e.def.get("guardian", false) and e.attack not in ["pancada", "tiros", "pulso"]:
 			EnemyArt.boss(self, e, _time)
 		if (beam or e.attack == "pulso") and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
 			_draw_binary(e)
+	GuardianArt.draw(self, _combat, _time)
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
 
@@ -228,7 +231,11 @@ func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 		body.flip_h = e.dir.x < 0.0
 	var attacking: bool = e.state == _combat.State.ATTACK
 	var still: bool = e.state in [_combat.State.IDLE, _combat.State.STUNNED, _combat.State.RECOVERY]
-	body.frame = 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+	var frame := 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+	if e.def.get("guardian", false):
+		GuardianArt.pose(body, e, _combat.State, _time, frame)
+	else:
+		body.frame = frame
 
 
 func _new_enemy(e: Dictionary) -> Node2D:
@@ -294,8 +301,9 @@ static func effect_texture(element: String) -> Texture2D:
 func _show_fact(fact: Dictionary) -> void:
 	match fact.type:
 		"hit":
-			_struck[fact.get("id", "")] = _time
-			_effect(effect_texture(fact.element), fact.pos)
+			if not fact.get("burn", false):  # a brasa já mostra a queimadura do domínio
+				_struck[fact.get("id", "")] = _time
+				_effect(effect_texture(fact.element), fact.pos)
 			if fact.crit:
 				_ring(fact.pos + Vector2(0, -8), 18.0, Color("ffcb54"))
 				_bits(fact.pos + Vector2(0, -8), Color("ffe9a8"), 8, 26.0)
@@ -353,6 +361,8 @@ func _show_fact(fact: Dictionary) -> void:
 			_text("!", fact.pos, Color("ffcb54"))
 		"defeat":
 			_effect(load(EFFECTS % "fumaca"), fact.pos)
+			if fact.get("foe", "") == "guardiao":
+				GuardianArt.fall(self, fact.pos)
 		"level":
 			_effect(load(EFFECTS % "brilho_item"), fact.pos)
 			_text("Subiu de nível!", fact.pos + Vector2(0, -10), Color("ffcb54"))

@@ -22,7 +22,7 @@ static func rules() -> Dictionary:
 ## Prepara um andar novo. A masmorra da campanha, sem expedição, fica como está.
 func enter(map: VillageMap) -> void:
 	var dungeon := map as DungeonMap
-	if dungeon == null or dungeon.expedition == "":
+	if dungeon == null or dungeon.expedition == "" or dungeon.definition().get("arena", false):
 		return
 	for room in dungeon.rooms:
 		if room.kind == "tesouro":

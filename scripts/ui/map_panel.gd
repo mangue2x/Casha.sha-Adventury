@@ -131,7 +131,7 @@ func _mission_text() -> String:
 func _refresh_legend(map: VillageMap) -> void:
 	var kinds: Array = (LEGEND_DUNGEON if map is DungeonMap else LEGEND_OPEN).duplicate()
 	if _expedition(map) != null:  # sem atalho: a saída é a escada ou, no último andar, o portal
-		kinds[kinds.find("atalho")] = "portal" if _expedition(map).floor_number == DungeonMap.FLOORS.size() else "escada"
+		kinds[kinds.find("atalho")] = "portal" if _expedition(map).floor_number == int(_expedition(map).definition().floors) else "escada"
 	for kind: String in LEGEND_FUTURE:
 		if view.places.any(func(m: Dictionary) -> bool: return m.kind == kind):
 			kinds.append(kind)

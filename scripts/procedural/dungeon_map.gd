@@ -9,6 +9,7 @@ const GRID := Vector2i(4, 3)
 const BLOCK := Vector2i(16, 13)
 const FLOOR_SIZE := Vector2i(66, 41)  # a grade e a borda
 const BOSS_ROOM := Vector2i(14, 11)
+const ARENA_SIZE := Vector2i(22, 18)
 const CRATE_HITS := 2
 const CRATE_EDGE := 2  # faixa livre junto às paredes e entre dois grupos de caixas
 ## Grupos de caixas por tipo de sala. A do chefe tem poucos, para sobrar arena.
@@ -64,6 +65,9 @@ static func generate_floor(region: String, id: String, number: int, floor_seed: 
 	m.npcs = {}
 	m.expedition = id
 	m.floor_number = number
+	if m.definition().get("arena", false):
+		m._build_arena()
+		return m
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("expedicao|%s|%d|%d|%d" % [id, number, floor_seed, Schema.GENERATOR_VERSION])
 	while not m._plan_floor(rng, FLOORS[number - 1]):
@@ -174,6 +178,26 @@ func _layout(rng: RandomNumberGenerator, amount: int) -> int:
 		rooms[0].kind = "entrada"
 		rooms[boss].last = true
 	return boss
+
+
+## Uma sala só, com o chefe no meio e o grupo entrando por baixo. A saída aparece
+## com a vitória; antes dela, dá para abandonar pelo menu.
+func _build_arena() -> void:
+	size = ARENA_SIZE
+	_add_room({}, Vector2i.ZERO)
+	rooms[0].kind = "chefe"
+	rooms[0].last = true
+	rooms[0].rect = Rect2i(Vector2i(4, 4), BOSS_ROOM)
+	_fill(plaza, rooms[0].rect)
+	for y in size.y:
+		for x in size.x:
+			if not plaza.has(Vector2i(x, y)):
+				blocked[Vector2i(x, y)] = true
+	for cell: Vector2i in [Vector2i(6, 6), Vector2i(15, 6), Vector2i(6, 12), Vector2i(15, 12)]:
+		blocked[cell] = true
+		crates[cell] = CRATE_HITS
+	exits = {}
+	spawn = Vector2i(11, 13)
 
 
 func _plan(rng: RandomNumberGenerator) -> bool:

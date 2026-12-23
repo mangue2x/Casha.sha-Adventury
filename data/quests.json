@@ -562,9 +562,11 @@
       "giver": "mestre_expansoes",
       "min_level": 10,
       "required_power": "robo_lixo",
+      "domain": "mendigo",
       "steps": [
         {
           "id": "latas",
+          "where": "arredores",
           "kind": "derrotar",
           "target": "slime",
           "amount": 3,
@@ -582,6 +584,36 @@
         "reputation": 2
       },
       "memory": "Aprendi Feijão com Farinha com o Mestre das Expansões. Agora três latas lutam por mim."
+    },
+    {
+      "id": "inferno_baiano",
+      "name": "O tesouro lacrado",
+      "type": "secundaria",
+      "giver": "mestre_expansoes",
+      "min_level": 10,
+      "required_power": "hexu",
+      "domain": "taroba",
+      "steps": [
+        {
+          "id": "guardiao",
+          "kind": "derrotar",
+          "target": "guardiao",
+          "arena": "cofre_rachado",
+          "amount": 1,
+          "text": "Ache o pentagrama escondido nos arredores da Vila Inicial e vença o Guardião das Rachaduras."
+        },
+        {
+          "id": "tesouro",
+          "kind": "falar",
+          "text": "Volte ao Mestre das Expansões na praça."
+        }
+      ],
+      "rewards": {
+        "xp": 200,
+        "items": {},
+        "reputation": 2
+      },
+      "memory": "Venci o Guardião das Rachaduras e aprendi Inferno Baiano. O tesouro era o calor."
     }
   ]
 }

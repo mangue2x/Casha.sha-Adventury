@@ -43,8 +43,9 @@ func _map() -> DungeonMap:
 	return _mod("world").map
 
 
+## As ruínas de três andares. A arena de uma sala só é testada em test_inferno.gd.
 func _expeditions() -> Array:
-	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return not d.get("classic", false))
+	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return not d.get("classic", false) and not d.get("arena", false))
 
 
 ## Entra na sala, vence tudo e escolhe a bênção que aparecer. Retorna os tipos.
@@ -303,7 +304,7 @@ func test_data_is_consistent() -> void:
 			check(summon == "" or DataRegistry.has_def("enemies", summon), "%s chama %s" % [enemy, summon])
 		if def.get("classic", false):
 			continue
-		check_eq(int(def.floors), DungeonMap.FLOORS.size(), def.id)
+		check_eq(int(def.floors), 1 if def.get("arena", false) else DungeonMap.FLOORS.size(), def.id)
 		for piece: String in ["piso", "parede_topo", "parede_topo_2", "parede_frente", "parede_frente_2", "porta_fechada", "luz", "objetos"]:
 			check(ResourceLoader.exists(ExpeditionArt.FOLDER % [def.art, piece]), "%s sem %s" % [def.id, piece])
 

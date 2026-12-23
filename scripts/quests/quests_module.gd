@@ -7,6 +7,7 @@ extends GameModule
 ## guardam o que já foi feito em `seen` (nomes) ou `count` (quantidade).
 
 const MAX_REPUTATION := 100
+const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
 
@@ -24,6 +25,7 @@ func setup() -> void:
 	GameSession.register_handler("quests.talk", _on_talk)
 	GameSession.register_handler("quests.choose", _on_choose)
 	GameSession.register_handler("quests.visit", _on_visit)
+	GameSession.register_handler("quests.portal", _on_portal)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
@@ -87,7 +89,7 @@ func open_quests(player_id: String) -> Array:
 	var started: Array = open.filter(func(q: Dictionary) -> bool: return not current_step(player_id, q.id).is_empty())
 	var out := started + open.filter(func(q: Dictionary) -> bool: return q not in started)
 	for q: Dictionary in out:
-		if q.id == "feijao_farinha" and (started.is_empty() or q in started):
+		if q.has("domain") and (started.is_empty() or q in started):
 			out.erase(q)
 			out.push_front(q)
 			break
@@ -99,8 +101,66 @@ func can_learn(pid: String, quest: Dictionary) -> bool:
 		and _character().power(pid) == quest.required_power
 
 
+## Domínio que o jogador já aprendeu e pode abrir com o poder que tem, ou "".
+func domain_of(pid: String) -> String:
+	for quest in DataRegistry.list_defs("quests"):
+		if quest.has("domain") and is_done(pid, quest.id) and can_learn(pid, quest):
+			return quest.domain
+	return ""
+
+
 func has_domain(pid: String) -> bool:
-	return can_learn(pid, DataRegistry.get_def("quests", "feijao_farinha")) and is_done(pid, "feijao_farinha")
+	return domain_of(pid) != ""
+
+
+## Arena que a etapa atual do jogador abre pelo pentagrama, ou "".
+func arena_of(pid: String) -> String:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(pid, quest_id)
+		if step.has("arena"):
+			return step.arena
+	return ""
+
+
+## Põe o pentagrama no canto mais afastado dos arredores enquanto alguém do
+## grupo precisa dele.
+func _hide_pentagram() -> void:
+	var map: VillageMap = _world().map
+	if not GameSession.is_authority() or not map is WildMap \
+			or not _world().player_ids().any(func(pid: String) -> bool: return arena_of(pid) != "") \
+			or map.features.values().any(func(f: Dictionary) -> bool: return f.kind == "pentagrama"):
+		return
+	var known: Array = map.exits.values() + map.resources.keys() + [map.spawn]
+	var best := Vector2i(-1, -1)
+	var best_distance := 0.0
+	for cell: Vector2i in map.reachable_from(map.spawn):
+		if map.features.has(cell) or not PENTAGRAM_ROOM.all(func(step: Vector2i) -> bool: return map.is_free(cell + step)):
+			continue
+		var distance := INF
+		for other: Vector2i in known:
+			distance = minf(distance, cell.distance_to(other))
+		if distance > best_distance:
+			best_distance = distance
+			best = cell
+	if best.x >= 0:
+		map.features[best] = {"kind": "pentagrama", "used": false}
+
+
+## Pisar no pentagrama leva o grupo inteiro para a arena.
+func _on_portal(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid) or _world().actor(pid).is_empty():
+		return Intent.fail("not_in_world")
+	if _world().player_ids().any(func(other: String) -> bool: return _world().actor(other).frozen):
+		return Intent.fail("ally_down")
+	if _world().near_feature(pid).get("kind", "") != "pentagrama":
+		return Intent.fail("too_far")
+	for other: String in [pid] + Array(_world().player_ids()):
+		if arena_of(other) != "":
+			var arena := arena_of(other)
+			_world().start_expedition(arena)
+			return Intent.ok({"arena": arena})
+	return Intent.fail("quest_required")
 
 
 ## O que fazer agora nesta missão, com a contagem da etapa.
@@ -171,7 +231,7 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 	for pid: String in _world().player_ids():
 		for quest_id in DataRegistry.list_ids("quests"):
 			var step := current_step(pid, quest_id)
-			if quest_id == "feijao_farinha" and (_world().map.area != "arredores" or _world().map is IslandMap):
+			if step.has("where") and (_world().map.area != step.where or _world().map is IslandMap):
 				continue
 			if step.get("kind", "") == "derrotar" and step.target == enemy.type:
 				_add_count(pid, quest_id, step)
@@ -211,6 +271,7 @@ func _add_count(player_id: String, quest_id: String, step: Dictionary) -> void:
 
 
 func _on_region_entered(player_id: String, _region_id: String) -> void:
+	_hide_pentagram()
 	for quest_id in DataRegistry.list_ids("quests"):
 		var step := current_step(player_id, quest_id)
 		if step.get("kind", "") == "chegar" and _world().map != null and step.area == _world().map.area:
@@ -330,7 +391,8 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 		known = known or str(d.id).begins_with(npc.id + "/")
 	_talks[pid] = {"npc": npc.id, "node": npc.start}
 	if npc.id == "mestre_expansoes" and has_domain(pid):
-		_talks[pid].node = "aprendeu"
+		var own := "aprendeu_" + domain_of(pid)
+		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
 	elif known or npc.id == "mestre_expansoes":
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else npc["return"]

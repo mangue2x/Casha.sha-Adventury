@@ -5,6 +5,7 @@ extends AnimatedSprite2D
 
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
+const HEXU_INFERNO := "hexu_inferno"  # a forma do Hexu dentro do Inferno Baiano
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
@@ -53,6 +54,8 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	for d in DataRegistry.list_defs("powers"):
 		if d.has("form"):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
+			if d.id == "hexu":
+				CharacterSpriteBuilder.add_form(view.sprite_frames, HEXU_INFERNO, {"sheet": "res://assets/characters/formas/%s.png" % HEXU_INFERNO})
 		for shape: String in d.get("forms", {}):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, shape, d.forms[shape])
 		if d.has("run"):
@@ -174,11 +177,13 @@ func refresh(time: float) -> void:
 		offset = _form_offset(RacePowers.def(p.after).form)
 	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
-		if RacePowers.form(p).is_empty():
+		if RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.infernal(pid)):  # a forma infernal entra direto
 			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
 		else:
 			offset = _form_offset(shape)
 			var prefix: String = p.shape if p.get("shape", "") != "" else p.power
+			if prefix == "hexu" and _combat.domain.infernal(pid):
+				prefix = HEXU_INFERNO
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif p.get("down", false):
 		offset = SKIN_OFFSET if _is_big(skin) else OFFSET

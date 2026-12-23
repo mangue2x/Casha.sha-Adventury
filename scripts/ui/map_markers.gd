@@ -109,7 +109,7 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 	var map: VillageMap = world.map
 	var area := _quest_area(entry, player_id)
 	var home := str(quest.get("stop", HOME))
-	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"] or entry.quest == "feijao_farinha"
+	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar"] or entry.step.has("where")
 	var here := map.region_id if IslandMap.exists(map.region_id) else HOME
 	# Colher e derrotar bichos comuns também vale perto de casa; o resto é de ônibus.
 	if home != here and (local or here != HOME or area == "masmorra"):
@@ -181,6 +181,8 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return step.area
 	if step.kind == "viajar":  # primeiro as expedições, depois o ônibus
 		return "vila" if _mod("transport").missing(player_id, step.stop).is_empty() else "masmorra"
+	if step.has("arena"):
+		return "arredores"  # o pentagrama fica escondido por lá
 	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":
 		return "masmorra"
 	var map: VillageMap = _mod("world").map

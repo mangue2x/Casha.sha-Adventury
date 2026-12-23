@@ -15,6 +15,19 @@ Especificação de jogo • base 0.98.1 • protótipo isolado
 
 O Mestre fica na célula (26, 21) da praça, e o domínio usa a tecla G. A rede usa protocolo 50, e o save continua 3. As branches de combate, interiores, vila e bebidas precisam ser ajustadas sobre esta versão. Falta levar para os dados da missão qual domínio ela libera e em que área conta.
 
+## Inferno Baiano • v0.164.0
+
+**Missão do Taroba (Hexu, nível 10).** "O tesouro lacrado": achar o pentagrama escondido nos arredores da Vila Inicial, vencer o Guardião das Rachaduras no Cofre Rachado e voltar ao Mestre. O pentagrama leva o grupo inteiro. O marcador da missão mostra só os arredores.
+
+- Queimadura de 2% da vida máxima por segundo nos comuns e 1% nos chefes, até 50% da vida do chefe por domínio. Elites e subchefes seguem a regra dos chefes.
+- Braços prendem por 5 s (provisório). Quem está preso ainda ataca de perto.
+- Demônio: converte um comum ou tira 2% da vida máxima de quem não pode ser convertido. Converter não gera outro demônio.
+- O aliado convertido não leva dano e vira cinzas no fim. Se o dono vence a disputa na defesa, os aliados continuam.
+- Espada do Inferno (provisória): no mínimo 4 de dano, ou 1 a mais que a arma que ela substitui.
+- Guardião das Rachaduras: 160 de vida, chifrada, braços e anel em rodízio (tudo provisório).
+
+`domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre.
+
 ## Da vila ao fim da expedição
 
 Ao alcançar o nível 10, procurar o Mestre das Expansões na vila. Uma missão própria do personagem libera o poder permanentemente. O Personalizável herda o conjunto inteiro do Poder de Raça escolhido. Preservar o ID peludinho ao mudar o nome exibido para Cachorro Ouvido.
@@ -47,7 +60,7 @@ Papel e desenhos de giz de cera animados. Mãe gigante e redonda pula a cada 2 s
 Escritório infernal, computadores em chamas, papéis voando, câmeras e relógios presos às 17h59. Sem patrão gigante. Demissão em Massa executa apenas comuns abaixo de 20% de vida. Carimbo DEMITIDO.
 
 ### Taroba • Inferno Baiano
-“Com esse tesouro, eu invoco o INFERNO!” Obsidiana negra, rachaduras carmesim, correntes, olhos e fogo negro. Imobilizar por 3 s na entrada. Queimadura de 2% por segundo. Espadas a cada 15 s causam 5% e executam comuns abaixo de 20%. Cada morte libera um espírito guiado contra o inimigo mais próximo por 10%. Calcular os três danos sobre a vida máxima dos comuns e a atual de elites e chefes.
+“Com esse tesouro, eu invoco o INFERNO!” Obsidiana negra, rachaduras carmesim, correntes, olhos e fogo negro. As regras em vigor estão em "Inferno Baiano • v0.164.0".
 
 ### Cachorro Ouvido • O Bicho Vai Pegar
 Selva primordial, lua cheia vermelha, olhos, névoa, totens e espíritos. Cinco lobos espectrais. Rugido a cada 8 s provoca fuga por 3 s. Alternar Lobisomem, Gorila e Sapo musculoso a cada 10 s. Os três usam os bônus originais do Lobisomem somados aos do domínio.

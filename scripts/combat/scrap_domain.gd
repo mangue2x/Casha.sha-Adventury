@@ -1,5 +1,8 @@
 extends "res://scripts/combat/territory.gd"
-## Feijão com Farinha. O anfitrião é o único que escolhe alvos e aplica dano.
+## Domínios em jogo: sala, ativação e disputa valem para todos; os efeitos mudam
+## com o personagem. Feijão com Farinha (Mendigo) fica aqui, e Inferno Baiano
+## (Taroba), em inferno.gd. O anfitrião é o único que escolhe alvos e aplica dano.
+const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano"}
 const Effects := preload("res://scripts/combat/territory_effects.gd")
 const ROBOT_PERIOD := 1.2
 const RAIN_PERIOD := 4.0
@@ -8,11 +11,13 @@ var room := Rect2i()
 var bots: Array = []
 var rain: Array = []
 var _next_rain := 0.0
+var inferno: RefCounted
 var _combat: GameModule
 
 
 func _init(combat: GameModule) -> void:
 	_combat = combat
+	inferno = preload("res://scripts/combat/inferno.gd").new(combat)
 	penalty.connect(_penalty)
 	started.connect(_deploy)
 
@@ -26,6 +31,7 @@ func _penalty(pid: String, lost: bool) -> void:
 func clear_effects() -> void:
 	bots.clear()
 	rain.clear()
+	inferno.clear()
 	room = Rect2i()
 
 
@@ -43,6 +49,27 @@ func active(pid: String) -> bool:
 	return pid != "" and owner == pid and left > 0.0
 
 
+## Qual domínio este jogador abre, ou "".
+func kind(pid: String) -> String:
+	return players.get(pid, {}).get("kind", "")
+
+
+## O Inferno Baiano está valendo e é deste jogador.
+func infernal(pid: String) -> bool:
+	return active(pid) and kind(pid) == "taroba"
+
+
+## A Espada do Inferno está na mão. Ela ocupa um dos dois espaços, e trocar de
+## arma passa para o outro.
+func has_sword(pid: String) -> bool:
+	return infernal(pid) and int(_combat.loadout(pid).get("active", -1)) == inferno.slot
+
+
+func defeated(foe: Dictionary, category: String) -> void:
+	if infernal(owner) and room.has_point(VillageMap.cell_of(foe.pos)):
+		inferno.defeated(foe, category)
+
+
 func locked(pid: String) -> bool:
 	return frozen() or float(players.get(pid, {}).get("fatigue", 0)) > 10.0
 
@@ -56,12 +83,14 @@ func bonus(pid: String) -> float:
 func bind_player(pid: String) -> void:
 	if not _combat._map is DungeonMap:
 		return
-	if not ModuleRegistry.get_module("quests").has_domain(pid):
+	var own: String = ModuleRegistry.get_module("quests").domain_of(pid)
+	if own == "":
 		players.erase(pid)
 		return
 	var level := int(_combat._character().sheet(pid).progression.level)
 	register(pid, level, true)
 	players[pid].level = level
+	players[pid].kind = own
 
 
 func _standing(pid: String) -> bool:
@@ -106,6 +135,10 @@ func targets(bounds: Rect2i) -> Array:
 func _deploy(pid: String) -> void:
 	bots.clear()
 	rain.clear()
+	inferno.clear()
+	if kind(pid) == "taroba":
+		inferno.deploy(pid, targets(room))
+		return
 	_next_rain = 2.0
 	var pos: Vector2 = _combat._world().actor(pid).position
 	for i in int(Effects.events("mendigo", 0).robots):
@@ -130,6 +163,9 @@ func simulate(dt: float) -> void:
 		stop()
 		return
 	if frozen():
+		return
+	if kind(owner) == "taroba":
+		inferno.simulate(dt, owner, live)
 		return
 	var level := int(players[owner].level)
 	for i in bots.size():
@@ -164,7 +200,8 @@ func simulate(dt: float) -> void:
 
 func snapshot() -> Dictionary:
 	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
-		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps}.duplicate(true)
+		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps,
+		"inferno": inferno.snapshot()}.duplicate(true)
 
 
 func apply(data: Dictionary) -> void:
@@ -179,3 +216,4 @@ func apply(data: Dictionary) -> void:
 	challenger = data.get("challenger", "")
 	round_id = data.get("round_id", 0)
 	taps = data.get("taps", {})
+	inferno.apply(data.get("inferno", {}))

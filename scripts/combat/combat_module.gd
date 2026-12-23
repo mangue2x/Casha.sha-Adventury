@@ -58,6 +58,7 @@ var challenge := RoomChallenge.new(self)
 var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
+var guardian := preload("res://scripts/combat/guardian.gd").new(self)
 
 
 func _init() -> void:
@@ -125,6 +126,8 @@ func weapon(player_id: String) -> Dictionary:
 	if owned.is_empty():
 		return {}
 	var w: Dictionary = _forge().stats(owned)
+	if domain.has_sword(player_id):
+		w = domain.inferno.sword(w)
 	if w.id == "punhos":
 		w = w.merged(fists.traits(player_id), true)
 	return classes.shape(player_id, w)
@@ -172,6 +175,7 @@ func tick(delta: float) -> void:
 	_impacts.clear()
 	for e: Dictionary in enemies.values():
 		_tick_enemy(e, dt)
+	guardian.tick(dt)
 	_spread_enemies(dt)
 	specs.tick_turrets(dt)
 	skills.tick_zones(dt)
@@ -196,6 +200,7 @@ func _enter_map(map: VillageMap) -> void:
 	specs.reset()
 	skills.reset()
 	tricks.reset()
+	guardian.reset()
 	if onward:
 		domain.stop()
 		_keep_players()
@@ -697,7 +702,7 @@ func _attack(pid: String, target: Dictionary) -> void:
 	if w.kind == "projetil" and not w.has("summon") and perks.extra_shot(pid):
 		shoot(pid, w, pos, dir.rotated(0.12), _weapon_element(pid, w), luck)
 	skills.on_attack(pid, target, pos, dir)
-	var warning := SmithTrade.wear(held(pid))
+	var warning := "" if domain.has_sword(pid) else SmithTrade.wear(held(pid))
 	if warning != "":
 		notice(pos, warning)
 	fists.on_attack(pid, w, pos)
@@ -848,7 +853,8 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	e.target = pid
 	elites.struck(e)
 	push(e, pid, hit.push)
-	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element})
+	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element,
+		"burn": hit.get("burn", false)})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)
@@ -878,11 +884,12 @@ func daze(e: Dictionary, seconds: float) -> void:
 
 func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	_set_state(e, State.DEFEATED, float(_rules().respawn_s))
-	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
+	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": "", "foe": e.type})
 	if e.fades > 0.0:
 		return  # cópias não valem prêmio
 	if e.def.behavior == "chefe":
 		bosses.fell(e)
+	domain.defeated(e, category)
 	_learn_weapon(pid, category, e)
 	specs.on_defeat(pid, e, category)
 	fists.on_defeat(pid, e, category)
@@ -1118,6 +1125,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		State.ATTACK:
 			if e.attack == "zero_um" or (e.def.has("beam") and bosses.cross(e) > 0):
 				_burn(e)
+			elif e.attack == "chifrada":
+				guardian.charge(e, dt)
 			if e.def.behavior == "investida":
 				e.pos = _world().slide(e.pos, e.dir * (0.0 if e.held > 0.0 else float(e.def.dash_speed)) * dt)
 				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, _radius(e)):
@@ -1220,6 +1229,8 @@ func _summon(e: Dictionary, pos: Vector2) -> Dictionary:
 ## Golpe do chefe: perto, a pancada; longe, tiros ou o feixe. Quem tem pulso
 ## chama ajuda de tempos em tempos, desde que a anterior já tenha caído.
 func _boss_choice(e: Dictionary, distance: float) -> String:
+	if e.def.get("guardian", false):
+		return guardian.choice(e)
 	if pulse_ready(e):
 		return "pulso"
 	if distance <= float(e.def.slam_radius) * 0.9:
@@ -1275,6 +1286,9 @@ func _rage(e: Dictionary) -> float:
 
 
 func _boss_attack(e: Dictionary) -> void:
+	if e.def.get("guardian", false):
+		guardian.attack(e)
+		return
 	if e.attack == "zero_um":
 		e.casts += 1
 		e.struck = []
@@ -1359,7 +1373,7 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 		"atirador":
 			_enemy_shot(e, e.dir)
 		"chefe":
-			if e.attack in ["pancada", "tiros", "zero_um", "pulso"]:
+			if e.def.get("guardian", false) or e.attack in ["pancada", "tiros", "zero_um", "pulso"]:
 				_boss_attack(e)
 			else:
 				bosses.perform(e, foe)
@@ -1615,7 +1629,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"domain": domain.snapshot(), "allies": tricks.net_state(),
+		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "allies": tricks.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1643,6 +1657,7 @@ func _in_net_range(pos: Vector2) -> bool:
 
 func net_apply(data: Dictionary) -> void:
 	domain.apply(data.get("domain", {}))
+	guardian.apply(data.guardian)
 	_players.clear()
 	for pid: String in data.players:
 		var p: Array = data.players[pid]
@@ -1698,6 +1713,7 @@ func net_advance(delta: float) -> void:
 		z.left -= delta
 	for h: Dictionary in brain.combat.hazards:
 		h["delay" if h.delay > 0.0 else "left"] -= delta
+	guardian.advance(delta)
 	for e: Dictionary in enemies.values():
 		e.timer -= delta
 		e.pos = _world().net_glide(e.pos, e.net_pos, delta)
@@ -1708,6 +1724,7 @@ func net_advance(delta: float) -> void:
 
 func net_clear() -> void:
 	domain.apply({})
+	guardian.reset()
 	enemies.clear()
 	shots.clear()
 	brain.combat.hazards.clear()

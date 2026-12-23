@@ -30,7 +30,7 @@ func _stamp(layer: Node2D, id: String, pos: Vector2, index: int, side := 16) -> 
 
 
 func refresh(dt: float, world: GameModule) -> void:
-	visible = domain.owner != "" and domain.room.has_area()
+	visible = domain.kind(domain.owner) == "mendigo" and domain.room.has_area()
 	floor_layer.visible = visible
 	if not visible:
 		return

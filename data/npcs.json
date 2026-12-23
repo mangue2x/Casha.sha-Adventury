@@ -1577,12 +1577,18 @@
       "appearance": {"skin":"humano_escuro","hair":"ondulado","hair_color":"preto","cloth":"verde","outfit":"tunica"},
       "start": "ola", "return": "volta",
       "nodes": {
-        "ola": {"text":"Pouca gente escuta o que o ferro velho tem a dizer. Volte no nível 10 com o poder Robô de Lixo.", "options":[{"text":"Até logo.","goto":""}]},
-        "volta": {"text":"Para aprender Feijão com Farinha, volte no nível 10 com o poder Robô de Lixo.", "options":[{"text":"Entendi.","goto":""}]},
+        "ola": {"text":"Todo poder tem uma sala inteira dentro dele. Volte no nível 10 com o Robô de Lixo ou o Hexu, e eu mostro.", "options":[{"text":"Até logo.","goto":""}]},
+        "volta": {"text":"No nível 10, ensino Feijão com Farinha a quem tem o Robô de Lixo e Inferno Baiano a quem tem o Hexu.", "options":[{"text":"Entendi.","goto":""}]},
         "missao_nova": {"text":"Ouvi três latas roncando nos arredores. Derrube três gosmas e volte aqui. Vou te ensinar a dobrar uma sala inteira.", "options":[{"text":"Aceitar a prova.","quest":"aceitar","goto":"aceita"},{"text":"Depois.","goto":""}]},
         "aceita": {"text":"Siga o marcador até o portão da vila. Quando a última gosma cair, volte à praça.", "options":[{"text":"Já vou.","goto":""}]},
         "missao_latas": {"text":"Falta limpar a trilha. As gosmas ficam nos arredores, além do portão.", "options":[{"text":"Vou terminar.","goto":""}]},
         "missao_sucata": {"text":"Escutou as latas? Eram três robôs esperando um dono. Quer aprender Feijão com Farinha?", "options":[{"text":"Liberar a expansão!","quest":"concluir","goto":"aprendeu"}]},
+        "missao_nova_inferno_baiano": {"text":"Sinto cheiro de dendê e de coisa trancada. Há um pentagrama escondido nos arredores. Pise nele, vença o Guardião e volte aqui.", "options":[{"text":"Aceitar a prova.","quest":"aceitar","goto":"aceita_inferno"},{"text":"Depois.","goto":""}]},
+        "aceita_inferno": {"text":"Procure longe da trilha. O Guardião avisa antes de bater: saia da linha, saia das rachaduras e ache a abertura no fogo.", "options":[{"text":"Já vou.","goto":""}]},
+        "missao_guardiao": {"text":"O pentagrama fica nos arredores, no canto por onde ninguém passa. Leve poção: lá dentro não tem ventilador.", "options":[{"text":"Vou procurar.","goto":""}]},
+        "missao_tesouro": {"text":"Voltou inteiro e um pouco tostado. O tesouro do cofre era o próprio calor. Quer aprender Inferno Baiano?", "options":[{"text":"Liberar a expansão!","quest":"concluir","goto":"aprendeu_taroba"}]},
+        "aprendeu_taroba": {"text":"Inferno Baiano liberado! Cause ou receba dano na masmorra. Com 100%, toque em Domínio ou aperte G numa sala em combate.", "options":[{"text":"Como funciona?","goto":"guia_taroba"},{"text":"Bora testar!","goto":""}]},
+        "guia_taroba": {"text":"Braços prendem a sala, tudo queima e você ganha a Espada do Inferno. Quem cai vira demônio, e quem o demônio acerta luta por você. Dura até 60 s.", "options":[{"text":"Entendi.","goto":""}]},
         "aprendeu": {"text":"Feijão com Farinha liberado! Cause ou receba dano na masmorra. Com 100%, toque em Domínio ou aperte G numa sala em combate.", "options":[{"text":"Como funciona?","goto":"guia"},{"text":"Bora testar!","goto":""}]},
         "guia": {"text":"Três robôs lutam com você e chove entulho. Dura até 60 s ou até limpar a sala. Depois vem a fadiga. Guarde uma esquiva!", "options":[{"text":"Entendi.","goto":""}]}
       }

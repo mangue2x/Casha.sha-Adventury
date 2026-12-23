@@ -542,7 +542,7 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 ## Expedições da entrada desta região. As sem o campo region são da Vila Inicial.
 func expeditions_here() -> Array:
 	var own: String = map.region_id if map != null and IslandMap.exists(map.region_id) else ""
-	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own)
+	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own and not d.get("arena", false))
 
 
 ## Começa uma expedição na entrada das ruínas, sempre com uma dificuldade. A

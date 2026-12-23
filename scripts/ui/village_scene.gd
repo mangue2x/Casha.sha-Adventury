@@ -20,6 +20,7 @@ const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://asset
 	"moto": "res://assets/bora_bora/npcs/32/jose_delivery.png",
 	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
+const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
 const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
 	"too_many_effects": "Só dois selos por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
@@ -67,6 +68,7 @@ var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _scrap_view
+var _inferno_view
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
@@ -248,6 +250,9 @@ func finish_stage() -> void:
 	_scrap_view = preload("res://scripts/ui/scrap_view.gd").new()
 	_scrap_view.install(ground, _combat.domain)
 	_stage.add_child(_scrap_view)
+	_inferno_view = preload("res://scripts/ui/inferno_view.gd").new()
+	_inferno_view.install(ground, _objects, _combat)
+	_stage.add_child(_inferno_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
 	_fishing_view = FishingView.new()
@@ -428,6 +433,8 @@ func _process(delta: float) -> void:
 	_fishing_view.refresh(delta)
 	_watch_fishing()
 	_draw_player()
+	_inferno_view.refresh(delta, _world)
+	_inferno_view.pose(_player, _friends)
 	_draw_hud()
 	_watch_deal()
 	if _tour_due != "":
@@ -508,6 +515,10 @@ func interact() -> void:
 			GameSession.request("companions.bond", {}, func(r: Dictionary) -> void:
 				if r.ok:
 					toast("%s agora anda com você!" % DataRegistry.get_def("companions", r.changes.species).name))
+		"pentagrama":
+			GameSession.request("quests.portal", {}, func(r: Dictionary) -> void:
+				if r.get("error", "") == "ally_down":
+					toast("Levante seu amigo antes de entrar."))
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
@@ -1466,6 +1477,8 @@ func _target() -> Dictionary:
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else _exit_label(exit)}
 	match feature.get("kind", ""):
+		"pentagrama":
+			return {"id": "pentagrama", "label": "Pisar no pentagrama"}
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
 		"bau_trancado":
@@ -1569,6 +1582,7 @@ func _draw_features() -> void:
 		var hits := int(dungeon.crates.get(cell, 0)) if dungeon != null else 0
 		_crates[cell].visible = hits > 0
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
+		_crates[cell].texture = _inferno_view.crate_art(cell, CRATE)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
@@ -1577,6 +1591,8 @@ func _draw_features() -> void:
 			match feature.kind:
 				"primordial":
 					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
+				"pentagrama":
+					s.texture = PENTAGRAM
 				"arma":
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
@@ -1587,13 +1603,13 @@ func _draw_features() -> void:
 					s.texture = ExpeditionArt.piece(_expedition(), "parede_secreta")
 				_:
 					s.texture = load(FEATURE_ART[feature.kind])
-			s.hframes = 7 if spirit else 1
+			s.hframes = 7 if spirit else (16 if feature.kind == "pentagrama" else 1)
 			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
 			s.position = VillageMap.center_of(cell)
 			if feature.kind == "rachadura":
 				s.offset = Vector2.ZERO
 				s.position = VillageMap.center_of(feature.wall)
-			_objects.add_child(s)
+			(_view.ground if feature.kind == "pentagrama" else _objects).add_child(s)
 			_features[cell] = s
 			if feature.kind == "moto":
 				_blink_headlight(s)
@@ -1603,6 +1619,10 @@ func _draw_features() -> void:
 		if feature.kind == "primordial":
 			node.frame = int(_time * 6) % 4
 			node.visible = _quests.species_to_bond(_pid) == feature.species
+		elif feature.kind == "pentagrama":  # desenhado no chão, acende quando alguém chega perto
+			node.offset = Vector2.ZERO
+			var close: bool = _world.player_ids().any(func(pid: String) -> bool: return _world.actor(pid).position.distance_to(node.position) < 56.0)
+			node.frame = int(_time * 8) % 8 + (8 if close else 0)
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
 		elif feature.kind == "rachadura":

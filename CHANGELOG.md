@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
+
+- Domínio do Taroba, para quem tem o poder Hexu no nível 10. A sala vira um cofre de obsidiana, e as caixas viram jarros com caveiras, que continuam quebrando.
+- Entrada: braços negros prendem todos os inimigos da sala por 5 s. Prender impede de andar, não de atacar.
+- Queimadura na sala inteira: 2% da vida máxima por segundo nos comuns e 1% nos chefes, até tirar no máximo 50% da vida do chefe por domínio.
+- Cada inimigo que cai solta um demônio guiado. Ele converte um inimigo comum em aliado até o fim do domínio, ou tira 2% da vida máxima de elites, subchefes e chefes. Converter não solta outro demônio.
+- A Espada do Inferno ocupa a arma que estava na mão. Trocar de arma passa para a outra.
+- O Hexu ganha a forma infernal dentro do domínio, com o mesmo corpo e os mesmos bônus.
+- Missão "O tesouro lacrado", com o Mestre das Expansões: um pentagrama escondido nos arredores leva o grupo ao Cofre Rachado, uma sala com o Guardião das Rachaduras. Ele tem três golpes com aviso: chifrada em linha, braços que saem do chão e anel de fogo com abertura.
+- Os dados da missão dizem qual domínio ela libera (`domain`), onde as vitórias contam (`where`) e qual arena ela abre (`arena`).
+- `PROTOCOL_VERSION` 65: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Provisórios: dano e ritmo da espada, dos aliados e do Guardião. Faltam os sons e o teste em celular e em dois aparelhos.
+
 ## v0.163.0 — Junta com as salas maiores e as caixas
 
 - Traz a v0.153.0: masmorras com o dobro da área, caixas que quebram, o combate novo e o Mestre das Expansões.

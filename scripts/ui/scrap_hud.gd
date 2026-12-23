@@ -1,8 +1,11 @@
 extends RefCounted
 
+const SPEECH := "Com esse tesouro,\neu invoco o INFERNO!"  # só o Taroba fala na entrada
+
 var _domain_button: Button
 var _domain_bar: ColorRect
 var _domain_title: Label
+var _title_y := 134.0
 var _combat: GameModule
 var _pid: String
 var _busy: Callable
@@ -59,7 +62,10 @@ func refresh(shown: bool, dungeon: bool, camera: Camera2D) -> void:
 	_domain_title.visible = shown and (d.intro > 0 or d.clash > 0)
 	camera.zoom = Vector2.ONE * (2.0 + (0.18 * sin(d.intro * PI / 2.0) if d.intro > 0 else 0.0))
 	if _domain_title.visible:
-		_domain_title.text = "Feijão com Farinha" if d.clash <= 0 else "Disputa! %d%% / %d%%" % [roundi(d.defender_percent()), 100 - roundi(d.defender_percent())]
+		var own: String = d.kind(d.owner)
+		# A fala fica embaixo do personagem, para não cobrir a espada.
+		_domain_title.position.y = _title_y + (72.0 if own == "taroba" and d.clash <= 0 else 0.0)
+		_domain_title.text = (SPEECH if own == "taroba" else d.NAMES.get(own, "")) if d.clash <= 0 else "Disputa! %d%% / %d%%" % [roundi(d.defender_percent()), 100 - roundi(d.defender_percent())]
 	if not _domain_button.visible:
 		return
 	var tag := Shortcuts.label("domain") + " - " if Shortcuts.visible() else ""
@@ -88,4 +94,5 @@ func refresh(shown: bool, dungeon: bool, camera: Camera2D) -> void:
 
 func layout(view: Vector2, margin: Vector4) -> void:
 	_domain_button.position = Vector2(view.x - margin.z - 274, margin.y + Minimap.BELOW_POTIONS)
-	_domain_title.position = Vector2((view.x - 288) * 0.5, margin.y + 134)
+	_title_y = margin.y + 134
+	_domain_title.position = Vector2((view.x - 288) * 0.5, _title_y)

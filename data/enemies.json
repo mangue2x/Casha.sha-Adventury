@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "enemies",
   "owner_agent": 6,
-  "note": "behavior: perseguidor, atirador, investida, chefe ou humanoide. Humanoides usam role, ai, guard e moves (docs/design/INIMIGOS.md). areas: onde aparece por sorteio (vazio = só em sala própria). Distâncias em pixels, tempos em segundos. hp e damage em meios corações (2 = 1 coração). beam: o golpe em linha reta do Mago (na fúria, rage_beams feixes abertos em rage_deg graus). pulse: a cada every golpes chama summon_count criaturas por portais a side_px dos lados, no máximo max vezes por luta. fx: pasta dos efeitos em assets/masmorras.",
+  "note": "behavior: perseguidor, atirador, investida, chefe ou humanoide. Humanoides usam role, ai, guard e moves (docs/design/INIMIGOS.md). areas: onde aparece por sorteio (vazio = só em sala própria). Distâncias em pixels, tempos em segundos. hp e damage em meios corações (2 = 1 coração). beam: o golpe em linha reta do Mago (na fúria, rage_beams feixes abertos em rage_deg graus). pulse: a cada every golpes chama summon_count criaturas por portais a side_px dos lados, no máximo max vezes por luta. fx: pasta dos efeitos em assets/masmorras. guardian: usa os três golpes de scripts/combat/guardian.gd.",
   "entries": [
     {
       "id": "slime",
@@ -1790,6 +1790,7 @@
         "side_px": 52
       },
       "fx": "masmorra_mago"
-    }
+    },
+    {"id": "guardiao", "name": "Guardião das Rachaduras", "sprite": "guardiao", "behavior": "chefe", "guardian": true, "areas": [], "hp": 160, "damage": 3, "speed": 28, "sight": 300, "reach": 200, "slam_radius": 0, "shot_speed": 0, "fan_shots": 0, "fan_deg": 0, "ring_shots": 0, "windup": 0.9, "cooldown": 1.6, "summon": "", "summon_count": 0, "rage_mult": 0.75, "xp": 320, "element": "fogo", "weakness": "agua", "radius": 15, "push_pct": 0, "stun_pct": 30, "elite": true}
   ]
 }

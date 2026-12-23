@@ -74,6 +74,8 @@ func test_modes_follow_the_request() -> void:
 
 func test_every_dungeon_asks_for_a_difficulty() -> void:
 	for def in DataRegistry.list_defs("expeditions"):
+		if def.get("arena", false):
+			continue  # o pentagrama abre a arena, sem passar pela entrada
 		var pid := _arrive()
 		if def.has("region"):
 			_mod("world").travel_region(def.region)
