@@ -108,7 +108,8 @@ func refresh() -> void:
 	x = 16
 	for id: String in FILTERS:
 		if kinds.has(id) and kinds.size() > 2:
-			_button(FILTERS[id], Rect2(x, 46, 88, 24), show_filter.bind(id), id == filter)
+			# Botão baixo: a letra grande sairia por baixo.
+			_button(FILTERS[id], Rect2(x, 46, 88, 24), show_filter.bind(id), id == filter).add_theme_font_size_override("font_size", 8)
 			x += 90
 	_draw_keeper()
 	var list := all.filter(func(s: Dictionary) -> bool: return filter in ["", s.kind])
