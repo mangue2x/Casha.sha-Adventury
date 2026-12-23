@@ -16,6 +16,14 @@ novos. Serve para parar e retomar em qualquer ponto. Cada fase entra testada ant
 | 7. Longevidade | não começou |
 | 8. Estabilização | não começou |
 
+## Onde parou (2026-12-23)
+
+A fase 3 está pausada a pedido, com as salas maiores prontas nesta branch como v0.220.0, ainda fora da main.
+Os 644 testes de unidade passaram. Falta, antes de subir: `tests/musica.tscn` falha em parte das vezes
+(3 de 11 rodadas) ao chegar nos arredores. O herói nasce ao lado do Bora Bora e a música do bar entra no lugar
+da música do mapa, apesar de `BarMusic._just_arrived`. A causa ainda não foi achada; não se sabe se já
+acontecia antes. Depois vêm objetivos novos, escolha de caminhos e chefes em fases.
+
 ## Auditoria (main em d236cf1, v0.191.0)
 
 | Assunto | O que já existe | O que falta |
