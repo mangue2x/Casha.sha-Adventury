@@ -11,6 +11,13 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Chefes e subchefes falam numa caixa própria: roxa, com dois chifres, caveiras nos cantos e o nome deles. Falam quando aparecem e quando a vida chega a 35%, sem parar a luta. As falas ficam em `data/boss_lines.json`.
 - O protocolo e o formato do save não mudam.
 
+## v0.166.0 — Abertura animada
+
+- O jogo abre numa tela animada (`scenes/menus/carregando.tscn`). O caranguejo da logo sai da imagem parada, pula na água, balança a garra e a lata e pisca, enquanto o sol nasce com o carregamento. No fim, uma onda cobre a tela e o título aparece por baixo.
+- A barra mostra o carregamento real do título, com 3 s no mínimo para a animação. Tocar ou apertar uma tecla passa assim que tudo carregou.
+- A imagem parada do Godot não tem mais tempo mínimo de 0,9 s. Ela continua aparecendo enquanto o motor inicia.
+- `PROTOCOL_VERSION` e o formato do save não mudam. Falta conferir em celular.
+
 ## v0.165.0 — Salvar jogo, botões que respondem e ícones
 
 - "Salvar jogo" no menu, na campanha sozinha e na sala por Wi-Fi. O menu avisa se salvou. Na sala, quem grava é o aparelho do anfitrião, inclusive o personagem do amigo.

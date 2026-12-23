@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --path . res://tests/transicoes.tscn -- --papel=solo
 ##   ... --papel=anfitriao   e, em outro processo com outra pasta de saves,
 ##   ... --papel=amigo       para o cooperativo no mesmo computador
+##   ... --papel=abertura    a tela animada que abre o jogo, até o título
 ##   ... --papel=viagem      o ônibus até Igarasselva, sozinho
 ##   ... --papel=viagem_anfitriao e --papel=viagem_amigo, a mesma viagem em dupla
 ## Com --fotos=/pasta (sem --headless) salva uma imagem de cada tela.
@@ -38,7 +39,8 @@ func _ready() -> void:
 		driver.name = "Roteiro"
 		driver.set_script(get_script())
 		get_tree().root.add_child.call_deferred(driver)
-		get_tree().change_scene_to_file.call_deferred(LoadingJobs.LOBBY)
+		get_tree().change_scene_to_file.call_deferred(
+			ProjectSettings.get_setting("application/run/main_scene") if _role == "abertura" else LoadingJobs.LOBBY)
 		return
 	await _until(func() -> bool: return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY, "abertura")
 	await call("_play_" + _role)
@@ -158,6 +160,16 @@ func _check_area() -> void:
 	for pid: String in _world.player_ids():
 		_check(_world.map.is_free(VillageMap.cell_of(_world.actor(pid).position)), "jogador dentro da parede")
 	_photo("area_%02d" % _count)
+
+
+## O título já é a cena atual enquanto a onda desce por cima dele.
+func _play_abertura() -> void:
+	var over := get_tree().root.get_node_or_null("Carregando")
+	_check(over is OpeningScreen, "o jogo não abriu pela tela animada")
+	_check(over == null or over.progress >= 1.0, "o título entrou antes de carregar")
+	await _until(func() -> bool: return not get_tree().root.has_node("Carregando"), "onda descer")
+	_check(not _scene().lobby and _scene().root.get_child_count() > 0, "o título não apareceu")
+	_photo("titulo")
 
 
 func _play_solo() -> void:

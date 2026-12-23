@@ -12,7 +12,7 @@ Isso executa:
 2. `res://tests/test_runner.tscn` — testes em `tests/unit/test_*.gd`;
 3. `-- --smoke` — a abertura passa para a cena de integração e percorre o caminho completo autoload → módulos → intenção → save → load.
 
-4. `res://tests/transicoes.tscn -- --papel=solo` — percorre as trocas de tela quadro a quadro.
+4. `res://tests/transicoes.tscn -- --papel=solo` (e `--papel=abertura`, da tela animada até o título) — percorre as trocas de tela quadro a quadro.
    `--papel=viagem` faz a ida e a volta de ônibus até Igarasselva.
    `res://tests/saidas.tscn` faz o mesmo com o menu e todas as saídas, com os mesmos papéis.
 
