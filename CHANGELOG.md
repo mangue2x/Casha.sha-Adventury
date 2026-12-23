@@ -14,6 +14,30 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_armor.gd`, e `tests/captura_armaduras.tscn` faz as pranchas e as fotos das telas.
 - Limitações: os outros nove conjuntos ainda não têm como ser obtidos. Faltam fabricar, reforçar, gastar e reparar (etapa 2), as fontes e missões (etapa 3) e os bônus de 2 e 5 peças (etapa 4). Durante as transformações, a Hora Extra e a pose do cálice, a armadura não aparece. Falta testar em celular e com dois aparelhos.
 
+## v0.221.0 — Flash Negro
+
+- Soltar a carga na hora certa, com arma corpo a corpo, dá o Flash Negro: o dobro do dano do golpe carregado, com raios pretos e vermelhos no impacto, som próprio e uma pausa maior.
+- A hora certa vai de 1,05 a 1,3 segundo de carga. O anel do herói fica preto e vermelho enquanto ela dura.
+- A criatura atingida fica 2 segundos com a defesa menor (recebe 30% a mais de dano), mais lenta e sem atacar. O golpe que ela preparava é cortado. Nos chefes vale igual, e o tempo deles sem atacar tem um ajuste à parte (`flash_boss_s`).
+- Ao acertar, o herói recupera metade do Alcoolismo máximo e zera a espera da habilidade da arma, da técnica, do poder de raça e do domínio. A barra do domínio não enche. Acertar várias criaturas não multiplica o prêmio, e errar o golpe não dá nada.
+- Tudo se ajusta em `data/balance.json`, na entrada `golpes` (`flash_*`).
+- Conserto: o número, o som e as faíscas do golpe carregado não apareciam, porque o golpe saía entre dois quadros.
+- `PROTOCOL_VERSION` 91: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_black_flash.gd`, e `tests/captura_flash.tscn` tira os quadros do GIF.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.220.0 — Salas maiores
+
+- As salas das masmorras cresceram em área útil: pequenas 25%, comuns 60%, grandes 90%, elite 100%, subchefe 110% e chefe 140%. O número de inimigos continua o mesmo; o espaço a mais tem colunas, blocos, caixas e chão livre.
+- Vinte e dois formatos: quadrado, comprido, fundo, em L, em T, em cruz, com colunas, com corredores, com blocos e arenas abertas. Ficam em `data/room_shapes.json`.
+- Câmera de masmorra: olha um pouco para a frente do herói e para os inimigos, mostra a sala em vez da parede e se afasta de leve contra subchefes e chefes.
+- Setas na borda mostram inimigos da sala e aliados fora da tela. O desenho muda junto com a cor: aliado tem um quadrado, e caído tem uma cruz.
+- A caixa fica transparente quando alguém passa atrás dela, e o minimapa mostra o formato de cada sala.
+- Vilas, ilhas e arredores não mudam: as masmorras têm a sua própria versão de gerador (`DungeonMap.ROOMS_VERSION`).
+- Quem chega aos arredores bem em cima da porta do Bora Bora volta a ouvir a música do lugar, e não a do bar.
+- `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.214.0 — Inferno Baiano, o julgamento
 
 - O domínio do Taroba foi refeito. A cada 10 segundos cai uma espada em cada inimigo, com um pentagrama e a espada avisando 1 segundo antes. Aos 60 segundos vem a Sentença Final: uma espada colossal que atinge a sala inteira.

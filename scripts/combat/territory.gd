@@ -59,6 +59,12 @@ func activate(pid: String, room_has_enemies: bool) -> bool:
 	return true
 
 
+## Acaba a espera do domínio. A barra continua como estava.
+func end_rest(pid: String) -> void:
+	if players.has(pid):
+		players[pid].cool = 0.0
+
+
 func _start(pid: String) -> void:
 	if owner.is_empty():
 		owner = pid
