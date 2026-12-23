@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.193.0 — Armas corpo a corpo redesenhadas
+
+- As 98 armas corpo a corpo têm desenho novo, uma a uma: espada tem fio e guarda, foice tem cabo comprido, lança tem ponta. Antes, muitas eram um bloco colorido de 14 pixels, e várias dividiam o mesmo desenho em outra cor.
+- A arma fica em pé, na mão do personagem, do lado certo em cada direção, e acompanha o passo. Antes ela saía deitada do meio do corpo.
+- O tamanho acompanha o alcance: um espadão parece um espadão, e a ponta chega perto de onde o golpe acerta.
+- Golpes refeitos, com rastro: corte em arco, estocada, soco com uma mão de cada vez, giro completo e instrumentos que balançam. A direção segue a mira, e o ritmo segue a velocidade da arma.
+- Sombrinhas, guarda-chuva e leques andam fechados e abrem no golpe. Chicote, corrente e mangual esticam.
+- A arma nunca é girada pelo jogo: cada uma vem desenhada em 24 ângulos, e os pixels ficam inteiros.
+- Os ícones dessas armas no menu, na ferraria e no chão são os novos. Cor, cabo, enfeite e efeito da personalização continuam valendo.
+- Dano, alcance, ritmo, rede e save não mudam. `PROTOCOL_VERSION` continua o mesmo.
+- Limitações: armas à distância continuam com a arte anterior. Falta conferir em celular.
+- Onde mexer: `tools/sprites/golpe_desenhos.py` (desenhos), `scripts/ui/melee_view.gd` (movimento) e `move` e `rest` em `data/weapons.json`.
+
 ## v0.191.0 — As músicas do Bora Bora
 
 - Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.

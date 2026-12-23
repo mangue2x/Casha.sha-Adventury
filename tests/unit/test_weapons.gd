@@ -49,13 +49,43 @@ func test_every_category_has_a_name_and_art() -> void:
 	for w in DataRegistry.list_defs("weapons"):
 		check(names.has(w.category), w.id + " sem nome de categoria")
 		check(ResourceLoader.exists("res://assets/weapons/mao/%s.png" % w.sprite), w.id + " sem desenho")
-		if w.get("art", "") == "corpo":
+		if w.kind == "corpo":
+			check_eq(w.get("art", ""), "golpe", w.id + " sem desenho de golpe")
+			var size := (load("res://assets/weapons/golpe/%s.png" % w.sprite) as Texture2D).get_size()
+			check(size in [Vector2(512, 192), Vector2(512, 384)], "%s com folha %s" % [w.id, size])
+			check(w.move in ["corte", "estocada", "soco", "giro", "som"], w.id + " sem movimento")
+			check(WeaponArt.reach(w) >= 6.0 and WeaponArt.reach(w) <= 32.0, "%s com ponta em %s" % [w.id, WeaponArt.reach(w)])
+		elif w.get("art", "") == "corpo":
 			for folder: String in ["corpo", "efeito"]:
 				check_eq((load("res://assets/weapons/%s/%s.png" % [folder, w.sprite]) as Texture2D).get_size(), Vector2(576, 192), w.id)
 		else:
 			check_eq((load("res://assets/weapons/ataque/%s.png" % w.sprite) as Texture2D).get_size(), Vector2(384, 32), w.id)
 		if w.kind == "projetil":
 			check(ResourceLoader.exists("res://assets/weapons/projeteis/%s.png" % w.sprite), w.id + " sem projétil")
+
+
+## O golpe varre o arco em volta da mira, volta ao repouso e espelha à esquerda.
+func test_melee_view_swings_and_rests() -> void:
+	var view := MeleeView.new()
+	var sword := DataRegistry.get_def("weapons", "espada")
+	view.pose(sword, "right", Vector2.RIGHT, 10.0, 0.0)
+	var rest := [view.sprite.frame, view.sprite.position]
+	check_eq(rest[0], 20, "em pé, um pouco para a frente")
+	view.pose(sword, "right", Vector2.RIGHT, 0.0, 0.0)
+	var from := view.sprite.frame
+	view.pose(sword, "right", Vector2.RIGHT, MeleeView.duration(sword) * 0.5, 0.0)
+	check(from > 12 and view.sprite.frame < 12, "não atravessou a mira")
+	view.pose(sword, "right", Vector2.RIGHT, MeleeView.duration(sword), 0.0)
+	check_eq([view.sprite.frame, view.sprite.position], rest, "não voltou")
+	view.pose(sword, "left", Vector2.LEFT, 10.0, 0.0)
+	check(view.sprite.flip_h and view.sprite.position.x == -rest[1].x, "não espelhou")
+	# Quem muda de forma no golpe usa a segunda metade da folha, só durante ele.
+	var whip := DataRegistry.get_def("weapons", "chicote_fios_negros")
+	view.pose(whip, "right", Vector2.RIGHT, 0.05, 0.0)
+	check(view.sprite.frame >= MeleeView.TURNS, "o chicote não esticou")
+	view.pose(whip, "right", Vector2.RIGHT, 10.0, 0.0)
+	check(view.sprite.frame < MeleeView.TURNS, "o chicote ficou esticado")
+	view.free()
 
 
 func test_everyone_starts_with_the_fists() -> void:
