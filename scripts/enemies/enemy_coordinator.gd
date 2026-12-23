@@ -27,7 +27,7 @@ func attackers(pid: String, ranged := false) -> int:
 func claim(e: Dictionary, pid: String) -> bool:
 	if e.claim:
 		return true
-	if attackers(pid, EnemyBase.is_ranged(e)) >= limit():
+	if attackers(pid, EnemyBase.is_ranged(e)) >= limit() or not _combat.director.allows(e):
 		return false
 	e.claim = EnemyBase.is_one(e)
 	return true

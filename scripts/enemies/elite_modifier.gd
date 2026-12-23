@@ -40,7 +40,8 @@ func crown(e: Dictionary, ids: Array, stronger := true) -> void:
 	e.def.elite = true
 	e.elite = ids.duplicate()
 	if stronger:
-		e.max_hp = roundi(e.max_hp * float(rules.elite_hp))
+		var party: int = _module.waves.party() if _module.difficulty().id != "" else 1
+		e.max_hp = roundi(e.max_hp * float(rules.elite_hp) * DungeonScaling.hp("elite", party) / DungeonScaling.hp("enemy", party))
 		e.hp = e.max_hp
 		e.def.damage = float(e.def.damage) * float(rules.elite_damage)
 	for id: String in ids:
@@ -120,8 +121,12 @@ func _shadow_spot(e: Dictionary, jump: float) -> Vector2:
 	var foe: Dictionary = _module._foe_of(e)
 	if foe.is_empty():
 		return e.pos
-	var side: Vector2 = foe.pos.direction_to(e.pos).rotated(_module.rng.randf_range(1.2, 2.4) * (1.0 if _module.rng.randf() < 0.5 else -1.0))
-	return _world().slide(e.pos, (foe.pos + side * 40.0 - e.pos).limit_length(jump))
+	for i in 6:  # uma caixa no caminho pode parar o salto em cima do alvo
+		var side: Vector2 = foe.pos.direction_to(e.pos).rotated(_module.rng.randf_range(1.2, 2.4) * (1.0 if _module.rng.randf() < 0.5 else -1.0))
+		var spot: Vector2 = _world().slide(e.pos, (foe.pos + side * 40.0 - e.pos).limit_length(jump))
+		if spot.distance_to(foe.pos) >= 26.0:
+			return spot
+	return e.pos
 
 
 func _someone_near(pos: Vector2, reach: float) -> bool:

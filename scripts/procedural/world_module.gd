@@ -96,7 +96,7 @@ func travel_to(area: String, mode := "", by_ruins := false) -> void:
 	var region := map.region_id
 	var from_dungeon := map.area == "masmorra"
 	map_seed = randi() if area == "masmorra" else _seed
-	map = _generate(region, area, map_seed)
+	map = _generate(region, area, map_seed, _party())
 	explored = _known_of(region, area)
 	_begin_trip()
 	if area == "arredores" and (from_dungeon or by_ruins):
@@ -142,9 +142,14 @@ func _open_floor(id: String, number: int) -> void:
 	if number > 1:
 		rooms_before = trip().get("rooms", 0)
 	map_seed = floor_seed(expedition_seed, number)
-	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed)
+	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed, _party())
 	explored = 0  # cada andar começa por explorar
 	_arrive()
+
+
+## Tamanho do grupo para as salas. Sem dificuldade, a masmorra é sempre a do solo.
+func _party() -> int:
+	return DungeonScaling.size_of(_actors.size()) if difficulty.current.id != "" else 1
 
 
 func _begin_trip() -> void:
@@ -222,10 +227,10 @@ func _free_point_near(cell: Vector2i) -> Vector2:
 	return VillageMap.center_of(cell)
 
 
-static func _generate(region: String, area: String, from_seed: int) -> VillageMap:
+static func _generate(region: String, area: String, from_seed: int, players := 1) -> VillageMap:
 	match area:
 		"masmorra":
-			return DungeonMap.generate(region, from_seed)
+			return DungeonMap.generate(region, from_seed, players)
 		"arredores":
 			return IslandMap.generate_trail(region, from_seed) if IslandMap.exists(region) else WildMap.generate(region, from_seed)
 	if IslandMap.exists(region):
@@ -701,7 +706,7 @@ func net_area() -> Dictionary:
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"crates": dungeon.crates.duplicate() if dungeon != null else {},
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
-		"rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
+		"party": dungeon.party if dungeon != null else 1, "rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
 
 
 ## Retorna true quando o mapa mudou.
@@ -718,8 +723,8 @@ func apply_area(data: Dictionary) -> bool:
 	var fresh: bool = map == null or map.region_id != data.region or map.area != data.area or map_seed != data.seed
 	if fresh:
 		map_seed = data.seed
-		map = _generate(data.region, data.area, map_seed) if data.expedition == "" \
-			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed)
+		map = _generate(data.region, data.area, map_seed, data.party) if data.expedition == "" \
+			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed, data.party)
 		_actors.clear()
 		_held = true  # até o anfitrião dizer que todos chegaram
 	map.features = data.features

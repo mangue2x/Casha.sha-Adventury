@@ -9,7 +9,7 @@ novos. Serve para parar e retomar em qualquer ponto. Cada fase entra testada ant
 |---|---|
 | 1. Fundação: auditoria e testes de referência | feita na v0.191.0 |
 | 2. Combate | golpes do jogador na v0.200.0; perfis de inimigos e avisos de perigo na v0.210.0 |
-| 3. Masmorras | salas maiores, formatos, câmera e setas na v0.220.0; faltam objetivos, caminhos e chefes em fases |
+| 3. Masmorras | salas maiores, formatos, câmera e setas na v0.220.0; nove objetivos na v0.244.0; faltam caminhos e chefes em fases |
 | 4. Progressão | sinergias entre perks na v0.245.0; faltam insígnias, maestria e diário |
 | 5. Cooperativo | não começou |
 | 6. Celular | não começou |
@@ -22,7 +22,22 @@ A v0.245.0 traz as dez sinergias de perks. Os objetivos das salas, os caminhos e
 A v0.243.0 dá ao Flash Negro o empurrão de um quadrado e o golpe final.
 A v0.221.0 (Flash Negro, pedido do dono do jogo) está pronta na branch, em cima da v0.220.0.
 A primeira entrega da fase 3 (salas maiores, v0.220.0) está pronta e testada na branch, já junta com a v0.214.0.
-Depois vêm objetivos novos, escolha de caminhos e chefes em fases.
+A v0.244.0 traz nove objetivos de sala: caçada, invasão, resgate, defesa do cristal, mecanismos, memória, escuridão, fuga e chão instável.
+Ficam para depois: sala espelho, gravidade, inimigos invisíveis, oficina, desafio opcional, sala cooperativa, enigma e proteger um aliado que anda.
+Em seguida vêm a escolha de caminhos com voto e os chefes em fases.
+
+Para quem continuar os objetivos: as regras estão em `scripts/combat/room_goals.gd`, os números em `data/room_goals.json`, e o sorteio em `scripts/procedural/dungeon_map.gd`.
+Quem abre salas por fora, como testes e roteiros, precisa limpar `room.goal`, porque derrotar todos os inimigos não basta em uma sala com objetivo.
+Não foi testado em celular nem com dois aparelhos.
+
+### Ondas e grupo (v0.252.0)
+
+- Parte 1: ondas, contas por tamanho do grupo, salas maiores, barra de ondas, câmera e sons. Regras em `wave_manager.gd` e `dungeon_scaling.gd`; explicação em `DIFICULDADES.md`.
+- Parte 2: `combat_director.gd` limita os ataques, escolhe alvos e ajusta o ritmo; números em `balance.json`, `diretor`.
+- As criaturas a mais dividem o prêmio (`share`), para as ondas não multiplicarem moedas e materiais. `tests/medir_moedas.tscn` mede.
+- Falta testar em celular e com dois aparelhos.
+- Parte 3: formações próprias de cada masmorra, chefes em dupla e em fases, escolha de caminhos com voto.
+- Parte 4: salas cooperativas, reanimação, perks por andar, prêmios, desempenho, simulação de 1.000 sorteios e relatório final.
 
 ## Auditoria (main em d236cf1, v0.191.0)
 

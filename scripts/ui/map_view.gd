@@ -25,6 +25,7 @@ func setup(area: Vector2, icons := 1.0) -> MapView:
 	size = area
 	icon_scale = icons
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
 	_fit(VillageMap.SIZE)
 	for layer: Control in [_places_layer, _people_layer]:
 		layer.size = area
@@ -105,6 +106,10 @@ func _refresh_places() -> void:
 
 
 func _refresh_people() -> void:
+	var here: Vector2 = _world.actor(player_id).get("position", Vector2.INF)
+	if here.is_finite() and _projection.follow(here, size):
+		queue_redraw()
+		_places_layer.queue_redraw()
 	var now: Array[Dictionary] = []
 	for p in MapMarkers.people(player_id):
 		now.append({"kind": p.kind, "facing": p.facing, "point": _projection.from_world(p.position).round()})

@@ -416,9 +416,9 @@ func near_resource(player_id: String) -> Dictionary:
 
 
 ## Ingrediente deixado por uma criatura, conforme o elemento dela. "" se nada caiu.
-func drop_from(player_id: String, element: String) -> String:
-	if rng.randf() * 100.0 >= float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct \
-			+ _character().trait_of(player_id, "drop_pct"):
+func drop_from(player_id: String, element: String, share := 1.0) -> String:
+	if rng.randf() * 100.0 >= share * (float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct \
+			+ _character().trait_of(player_id, "drop_pct")):
 		return ""
 	potions(player_id)  # garante o kit inicial antes do primeiro item
 	for ingredient in DataRegistry.list_defs("ingredients"):

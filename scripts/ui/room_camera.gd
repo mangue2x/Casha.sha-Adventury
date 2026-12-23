@@ -1,11 +1,13 @@
 class_name RoomCamera
 extends RefCounted
 ## Módulo 09 — câmera das masmorras: olha um pouco para onde o herói vai, mostra
-## mais da sala fechada do que da parede e se afasta de leve nos chefes. Fora da
+## mais da sala fechada do que da parede e se afasta nas salas grandes e nos chefes. Fora da
 ## masmorra, o herói fica no centro, como sempre.
 
 const BASE_ZOOM := 2.0
-const BOSS_ZOOM := 1.8
+const BOSS_ZOOM := 1.7
+## Quanto maior a sala fechada, mais longe a câmera. A de chefe usa BOSS_ZOOM.
+const ROOM_ZOOM := {"pequena": 2.0, "comum": 1.9, "grande": 1.8, "elite": 1.8, "subchefe": 1.8}
 const AHEAD := 16.0          # pixels na direção em que ele olha
 const TO_FOES := 0.18        # parte do caminho até o meio dos inimigos
 const TO_FOES_MAX := 26.0
@@ -24,8 +26,7 @@ func follow(map: DungeonMap, me: Dictionary, enemies: Dictionary, dt: float, scr
 		goal = SIDES.get(me.get("facing", ""), Vector2.ZERO) * AHEAD
 		for room in map.rooms:
 			if room.closed and room.rect.has_point(VillageMap.cell_of(me.position)):
-				if room.kind in ["chefe", "subchefe"]:
-					far = BOSS_ZOOM
+				far = BOSS_ZOOM if room.kind == "chefe" else ROOM_ZOOM.get(DataRegistry.get_def("room_shapes", room.shape).get("group", ""), BASE_ZOOM)
 				goal = _in_room(room, me.position, goal + _to_foes(room, me.position, enemies), screen / far)
 				break
 	var step := 1.0 - exp(-SPEED * dt)

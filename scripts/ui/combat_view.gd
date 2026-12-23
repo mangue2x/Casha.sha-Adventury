@@ -80,6 +80,9 @@ func _draw_ground() -> void:
 			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h, _time)
+	var wave: Dictionary = _combat.waves.view
+	for i in wave.get("spots", []).size():
+		SpawnArt.draw(ground, wave.spots[i], wave.warns[i], (_world.map as DungeonMap).expedition, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if EnemyProfiles.is_hidden(e):
 			EnemyArt.disguise(ground, e, _time)

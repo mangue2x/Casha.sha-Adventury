@@ -54,12 +54,16 @@ func _measure(def: Dictionary, mode: String, level: int, pid: String) -> void:
 					continue
 				world.place(pid, VillageMap.center_of(room.rect.get_center()))
 				combat._start_room(world.map, room, pid)
+				while combat.waves.pending():  # chama todas as ondas da sala
+					for eid: String in room.enemies:
+						combat.enemies[eid].state = combat.State.DEFEATED
+					combat.waves.tick(1.0)
 				for eid: String in room.enemies:
 					var e: Dictionary = combat.enemies[eid]
 					var elite: bool = e.def.get("elite", false)
 					foes += 1
 					coins += float(e.def.xp) * int(e.level) * float(purse.per_xp) * (float(purse.elite_mult) if elite else 1.0) * combat.difficulty().coins
-					ore += float(iron.price) * (2.0 if elite else float(iron.drop_pct) / 100.0)
+					ore += float(iron.price) * (2.0 if elite else float(iron.drop_pct) * float(e.share) / 100.0)
 		prize += float(DungeonRun._rules().prize.B) * float(DungeonRun._rules().coins) * int(def.floors) * combat.difficulty().coins
 		world.travel_to("vila")
 		combat.tick(0.0)

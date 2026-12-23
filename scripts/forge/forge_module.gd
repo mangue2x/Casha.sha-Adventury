@@ -508,13 +508,13 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 		for m in DataRegistry.list_defs("materials"):
 			if not m.available or not m.has("drop_pct") or m.region not in ["", _world().map.region_id]:
 				continue
-			if not elite and rng.randf() * 100.0 >= float(m.drop_pct):
+			if not elite and rng.randf() * 100.0 >= float(m.drop_pct) * float(enemy.share):
 				continue
 			var ore: int = _combat().perks.materials(2 if elite else 1)
 			if _alchemy().add_item(pid, m.id, ore) > 0:
 				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, ore)
 	var drop := WeaponStock.rule(stop_here(), "criatura")
-	if _world().map.area == drop.get("area", "") and rng.randf() * 100.0 < float(drop.pct):
+	if _world().map.area == drop.get("area", "") and rng.randf() * 100.0 < float(drop.pct) * float(enemy.share):
 		var fitting: Array = drop.weapons.filter(func(id: String) -> bool: return _combat().fits_party(id))
 		if not fitting.is_empty():
 			_world().scatter(VillageMap.cell_of(enemy.pos), [{"kind": "arma", "weapon": fitting[rng.randi_range(0, fitting.size() - 1)]}])

@@ -20,6 +20,8 @@ func _enter(mode: String, seed := 5) -> String:
 	_mod("world").enter_village(pid, "ardor", 5)
 	_mod("world").start_expedition("ruinas_fumaca", seed, mode)
 	_combat().rng.seed = seed
+	for room in _mod("world").map.rooms:
+		room.goal = ""  # os objetivos têm testes próprios, em test_room_goals.gd
 	_combat().tick(0.0)
 	return pid
 
@@ -49,7 +51,9 @@ func _hazards(kind: String) -> Array:
 	return _combat().brain.combat.hazards.filter(func(h: Dictionary) -> bool: return h.kind == kind)
 
 
+## Derruba todos e dispensa as ondas que faltam: elas estão em test_waves.gd.
 func _wipe(room: Dictionary) -> void:
+	_combat().waves.stop()
 	for eid: String in room.enemies:
 		_combat()._set_state(_combat().enemies[eid], _combat().State.DEFEATED, 99.0)
 

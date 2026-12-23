@@ -146,12 +146,12 @@ func test_party_size_is_separate_and_capped() -> void:
 	var combat := _mod("combat")
 	var alone: int = _spawn("renato").max_hp
 	combat._players["plr_amigo"] = combat.player(pid)
-	_near(_spawn("renato").max_hp, alone * 1.4, 1.0)
+	_near(_spawn("renato").max_hp, alone * 1.65, 1.0)
 	for i in 9:
 		combat._players["plr_%d" % i] = combat.player(pid)
-	_near(_spawn("renato").max_hp, alone * 2.0, 1.0, "sem teto")
+	_near(_spawn("renato").max_hp, alone * 2.75, 1.0, "sem teto")
 	for i in 40:
-		check(combat.room_amount(4) <= 8, "sala cheia demais")
+		check(combat.room_amount(4) <= DungeonScaling.limit("active_enemies", 4), "sala cheia demais")
 	combat._players = {pid: combat.player(pid)}
 	_leave()
 

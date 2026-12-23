@@ -50,15 +50,20 @@ func _expeditions() -> Array:
 
 ## Entra na sala, vence tudo e escolhe a bênção que aparecer. Retorna os tipos.
 func _win(pid: String, room: Dictionary) -> Array:
+	room.goal = ""  # aqui se testa a expedição; os objetivos estão em test_room_goals.gd
 	_put(pid, room.rect.get_center())
 	_mod("combat").tick(0.0)
 	check(room.closed, "sala %s não fechou" % room.kind)
 	var types: Array = room.enemies.map(func(eid: String) -> String: return _mod("combat").enemies[eid].type)
-	for turn in 3:
+	for turn in 400:  # todas as ondas, com a pausa entre elas
+		if room.cleared:
+			break
 		for eid: String in room.enemies.duplicate():
 			if _mod("combat").enemies[eid].state != _mod("combat").State.DEFEATED:
 				_mod("combat").companion_hit(pid, eid, 1.0e6, "")
-		_mod("combat").tick(0.0)
+				if not _mod("combat").enemies[eid].type in types:
+					types.append(_mod("combat").enemies[eid].type)
+		_mod("combat").tick(0.0 if turn < 3 else 0.1)
 	check(room.cleared, "sala %s não abriu" % room.kind)
 	_mod("combat").tick(0.0)
 	if not _mod("combat").blessings.offer.is_empty():
@@ -276,6 +281,7 @@ func test_scene_shows_the_expedition() -> void:
 	check(_mod("world").map is DungeonMap and scene.dialogue != null, "abandonou sem confirmar")
 	scene._close_dialogue()
 	var room := _last()
+	room.goal = ""  # um objetivo sorteado mudaria a luta desta sala
 	_put(pid, room.rect.position + Vector2i(1, 1))
 	scene._process(0.016)
 	check(scene._gates[room.doors[0]].visible, "porta fechada não aparece")

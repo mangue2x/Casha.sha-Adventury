@@ -129,6 +129,9 @@ var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _ground: Node2D       # chão da expedição, refeito quando uma sala secreta abre
 var _found := 0           # salas abertas no chão desenhado
 var _boss_bar: BossBar
+var _goal_bar := RoomGoalBar.new()
+var _wave_hud := WaveHud.new()
+var _goal_view: RoomGoalView
 var _boss_speech := BossSpeech.new()
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
@@ -326,6 +329,9 @@ func finish_stage() -> void:
 	_stage.add_child(_crayon_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_goal_view = RoomGoalView.new()
+	_goal_view.install(ground)
+	_stage.add_child(_goal_view)
 	_fishing_view = FishingView.new()
 	_fishing_view.bodies = _objects
 	_stage.add_child(_fishing_view)
@@ -2001,6 +2007,7 @@ func _draw_player() -> void:
 	_room_camera.follow(_world.map as DungeonMap, a, _combat.enemies, get_process_delta_time(), get_viewport_rect().size)
 	_camera.position = (a.position + _room_camera.offset).round() if _tour == null else _tour.camera.floor()
 	_pointers.refresh(_camera, _pid, _tour == null)
+	_goal_view.refresh(_camera.position, get_process_delta_time())
 	if _player.is_outdated():
 		_player.remove()
 		_player = PlayerView.create(_pid, _objects)
@@ -2611,6 +2618,8 @@ func _build_hud() -> void:
 	_hud.add_child(_purse)
 	_boss_bar = BossBar.new()
 	_hud.add_child(_boss_bar)
+	_hud.add_child(_goal_bar)
+	_hud.add_child(_wave_hud)
 	_hud.add_child(_boss_speech)
 	_effects = _label("", _hud)
 	_effects.position = corner + Vector2(0, 122)
@@ -2746,6 +2755,18 @@ func _bar(art: String, pos: Vector2) -> TextureProgressBar:
 	return b
 
 
+## As ondas ficam no alto, no meio; com um objetivo na sala, descem uma linha.
+func _draw_wave_hud() -> void:
+	var trip: Dictionary = _world.trip()
+	var busy: bool = _is_busy()
+	_wave_hud.refresh({} if busy else _combat.waves.view, "" if busy else trip.get("name", ""),
+		"Andar %d/%d" % [trip.get("floor", 1), trip.get("floors", 1)], _goal_bar.visible, get_process_delta_time())
+	_wave_hud.position = _goal_bar.position + Vector2(0, RoomGoalBar.HEIGHT + 2.0 if _goal_bar.visible else 0.0)
+	# Os avisos de tela descem para não cobrir a contagem.
+	var below: float = _wave_hud.position.y + _wave_hud.size.y + 4.0 if _wave_hud.visible or _goal_bar.visible else 0.0
+	_toast.offset_top = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, below)
+
+
 func _draw_hud() -> void:
 	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom)
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
@@ -2757,6 +2778,8 @@ func _draw_hud() -> void:
 	_boss_speech.refresh(boss, get_process_delta_time())
 	_boss_bar.refresh(boss, get_process_delta_time())
 	_info.visible = boss.is_empty()  # a barra do chefe fica no lugar do nome
+	_goal_bar.refresh(_combat.goals.view)
+	_draw_wave_hud()
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
@@ -2941,6 +2964,7 @@ func _layout_touch() -> void:
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
 	_domain_hud.layout(view, margin)
+	_goal_bar.position = Vector2(roundf(minf((view.x - RoomGoalBar.WIDTH) / 2.0, view.x - margin.z - 280 - RoomGoalBar.WIDTH)), margin.y + 52)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
 	var corner := view - Vector2(margin.z, margin.w)
 	var mini: bool = Settings.value("minimap")

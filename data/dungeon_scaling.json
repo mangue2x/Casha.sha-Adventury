@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "category": "dungeon_scaling",
+  "owner_agent": 4,
+  "note": "Quanto as masmorras com dificuldade mudam com o tamanho do grupo, usado por DungeonScaling. by_party: um valor para 1, 2, 3 e 4 jogadores. unit pct: porcentagem sobre o solo da dificuldade escolhida; count: quantidade; waves: [mínimo, máximo] de ondas. solo: criaturas de uma sala inteira com um jogador, antes da dificuldade. waves_share: parte do prêmio de cada criatura nas salas com ondas, que têm mais criaturas do que antes.",
+  "entries": [
+    {"id": "room_area", "name": "Área das salas de luta", "unit": "pct", "by_party": [100, 145, 175, 210]},
+    {"id": "enemies", "name": "Total de inimigos", "unit": "pct", "by_party": [100, 155, 195, 235]},
+    {"id": "enemy_hp", "name": "Vida dos inimigos", "unit": "pct", "by_party": [100, 115, 125, 135]},
+    {"id": "enemy_damage", "name": "Dano dos inimigos", "unit": "pct", "by_party": [100, 105, 110, 115]},
+    {"id": "elite_hp", "name": "Vida dos elites", "unit": "pct", "by_party": [100, 130, 155, 180]},
+    {"id": "subboss_hp", "name": "Vida dos subchefes", "unit": "pct", "by_party": [100, 145, 180, 215]},
+    {"id": "boss_hp", "name": "Vida dos chefes", "unit": "pct", "by_party": [100, 165, 220, 275]},
+    {"id": "boss_damage", "name": "Dano dos chefes", "unit": "pct", "by_party": [100, 105, 110, 115]},
+    {"id": "reward", "name": "Prêmio de cada jogador", "unit": "pct", "by_party": [100, 110, 115, 120]},
+    {"id": "active_enemies", "name": "Inimigos ao mesmo tempo", "unit": "count", "by_party": [7, 11, 14, 17]},
+    {"id": "melee_attackers", "name": "Atacando de perto", "unit": "count", "by_party": [2, 3, 4, 5]},
+    {"id": "ranged_attackers", "name": "Atirando", "unit": "count", "by_party": [2, 3, 4, 5]},
+    {"id": "healers", "name": "Curandeiros", "unit": "count", "by_party": [1, 1, 2, 2]},
+    {"id": "elites", "name": "Elites ao mesmo tempo", "unit": "count", "by_party": [1, 1, 2, 2]},
+    {"id": "waves_pequena", "name": "Ondas na sala pequena", "unit": "waves", "by_party": [[1, 1], [1, 2], [2, 2], [2, 2]]},
+    {"id": "waves_comum", "name": "Ondas na sala comum", "unit": "waves", "by_party": [[1, 2], [2, 2], [2, 3], [3, 3]]},
+    {"id": "waves_grande", "name": "Ondas na sala grande", "unit": "waves", "by_party": [[2, 2], [2, 3], [3, 3], [3, 4]]},
+    {"id": "waves_elite", "name": "Ondas na sala de elite", "unit": "waves", "by_party": [[2, 2], [2, 3], [3, 3], [3, 4]]},
+    {"id": "solo", "name": "Criaturas por sala no solo", "pequena": 5, "comum": 8, "grande": 10, "elite": 6},
+    {"id": "waves_share", "name": "Prêmio por criatura nas ondas", "pct": 60}
+  ]
+}

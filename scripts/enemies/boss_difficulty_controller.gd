@@ -4,6 +4,7 @@ extends RefCounted
 ## golpes extras, estilos que se alternam e a fase final. Sem dificuldade, o chefe
 ## usa só a pancada e os tiros de sempre.
 
+const CHECKER_MAX := 40  # casas acesas por golpe; todas vão pela rede
 const KINDS := ["deixar", "clones", "salto", "chicote", "quebra", "onda", "investida", "invocar", "chuva", "arena", "rajada", "cruz", "falha"]
 const SPECIAL_CHANCE := 0.7
 const REACH := 210.0
@@ -183,7 +184,22 @@ func _checker(e: Dictionary, step: int) -> Array:
 		for x in range(inner.position.x + step / 2, inner.end.x, step):
 			if _world().map.is_free(Vector2i(x, y)):
 				out.append([VillageMap.center_of(Vector2i(x, y)), ((x - inner.position.x) / step + (y - inner.position.y) / step) % 2])
+	if out.size() > CHECKER_MAX:  # arena grande: acendem as casas mais perto de quem luta
+		var near := {}
+		for tile: Array in out:
+			near[tile[0]] = _away_from_fighters(tile[0])
+		out.sort_custom(func(a: Array, b: Array) -> bool: return near[a[0]] < near[b[0]])
+		out.resize(CHECKER_MAX)
 	return out
+
+
+func _away_from_fighters(pos: Vector2) -> float:
+	var best := INF
+	for pid: String in _module._players:
+		var a: Dictionary = _world().actor(pid)
+		if not a.is_empty() and not _module._players[pid].down:
+			best = minf(best, pos.distance_to(a.position))
+	return best
 
 
 ## A investida anda enquanto dura o ataque.

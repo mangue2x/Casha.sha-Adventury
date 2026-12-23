@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.252.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.253.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -128,6 +128,9 @@ para 1 coração.
   prêmio. No fim sai um rank de D a S, e há troféus para os melhores.
 - **Pelo caminho:** elites com oito modificadores, armadilhas, salas secretas, baús
   trancados e José Delivery, que para a moto em cada andar para vender selos.
+- **Ondas:** nas salas de luta, os inimigos chegam em até quatro ondas, cada uma com outra
+  mistura. O chefe luta sem ondas.
+- **Em dupla:** salas maiores, mais inimigos, chefes com mais vida e prêmio 10% maior para cada um.
 - **Perks:** 86 elixires com bônus que duram até o fim da expedição, alguns com penalidade.
 
 ### Mundo
@@ -194,7 +197,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.252.0 são 822 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.253.0 são 854 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
