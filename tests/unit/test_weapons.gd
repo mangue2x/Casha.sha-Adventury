@@ -150,7 +150,7 @@ func test_slipper_stuns_and_intern_staff_surprises() -> void:
 		_combat().shots.clear()
 		_combat().player(pid).alcoholism = 100.0
 		_combat()._attack(pid, e)
-		strong += int(_combat().shots[0].strength == 10.0)
+		strong += int(_combat().shots[0].strength >= 5.0)  # 10x, vezes o passo da sequência
 		astray += int(_combat().shots[0].vel.x > -80.0 or absf(_combat().shots[0].vel.y) > 80.0)
 	check(strong > 1 and strong < 45, "10x em %d de 1500" % strong)
 	check(astray > 90 and astray < 220, "errou %d de 1500" % astray)

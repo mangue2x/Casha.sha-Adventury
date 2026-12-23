@@ -58,6 +58,10 @@ const PARTICLES := "particulas"
 
 ## Golpes que tremem a câmera, em pixels.
 const SHAKES := {"slam": 2.0, "guard_break": 2.0}
+const HIT_SHAKES := [0.0, 1.0, 2.0]   # por peso do golpe do jogador
+const HOLD_CHARGE := 0.22             # no modo manual, segurar além disto carrega
+const SLOW_SCALE := 0.35              # câmera lenta da esquiva perfeita
+const SLOW_TIME := 0.12
 const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
 
 var dialogue: Control = null
@@ -132,6 +136,7 @@ var _menu_pad: TouchScreenButton
 ## Botões de ação do canto direito: [botão, distância do canto]. Tamanho, posição
 ## e transparência vêm das configurações; um botão novo só precisa de uma linha.
 var _pads: Array[Array] = []
+var _charge_pad: TouchScreenButton  # carrega o golpe; some onde segurar Atacar já carrega
 var _quiet := 0.0
 var _skills: TouchScreenButton
 var _known_points := -1
@@ -152,6 +157,10 @@ var _deals: PlayerTrade = ModuleRegistry.get_module("forge").deals
 var _deal_seen := ""
 var _sent_attack := false
 var _mouse_attack := false  # segurando o clique numa criatura
+var _mouse_before := false
+var _attack_time := 0.0    # há quanto tempo o ataque está apertado
+var _charging := false     # a carga foi pedida e ainda não foi solta
+var _charge_ask := 0.0     # espera antes de pedir a carga outra vez
 var _brega := BregaFunk.new()
 var _effects: Label
 var _toast: Label
@@ -357,6 +366,10 @@ func _feel_hurt(delta: float) -> void:
 	for fact: Dictionary in _combat.events:
 		if fact.type in SHAKES and Settings.value("screen_shake") and fact.pos.distance_to(_world.actor(_pid).position) < 150.0:
 			_shake = maxf(_shake, SHAKES[fact.type])
+		if fact.type == "hit" and fact.get("by", "") == _pid and Settings.value("screen_shake") and Settings.value("impact") > 0:
+			_shake = maxf(_shake, 4.0 if fact.get("last", false) else HIT_SHAKES[int(fact.get("weight", 0))] + (1.0 if fact.crit else 0.0))
+		if fact.type == "perfect":
+			_feel_perfect(fact.player)
 		if fact.type != "hurt":
 			continue
 		if fact.player != _pid:
@@ -365,12 +378,40 @@ func _feel_hurt(delta: float) -> void:
 			continue
 		_player.hurt_at = _time
 		var strength := float(fact.amount) / 4.0
-		_hurt.hit(strength, fact.shield)
+		if Settings.value("flashes"):
+			_hurt.hit(strength, fact.shield)
 		if Settings.value("screen_shake"):
 			_shake = maxf(_shake, lerpf(3.0, 6.0, clampf(strength, 0.0, 1.0)))
 	_hurt.refresh(delta, p.get("hp", 0.0) / maxf(1.0, p.get("max_hp", 1)))
 	_shake = move_toward(_shake, 0.0, delta * 14.0)
 	_camera.offset = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake)).round()
+
+
+## Esquiva perfeita: silhuetas de quem esquivou e, sozinho, um instante de câmera
+## lenta. Em dupla o tempo não muda, porque o anfitrião simula para os dois.
+func _feel_perfect(pid: String) -> void:
+	var view: PlayerView = _player if pid == _pid else _friends.get(pid)
+	if view == null:
+		return
+	var art := view.sprite_frames.get_frame_texture(view.animation, view.frame)
+	for i in 3:
+		var ghost := Sprite2D.new()
+		ghost.texture = art
+		ghost.offset = view.offset
+		ghost.flip_h = view.flip_h
+		ghost.position = view.position - _world.actor(pid).get("dodge_dir", Vector2.ZERO) * (8.0 + i * 9.0)
+		ghost.modulate = Color(0.5, 0.95, 1.4, 0.6 - i * 0.15)
+		view.get_parent().add_child(ghost)
+		var t := ghost.create_tween()
+		t.tween_property(ghost, "modulate:a", 0.0, 0.35)
+		t.tween_callback(ghost.queue_free)
+	if pid == _pid and Settings.value("slow_motion") and GameSession.mode == GameSession.Mode.SOLO and is_inside_tree():
+		Engine.time_scale = SLOW_SCALE
+		get_tree().create_timer(SLOW_TIME, true, false, true).timeout.connect(_end_slow)
+
+
+static func _end_slow() -> void:
+	Engine.time_scale = 1.0
 
 
 ## Passar de uma sala da masmorra para outra escurece a tela por um instante.
@@ -388,6 +429,7 @@ func _track_room() -> void:
 
 
 func _exit_tree() -> void:
+	_end_slow()
 	if not GameSession.is_authority():
 		GameSession.request("world.exit")
 	elif _world.map != null:
@@ -1478,11 +1520,38 @@ func return_to_lobby() -> void:
 	Transitions.run(LoadingJobs.to_lobby(self))
 
 
-## Segurar J, o botão ou o clique numa criatura repete o ataque.
+## Golpe carregado: a tecla própria ou, no modo manual, segurar o ataque. O pedido
+## se repete até o anfitrião aceitar, porque a arma pode estar em espera.
+func _send_charge(down: bool, delta: float) -> void:
+	_charge_ask -= delta
+	if down and _charge_ask <= 0.0 and _combat.player(_pid).get("charge", -1.0) < 0.0 and WeaponMoves.can_charge(_combat.weapon(_pid)):
+		_charge_ask = 0.1
+		if GameSession.submit_intent("combat.charge", {"hold": true}).ok:
+			_charging = true
+	elif not down and _charging:
+		_charging = false
+		_charge_ask = 0.0
+		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": _is_busy()})
+
+
+## Segurar J, o botão ou o clique numa criatura repete o ataque. No modo manual,
+## cada toque é um golpe.
 func _send_attack() -> void:
+	var delta := get_process_delta_time()
 	_mouse_attack = _mouse_attack and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var tapped := Input.is_action_just_pressed("attack")
 	var hold := not _is_busy() and (tapped or _mouse_attack or Input.is_action_pressed("attack"))
+	var clicked := _mouse_attack and not _mouse_before
+	_mouse_before = _mouse_attack
+	_attack_time = _attack_time + delta if hold else 0.0
+	var manual: bool = Settings.value("attack_mode") == 1
+	_send_charge(not _is_busy() and (Input.is_action_pressed("charge") or (manual and _attack_time >= HOLD_CHARGE)), delta)
+	if manual:
+		if _sent_attack:
+			_sent_attack = not GameSession.submit_intent("combat.attack", {"hold": false}).ok
+		if hold and (tapped or clicked):
+			GameSession.submit_intent("combat.attack", {"hold": false, "tap": true})
+		return
 	if hold == _sent_attack and not (tapped and hold):
 		return
 	if GameSession.submit_intent("combat.attack", {"hold": hold}).ok:
@@ -2207,8 +2276,9 @@ func _build_hud() -> void:
 	_skill_icon = Sprite2D.new()
 	_skill_icon.position = Vector2(12, 12)
 	_skill.add_child(_skill_icon)
+	_charge_pad = _touch_button("toque_carga", "charge", "Carga")
 	_pads = [[_action, Vector2(76, 88)], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
-		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)]]
+		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_charge_pad, Vector2(309, 128)]]
 	var island := StyleBoxFlat.new()
 	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
 	island.border_color = Color("6d5a86")
@@ -2343,6 +2413,7 @@ func _draw_hud() -> void:
 		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(Specs.def(spec).technique.cost)
 		(_tech.get_child(0) as Label).text = "%ds" % ceili(tech_rest) if tech_rest > 0.0 else "Técnica"
 		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
+	_place_charge()
 	if active:
 		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(minf(p.power_left, RacePowers.time_of(p)))])
 	if p.get("after", "") != "":
@@ -2443,6 +2514,16 @@ func _draw_wear(w: Dictionary) -> void:
 		var left := clampf(float(w.durability) / float(w.max_durability), 0.0, 1.0)
 		_wear.size = Vector2(maxf(1.0, 18.0 * left), 2)
 		_wear.color = Color("ff6b5a") if SmithTrade.is_low(w) else Color("8fd66a")
+
+
+## O botão da carga fica na primeira vaga ao lado dos outros e some quando não serve:
+## na vila, com arma que não carrega ou no modo em que segurar Atacar já carrega.
+func _place_charge() -> void:
+	_charge_pad.visible = Settings.value("attack_mode") == 0 and _world.map.area != "vila" and WeaponMoves.can_charge(_combat.weapon(_pid))
+	var spot := Vector2(229, 168) if not _skill.visible else (Vector2(236, 88) if not _tech.visible else Vector2(309, 128))
+	if _pads[-1][1] != spot:
+		_pads[-1][1] = spot
+		_layout_touch()
 
 
 func _layout_touch() -> void:

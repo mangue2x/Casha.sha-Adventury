@@ -316,6 +316,7 @@
         1
       ]
     },
+    {"id": "golpes", "chain_s": 0.7, "charge_s": [0.45, 1.1], "charge_mult": [1.0, 1.7, 2.8], "perfect_s": 0.15, "perfect_rest_s": 1.0, "focus_s": 2.0, "focus_pct": 25, "force_pct": 40, "precise_crit": 30, "answer_part": 0.6, "pulse_radius": 44, "answer_radius": 48, "shield_points": 2, "recharge_s": 1.5},
     {"id": "arcade", "medal_coins": [10, 20, 40]},
     {"id": "scenery", "range": 26, "fruit_s": 180, "fruit_amount": 1}
   ]
