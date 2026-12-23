@@ -306,7 +306,7 @@ func test_weapons_panel_equips_during_the_adventure() -> void:
 	GameSession.local_player_id = pid
 	GameSession._local_seq = maxi(GameSession._local_seq, _seq)
 	var panel := WeaponsPanel.new()
-	Engine.get_main_loop().root.add_child(panel)
+	Engine.get_main_loop().root.get_child(-1).add_child(panel)
 	panel.select(other.instance_id)
 	panel.equip(1)
 	check_eq(_combat().loadout(pid).weapons[1], other.instance_id)
@@ -343,7 +343,7 @@ func test_quick_swap_during_the_fight() -> void:
 	check_eq(WeaponSwap.choices(pid).size(), 4)
 	for id: String in ["adaga", "martelo", "punhos", "adaga"]:
 		var panel := WeaponSwap.new()
-		Engine.get_main_loop().root.add_child(panel)
+		Engine.get_main_loop().root.get_child(-1).add_child(panel)
 		panel.pick(forge.find(pid, id).instance_id)
 		panel.free()
 		check_eq(_combat().held(pid).def_id, id)

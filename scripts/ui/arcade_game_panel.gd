@@ -47,6 +47,12 @@ func _ready() -> void:
 	begin()
 
 
+## O campo sai da página enquanto o resultado aparece.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		drop(_field)
+
+
 ## Pede ao host uma partida. Ele marca a hora e sorteia a semente.
 func begin() -> void:
 	result = {}

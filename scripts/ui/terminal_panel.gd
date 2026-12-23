@@ -23,7 +23,7 @@ var _transport: GameModule = ModuleRegistry.get_module("transport")
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _quests: GameModule = ModuleRegistry.get_module("quests")
 var _stops: Array = []
-var _board := Control.new()
+var _board: Control
 var _time := 0.0
 
 
@@ -118,7 +118,7 @@ func _add_stop(stop: Dictionary) -> void:
 	b.pressed.connect(select.bind(stop.id))
 	_page.add_child(b)
 	if stop.id == selected:
-		b.grab_focus.call_deferred()
+		MenuKit.focus_later(b)
 
 
 ## Recorte do meio da paisagem da região. O que ainda não abriu é só silhueta.
@@ -202,7 +202,7 @@ func _draw_side(stop: Dictionary) -> void:
 	var reason: String = _transport.refusal(stop.id)
 	go.disabled = reason != "" or not _may_choose()
 	if not go.disabled:
-		go.grab_focus.call_deferred()
+		MenuKit.focus_later(go)
 
 
 ## Em grupo, quem escolhe o destino é o anfitrião.

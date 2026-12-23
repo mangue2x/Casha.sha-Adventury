@@ -24,6 +24,19 @@ func _ready() -> void:
 	refresh()
 
 
+## Um painel recusado é apagado antes de entrar na tela, e a página ainda não é
+## filha dele.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		drop(_page)
+
+
+## Apaga uma peça que ficou fora da árvore.
+static func drop(node: Node) -> void:
+	if is_instance_valid(node) and node.get_parent() == null:
+		node.free()
+
+
 ## A página tem 640x360; em telas mais largas ela fica no centro.
 func _center() -> void:
 	_page.position = ((size - SCREEN) / 2.0).floor().max(Vector2.ZERO)

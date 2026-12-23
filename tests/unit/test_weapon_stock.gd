@@ -124,7 +124,7 @@ func test_creatures_drop_what_the_place_has() -> void:
 func test_market_panel_shows_only_its_weapons() -> void:
 	_enter("feira_igarasselva", "igarasselva")
 	var panel := ForgePanel.market("feira_igarasselva", "tiao")
-	(Engine.get_main_loop() as SceneTree).root.add_child(panel)
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(panel)
 	var ids: Array = panel.tabs["Comprar"].call().map(func(p: Dictionary) -> String: return p.id)
 	ids.sort()
 	var pool: Array = WeaponStock.from("igarasselva", "loja")

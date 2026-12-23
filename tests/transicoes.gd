@@ -715,6 +715,9 @@ func _wait(seconds: float) -> void:
 
 func _finish() -> void:
 	set_process(false)
+	for i in 3:
+		await get_tree().process_frame
+	Node.print_orphan_nodes()
 	for problem in _problems:
 		printerr("TRANSICOES FALHA: " + problem)
 	print("TRANSICOES %s: %s, %d trocas" % [_role, "OK" if _problems.is_empty() else "FALHOU", _count])

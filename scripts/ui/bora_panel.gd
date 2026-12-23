@@ -151,7 +151,7 @@ func _draw_greeting(coins: int) -> void:
 	var open := _focusable(_button("Ver os selos", Rect2(216, 224, 196, 44), browse))
 	open.disabled = visit == ""
 	var back := _focusable(_button("Voltar", Rect2(424, 224, 120, 44), close))
-	(back if open.disabled else open).grab_focus.call_deferred()
+	MenuKit.focus_later(back if open.disabled else open)
 	_text("Selos de coleção, lacrados. A magia vem do selo.", Rect2(48, 300, 560, 12), _page, 8)
 
 
@@ -174,7 +174,7 @@ func _draw_shelf() -> void:
 		_text("%s x%d" % [Seals.MARKS[seal.rarity], left], Rect2(6, 38, 58, 10), b, 8, Seals.TINTS[seal.rarity])
 		_text("%d" % int(seal.price) if left > 0 else "Esgotado", Rect2(6, 49, 58, 10), b, 8, GOLD if left > 0 else Color("ff8f7a"))
 		if seal.id == selected:
-			b.grab_focus.call_deferred()
+			MenuKit.focus_later(b)
 	(func() -> void:
 		if is_instance_valid(_list):
 			_list.scroll_vertical = _scroll).call_deferred()

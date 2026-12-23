@@ -31,7 +31,7 @@ var _quiet := 0.15
 var _told := 0.0
 var _hint: Label
 var _speech: Label
-var _music := AudioStreamPlayer.new()
+var _music: AudioStreamPlayer
 var _scenery: GameModule = ModuleRegistry.get_module("scenery")
 var _arcade: GameModule = ModuleRegistry.get_module("arcade")
 
@@ -48,6 +48,7 @@ func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super()
 	if room.music:
+		_music = AudioStreamPlayer.new()
 		_music.stream = ArcadeMusic.song()
 		_music.volume_db = -14.0
 		_music.bus = "Musica"
@@ -392,11 +393,13 @@ func say(text: String) -> void:
 
 func _open(panel: PagePanel) -> void:
 	child = panel
-	_music.stream_paused = panel is ArcadeGamePanel
+	if _music != null:
+		_music.stream_paused = panel is ArcadeGamePanel
 	panel.closed.connect(func() -> void:
 		child = null
 		_quiet = 0.2
-		_music.stream_paused = false
+		if _music != null:
+			_music.stream_paused = false
 		refresh())
 	add_child(panel)
 
