@@ -4,13 +4,15 @@ extends RefCounted
 ## peças escolhidas (data/weapon_looks.json) e desenha as habilidades delas.
 
 const DIR := "res://assets/weapons/%s/%s.png"
-const FRAMES := {"mao": 16, "ataque": 32, "projeteis": 16, "corpo": 48}
-const GRIP := {"mao": Vector2i(3, 9), "ataque": Vector2i(10, 16)}
+const FRAMES := {"mao": 16, "ataque": 32, "projeteis": 16, "corpo": 48, "golpe": 64}
+const GRIP := {"mao": Vector2i(3, 9), "ataque": Vector2i(10, 16), "golpe": Vector2i(32, 32)}
+const MELEE_ICON_GRIP := Vector2i(4, 11)  # o ícone corpo a corpo é na diagonal
 const COLORS := {"fogo": Color("ff7a3a"), "gelo": Color("8fe3ff"), "natureza": Color("6fcf5a"), "sombra": Color("8a5bd8"),
 	"eletricidade": Color("ffe14a"), "agua": Color("4a9bff"), "terra": Color("b98448"), "luz": Color("fff3a8"),
 	"vento": Color("bff5e0"), "metal": Color("aebed5"), "": Color("f4e7c9")}
 
 static var _cache: Dictionary = {}
+static var _reach: Dictionary = {}
 
 
 ## Textura de uma arma em "mao", "ataque" ou "projeteis", com o visual dela.
@@ -39,6 +41,30 @@ static func around_body(w: Dictionary) -> bool:
 	return model(w).get("art", "") == "corpo"
 
 
+## true se a arma é corpo a corpo, desenhada por MeleeView.
+static func melee(w: Dictionary) -> bool:
+	return model(w).get("art", "") == "golpe"
+
+
+## Distância da mão à ponta da arma, medida no desenho virado para a direita.
+static func reach(w: Dictionary) -> float:
+	var sprite: String = model(w).sprite
+	if not _reach.has(sprite):
+		var img := (load(DIR % ["golpe", sprite]) as Texture2D).get_image()
+		var size: int = FRAMES.golpe
+		var row := img.get_height() - size * 3  # a forma do golpe, quando existe, é a última
+		_reach[sprite] = img.get_region(Rect2i(0, row, size, size)).get_used_rect().end.x - size / 2.0
+	return _reach[sprite]
+
+
+## Cor do rastro: a da lâmina personalizada, a do elemento ou um branco de aço.
+static func trail_color(w: Dictionary) -> Color:
+	var blade := _piece(w.get("look", {}), "cor")
+	if blade.has("color"):
+		return Color(str(blade.color))
+	return COLORS[w.element] if COLORS.has(w.element) and w.element != "" else Color("cfe0f2")
+
+
 static func _piece(look: Dictionary, part: String) -> Dictionary:
 	return DataRegistry.get_def("weapon_looks", look.get(part, "")) if look.get(part, "") != "" else {}
 
@@ -51,30 +77,53 @@ static func _compose(folder: String, sprite: String, base: Texture2D, look: Dict
 	var blade := _piece(look, "cor")
 	var handle := _piece(look, "cabo")
 	var grip := _grip_colors(sprite) if handle.has("color") else {}
+	# Só a parte desenhada de cada quadro: a folha do golpe é quase toda vazia.
+	var parts := _used_parts(img, FRAMES[folder])
+	var amounts := {}  # cor -> quantos pixels
+	for part: Rect2i in parts:
+		for y in range(part.position.y, part.end.y):
+			for x in range(part.position.x, part.end.x):
+				var c := img.get_pixel(x, y)
+				if c.a > 0.5:
+					amounts[c] = amounts.get(c, 0) + 1
 	var metal := 0
 	var solid := 0
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := img.get_pixel(x, y)
-			solid += int(c.a > 0.5)
-			metal += int(_is_metal(c))
+	for c: Color in amounts:
+		solid += amounts[c]
+		metal += amounts[c] if _is_metal(c) else 0
 	# Armas quase sem metal, como a luva, são tingidas por inteiro.
 	var whole := metal < solid * 0.15
-	for y in img.get_height():
-		for x in img.get_width():
-			var c := img.get_pixel(x, y)
-			if c.a < 0.5 or c.v < 0.2:
-				continue
-			if grip.has(c.to_rgba32()):
-				img.set_pixel(x, y, _dye(c, Color(handle.color)))
-			elif _is_wood(c):
-				continue
-			elif blade.has("color") and (whole or _is_metal(c)):
-				img.set_pixel(x, y, _dye(c, Color(blade.color)))
+	var dyed := {}
+	for c: Color in amounts:
+		if c.v < 0.2:
+			continue
+		if grip.has(c.to_rgba32()):
+			dyed[c] = _dye(c, Color(handle.color))
+		elif blade.has("color") and not _is_wood(c) and (whole or _is_metal(c)):
+			dyed[c] = _dye(c, Color(blade.color))
+	for part: Rect2i in parts:
+		for y in range(part.position.y, part.end.y):
+			for x in range(part.position.x, part.end.x):
+				var c := img.get_pixel(x, y)
+				if dyed.has(c):
+					img.set_pixel(x, y, dyed[c])
 	if GRIP.has(folder):
-		_decorate(img, folder, _piece(look, "enfeite"))
-	_glow(img, FRAMES[folder], _piece(look, "efeito"))
+		var diagonal: bool = folder == "mao" and ResourceLoader.exists(DIR % ["golpe", sprite])
+		_decorate(img, FRAMES[folder], MELEE_ICON_GRIP if diagonal else GRIP[folder], _piece(look, "enfeite"))
+	_glow(img, FRAMES[folder], parts, _piece(look, "efeito"))
 	return ImageTexture.create_from_image(img)
+
+
+## A área com desenho de cada quadro da folha.
+static func _used_parts(img: Image, size: int) -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	for row in int(img.get_height() / float(size)):
+		for i in int(img.get_width() / float(size)):
+			var corner := Vector2i(i, row) * size
+			var used := img.get_region(Rect2i(corner, Vector2i(size, size))).get_used_rect()
+			if used.has_area():
+				out.append(Rect2i(corner + used.position, used.size))
+	return out
 
 
 ## Cores que só aparecem no cabo: na mão, ele é a ponta esquerda do desenho.
@@ -111,33 +160,35 @@ static func _dye(c: Color, to: Color) -> Color:
 
 
 ## Enfeite no cabo, em todos os quadros.
-static func _decorate(img: Image, folder: String, piece: Dictionary) -> void:
+static func _decorate(img: Image, size: int, grip: Vector2i, piece: Dictionary) -> void:
 	if not piece.has("pixels"):
 		return
-	var size: int = FRAMES[folder]
-	for i in int(img.get_width() / float(size)):
-		for spot: Array in piece.pixels:
-			var at: Vector2i = Vector2i(i * size, 0) + GRIP[folder] + Vector2i(int(spot[0]), int(spot[1]))
-			if at.x >= i * size and at.x < (i + 1) * size and at.y >= 0 and at.y < img.get_height():
-				img.set_pixelv(at, Color(str(spot[2])))
+	for row in int(img.get_height() / float(size)):
+		for i in int(img.get_width() / float(size)):
+			var frame := Rect2i(i * size, row * size, size, size)
+			for spot: Array in piece.pixels:
+				var at := frame.position + grip + Vector2i(int(spot[0]), int(spot[1]))
+				if frame.has_point(at):
+					img.set_pixelv(at, Color(str(spot[2])))
 
 
 ## Contorno colorido em volta da arma, sem vazar de um quadro para outro.
-static func _glow(img: Image, size: int, piece: Dictionary) -> void:
+static func _glow(img: Image, size: int, parts: Array[Rect2i], piece: Dictionary) -> void:
 	if not piece.has("glow"):
 		return
 	var before: Image = img.duplicate()
-	for y in img.get_height():
-		for x in img.get_width():
-			if before.get_pixel(x, y).a > 0.1 or (x + y) % int(piece.get("step", 1)) != 0:
-				continue
-			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				var n := Vector2i(x, y) + side
-				if n.x < 0 or n.y < 0 or n.x >= img.get_width() or n.y >= img.get_height() or floori(n.x / float(size)) != floori(x / float(size)):
+	for part in parts:
+		var frame := Rect2i(part.position / size * size, Vector2i(size, size))
+		var area := part.grow(1).intersection(frame)
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				if (x + y) % int(piece.get("step", 1)) != 0 or before.get_pixel(x, y).a > 0.1:
 					continue
-				if before.get_pixelv(n).a > 0.5:
-					img.set_pixel(x, y, Color(str(piece.glow[int((x + y) / 2.0) % piece.glow.size()])))
-					break
+				for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					var n := Vector2i(x, y) + side
+					if frame.has_point(n) and before.get_pixelv(n).a > 0.5:
+						img.set_pixel(x, y, Color(str(piece.glow[int((x + y) / 2.0) % piece.glow.size()])))
+						break
 
 
 ## Invocação de uma arma: o próprio objeto, maior, com sombra e o tempo que falta.

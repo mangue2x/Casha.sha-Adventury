@@ -237,6 +237,27 @@ func test_the_bar_waits_for_who_just_arrived() -> void:
 
 
 ## As cinco do Bora Bora têm de 2 a 4 minutos, andamento lento, e giram todas.
+## Em algumas sementes a chegada aos arredores é bem em cima da porta: distância 0.
+func test_the_bar_waits_even_at_its_door() -> void:
+	var pid := GameSession.local_player_id
+	_enter(pid)
+	var world := _mod("world")
+	world.enter_village(pid, "ludegreens", 12)
+	var scene := BarScene.new()
+	var bar := BarMusic.create(scene)
+	var door := VillageMap.center_of(world.map.places[BarSite.PLACE])
+	world.actor(pid).position = door
+	for i in 3:
+		check_eq(bar.openness(), -1.0, "tocou na chegada, em cima da porta")
+	world.actor(pid).position = door + Vector2(0, 60)
+	check_eq(bar.openness(), -1.0, "tocou ao se afastar")
+	world.actor(pid).position = door + Vector2(0, 10)
+	check(bar.openness() > 0.0, "não tocou na volta")
+	bar.free()
+	scene.free()
+	world.leave()
+
+
 func test_the_bar_songs() -> void:
 	var all := BarMusic.songs()
 	check_eq(all.size(), 5)

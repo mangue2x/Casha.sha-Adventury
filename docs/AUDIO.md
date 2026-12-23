@@ -55,9 +55,17 @@ do bar ouve a música do lugar até andar para a porta, ou se afastar e voltar. 
 conversar com um frequentador abaixa a música. A máquina do salão passa para a
 próxima. Cada aparelho escolhe a sua.
 
+### Ambiente
+
+`AmbientManager` (autoload) mistura até quatro sons por lugar, com
+`data/ambient_places.json`. Vale a primeira entrada que existir: `região_área`,
+`elemento_área` (o elemento da região) e a área. Lugar novo é uma linha nova. A
+água entra sozinha, pela distância até a célula de água mais perto. Os sons
+estão em `data/ambients.json`; a mudança de lugar leva 1,5 s.
+
 ### Canais
 
-`Master` recebe `Musica` e `Efeitos`, cada um com volume em Configurações.
+`Master` recebe `Musica`, `Efeitos` e `Ambiente`, cada um com volume em Configurações.
 `Trilha` é um canal interno que passa por `Musica` e tem o filtro da masmorra.
 
 ## Origem e licenças
@@ -86,6 +94,9 @@ comercial**. A saída, se for preciso, é gravar de novo com um banco de licenç
 MIT, como o MuseScore_General.
 
 As demais músicas (`ArcadeMusic`, `BregaFunk`) são geradas por código do projeto.
+
+Os sons de `assets/audio/ambiente/` são calculados por `node tools/audio/ambiente.cjs`,
+também sem gravação de terceiros.
 
 ## Conferir
 

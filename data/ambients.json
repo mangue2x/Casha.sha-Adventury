@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "category": "ambients",
+  "owner_agent": 9,
+  "note": "Sons de ambiente em volta. gain_db iguala o volume entre eles. Feitos por tools/audio/ambiente.cjs.",
+  "entries": [
+    {"id": "passaros", "file": "res://assets/audio/ambiente/passaros.ogg", "gain_db": -9},
+    {"id": "mata", "file": "res://assets/audio/ambiente/mata.ogg", "gain_db": -6},
+    {"id": "vento", "file": "res://assets/audio/ambiente/vento.ogg", "gain_db": -4},
+    {"id": "agua", "file": "res://assets/audio/ambiente/agua.ogg", "gain_db": -4},
+    {"id": "ondas", "file": "res://assets/audio/ambiente/ondas.ogg", "gain_db": -4},
+    {"id": "caverna", "file": "res://assets/audio/ambiente/caverna.ogg", "gain_db": -2},
+    {"id": "brasa", "file": "res://assets/audio/ambiente/brasa.ogg", "gain_db": -4}
+  ]
+}

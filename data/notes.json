@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "category": "notes",
+  "owner_agent": 4,
+  "note": "Pistas que se anotam nas casas. room: a sala onde está a peça. Ficam em sheet.home.notes e no mapa de papel do cartógrafo.",
+  "entries": [
+    {"id": "ultimo_cuscuz", "name": "Página do Último Cuscuz", "room": "cozinha_zefinha", "text": "O último cuscuz se faz para quem voltou das ruínas. Embaixo, um recado: o Obelisco Rabugento sente o cheiro de longe."},
+    {"id": "lago_da_vila", "name": "O lago pelo telescópio", "room": "casa_oeste", "text": "Água doce, mata em volta e uma luz que passeia no fundo quando ninguém pesca."},
+    {"id": "gruta_cachoeira", "name": "Pergaminho das cachoeiras", "room": "casa_oeste", "text": "Onde duas águas caem juntas, feche os olhos e siga o som. O resto do desenho borrou."},
+    {"id": "inscricao_da_cripta", "name": "Inscrição da cripta", "room": "arquivo_igreja", "text": "Quem olha a flor pelo papel vê três riscos. Quem olha pela água vê a ordem. O resto da frase está gasto."}
+  ]
+}

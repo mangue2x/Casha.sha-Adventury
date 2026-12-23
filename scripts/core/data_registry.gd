@@ -74,12 +74,16 @@ const REQUIRED_FIELDS := {
 	"arcade_games": ["name", "text", "keys", "action", "seconds", "medals", "max", "min_s", "tune"],
 	"arcade_prizes": ["name", "kind", "need", "text"],
 	"rooms": ["name", "art", "start", "floor", "items"],
+	"notes": ["name", "text", "room"],
+	"orders": ["name", "text", "wants", "coins"],
 	"spots": ["kind", "label", "region", "base"],
 	"loading": ["name", "art", "particle", "drift"],
 	"tips": ["text"],
 	"music_tracks": ["name", "text", "file", "gain_db", "bpm", "base"],
 	"music_states": ["track", "priority", "fade", "reacts"],
 	"music_rules": [],
+	"ambients": ["file", "gain_db"],
+	"ambient_places": ["layers"],
 }
 
 var _defs: Dictionary = {}  # categoria -> { id -> Dictionary }

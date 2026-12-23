@@ -151,3 +151,5 @@ func test_rooms_match_places() -> void:
 			check(not item.has("art") or ResourceLoader.exists(item.art), str(item))
 			var at := Vector2(item.at[0], item.at[1])
 			check(_mod("scenery").clamp_to_floor(room.id, at).distance_to(at) <= 26.0, "peça longe do chão em %s: %s" % [room.id, item])
+		for d: Dictionary in room.get("decor", []):
+			check(ResourceLoader.exists(d.art) and d.get("on", "movel") in ["piso", "parede", "movel", "frente"], str(d))

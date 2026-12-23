@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "patron_chats",
   "owner_agent": 5,
-  "note": "Conversas espontâneas do salão. lines: [quem fala, a fala, animação]; sem animação, vale conversando. Só começa com todos sentados e livres, e nenhuma se repete antes de todas passarem.",
+  "note": "Conversas espontâneas do salão. lines: [quem fala, a fala, animação]; sem animação, vale conversando. region: só se ouve nesta região. Só começa com todos sentados e livres, e nenhuma se repete antes de todas passarem.",
   "entries": [
     {"id": "o_unico", "lines": [["seu_ednaldo", "Ela disse que eu era o único...", "chorando"], ["jailson", "E tu acreditou?"], ["seu_ednaldo", "Acreditei, pô.", "limpando"], ["gilvan", "Eita, menino besta da peste.", "rindo"]]},
     {"id": "domino_fechado", "lines": [["jailson", "Fechei!", "domino"], ["gilvan", "Fechou o quê, homem? Essa pedra é do jogo de ontem.", "apontando"], ["jailson", "Então ganhei ontem.", "rindo"]]},
@@ -19,6 +19,15 @@
     {"id": "mudando_assunto", "lines": [["seu_ednaldo", "Eu já contei como ela foi embora?"], ["gilvan", "Bora mudar de assunto, que esse homem já contou essa história cinco vezes.", "apontando"], ["seu_ednaldo", "Então é a sexta.", "suspirando"]]},
     {"id": "loot_dividido", "lines": [["robson", "No meu tempo o loot era dividido no olho."], ["betinho", "E dava certo?"], ["robson", "Dava briga. Mas era uma briga justa.", "rindo"]]},
     {"id": "ednaldo_canta", "lines": [["seu_ednaldo", "Ô saudade, volte pra casa, que o cuscuz já esfriou...", "cantando"], ["valdir", "Posso usar isso na carta?", "apontando"]]},
-    {"id": "creuza_lista", "lines": [["dona_creuza", "Quem não veio hoje?", "apontando"], ["betinho", "Quem não veio não perguntou por nós."], ["dona_creuza", "Mas eu pergunto por eles. É meu jeito de amar.", "rindo"]]}
+    {"id": "creuza_lista", "lines": [["dona_creuza", "Quem não veio hoje?", "apontando"], ["betinho", "Quem não veio não perguntou por nós."], ["dona_creuza", "Mas eu pergunto por eles. É meu jeito de amar.", "rindo"]]},
+    {"id": "cha_de_iraci", "lines": [["biu_canoeiro", "Iraci, teu chá cura saudade?", "suspirando"], ["dona_iraci", "Cura. Mas dá saudade do chá.", "rindo"], ["biu_canoeiro", "Então me dê dois."]]},
+    {"id": "atualizacao", "lines": [["wellington", "Ela pediu pra eu esperar, que tava atualizando."], ["dona_iraci", "E faz quanto tempo, meu filho?"], ["wellington", "Três anos. Tá em noventa e nove por cento.", "chorando"]]},
+    {"id": "meia_passagem", "lines": [["biu_canoeiro", "Atravessei ela e o novo namorado na minha canoa.", "mesa"], ["wellington", "E tu cobrou?"], ["biu_canoeiro", "Cobrei só a ida.", "limpando"]]},
+    {"id": "mata_escuta", "lines": [["dona_iraci", "A mata escuta tudo, visse?", "apontando"], ["wellington", "E ela guarda os registros?"], ["dona_iraci", "Guarda. E conta pra Dona Creuza.", "rindo"]]},
+    {"id": "desligar_ligar", "lines": [["wellington", "Já tentou desligar o coração e ligar de novo?"], ["biu_canoeiro", "Desliguei.", "suspirando"], ["dona_iraci", "E voltou?"], ["biu_canoeiro", "Voltou com a mesma mulher na tela.", "chorando"]]},
+    {"id": "remo_torto", "lines": [["dona_iraci", "Biu, tua canoa só anda em roda."], ["biu_canoeiro", "É que ela também não sabe pra onde ir.", "foto"]]},
+    {"id": "vulcao_ciumento", "region": "ardor", "lines": [["gilvan", "O vulcão roncou de novo hoje."], ["seu_ednaldo", "Roncou nada. Foi suspiro.", "suspirando"], ["dona_creuza", "Eu soube que foi ciúme do vulcão vizinho.", "rindo"]]},
+    {"id": "macaxeira_dupla", "region": "ludegreens", "lines": [["valdir", "Achei duas macaxeiras abraçadas na roça!", "cumprimentando"], ["robson", "E tu fez o quê?"], ["valdir", "Pedi desculpa e enterrei de volta.", "suspirando"]]},
+    {"id": "mare_dela", "region": "piratobas", "lines": [["betinho", "A maré vai, mas a maré volta."], ["seu_ednaldo", "E minha mulher?", "chorando"], ["betinho", "Essa foi de barco."]]}
   ]
 }
