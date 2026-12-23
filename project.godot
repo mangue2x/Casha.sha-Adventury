@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Casha.sha Adventury"
 config/description="RPG mobile em pixel art 8-bit com alquimia, mundo procedural e cooperação por Wi-Fi local."
-config/version="0.165.0"
+config/version="0.167.0"
 run/main_scene="res://scenes/menus/abertura.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/quit_on_go_back=false

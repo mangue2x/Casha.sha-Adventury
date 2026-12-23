@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.167.0 — World Alive, etapa 1: estabilidade
+
+- Rede: numa luta com 13 criaturas, o estado do mundo tinha 3.000 bytes, mais que o dobro do que o Wi-Fi leva inteiro (1.392). Perder um pedaço perdia o estado todo. Agora ele vai comprimido (952 bytes no mesmo caso) e, com muita criatura, as que sobram seguem em outro pacote.
+- Memória: abrir o terminal, entrar numa casa sem música, fechar o resultado do fliperama ou pedir a bolsa com outra janela aberta deixava uma peça esquecida na memória a cada vez. Não deixa mais.
+- Masmorras: nenhum recurso nasce encostado numa saída. Colher vem antes de sair, e com a bolsa cheia dava para ficar sem conseguir passar.
+- Os menus só pegam o foco se ainda estiverem na tela, o que acaba com 37 avisos de erro por rodada de testes.
+- `PROTOCOL_VERSION` 66: os dois aparelhos precisam da mesma versão. O formato do save (3) não muda.
+- Testes: um nó esquecido fora da árvore agora reprova; `tests/estabilidade.tscn` repete as trocas de tela e confere que nada se acumula; `tests/campanhas.tscn` abre, grava e reabre campanhas antigas. A suíte pode ser repartida com `--parte=1/3`.
+- Conferido: 561 testes, trocas de tela sozinho e em dupla (dois jogos no mesmo computador) e 4 campanhas da v0.21.0.
+- Limitações: ao fechar o jogo, o Godot ainda avisa de 8 objetos que sobram; durante o jogo a contagem não cresce. Não foi testado em celular nem em dois aparelhos.
+
 ## v0.165.0 — Salvar jogo, botões que respondem e ícones
 
 - "Salvar jogo" no menu, na campanha sozinha e na sala por Wi-Fi. O menu avisa se salvou. Na sala, quem grava é o aparelho do anfitrião, inclusive o personagem do amigo.

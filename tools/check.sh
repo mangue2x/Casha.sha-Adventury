@@ -29,4 +29,6 @@ echo "== Trocas de tela"
 # O roteiro cria campanhas: usa uma pasta de saves separada.
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=solo
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=viagem
+echo "== Estabilidade"
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/estabilidade.tscn
 echo "== TUDO OK"

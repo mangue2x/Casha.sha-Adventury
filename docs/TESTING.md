@@ -21,7 +21,15 @@ outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`.
 A viagem em dupla usa `--papel=viagem_anfitriao` e `--papel=viagem_amigo`. Com
 `--fotos=/pasta` e sem `--headless`, o roteiro salva uma imagem de cada tela.
 
-A suíte pode ser dividida em processos: `res://tests/test_runner.tscn -- --so=combat,village`.
+5. `res://tests/estabilidade.tscn` — repete salão, vila, arredores e masmorra e falha se
+   objetos ou nós se acumulam.
+
+`res://tests/campanhas.tscn` abre, grava e reabre todas as campanhas da pasta de saves.
+Rode sempre com uma cópia dos saves e outro `APPDATA`.
+
+A suíte pode ser dividida em processos: `res://tests/test_runner.tscn -- --so=combat,village`,
+e um conjunto demorado pode ser repartido com `--parte=1/3`, `2/3` e `3/3`.
+Um nó esquecido fora da árvore conta como falha.
 
 Para criar testes: arquivo `tests/unit/test_<algo>.gd` que `extends TestCase`,
 com métodos `test_*` usando `check()` / `check_eq()`.
