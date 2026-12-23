@@ -127,6 +127,39 @@ func test_menu_pauses_solo_and_blocks_commands() -> void:
 	_end(scene)
 
 
+## Avisos seguidos não se apagam: até três na caixa, e o ganho repetido soma.
+func test_notes_pile_up() -> void:
+	var scene := _scene()
+	scene._toast_left = 0.0
+	for text: String in ["um", "+1 Mel", "+1 Mel", "três"]:
+		scene.toast(text)
+	check_eq(scene._toast.text, "um\n+1 Mel x2\ntrês")
+	scene.toast("quatro", 5.0)
+	check_eq(scene._toast.text, "+1 Mel x2\ntrês\nquatro")
+	scene._age_notes(3.0)
+	check_eq(scene._toast.text, "quatro")
+	scene._age_notes(3.0)
+	check(scene._toast_left <= 0.0, "aviso não some")
+	_end(scene)
+
+
+## Voltar fecha a conversa pela saída dela, sem abrir o menu por cima.
+func test_back_leaves_the_conversation() -> void:
+	var scene := _scene()
+	var left := [0]
+	scene._open_panel("Placa", "Texto", [["Outra", func() -> void: left[0] += 10], ["Sair", func() -> void:
+		left[0] += 1
+		scene._close_dialogue()]])
+	scene._go_back(true)
+	check(left[0] == 1 and scene.dialogue == null and scene.menu == null, "Voltar na conversa: %s" % [left])
+	_mod("world").actor(GameSession.local_player_id).position = VillageMap.center_of(VillageMap.NPC_CELLS.dona_zefinha + Vector2i.DOWN)
+	scene.interact()
+	check(scene.dialogue != null, "conversa não abriu")
+	scene._go_back(true)
+	check(scene.dialogue == null and scene.menu == null, "Voltar não fechou a conversa da rua")
+	_end(scene)
+
+
 ## A cena avisa de cada arma nova e, na primeira, que ela já está em uso.
 func test_the_scene_announces_new_weapons() -> void:
 	var scene := _scene()

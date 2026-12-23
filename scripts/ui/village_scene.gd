@@ -82,6 +82,7 @@ const HIT_SHAKES := [0.0, 1.0, 2.0]   # por peso do golpe do jogador
 const HOLD_CHARGE := 0.22             # no modo manual, segurar além disto carrega
 const SLOW_SCALE := 0.35              # câmera lenta da esquiva perfeita
 const SLOW_TIME := 0.12
+const NOTES_MAX := 3
 const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
 
 var dialogue: Control = null
@@ -206,6 +207,8 @@ var _sky_view: SkyView
 var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
+var _notes: Array[Dictionary] = []  # avisos na caixa: {text, count, left}
+var _back := Callable()             # o que Voltar faz na conversa aberta
 var _known_weapons := {}  # instance_id -> true; vazio até a primeira conferência
 var _plants: Dictionary = {}  # célula -> Sprite2D
 var _companions: GameModule = ModuleRegistry.get_module("companions")
@@ -577,7 +580,7 @@ func _process(delta: float) -> void:
 	if not _resumed and _world.map != null:
 		_resumed = true
 		_resume_room()
-	_toast_left -= delta
+	_age_notes(delta)
 	_toast.visible = _toast_left > 0.0
 	_hint.visible = _hint.text != ""  # sem texto, a caixa some
 	if menu == null or GameSession.mode != GameSession.Mode.SOLO:
@@ -1730,14 +1733,42 @@ func drink(slot: int) -> void:
 
 
 ## Aviso curto no alto da tela.
+## Avisos seguidos se somam na mesma caixa, até três. O repetido não ocupa outra
+## linha, e o ganho repetido vira "x2".
 func toast(text: String, seconds := 2.0) -> void:
+	if _toast_left <= 0.0:
+		_notes.clear()
+	var same := _notes.filter(func(n: Dictionary) -> bool: return n.text == text)
+	if same.is_empty():
+		_notes.append({"text": text, "count": 1, "left": seconds})
+		if _notes.size() > NOTES_MAX:
+			_notes.pop_front()
+	else:
+		same[0].count += 1
+		same[0].left = maxf(same[0].left, seconds)
+	_toast_left = maxf(_toast_left, seconds)
+	_write_notes()
+
+
+func _age_notes(delta: float) -> void:
+	_toast_left -= delta
+	var before := _notes.size()
+	for n in _notes:
+		n.left -= delta
+	_notes = _notes.filter(func(n: Dictionary) -> bool: return n.left > 0.0)
+	if _notes.size() != before and not _notes.is_empty():
+		_write_notes()
+
+
+func _write_notes() -> void:
+	var lines: Array = _notes.map(func(n: Dictionary) -> String:
+		return n.text + (" x%d" % n.count if n.count > 1 and n.text.begins_with("+") else ""))
 	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_toast.custom_minimum_size.x = 0.0
-	_toast.text = text
+	_toast.text = "\n".join(lines)
 	if _toast.get_minimum_size().x > TOAST_WIDTH:
 		_toast.custom_minimum_size.x = TOAST_WIDTH
 		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_toast_left = seconds
 
 
 func choose(option: int) -> void:
@@ -1820,6 +1851,8 @@ func _go_back(can_open: bool) -> void:
 		_show_expeditions()
 	elif dialogue is ExpeditionPanel or dialogue is ResultPanel:
 		_close_dialogue()
+	elif _back.is_valid():
+		_back.call()
 	elif inventory != null:
 		inventory.close()
 	elif map_panel != null:
@@ -3024,9 +3057,13 @@ func _show_dialogue(view: Dictionary) -> void:
 	for i: int in view.options.size():
 		options.append([view.options[i], choose.bind(i)])
 	_open_panel(DataRegistry.get_def("npcs", view.npc).name, view.text, options)
+	_back = func() -> void:
+		GameSession.request("quests.leave", {})
+		_close_dialogue()
 
 
-## Caixa de conversa. Cada opção é [texto, ação].
+## Caixa de conversa. Cada opção é [texto, ação], e a última é a saída: é o que o
+## botão Voltar faz.
 func _open_panel(title: String, body: String, options: Array) -> void:
 	_close_dialogue()
 	_close_map()
@@ -3046,10 +3083,14 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 534
 	box.add_child(gap.duplicate())
+	var answers: Array = []
 	for i in options.size():
 		var b := _menu_button(options[i][0], box, options[i][1])
+		answers.append(b)
 		if i == 0:
 			b.grab_focus()
+	_back = options[-1][1]
+	TypedText.start(text, answers)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -3058,6 +3099,7 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 
 
 func _close_dialogue() -> void:
+	_back = Callable()
 	if dialogue != null:
 		dialogue.queue_free()
 		dialogue = null

@@ -30,6 +30,7 @@ const OPTIONS := {
 	"minimap": [true, SWITCH],
 	"screen_shake": [true, SWITCH],
 	"toast_size": [16, [8, 16, 24]],
+	"text_speed": [2, [0, 1, 2, 3]],  # letra por letra: na hora, rápida, normal, lenta
 	"tap_walk": [false, SWITCH],  # tocar no chão dos interiores também anda
 	"attack_mode": [0, [0, 1]],  # 0 segurar repete, 1 um golpe por toque
 	"impact": [2, [0, 1, 2]],    # pausa no golpe, deformação e rastros: nada, leve ou tudo

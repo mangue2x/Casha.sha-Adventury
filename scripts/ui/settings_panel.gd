@@ -42,6 +42,7 @@ const TABS := {
 	"Interface": [
 		["compact_hud", "HUD reduzida", ON_OFF],
 		["minimap", "Minimapa", ON_OFF],
+		["text_speed", "Velocidade das falas", ["Instantânea", "Rápida", "Normal", "Lenta"]],
 		["toast_size", "Tamanho dos alertas", ["Pequeno", "Médio", "Grande"]],
 		["flashes", "Clarões na tela", ON_OFF],
 	],

@@ -157,6 +157,7 @@ func _play_fundo() -> void:
 	await _enter(true)
 	await _walking()
 	await _talking()
+	await _typing()
 	await _indoors()
 	await _choosing()
 
@@ -255,6 +256,31 @@ func _talking() -> void:
 	await _frames()
 	_check(v.blocks().is_empty(), "preso depois da conversa: %s" % [v.blocks()])
 	await _walks("depois da conversa")
+
+
+## O primeiro toque completa a fala, mesmo em cima da resposta; só o segundo responde.
+func _typing() -> void:
+	var v := _scene()
+	var chosen := [0]
+	var body := "Uma fala comprida, que demora um pouco para aparecer inteira na caixa. " + str(Time.get_ticks_usec())
+	v._open_panel("Placa", body, [["Sair", func() -> void: chosen[0] += 1]])
+	await _frames(4)
+	var typed: TypedText = v.dialogue.find_children("*", "TypedText", true, false)[0]
+	var answer: Button = v.dialogue.find_children("*", "Button", true, false)[0]
+	_check(typed.typing and answer.modulate.a == 0.0, "a fala não aparece aos poucos")
+	var at := answer.get_global_transform_with_canvas() * (answer.size / 2.0)
+	for turn: int in 2:
+		_touch(3, at, true)
+		await _frames(2)
+		_touch(3, at, false)
+		await _frames(2)
+		_check(not typed.typing and chosen[0] == turn, "toque %d: respondeu %d vezes" % [turn + 1, chosen[0]])
+		await get_tree().create_timer(TypedText.GUARD + 0.1).timeout
+	v._open_panel("Placa", body, [["Sair", v._close_dialogue]])
+	await _frames(2)
+	_check(not v.dialogue.find_children("*", "TypedText", true, false)[0].typing, "a fala já lida aparece aos poucos de novo")
+	v._close_dialogue()
+	await _frames()
 
 
 func _indoors() -> void:
