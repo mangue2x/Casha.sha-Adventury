@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.195.0 — World Alive, etapa 2: sons de ambiente
+
+- Cada lugar tem o seu som: pássaros e mata em Ludegreens e Igarasselva, ondas em Piratobas, brasa em Ardor, vento nos lugares abertos, gotas com eco nas masmorras. A tela inicial tem o mar, e o salão, a brasa.
+- A água cresce perto de lagos e rios. Dentro de uma casa, tudo chega baixo e abafado. Na luta e com uma janela aberta, o ambiente abaixa.
+- "Ambiente" em Configurações > Áudio, com volume próprio.
+- Sete sons sem emenda, calculados por `tools/audio/ambiente.cjs`, sem gravação de ninguém. A mistura de cada lugar fica em `data/ambient_places.json`.
+- Testes: `test_ambient.gd`, e `tests/musica.tscn` agora confere o ambiente em cada lugar. O roteiro se afasta do Bora Bora, que sorteia o lugar e tinha música própria perto do portal em algumas campanhas.
+- Limitações: os sons são iguais de dia e de noite, até o relógio do jogo existir. Falta ouvir em celular.
+- A rede e o formato do save não mudam.
+
 ## v0.191.0 — As músicas do Bora Bora
 
 - Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.

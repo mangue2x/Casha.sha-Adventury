@@ -76,6 +76,8 @@ const REQUIRED_FIELDS := {
 	"music_tracks": ["name", "text", "file", "gain_db", "bpm", "base"],
 	"music_states": ["track", "priority", "fade", "reacts"],
 	"music_rules": [],
+	"ambients": ["file", "gain_db"],
+	"ambient_places": ["layers"],
 }
 
 var _defs: Dictionary = {}  # categoria -> { id -> Dictionary }

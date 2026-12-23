@@ -721,8 +721,30 @@ func _is_in_lobby() -> bool:
 	return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY and not Transitions.busy
 
 
+## O Bora Bora sorteia o lugar, e perto dele a música é a do bar. O anfitrião se
+## afasta; no amigo, que não manda na posição, vale a do bar, e isto retorna false.
+func _leave_the_bar() -> bool:
+	var map: VillageMap = _world.map
+	if map == null or not map.places.has(BarSite.PLACE):
+		return true
+	var door: Vector2 = VillageMap.center_of(map.places[BarSite.PLACE])
+	var here: Vector2 = _world.actor(_pid).position
+	if here.distance_to(door) > BarMusic.FAR + 16.0:
+		return true
+	if not GameSession.is_authority():
+		await _until(func() -> bool: return BarMusic.song == MusicManager.track, "música do bar, que está perto")
+		return false
+	for cell: Vector2i in map.reachable_from(VillageMap.cell_of(here)):
+		if VillageMap.center_of(cell).distance_to(door) > BarMusic.FAR + 32.0 and not map.exits.values().has(cell):
+			_world.actor(_pid).position = VillageMap.center_of(cell)
+			break
+	return true
+
+
 ## Espera a faixa ficar sozinha, ou o silêncio se for "".
 func _heard(id: String, what: String) -> void:
+	if id == MusicManager.base_track() and not await _leave_the_bar():
+		return
 	await _until(func() -> bool:
 		var voices: Dictionary = MusicManager._voices
 		var on := voices.keys().filter(func(v: String) -> bool: return not voices[v].player.stream_paused)

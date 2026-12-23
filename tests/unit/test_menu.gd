@@ -395,7 +395,7 @@ func test_settings_page_shows_every_option() -> void:
 		for row: Array in SettingsPanel.TABS[tab]:
 			shown.append(row[0])
 			check(SettingsPanel.value_text(row) != "", "%s sem valor" % row[0])
-			check(row[0] == "minimap" or row[0] in MenuKit.ICONS, "%s sem ícone" % row[0])
+			check(row[0] == "minimap" or MenuKit.icon(row[0]) != null, "%s sem ícone" % row[0])
 			if row[2] is Array:
 				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
 	var all := Settings.OPTIONS.keys()
