@@ -135,7 +135,7 @@ para 1 coração.
   Terminal Pelopedas Silvestre.
 - **Bora Bora:** o bar está em todo mapa aberto. O da vila natal tem um salão com sete
   frequentadores, que conversam entre si e com você. De madrugada, só três ficam.
-- **Missões:** 26, da vila à sofrência do bar, mais 15 rumores para conferir se são verdade.
+- **Missões:** 27, da vila à sofrência do bar, mais 15 rumores para conferir se são verdade.
   *O Último Cuscuz*, de Dona Zefinha, traz o Primordial Brask para lutar ao seu lado.
 - **Selos:** 95 rótulos de coleção e um grimório de receitas. Os rótulos são peças
   lacradas: a magia vem do selo, e ninguém bebe nada.
@@ -191,7 +191,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.241.0 são 717 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.241.0 são 721 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

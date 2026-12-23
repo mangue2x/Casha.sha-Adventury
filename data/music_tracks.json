@@ -14,6 +14,8 @@
     {"id": "ultimo_romantico", "name": "O Último Romântico de Piratobas", "text": "Balada de sax", "file": "res://assets/audio/musica/bares/ultimo_romantico.ogg", "gain_db": -4.5, "bpm": 70, "base": false, "bar": true, "late": true},
     {"id": "coracao_parcelado", "name": "Coração Parcelado em Doze Vezes", "text": "Brega de teclado", "file": "res://assets/audio/musica/bares/coracao_parcelado.ogg", "gain_db": -4.5, "bpm": 94, "base": false, "bar": true},
     {"id": "gaia_interdimensional", "name": "Gaia Interdimensional", "text": "Brega espacial", "file": "res://assets/audio/musica/bares/gaia_interdimensional.ogg", "gain_db": -4.4, "bpm": 82, "base": false, "bar": true},
+    {"id": "bom_dia_patrao", "name": "Bom Dia, Meu Patrão", "text": "Forró da praça", "file": "res://assets/audio/musica/praca/bom_dia_patrao.ogg", "gain_db": -5.5, "bpm": 184, "base": false},
+    {"id": "bom_dia_sem_fole", "name": "Bom Dia, Meu Patrão", "text": "Zabumba e triângulo", "file": "res://assets/audio/musica/praca/bom_dia_sem_fole.ogg", "gain_db": -5.5, "bpm": 184, "base": false},
     {"id": "musica_dela", "name": "A Música que Ela Gostava", "text": "Toada de sanfona", "file": "res://assets/audio/musica/bares/musica_dela.ogg", "gain_db": -4.5, "bpm": 78, "base": false, "bar": true, "late": true, "quest": "musica_dela"}
   ]
 }

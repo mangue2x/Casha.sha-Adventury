@@ -874,6 +874,7 @@
         "silencio": "O dia em que uma carta voltou corrigida, e Valdir escreveu a próxima para ele mesmo."
       }
     },
+    {"id": "fole_perdido", "name": "O Fole Perdido", "type": "secundaria", "giver": "mestre_sanfona", "requires": "boas_vindas", "steps": [{"id": "fole_versoes", "kind": "apurar", "targets": ["fole_ze", "fole_chico"], "at": {"fole_ze": "ze_zabumba", "fole_chico": "chico_triangulo"}, "text": "Ouça a versão de Zé da Zabumba e a de Chico do Triângulo, na praça."}, {"id": "fole_rastro", "kind": "apurar", "targets": ["fole_rastro"], "text": "Procure um rastro na horta, ao sul da praça."}, {"id": "fole_ninho", "kind": "apurar", "targets": ["fole_ninho"], "text": "Siga os grãos de milho até perto do lago."}, {"id": "fole_volta", "kind": "falar", "text": "Devolva o fole ao Mestre Sanfona, na praça."}], "rewards": {"coins": 50, "xp": 90, "items": {}, "reputation": 2}, "memory": "O dia em que uma galinha chocou três ovos no fole do Mestre Sanfona, e a praça ganhou um forró."},
     {
       "id": "musica_dela",
       "name": "A Música que Ela Gostava",

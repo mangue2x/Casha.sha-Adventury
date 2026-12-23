@@ -56,6 +56,8 @@
     {"id": "fotografia", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [840, 458], "text": "A fotografia, meio enterrada junto de um osso. É um cachorro caramelo de gravata. No verso: \"Pra sempre teu, Xodó\"."},
     {"id": "pegadas_gato", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [664, 540], "text": "Farelo de cuscuz, uma espinha e pegadas de gato. Alguém comeu dos dois lados desta briga."},
     {"id": "botija", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [200, 508], "text": "Cavando com jeito, aparece uma lata. Dentro da lata, um papel: \"tente de novo, Ednaldo\"."},
+    {"id": "fole_rastro", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [536, 476], "text": "Penas ruivas, e grãos de milho em fila. A fila vai para o leste, na direção do lago."},
+    {"id": "fole_ninho", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [680, 492], "text": "O fole, aberto feito ninho, com três ovos no meio. A galinha olha para você, suspira e se levanta. Os ovos ficam no capim, quentinhos."},
     {"id": "folha_companheiros", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [616, 250], "text": "Uma folha de partitura, com marca de pata. No alto: \"Para Nair, primeira tentativa\"."},
     {"id": "folha_rua", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [280, 520], "text": "Outra folha, dobrada em forma de barquinho. O final está riscado. E riscado de novo, por cima do risco."},
     {"id": "folha_feira", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "base": [734, 870], "text": "A terceira folha, embrulhando um peixe que já foi vendido. \"Para Nair, tentativa trinta e nove\"."},
