@@ -11,6 +11,7 @@ extends Node
 
 const LIMIT_MS := 120000
 
+var _awaited := ""  # o que o roteiro espera agora, para o aviso de tempo esgotado
 var _role := "solo"
 var _photos := ""
 var _problems := PackedStringArray()
@@ -53,7 +54,7 @@ func _process(_delta: float) -> void:
 	var spent := (now - _frame_start) / 1000.0
 	_frame_start = now
 	if Time.get_ticks_msec() > LIMIT_MS:
-		_problems.append("tempo esgotado, rede %s" % _network.State.keys()[_network.state])
+		_problems.append("tempo esgotado esperando \"%s\", rede %s, música %s" % [_awaited, _network.State.keys()[_network.state], MusicManager.track])
 		_finish()
 		return
 	if Transitions.busy:
@@ -95,6 +96,7 @@ func _check(ok: bool, text: String) -> void:
 
 
 func _until(done: Callable, what: String) -> void:
+	_awaited = what
 	while not done.call():
 		if not _problems.is_empty() and Time.get_ticks_msec() > LIMIT_MS:
 			return
@@ -721,30 +723,8 @@ func _is_in_lobby() -> bool:
 	return _scene() != null and _scene().scene_file_path == LoadingJobs.LOBBY and not Transitions.busy
 
 
-## O Bora Bora sorteia o lugar, e perto dele a música é a do bar. O anfitrião se
-## afasta; no amigo, que não manda na posição, vale a do bar, e isto retorna false.
-func _leave_the_bar() -> bool:
-	var map: VillageMap = _world.map
-	if map == null or not map.places.has(BarSite.PLACE):
-		return true
-	var door: Vector2 = VillageMap.center_of(map.places[BarSite.PLACE])
-	var here: Vector2 = _world.actor(_pid).position
-	if here.distance_to(door) > BarMusic.FAR + 16.0:
-		return true
-	if not GameSession.is_authority():
-		await _until(func() -> bool: return BarMusic.song == MusicManager.track, "música do bar, que está perto")
-		return false
-	for cell: Vector2i in map.reachable_from(VillageMap.cell_of(here)):
-		if VillageMap.center_of(cell).distance_to(door) > BarMusic.FAR + 32.0 and not map.exits.values().has(cell):
-			_world.actor(_pid).position = VillageMap.center_of(cell)
-			break
-	return true
-
-
 ## Espera a faixa ficar sozinha, ou o silêncio se for "".
 func _heard(id: String, what: String) -> void:
-	if id == MusicManager.base_track() and not await _leave_the_bar():
-		return
 	await _until(func() -> bool:
 		var voices: Dictionary = MusicManager._voices
 		var on := voices.keys().filter(func(v: String) -> bool: return not voices[v].player.stream_paused)

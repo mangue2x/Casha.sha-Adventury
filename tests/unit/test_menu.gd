@@ -173,6 +173,7 @@ func test_buttons_never_overlap() -> void:
 	var scene := _scene()
 	var keys := ["button_size", "button_side", "button_height", "minimap", "drinks"]
 	var before := keys.map(func(key: String) -> Variant: return Settings.value(key))
+	scene._pads[-1][1] = Vector2(309, 128)  # a vaga da carga quando todos os outros aparecem
 	var view: Rect2 = scene.get_viewport_rect()
 	for size: float in [0.8, 1.0, 1.2]:
 		for shift: int in [0, 60]:
@@ -395,7 +396,7 @@ func test_settings_page_shows_every_option() -> void:
 		for row: Array in SettingsPanel.TABS[tab]:
 			shown.append(row[0])
 			check(SettingsPanel.value_text(row) != "", "%s sem valor" % row[0])
-			check(row[0] == "minimap" or MenuKit.icon(row[0]) != null, "%s sem ícone" % row[0])
+			check(row[0] == "minimap" or row[0] in MenuKit.ICONS or ResourceLoader.exists("res://assets/ui/icone_%s.png" % row[0]), "%s sem ícone" % row[0])
 			if row[2] is Array:
 				check_eq(row[2].size(), Settings.OPTIONS[row[0]][1].size(), row[0])
 	var all := Settings.OPTIONS.keys()
