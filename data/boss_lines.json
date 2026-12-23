@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "category": "boss_lines",
+  "owner_agent": 8,
+  "note": "Falas dos chefes e subchefes. open: quando ele aparece; low: quando a vida está no fim. Até 46 letras, para caber em até três linhas.",
+  "entries": [
+    {"id": "obelisco", "open": "Barulho de novo? Eu tava dormindo desde 1532!", "low": "Rachou! Agora tu vai pagar o reboco!"},
+    {"id": "seu_neblino", "open": "Quem abriu a janela da minha fumaça?", "low": "Tô sumindo, visse? Mas levo tu comigo!"},
+    {"id": "renato", "open": "Ajoelha, meu filho. O Pai chegou em casa.", "low": "Agora tu acordou a fúria do Pai!"},
+    {"id": "dona_trancuda", "open": "Esse cabelo pede uma trança. Bem apertada.", "low": "Desmanchou meu penteado? Tu vai ver!"},
+    {"id": "rita", "open": "Eu sou a noite, e tu esqueceu a lamparina.", "low": "Nem um fio meu cai sem vingança!"},
+    {"id": "gorilson", "open": "Pisou na gosma, virou meu tapete!", "low": "Agora Gorilson ficou brabo de verdade!"},
+    {"id": "malucaca", "open": "Curve-se! A coroa é minha. A banana também.", "low": "Ninguém derruba a rainha do galho dela!"},
+    {"id": "seu_bugio", "open": "Meu grito se ouve daqui até o mangue!", "low": "Vou gritar até tua alma sair correndo!"},
+    {"id": "mago", "open": "Teu destino é zero ou um. Deu zero.", "low": "Chega de truque. Agora é feitiço!"},
+    {"id": "guardiao", "open": "O tesouro está lacrado. Tu também ficará.", "low": "As rachaduras se abrem. O fogo te chama!"}
+  ]
+}

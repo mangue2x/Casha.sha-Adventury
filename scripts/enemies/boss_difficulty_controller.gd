@@ -257,6 +257,9 @@ func _world() -> GameModule:
 
 static func problems() -> PackedStringArray:
 	var errs := PackedStringArray()
+	for enemy in DataRegistry.list_defs("enemies"):
+		if (enemy.behavior == "chefe") != DataRegistry.has_def("boss_lines", enemy.id):
+			errs.append("falas de chefe não batem com %s" % enemy.id)
 	for plan in DataRegistry.list_defs("boss_moves"):
 		if DataRegistry.get_def("enemies", plan.id).get("behavior", "") != "chefe":
 			errs.append("golpes de %s, que não é chefe" % plan.id)

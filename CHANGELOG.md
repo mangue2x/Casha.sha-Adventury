@@ -15,20 +15,21 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Limitações: ainda sem música nem sons próprios, e as janelas mostram sempre dia claro. As missões e os rumores vêm na próxima parte. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
 - Onde mexer: `data/patrons.json` (lugar, costumes e passeio), `data/patron_chats.json` (conversas entre eles), `data/npcs.json` (conversas com o jogador) e `tools/sprites/salao_bora.gd` (desenhos).
 
+## v0.167.0 — Caixa para as falas
+
+- As falas dos NPCs aparecem numa caixa com letras brancas e fundo pixelado, que mistura preto suave, vermelho e laranja: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
+- Os avisos no alto da tela e a dica de com quem falar, que eram letras soltas sobre o cenário, usam a mesma caixa. Sem texto, a caixa some.
+- A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
+- O fundo é desenhado por `SpeechStyle`, no tamanho de cada caixa. A moldura fica em `assets/ui/fala.tres`, e tudo é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
+- Chefes e subchefes falam numa caixa própria: roxa, com dois chifres, caveiras nos cantos e o nome deles. Falam quando aparecem e quando a vida chega a 35%, sem parar a luta. As falas ficam em `data/boss_lines.json`.
+- O protocolo e o formato do save não mudam.
+
 ## v0.166.0 — Abertura animada
 
 - O jogo abre numa tela animada (`scenes/menus/carregando.tscn`). O caranguejo da logo sai da imagem parada, pula na água, balança a garra e a lata e pisca, enquanto o sol nasce com o carregamento. No fim, uma onda cobre a tela e o título aparece por baixo.
 - A barra mostra o carregamento real do título, com 3 s no mínimo para a animação. Tocar ou apertar uma tecla passa assim que tudo carregou.
 - A imagem parada do Godot não tem mais tempo mínimo de 0,9 s. Ela continua aparecendo enquanto o motor inicia.
 - `PROTOCOL_VERSION` e o formato do save não mudam. Falta conferir em celular.
-
-## v0.165.0 — Caixa preta para as falas
-
-- As falas dos NPCs aparecem numa caixa preta com letras brancas: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
-- Os avisos no alto da tela e a dica de com quem falar, que eram letras soltas sobre o cenário, usam a mesma caixa. Sem texto, a caixa some.
-- A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
-- O estilo fica em `assets/ui/fala.tres` e é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
-- O protocolo e o formato do save não mudam.
 
 ## v0.165.0 — Salvar jogo, botões que respondem e ícones
 

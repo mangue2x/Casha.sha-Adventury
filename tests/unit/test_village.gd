@@ -198,11 +198,11 @@ func test_scene_draws_and_talks() -> void:
 		_world().actor(pid).position = VillageMap.center_of(VillageMap.NPC_CELLS.dona_zefinha + Vector2i.DOWN)
 		scene.interact()
 		check(scene.dialogue != null, "conversa não abriu em " + region)
-		check(_black_box(scene.dialogue.get_theme_stylebox("panel")), "a conversa não está na caixa preta")
+		check(_speech_box(scene.dialogue.get_theme_stylebox("panel")), "a conversa não está na caixa de fala")
 		for label: Label in scene.dialogue.find_children("*", "Label", true, false):
 			check_eq(label.get_theme_color("font_color"), SpeechBox.INK, "letra da conversa")
 		for label: Label in [scene._toast, scene._hint]:
-			check(_black_box(label.get_theme_stylebox("normal")), "aviso solto, sem a caixa preta")
+			check(_speech_box(label.get_theme_stylebox("normal")), "aviso solto, sem a caixa de fala")
 		scene.choose(0)
 		scene.choose(1)
 		check(scene.dialogue == null, "conversa não fechou")
@@ -279,5 +279,5 @@ func test_tile_masks() -> void:
 	check_eq(scene.mask_for({Vector2i.ZERO: true, Vector2i(1, 1): true}, Vector2i.ZERO), 0)
 
 
-func _black_box(style: StyleBox) -> bool:
-	return style is StyleBoxTexture and style.texture.get_image().get_pixel(14, 14) == Color.BLACK
+func _speech_box(style: StyleBox) -> bool:
+	return style is SpeechStyle
