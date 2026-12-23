@@ -19,6 +19,7 @@ const NPC_CELLS := {
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
 	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),
 	"nalva": Vector2i(32, 16), "lourdes": Vector2i(15, 25),
+	"ze_zabumba": Vector2i(33, 20), "mestre_sanfona": Vector2i(34, 20), "chico_triangulo": Vector2i(35, 20),
 }
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
