@@ -21,6 +21,8 @@ const LOOK := {
 	"accessory": ["nenhum", "cachecol", "capa"],
 	"gear": ["ferro", "couro", "vermelho", "palha", "roxo", "verde"],
 }
+## O que dá para trocar depois do ritual. A pele e os olhos são de nascença.
+const WARDROBE: Array[String] = ["outfit", "cloth", "hat", "accessory", "gear", "hair", "hair_color"]
 const CLASS_OUTFIT := {
 	"guerreiro": "armadura", "guardiao": "armadura", "alquimista": "manto",
 	"espiritualista": "manto", "arcanista": "manto", "curandeiro": "tunica",

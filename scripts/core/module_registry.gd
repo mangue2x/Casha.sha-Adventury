@@ -17,6 +17,8 @@ const MANIFEST := [
 	"res://scripts/pets/pets_module.gd",
 	"res://scripts/arcade/arcade_module.gd",
 	"res://scripts/scenery/scenery_module.gd",
+	"res://scripts/scenery/homes_module.gd",
+	"res://scripts/scenery/bell_module.gd",
 	"res://scripts/transport/transport_module.gd",
 	"res://scripts/bora/bora_module.gd",
 	"res://scripts/bora/patrons_module.gd",

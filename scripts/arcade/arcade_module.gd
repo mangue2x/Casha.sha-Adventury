@@ -60,6 +60,8 @@ func progress(player_id: String, prize: String) -> Array:
 		return [medals.filter(func(m: Variant) -> bool: return int(m) == 3).size(), int(need.golds)]
 	if need.has("gold"):
 		return [1 if medal(player_id, need.gold) == 3 else 0, 1]
+	if need.has("quest"):
+		return [1 if ModuleRegistry.get_module("quests").is_done(player_id, need.quest) else 0, 1]
 	if need.has("secrets"):
 		return [_character().sheet(player_id).get("secrets", []).size(), int(need.secrets)]
 	return [0, 1]
@@ -80,6 +82,12 @@ func prizes(player_id: String) -> Array:
 func title_of(player_id: String) -> String:
 	var chosen := str(book(player_id).get("title", ""))
 	return str(DataRegistry.get_def("arcade_prizes", chosen).name) if chosen != "" and has_prize(player_id, chosen) else ""
+
+
+## Título ganho numa missão: entra em uso se o personagem ainda não usa nenhum.
+func wear_first(player_id: String, prize: String) -> void:
+	if title_of(player_id) == "" and has_prize(player_id, prize):
+		_book_to_write(player_id)["title"] = prize
 
 
 ## Decorações conquistadas que estão à mostra no salão.

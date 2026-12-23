@@ -259,8 +259,10 @@ func test_quests_point_to_the_bus_while_away() -> void:
 	_send(pid, "transport.board", {"to": ISLAND})
 	var marks := MapMarkers.fixed(pid).filter(func(m: Dictionary) -> bool: return m.kind in MapMarkers.QUEST_KINDS)
 	check(not marks.is_empty(), "nenhuma missão marcada")
-	for m: Dictionary in marks:
-		check_eq(m.cell, _mod("world").map.places.terminal_igarasselva)
+	var places: Dictionary = _mod("world").map.places
+	for m: Dictionary in marks:  # a missão da igreja é daqui mesmo
+		check(m.cell in [places.terminal_igarasselva, places.igreja_mariapolus], str(m))
+	check(marks.any(func(m: Dictionary) -> bool: return m.cell == places.terminal_igarasselva), "nada aponta para o ônibus")
 	check(_mod("world").explored_pct("ardor") >= 0, "exploração")
 	_mod("world").leave()
 
