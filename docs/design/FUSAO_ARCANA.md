@@ -113,6 +113,7 @@ chefe não podem ser feitas. O Obelisco não tem material próprio na especifica
 ## 14. Trocas entre jogadores ✅
 
 - Na vila, lado a lado: um aperta Usar para convidar e o outro aperta Usar para aceitar. O convite vale 30 segundos.
+- Cada um anda com duas armas, então a da mão também entra na oferta.
 - Vale trocar armas, materiais e moedas, até 7 tipos de peça por lado.
 - Cada mudança na oferta desfaz as duas confirmações, e ninguém confirma uma versão que não viu.
 - O host confere tudo de novo na hora e só então move as peças, nos dois lados de uma vez, e salva as duas fichas juntas. Se algo falhar, nada sai do lugar.

@@ -11,6 +11,7 @@ O texto do pedido tem versões diferentes da mesma lista. Onde elas não combina
 - Quem já jogava continua com tudo que tinha e ganha os punhos.
 - Os punhos são para sempre: não entram na Fusão Arcana, na venda, na desmontagem, no baú nem na troca,
   e não contam no limite de armas.
+- Cada personagem anda com duas armas. Pegar outra troca pela da mão, que fica no chão só para o dono; longe do chão (loja, forja), a da mão vai para o baú.
 - A primeira arma que o personagem consegue usar vai sozinha para a mão, uma vez só (`equipment.armed`). Lutadores
   ficam com ela no outro espaço. Depois, a troca é na tela Armas do menu, em qualquer lugar.
 - Todo baú solta no chão três ingredientes e uma arma, de raridade (60% comum, 30% incomum, 10% rara) e tipo sorteados, entre as que o grupo já consegue usar.

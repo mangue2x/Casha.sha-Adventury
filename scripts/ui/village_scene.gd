@@ -25,6 +25,10 @@ const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "
 	"too_many_effects": "Só dois selos por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
+const CALM_TIME := 0.35    # espera até o botão Atacar virar Usar
+const ENEMY_NEAR := 96.0   # inimigo a esta distância mantém o botão em Atacar
+const PICK_ERRORS := {"level_too_low": "Você ainda não tem nível para essa arma.", "in_forge": "A arma da sua mão está na forja.",
+	"fists_in_hand": "Ponha na mão a arma que quer trocar.", "sword_out": "Com a Espada do Inferno na mão não dá para trocar."}
 const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
 	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
 const TRIP_ERRORS := {"host_only": "Quem escolhe o destino é o anfitrião.", "too_far": "Chegue mais perto do ônibus.",
@@ -116,6 +120,9 @@ var _alcoholism: Label
 var _xp_bar: TextureProgressBar
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
+var _swap_sign: Sprite2D  # setas de troca no botão Arma, quando há duas para alternar
+var _action: TouchScreenButton  # Atacar, que vira Usar perto de algo para usar
+var _calm := 0.0          # há quanto tempo dá para usar algo sem briga por perto
 var _swap_held := -1.0   # há quanto tempo o botão Arma está apertado; -1 solto
 var _potion_buttons: Array[TouchScreenButton] = []
 var _drinks := Panel.new()   # a ilhinha das bebidas escolhidas
@@ -462,6 +469,7 @@ func _process(delta: float) -> void:
 		_open_page(MasterPanel.open(true))
 		return
 	var target := _target()
+	_refresh_action(target, delta)
 	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
 	_hold_help(target)
 	_quiet -= delta
@@ -564,7 +572,7 @@ func interact() -> void:
 						_show_dialogue(r.changes))
 
 
-## Um toque no botão Arma troca entre as duas equipadas; segurar abre as outras.
+## Um toque no botão Arma troca entre as duas equipadas; segurar mostra quais são.
 func _swap_or_choose(delta: float) -> void:
 	if Input.is_action_just_pressed("swap_weapon"):
 		_swap_held = 0.0
@@ -642,7 +650,7 @@ func _watch_deal() -> void:
 	var was_open := _deal_seen.ends_with("aberta")
 	_deal_seen = now
 	if state == "convite" and d.to == _pid:
-		toast("%s quer trocar!\nAperte Usar." % ModuleRegistry.get_module("character").sheet(d.from).identity.name)
+		toast("%s quer trocar!\nChegue perto e aperte Usar." % ModuleRegistry.get_module("character").sheet(d.from).identity.name)
 	elif state == "feita":
 		toast("Troca feita!")
 	elif state == "cancelada" and was_open:
@@ -751,14 +759,14 @@ func _watch_weapons() -> void:
 		known[w.instance_id] = true
 		if not first and not _known_weapons.has(w.instance_id):
 			fresh = w
-	_known_weapons = known
+	_known_weapons.merge(known)  # a que volta do chão ou do baú não é nova
 	if fresh.is_empty():
 		return
 	var how := "Está no Menu, em Armas."
 	if _combat.held(_pid).instance_id == fresh.instance_id:
 		how = "Já está na sua mão!"
 	elif forge.is_equipped(_pid, fresh.instance_id):
-		how = "Troque de arma para usar."
+		how = "Toque no botão Arma para usar."
 	toast("Arma nova!\n%s\n%s" % [forge.stats(fresh).name, how], 5.0)
 
 
@@ -1070,6 +1078,41 @@ func _show_confirm(action: Callable) -> void:
 	_hud.add_child(dialogue)
 
 
+## O botão de Atacar vira o de Usar quando há algo para usar e nenhum inimigo perto.
+## Volta a atacar na hora; para virar Usar, espera CALM_TIME sem toque nenhum, para
+## quem está batendo sem parar não pegar uma arma sem querer. Levantar um aliado
+## caído vale mesmo no meio da briga. No teclado, as duas teclas seguem separadas.
+func _refresh_action(target: Dictionary, delta: float) -> void:
+	if _action.is_pressed():
+		_calm = 0.0 if _action.action == "attack" else _calm
+		return  # trocar a ação com o dedo no botão deixaria a antiga apertada
+	var help: bool = target.get("id", "") == "ajudar"
+	var usable: bool = help or (target.get("id", "") not in ["", "treino"] and not _enemy_near())
+	_calm = _calm + delta if usable else 0.0
+	_show_action("interact" if usable and (help or _calm >= CALM_TIME) else "attack")
+
+
+func _show_action(action: String) -> void:
+	if _action.action == action:
+		return
+	var using := action == "interact"
+	_action.action = action
+	_action.texture_normal = load("res://assets/ui/%s.png" % ("toque_interagir" if using else "toque_ataque"))
+	(_action.get_child(0) as Label).text = "Usar" if using else "Atacar"
+	for tag in _key_tags:
+		if tag.get_parent() == _action:
+			tag.set_meta("action", action)
+			tag.text = Shortcuts.label(action)
+
+
+## Inimigo de pé, à vista e perto o bastante para a arma da mão ou para ele chegar.
+func _enemy_near() -> bool:
+	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
+	var reach := maxf(ENEMY_NEAR, float(_combat.weapon(_pid).get("range", 0)))
+	return _combat.enemies.values().any(func(e: Dictionary) -> bool:
+		return e.state != _combat.State.DEFEATED and me.distance_to(e.pos) <= reach and _world.map.has_sight(me, e.pos))
+
+
 ## Levantar um aliado: vale enquanto o botão ficar apertado.
 func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
@@ -1176,7 +1219,9 @@ func choose_blessing(option: int) -> void:
 func _on_used(r: Dictionary) -> void:
 	if not r.ok:
 		if r.error == "no_room":
-			toast("Sua bolsa de armas está cheia.")
+			toast("Não há espaço no chão para deixar a outra arma.")
+		elif PICK_ERRORS.has(r.error):
+			toast(PICK_ERRORS[r.error])
 		elif r.error == "full":
 			toast("Sua bolsa não cabe mais disso.")
 		elif r.error == "not_enough_coins":
@@ -1187,6 +1232,9 @@ func _on_used(r: Dictionary) -> void:
 	match r.changes.kind:
 		"fonte":
 			toast("Vida recuperada!")
+		"arma":
+			if r.changes.left != "":
+				toast("%s ficou no chão.\nSe sair daqui, ela se perde." % r.changes.left)
 		"item", "recurso":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
 		"rachadura":
@@ -1474,7 +1522,7 @@ func _target() -> Dictionary:
 		"recurso":
 			return {"id": "uso", "label": "%s %s" % ["Minerar" if DataRegistry.has_def("materials", feature.item) else "Colher", _alchemy.item_def(feature.item).name]}
 		"arma":
-			return {"id": "uso", "label": _weapon_offer(DataRegistry.get_def("weapons", feature.weapon))}
+			return {"id": "uso", "label": _weapon_offer(_feature_weapon(feature))}
 	var spot_here: Dictionary = _scenery.near(_pid, 18.0)
 	if not spot_here.is_empty():
 		return {"id": "cenario", "spot": spot_here, "label": _scenery.label(_pid, spot_here)}
@@ -1520,10 +1568,17 @@ func _exit_label(exit: String) -> String:
 	return "Entrar na masmorra" if exit == "masmorra" and _world.map is IslandMap else str(EXIT_LABELS[exit])
 
 
-## Texto de uma arma no chão, com o dano dela e o da arma na mão.
+func _feature_weapon(feature: Dictionary) -> Dictionary:
+	return ModuleRegistry.get_module("forge").stats(feature.instance) if feature.has("instance") else DataRegistry.get_def("weapons", feature.weapon)
+
+
+## Texto de uma arma no chão, com o dano dela e o da arma na mão. Quem já anda com
+## duas lê qual delas vai ficar no lugar.
 func _weapon_offer(w: Dictionary) -> String:
 	var now: Dictionary = _combat.weapon(_pid)
-	return "Pegar %s\n%s   Dano %s (na mão: %s)" % [w.name, WEAPON_RARITY_NAMES[w.rarity],
+	var forge := ModuleRegistry.get_module("forge")
+	var out: Dictionary = {} if forge.has_room(_pid) else forge.outgoing(_pid)
+	return "Pegar %s\n%s%s   Dano %s (na mão: %s)" % [w.name, "" if out.is_empty() else "e largar %s\n" % forge.stats(out).name, WEAPON_RARITY_NAMES[w.rarity],
 		ForgePanel.damage_text(float(w.damage) * int(w.pellets)), ForgePanel.damage_text(float(now.damage) * int(now.pellets))]
 
 
@@ -1625,6 +1680,8 @@ func _draw_features() -> void:
 			if feature.has("from"):
 				_toss(s, VillageMap.center_of(feature.from))
 		var node: Sprite2D = _features[cell]
+		if feature.has("instance"):
+			node.texture = WeaponArt.texture("mao", _feature_weapon(feature))  # a troca muda a arma no mesmo lugar
 		if feature.kind == "primordial":
 			node.frame = int(_time * 6) % 4
 			node.visible = _quests.species_to_bond(_pid) == feature.species
@@ -2104,9 +2161,8 @@ func _build_hud() -> void:
 	_hint.offset_bottom = -8
 	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN  # duas linhas sobem
 	_hud.add_child(_touch)
-	var attack := _touch_button("toque_ataque", "attack", "Atacar")
+	_action = _touch_button("toque_ataque", "attack", "Atacar")
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
-	var use := _touch_button("toque_interagir", "interact", "Usar")
 	_power = _touch_button("toque_ataque", "special", "Poder")
 	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
 	if power_icon != null:
@@ -2122,6 +2178,10 @@ func _build_hud() -> void:
 	_swap_icon = Sprite2D.new()
 	_swap_icon.position = Vector2(12, 12)
 	_swap.add_child(_swap_icon)
+	_swap_sign = Sprite2D.new()
+	_swap_sign.texture = load("res://assets/ui/trocar.png")
+	_swap_sign.position = Vector2(20, 4)
+	_swap.add_child(_swap_sign)
 	_wear = ColorRect.new()
 	_wear.position = Vector2(3, 20)
 	_wear.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -2130,8 +2190,8 @@ func _build_hud() -> void:
 	_skill_icon = Sprite2D.new()
 	_skill_icon.position = Vector2(12, 12)
 	_skill.add_child(_skill_icon)
-	_pads = [[attack, Vector2(76, 88)], [dodge, Vector2(156, 88)], [use, Vector2(236, 88)], [_swap, Vector2(69, 168)],
-		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_tech, Vector2(309, 88)]]
+	_pads = [[_action, Vector2(76, 88)], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
+		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)]]
 	var island := StyleBoxFlat.new()
 	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
 	island.border_color = Color("6d5a86")
@@ -2215,6 +2275,8 @@ func _draw_hud() -> void:
 	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
 	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
 	_swap_icon.texture = WeaponArt.texture("mao", _combat.weapon(_pid))
+	var slots: Array = _combat.loadout(_pid).weapons
+	_swap_sign.visible = slots[0] != slots[1]
 	_draw_wear(_combat.held(_pid))
 	var skill: Dictionary = _combat.skills.active(_pid)
 	_skill.visible = not skill.is_empty()

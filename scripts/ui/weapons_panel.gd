@@ -24,7 +24,10 @@ func refresh() -> void:
 		_sheet_page = int(owned.find(w) / float(PER_PAGE))
 	var pages := ceili(owned.size() / float(PER_PAGE))
 	_sheet_page = clampi(_sheet_page, 0, pages - 1)
-	_text("Armas", Rect2(16, 14, 200, 20), _page, 16, GOLD)
+	_text("Armas", Rect2(16, 14, 100, 20), _page, 16, GOLD)
+	var stored: int = _forge.trade.chest(_pid).size()
+	_text("Pegar outra troca a que está na mão.%s" % ("\nNo baú: %d." % stored if stored > 0 else ""),
+		Rect2(120, 12, 270, 28), _page, 8)
 	if pages > 1:
 		_button("Mais %d/%d" % [_sheet_page + 1, pages], Rect2(392, 8, 112, 32), _turn.bind((_sheet_page + 1) % pages))
 	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page).grab_focus()

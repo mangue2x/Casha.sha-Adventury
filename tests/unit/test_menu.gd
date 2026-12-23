@@ -144,7 +144,7 @@ func test_the_scene_announces_new_weapons() -> void:
 	_mod("forge").add_weapon(pid, "adaga", "achada")
 	scene._toast_left = 0.0
 	scene._watch_weapons()
-	check("em Armas" in scene._toast.text, scene._toast.text)
+	check("botão Arma" in scene._toast.text, scene._toast.text)
 	_end(scene)
 
 
