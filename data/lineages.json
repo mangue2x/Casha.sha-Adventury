@@ -26,7 +26,9 @@
       "weakness": "selos 30% mais fracos e curtos",
       "mods": {
         "xp_pct": 20,
-        "elixir_pct": -30
+        "elixir_pct": -30,
+        "flash_window_pct": 100,
+        "crit_rest_s": 1
       },
       "power": "choro",
       "own_cloth": [

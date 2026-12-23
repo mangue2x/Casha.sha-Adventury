@@ -702,6 +702,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var luck: float = float(step.get("damage", 1.0)) * float(focus[1])
 	flash = flash and int(step.get("level", 0)) > 0
 	p.flash_due = flash
+	p.crit_due = true
 	if flash:
 		w = w.merged({"flash": true}, true)
 		luck *= float(WeaponMoves.rules().flash_mult)
@@ -820,6 +821,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	p.sure_crit = false
 	if crit:
 		raw *= perks.crit_mult(pid, float(rules.crit_mult))
+		moves.crit_hit(pid, p)
 	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))
 	tricks.on_hit(w, e)
 	if crit and (blessings.mods().has("burn") or specs.mod(pid, "burn") > 0.0):

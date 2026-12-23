@@ -162,7 +162,7 @@ func _draw_charges() -> void:
 		for goal: float in goals:
 			var mark := Vector2.from_angle(TAU * goal / float(goals[-1]) - PI / 2.0)
 			draw_line(at + mark * 12.0, at + mark * 18.0, Color.WHITE, 1.0)
-		if WeaponMoves.in_flash(_combat.weapon(pid), held):  # a hora de soltar
+		if WeaponMoves.in_flash(_combat.weapon(pid), held, pid):  # a hora de soltar
 			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.RED, 6.0)
 			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.BLACK, 3.0)
 			BlackFlash.cling(self, at, _time)

@@ -19,7 +19,7 @@ func _init(combat: GameModule) -> void:
 
 static func blank() -> Dictionary:
 	return {"step": 0, "charge": -1.0, "focus_left": 0.0, "focus_pct": 0.0, "focus_crit": 0.0, "perfect_rest": 0.0,
-		"flash_due": false}
+		"flash_due": false, "crit_due": false, "crit_wait": 0.0}
 
 
 static func rules() -> Dictionary:
@@ -48,9 +48,17 @@ static func charge_level(seconds: float) -> int:
 	return rules().charge_s.filter(func(s: float) -> bool: return seconds >= s).size()
 
 
-## true se soltar a carga agora dá o Flash Negro.
-static func in_flash(w: Dictionary, seconds: float) -> bool:
+## Começo e fim, em segundos de carga, da hora certa de soltar. A Criança tem o
+## dobro do tempo: a sobra fica no fim, depois que a carga se completa.
+static func flash_window(pid := "") -> Array:
 	var window: Array = rules().flash_s
+	var more: float = 0.0 if pid == "" else ModuleRegistry.get_module("character").trait_of(pid, "flash_window_pct")
+	return [float(window[0]), float(window[1]) + (float(window[1]) - float(window[0])) * more / 100.0]
+
+
+## true se soltar a carga agora dá o Flash Negro.
+static func in_flash(w: Dictionary, seconds: float, pid := "") -> bool:
+	var window := flash_window(pid)
 	return seconds >= float(window[0]) and seconds <= float(window[1]) and w.get("kind", "") == "corpo" and can_charge(w)
 
 
@@ -63,6 +71,7 @@ func tell() -> void:
 func tick(pid: String, p: Dictionary, dt: float) -> void:
 	p.perfect_rest = maxf(0.0, p.perfect_rest - dt)
 	p.focus_left = maxf(0.0, p.focus_left - dt)
+	p.crit_wait = maxf(0.0, p.crit_wait - dt)
 	if _world().is_dodging(pid):
 		p.attack_left = 0.0  # a esquiva corta a recuperação do golpe, mas não a espera do próximo
 		p.charge = -1.0
@@ -106,7 +115,7 @@ func on_charge(intent: Dictionary) -> Dictionary:
 	var seen: Variant = intent.payload.get("held")
 	if seen is float and absf(seen - held) <= float(rules().flash_lag_s):
 		held = seen
-	var flash := in_flash(_combat._striking_weapon(pid), held)
+	var flash := in_flash(_combat._striking_weapon(pid), held, pid)
 	var level: int = rules().charge_s.size() if flash else charge_level(held)
 	# O pedido chega entre dois quadros, e cada quadro começa limpando os fatos:
 	# sem guardar os deste golpe, o número, o som e as faíscas não apareceriam.
@@ -202,6 +211,21 @@ func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
 		_combat._set_state(e, _combat.State.CHASE)
 
 
+# --- Crítico que chama o Poder de Raça
+
+
+## Um crítico encurta a espera do Poder de Raça de quem tem essa vantagem. Vale
+## uma vez por ataque, por mais que ele acerte, e com um intervalo mínimo: arma
+## rápida ou de área não deixa o poder sempre pronto.
+func crit_hit(pid: String, p: Dictionary) -> void:
+	var seconds: float = _character().trait_of(pid, "crit_rest_s")
+	if seconds <= 0.0 or not p.crit_due or p.crit_wait > 0.0 or p.power_rest <= 0.0:
+		return
+	p.crit_due = false
+	p.crit_wait = float(rules().crit_rest_wait_s)
+	_combat._powers.shorten_rest(p, seconds)
+
+
 # --- Esquiva perfeita
 
 
@@ -288,3 +312,7 @@ func _pos(pid: String) -> Vector2:
 
 func _world() -> GameModule:
 	return ModuleRegistry.get_module("world")
+
+
+func _character() -> GameModule:
+	return ModuleRegistry.get_module("character")
