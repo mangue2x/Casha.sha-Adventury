@@ -455,6 +455,30 @@ func test_resources_are_for_each_player() -> void:
 	_leave()
 
 
+func test_boss_speaks_twice() -> void:
+	var speech := BossSpeech.new()
+	var lines := DataRegistry.get_def("boss_lines", "renato")
+	var boss := {"id": "e1", "type": "renato", "hp": 100.0, "max_hp": 100.0}
+	speech.refresh(boss, 0.1)
+	check(speech.visible, "o chefe apareceu calado")
+	check_eq([speech.text, speech._name.text], [lines.open, DataRegistry.get_def("enemies", "renato").name])
+	speech.refresh({}, 0.1)
+	check(not speech.visible, "fala por cima de outra tela")
+	speech.refresh(boss, 60.0)
+	check(not speech.visible, "a fala não acabou")
+	boss.hp = 30.0
+	speech.refresh(boss, 0.1)
+	check(speech.visible and speech.text == lines.low, "sem a fala do fim")
+	speech.refresh(boss, 60.0)
+	speech.refresh(boss, 0.1)
+	check(not speech.visible, "repetiu a fala")
+	speech.reset()
+	boss.hp = 100.0
+	speech.refresh(boss, 0.1)
+	check(speech.visible, "calado no mapa novo")
+	speech.free()
+
+
 func test_boss_bar_follows_the_boss() -> void:
 	var pid := _arrive()
 	_floor("ruinas_fumaca", 3, 7)

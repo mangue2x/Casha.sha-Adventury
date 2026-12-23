@@ -8,6 +8,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Os avisos no alto da tela e a dica de com quem falar, que eram letras soltas sobre o cenário, usam a mesma caixa. Sem texto, a caixa some.
 - A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
 - O fundo é desenhado por `SpeechStyle`, no tamanho de cada caixa. A moldura fica em `assets/ui/fala.tres`, e tudo é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
+- Chefes e subchefes falam numa caixa própria: roxa, com dois chifres, caveiras nos cantos e o nome deles. Falam quando aparecem e quando a vida chega a 35%, sem parar a luta. As falas ficam em `data/boss_lines.json`.
 - O protocolo e o formato do save não mudam.
 
 ## v0.165.0 — Salvar jogo, botões que respondem e ícones

@@ -90,6 +90,7 @@ var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _ground: Node2D       # chão da expedição, refeito quando uma sala secreta abre
 var _found := 0           # salas abertas no chão desenhado
 var _boss_bar: BossBar
+var _boss_speech := BossSpeech.new()
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
 var _portals: Array[Sprite2D] = []
@@ -216,6 +217,7 @@ func _build_stage() -> void:
 ## O grupo mudou de área: a tela de carregamento cobre a montagem da nova.
 func _change_area() -> void:
 	_drawn_map = _world.map
+	_boss_speech.reset()
 	_end_tour()
 	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 	_close_menu()
@@ -2064,6 +2066,7 @@ func _build_hud() -> void:
 	_xp_bar = _bar("xp", corner + Vector2(0, 84))
 	_boss_bar = BossBar.new()
 	_hud.add_child(_boss_bar)
+	_hud.add_child(_boss_speech)
 	_effects = _label("", _hud)
 	_effects.position = corner + Vector2(0, 122)
 	_objective = _label("", _hud)
@@ -2197,6 +2200,7 @@ func _draw_hud() -> void:
 	var trail := IslandMap.area_name(_world.map.region_id, _world.map.area)
 	place = trail if trail != "" else AREA_NAMES.get(_world.map.area, "") + place
 	var boss := {} if _is_busy() else BossBar.pick(_combat, _world.actor(_pid).get("position", Vector2.ZERO))
+	_boss_speech.refresh(boss, get_process_delta_time())
 	_boss_bar.refresh(boss, get_process_delta_time())
 	var floor_map := _expedition()
 	if floor_map != null:
@@ -2367,6 +2371,7 @@ func _layout_touch() -> void:
 	minimap.position = Minimap.spot(view, margin)
 	_domain_hud.layout(view, margin)
 	_boss_bar.position = Vector2(roundf(minf((view.x - BossBar.WIDTH) / 2.0, view.x - margin.z - 280 - BossBar.WIDTH)), margin.y + 52)
+	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
 	var corner := view - Vector2(margin.z, margin.w)
 	var k: float = Settings.value("button_size")
 	var mini: bool = Settings.value("minimap")
