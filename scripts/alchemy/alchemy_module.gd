@@ -315,8 +315,16 @@ func cooldown_left(player_id: String, slot: int) -> float:
 	return maxf(_cooldowns[player_id][slot], _families[player_id].get(family, 0.0))
 
 
+## Só quem está no mapa: as recargas de quem saiu não ocupam o pacote.
 func net_state() -> Dictionary:
-	return {"cooldowns": _cooldowns, "families": _families, "gathered": _gathered}
+	var here: Array = _world().player_ids()
+	var of_party := func(all: Dictionary) -> Dictionary:
+		var out := {}
+		for pid: String in all:
+			if pid in here:
+				out[pid] = all[pid]
+		return out
+	return {"cooldowns": of_party.call(_cooldowns), "families": of_party.call(_families), "gathered": _gathered}
 
 
 func net_apply(state: Dictionary) -> void:

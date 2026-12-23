@@ -58,7 +58,7 @@ func _ready() -> void:
 			var before := suite.failures.size()
 			var loose := Node.get_orphan_node_ids()
 			var started := Time.get_ticks_msec()
-			suite.call(name)
+			await suite.call(name)  # há teste que espera alguns quadros; sem isto, ele parava no meio
 			print("%s %s (%d ms)" % ["PASS" if suite.failures.size() == before else "FAIL", suite.current, Time.get_ticks_msec() - started])
 			for id: int in Node.get_orphan_node_ids():
 				if id not in loose:

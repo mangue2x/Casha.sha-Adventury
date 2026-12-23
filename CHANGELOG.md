@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.191.1 — Consertos para os instaladores voltarem a sair
+
+- Quem chega à vila ou à trilha ouve a música do lugar. A do Bora Bora só começa quando a pessoa se aproxima da porta (antes ela tomava o lugar logo na chegada).
+- O anfitrião não manda mais as recargas de poção de quem já saiu, que podiam deixar o pacote de rede grande demais.
+- Testes: o executor espera os testes que levam alguns quadros, e a prova de estabilidade espera a passagem da música antes de contar o que sobrou na memória. Nenhum teste foi retirado.
+
 ## v0.191.0 — As músicas do Bora Bora
 
 - Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.
