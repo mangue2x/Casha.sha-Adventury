@@ -215,6 +215,6 @@ func test_the_bar_songs() -> void:
 		heard[BarMusic.song] = true
 		check(BarMusic.left > 60.0, "sem tempo para tocar")
 	check_eq(heard.size(), 5, "alguma não toca")
-	check(BarMusic.from_door(10.0) > BarMusic.from_door(100.0) and BarMusic.from_door(100.0) > 0.0, "não abafa com a distância")
-	check_eq(BarMusic.from_door(150.0), -1.0)
-	check(BarMusic.from_door(150.0, true) >= 0.0, "troca na beirada")
+	check(BarMusic.from_door(10.0) > BarMusic.from_door(60.0) and BarMusic.from_door(60.0) > 0.0, "não abafa com a distância")
+	check_eq(BarMusic.from_door(80.0), -1.0)
+	check(BarMusic.from_door(80.0, true) >= 0.0, "troca na beirada")

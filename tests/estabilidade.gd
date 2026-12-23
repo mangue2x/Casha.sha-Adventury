@@ -72,6 +72,9 @@ func _lap() -> void:
 		await _settled()
 	_scene().return_to_lobby()
 	await _settled()
+	# A passagem para a música do salão leva mais que a volta. Faixa que nunca sai
+	# da memória esgota o tempo e reprova.
+	await _until(func() -> bool: return MusicManager.state == "salao" and MusicManager._voices.size() == 1)
 	for i in 10:
 		await get_tree().process_frame
 

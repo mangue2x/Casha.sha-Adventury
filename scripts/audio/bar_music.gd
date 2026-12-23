@@ -2,11 +2,12 @@ class_name BarMusic
 extends Node
 ## Módulo 09 — a música do Bora Bora. No salão ela toca inteira, no balcão um
 ## pouco abafada, e do lado de fora só o grave atravessa a parede, mais claro
-## quanto mais perto da porta. Toca pelo MusicManager, então a música de base
+## quanto mais perto da porta. Quem chega ao mapa ao lado do bar ouve primeiro a
+## música do lugar: a do bar espera a pessoa se afastar e voltar. Toca pelo MusicManager, então a música de base
 ## desce enquanto o bar está ao alcance e volta de onde parou.
 
-const NEAR := 130.0   # distância da porta em que a música começa a chegar
-const FAR := 170.0    # e em que some; a folga evita trocar na beirada
+const NEAR := 64.0    # distância da porta em que a música começa a chegar
+const FAR := 100.0    # e em que some; a folga evita trocar na beirada
 const HALL := 1.0
 const COUNTER := 0.7
 const STREET := 0.4   # na porta, do lado de fora
@@ -18,6 +19,7 @@ static var left := 0.0  # segundos até a próxima
 var _scene: Node
 var _wait := 0.0
 var _on := false
+var _map: VillageMap     # o mapa em que a pessoa já se afastou da porta
 
 
 static func create(scene: Node) -> BarMusic:
@@ -66,11 +68,15 @@ func openness() -> float:
 		var room: String = _scene.inventory.place_id
 		if ModuleRegistry.get_module("scenery").place_of(room) != BarSite.PLACE:
 			return -1.0
+		_map = world.map
 		return COUNTER if room == BarSite.PLACE else HALL
 	if world.map == null or world.map is DungeonMap or not world.map.places.has(BarSite.PLACE) or MusicManager.fighting():
 		return -1.0
 	var me: Vector2 = world.actor(GameSession.local_player_id).get("position", Vector2.INF)
-	return from_door(me.distance_to(VillageMap.center_of(world.map.places[BarSite.PLACE])), _on)
+	var away := me.distance_to(VillageMap.center_of(world.map.places[BarSite.PLACE]))
+	if away > NEAR and me != Vector2.INF:
+		_map = world.map
+	return from_door(away, _on) if _map == world.map else -1.0
 
 
 static func from_door(distance: float, playing := false) -> float:

@@ -291,3 +291,14 @@ func test_scene_inventory_and_potions() -> void:
 	scene.free()
 	character.unload_all()
 	GameSession.set_mode(mode)
+
+
+## Quem saiu do mapa não ocupa espaço no pacote de rede.
+func test_state_carries_only_who_is_here() -> void:
+	var before: Dictionary = _alchemy()._cooldowns.duplicate()
+	_alchemy()._cooldowns["plr_que_ja_saiu"] = [1.0, 0.0, 0.0]
+	_alchemy()._families["plr_que_ja_saiu"] = {}
+	check(not _alchemy().net_state().cooldowns.has("plr_que_ja_saiu"), "mandou a recarga de quem saiu")
+	check(not _alchemy().net_state().families.has("plr_que_ja_saiu"), "mandou a família de quem saiu")
+	_alchemy()._cooldowns = before
+	_alchemy()._families.erase("plr_que_ja_saiu")
