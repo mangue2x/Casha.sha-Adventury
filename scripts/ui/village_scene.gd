@@ -207,6 +207,7 @@ func enter_world() -> void:
 	_camera.limit_top = 0
 	add_child(_camera)
 	_camera.make_current()
+	add_child(BarMusic.create(self))
 	_combat.tick(0.0)
 
 
@@ -1281,6 +1282,8 @@ func _is_busy() -> bool:
 func music_mood() -> String:
 	if dialogue is ResultPanel or results_panel != null:
 		return "resultado"
+	if inventory is RoomPanel and _scenery.place_of(inventory.place_id) == BarSite.PLACE:  # no bar, a música é do lugar
+		return "" if inventory.child == null else ("conversa" if inventory.child is TalkPanel else "menu")
 	if inventory != null or map_panel != null or menu != null:
 		return "menu"
 	return "conversa" if dialogue != null or offer_panel != null else ""

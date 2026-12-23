@@ -39,11 +39,20 @@ Menu, mapa, bolsa e conversas também abaixam, sem recomeçar nada.
 ```gdscript
 MusicManager.claim(self)           # silêncio: o lugar toca o próprio AudioStreamPlayer
 MusicManager.claim(self, "brega")  # ou uma faixa de music_tracks.json
+MusicManager.claim(self, "brega", 0.3)  # a mesma faixa, abafada por uma parede
 MusicManager.release(self)         # sair da árvore também devolve
 ```
 
 O fliperama e a batida da Mão Leve usam `claim`. Um AudioStreamPlayer de música
 fica no canal `Musica`; o de efeito, em `Efeitos`.
+
+### O Bora Bora
+
+`BarMusic` toca as faixas marcadas com `bar` em `music_tracks.json`, uma depois da
+outra. No salão a música vem inteira, no balcão um pouco abafada, e na rua só o
+grave atravessa a parede, a até 130 pontos da porta. Luta por perto cala o bar, e
+conversar com um frequentador abaixa a música. A máquina do salão passa para a
+próxima. Cada aparelho escolhe a sua.
 
 ### Canais
 
@@ -59,8 +68,13 @@ fica no canal `Musica`; o de efeito, em `Efeitos`.
 | `musica/brega.ogg` | Cantaroladas de um bebo, brega | O mesmo pacote |
 | `musica/rock.ogg` | Punho de Aço | O mesmo pacote |
 | `musica/baque.ogg` | Baque da Fera | O mesmo pacote |
+| `musica/bares/*.ogg` | As cinco músicas do Bora Bora | Compostas e sintetizadas por `tools/audio/bares.cjs` |
 
-O pacote declara: "Composições criadas com IA para o projeto, com síntese digital
+As músicas do Bora Bora não usam gravação, melodia nem banco de sons de terceiros:
+corda, sanfona, sax, órgão e percussão são calculados no próprio arquivo.
+`node tools/audio/bares.cjs` grava tudo de novo, com o ffmpeg instalado.
+
+O pacote das cinco primeiras declara: "Composições criadas com IA para o projeto, com síntese digital
 e instrumentos virtuais TimGM6mb via FluidSynth."
 
 O TimGM6mb é de Tim Brechbill e está sob GPL-2, segundo o
