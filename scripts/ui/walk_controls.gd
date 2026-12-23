@@ -13,6 +13,7 @@ const IDLE := 0.4
 var stick := TouchStick.new()
 
 var _use := TouchScreenButton.new()
+var _verb: Label
 
 
 func _ready() -> void:
@@ -24,8 +25,8 @@ func _ready() -> void:
 	_use.action = "interact"
 	_use.visible = not Shortcuts.visible()
 	add_child(_use)
-	var l := MenuKit.text("Usar", Rect2(-8, 32, 48, 10), _use, 8)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_verb = MenuKit.text("Usar", Rect2(-12, 32, 56, 10), _use, 8)
+	_verb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	get_viewport().size_changed.connect(_layout)
 	Settings.changed.connect(func(_key: String) -> void: _layout())
 	_layout()
@@ -33,7 +34,10 @@ func _ready() -> void:
 
 
 ## Há algo para usar aqui? Sem nada, o botão fica apagado.
-func offer(something: bool) -> void:
+func offer(something: bool, verb := "Usar") -> void:
+	verb = "Falar" if verb == "Conversar" else verb  # cabe na largura do botão
+	if _verb.text != verb:
+		_verb.text = verb
 	_use.modulate.a = float(Settings.value("button_opacity")) * (1.0 if something else IDLE)
 
 

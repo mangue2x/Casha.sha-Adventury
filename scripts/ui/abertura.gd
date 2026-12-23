@@ -894,7 +894,8 @@ func _process(delta: float) -> void:
 	controls.show_controls(free)
 	_quiet = maxf(0.0, _quiet - delta) if free else USE_WAIT
 	if free:
-		controls.offer(not nearby().is_empty())
+		var here := nearby()
+		controls.offer(not here.is_empty(), "Usar" if here.is_empty() else ("Entrar" if here.id == "portal" else "Abrir"))
 		if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
 			interact()
 			if popup != null or Transitions.busy:
@@ -919,7 +920,7 @@ func _process(delta: float) -> void:
 		_note_left -= delta
 		room.text = room_text()
 		if hint and _note_left <= 0.0:
-			hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.get("name", "")) if not target.is_empty() else traveler_line()
+			hint.text = ("[%s] " % Shortcuts.label("interact") if Shortcuts.visible() else "") + str(target.get("name", "")) if not target.is_empty() else traveler_line()
 	queue_redraw()
 
 

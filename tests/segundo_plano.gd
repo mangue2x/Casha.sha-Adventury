@@ -158,6 +158,7 @@ func _play_fundo() -> void:
 	await _walking()
 	await _talking()
 	await _indoors()
+	await _choosing()
 
 
 ## Luta, trocas de mapa e 20 saídas seguidas.
@@ -341,6 +342,32 @@ func _changing() -> void:
 		_check(_world.map.area == to, "a troca não chegou")
 		await _continue("troca")
 		await _walks("depois da troca")
+
+
+## Dois alvos à mesma distância: vale quem está à frente, e ele não fica trocando.
+func _choosing() -> void:
+	var v := _scene()
+	var a: Dictionary = _world.actor(_pid)
+	a.facing = "right"
+	v._aimed = ""
+	_check(v._pull("a", a.position + Vector2(16, 0)) < v._pull("b", a.position + Vector2(-16, 0)), "quem está à frente não ganhou")
+	v._aimed = "b"
+	a.facing = "up"
+	_check(v._pull("b", a.position + Vector2(-16, 0)) < v._pull("a", a.position + Vector2(14, 0)), "o alvo trocou por quase nada")
+	v._aimed = ""
+	for npc: String in _world.map.npcs:
+		if v.residents.walking(npc):
+			continue
+		a.position = VillageMap.center_of(_world.map.npcs[npc]) + Vector2(0, 14)
+		a.facing = "up"
+		await _pause(0.6)
+		_check(v.dialogue == null and v.inventory == null, "encostar em %s abriu uma tela" % npc)
+		if v._target().get("id", "") == npc:
+			_check(v._aim.visible and v._aim.kind == "fala", "sem balão sobre " + npc)
+			_check((v._action.get_child(0) as Label).text == "Falar", "o botão não diz Falar")
+			await _photo("morador")
+			return
+	_check(false, "nenhum morador ficou ao alcance")
 
 
 func _many_times() -> void:

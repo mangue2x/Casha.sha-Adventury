@@ -30,6 +30,8 @@ const WATER_REACH := 420.0  # pixels
 ## Peças que acendem: centro da luz, cor e alcance.
 const PIECE_LIGHTS := {"cogumelo": [Vector2(20, 12), Color("e07bff"), 34.0], "cristal": [Vector2(16, 16), Color("b98cff"), 44.0],
 	"fogueira": [Vector2(22, 20), Color("ff9a4a"), 72.0]}
+const FACING_PULL := 8.0   # quanto quem está à frente ganha de quem está ao lado, em pixels
+const KEEP_PULL := 5.0     # o alvo já escolhido não troca por uma diferença pequena
 const CALM_TIME := 0.35    # espera até o botão Atacar virar Usar
 const ENEMY_NEAR := 96.0   # inimigo a esta distância mantém o botão em Atacar
 const PICK_ERRORS := {"level_too_low": "Você ainda não tem nível para essa arma.", "in_forge": "A arma da sua mão está na forja.",
@@ -104,6 +106,9 @@ var _stage: Node2D
 var _drawn_map: VillageMap
 var _view: CombatView
 var _marker: Sprite2D
+var _aim: TargetMark           # desenho sobre o que o botão de usar vai pegar
+var _aimed := ""               # porta ou morador escolhido no quadro anterior
+var _quick: TouchScreenButton  # usar no meio da briga, sem tirar o Atacar do lugar
 var _objects: Node2D
 var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
@@ -624,6 +629,7 @@ func _process(delta: float) -> void:
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
+	_aim.hide()
 	if _is_busy():
 		return
 	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
@@ -633,7 +639,8 @@ func _process(delta: float) -> void:
 	_hear_bell()
 	var target := _target()
 	_refresh_action(target, delta)
-	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
+	_hint.text = "" if target.is_empty() else ("[%s] " % Shortcuts.label("interact") if Shortcuts.visible() else "") + str(target.label)
+	_point_at(target)
 	_hold_help(target)
 	_quiet -= delta
 	if _quiet > 0.0:
@@ -1304,6 +1311,73 @@ func _refresh_action(target: Dictionary, delta: float) -> void:
 	var usable: bool = help or (target.get("id", "") not in ["", "treino"] and not _enemy_near())
 	_calm = _calm + delta if usable else 0.0
 	_show_action("interact" if usable and (help or _calm >= CALM_TIME) else "attack")
+	var verb := verb_of(target)
+	if _action.action == "interact":
+		_name_button(_action, verb)
+	# Na vila não há briga: sem nada para usar, o botão fica apagado.
+	_action.self_modulate.a = 0.4 if _world.map.area == "vila" and target.is_empty() else 1.0
+	# Na briga o Atacar não sai do lugar, e o item ganha um botão pequeno.
+	if not _quick.is_pressed():
+		_quick.visible = Shortcuts.touch and not help and target.get("id", "") not in ["", "treino"] and _enemy_near()
+		_name_button(_quick, verb)
+
+
+static func _name_button(b: TouchScreenButton, text: String) -> void:
+	var l := b.get_child(0) as Label
+	text = "Falar" if text == "Conversar" else text  # cabe ao lado da Esquiva
+	if l.text != text:
+		l.text = text
+
+
+## O verbo do botão: a primeira palavra do que o alvo oferece.
+static func verb_of(target: Dictionary) -> String:
+	var first := str(target.get("label", "")).get_slice(" ", 0).trim_suffix(":")
+	if first == "Fazer":
+		return "Carinho"
+	return first if first.length() > 2 and first.right(2) in ["ar", "er", "ir"] else "Usar"
+
+
+## Onde está o alvo, para o desenho flutuar em cima. INF quando não há um lugar.
+func _spot_of(target: Dictionary) -> Vector2:
+	var map: VillageMap = _world.map
+	var id: String = target.id
+	match id:
+		"porta":
+			return VillageMap.center_of(map.places[target.place]) + Vector2(0, -20)
+		"ajudar":
+			return _world.actor(_combat.downed_ally(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
+		"trocar":
+			return _world.actor(_deals.partner_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
+		"uso", "pentagrama", "moto", "primordial":
+			return VillageMap.center_of(_world.near_feature_cell(_pid)) + Vector2(0, -14)
+		"treino":
+			return target.dummy.position + Vector2(8, -30)
+		"coleta":
+			return VillageMap.center_of(_alchemy.near_resource(_pid).cell) + Vector2(0, -14)
+		"pesca":
+			return VillageMap.center_of(map.fishing[_fishing.near_spot(_pid)][0]) + Vector2(0, -14)
+		"cenario":
+			return Vector2.INF if _scenery.poses.has(_pid) else _scenery.base_of(target.spot) + Vector2(0, -26)
+	if map.npcs.has(id):
+		return VillageMap.center_of(map.npcs[id]) + Vector2(0, -20)
+	if map.exits.has(id):
+		return VillageMap.center_of(map.exits[id]) + Vector2(0, -20)
+	return Vector2.INF
+
+
+func _point_at(target: Dictionary) -> void:
+	var spot := Vector2.INF if target.is_empty() else _spot_of(target)
+	if spot.is_finite():
+		_aim.point(TargetMark.kind_for(verb_of(target)), spot, _time)
+
+
+## Distância que conta para escolher entre portas e moradores: vale mais quem está
+## à frente, e o alvo de agora só sai por uma diferença clara.
+func _pull(id: String, at: Vector2) -> float:
+	var a: Dictionary = _world.actor(_pid)
+	var ahead: Vector2 = {"up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}.get(a.facing, Vector2.DOWN)
+	var way: Vector2 = at - a.position
+	return way.length() - FACING_PULL * ahead.dot(way.normalized()) - (KEEP_PULL if id == _aimed else 0.0)
 
 
 func _show_action(action: String) -> void:
@@ -1770,7 +1844,7 @@ func _target() -> Dictionary:
 		return {"id": "cenario", "spot": _scenery.near(_pid), "label": "Levantar"}
 	var ally: String = _combat.downed_ally(_pid)
 	if ally != "":
-		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
+		return {"id": "ajudar", "label": "Reanimar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
 	var line: Dictionary = _fishing.casts.get(_pid, {})
 	if line.get("phase", "") in ["recolher", "mostrar", "escapou"]:
 		return {}
@@ -1778,15 +1852,16 @@ func _target() -> Dictionary:
 		return {"id": "puxar", "label": "Puxar agora!" if line.phase == "fisgar" else "Puxar a linha"}
 	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
 	var place: String = _world.near_place(_pid)
-	var best := INF if place == "" else me.distance_to(VillageMap.center_of(_world.map.places[place]))
-	var found := {} if place == "" else {"id": "porta", "place": place, "label": DataRegistry.get_def("places", place).name}
+	var best := INF if place == "" else _pull(place, VillageMap.center_of(_world.map.places[place]))
+	var found := {} if place == "" else {"id": "porta", "place": place, "label": "Entrar: " + str(DataRegistry.get_def("places", place).name)}
 	for npc: String in _world.map.npcs:
 		if residents.walking(npc):
 			continue
-		var distance := me.distance_to(VillageMap.center_of(_world.map.npcs[npc]))
+		var distance := _pull(npc, VillageMap.center_of(_world.map.npcs[npc]))
 		if _world.is_near_npc(_pid, npc) and distance < best:
 			best = distance
-			found = {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+			found = {"id": npc, "label": "Conversar com " + str(DataRegistry.get_def("npcs", npc).name)}
+	_aimed = str(found.get("place", found.get("id", "")))
 	var spot: int = _fishing.near_spot(_pid)
 	if spot >= 0 and me.distance_to(VillageMap.center_of(_world.map.fishing[spot][0])) < best:
 		return {"id": "pesca", "label": "Pescar"}
@@ -2237,6 +2312,10 @@ func _build_objects() -> void:
 	_marker.rotation = PI / 2.0
 	_marker.scale = Vector2(0.6, 0.6)
 	_stage.add_child(_marker)
+	_aim = TargetMark.new()
+	_aim.z_index = 50
+	_aim.hide()
+	_stage.add_child(_aim)
 
 
 ## Arco da masmorra no fim da trilha, com os números passando.
@@ -2509,6 +2588,8 @@ func _build_hud() -> void:
 	_hud.add_child(_pointers)
 	_hud.add_child(_touch)
 	_action = _touch_button("toque_ataque", "attack", "Atacar")
+	_quick = _touch_button("toque_interagir", "interact", "Pegar")
+	_quick.hide()
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
 	_power = _touch_button("toque_ataque", "special", "Poder")
 	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
@@ -2539,7 +2620,7 @@ func _build_hud() -> void:
 	_skill.add_child(_skill_icon)
 	_charge_pad = _touch_button("toque_carga", "charge", "Carga")
 	_pads = [[_action, WalkControls.MAIN], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
-		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_charge_pad, Vector2(309, 128)]]
+		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_quick, Vector2(300, 54), 0.68], [_charge_pad, Vector2(309, 128)]]
 	var island := StyleBoxFlat.new()
 	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
 	island.border_color = Color("6d5a86")
@@ -2801,7 +2882,7 @@ func _layout_touch() -> void:
 		reach = reach.max(pad[1])
 	var fit := WalkControls.fit_buttons(view, reach)
 	for pad in _pads:
-		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale
+		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale * (pad[2] if pad.size() > 2 else 1.0)
 		pad[0].position = corner - pad[1] * fit.scale - fit.shift
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
 	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.

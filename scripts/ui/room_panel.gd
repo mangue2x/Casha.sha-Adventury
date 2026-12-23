@@ -56,6 +56,7 @@ var _balloon: Label  # a fala que está no ar no salão
 var _stuck := 0.0
 var _patrons: GameModule = ModuleRegistry.get_module("patrons")
 var _controls := WalkControls.new()
+var _aim: TargetMark  # desenho sobre a peça que o botão vai usar
 
 
 static func create(id: String) -> RoomPanel:
@@ -151,6 +152,10 @@ func refresh() -> void:
 		_lights.append(spot.get_child(0))
 	if room.has("windows"):
 		_stage.add_child(RoomSky.create(room))
+	_aim = TargetMark.new()
+	_aim.z_index = 5
+	_aim.hide()
+	_stage.add_child(_aim)
 	_player = _body(_pid)
 	_pet = _pet_of(_pid, me)
 	_hint = SpeechBox.dress(_text("", Rect2(16, 323, 0, 0), _page, 16))
@@ -519,6 +524,7 @@ func _process(delta: float) -> void:
 	_draw_guests(delta)
 	_controls.show_controls(child == null)
 	if child != null:
+		_aim.hide()
 		_hint.hide()  # não aparece por trás da caixa de conversa
 		return
 	if _known != _progress():
@@ -527,9 +533,18 @@ func _process(delta: float) -> void:
 	_told = maxf(0.0, _told - delta)
 	_quiet = maxf(0.0, _quiet - delta)
 	var near := near_piece()
-	_controls.offer(lying or not near.is_empty())
+	var verb := "Levantar" if lying else ("Usar" if near.is_empty() else verb_of(near.item))
+	_controls.offer(lying or not near.is_empty(), verb)
+	if near.is_empty() or lying:
+		_aim.hide()
+	else:
+		var high := 22.0
+		if near.sprite is Sprite2D:
+			high = near.sprite.texture.get_height() / float(near.sprite.vframes) + 3.0
+		var over := _at(near)
+		_aim.point(TargetMark.kind_for(verb), Vector2(over.x, maxf(over.y - high, 12.0)), _time)
 	_speech.visible = _told > 0.0
-	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + name_of(near.item)
+	_hint.text = "" if near.is_empty() else ("[%s] " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + name_of(near.item)
 	_hint.visible = _told <= 0.0 and _hint.text != ""
 	_hint.size = Vector2.ZERO  # encolhe até o texto novo
 	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
@@ -700,6 +715,13 @@ func _is_gone(p: Dictionary) -> bool:
 ## Onde a peça está. Freguês passeia.
 func _at(p: Dictionary) -> Vector2:
 	return p.sprite.position if p.item.kind == "fregues" else Vector2(p.item.at[0], p.item.at[1])
+
+
+## O que o botão faz com a peça.
+static func verb_of(item: Dictionary) -> String:
+	return {"pessoa": "Conversar", "fregues": "Conversar", "conversa": "Conversar", "vendedor": "Conversar", "porta": "Abrir",
+		"trancada": "Abrir", "gaveta": "Abrir", "saida": "Sair", "cama": "Deitar", "maquina": "Jogar", "nota": "Ler", "livro": "Ler",
+		"olhar": "Examinar", "recordes": "Ver", "trofeus": "Ver", "vitrine": "Ver"}.get(item.kind, "Usar")
 
 
 static func name_of(item: Dictionary) -> String:
