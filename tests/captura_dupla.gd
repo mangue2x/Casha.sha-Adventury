@@ -28,7 +28,9 @@ func _ready() -> void:
 	for plan: Array in [["ruinas_fumaca", "renato", "silhuetas"], ["masmorra_fios", "rita", "marca"], ["templo_gosma", "malucaca", "cacada"], ["masmorra_mago", "mago", "runas"]]:
 		world.start_expedition(plan[0], 5, "chicletinho")
 		world._open_floor(plan[0], 3)
-		await get_tree().create_timer(2.5).timeout
+		await get_tree().create_timer(1.0).timeout
+		world._loading.clear()  # o amigo daqui não tem aparelho para avisar que carregou
+		await get_tree().create_timer(1.5).timeout
 		var last: Dictionary = world.map.rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
 		var middle := VillageMap.center_of(last.rect.get_center())
 		world.actor(pid).position = middle + Vector2(-46, 34)
