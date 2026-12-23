@@ -44,12 +44,11 @@ func test_title_to_character_sheet() -> void:
 		check(not scene.crab.visible, "o caranguejo ficou por cima da tela de texto")
 		scene.enter_lobby()
 		check(scene.hero != null, "salão sem o sprite do personagem")
-		for t: Dictionary in scene.TRAVELERS:
-			for texture: Texture2D in scene.traveler_art[t.id]:
-				check(texture != null and texture.get_size() == Vector2(192, 16), "camada de " + t.id)
-			scene.player_pos = t.pos + Vector2(0, 24)
-			check_eq(scene.traveler_line(), t.line)
-			check(scene.nearby().is_empty(), "%s cobre uma estação" % t.id)
+		for f: Dictionary in scene.friends.all:
+			check(f.walk.get_size() == Vector2(96, 64) and f.gesture.get_size() == Vector2(96, 20), "desenho de " + f.def.id)
+			scene.player_pos = f.at + Vector2(0, 24)
+			check(scene.friend_line() in f.def.lines, "%s não falou" % f.def.id)
+			check(scene.nearby().is_empty(), "%s cobre uma estação" % f.def.id)
 		scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
 		character.sheet(pid).progression.points = 1
 		scene.interact()

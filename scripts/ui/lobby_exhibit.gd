@@ -30,7 +30,7 @@ static func legends(pid: String) -> Array:
 	var prized := DataRegistry.list_defs("trophies").map(func(t: Dictionary) -> String: return t.get("weapon", ""))
 	var seen := {}
 	var out: Array = []
-	for w: Dictionary in forge.weapons(pid):
+	for w: Dictionary in forge.weapons(pid) + forge.trade.chest(pid):
 		if str(w.get("rarity", "")) != "lendaria" and w.def_id not in prized:
 			continue
 		var look: Dictionary = forge.stats(w)

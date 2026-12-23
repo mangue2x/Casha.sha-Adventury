@@ -17,13 +17,12 @@ func test_all_thirteen_with_art_and_lines() -> void:
 
 ## Ninguém tapa estação, portal, porta nem o lugar onde se chega, nem no passeio.
 func test_friends_leave_the_way_free() -> void:
-	var scene: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
-	var free: Array = [["portal", scene.PORTAL_POS + Vector2(0, 30)], ["chegada", Vector2(320, 280)], ["visita", scene.GUEST_POS]]
-	for s: Dictionary in scene.STATIONS:
+	var hub: Dictionary = (load("res://scripts/ui/abertura.gd") as GDScript).get_script_constant_map()
+	var free: Array = [["portal", hub.PORTAL_POS + Vector2(0, 30)], ["chegada", Vector2(320, 280)], ["visita", hub.GUEST_POS]]
+	for s: Dictionary in hub.STATIONS:
 		free.append([s.id, s.pos])
 	for d in DataRegistry.list_defs("lobby_wings"):
 		free.append([d.id, LobbyWing.door_of(d) + Vector2(0, 16)])
-	scene.free()
 	var hall := LobbyFriends.new()
 	for f: Dictionary in hall.all:
 		var home := LobbyFriends.home(f)
