@@ -452,7 +452,7 @@ func _spot_in(room: Dictionary) -> Vector2:
 ## afastam aos poucos, sem atravessar paredes.
 func _spread_enemies(dt: float) -> void:
 	var awake := enemies.values().filter(func(e: Dictionary) -> bool:
-		return e.state not in [State.DEFEATED, State.ATTACK] and e.held <= 0.0 \
+		return e.state not in [State.DEFEATED, State.ATTACK] and e.held <= 0.0 and not domain.enemy_bound(e.id) \
 			and _nearest_player(e.pos).get("distance", INF) <= (ROOM_SIGHT if _map is DungeonMap else ACTIVE_DISTANCE))
 	for i in awake.size():
 		for j in range(i + 1, awake.size()):
@@ -885,6 +885,19 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	if e.flash > 0.0:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
+	_apply_enemy_hit(e, pid, hit, amount)
+
+
+## Dano percentual já calculado pelo domínio, com o fluxo normal de derrota.
+func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> void:
+	if e.hp <= 0 or e.state == State.DEFEATED or amount <= 0:
+		return
+	_apply_enemy_hit(e, pid, {"category": category, "crit": false, "element": "",
+		"push": Vector2.ZERO, "stun": 0.0, "burn": category == "fogo_infernal"}, amount)
+
+
+func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
+	var element: String = hit.element
 	domain.damage(pid, minf(e.hp, amount), 1.0)
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
@@ -906,7 +919,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 
 ## Quem já armou o golpe não é empurrado; só o atordoamento interrompe.
 func push(e: Dictionary, pid: String, motion: Vector2) -> void:
-	if e.state in [State.PREPARE, State.ATTACK] or motion == Vector2.ZERO:
+	if e.state in [State.PREPARE, State.ATTACK] or motion == Vector2.ZERO or domain.enemy_bound(e.id):
 		return
 	var from: Vector2 = e.pos
 	motion *= float(e.def.get("push_pct", 100)) / 100.0
@@ -1110,6 +1123,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	for key: String in ["slow", "held", "blind", "weak", "flash"]:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
+	if domain.enemy_bound(e.id):
+		return
 	if e.state != State.DEFEATED:
 		bosses.tick(e, dt)
 	var foe := _foe_of(e)

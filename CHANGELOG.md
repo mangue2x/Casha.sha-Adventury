@@ -26,6 +26,20 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
+## v0.214.0 — Inferno Baiano, o julgamento
+
+- O domínio do Taroba foi refeito. A cada 10 segundos cai uma espada em cada inimigo, com um pentagrama e a espada avisando 1 segundo antes. Aos 60 segundos vem a Sentença Final: uma espada colossal que atinge a sala inteira.
+- Inimigo comum ou elite que fica com pouca vida depois da espada é executado. Subchefes e chefes não.
+- Fogo, mãos e demônios têm força própria para comuns, elites, subchefes e chefes. Quem as mãos seguram não anda nem ataca. A tabela está em `docs/design/DOMINIOS.md`.
+- No fim do domínio, os inimigos convertidos explodem e ferem quem estiver perto. Se o dono perde a disputa, viram cinzas.
+- Visual novo: o Hexu infernal com asas, armadura e a própria espada, e a sala com lava, fogo negro, correntes, fumaça e pentagrama.
+- A Espada do Inferno bate 25% mais forte que a arma que ela substitui, com no mínimo 5 de dano.
+- Correção: sem a transformação do Hexu, a Espada do Inferno sumia da mão e dava erro desde o visual novo das armas. Agora ela tem a folha de golpes dela.
+- Correção: quem saía da sala de um amigo ficava com o domínio dele ativo.
+- `PROTOCOL_VERSION` 84: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_inferno.gd`, e `tests/inferno_rede.tscn` joga o domínio inteiro em um ou dois processos.
+- Limitações: raio da explosão provisório. O roteiro em dois processos passou antes da junção com a v0.213.0 e não foi repetido depois. Falta testar em celular e com dois aparelhos.
+
 ## v0.213.0 — O comércio da vila
 
 - Estufa do alquimista: uma prateleira com cinco selos do Bora Bora, um para cada uso: Ypióca (cura), Matuta (escudo), São João da Barra (velocidade), Gregório (força) e Devassa (elemento na arma). Cada um vem com três cargas, pelo preço do catálogo, e entra no álbum. As essências também estão à venda.

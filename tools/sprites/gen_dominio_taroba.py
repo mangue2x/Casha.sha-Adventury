@@ -52,53 +52,82 @@ def piece(name, size, count, draw, cols=None, folder=DOMAIN, delay=90):
     ART[name] = folder, sheet, frames, delay
 
 
+VOID, TILE, FACET, RIM, COAL, RUBY, LAVA, SPARK = ROOM_COLORS = (
+    "#09060f", "#19141e", "#211923", "#391422", "#650d20", "#aa0925", "#e41131", "#ff5343")
+
+
 def floor(i):
     p = Pixel(16)
-    rng = Random(1979 + i)
-    p.box(INK, 0, 0, 15, 15)
-    p.poly(OBS, (1, 2), (3, 1), (13, 1), (14, 3), (14, 12),
-           (12, 14), (2, 14), (1, 13))
-    p.line(BLACK, (0, 15), (15, 15), (15, 0))
-    p.line(PLUM, (2, 1), (7 + i % 6, 1))
-    for _ in range(4 + i % 4):
-        x, y = rng.randrange(2, 13), rng.randrange(3, 14)
-        p.line(rng.choice((INK, INK, PLUM)), (x, y), (x + rng.randrange(2), y))
-    if i % 7 == 2:
-        p.line(WINE, (0, 8), (4, 8), (6, 11), (10, 10), (13, 15))
-        p.line(CRACK, (4, 8), (6, 11), (8, 10))
+    rng = Random(i)
+    p.box(VOID, 0, 0, 15, 15)
+    p.box(TILE, 1, 1, 15, 15)
+    p.line(FACET, (1, 13), (1, 1), (14, 1))
+    for _ in range(5):
+        x, y = rng.randrange(2, 13), rng.randrange(2, 15)
+        p.line(rng.choice((VOID, FACET)), (x, y), (x + rng.randrange(3), y))
     return p
 
 
 def wall(i, front=False):
     p = Pixel(16)
-    p.box(BLACK, 0, 0, 15, 15)
-    p.box(INK, 0, 1, 15, 13)
-    p.box(PLUM, 0, 2, 15, 4 if front else 11)
-    p.line(EDGE, (0, 2), (15, 2))
-    p.box(OBS, 0, 5 if front else 8, 15, 12)
+    p.box(VOID, 0, 0, 15, 15)
+    p.d.rectangle((1, 1, 14, 14), outline=RIM)
+    p.line(FACET, (3, 4), (3, 12), (12, 12))
+    p.line(COAL if i else RUBY, (0, 15), (15, 15))
     if front:
-        x = 4 if i else 11
-        p.line(BLACK, (x, 5), (x, 11))
-        p.line(PLUM, (x + 1, 6), (x + 1, 10))
-        p.line(WINE, (0, 13), (15, 13))
-    else:
-        x = 4 if i else 10
-        p.line(OBS, (x, 3), (x + 2, 5), (x + 1, 7))
-        p.line(EDGE, (1, 10), (6, 10))
+        p.line(COAL, (6, 6), (8, 9 + i), (10, 6))
     return p
 
 
 def eye(i):
     p = wall(0, True)
-    aperture = (0, 1, 2, 3, 3, 3, 2, 1)[i]
-    p.poly(PLUM, (1, 8), (5, 5), (10, 5), (14, 8), (10, 12), (5, 12))
-    p.line(EDGE, (1, 8), (5, 5), (10, 5), (14, 8))
-    p.poly(BLACK, (2, 8), (6, 8 - aperture), (10, 8 - aperture),
-           (13, 8), (9, 8 + aperture), (6, 8 + aperture))
-    if aperture:
-        x = (7, 7, 6, 5, 7, 10, 9, 8)[i]
-        p.line(RED, (x, 8 - aperture + 1), (x, 8 + aperture - 1))
-        p.box(HOT, x, 8, x, 8)
+    h = (0, 1, 3, 4, 4, 3, 2, 1)[i]
+    p.poly(LAVA, (0, 8), (8, 8-h), (15, 8), (8, 8+h))
+    x = 7 + int(i >= 4)
+    p.box(VOID, x, 8-h, x+1, 8+h)
+    if h >= 3:
+        p.box(SPARK, x-2, 7, x-2, 7)
+    return p
+
+
+def lava(i):
+    p = Pixel(48)
+    rng = Random(400 + i)
+    points = [(1, 36)]
+    for x in range(4, 47, 3):
+        points.append((x, 39 - x*2//3 + rng.randrange(-4, 5)))
+    for path in (points, [points[7], (19, 17), (21, 14), (15, 9)]):
+        p.line(RIM, *path, width=5)
+        p.line(COAL, *path, width=3)
+        p.line(LAVA, *path)
+    p.line(SPARK, *points[5:8])
+    return p
+
+
+def pillar(i):
+    p = Pixel(32)
+    f = tau*i/8
+    for j, x in enumerate((11, 20, 16)):
+        h = round(13 + 4*j + 3*sin(f+j))
+        tip = x + round(3*cos(f+j))
+        path = [(x-4, 28), (x-4, 20), (x-2, 22), (tip, 28-h),
+                (x+2, 19), (x+4, 15), (x+4, 27)]
+        p.poly(VOID, *path)
+        p.line(LAVA, *path)
+        p.line(SPARK, (x-2, 22), (x-1, 19))
+    p.line(RUBY, (10, 28), (22, 28))
+    p.box(LAVA, 12+i, 8-i, 12+i, 8-i)
+    return p
+
+
+def pentagram(_):
+    p = Pixel(80)
+    for r in (36, 39):
+        p.d.ellipse((40-r, 40-r*0.72, 40+r, 40+r*0.72), outline=LAVA)
+    points = [(40+round(36*sin(tau*i*2/5)), 40-round(26*cos(tau*i*2/5))) for i in range(6)]
+    p.line(LAVA, *points)
+    for x, y in points:
+        p.box(SPARK, x-1, y, x+1, y)
     return p
 
 
@@ -132,10 +161,10 @@ def chain(i, broken=False):
         w = 3 if n % 2 == 0 else 2
         p.d.rounded_rectangle((x - w, y - 2, x + w, y + 3), radius=2,
                               outline=BLACK, width=2)
-        p.line(EDGE, (x - w + 1, y + 1), (x - w + 1, y - 1), (x, y - 2))
-        p.line(PLUM, (x + w - 1, y), (x + w - 1, y + 2), (x, y + 3))
+        p.line(LAVA, (x - w + 1, y + 1), (x - w + 1, y - 1), (x, y - 2))
+        p.line(COAL, (x + w - 1, y), (x + w - 1, y + 2), (x, y + 3))
         if n == i % 7:
-            p.box(BRONZE, x, y - 2, x, y - 2)
+            p.box(SPARK, x, y - 2, x, y - 2)
     if broken and 1 <= i <= 5:
         for dx, dy in ((-2, -4), (3, -2), (2, 4), (-4, 2)):
             p.line(FLASH if i < 3 else HOT, (16 + dx, 15 + dy),
@@ -231,7 +260,10 @@ def jar_break(i):
     return p
 
 
-def group_a():
+def scenery():
+    piece("lava", (48, 48), 8, lava)
+    piece("fogo_negro", (32, 32), 8, pillar)
+    piece("pentagrama_sala", (80, 80), 1, pentagram)
     piece("piso", (16, 16), 56, floor, 8)
     for suffix, n in (("", 0), ("_2", 1)):
         piece("parede_topo" + suffix, (16, 16), 1, lambda _: wall(n))
@@ -240,6 +272,182 @@ def group_a():
     piece("rachadura", (16, 16), 8, fissure)
     piece("correntes", (32, 32), 8, chain, delay=110)
     piece("correntes_rompem", (32, 32), 8, lambda i: chain(i, True))
+
+
+# Julgamento Infernal: a chuva é a mesma lâmina que o Hexu leva na mão, com
+# miolo de obsidiana, fio em brasa e a pedra clara na guarda.
+
+
+def great_blade(p, x, tip, length, half, i=0):
+    """Espada de ponta para baixo. half é a meia largura da lâmina."""
+    guard = tip - length
+    point = half * 2
+    grip = max(6, length // 5)
+    edge = half + 1
+    p.poly(BLACK, (x - edge - 1, guard), (x - edge - 1, tip - point), (x, tip + 1),
+           (x + edge + 1, tip - point), (x + edge + 1, guard))
+    p.poly(LAVA, (x - edge, guard), (x - edge, tip - point), (x, tip),
+           (x + edge, tip - point), (x + edge, guard))
+    rim = max(1, half // 3)
+    p.poly(VOID, (x - edge + rim, guard), (x - edge + rim, tip - point - 1),
+           (x, tip - 2 - rim * 2), (x + edge - rim, tip - point - 1), (x + edge - rim, guard))
+    p.line(SPARK, (x - edge, guard + 2), (x - edge, tip - point), (x - 1, tip - 2), width=max(1, rim // 2))
+    # Veio aceso que corre para a ponta.
+    for n in range(guard + 5, tip - point, 6):
+        lit = (n // 6 + i) % 4 == 0
+        p.line(SPARK if lit else RUBY, (x, n), (x + (1 if n // 6 % 2 else -1) * max(1, half // 3), n + 3))
+    wing = half * 2 + 3
+    thick = max(1, half // 2)
+    p.poly(BLACK, (x - wing - 1, guard - thick - 3), (x - half, guard - thick - 1), (x + half, guard - thick - 1),
+           (x + wing + 1, guard - thick - 3), (x + wing - 1, guard + thick), (x + half, guard + thick + 1),
+           (x - half, guard + thick + 1), (x - wing + 1, guard + thick))
+    p.line(RUBY, (x - wing, guard - thick - 2), (x - half, guard), (x + half, guard), (x + wing, guard - thick - 2), width=thick)
+    p.line(LAVA, (x - wing, guard - thick - 2), (x - half, guard - thick))
+    p.line(LAVA, (x + half, guard - thick), (x + wing, guard - thick - 2))
+    w = max(1, half // 3)
+    p.box(BLACK, x - w - 1, guard - grip, x + w + 1, guard - thick - 1)
+    for n in range(guard - grip + 1, guard - thick - 1, 3):
+        p.line(COAL, (x - w, n + 1), (x + w, n))
+    gem = max(1, half // 2)
+    p.poly(GOLD, (x - gem - 1, guard), (x, guard - gem - 1), (x + gem + 1, guard), (x, guard + gem + 1))
+    p.box(WHITE, x - gem // 2, guard - gem // 2, x + gem // 2, guard + gem // 2)
+    p.oval(BLACK, x - w - 2, guard - grip - 2 * w - 2, x + w + 2, guard - grip + 1)
+    p.oval(LAVA, x - w, guard - grip - 2 * w, x + w, guard - grip - 1)
+
+
+def crumble(p, i, seed):
+    """A lâmina se desfaz de cima para baixo e solta brasas."""
+    px = p.im.load()
+    box = p.im.getbbox()
+    rng = Random(seed)
+    for y in range(p.im.height):
+        for x in range(p.im.width):
+            fade = i * 1.3 / 7 - (y - box[1]) / (box[3] - box[1]) * 0.55
+            if px[x, y][3] and rng.random() < fade * 1.7:
+                px[x, y] = (0, 0, 0, 0)
+    for n in range(4 + int(i)):
+        x = rng.randrange(box[0], box[2])
+        y = max(1, rng.randrange(box[1], box[3]) - i * 2)
+        p.box(SPARK if n % 3 else EMBER, x, y, x, y)
+    return p
+
+
+def rain_sword(i):
+    p = Pixel(24, 48)
+    great_blade(p, 12, 46, 32, 3, i)
+    return p
+
+
+def rain_sword_fade(i):
+    return crumble(rain_sword(i), i + 0.6, 90 + i)
+
+
+def judgment_sword(i):
+    p = Pixel(64, 160)
+    great_blade(p, 32, 157, 116, 11, i)
+    return p
+
+
+def judgment_sword_fade(i):
+    return crumble(judgment_sword(i), i + 0.6, 190 + i)
+
+
+def judgment_mark(i, w, h, bold):
+    """Pentagrama inteiro desde o começo do aviso; o fio em brasa corre por ele até o golpe."""
+    p = Pixel(w, h)
+    cx, cy, rx, ry = w // 2, h // 2, w // 2 - 2, h // 2 - 2
+    part = min(1.0, (i + 2) / 7)
+    hot = i >= 6
+    tint = (RUBY, RUBY, LAVA, LAVA, LAVA, LAVA, SPARK, EMBER)[i]
+    def ring(dx, color, width):
+        steps = max(24, w)
+        n = max(2, round(steps * part))
+        pts = [(cx + round((rx - dx) * sin(tau * k / steps)), cy - round((ry - dx * ry / rx) * cos(tau * k / steps)))
+               for k in range(n + 1)]
+        p.line(color, *pts, width=width)
+    corner = [(cx + (rx - 3 * bold - 1) * sin(tau * k * 2 / 5),
+               cy - (ry - (3 * bold + 1) * ry / rx) * cos(tau * k * 2 / 5)) for k in range(6)]
+    p.d.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), outline=COAL, width=bold + 1)
+    p.line(COAL, *[(round(x), round(y)) for x, y in corner], width=bold + 1)
+    ring(0, tint, bold)
+    ring(3 * bold + 1, RUBY if not hot else LAVA, 1)
+    reach = 5 * part
+    for k in range(5):
+        amount = min(1.0, reach - k)
+        if amount <= 0:
+            break
+        a, b = corner[k], corner[k + 1]
+        end = (a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount)
+        line = [(round(a[0]), round(a[1])), (round(end[0]), round(end[1]))]
+        p.line(COAL, *line, width=bold + 2)
+        p.line(tint, *line, width=bold)
+    for k in range(5):
+        if reach >= k:
+            x, y = round(corner[k][0]), round(corner[k][1])
+            p.poly(FLASH if hot else SPARK, (x - bold - 1, y), (x, y - bold - 1), (x + bold + 1, y), (x, y + bold + 1))
+    return p
+
+
+def black_fire(p, x, y, width, height, i):
+    """Língua de chama negra com contorno em brasa."""
+    lean = round(2 * sin(tau * (i / 8 + x / 17)))
+    path = [(x - width, y), (x - width, y - height // 3), (x - width // 2, y - height // 4),
+            (x - width // 3 + lean, y - height * 3 // 4), (x + lean // 2, y - height // 2), (x + width // 4 + lean, y - height),
+            (x + width // 2, y - height // 3), (x + width, y - height // 2), (x + width, y)]
+    p.poly(VOID, *path)
+    p.line(LAVA, *path)
+    if height > 9:
+        p.line(COAL, (x - width // 3, y - 2), (x + lean // 2, y - height // 3), (x + width // 3, y - 2))
+        p.line(SPARK, path[4], path[5])
+
+
+def black_blast(i, w, h, ground, tongues, tall, seed):
+    p = Pixel(w, h)
+    cx = w // 2
+    rng = Random(seed)
+    grow = (0.45, 0.8, 1.0, 1.0, 0.85, 0.62, 0.4, 0.2)[i]
+    spread = (0.35, 0.6, 0.78, 0.88, 0.94, 0.97, 1.0, 1.0)[i]
+    flat = (h - ground) / (w / 2)
+    rx = (w / 2 - 3) * spread
+    if i < 5:
+        color = (FLASH, EMBER, SPARK, LAVA, COAL)[i]
+        p.d.ellipse((cx - rx, ground - rx * flat, cx + rx, ground + rx * flat - 1), outline=color, width=3 if i < 2 and w > 60 else 1)
+    order = sorted(range(tongues), key=lambda k: sin(tau * k / tongues))
+    for k in order:
+        t = tau * k / tongues
+        x = cx + round(rx * 0.72 * cos(t))
+        y = ground + round(rx * 0.72 * flat * sin(t))
+        size = tall * grow * (0.65 + 0.35 * rng.random())
+        if size >= 3:
+            black_fire(p, x, y, max(2, round(size / 3.4)), round(size), i + k)
+    if i == 0:
+        p.poly(FLASH, (cx - w // 5, ground), (cx, ground - tall // 2), (cx + w // 5, ground), (cx, ground + round(w * flat / 7)))
+        p.poly(WHITE, (cx - w // 9, ground), (cx, ground - tall // 4), (cx + w // 9, ground), (cx, ground + round(w * flat / 12)))
+    for n in range(tongues * 3):
+        t = tau * rng.random()
+        far = rng.uniform(0.3, 1.0) * (w / 2 - 3) * min(1.0, 0.35 + i / 7)
+        rise = rng.uniform(0.3, 1.0) * (ground - 4) * sin(min(1.0, (i + 1) / 7) * tau / 4)
+        x, y = cx + round(far * cos(t)), max(1, round(ground + far * flat * sin(t) * 0.6 - rise))
+        if n % 8 >= i - 1:
+            size = int(i < 4 and n % 3 == 0)
+            p.box((EMBER, SPARK, LAVA)[n % 3] if i < 6 else RUBY, x, y, x + size, y + size)
+    return p
+
+
+def judgment():
+    piece("chuva_espada", (24, 48), 4, rain_sword)
+    piece("chuva_espada_some", (24, 48), 8, rain_sword_fade)
+    piece("chuva_marca", (40, 28), 8, lambda i: judgment_mark(i, 40, 28, 1), delay=125)
+    piece("chuva_impacto", (56, 56), 8, lambda i: black_blast(i, 56, 56, 44, 7, 24, 600), delay=75)
+    piece("sentenca_espada", (64, 160), 4, judgment_sword)
+    piece("sentenca_espada_some", (64, 160), 8, judgment_sword_fade)
+    piece("sentenca_marca", (208, 136), 8, lambda i: judgment_mark(i, 208, 136, 2), 4, delay=125)
+    piece("sentenca_impacto", (208, 144), 8, lambda i: black_blast(i, 208, 144, 96, 15, 44, 700), 4, delay=75)
+    piece("explosao_aliado", (96, 96), 8, lambda i: black_blast(i, 96, 96, 62, 10, 34, 800), delay=75)
+
+
+def group_a():
+    scenery()
     piece("cofre", (48, 48), 8, vault)
     piece("cofre_fecha", (48, 48), 8, lambda i: vault(i, True))
     piece("jarro", (16, 20), 2, jar, delay=400)
@@ -483,79 +691,16 @@ def group_c():
     piece("cinzas", (32, 32), 8, ash, delay=110)
 
 
-def hexu(i):
-    row, col = divmod(i, 9)
-    if row == 3:
-        p = Pixel(48)
-        p.im = hexu(18 + col).im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        return p
+def hexu(i, armed=True):
+    from gen_hexu_inferno import cell
     p = Pixel(48)
-    step = (0, 0, -3, -1, 3, 1, 0, 4, 2)[col]
-    bob = (0, 1, 1, 0, 1, 0, 2, -1, 1)[col]
-    strike = col >= 6
-    side = row == 2
-    back = row == 1
-    head = 24 + (step if side and strike else 0)
-    p.oval(BLACK, 9, 39, 38, 45)
-
-    for direction in (-1, 1):
-        hip = (24 + direction * 5, 30 + bob)
-        knee = (24 + direction * 6 + step, 36 - direction * step // 3)
-        hoof = (24 + direction * 8 - step, 42 - max(0, direction * step))
-        p.line(BLACK, hip, knee, hoof, width=7)
-        p.line(PLUM, hip, knee, hoof, width=4)
-        p.line(EDGE, knee, hoof, width=1)
-        p.box(INK, hoof[0] - 3, hoof[1] - 1, hoof[0] + 2, hoof[1] + 1)
-        p.line(RED if strike else CRACK, (hoof[0] - 2, hoof[1]), (hoof[0] + 1, hoof[1]))
-    p.poly(BLACK, (11, 23 + bob), (17, 18 + bob), (31, 18 + bob), (37, 23 + bob),
-           (29, 35 + bob), (18, 35 + bob))
-    p.poly(PLUM, (13, 23 + bob), (19, 19 + bob), (28, 20 + bob),
-           (34, 23 + bob), (28, 31 + bob), (22, 35 + bob), (18, 31 + bob))
-    p.poly(OBS, (18, 25 + bob), (24, 22 + bob), (32, 24 + bob),
-           (27, 32 + bob), (21, 34 + bob))
-    for direction in (-1, 1):
-        shoulder = (24 + direction * 10, 23 + bob)
-        elbow = (24 + direction * 13 + step, 28 + bob)
-        hand = (24 + direction * 14 + step, 34 + bob)
-        if strike and direction == 1:
-            elbow = (35 + step, 23 + bob - (col == 6) * 5)
-            hand = (39 + step, (17, 23, 31)[col - 6])
-        p.line(BLACK, shoulder, elbow, hand, width=7)
-        p.line(PLUM, shoulder, elbow, hand, width=4)
-        p.line(RED if strike else EDGE, shoulder, elbow, hand)
-        for n in range(3):
-            p.line(BLACK, hand, (hand[0] + direction * 2, hand[1] + n - 1))
-    for direction in (-1, 1):
-        x = head + direction * 7
-        p.poly(BLACK, (x - 4, 13 + bob), (x + direction * 5, 8 + bob),
-               (x + direction * 7, 2 + bob), (x + direction * 9, 4 + bob),
-               (x + direction * 8, 11 + bob), (x + 4, 17 + bob), (x - 3, 17 + bob))
-        p.line(EDGE, (x + direction * 2, 12 + bob), (x + direction * 6, 8 + bob),
-               (x + direction * 7, 4 + bob), width=2)
-        p.box(RED if strike else CRACK, x + direction * 5, 9 + bob, x + direction * 5, 9 + bob)
-    p.poly(BLACK, (head - 9, 12 + bob), (head - 5, 10 + bob), (head + 5, 10 + bob),
-           (head + 10, 13 + bob), (head + (13 if side else 5), 20 + bob),
-           (head + (7 if side else 2), 26 + bob), (head - 4, 24 + bob), (head - 8, 18 + bob))
-    p.poly(PLUM, (head - 7, 13 + bob), (head - 3, 11 + bob), (head + 5, 12 + bob),
-           (head + 8, 15 + bob), (head + (10 if side else 4), 20 + bob),
-           (head + (6 if side else 1), 24 + bob), (head - 3, 22 + bob))
-    p.line(VIOLET, (head - 5, 14 + bob), (head, 12 + bob), (head + 4, 13 + bob))
-    p.line(EDGE, (13, 23 + bob), (19, 19 + bob), (22, 20 + bob))
-    glow = (HOT, FLASH, EMBER)[col - 6] if strike else RED
-    if not back:
-        p.line(glow, (head + 3, 16 + bob), (head + 6, 15 + bob), width=2)
-        if not side:
-            p.line(glow, (head - 6, 15 + bob), (head - 3, 16 + bob), width=2)
-        p.line(BLACK, (head - 1, 21 + bob), (head + (8 if side else 3), 21 + bob))
-    else:
-        p.line(CRACK, (head, 13 + bob), (head + 2, 16 + bob), (head - 2, 19 + bob))
-    p.line(glow, (21, 24 + bob), (24, 27 + bob), (22, 29 + bob), (25, 32 + bob))
-    p.line(RED if strike else CRACK, (24, 27 + bob), (29, 25 + bob), (32, 25 + bob))
+    p.im = cell(i, armed)
     return p
 
 
 def group_d():
     piece("hexu_inferno", (48, 48), 36, hexu, 9, Path("assets/characters/formas"), delay=115)
+    piece("hexu_inferno_sem_espada", (48, 48), 36, lambda i: hexu(i, False), 9, Path("assets/characters/formas"), delay=115)
 
 
 MISSION = DOMAIN / "missao"
@@ -692,8 +837,12 @@ def game_copies():
         copies[name] = ART[name][2]
     for name, frames in copies.items():
         piece_from(name, frames, arena, "arena_" + name, 8 if name == "piso" else None)
-    # A Espada do Inferno usa o golpe da espada comum com o aço em brasa.
-    for folder, side in (("mao", 16), ("ataque", 32)):
+    inferno_sword()
+
+
+def inferno_sword():
+    """A Espada do Inferno é a espada comum de gen_golpe.py com o aço em brasa: ícone e folha de ângulos."""
+    for folder, side in (("mao", 16), ("golpe", 64)):
         base = Image.open(ROOT / "assets/weapons" / folder / "espada.png").convert("RGBA")
         out = Image.new("RGBA", base.size)
         for y in range(base.height):
@@ -705,8 +854,8 @@ def game_copies():
                 steel = max(r, g, b) - min(r, g, b) < 60
                 ramp = (INK, WINE, RED, HOT, EMBER, FLASH) if steel else (INK, PLUM, BRONZE, BRONZE, GOLD, GOLD)
                 out.putpixel((x, y), ImageColor.getrgb(ramp[min(5, light // 43)]) + (255,))
-        frames = [out.crop((x, 0, x + side, side)) for x in range(0, out.width, side)]
-        piece_from("espada_inferno", frames, Path("assets/weapons") / folder, "arma_" + folder)
+        frames = [out.crop((x, y, x + side, y + side)) for y in range(0, out.height, side) for x in range(0, out.width, side)]
+        piece_from("espada_inferno", frames, Path("assets/weapons") / folder, "arma_" + folder, out.width // side)
 
 
 def on_wall(flame_frame):
@@ -932,14 +1081,17 @@ def produce_demos(previews):
 
 
 def check_art():
-    allowed = {ImageColor.getrgb(color) for color in COLORS}
+    from gen_hexu_inferno import PALETTE
+    allowed = {ImageColor.getrgb(color) for color in COLORS + ROOM_COLORS}
+    hexu_colors = {ImageColor.getrgb(color) for color in PALETTE}
     for name, (_, sheet, frames, _) in ART.items():
+        colors_of_piece = hexu_colors if name.startswith("hexu_inferno") else allowed
         w, h = frames[0].size
         assert sheet.width % w == 0 and sheet.height % h == 0, name
         assert (sheet.width // w) * (sheet.height // h) == len(frames), name
         colors = sheet.getcolors(1 << 16)
         assert colors is not None, name
-        assert all(a == 0 or (a == 255 and (r, g, b) in allowed)
+        assert all(a == 0 or (a == 255 and (r, g, b) in colors_of_piece)
                    for _, (r, g, b, a) in colors), name
         assert all(frame.getbbox() for frame in frames), name
         pixels = [frame.tobytes() for frame in frames]
@@ -1023,10 +1175,23 @@ def export(previews):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--previews", type=Path, default=DEFAULT_PREVIEWS)
+    parser.add_argument("--scenery-only", action="store_true")
+    parser.add_argument("--judgment-only", action="store_true", help="só a chuva de espadas e a Sentença Final")
+    parser.add_argument("--sword-only", action="store_true", help="só a Espada do Inferno, depois de gen_golpe.py")
     args = parser.parse_args()
+    if args.sword_only:
+        inferno_sword()
+        return
+    if args.scenery_only or args.judgment_only:
+        (scenery if args.scenery_only else judgment)()
+        check_art()
+        for name, (folder, sheet, _, _) in ART.items():
+            sheet.save(ROOT / folder / (name + ".png"))
+        return
     group_a()
     group_b()
     group_c()
+    judgment()
     group_d()
     group_e()
     check_art()
