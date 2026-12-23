@@ -10,7 +10,7 @@ novos. Serve para parar e retomar em qualquer ponto. Cada fase entra testada ant
 | 1. Fundação: auditoria e testes de referência | feita na v0.191.0 |
 | 2. Combate | golpes do jogador na v0.200.0; perfis de inimigos e avisos de perigo na v0.210.0 |
 | 3. Masmorras | salas maiores, formatos, câmera e setas na v0.220.0; faltam objetivos, caminhos e chefes em fases |
-| 4. Progressão | não começou |
+| 4. Progressão | sinergias entre perks na v0.244.0; faltam insígnias, maestria e diário |
 | 5. Cooperativo | não começou |
 | 6. Celular | não começou |
 | 7. Longevidade | não começou |
@@ -18,6 +18,7 @@ novos. Serve para parar e retomar em qualquer ponto. Cada fase entra testada ant
 
 ## Onde parou (2026-12-23)
 
+A v0.244.0 traz as dez sinergias de perks. Os objetivos das salas, os caminhos e os chefes em fases seguem em outra branch.
 A v0.243.0 dá ao Flash Negro o empurrão de um quadrado e o golpe final.
 A v0.221.0 (Flash Negro, pedido do dono do jogo) está pronta na branch, em cima da v0.220.0.
 A primeira entrega da fase 3 (salas maiores, v0.220.0) está pronta e testada na branch, já junta com a v0.214.0.

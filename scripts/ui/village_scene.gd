@@ -166,6 +166,8 @@ var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
 var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
+var _synergies: Array = []  # avisos de sinergia esperando a vez
+var _synergy: SynergyPopup
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
 var _tour: RegionTour = null
@@ -536,6 +538,7 @@ func _process(delta: float) -> void:
 	_watch_trip()
 	_watch_proposal()
 	_watch_result()
+	_watch_synergies()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -1187,6 +1190,19 @@ func _answer_proposal(yes: bool) -> void:
 	GameSession.request("world.ready", {"id": _world.difficulty.proposal.get("id", 0), "yes": yes})
 
 
+## Sinergias que o próprio jogador fechou, uma de cada vez, fora da escolha.
+func _watch_synergies() -> void:
+	for fact: Dictionary in _combat.events:
+		if fact.type == "synergy" and fact.player == _pid:
+			_synergies.append(fact)
+	if _synergies.is_empty() or offer_panel != null or is_instance_valid(_synergy):
+		return
+	var fact: Dictionary = _synergies.pop_front()
+	_synergy = SynergyPopup.create(fact.id, fact.fresh)
+	_synergy.position = Vector2(roundf((_hud.get_viewport().get_visible_rect().size.x - SynergyPopup.SIZE.x) / 2.0) - 24, _hud.get_viewport().get_visible_rect().size.y - 94)
+	_hud.add_child(_synergy)
+
+
 ## O chefe caiu: cada um vê o próprio resultado.
 func _watch_result() -> void:
 	for fact: Dictionary in _combat.events:
@@ -1307,7 +1323,7 @@ func _show_offer(offer: Dictionary) -> void:
 	_offer_votes.clear()
 	var looks := ElixirArt.seeds(offer.get("looks", range(offer.options.size())))
 	for i: int in offer.options.size():
-		var b := _perk_card(Blessings.info(offer.options[i]), looks[i], row, choose_blessing.bind(i))
+		var b := _perk_card(offer.options[i], looks[i], row, choose_blessing.bind(i))
 		if i == 0:
 			b.grab_focus()
 	_offer_note = _label("", column)
@@ -1318,7 +1334,8 @@ func _show_offer(offer: Dictionary) -> void:
 
 
 ## Cartão de uma opção: elixir, nome, raridade, descrição, vantagem e penalidade.
-func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> Button:
+func _perk_card(pick: Array, look: int, row: Node, action: Callable) -> Button:
+	var info := Blessings.info(pick)
 	var b := _menu_button("", row, action)
 	b.custom_minimum_size = CARD
 	var box := VBoxContainer.new()
@@ -1337,6 +1354,12 @@ func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> But
 	PerksPage.text(info.gain, box, 8, PerksPage.GAIN)
 	if info.loss != "":
 		PerksPage.text("Penalidade: " + info.loss, box, 8, PerksPage.LOSS)
+	var change := Blessings.preview(pick, _combat.player(_pid))
+	if change != "":
+		PerksPage.text(change, box)
+	var pair := PerksPage.pair_text(pick[0], _combat.blessings.picks, _pid)
+	if pair != "":
+		PerksPage.text(pair, box, 8, Color("ffcb54"))
 	_offer_votes.append(PerksPage.text("", box, 8, Color("ffcb54")))
 	for child in box.get_children():
 		if child is Label:

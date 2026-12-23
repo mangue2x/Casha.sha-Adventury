@@ -20,11 +20,13 @@ const CALAMITY := ["fogo", "agua", "terra", "eletricidade", "gelo", "natureza"]
 ## Coisas em campo: {kind, owner, pos, left, ...}. kind: sombra, caranguejo,
 ## esfera, sabao, copia, banana ou cuscuz.
 var things: Array = []
+var synergies := Synergies.new(self)
 
 var _combat: GameModule
 var _states: Dictionary = {}  # player_id -> contagens e recargas
 var _blasts: Array = []       # explosões à espera do fim do tick
 var _rain := 0.0
+var _news: Array = []        # avisos que saem no próximo tick
 
 
 func _init(combat: GameModule) -> void:
@@ -35,6 +37,7 @@ func _init(combat: GameModule) -> void:
 func reset() -> void:
 	_states.clear()
 	_rain = 0.0
+	_news.clear()
 	leave_floor()
 
 
@@ -52,7 +55,7 @@ func leave_floor() -> void:
 func state(pid: String) -> Dictionary:
 	if not _states.has(pid):
 		_states[pid] = {"fury": 0, "room": -1, "haste": 0.0, "hot": 0.0, "ready": false, "dodging": false,
-			"trail": Vector2.INF, "extended": 0.0, "broken": false, "wave": 0.0, "counts": {}, "rests": {}, "spent": {}}
+			"trail": Vector2.INF, "wall": 0.0, "breakfast": 0.0, "guarded": 0.0, "extended": 0.0, "broken": false, "wave": 0.0, "counts": {}, "rests": {}, "spent": {}}
 	return _states[pid]
 
 
@@ -127,6 +130,11 @@ func damage_pct(pid: String) -> float:
 	return out
 
 
+## Velocidade de ataque a mais, em %.
+func haste_pct(pid: String) -> float:
+	return Synergies.num("oxente_lascou", "haste_pct") if state(pid).fury > 0 and synergies.has(pid, "oxente_lascou") else 0.0
+
+
 func weapon_mult(pid: String, w: Dictionary) -> float:
 	return 1.0 + _sum(pid, ["canhao_vidro" if w.kind == "projetil" else "colosso"], "damage_pct") / 100.0
 
@@ -159,6 +167,9 @@ func taken_mult(pid: String) -> float:
 			out *= 1.0 + num(id, "taken_pct") / 100.0
 	if has(pid, "irmaos_guerra") and _ally_near(pid):
 		out *= 1.0 + num("irmaos_guerra", "taken_pct") / 100.0
+	for pair: Array in [["wall", "parede_tijolo"], ["breakfast", "cafe_campeoes"], ["guarded", "anjo_da_guarda"]]:
+		if state(pid)[pair[0]] > 0.0:
+			out *= 1.0 + Synergies.num(pair[1], "taken_pct") / 100.0
 	if has(pid, "sucata_reforcada") and _combat.player(pid).power == "robo_lixo":
 		out *= 1.0 + num("sucata_reforcada", "taken_pct") / 100.0
 	for other: String in _others(pid):
@@ -286,7 +297,13 @@ func materials(amount: int) -> int:
 # --- Escolha e ressurreição
 
 
+## A escolha pode vir com o jogo pausado, fora do tick; o aviso espera por ele.
+func announce(fact: Dictionary) -> void:
+	_news.append(fact)
+
+
 func granted(pid: String, id: String) -> void:
+	synergies.granted(pid, id)
 	var p: Dictionary = _combat.player(pid)
 	if id == "coracao_divino" and not p.is_empty() and not p.down:
 		p.hp = float(p.max_hp)
@@ -326,6 +343,15 @@ func revived(pid: String) -> void:
 		_blast(pid, _pos(pid), "fenix", "fogo")
 
 
+## `pid` levantou `ally`.
+func helped(pid: String, ally: String) -> void:
+	if not synergies.has(pid, "anjo_da_guarda"):
+		return
+	var a: Dictionary = _combat.player(ally)
+	a.shield = minf(a.max_shield, a.shield + Synergies.num("anjo_da_guarda", "shield"))
+	state(ally).guarded = Synergies.num("anjo_da_guarda", "seconds")
+
+
 # --- Fatos do combate
 
 
@@ -345,7 +371,7 @@ func extra_shot(pid: String) -> bool:
 
 
 func bounces(pid: String) -> int:
-	return int(_sum(pid, ["ricochete"], "bounces"))
+	return int(_sum(pid, ["ricochete"], "bounces")) + (int(Synergies.num("bala_perdida", "bounces")) if synergies.has(pid, "bala_perdida") else 0)
 
 
 func freeze(pid: String) -> float:
@@ -359,6 +385,18 @@ func burn(pid: String, e: Dictionary, crit: bool) -> void:
 		seconds = maxf(seconds, num("inferno", "seconds"))
 	if seconds > 0.0:
 		_combat.wound(e, pid, "queimadura", "fogo", seconds)
+		if synergies.has(pid, "sol_meio_dia"):
+			for other: Dictionary in _near(e.pos, Synergies.num("sol_meio_dia", "radius"), 99, e.id):
+				_combat.wound(other, pid, "queimadura", "fogo", seconds)
+
+
+## O golpe congelou a criatura: na Tempestade Polar, ela solta um raio.
+func froze(pid: String, e: Dictionary) -> void:
+	if not synergies.has(pid, "tempestade_polar"):
+		return
+	for other: Dictionary in _near(e.pos, Synergies.num("tempestade_polar", "radius"), int(Synergies.num("tempestade_polar", "targets")), e.id):
+		_combat.events.append({"type": "arc", "pos": e.pos, "points": [e.pos, other.pos], "element": "eletricidade"})
+		_strike(pid, other, Synergies.num("tempestade_polar", "points") * _combat.damage_mult(pid, false), "eletricidade")
 
 
 ## Depois de um golpe de arma, com a criatura de pé ou não.
@@ -397,6 +435,11 @@ func won(pid: String, e: Dictionary) -> void:
 		s.haste = num("sem_freio", "seconds")
 	if _count(pid, "vampirismo", "kills"):
 		_mend(p, num("vampirismo", "points"))
+	if p.hp <= Synergies.num("cabra_da_peste", "hp_points") and synergies.has(pid, "cabra_da_peste"):
+		s.counts["cabra_da_peste"] = int(s.counts.get("cabra_da_peste", 0)) + 1
+		if s.counts["cabra_da_peste"] >= int(Synergies.num("cabra_da_peste", "kills")):
+			s.counts["cabra_da_peste"] = 0
+			_mend(p, Synergies.num("cabra_da_peste", "points"))
 	if _count(pid, "escudo_vampirico", "kills"):
 		p.shield = minf(p.max_shield, p.shield + num("escudo_vampirico", "points"))
 	if has(pid, "frenesi") and p.power == "":
@@ -410,6 +453,7 @@ func won(pid: String, e: Dictionary) -> void:
 	if _count(pid, "arretado", "kills"):
 		s.hot = num("arretado", "seconds")
 		_combat.notice(_pos(pid), "Arretado!")
+		_breakfast(pid)
 	if _count(pid, "buraco_negro", "kills"):
 		things.append({"kind": "esfera", "owner": pid, "pos": e.pos, "left": num("buraco_negro", "seconds")})
 	if _roll(pid, "explosao_cadeia"):
@@ -485,6 +529,8 @@ func hurt(pid: String, shield_before: float) -> void:
 		if _take_rest(pid, "escudo_emergencia"):
 			p.grace = maxf(p.grace, num("escudo_emergencia", "seconds"))
 			_combat.notice(_pos(pid), "Escudo de emergência!")
+		if synergies.has(pid, "parede_tijolo"):
+			state(pid).wall = Synergies.num("parede_tijolo", "seconds")
 		if _take_rest(pid, "caranguejao"):
 			_call("caranguejo", pid, _pos(pid), "caranguejao")
 
@@ -495,7 +541,8 @@ func hurt(pid: String, shield_before: float) -> void:
 func tick_player(pid: String, p: Dictionary, dt: float) -> void:
 	var s := state(pid)
 	s.haste = maxf(0.0, s.haste - dt)
-	s.hot = maxf(0.0, s.hot - dt)
+	for key: String in ["hot", "wall", "breakfast", "guarded"]:
+		s[key] = maxf(0.0, s[key] - dt)
 	for id: String in s.rests:
 		s.rests[id] = maxf(0.0, s.rests[id] - dt)
 	_track_room(pid, s)
@@ -526,9 +573,15 @@ func _track_dodge(pid: String, s: Dictionary) -> void:
 	var pos := _pos(pid)
 	if now and not s.dodging:
 		s.trail = Vector2.INF
-		if has(pid, "molejo"):
+		var copy := num("molejo", "seconds") if has(pid, "molejo") else 0.0
+		if synergies.has(pid, "ninguem_me_pega"):
+			copy += Synergies.num("ninguem_me_pega", "seconds")
+		if copy > 0.0:
 			things = things.filter(func(t: Dictionary) -> bool: return t.kind != "copia" or t.owner != pid)
-			things.append({"kind": "copia", "owner": pid, "pos": pos, "left": num("molejo", "seconds")})
+			things.append({"kind": "copia", "owner": pid, "pos": pos, "left": copy})
+	elif s.dodging and not now and has(pid, "passo_fantasma"):
+		var p: Dictionary = _combat.player(pid)
+		p.grace = maxf(p.grace, num("passo_fantasma", "seconds"))
 	s.dodging = now
 	if now and has(pid, "pe_de_sabao") and s.trail.distance_to(pos) >= PUDDLE_STEP:
 		s.trail = pos
@@ -537,6 +590,9 @@ func _track_dodge(pid: String, s: Dictionary) -> void:
 
 ## Fim do tick: o que está em campo anda, e as explosões saem.
 func tick(dt: float) -> void:
+	for fact: Dictionary in _news:
+		_combat.events.append(fact.merged({"pos": _pos(fact.player)}))
+	_news.clear()
 	_tick_rain(dt)
 	for t: Dictionary in things:
 		t.left -= dt
@@ -576,14 +632,28 @@ func _tick_rain(dt: float) -> void:
 		return  # espera a próxima luta
 	_rain = 0.0
 	_combat.notice(_pos(group[0]), "Chuva de cuscuz!")
+	for pid: String in group:
+		_breakfast(pid)
 	for e: Dictionary in targets:
 		things.append({"kind": "cuscuz", "owner": group[0], "pos": e.pos, "left": FALL_TIME})
 
 
 func _call(kind: String, pid: String, pos: Vector2, id: String) -> void:
 	var helpers := things.filter(func(t: Dictionary) -> bool: return HELPER_SPEED.has(t.kind))
-	if helpers.size() < MAX_HELPERS:
-		things.append({"kind": kind, "owner": pid, "pos": pos, "left": num(id, "seconds"), "beat": 0.0, "points": num(id, "points")})
+	if helpers.size() >= MAX_HELPERS:
+		return
+	var time := num(id, "seconds")
+	var points := num(id, "points")
+	if kind == "sombra" and synergies.has(pid, "corte_das_trevas"):
+		time += Synergies.num("corte_das_trevas", "seconds")
+		points *= 1.0 + Synergies.num("corte_das_trevas", "damage_pct") / 100.0
+	things.append({"kind": kind, "owner": pid, "pos": pos, "left": time, "beat": 0.0, "points": points})
+
+
+func _breakfast(pid: String) -> void:
+	if synergies.has(pid, "cafe_campeoes"):
+		state(pid).breakfast = Synergies.num("cafe_campeoes", "seconds")
+		_combat.notice(_pos(pid) + Vector2(0, -12), "Café da manhã!")
 
 
 func _tick_helper(t: Dictionary, dt: float) -> void:

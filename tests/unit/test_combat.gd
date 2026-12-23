@@ -229,6 +229,19 @@ func test_swap_and_equip() -> void:
 
 
 func test_scene_goes_out_fights_and_recovers() -> void:
+	_scene_with_weapons(0)
+
+
+func test_scene_shows_the_second_third_of_weapons() -> void:
+	_scene_with_weapons(1)
+
+
+func test_scene_shows_the_last_third_of_weapons() -> void:
+	_scene_with_weapons(2)
+
+
+## O passeio inteiro com um terço das armas; os três juntos passam por todas.
+func _scene_with_weapons(third: int) -> void:
 	var character := ModuleRegistry.get_module("character")
 	var save := ModuleRegistry.get_module("save")
 	var pid: String = GameSession.local_player_id
@@ -245,7 +258,9 @@ func test_scene_goes_out_fights_and_recovers() -> void:
 	scene._process(0.016)
 	check_eq(_world().map.area, "arredores")
 	check(_combat().enemies.size() == WildMap.ENEMIES, "arredores sem criaturas")
-	for w in DataRegistry.list_ids("weapons"):
+	var weapons := DataRegistry.list_ids("weapons")
+	for n in range(third, weapons.size(), 3):
+		var w: String = weapons[n]
 		_forge().add_weapon(pid, w, "compra")
 		GameSession.submit_intent("combat.equip", {"weapon": w, "slot": 0})
 		_combat().enemies.clear()

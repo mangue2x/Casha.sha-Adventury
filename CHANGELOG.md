@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.244.0 — Sinergias
+
+- Dez sinergias: duas perks certas dão um efeito a mais. Oxente, Agora Lascou; Parede de Tijolo; Ninguém Me Pega; Sol do Meio-Dia; Tempestade Polar; Cabra da Peste; Bala Perdida; Corte das Trevas; Anjo da Guarda; Café da Manhã dos Campeões.
+- Quando a dupla se fecha, os dois elixires se juntam na tela, com o nome e o efeito. A descoberta fica guardada na ficha, e o bônus acaba com a expedição.
+- A sala de elite agora dá uma escolha de perk, além da que vem a cada dois andares. Com uma escolha só por expedição, nenhuma sinergia aconteceria.
+- Quem tem metade de uma dupla encontra a outra com mais frequência. As chances de raridade não mudam.
+- O cartão da perk mostra a vida e o escudo antes e depois, e avisa quando fecha uma sinergia. A página de perks lista as sinergias ativas e as descobertas.
+- O Passo Fantasma, que nunca aparecia, agora dá 0,4 s sem dano depois da esquiva.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_synergies.gd`, e `tests/captura_sinergia.tscn` tira as fotos.
+- Limitações: a raridade das 86 perks continua a definir. Falta conferir em celular e com dois aparelhos.
+
 ## v0.243.0 — O golpe final
 
 - O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.

@@ -113,6 +113,8 @@
       "id": "bencaos",
       "every": 2,
       "unit": "andar",
+      "seal_rooms": ["elite"],
+      "partner_pct": 60,
       "vote_s": 30,
       "chances": {
         "comum": 40,

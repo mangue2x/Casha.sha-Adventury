@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.243.0" | Cada entrega |
+| `GAME_VERSION` | "0.244.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 93 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 94 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -75,6 +75,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | elements.json | 05 | Elementos base |
 | companions.json | 07 | 9 Primordiais (§6) |
 | pets.json | 07 | 20 espécies de pet |
+| synergies.json | 06 | Sinergias: duas perks que juntas dão um efeito a mais |
 | arcade_games.json, arcade_prizes.json | 08 | Minijogos e conquistas do arcade |
 | trophies.json | 04 | Troféus das expedições: título, moldura e visual da arma do chefe |
 | spots.json | 04 | Pontos de interação das vilas e da trilha (`area`) |
@@ -127,6 +128,7 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 
 `arcade` (opcional) guarda `{records, medals, title, hidden}`, e `secrets` (opcional) é a lista dos segredos já achados.
 `equipment` guarda `weapons` (duas armas) e `active`. A bolsa leva no máximo `max_weapons` armas (2), fora os punhos; o resto fica em `inventory.stored`. Uma arma largada na troca é um item do mapa com `instance` (a própria arma) e `owner`, que só o dono vê e pega. `progression.mastery` conta vitórias por categoria de arma; os 5 níveis saem de `balance.json` (`maestria`). `equipment.specs` guarda a especialização principal e a secundária; `progression.specs`, as vitórias (`wins`) e os desafios (`trials`). `progression.fists` (opcional) guarda o domínio dos punhos (`points` e aulas) e `progression.combat_class` (opcional), a classe de combate: ausente é quem ainda não escolheu, vazio é quem deixou para depois.
+`collection.synergies` (opcional) é a lista das sinergias de perks já descobertas, com ids de `data/synergies.json`.
 `journal.expeditions` (opcional) guarda quantas vezes cada expedição foi concluída, `{id: vezes}`.
 `journal.records` (opcional) guarda os recordes por dificuldade, `{expedição: {dificuldade: {times, rank, time}}}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.
