@@ -2,13 +2,29 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.165.0 — Caixa para as falas
+## v0.167.0 — Caixa para as falas
 
 - As falas dos NPCs aparecem numa caixa com letras brancas e fundo pixelado, que mistura preto suave, vermelho e laranja: as conversas da vila, quem mora nas salas, a saudação dos vendedores do Bora Bora, o motorista durante a viagem e a ligação da chefia na Hora Extra.
 - Os avisos no alto da tela e a dica de com quem falar, que eram letras soltas sobre o cenário, usam a mesma caixa. Sem texto, a caixa some.
 - A moldura é de cordel, com tampinhas de garrafa nos cantos. As conversas ganham bandeirinhas de São João, o nome do NPC numa placa de madeira e o caranguejo sentado na borda.
 - O fundo é desenhado por `SpeechStyle`, no tamanho de cada caixa. A moldura fica em `assets/ui/fala.tres`, e tudo é aplicado por `SpeechBox`. A arte sai de `tools/sprites/caixa_fala.gd`.
 - O protocolo e o formato do save não mudam.
+
+## v0.165.0 — Salvar jogo, botões que respondem e ícones
+
+- "Salvar jogo" no menu, na campanha sozinha e na sala por Wi-Fi. O menu avisa se salvou. Na sala, quem grava é o aparelho do anfitrião, inclusive o personagem do amigo.
+- O jogo também salva sozinho a cada minuto. Antes, moedas, itens e armas pegos entre um acontecimento e outro se perdiam se o jogo fechasse de repente.
+- Salvar no meio da masmorra guarda o personagem, não a expedição: a volta é pela vila.
+- Todos os botões clareiam sob o mouse e respondem ao aperto, inclusive os de toque da exploração. Vale também para botões de telas novas (autoload `ButtonFeel`).
+- Configurações com um ícone em cada categoria e em cada opção. Missões em caixas, cada uma com o seu ícone. Encerrar o jogo ganhou ícone próprio.
+- Correção: na lista de teclas, a última linha ficava por baixo do aviso.
+- O formato do save e a rede não mudam.
+
+## v0.164.1 — Menu menor
+
+- A janela do menu encolheu e o escurecimento caiu pela metade, então o jogo aparece em volta. Vale também para as confirmações e para a aventura interrompida.
+- Nomes mais curtos para caber: Continuar, Ficha, Habilidades, Abandonar, Sair do mundo, Tela inicial e Fechar jogo. A confirmação continua explicando cada saída.
+- Os dados, os saves e a rede não mudam.
 
 ## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
 
