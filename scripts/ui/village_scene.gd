@@ -397,7 +397,7 @@ func _process(delta: float) -> void:
 		return
 	_toast_left -= delta
 	_toast.visible = _toast_left > 0.0
-	_hint.visible = _hint.text != ""  # sem texto, a caixa preta some
+	_hint.visible = _hint.text != ""  # sem texto, a caixa some
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
 	if (dialogue is ExpeditionPanel or dialogue is DifficultySelection) and GameSession.mode == GameSession.Mode.SOLO:
@@ -2439,7 +2439,7 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	_hint.text = ""
 	_touch.hide()
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", SpeechBox.STYLE)
+	panel.add_theme_stylebox_override("panel", SpeechBox.style)
 	panel.custom_minimum_size.x = 560
 	_hud.add_child(panel)
 	var box := VBoxContainer.new()
@@ -2451,6 +2451,7 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	var text := SpeechBox.white(_label(body, box))
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 534
+	box.add_child(gap.duplicate())
 	for i in options.size():
 		var b := _menu_button(options[i][0], box, options[i][1])
 		if i == 0:

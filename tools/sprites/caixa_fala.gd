@@ -67,10 +67,10 @@ func _init() -> void:
 	quit()
 
 
-## 28x28, com margens de 10. A borda fica 2 px para dentro, atrás das tampinhas.
+## 28x28, com margens de 9. O meio fica vazio: o fundo é de SpeechStyle. A borda
+## fica 2 px para dentro, atrás das tampinhas.
 func _frame() -> Image:
 	var im := Image.create_empty(28, 28, false, Image.FORMAT_RGBA8)
-	im.fill_rect(Rect2i(2, 2, 24, 24), Color.BLACK)
 	for depth in BAND.size():
 		for i in range(2 + depth, 26 - depth):
 			var tint := Color(INK[BAND[depth][(i + 2) % 4]])

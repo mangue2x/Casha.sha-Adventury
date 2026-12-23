@@ -1,10 +1,10 @@
 class_name SpeechBox
 extends RefCounted
-## Módulo 09 — a caixa das falas: fundo preto, letra branca e moldura de
+## Módulo 09 — a caixa das falas: fundo pixelado escuro, letra branca e moldura de
 ## cordel com tampinhas nos cantos. Vale para toda fala de NPC e para os avisos
 ## escritos por cima do jogo. A arte sai de tools/sprites/caixa_fala.gd.
 
-const STYLE := preload("res://assets/ui/fala.tres")
+static var style := SpeechStyle.new()
 const PLAQUE := preload("res://assets/ui/fala_placa.tres")
 const FLAGS := preload("res://assets/ui/fala_bandeirinhas.png")
 const CRAB := preload("res://assets/ui/fala_caranguejo.png")
@@ -14,15 +14,15 @@ const INK := Color(255.0 / 244.0, 255.0 / 231.0, 255.0 / 201.0)
 
 ## Põe um texto solto dentro da caixa.
 static func dress(label: Label) -> Label:
-	label.add_theme_stylebox_override("normal", STYLE)
+	label.add_theme_stylebox_override("normal", style)
 	white(label)
 	return label
 
 
-## Só a letra branca, para o texto que já está dentro de uma caixa preta.
+## Só a letra branca, para o texto que já está dentro de uma caixa.
 static func white(label: Label) -> Label:
 	label.add_theme_color_override("font_color", INK)
-	label.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
+	label.add_theme_color_override("font_shadow_color", Color("1c1317"))
 	return label
 
 
