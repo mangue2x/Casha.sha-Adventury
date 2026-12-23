@@ -16,6 +16,19 @@ const SOUNDS := {
 	"guard_break": [900.0, 80.0, 0.32, 0.6, 0.34],
 	"slam": [110.0, 35.0, 0.28, 0.55, 0.36],
 	"mend": [440.0, 880.0, 0.22, 0.0, 0.16],
+	"heavy": [130.0, 40.0, 0.18, 0.5, 0.34],
+	"pedra": [170.0, 60.0, 0.1, 0.8, 0.28],
+	"metal": [1400.0, 700.0, 0.11, 0.15, 0.2],
+	"mole": [150.0, 70.0, 0.12, 0.2, 0.26],
+	"madeira": [420.0, 200.0, 0.07, 0.4, 0.26],
+	"estalo": [900.0, 300.0, 0.05, 0.7, 0.26],
+	"fofo": [200.0, 120.0, 0.08, 0.9, 0.14],
+	"pato": [620.0, 1150.0, 0.13, 0.05, 0.2],
+	"tambor": [95.0, 45.0, 0.25, 0.1, 0.36],
+	"perfect": [700.0, 1600.0, 0.2, 0.0, 0.2],
+	"charge_1": [330.0, 440.0, 0.1, 0.0, 0.14],
+	"charge_2": [440.0, 880.0, 0.16, 0.0, 0.18],
+	"boss_down": [220.0, 30.0, 0.6, 0.5, 0.36],
 }
 const REST := 0.05  # o mesmo som não se repete antes disso
 
@@ -43,14 +56,30 @@ func hear(fact: Dictionary) -> void:
 	var id: String = fact.type
 	if id == "swing" and fact.get("kind", "") in ["tiro", "area", "teleporte"]:
 		id = "shot"
-	elif id == "hit" and fact.get("crit", false):
-		id = "crit"
+	elif id == "charge":
+		id = "charge_%d" % fact.level
+	elif id == "hit":
+		id = hit_sound(fact)
 	if not SOUNDS.has(id) or _time - _played.get(id, -1.0) < REST:
 		return
 	_played[id] = _time
 	_voices[_next].stream = sound(id)
 	_voices[_next].play()
 	_next = (_next + 1) % VOICES
+
+
+## O golpe soa conforme a arma, o que ela acertou e o peso, nesta ordem.
+static func hit_sound(fact: Dictionary) -> String:
+	if fact.get("last", false):
+		return "boss_down"
+	if fact.get("crit", false):
+		return "crit"
+	var arm: String = fact.get("arm", "")
+	if arm != "" and DataRegistry.has_def("weapon_feels", arm):
+		return DataRegistry.get_def("weapon_feels", arm).sound
+	if fact.get("surface", "") != "":
+		return fact.surface
+	return "heavy" if fact.get("weight", 0) == 2 else "hit"
 
 
 static func sound(id: String) -> AudioStreamWAV:

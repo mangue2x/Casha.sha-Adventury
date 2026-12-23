@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.192.0 — O Sino sem Corda e os interiores
+## v0.201.0 — O Sino sem Corda e os interiores
 
 - Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
 - Missão O Sino sem Corda, em seis etapas: a folha molhada de Davi, o registro de Irmão Bento, os pulsos da lagoa, as placas da cripta, o Mago e a corda de volta no altar.
@@ -14,8 +14,20 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Na dupla, cada um tem o seu progresso, e só uma pessoa por vez monta a ordem das placas. Se a conexão dela cai, a vez fica livre.
 - As conversas dentro das salas usam a caixa de fala nova. O Bora Bora de Igarasselva acompanhou o mapa maior.
 - Correções: a roupa trocada no provador aparece logo na rua, e a mesa de poções do salão abre a página dos selos.
-- `PROTOCOL_VERSION` 70: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
+- `PROTOCOL_VERSION` 76: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
 - Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
+
+## v0.200.0 — Cada arma com o seu jeito de bater
+
+- Cada tipo de arma tem uma sequência própria de golpes, que recomeça quando se para de bater. A espada termina numa estocada, a adaga atravessa o inimigo, o martelo esmaga em volta, a lança varre, a foice puxa e o cajado termina numa explosão. O dano por segundo de cada arma continua perto do que era.
+- **Golpe carregado**: segure o botão Carga (L no teclado) e solte. Há três níveis, com anel e som que crescem. Carregar deixa o passo mais lento, conforme o peso da arma, e esquivar cancela.
+- **Esquiva perfeita**: esquivar no instante do golpe deixa o próximo ataque 25% mais forte por até 2 segundos, sem acumular. Cada classe ganha também uma resposta própria, como recuperar escudo ou adiantar a Técnica.
+- Os golpes têm peso: pausa curta na tela, criatura que amassa, faíscas na direção do golpe e som conforme o que foi atingido. As armas improvisadas têm sons e pedaços próprios. A pausa é só do desenho, e a partida em dupla não para.
+- **Configurações > Combate**: atacar segurando ou com um golpe por toque, impacto dos golpes, câmera lenta e números de dano. Em Interface dá para desligar os clarões.
+- Um toque em Atacar um pouco antes da hora agora vale. Golpes seguidos na mesma criatura somam num número só.
+- As sequências ficam em `data/weapon_moves.json` e os sons das armas improvisadas em `data/weapon_feels.json`. `tests/captura_golpes.tscn` tira as fotos.
+- `PROTOCOL_VERSION` 75: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Limitações: falta conferir em celular e com dois aparelhos. Arcos carregam, mas não têm sequência; armas de disparo e totens não têm nenhum dos dois.
 
 ## v0.191.1 — Testes da main de volta
 

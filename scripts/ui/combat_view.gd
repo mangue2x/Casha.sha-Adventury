@@ -28,6 +28,17 @@ var _time := 0.0
 var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
 var _sounds := CombatSounds.new()
+var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
+var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
+
+## Pausa do golpe na tela, em segundos, por peso. A simulação nunca para.
+const STOPS := [0.02, 0.035, 0.055]
+const CRIT_STOP := 0.065
+const LAST_STOP := 0.12
+const SQUASH_TIME := 0.16
+const SUM_TIME := 0.25      # golpes mais juntos que isto viram um número
+const MAX_LOOSE := 90       # efeitos soltos ao mesmo tempo
+const DAMAGE_COLORS := {"fogo": Color("ff9a3c"), "gelo": Color("7fe8ff"), "luz": Color("fff3b0"), "": Color.WHITE}
 
 
 func _ready() -> void:
@@ -117,8 +128,33 @@ func _draw() -> void:
 		if (beam or e.attack == "pulso") and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
 			_draw_binary(e)
 	GuardianArt.draw(self, _combat, _time)
+	_draw_charges()
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
+
+
+## Carga do golpe: um arco que se fecha em volta de quem segura, com um risco em
+## cada nível. Quem tem o bônus da esquiva perfeita brilha.
+func _draw_charges() -> void:
+	var goals: Array = WeaponMoves.rules().charge_s
+	for pid: String in _world.player_ids():
+		var p: Dictionary = _combat.player(pid)
+		var at: Vector2 = _world.actor(pid).position + Vector2(0, -6)
+		if p.get("focus_left", 0.0) > 0.0:
+			draw_arc(at, 11.0 + sin(_time * 12.0), 0.0, TAU, 20, Color(0.6, 0.95, 1.0, 0.7), 1.0)
+		var held: float = p.get("charge", -1.0)
+		if held < 0.1:
+			continue
+		var level := WeaponMoves.charge_level(held)
+		var color: Color = [Color("f4e7c9"), Color("ffcb54"), Color("ff8a3c")][level]
+		var part := minf(1.0, held / float(goals[-1]))
+		draw_arc(at, 15.0, -PI / 2.0, TAU - PI / 2.0, 28, Color(0.1, 0.08, 0.14, 0.5), 3.0)
+		draw_arc(at, 15.0, -PI / 2.0, TAU * part - PI / 2.0, 28, color, 2.0)
+		for goal: float in goals:
+			var mark := Vector2.from_angle(TAU * goal / float(goals[-1]) - PI / 2.0)
+			draw_line(at + mark * 12.0, at + mark * 18.0, Color.WHITE, 1.0)
+		if level == goals.size():
+			draw_arc(at, 18.0 + 2.0 * sin(_time * 18.0), 0.0, TAU, 28, Color(color, 0.6), 1.0)
 
 
 ## Golpes do Mago. No aviso, a linha dourada mostra o corredor do Zero Um; depois,
@@ -196,6 +232,13 @@ func _draw_enemy(e: Dictionary) -> void:
 	var body: Node2D = _nodes[e.id]
 	var state: int = e.state
 	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0
+	var struck: float = _time - _struck.get(e.id, -1.0)
+	if _time < _stopped.get(e.id, 0.0):
+		if Settings.value("flashes"):
+			body.modulate = Color(4, 4, 4)
+		return  # a pausa do golpe segura a criatura no quadro em que apanhou
+	var squash := 0.18 * maxf(0.0, 1.0 - struck / SQUASH_TIME) if Settings.value("impact") == 2 else 0.0
+	body.scale = Vector2(1.0 + squash, 1.0 - squash)
 	if body is EnemyAnimationController:
 		var person: EnemyAnimationController = body
 		person.refresh(e, _combat.State, _time, _delta, _struck.get(e.id, -1.0))
@@ -210,7 +253,7 @@ func _draw_enemy(e: Dictionary) -> void:
 		body.modulate = Color(0.7, 0.7, 1.0)
 	elif e.slow > 0.0:
 		body.modulate = Color(0.6, 0.9, 1.3)
-	if _time - _struck.get(e.id, -1.0) < 0.09:
+	if struck < 0.09 and Settings.value("flashes"):
 		body.modulate = Color(4, 4, 4)
 	var bar: ColorRect = body.get_child(0)
 	bar.visible = e.hp < e.max_hp and e.hp > 0
@@ -304,15 +347,27 @@ func _show_fact(fact: Dictionary) -> void:
 			if not fact.get("burn", false):  # a brasa já mostra a queimadura do domínio
 				_struck[fact.get("id", "")] = _time
 				_effect(effect_texture(fact.element), fact.pos)
+				_impact(fact)
 			if fact.crit:
 				_ring(fact.pos + Vector2(0, -8), 18.0, Color("ffcb54"))
 				_bits(fact.pos + Vector2(0, -8), Color("ffe9a8"), 8, 26.0)
-			_text(CharacterRules.hearts_text(fact.amount) + ("!" if fact.crit else ""), fact.pos, Color("ffcb54") if fact.crit else Color.WHITE)
+			_number(fact)
 		"hurt":
 			_effect(effect_texture(fact.element), fact.pos)
 			var mine: bool = fact.get("player", "") == GameSession.local_player_id
-			_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos,
-				Color("6fb7ee") if fact.get("shield", false) else Color("ff6b6b"), 16 if mine else 8)
+			if Settings.value("damage_numbers"):
+				_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos,
+					Color("6fb7ee") if fact.get("shield", false) else Color("ff6b6b"), 16 if mine else 8)
+		"move":
+			_show_move(fact)
+		"charge":
+			_ring(fact.pos + Vector2(0, -6), 10.0 + 8.0 * fact.level, Color("ffcb54") if fact.level < 2 else Color("ff8a3c"))
+		"perfect":
+			_text("ESQUIVA PERFEITA!", fact.pos + Vector2(0, -14), Color("7fe8ff"))
+			if fact.text != "":
+				_text(fact.text, fact.pos + Vector2(0, -4), Color("f4e7c9"))
+			_ring(fact.pos + Vector2(0, -6), 26.0, Color("7fe8ff"))
+			_bits(fact.pos + Vector2(0, -6), Color("d8fbff"), 8, 24.0)
 		"spark":
 			_effect(effect_texture(fact.element), fact.pos)
 			_ring(fact.pos + Vector2(0, -6), 7.0, WeaponArt.COLORS.get(fact.element, WeaponArt.COLORS[""]))
@@ -368,8 +423,80 @@ func _show_fact(fact: Dictionary) -> void:
 			_text("Subiu de nível!", fact.pos + Vector2(0, -10), Color("ffcb54"))
 
 
+## Peso do golpe na tela: pausa, lascas na direção da pancada e o jeito da arma.
+func _impact(fact: Dictionary) -> void:
+	var weight := int(fact.get("weight", 0))
+	var full: int = Settings.value("impact")
+	if full > 0:
+		var stop: float = LAST_STOP if fact.get("last", false) else (CRIT_STOP if fact.crit else STOPS[weight])
+		_stopped[fact.id] = _time + stop * (1.0 if full == 2 else 0.5)
+	var dir: Vector2 = fact.get("dir", Vector2.ZERO)
+	var at: Vector2 = fact.pos + Vector2(0, -8)
+	if dir != Vector2.ZERO and full > 0:
+		_bits(at, {"pedra": Color("b8a68c"), "metal": Color("ffe9a8"), "mole": Color("9ad66a")}.get(fact.get("surface", ""), Color("fff3d0")),
+			2 + weight * 2, 14.0 + weight * 8.0, 2.0, dir)
+	if weight == 2 and full == 2:
+		_ring(at, 20.0, Color(1, 1, 1, 0.8))
+	var feel := DataRegistry.get_def("weapon_feels", fact.get("arm", "")) if DataRegistry.has_def("weapon_feels", fact.get("arm", "")) else {}
+	if feel.is_empty():
+		return
+	var color := Color(str(feel.color))
+	match feel.shape:
+		"onda":
+			_ring(at, 24.0, color)
+			_ring(at, 14.0, Color(color, 0.6))
+		"pena":
+			_bits(at, color, int(feel.amount), 20.0, 3.0)
+		"farinha":
+			_bits(at, color, int(feel.amount), 16.0, 3.0)
+		_:
+			_bits(at, color, int(feel.amount), 22.0)
+
+
+## Rastro do golpe do jogador e o nome de quem fecha a sequência.
+func _show_move(fact: Dictionary) -> void:
+	if fact.name != "":
+		_text(fact.name + "!", fact.pos + Vector2(0, -12), Color("ffcb54") if fact.level < 2 else Color("ff8a3c"))
+	if Settings.value("impact") < 2 or fact.weight < 1 or fact.arc <= 0.0 or get_child_count() > MAX_LOOSE:
+		return
+	var line := Line2D.new()
+	line.width = 3.0 + 2.0 * fact.weight
+	line.default_color = Color(1.0, 0.95, 0.8, 0.55)
+	var taper := Curve.new()
+	taper.add_point(Vector2(0, 0.1))
+	taper.add_point(Vector2(1, 1))
+	line.width_curve = taper
+	var half := deg_to_rad(fact.arc) / 2.0
+	for i in 17:
+		line.add_point(Vector2.from_angle(fact.dir.angle() - half + half * 2.0 * i / 16.0) * fact.range * 0.85)
+	line.position = fact.pos + Vector2(0, -5)
+	add_child(line)
+	var t := line.create_tween()
+	t.tween_property(line, "modulate:a", 0.0, 0.18)
+	t.tween_callback(line.queue_free)
+
+
+## Dano numa criatura. Golpes quase juntos somam no mesmo número.
+func _number(fact: Dictionary) -> void:
+	if not Settings.value("damage_numbers"):
+		return
+	var id: String = fact.get("id", "")
+	var last: Dictionary = _numbers.get(id, {})
+	var sum: int = fact.amount
+	var crit: bool = fact.crit
+	if not last.is_empty() and _time - last.at < SUM_TIME and is_instance_valid(last.label):
+		sum += last.sum
+		crit = crit or last.crit
+		last.label.queue_free()
+	elif get_child_count() > MAX_LOOSE:
+		return
+	var color: Color = Color("ffcb54") if crit else DAMAGE_COLORS.get(fact.element, Color("d9b3ff"))
+	var label := _text(CharacterRules.hearts_text(sum) + (" CRÍTICO!" if fact.crit else ("!" if crit else "")), fact.pos, color)
+	_numbers[id] = {"label": label, "sum": sum, "at": _time, "crit": crit}
+
+
 func _effect(texture: Texture2D, pos: Vector2) -> void:
-	if not Settings.value("particles"):
+	if not Settings.value("particles") or get_child_count() > MAX_LOOSE:
 		return
 	var s := Sprite2D.new()
 	s.texture = texture
@@ -381,9 +508,9 @@ func _effect(texture: Texture2D, pos: Vector2) -> void:
 	t.tween_callback(s.queue_free)
 
 
-## Fagulhas, poeira ou lascas que saltam de um ponto.
-func _bits(pos: Vector2, color: Color, amount: int, reach: float, size := 2.0) -> void:
-	if not Settings.value("particles"):
+## Fagulhas, poeira ou lascas que saltam de um ponto, para todo lado ou num cone.
+func _bits(pos: Vector2, color: Color, amount: int, reach: float, size := 2.0, dir := Vector2.ZERO) -> void:
+	if not Settings.value("particles") or get_child_count() > MAX_LOOSE:
 		return
 	for i in amount:
 		var bit := ColorRect.new()
@@ -393,7 +520,8 @@ func _bits(pos: Vector2, color: Color, amount: int, reach: float, size := 2.0) -
 		bit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(bit)
 		var t := bit.create_tween().set_parallel()
-		t.tween_property(bit, "position", pos + Vector2.from_angle(randf() * TAU) * reach * randf_range(0.5, 1.0), 0.3).set_ease(Tween.EASE_OUT)
+		var angle := randf() * TAU if dir == Vector2.ZERO else dir.angle() + randf_range(-0.6, 0.6)
+		t.tween_property(bit, "position", pos + Vector2.from_angle(angle) * reach * randf_range(0.5, 1.0), 0.3).set_ease(Tween.EASE_OUT)
 		t.tween_property(bit, "modulate:a", 0.0, 0.3)
 		t.chain().tween_callback(bit.queue_free)
 
@@ -434,7 +562,7 @@ func _streak(points: Array, width: float, color: Color) -> void:
 		t.tween_callback(line.queue_free)
 
 
-func _text(text: String, pos: Vector2, color: Color, size := 8) -> void:
+func _text(text: String, pos: Vector2, color: Color, size := 8) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", FONT)
@@ -448,3 +576,4 @@ func _text(text: String, pos: Vector2, color: Color, size := 8) -> void:
 	var t := l.create_tween()
 	t.tween_property(l, "position:y", l.position.y - 12.0, 0.7)
 	t.tween_callback(l.queue_free)
+	return l
