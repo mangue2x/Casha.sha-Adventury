@@ -17,6 +17,14 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 70: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
 - Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
 
+## v0.191.1 — Testes da main de volta
+
+- Na chegada à vila, toca primeiro a música do lugar. A do Bora Bora entra quando a pessoa anda até a porta, ou se afasta e volta. Antes, ela tomava o lugar da outra logo na chegada, porque a vila começa ao lado do bar.
+- O anfitrião não manda mais pela rede a recarga dos selos de quem já saiu. Com muita criatura, isso deixava o estado maior que um pacote.
+- O corredor de testes espera os testes que levam alguns quadros. O do balcão do Bora Bora terminava depois da contagem, e o resultado dele não valia.
+- A prova de estabilidade espera a música da masmorra sair da memória antes de contar. Com o computador ocupado, ela reprovava às vezes.
+- `PROTOCOL_VERSION` e o formato do save não mudam.
+
 ## v0.191.0 — As músicas do Bora Bora
 
 - Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.
