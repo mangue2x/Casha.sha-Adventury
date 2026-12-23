@@ -262,6 +262,7 @@ func _talking() -> void:
 func _typing() -> void:
 	var v := _scene()
 	var chosen := [0]
+	Settings.put("text_speed", 3)  # devagar, para a fala não acabar sozinha num aparelho lento
 	var body := "Uma fala comprida, que demora um pouco para aparecer inteira na caixa. " + str(Time.get_ticks_usec())
 	v._open_panel("Placa", body, [["Sair", func() -> void: chosen[0] += 1]])
 	await _frames(4)
@@ -279,6 +280,7 @@ func _typing() -> void:
 	v._open_panel("Placa", body, [["Sair", v._close_dialogue]])
 	await _frames(2)
 	_check(not v.dialogue.find_children("*", "TypedText", true, false)[0].typing, "a fala já lida aparece aos poucos de novo")
+	Settings.put("text_speed", 2)
 	v._close_dialogue()
 	await _frames()
 

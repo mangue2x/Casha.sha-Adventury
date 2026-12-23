@@ -45,7 +45,17 @@ jobs:
           unzip -q Godot_v4.8-stable_export_templates.tpz 'templates/android_*.apk' templates/version.txt
           rm ./*.zip ./*.tpz
       - name: Testes
-        run: GODOT=~/godot-ci/godot tools/check.sh
+        run: |
+          set +e
+          GODOT=~/godot-ci/godot tools/check.sh 2>&1 | tee saida.txt
+          code="${PIPESTATUS[0]}"
+          if [ "$code" != 0 ]; then
+            ERROS="$(grep -E '^FAIL|SMOKE FAIL|^  test_|FALHA|FALHOU' saida.txt | head -30; echo '--'; grep -E -A3 'SCRIPT ERROR|^ERROR' saida.txt | tail -40)"
+            ERROS="${ERROS//'%'/%25}"
+            echo "::error title=Falhas::${ERROS//$'\n'/%0A}"
+          fi
+          rm -f saida.txt
+          exit "$code"
       - name: Captura da demo
         run: |
           mkdir -p build
