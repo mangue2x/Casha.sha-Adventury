@@ -6,6 +6,7 @@ extends RefCounted
 const WARN := Color("ff5a4a")
 const ROOT := Color("8fd66a")
 const HEAL := Color("9ce6d1")
+const THREAD := Color("e07bff")
 const SPARK := Color("ffe9a8")
 const GHOST := Color("b98cff")
 const NOW := 0.75              # parte do aviso em que a borda engrossa e clareia
@@ -135,6 +136,15 @@ static func mood(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 			canvas.draw_rect(Rect2(top + Vector2(-1, 2), Vector2(2, 2)), SPARK)
 		"area":
 			canvas.draw_arc(top, 4.0, now * 6.0, now * 6.0 + 4.5, 10, ROOT, 2.0)
+		"laco":  # a linha por onde o fio vai puxar
+			var from: Vector2 = e.pos + Vector2(0, -4)
+			var blink := 0.6 + 0.4 * sin(now * 18.0)
+			canvas.draw_line(from, from + e.dir * 104.0, Color(THREAD, 0.25), DungeonQuirks.ROPE * 2.0)
+			canvas.draw_dashed_line(from, from + e.dir * 104.0, Color(THREAD, blink), 2.0, 5.0)
+		"some":
+			for i in 3:
+				var rise := fmod(now * 1.2 + i / 3.0, 1.0)
+				canvas.draw_circle((e.pos + Vector2(-5 + i * 5, -14.0 * rise)).floor(), 2.0 + 2.0 * rise, Color("b9b3c7", 0.5 * (1.0 - rise)))
 		"busca":
 			canvas.draw_arc(top, 3.0, 0.0, TAU, 12, SPARK, 1.0)
 			canvas.draw_line(top + Vector2(2, 2), top + Vector2(5, 5), SPARK, 2.0)
@@ -171,12 +181,16 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 	elif h.kind == "trancas" and h.delay <= 0.0:
 		_stamp(canvas, "mecha", 32, clampi(int((1.0 - h.left / h.span) * 4.0), 0, 3), h.pos + Vector2(0, -10), 32.0, Color.WHITE)
 	elif h.delay > 0.0:
-		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, ROOT if h.kind == "raiz" else WARN)
+		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, ROOT if h.kind == "raiz" else (THREAD if h.kind == "fio" else WARN))
 	elif h.kind == "onda":
 		var crest := EnemyCombat.wave_radius(h)
 		var fade: float = clampf(h.left / h.span * 1.6, 0.2, 1.0)
 		canvas.draw_arc(h.pos, crest, 0.0, TAU, 48, Color(SPARK, 0.9 * fade), 3.0)
 		canvas.draw_arc(h.pos, maxf(1.0, crest - 4.0), 0.0, TAU, 48, Color(WARN, 0.5 * fade), 3.0)
+	elif h.kind == "fio":  # fios esticados de lado a lado
+		for i in 5:
+			var way: Vector2 = Vector2.from_angle(TAU * i / 10.0 + 0.3) * h.radius
+			canvas.draw_line(h.pos - way, h.pos + way, Color(THREAD, clampf(h.left / h.span * 2.0, 0.0, 1.0)), 1.0)
 	elif h.kind == "raiz":
 		for i in 7:  # raízes saindo do chão
 			var at: Vector2 = h.pos + Vector2.from_angle(TAU * i / 7.0) * h.radius * (0.35 + 0.45 * (i % 2))

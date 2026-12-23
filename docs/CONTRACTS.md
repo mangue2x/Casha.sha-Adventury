@@ -67,6 +67,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
 | dungeon_scaling.json | 04 | Tabelas por tamanho do grupo (1 a 4): área, quantidade, vida, dano, prêmio, limites e número de ondas. Lidas por `DungeonScaling` |
+| enemy_groups.json | 06 | Formações, ambiente e truques das criaturas de cada masmorra. `DungeonQuirks` roda no host; a tela lê o `mood` da criatura |
 | wave_templates.json | 06 | Jeito de cada onda e tempos entre elas. `WaveManager` roda no host e manda à tela o `wave` do estado de rede |
 | room_goals.json | 06 | Objetivos das salas de luta: andar, peso no sorteio, criaturas, moedas e parâmetros. `RoomGoals` roda no host e manda à tela o `goal` do estado de rede |
 | enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |

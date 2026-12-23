@@ -62,7 +62,7 @@ func _wipe(room: Dictionary) -> void:
 func test_traps_follow_the_difficulty() -> void:
 	for mode: String in ["", "cerveja", "chicletinho", "destilado"]:
 		var most := 0
-		var special := {"survive": 0, "modifier": 0, "guest": 0}
+		var special := {"survive": 0, "modifier": 0, "guest": 0, "arena": 0}
 		for seed in range(1, 13):
 			var pid := _enter(mode, seed)
 			for room: Dictionary in _fights():
@@ -76,7 +76,8 @@ func test_traps_follow_the_difficulty() -> void:
 						check(room.rect.has_point(VillageMap.cell_of(h.pos)), "espinho fora da sala")
 						check(room.doors.all(func(d: Vector2i) -> bool: return VillageMap.center_of(d).distance_to(h.pos) > 40.0), "espinho na porta")
 					special.survive += int(_combat().challenge.now.survive > 0.0)
-					special.modifier += int(_combat().challenge.now.modifier != "")
+					special.modifier += int(_combat().challenge.now.modifier in ["lodo", "tremor"])  # a névoa é daqui
+					special.arena += int(_combat().challenge.now.modifier == "nevoa")
 					special.guest += int(_combat().challenge._used.has("guest"))
 				if mode != "":
 					_combat().challenge.now.survive = 0.0
@@ -87,7 +88,7 @@ func test_traps_follow_the_difficulty() -> void:
 			_leave()
 		check((most > 0) == (mode != ""), "%s: %d espinhos" % [mode, most])
 		for key: String in special:
-			check((special[key] > 0) == (mode == "destilado"), "%s em %s: %d" % [key, mode, special[key]])
+			check((special[key] > 0) == (mode == "destilado" or (key == "arena" and mode != "")), "%s em %s: %d" % [key, mode, special[key]])
 
 
 ## O espinho avisa, sobe, acerta uma vez e recolhe.

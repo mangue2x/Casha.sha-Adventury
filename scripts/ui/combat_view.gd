@@ -282,6 +282,10 @@ func _draw_enemy(e: Dictionary) -> void:
 	(bar.get_child(0) as ColorRect).size.x = (bar.size.x - 2.0) * e.hp / e.max_hp
 	if e.fades > 0.0 and state != _combat.State.DEFEATED:
 		body.modulate.a = 0.55 + 0.1 * sin(_time * 9.0)  # cópia de um Duplicador
+	if e.get("mood", "") == "some":
+		body.modulate.a = 0.14
+	elif e.get("mood", "") == "filhote":
+		body.scale *= 0.65
 	if not e.elite.is_empty():
 		EliteArt.dress(body, bar, e, _time)
 		bar.visible = e.hp > 0

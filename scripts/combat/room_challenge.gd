@@ -20,7 +20,11 @@ const MODIFIERS := {
 	"nevoa": {"text": "A névoa engoliu a sala!", "kind": "nuvem", "every": 5.0, "radius": 26.0, "stay": 4.0, "damage": 1.0},
 	"lodo": {"text": "O chão virou lodo!", "kind": "poca", "every": 4.0, "radius": 28.0, "stay": 6.0, "damage": 0.0},
 	"tremor": {"text": "O teto está caindo!", "kind": "impacto", "every": 1.6, "radius": 18.0, "stay": 0.25, "damage": 2.0},
+	"fios": {"text": "Tem fio solto no chão!", "kind": "fio", "every": 2.4, "radius": 20.0, "stay": 0.5, "damage": 0.5},
+	"runas": {"text": "As runas acordaram!", "kind": "glitch", "every": 2.4, "radius": 20.0, "stay": 0.35, "damage": 1.0},
 }
+## Os que o Destilado sorteia em qualquer masmorra. Os outros são de uma só.
+const ANYWHERE := ["nevoa", "lodo", "tremor"]
 
 ## A sala em andamento, ou {}: {room, level, types, runes, rune_left, modifier,
 ## mod_left, survive, wave_left}.
@@ -68,8 +72,14 @@ func start(room: Dictionary, level: int, types: Array) -> void:
 		_used["survive"] = true
 		now.survive = SURVIVE_S
 		_module.notice(center, "Resista por %d segundos!" % int(SURVIVE_S))
-	elif _chance("modifier_pct"):
-		now.modifier = MODIFIERS.keys()[_module.rng.randi_range(0, MODIFIERS.size() - 1)]
+	else:
+		var own: String = _module.quirks.group().get("arena", "")
+		if own != "" and _chance("arena_pct"):
+			now.modifier = own
+		elif _chance("modifier_pct"):
+			now.modifier = ANYWHERE[_module.rng.randi_range(0, ANYWHERE.size() - 1)]
+		if now.modifier == "":
+			return
 		_module.notice(center, MODIFIERS[now.modifier].text)
 
 
