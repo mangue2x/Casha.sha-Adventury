@@ -28,6 +28,9 @@ const CAST := {
 	"valdir": {"skin": "e0ab7c", "hair": "6a3b22", "top": "f0ead8", "legs": "7a2f45", "feet": "2a1c26", "look": "valdir"},
 	"betinho": {"skin": "dca67a", "hair": "f0ece4", "top": "5a8a5a", "legs": "7d705c", "feet": "4a3528", "look": "betinho"},
 	"outro_jailson": {"skin": "7f9fc4", "hair": "e8f4ff", "top": "7a4ac0", "legs": "2c2238", "feet": "70f7d6", "look": "jailson"},
+	"dona_iraci": {"skin": "9a5f3a", "hair": "1c1620", "top": "3f8f6a", "legs": "3f8f6a", "feet": "6a4a34", "look": "iraci"},
+	"biu_canoeiro": {"skin": "7a4a30", "hair": "d8d2c8", "top": "e8e2d2", "legs": "3a5a78", "feet": "7a4a30", "look": "biu"},
+	"wellington": {"skin": "d8a27a", "hair": "3a2418", "top": "4a4a6a", "legs": "2c2a3c", "feet": "e8e2d2", "look": "wellington"},
 	"gilvan": {"skin": "8a5434", "hair": "1f1620", "top": "f0b83c", "legs": "3f5a86", "feet": "c98a5a", "look": "gilvan"},
 }
 
@@ -38,6 +41,13 @@ var _o := Vector2i.ZERO
 func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	_save("fundo", _background())
+	_save("fundo_mata", _jungle_hall())
+	_save("canoa", _canoe())
+	_save("terminal", _terminal())
+	_save("rede", _hammock())
+	for region: String in ["ardor", "ludegreens", "piratobas"]:
+		_save("janela_" + region, _view(region))
+		_save("parede_" + region, _keepsake(region))
 	_save("mesa", _table(26, false))
 	_save("mesa_domino", _table(32, true))
 	_save("cadeira", _chair())
@@ -217,6 +227,216 @@ func _background() -> Image:
 		_r(x - 2, 1, 5, 3, WOOD_D)
 		_r(x - 1, 8, 3, 4, GOLD)
 		_p(x, 9, Color("fff3b0"))
+	return im
+
+
+# --- As regiões
+
+
+## Salão de Igarasselva: tábua, palha e três janelas abertas para a mata.
+func _jungle_hall() -> Image:
+	var im := _new(304, 140)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	var plank := Color("7d5638")
+	_r(0, 0, 304, 47, plank)
+	for y in range(5, 47, 7):
+		_r(0, y, 304, 1, plank.darkened(0.3))
+		_r(0, y + 1, 304, 1, plank.lightened(0.08))
+		for i in 6:  # emendas e nós
+			var x := rng.randi_range(0, 300)
+			_r(x, y + 1, 1, 6, plank.darkened(0.3))
+			_r(rng.randi_range(0, 298), y + 3, rng.randi_range(3, 8), 1, plank.darkened(0.12))
+	for x: int in [44, 122, 200, 296]:  # troncos que seguram o teto
+		_r(x, 0, 6, 47, WOOD_D)
+		_r(x + 1, 0, 2, 47, WOOD)
+		_r(x, 0, 1, 47, INK)
+		_r(x + 5, 0, 1, 47, INK)
+	for x: int in [54, 132, 210]:
+		_jungle_window(x, rng)
+	for x in range(0, 304, 3):  # beira da palha
+		var long := rng.randi_range(4, 8)
+		_r(x, 0, 3, long, Color("c49a4e") if x % 2 else Color("a87d3a"))
+		_r(x + 2, 0, 1, long, Color("7d5a2a"))
+	_r(0, 45, 304, 1, WOOD_D)
+	_r(0, 46, 304, 1, INK)
+	# Assoalho de tábuas largas, com musgo nos cantos.
+	var board := Color("a8784c")
+	for y in range(47, 140, 9):
+		var tone := board.darkened(rng.randf() * 0.1)
+		_r(0, y, 304, 9, tone)
+		_r(0, y + 8, 304, 1, board.darkened(0.35))
+		_r(0, y, 304, 1, board.lightened(0.12))
+		var x := rng.randi_range(10, 60)
+		while x < 304:
+			_r(x, y, 1, 8, board.darkened(0.35))
+			_p(x - 2, y + 4, INK)
+			_p(x + 2, y + 4, INK)
+			x += rng.randi_range(48, 90)
+		for i in 7:
+			_r(rng.randi_range(0, 296), y + rng.randi_range(2, 6), rng.randi_range(3, 9), 1, tone.darkened(0.1))
+	for i in 26:
+		var side := rng.randi_range(0, 34)
+		_r(side if i % 2 else 303 - side, 47 + rng.randi_range(0, 3), rng.randi_range(2, 5), 1, Color("5a8a4a"))
+	# Um cipó que entrou pela parede e ninguém teve coragem de cortar.
+	for i in 40:
+		_p(4 + i, 12 + roundi(sin(i * 0.4) * 2.0), Color("3f7a42"))
+		if i % 5 == 0:
+			_r(4 + i, 13 + roundi(sin(i * 0.4) * 2.0), 2, 2, Color("63b35a"))
+	for x: int in [47, 125, 203]:  # lampiões; a luz é do jogo
+		_r(x - 1, 9, 2, 3, INK)
+		_b(x - 3, 12, 6, 8, GOLD)
+		_r(x - 1, 14, 2, 4, Color("fff3b0"))
+	return im
+
+
+func _jungle_window(x: int, rng: RandomNumberGenerator) -> void:
+	_b(x, 8, 62, 30, WOOD_D)
+	_r(x + 2, 10, 58, 25, Color("9ed0b4"))  # a claridade da neblina
+	for i in 14:
+		var trunk := rng.randi_range(0, 54)
+		_r(x + 3 + trunk, 10, rng.randi_range(1, 2), 25, Color("6fa68a"))
+	for i in 34:
+		var leaf := Vector2i(rng.randi_range(2, 54), rng.randi_range(10, 16) if i % 2 else rng.randi_range(26, 32))
+		_r(x + leaf.x, leaf.y, rng.randi_range(3, 6), rng.randi_range(2, 3), [Color("2f6a42"), Color("3f8a4e"), Color("5aa35a")][i % 3])
+	for i in 9:  # neblina em farrapos
+		_r(x + 2 + rng.randi_range(0, 46), rng.randi_range(18, 24), rng.randi_range(6, 12), 1, Color("b8e0c8"))
+	for i in 7:  # a copa pingando
+		_r(x + rng.randi_range(4, 57), rng.randi_range(16, 28), 1, 3, Color("d8f4f0"))
+	_r(x - 2, 37, 66, 2, WOOD_L)
+	_r(x - 2, 39, 66, 1, INK)
+
+
+## Canoa aposentada que virou mesa.
+func _canoe() -> Image:
+	var im := _new(66, 24)
+	for x: int in [14, 48]:
+		_r(x, 14, 4, 10, WOOD_D)
+	for i in 9:
+		_r(1 + mini(i, 5), 5 + i, 64 - mini(i, 5) * 2, 1, WOOD.lightened(0.1) if i < 3 else WOOD)
+	_r(0, 3, 6, 3, WOOD)
+	_r(60, 3, 6, 3, WOOD)
+	_r(4, 5, 58, 4, WOOD_L)
+	_r(4, 5, 58, 1, Color("d6a874"))
+	_r(6, 10, 54, 1, Color("4fae9a"))
+	_r(16, 1, 3, 6, Color("63b35a"))
+	_r(30, 4, 3, 3, Color("d8f0f4"))
+	_line(Vector2(38, 7), Vector2(54, 5), 1, Color("e8c890"))
+	_outline(Rect2i(0, 0, 66, 24))
+	return im
+
+
+## Mesa com o terminal velho de Wellington, 4 quadros de cursor.
+func _terminal() -> Image:
+	var im := _new(28 * 4, 30)
+	for f in 4:
+		_o = Vector2i(f * 28, 0)
+		_r(3, 20, 3, 10, WOOD_D)
+		_r(22, 20, 3, 10, WOOD_D)
+		_r(0, 16, 28, 4, WOOD_L)
+		_r(0, 19, 28, 2, WOOD)
+		_b(6, 0, 17, 14, Color("c9bd9c"))
+		_b(8, 2, 13, 9, Color("123a2a"))
+		for i in 3:
+			_r(10, 4 + i * 2, [6, 8, 3][i], 1, Color("70f7a6"))
+		if f % 2 == 0:
+			_r(14, 8, 2, 1, Color("d8ffe8"))
+		_p(20, 12, RED if f < 2 else GOLD)
+		_r(5, 14, 19, 2, Color("a89c7c"))
+		_outline(Rect2i(_o, Vector2i(28, 30)))
+	return im
+
+
+## Rede de dormir armada na parede.
+func _hammock() -> Image:
+	var im := _new(62, 22)
+	for x in 62:
+		var sag := roundi(sin(x / 61.0 * PI) * 12.0)
+		var tall := roundi(sin(x / 61.0 * PI) * 7.0)
+		if tall < 2:
+			_p(x, sag, CREAM)
+		else:
+			_r(x, sag, 1, tall, [Color("e2405a"), CREAM, GOLD, Color("4fae9a")][(x / 3) % 4])
+			if x % 2 and x < 58:
+				_r(x, sag + tall, 1, 2, CREAM)
+	_outline(Rect2i(0, 0, 62, 22))
+	return im
+
+
+## O que se vê pela janela do salão em cada vila natal. Cobre a do fundo.
+func _view(region: String) -> Image:
+	var im := _new(30, 19)
+	match region:
+		"ardor":  # o vulcão, com o céu de brasa
+			_r(0, 0, 30, 19, Color("e88a5a"))
+			_r(0, 0, 30, 6, Color("b8506a"))
+			for i in 10:
+				_r(14 - i, 5 + i, 4 + i * 2, 1, Color("4a2c3a"))
+			_r(14, 4, 4, 2, Color("ffcb54"))
+			_line(Vector2(16, 6), Vector2(18, 12), 1, Color("ff6a3a"))
+			_r(17, 1, 5, 2, Color("7a5a66"))
+			_r(20, 0, 6, 1, Color("8f6c76"))
+			_r(0, 15, 30, 4, Color("6a3a34"))
+			for x: int in [3, 23]:
+				_r(x, 12, 4, 4, Color("3a242c"))
+				_p(x + 1, 13, GOLD)
+		"ludegreens":  # a roça em fileiras
+			_r(0, 0, 30, 19, Color("8fd3e8"))
+			_r(5, 3, 8, 2, Color.WHITE)
+			_r(0, 8, 30, 3, Color("5aa35a"))
+			_r(0, 10, 30, 9, Color("8a5f3c"))
+			for y in range(11, 19, 3):
+				for x in range(1, 30, 4):
+					_r(x, y, 2, 2, Color("63b35a"))
+					_p(x, y - 1, GOLD if (x + y) % 3 == 0 else Color("4c9a50"))
+			_r(22, 4, 1, 7, WOOD_D)  # o espantalho
+			_r(20, 6, 5, 1, WOOD_D)
+			_r(21, 3, 3, 2, Color("e8c472"))
+		"piratobas":  # o mar e uma jangada
+			_r(0, 0, 30, 19, Color("a8e0ee"))
+			_r(3, 2, 8, 1, Color.WHITE)
+			_r(0, 8, 30, 8, Color("2f8fb8"))
+			for i in 7:
+				_r((i * 11) % 27, 9 + i, 3, 1, Color("7fd0ff"))
+			for i in 7:
+				_r(20, 1 + i, i / 2 + 1, 1, CREAM)
+			_r(19, 1, 1, 8, WOOD_D)
+			_r(15, 9, 10, 1, WOOD_L)
+			_r(0, 16, 30, 3, Color("ecd49a"))
+	_r(14, 0, 2, 19, WOOD)
+	_r(0, 8, 30, 1, WOOD)
+	return im
+
+
+## Lembrança da região pendurada nos azulejos.
+func _keepsake(region: String) -> Image:
+	var im := _new(40, 17)
+	_r(1, 1, 38, 2, WOOD_D)
+	match region:
+		"ardor":  # tenaz, martelo e ferradura
+			_line(Vector2(6, 3), Vector2(4, 14), 1, Color("8a8494"))
+			_line(Vector2(6, 3), Vector2(9, 14), 1, Color("8a8494"))
+			_r(18, 3, 2, 10, WOOD_L)
+			_r(15, 10, 8, 4, Color("6a6a7c"))
+			_r(29, 4, 7, 2, Color("c98a5a"))
+			_r(29, 4, 2, 9, Color("c98a5a"))
+			_r(34, 4, 2, 9, Color("c98a5a"))
+		"ludegreens":  # ramos secando
+			for i in 5:
+				var x := 3 + i * 7
+				_r(x + 2, 3, 1, 3, CREAM)
+				_r(x, 6, 5, 4, [Color("4c9a50"), Color("8a6ac0"), Color("63b35a"), Color("d0a04c"), Color("4c9a50")][i])
+				_r(x + 1, 10, 3, 3, [Color("3f7a42"), Color("6a4aa0"), Color("4c9a50"), Color("a87d3a"), Color("3f7a42")][i])
+		"piratobas":  # rede de pesca com boias
+			for x in range(2, 38, 4):
+				var deep := 5 + roundi(sin(x / 38.0 * PI) * 8.0)
+				_line(Vector2(x, 3), Vector2(x + 2, deep), 1, Color("d8cba8"))
+				_line(Vector2(x + 4, 3), Vector2(x + 2, deep), 1, Color("d8cba8"))
+			for x: int in [6, 18, 30]:
+				_r(x, 9, 3, 3, RED if x != 18 else GOLD)
+			_r(22, 6, 6, 3, Color("5cb3ff"))  # um peixe de madeira
+			_r(28, 5, 2, 5, Color("3f78b0"))
+	_outline(Rect2i(0, 0, 40, 17))
 	return im
 
 
@@ -526,7 +746,7 @@ func _puppet(who: Dictionary, p: Dictionary) -> void:
 	_line(Vector2(11, 19 + down), p.l + Vector2(0, down), 2, arm.darkened(0.25))
 	_r(int(p.l.x), int(p.l.y) + down, 2, 2, skin_d)
 	# Pernas.
-	if look == "creuza":
+	if look in ["creuza", "iraci"]:
 		if p.seat > 0.5:
 			_r(11, 25 + down, 12, 2, top_d)
 			_r(20, 28, 3, 1, skin)
@@ -586,6 +806,18 @@ func _puppet(who: Dictionary, p: Dictionary) -> void:
 			_r(16, y, 2, 8, CREAM)
 			_p(18, y + 2, INK)
 			_p(18, y + 5, INK)
+		"iraci":  # bata bordada e colar de sementes
+			_r(11, y + 5, 10, 1, GOLD)
+			for x: int in [14, 16, 18]:
+				_p(x, y + (1 if x == 16 else 0), RED)
+		"biu":  # listras de canoeiro e lenço
+			for i: int in [1, 3, 5]:
+				_r(13, y + i, 8, 1, Color("3a5a78"))
+			_r(14, y - 1, 6, 1, RED)
+		"wellington":  # moletom e crachá
+			_r(16, y, 1, 5, Color("4fae9a"))
+			_r(15, y + 4, 4, 3, CREAM)
+			_p(16, y + 5, INK)
 		"gilvan":  # camisa de botão com folhas
 			for d: Vector2i in [Vector2i(13, 2), Vector2i(18, 1), Vector2i(15, 5), Vector2i(19, 5)]:
 				_r(d.x, y + d.y, 2, 1, Color("4c9a50"))
@@ -646,6 +878,28 @@ func _head(who: Dictionary, p: Dictionary, down: int) -> void:
 			_r(x - 1, y + 4, 3, 5, hair)
 			_r(x + 3, y + 8, 8, 4, hair)
 			_r(x + 5, y + 12, 4, 1, hair)
+		"iraci":  # trança comprida e uma flor
+			_r(x + 1, y - 1, 10, 3, hair)
+			_r(x, y + 1, 3, 5, hair)
+			_r(x - 1, y + 5, 2, 9, hair)
+			for i in range(6, 13, 2):
+				_p(x - 1, y + i, hair_l)
+			_r(x - 1, y + 13, 2, 1, RED)
+			_r(x + 2, y - 2, 3, 3, Color("f0a0b0"))
+			_p(x + 3, y - 1, GOLD)
+		"biu":  # chapéu de folha e barba rala
+			_r(x, y + 2, 2, 5, hair)
+			_r(x + 3, y - 3, 6, 2, Color("8aa050"))
+			_r(x, y - 1, 12, 2, Color("6f8a3e"))
+			_r(x - 3, y + 1, 18, 1, Color("5a7434"))
+			_r(x + 4, y + 10, 6, 1, hair)
+		"wellington":  # fone de ouvido e franja
+			_r(x + 1, y - 1, 10, 3, hair)
+			_r(x, y + 1, 2, 4, hair)
+			_r(x + 6, y + 1, 5, 2, hair)
+			_r(x + 1, y - 2, 9, 1, Color("4fae9a"))
+			_r(x, y - 1, 1, 6, Color("4fae9a"))
+			_r(x, y + 4, 3, 4, Color("2c6a5e"))
 		"gilvan":  # chapéu de palha
 			_r(x, y + 2, 2, 4, hair)
 			_r(x + 1, y - 3, 10, 4, Color("e8c472"))
@@ -667,7 +921,7 @@ func _head(who: Dictionary, p: Dictionary, down: int) -> void:
 			"triste":
 				_r(ex, eye, 1, 2, INK)
 				_p(ex + (-1 if ex == x + 5 else 1), eye - 1, INK)
-	if look in ["creuza", "betinho"]:  # óculos
+	if look in ["creuza", "betinho", "wellington"]:  # óculos
 		var rim := Color("7a4a8a") if look == "creuza" else Color("8a8494")
 		for ex: int in [x + 5, x + 9]:
 			_p(ex - 1, eye - 1, rim)

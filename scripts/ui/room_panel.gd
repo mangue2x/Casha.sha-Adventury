@@ -43,6 +43,7 @@ var _veil: ColorRect
 var _moving: Array[Dictionary] = []  # {node, anim, home}: detalhes que se mexem
 var _lights: Array[Sprite2D] = []
 var _music := AudioStreamPlayer.new()
+var _ambience: AudioStreamPlayer
 var _scenery: GameModule = ModuleRegistry.get_module("scenery")
 var _arcade: GameModule = ModuleRegistry.get_module("arcade")
 var _bell: GameModule = ModuleRegistry.get_module("bell")
@@ -130,7 +131,7 @@ func refresh() -> void:
 	_stage.scale = Vector2.ONE * ZOOM
 	_stage.y_sort_enabled = true
 	_page.add_child(_stage)
-	for d: Dictionary in room.get("decor", []):
+	for d: Dictionary in _scenery.decor(place_id):
 		_furnish(d)
 	for item: Dictionary in _scenery.pieces(place_id, _pid):
 		_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
@@ -159,7 +160,27 @@ func refresh() -> void:
 	_veil.size = Vector2(304, 140) * ZOOM
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_page.add_child(_veil)
+	_surround()
 	_draw()
+
+
+## O som do lugar: a mata pingando atrás da música do salão de Igarasselva.
+func _surround() -> void:
+	var file: String = room.get("ambience", "")
+	if file == "":
+		if _ambience != null:
+			_ambience.stop()
+		return
+	if _ambience == null:
+		_ambience = AudioStreamPlayer.new()
+		_ambience.bus = "Efeitos"
+		_ambience.volume_db = -7.0
+		add_child(_ambience)
+	var stream: AudioStreamOggVorbis = load(file)
+	stream.loop = true
+	if _ambience.stream != stream or not _ambience.playing:
+		_ambience.stream = stream
+		_ambience.play()
 
 
 ## Muda quando uma descoberta do sino troca peças ou pessoas de lugar.
@@ -826,7 +847,7 @@ func _act_patron(p: Dictionary, delta: float) -> void:
 ## A fala no ar, em cima de quem fala. Some durante a conversa do jogador.
 func _draw_balloon() -> void:
 	var said: Dictionary = _patrons.line
-	_balloon.visible = place_id == _patrons.ROOM and not said.is_empty() and child == null
+	_balloon.visible = not said.is_empty() and place_id == _patrons.room_of(said.npc) and child == null
 	if not _balloon.visible:
 		return
 	if _balloon.text != said.text:

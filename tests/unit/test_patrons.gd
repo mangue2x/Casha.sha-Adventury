@@ -3,6 +3,7 @@ extends TestCase
 ## espontâneas e o que os outros jogadores recebem.
 
 const HALL := "salao_bora"
+const WILD := "salao_mata"
 const STEP := 0.1
 
 var _seq := 0
@@ -116,7 +117,7 @@ func test_the_hall_lives_for_ten_minutes() -> void:
 			spoke[patrons.line.npc] = true
 	for anim: String in Patrons.ANIMS:
 		check(used.has(anim), "animação que nunca aparece: " + anim)
-	check_eq(spoke.size(), 7, "tem freguês mudo")
+	check_eq(spoke.size(), 7, "tem freguês mudo ou de outro salão")
 	check(walkers.size() >= 5, "quase ninguém passeia: %s" % [walkers.keys()])
 	check(bumped.is_empty(), "andou por cima da mesa: %s" % bumped)
 	_finish()
@@ -128,7 +129,8 @@ func test_chats_all_play_before_one_repeats() -> void:
 	var patrons := _mod("patrons")
 	patrons._bag = []
 	patrons._last = ""
-	var total := DataRegistry.list_ids("patron_chats").size()
+	var total: int = patrons.chats().size()
+	check(total >= 11, "poucas conversas: %d" % total)
 	var last := ""
 	for round_number in 4:
 		var seen := {}
@@ -246,4 +248,65 @@ func test_friends_see_the_same_scene() -> void:
 	patrons.clear()
 	patrons.net_apply(sent)
 	check_eq(patrons.net_state(), sent)
+	_finish()
+
+
+## Põe o personagem na porta do bar da trilha de Igarasselva.
+func _wild_customer() -> String:
+	var pid := _customer()
+	var world := _mod("world")
+	world.map = world._generate("igarasselva", "arredores", 5)
+	world.actor(pid).position = VillageMap.center_of(world.map.places[BarSite.PLACE])
+	return pid
+
+
+## O salão da mata só abre lá, tem a turma dele e tudo ao alcance.
+func test_the_jungle_hall_has_its_own_crowd() -> void:
+	var pid := _wild_customer()
+	var scenery := _mod("scenery")
+	var patrons := _mod("patrons")
+	check(not scenery.linked(BarSite.PLACE, HALL), "o salão das vilas abriu na mata")
+	check(_room(pid, BarSite.PLACE).ok and _room(pid, WILD, Vector2(200, 130)).ok, "não entrou no salão da mata")
+	var spoke := {}
+	var tables: Array = scenery.solids(WILD)
+	var chairs: Array = DataRegistry.get_def("rooms", WILD).decor.filter(func(d: Dictionary) -> bool: return str(d.art).ends_with("cadeira.png"))
+	tables = tables.filter(func(t: Rect2) -> bool: return not chairs.any(func(c: Dictionary) -> bool: return t.has_point(Vector2(c.at[0], c.at[1] - 1))))
+	for i in 6000:
+		patrons.tick(STEP)
+		if not patrons.line.is_empty():
+			spoke[patrons.line.npc] = true
+		for npc: String in patrons.crowd(WILD):
+			if patrons.who[npc].anim == "caminhando":
+				check(not tables.any(func(t: Rect2) -> bool: return t.has_point(patrons.who[npc].at)), "%s andou por cima da mesa" % npc)
+	var names := spoke.keys()
+	names.sort()
+	check_eq(names, ["biu_canoeiro", "dona_iraci", "wellington"])
+	check_eq(patrons.net_state().who.size(), 3, "mandou a turma do outro salão")
+	for item: Dictionary in scenery.pieces(WILD):
+		if item.kind == "fregues":
+			_room(pid, WILD, patrons.place_of(item.npc) + Vector2(0, 12))
+			check(_send(pid, "quests.talk", {"npc": item.npc}).ok, "não conversou com " + item.npc)
+			_send(pid, "quests.leave")
+	for item: Dictionary in scenery.pieces(WILD):
+		var at := Vector2(item.at[0], item.at[1])
+		check(at.distance_to(scenery.clamp_to_floor(WILD, at)) <= RoomPanel.REACH - 4.0, "longe demais: " + item.label)
+	_finish()
+
+
+## Cada vila natal vê a sua janela e conta a sua história; a mata, nenhuma delas.
+func test_each_home_village_has_its_own_view() -> void:
+	_customer()
+	var world := _mod("world")
+	var seen := {}
+	for region: String in ["ardor", "ludegreens", "piratobas"]:
+		world.map = world._generate(region, "vila", 5)
+		var art: Array = _mod("scenery").decor(HALL).filter(func(d: Dictionary) -> bool: return d.has("region"))
+		check_eq(art.size(), 3, region)
+		check(art.all(func(d: Dictionary) -> bool: return str(d.art).contains(region)), "enfeite trocado em " + region)
+		var windows: Array = _mod("scenery").pieces(HALL).filter(func(i: Dictionary) -> bool: return i.label == "Janela")
+		check_eq(windows.size(), 1, "janelas em " + region)
+		seen[windows[0].lines[1]] = true
+		var local: Array = _mod("patrons").chats().filter(func(c: String) -> bool: return DataRegistry.get_def("patron_chats", c).has("region"))
+		check_eq(local.size(), 1, "conversas de " + region)
+	check_eq(seen.size(), 3)
 	_finish()
