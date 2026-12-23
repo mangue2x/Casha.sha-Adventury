@@ -2,21 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.257.0 — O analógico do seu jeito
-
-- Configurações, Controles, Analógico: tamanho, sensibilidade, opacidade e a escolha entre nascer onde o dedo encosta ou ficar preso no canto.
-- Modo canhoto: o analógico vai para a direita e os botões para a esquerda, na exploração, no salão e nas casas.
-- O padrão de cada opção é o jeito de antes.
-- `PROTOCOL_VERSION` e formato do save não mudam.
-- Testes: um caso novo em `test_touch_stick.gd`, e `test_menu.gd` confere que nenhum botão cobre outro também no modo canhoto.
-- Limitações: falta conferir em celular.
-
-## v0.256.0 — Voltar para a partida e "Estou preso"
+## v0.257.0 — Voltar para a partida, "Estou preso" e o analógico do seu jeito
 
 - Se a conexão da dupla cair, aparece "Conexão com a partida interrompida.", com Tentar reconectar e Voltar ao menu. Quem volta entra com o mesmo personagem, e o anfitrião manda o mundo inteiro outra vez. Se a tentativa falhar, dá para tentar de novo.
 - Menu, Estou preso: na vila, leva para a entrada; fora dela, para o chão livre mais próximo. Não tira ninguém de uma sala trancada, não serve a quem caiu em combate e tem espera de 10 segundos. Em dupla, quem decide é o anfitrião.
+- Configurações, Controles, Analógico: tamanho, sensibilidade, opacidade e a escolha entre nascer onde o dedo encosta ou ficar preso no canto.
+- Modo canhoto: o analógico vai para a direita e os botões para a esquerda, na exploração, no salão e nas casas.
+- O padrão de cada opção é o jeito de antes.
 - `world.unstick` é um pedido novo. `PROTOCOL_VERSION` e formato do save não mudam.
-- Testes: `test_dungeon.gd` e `test_abertura.gd` ganharam um caso cada. `tests/segundo_plano.tscn`, com dois jogos, derruba a conexão, reconecta e confere ficha e personagens.
+- Testes: casos novos em `test_dungeon.gd`, `test_abertura.gd` e `test_touch_stick.gd`; `test_menu.gd` confere os botões também no modo canhoto. `tests/segundo_plano.tscn`, com dois jogos, derruba a conexão, reconecta e confere ficha e personagens. `tests/musica.tscn` não depende mais do objetivo sorteado na sala.
 - Limitações: falta conferir em celular e com dois aparelhos. Dentro das casas o menu não abre, então Estou preso só vale do lado de fora.
 
 ## v0.255.0 — A cara de cada masmorra
