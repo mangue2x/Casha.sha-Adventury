@@ -2,7 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.247.0 — World Alive, etapa 4: os 13 amigos
+## v0.249.0 — Ateliê: roupa casual
+
+- Aba Casual com 319 peças: camisas de times, marcas e casuais, calças, calçados, cabelos, barbas, óculos, chapéus, acessórios e tons de pele. Fica no ritual (em Criar), na estação Personagem do salão (botão Roupas) e no provador e no espelho da vila.
+- A prévia grande gira e anda, e cada miniatura já mostra a peça vestida. Tem busca sem acentos, filtros Times, Marcas e Casual, Desfazer, Confirmar e aviso ao sair sem confirmar.
+- Perfis: salve a roupa com um nome, use em qualquer campanha, exporte e importe o mesmo arquivo JSON do `Atelie.html`, ou copie e cole o texto. Pedro e Nicolas Sousa vêm de exemplo.
+- Amigos do salão: no Ateliê, o botão Amigos veste qualquer um dos 13 com um perfil, e Original devolve o desenho dele. Ninguém muda sem você escolher; lugar, passeio e falas ficam iguais. Em dupla, vale a escolha de quem criou a sala.
+- É só o desenho: linhagem, atributos, poderes e equipamento não mudam. O botão Fantasia volta ao visual de antes, e fichas antigas continuam iguais.
+- O arquivo importado é conferido peça por peça contra o catálogo. Nome repetido só troca o perfil antigo depois de confirmar.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda; `identity.casual` e `friend_looks` são opcionais.
+- Testes: `test_casual.gd` e um caso em `test_network.gd`; `tests/captura_atelie.tscn` tira as fotos. Detalhes em `docs/design/ATELIE.md`.
+- Limitações: falta conferir em celular, com controle e com dois aparelhos. Nomes de times e marcas precisam de permissão antes de uma versão vendida.
+
+## v0.248.0 — World Alive, etapa 4: os 13 amigos
 
 - Pedro, Nicolau, Zé, Tavares, Diego, Henryco, Heitor, Rafael, Nicolas Sousa, Rômulo, Júlio, Augusto e Anthony, o Tururu, vivem no Salão da Casha, no lugar dos oito viajantes.
 - Cada um passeia perto do seu canto, vira para quem chega, tem três falas e um gesto só dele: Pedro ouve o fone, Tavares ajeita os óculos, Nicolas Sousa faz embaixadinha, Anthony confere o relógio.
@@ -12,7 +24,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_lobby_friends.gd` (3).
 - Limitações: eles ainda não sentam, não conversam entre si e não brincam com os pets.
 
-## v0.246.0 — World Alive, etapa 4: as alas do Salão da Casha
+## v0.247.0 — World Alive, etapa 4: as alas do Salão da Casha
 
 - Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
 - Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
@@ -22,7 +34,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
 - Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
 
-## v0.245.0 — World Alive, etapa 3: interações do cenário
+## v0.246.0 — World Alive, etapa 3: interações do cenário
 
 - Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
 - Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".

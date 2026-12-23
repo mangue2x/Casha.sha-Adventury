@@ -147,6 +147,39 @@ func test_friend_evolves_through_the_host() -> void:
 	_close_room()
 
 
+func test_friend_dresses_through_the_host() -> void:
+	_open_room()
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	var peer := _connect()
+	_send(peer, _hello(pid))
+	_receive(peer)
+	var look: Dictionary = CasualShelf.samples()[0].camadas
+	_send(peer, {"t": "intent", "intent": Intent.make("character.perform_ritual", pid, 1, {"name": "Tonho"})})
+	_receive(peer)
+	_send(peer, {"t": "intent", "intent": Intent.make("character.set_casual", pid, 2, {"look": look.merged({"Camisa": "../../x"}, true)})})
+	_send(peer, {"t": "intent", "intent": Intent.make("character.set_casual", pid, 3, {"look": look})})
+	var packets: Array = []
+	for i in 4:
+		packets.append_array(_receive(peer))
+	check_eq(_of(packets, "result").map(func(p: Dictionary) -> bool: return p.result.ok), [false, true], "o anfitrião não conferiu a roupa")
+	check(_of(packets, "sheet").any(func(p: Dictionary) -> bool: return p.sheet.player_id == pid and Casual.worn(p.sheet.identity) == look),
+		"a roupa não voltou para o amigo")
+	check(not _mod("character").sheet(GameSession.local_player_id).identity.has("casual"), "vestiu o anfitrião")
+	_send(peer, {"t": "intent", "intent": Intent.make("character.dress_friend", pid, 4, {"friend": "ze", "look": look})})
+	check_eq(_of(_receive(peer), "result").map(func(p: Dictionary) -> String: return p.result.get("error", "")), ["not_host"])
+	# A roupa do anfitrião também chega ao amigo.
+	GameSession.submit_intent("character.set_casual", {"look": look})
+	packets = []
+	for i in 4:
+		packets.append_array(_receive(peer))
+		_net().tick(1.0)
+	packets.append_array(_receive(peer))
+	check(_of(packets, "sheet").any(func(p: Dictionary) -> bool:
+		return p.sheet.player_id == GameSession.local_player_id and Casual.worn(p.sheet.identity) == look), "o amigo não vê a roupa do anfitrião")
+	peer.close()
+	_close_room()
+
+
 func test_room_refuses_strangers() -> void:
 	_open_room()
 	var mine := GameSession.local_player_id

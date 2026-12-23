@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.247.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.249.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -146,6 +146,8 @@ para 1 coração.
 
 ### Conforto
 
+- **Ateliê:** roupa casual por cima da fantasia, com 319 peças entre camisas de time, calças, cabelos e
+  acessórios. Dá para salvar perfis e trocar com amigos por arquivo ou texto.
 - **Música:** cinco faixas, que acompanham a luta nas masmorras. Dá para escolher a de base.
 - **Mapas:** minimapa na tela, mapa do lugar, da ilha e do mundo.
 - **Campanhas:** salvas no aparelho, sozinhas a cada minuto ou pelo menu, com cópia de segurança.
@@ -192,7 +194,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.247.0 são 783 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.249.0 são 796 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura
