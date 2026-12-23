@@ -8,7 +8,7 @@ novos. Serve para parar e retomar em qualquer ponto. Cada fase entra testada ant
 | Fase | Estado |
 |---|---|
 | 1. Fundação: auditoria e testes de referência | feita na v0.191.0 |
-| 2. Combate | em andamento |
+| 2. Combate | golpes do jogador na v0.200.0; faltam inimigos e avisos de perigo |
 | 3. Masmorras | não começou |
 | 4. Progressão | não começou |
 | 5. Cooperativo | não começou |
