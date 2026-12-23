@@ -56,7 +56,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if _asleep:
+	if _asleep or not ModuleRegistry.started:
 		return
 	_clock -= delta
 	if _clock <= 0.0:

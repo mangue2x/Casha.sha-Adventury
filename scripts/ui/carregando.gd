@@ -1,10 +1,14 @@
 class_name OpeningScreen
 extends CanvasLayer
-## Módulo 09 — primeira tela do jogo: carrega o título em segundo plano enquanto
-## o caranguejo da logo ganha vida. Começa igual à imagem parada do Godot
-## (boot_splash no project.godot), para a passagem de uma à outra não aparecer.
+## Módulo 09 — primeira tela do jogo: carrega os módulos e o título em segundo
+## plano, com o letreiro ondulando e o caranguejo da logo pulando. Começa igual à
+## imagem parada do Godot (assets/logo/carregamento.png, feita por
+## tools/sprites/gen_carregamento.gd), para a passagem não aparecer.
+## Não cite aqui classes de outros módulos: elas atrasam o primeiro quadro.
 ## No fim, uma onda cobre a tela, o título entra por baixo e a onda desce.
 
+const TITLE := "res://scenes/menus/abertura.tscn"
+const TITLE_WEIGHT := 6.0  # parte do título na barra; cada módulo vale 1
 const FONT_PATH := "res://assets/ui/fonte_pixel.fnt"
 const CRAB_PATH := "res://assets/logo/titulo.png"
 const LOGO_PATH := "res://assets/inicio/logo.png"
@@ -14,14 +18,14 @@ const DROPS_PATH := "res://assets/ui/carregamento/particulas.png"
 
 ## Tempo mínimo na tela. Tocar ou apertar uma tecla passa assim que tudo carregou.
 const MIN_TIME := 3.0
-const JUMP_AT := 0.35  # o caranguejo se abaixa e pula
-const LAND_AT := 1.0  # cai na água
-const LOGO_AT := 0.95
+const JUMP_AT := 0.15  # o caranguejo se abaixa e pula
+const LAND_AT := 0.8  # cai na água
+const HIT_AT := 0.42  # no alto do pulo, bate no letreiro
 const COVER_TIME := 0.4  # a onda sobe
 const LEAVE_TIME := 0.55  # e desce
 
 const BOOT_IMAGE := Vector2(1280, 720)  # tamanho de assets/logo/carregamento.png
-const BOOT_CRAB := 470.0  # largura do caranguejo naquela imagem
+const BOOT_FEET := 136.0  # pés do caranguejo naquela imagem, abaixo do centro da tela
 const CRAB_SIZE := 480.0
 const CRAB_SCALE := 0.34
 const LOGO_SIZE := Vector2(332, 102)
@@ -53,6 +57,8 @@ const CREST := [Color("ffb27a"), Color("8f7fb5"), Color("7fd6d0")]
 const TEXT := Color("f4e7c9")
 const SHADOW := Color("1b1424")
 const COLUMN := 4
+const SLICE := 4  # largura das fatias do letreiro que ondula
+const FOAM_ROW := 3  # linha da espuma em particulas.png
 const LABEL := "Carregando"
 
 var time := 0.0
@@ -60,6 +66,9 @@ var progress := 0.0  # a menor entre a parte carregada e a do tempo mínimo
 
 var _loaded := 0.0
 var _scene: PackedScene
+var _queue: Array[String] = []  # o que falta carregar, um por vez
+var _kept: Array[Resource] = []  # segura os scripts até o registro usar
+var _until_title := false  # --ate-o-titulo: fecha o jogo quando o título aparece
 var _leaving := -1.0  # segundos desde que a onda começou a subir
 var _swapped := false
 var _skip := false
@@ -76,12 +85,17 @@ var _drop_art: Texture2D
 @onready var _front: Node2D = $Frente
 
 
+## A cena principal nasce antes do _ready dos autoloads.
+func _init() -> void:
+	ModuleRegistry.waits = not _is_check()
+
+
 func _ready() -> void:
-	for arg in OS.get_cmdline_user_args():
-		if arg == "--smoke" or arg.begins_with("--screenshot="):
-			get_tree().change_scene_to_file.call_deferred(LoadingJobs.LOBBY)
-			set_process(false)
-			return
+	if _is_check():
+		get_tree().change_scene_to_file.call_deferred(TITLE)
+		set_process(false)
+		return
+	_until_title = "--ate-o-titulo" in OS.get_cmdline_user_args()
 	# load, e não preload: um preload daria erro na primeira importação.
 	_font = load(FONT_PATH)
 	_crab_art = load(CRAB_PATH)
@@ -92,7 +106,18 @@ func _ready() -> void:
 	_back.draw.connect(_draw_back)
 	_crab.draw.connect(_draw_crab)
 	_front.draw.connect(_draw_front)
-	ResourceLoader.load_threaded_request(LoadingJobs.LOBBY)
+	if not ModuleRegistry.started:
+		_queue.assign(ModuleRegistry.MANIFEST)
+	_queue.append(TITLE)
+	ResourceLoader.load_threaded_request(_queue[0])
+
+
+## O teste de fumaça e a foto da integração não passam por aqui.
+func _is_check() -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg == "--smoke" or arg.begins_with("--screenshot="):
+			return true
+	return false
 
 
 func _input(event: InputEvent) -> void:
@@ -112,6 +137,9 @@ func _process(delta: float) -> void:
 	if _leaving >= COVER_TIME and not _swapped:
 		_swap()
 	elif _leaving >= COVER_TIME + LEAVE_TIME:
+		if _until_title:
+			print("ABERTURA OK em %d ms" % Time.get_ticks_msec())
+			get_tree().quit()
 		queue_free()
 
 
@@ -138,17 +166,35 @@ func can_leave() -> bool:
 func _watch_load() -> void:
 	if _scene != null:
 		return
+	var path := _queue[0]
 	var part: Array = []
-	match ResourceLoader.load_threaded_get_status(LoadingJobs.LOBBY, part):
-		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			_loaded = float(part[0])
-		ResourceLoader.THREAD_LOAD_LOADED:
-			_scene = ResourceLoader.load_threaded_get(LoadingJobs.LOBBY)
-			_loaded = 1.0
-		_:
-			GameLog.error("carregando", "O título não carregou em segundo plano")
+	var status := ResourceLoader.load_threaded_get_status(path, part)
+	if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		if path == TITLE:
+			_loaded = 1.0 - TITLE_WEIGHT * (1.0 - float(part[0])) / _total()
+		return
+	if status != ResourceLoader.THREAD_LOAD_LOADED:
+		GameLog.error("carregando", "Não carregou em segundo plano: %s" % path)
+		if path == TITLE:
 			set_process(false)
-			get_tree().change_scene_to_file(LoadingJobs.LOBBY)
+			get_tree().change_scene_to_file(TITLE)
+			return
+	elif path == TITLE:
+		_scene = ResourceLoader.load_threaded_get(TITLE)
+		_loaded = 1.0
+		return
+	else:
+		_kept.append(ResourceLoader.load_threaded_get(path))
+	_queue.pop_front()
+	_loaded = (_total() - TITLE_WEIGHT - _queue.size() + 1.0) / _total()
+	if _queue[0] == TITLE:
+		ModuleRegistry.start()  # os scripts já estão na memória
+		_kept.clear()
+	ResourceLoader.load_threaded_request(_queue[0])
+
+
+func _total() -> float:
+	return ModuleRegistry.MANIFEST.size() + TITLE_WEIGHT
 
 
 ## O título vira a cena atual, e esta tela continua por cima até a onda descer.
@@ -231,20 +277,19 @@ func _draw_crab() -> void:
 	if _swapped:
 		return
 	var size := _size()
-	var boot := minf(size.x / BOOT_IMAGE.x, size.y / BOOT_IMAGE.y) * BOOT_CRAB / CRAB_SIZE
-	var start := size / 2.0 + Vector2(0, boot * CRAB_SIZE / 2.0)
+	var start := size / 2.0 + Vector2(0, BOOT_FEET)
 	var afloat := Vector2(size.x / 2.0 + sin(time * 0.9) * 8.0, _water(1, size.x / 2.0) + 28.0)
 	var jump := clampf((time - JUMP_AT) / (LAND_AT - JUMP_AT), 0.0, 1.0)
-	var feet := start.lerp(afloat, jump) - Vector2(0, sin(jump * PI) * 70.0)
+	var feet := start.lerp(afloat, jump) - Vector2(0, sin(jump * PI) * 44.0)
 	# Abaixa antes do pulo, estica no ar e amassa ao cair na água.
-	var squash := 0.16 * smoothstep(0.1, JUMP_AT, time) * (1.0 - smoothstep(JUMP_AT, JUMP_AT + 0.08, time))
+	var squash := 0.16 * smoothstep(0.0, JUMP_AT, time) * (1.0 - smoothstep(JUMP_AT, JUMP_AT + 0.08, time))
 	squash -= 0.1 * sin(jump * PI)
 	if time > LAND_AT:
 		squash += 0.2 * exp(-(time - LAND_AT) * 5.0) * cos((time - LAND_AT) * 14.0)
 	var alive := _part(JUMP_AT, LAND_AT)
 	if _leaving > 0.0:
 		feet.y -= sin(minf(_leaving / COVER_TIME, 1.0) * PI / 2.0) * 60.0
-	var pose := Transform2D(sin(time * 2.2) * 0.05 * alive, Vector2(1.0 + squash, 1.0 - squash) * lerpf(boot, CRAB_SCALE, jump),
+	var pose := Transform2D(sin(time * 2.2) * 0.05 * alive, Vector2(1.0 + squash, 1.0 - squash) * CRAB_SCALE,
 		0.0, feet) * Transform2D(0.0, Vector2(-CRAB_SIZE / 2.0, -CRAB_SIZE))
 	_draw_piece(pose, CLAW, CLAW_JOINT, (sin(time * 5.0) * 0.06 + 0.06) * alive)
 	_draw_piece(pose, CAN, CAN_JOINT, (sin(time * 5.0 + 1.2) * 0.08 + 0.03) * alive)
@@ -268,15 +313,25 @@ func _draw_front() -> void:
 	if not _swapped:
 		for drop in _drops:
 			_front.draw_texture_rect_region(_drop_art, Rect2((drop.at as Vector2).floor(), Vector2(16, 16)),
-				Rect2(drop.frame * 8, LoadingScreen.PARTICLE_ROWS.find("espuma") * 8, 8, 8))
-		if time > LOGO_AT:
-			# Cai e quica até parar onde o título desenha a logo.
-			var fall: float = Tween.interpolate_value(0.0, 1.0, minf(time - LOGO_AT, 0.7), 0.7, Tween.TRANS_BOUNCE, Tween.EASE_OUT)
-			var y := lerpf(-LOGO_SIZE.y, LOGO_TOP + floorf((size.y - 360.0) / 2.0), fall)
-			_front.draw_texture_rect(_logo, Rect2(Vector2((size.x - LOGO_SIZE.x) / 2.0, y).floor(), LOGO_SIZE), false)
+				Rect2(drop.frame * 8, FOAM_ROW * 8, 8, 8))
+		_draw_logo(size)
 	_draw_sea(_front, 2)
 	if _leaving < 0.0:
 		_draw_bar(size)
+
+
+## O letreiro já está na imagem parada. Pula com a batida do caranguejo, ondula
+## como bandeira e volta ao lugar exato do título antes de a onda cobrir tudo.
+func _draw_logo(size: Vector2) -> void:
+	var at := Vector2((size.x - LOGO_SIZE.x) / 2.0, LOGO_TOP + (size.y - 360.0) / 2.0).floor()
+	if time > HIT_AT:
+		at.y -= 18.0 * exp(-(time - HIT_AT) * 4.0) * absf(sin((time - HIT_AT) * 9.0))
+	var sway := smoothstep(0.0, JUMP_AT, time) * (1.0 - smoothstep(0.0, COVER_TIME * 0.6, _leaving))
+	var zoom := _logo.get_width() / LOGO_SIZE.x
+	for x in range(0, int(LOGO_SIZE.x), SLICE):
+		var y := roundf((at.y + sin(time * 5.0 - x * 0.03) * 4.0 * sway) * 2.0) / 2.0
+		_front.draw_texture_rect_region(_logo, Rect2(at.x + x, y, SLICE, LOGO_SIZE.y),
+			Rect2(x * zoom, 0, SLICE * zoom, _logo.get_height()))
 
 
 func _draw_bar(size: Vector2) -> void:

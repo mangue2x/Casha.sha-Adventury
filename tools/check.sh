@@ -25,6 +25,9 @@ echo "== Teste de fumaça da cena de integração"
 run -- --smoke
 echo "== Abertura do jogo"
 run --quit-after 60 res://scenes/menus/abertura.tscn
+# Do jeito que o jogador abre: os módulos carregam com a animação andando.
+run -- --ate-o-titulo
+grep -q "ABERTURA OK" "$LOG"
 echo "== Trocas de tela"
 # O roteiro cria campanhas: usa uma pasta de saves separada.
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=abertura
