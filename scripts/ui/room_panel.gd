@@ -77,8 +77,10 @@ func refresh() -> void:
 		_show_decor()
 	_player = _body(_pid)
 	_pet = _pet_of(_pid, me)
-	_hint = _text("", Rect2(16, 326, 600, 20), _page, 16)
-	_speech = _text("", Rect2(16, 324, 608, 34), _page, 8, GOLD)
+	_hint = SpeechBox.dress(_text("", Rect2(16, 323, 0, 0), _page, 16))
+	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF  # a caixa acompanha o texto
+	_speech = SpeechBox.dress(_text("", Rect2(16, 316, 608, 42), _page, 8))
+	_speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_draw()
 
 
@@ -166,8 +168,9 @@ func _process(delta: float) -> void:
 	_quiet = maxf(0.0, _quiet - delta)
 	var near := near_piece()
 	_speech.visible = _told > 0.0
-	_hint.visible = _told <= 0.0
 	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Toque: ") + name_of(near.item)
+	_hint.visible = _told <= 0.0 and _hint.text != ""
+	_hint.size = Vector2.ZERO  # encolhe até o texto novo
 	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
 		if lying:
 			lying = false

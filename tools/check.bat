@@ -14,6 +14,7 @@ REM O roteiro cria campanhas: usa uma pasta de saves separada.
 setlocal
 set "APPDATA=%TEMP%\casha-check"
 if not exist "%APPDATA%" mkdir "%APPDATA%"
+"%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=abertura || exit /b 1
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=solo || exit /b 1
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=viagem || exit /b 1
 echo == Estabilidade

@@ -96,8 +96,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.fire.hframes = 4
 	view.add_child(view.fire)
 	view._style(view.speech, "ffcb54")
-	view.speech.size.x = 240
-	view.speech.position = Vector2(-120, -52)
+	SpeechBox.dress(view.speech)
 	view.speech.z_index = 1
 	view.add_child(view.speech)
 	view.held.texture = load("res://assets/weapons/ataque/espada.png")
@@ -317,6 +316,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 	if not d.has("call"):
 		return
 	speech.text = d.call.line
+	SpeechBox.fit(speech, 0.0, -30.0)
 	speech.visible = _call_frame(d.call, calling) >= int(d.call.line_from) and p.power_left > RacePowers.time_of(p) - 0.6
 	fire.show_behind_parent = calling <= 0.0
 	fire.texture = load("res://assets/effects/%s.png" % ("hora_extra" if calling > 0.0 else "aura"))

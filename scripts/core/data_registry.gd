@@ -65,6 +65,7 @@ const REQUIRED_FIELDS := {
 	"trails": ["name", "enemies", "enemy_count", "levels", "resources", "resource_count"],
 	"routes": ["name", "region", "order", "stars", "open", "cost", "needs", "bosses", "resources", "art", "map", "sky", "text"],
 	"driver_lines": ["when", "text"],
+	"boss_lines": ["open", "low"],
 	"arcade_games": ["name", "text", "keys", "action", "seconds", "medals", "max", "min_s", "tune"],
 	"arcade_prizes": ["name", "kind", "need", "text"],
 	"rooms": ["name", "art", "start", "floor", "items"],
