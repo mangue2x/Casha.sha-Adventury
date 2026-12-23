@@ -74,6 +74,7 @@ var touch_sounds := TouchSounds.new()
 var guest := {}  # o outro jogador no salão: {pid, art, name, at, since}
 var _note_left := 0.0
 var _quiet := 0.0  # o toque que fecha uma tela não abre outra
+var _found: Control = null  # lista de salas achadas, na tela de Wi-Fi
 var _network_news := false  # a rede mudou durante uma troca de tela
 static var last_address := ""
 static var _again := false  # tentando voltar a uma partida que caiu
@@ -254,13 +255,14 @@ func show_network() -> void:
 		show_dropped()
 		return
 	open_page("Wi-Fi Local")
-	paragraph("Dois aparelhos no mesmo Wi-Fi. Um cria a sala; o outro escreve o endereço que aparece no salão de quem criou.",
-		Vector2(100, 66), Vector2(440, 60))
+	paragraph("Um aparelho cria a sala. O outro, no mesmo Wi-Fi, a encontra aqui.",
+		Vector2(100, 62), Vector2(440, 40))
 	var last := _last_campaign()
 	var create := button("Criar sala", Vector2(190, 132), Vector2(260, 36), host_room.bind(last))
+	create.position.y = 104
 	create.disabled = last.is_empty()
 	var field := LineEdit.new()
-	field.position = Vector2(140, 190)
+	field.position = Vector2(140, 222)
 	field.size = Vector2(230, 36)
 	field.max_length = 15
 	field.text = last_address
@@ -269,12 +271,37 @@ func show_network() -> void:
 	field.add_theme_font_override("font", FONT)
 	field.add_theme_font_size_override("font_size", 16)
 	root.add_child(field)
-	button("Entrar", Vector2(380, 190), Vector2(120, 36), func() -> void: join_room(field.text))
+	button("Entrar", Vector2(380, 222), Vector2(120, 36), func() -> void: join_room(field.text))
+	_found = Control.new()
+	_found.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(_found)
+	_network.finder.search(_network.port)
+	_list_rooms()
 	var text: String = _network.message
 	if text == "" and last.is_empty():
 		text = "Para criar a sala, comece antes uma campanha."
-	center(caption(text, Vector2(0, 244)))
+	center(caption(text, Vector2(0, 264), 8))
 	button("Voltar", Vector2(260, 284), Vector2(120, 36), show_title).grab_focus()
+
+
+## Salas que responderam. Cada uma é um botão; a de outra versão ou cheia diz o porquê.
+func _list_rooms() -> void:
+	for old in _found.get_children():
+		_found.remove_child(old)
+		old.queue_free()
+	var rooms: Dictionary = _network.finder.rooms
+	if rooms.is_empty():
+		var wait := caption("Procurando salas no Wi-Fi..." if not _network.addresses().is_empty() else "Ligue o Wi-Fi para achar salas.", Vector2(0, 172), 8)
+		center(wait)
+		wait.reparent(_found)
+	var i := 0
+	for address: String in rooms:
+		var room: Dictionary = rooms[address]
+		var why := "" if room.open and room.same else (" (cheia)" if room.same else " (outra versão)")
+		var b := MenuKit.button("Entrar na sala de %s%s" % [room.name if room.name != "" else address, why],
+			Rect2(140, 146 + i * 37, 360, 35), join_room.bind(address), _found)
+		b.disabled = why != ""
+		i += 1
 
 
 ## A partida do amigo caiu. Voltar entra de novo pela porta normal: o anfitrião
@@ -359,12 +386,17 @@ func room_text() -> String:
 		_network.State.HOSTING:
 			var friend: String = _network.friend()
 			if friend != "":
-				return "Sala com " + str(_character().sheet(friend).get("identity", {}).get("name", "um amigo"))
+				return "Sala com " + str(_character().sheet(friend).get("identity", {}).get("name", "um amigo")) + _link_text()
 			var found: PackedStringArray = _network.addresses()
 			return "Sala aberta em " + " ou ".join(found) if not found.is_empty() else "Ligue o Wi-Fi para o amigo entrar."
 		_network.State.ONLINE:
-			return "Na sala de " + str(_character().sheet(_network.host_id).get("identity", {}).get("name", "um amigo"))
+			return "Na sala de " + str(_character().sheet(_network.host_id).get("identity", {}).get("name", "um amigo")) + _link_text()
 	return ""
+
+
+func _link_text() -> String:
+	var now: Dictionary = _network.quality()
+	return "" if now.is_empty() else "\nConexão %s, %d ms" % [["boa", "regular", "fraca", "sem resposta"][now.level], now.ms]
 
 
 ## Configurações, por cima do título.
@@ -940,6 +972,8 @@ func _process(delta: float) -> void:
 	_breathe()
 	if _network_news and not Transitions.busy:
 		_show_network_news()
+	if is_instance_valid(_found) and _found.is_inside_tree() and _network.finder.look(delta, _network.addresses_now()):
+		_list_rooms()
 	if not lobby or Transitions.busy:
 		queue_redraw()
 		return

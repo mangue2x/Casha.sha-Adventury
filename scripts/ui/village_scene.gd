@@ -119,6 +119,7 @@ var _quick: TouchScreenButton  # usar no meio da briga, sem tirar o Atacar do lu
 var _objects: Node2D
 var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
+var _link_lost := false
 var _recover_button: Button
 var _leaving := false
 var _pause_due := false  # o jogo saiu da tela e a pausa ainda não apareceu
@@ -2105,7 +2106,16 @@ func _draw_player() -> void:
 		_plants[cell].visible = _alchemy.is_grown(cell)
 
 
+## Avisa uma vez quando o anfitrião some, antes de a conexão cair de vez.
+func _watch_link() -> void:
+	var silent: bool = _network.quality().get("level", 0) == 3
+	if silent and not _link_lost:
+		toast("O outro aparelho não está respondendo.")
+	_link_lost = silent
+
+
 func _draw_friends() -> void:
+	_watch_link()
 	for pid: String in _friends.keys():
 		if _world.actor(pid).is_empty():
 			_friends[pid].remove()

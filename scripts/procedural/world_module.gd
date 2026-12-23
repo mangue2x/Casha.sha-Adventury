@@ -442,7 +442,9 @@ func store_discoveries(regions: Dictionary) -> void:
 func is_near_npc(player_id: String, npc_id: String) -> bool:
 	if map == null:
 		return false
-	return _is_near(player_id, map.npcs[npc_id]) if map.npcs.has(npc_id) else ModuleRegistry.get_module("scenery").beside(player_id, npc_id)
+	if map.npcs.has(npc_id):
+		return _is_near(player_id, map.npcs[npc_id]) and map.in_reach(VillageMap.cell_of(_actors[player_id].position), map.npcs[npc_id])
+	return ModuleRegistry.get_module("scenery").beside(player_id, npc_id)
 
 
 ## Porta de estabelecimento mais próxima do jogador, ou "".
