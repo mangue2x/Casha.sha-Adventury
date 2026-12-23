@@ -65,7 +65,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 | Correr | Analógico até o fim | Shift | |
 | Atacar (segurar repete) | Atacar | J ou botão esquerdo do mouse | Botão superior esquerdo |
 | Golpe carregado (segurar e soltar) | Carga | L | Apertar o analógico direito |
-| Flash Negro (arma corpo a corpo) | Soltar a Carga com o anel preto | Soltar o L com o anel preto | Soltar com o anel preto |
+| Tapa da Mulesta (arma corpo a corpo; Vó Mulesta ensina no nível 20) | Soltar a Carga com o anel preto | Soltar o L com o anel preto | Soltar com o anel preto |
 | Esquivar | Esquiva | Espaço ou botão direito do mouse | B |
 | Usar, conversar e pegar do chão | Atacar, que vira Usar | E | A |
 | Poder de Raça | Poder | Q | X |
@@ -195,7 +195,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.245.0 são 774 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.245.0 são 799 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

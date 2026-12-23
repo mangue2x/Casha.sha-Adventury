@@ -1,6 +1,6 @@
 class_name FlashFinish
 extends Node2D
-## Módulo 09 — golpe final do Flash Negro: a criatura vira uma silhueta preta de
+## Módulo 09 — golpe final do Tapa da Mulesta: a criatura vira uma silhueta preta de
 ## borda vermelha, o corte passa e as metades se separam entre raios. Só desenho:
 ## a derrota já aconteceu, e ninguém fica parado por causa dele.
 

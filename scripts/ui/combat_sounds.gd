@@ -35,6 +35,7 @@ const SOUNDS := {
 	"wave_clear": [523.0, 784.0, 0.18, 0.0, 0.18],
 	"elite": [330.0, 150.0, 0.34, 0.25, 0.28],
 	"room_clear": [523.0, 1046.0, 0.4, 0.0, 0.22],
+	"synergy": [520.0, 1560.0, 0.45, 0.0, 0.24],
 	"boss_down": [220.0, 30.0, 0.6, 0.5, 0.36],
 }
 const REST := 0.05  # o mesmo som não se repete antes disso

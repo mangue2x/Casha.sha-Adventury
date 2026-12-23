@@ -210,12 +210,13 @@
       "group": "movimento",
       "rarity": "pendente",
       "text": "Passou por dentro e nem pediu licença.",
-      "gain": "A esquiva atravessa inimigos sem sofrer dano.",
+      "gain": "Depois de cada esquiva, mais 0,4 s sem levar dano.",
       "loss": "",
       "mods": {},
-      "params": {},
-      "needs": {},
-      "waits": "A esquiva do jogo já atravessa inimigos sem sofrer dano para todos."
+      "params": {
+        "seconds": 0.4
+      },
+      "needs": {}
     },
     {
       "id": "sem_freio",
