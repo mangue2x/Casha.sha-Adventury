@@ -44,7 +44,6 @@ func _fight(pid: String) -> Dictionary:
 	_mod("combat").tick(0.0)
 	var boss: Dictionary = _mod("combat").enemies[room.enemies[0]]
 	check_eq(boss.type, "mago")
-	_mod("combat").rng.seed = 5  # sem isto, a defesa às vezes bloqueia o golpe medido
 	return boss
 
 
