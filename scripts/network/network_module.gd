@@ -9,7 +9,9 @@ extends GameModule
 ##   host: welcome {host}, refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
 ##         trip {trip} (convite ou viagem de ônibus, sempre antes da área nova),
 ##         proposal {proposal} (expedição e dificuldade a confirmar),
-##         result {seq, result}, events {list}, state {...} (20 por segundo)
+##         result {seq, result}, events {list}, state {...} (20 por segundo),
+##         herd {enemies} (criaturas que não couberam no state),
+##         z {size, data} (um state comprimido, para caber num pacote só)
 ## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
 signal changed
@@ -23,6 +25,9 @@ const HELLO_TIMEOUT := 5.0
 const GOODBYE_TIME := 1.0  # quanto o anfitrião espera o amigo receber o aviso de fim
 const MAX_CLIENT_PACKET := 8192
 const MAX_EVENTS := 64
+const SAFE_PACKET := 1300   # bytes que cabem num pacote só do Wi-Fi, com folga para o cabeçalho
+const HERD := 12            # criaturas por pacote "herd"
+const MAX_STATE := 262144   # maior estado que o cliente aceita descomprimir
 const STATE_INTERVAL := 0.05
 const SHEET_INTERVAL := 0.25
 const REASONS := {
@@ -172,9 +177,8 @@ func tick(delta: float) -> void:
 		_state_wait -= delta
 		if _state_wait <= 0.0:
 			_state_wait = STATE_INTERVAL
-			_broadcast({"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(), "clock": _world().trip_time,
-				"actors": _world().net_state(), "combat": _combat().net_state(),
-				"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "pets": _pets().net_state(), "scenery": _scenery().net_state(), "fishing": _fishing().net_state(), "bora": _bora().net_state()}, false)
+			for packet: Dictionary in split(snapshot()):
+				_broadcast(packet, false)
 	elif state == State.ONLINE:
 		_combat().events.append_array(_events)
 		_events.clear()
@@ -182,6 +186,14 @@ func tick(delta: float) -> void:
 		_combat().net_advance(delta)
 		_companions().net_advance(delta)
 		_pets().net_advance(delta)
+
+
+## O estado do mundo que o anfitrião manda 20 vezes por segundo.
+func snapshot() -> Dictionary:
+	return {"t": "state", "seed": _world().map_seed, "area": _world().map.area, "hold": _world().waiting(), "clock": _world().trip_time,
+		"actors": _world().net_state(), "combat": _combat().net_state(),
+		"alchemy": _alchemy().net_state(), "companions": _companions().net_state(), "pets": _pets().net_state(),
+		"scenery": _scenery().net_state(), "fishing": _fishing().net_state(), "bora": _bora().net_state()}
 
 
 func _on_frame() -> void:
@@ -358,7 +370,7 @@ func _sync_deal(peer_id: int) -> void:
 
 
 func _client_receive(bytes: PackedByteArray) -> void:
-	var raw: Variant = bytes_to_var(bytes)
+	var raw: Variant = unpack(bytes)
 	if typeof(raw) != TYPE_DICTIONARY:
 		return
 	var packet: Dictionary = raw
@@ -392,6 +404,9 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			# Só interessa a quem está vendo o mundo.
 			if not _world().actor(GameSession.local_player_id).is_empty() and _events.size() < MAX_EVENTS:
 				_events.append_array(packet.list)
+		"herd":
+			if _world().map != null and packet.area == _world().map.area and packet.seed == _world().map_seed:
+				_combat().net_apply_enemies(packet.enemies)
 		"state":
 			# Um estado do mapa anterior pode chegar depois do mapa novo.
 			var map: VillageMap = _world().map
@@ -421,7 +436,42 @@ func _send(peer_id: int, packet: Dictionary, reliable := true) -> void:
 		return
 	_peer.set_target_peer(peer_id)
 	_peer.transfer_mode = MultiplayerPeer.TRANSFER_MODE_RELIABLE if reliable else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED
-	_peer.put_packet(var_to_bytes(packet))
+	_peer.put_packet(pack(packet, not reliable))
+
+
+## Um estado maior que o limite da rede seria cortado em pedaços, e perder um
+## deles perde o estado inteiro. Por isso ele vai comprimido.
+static func pack(packet: Dictionary, squeeze := false) -> PackedByteArray:
+	var raw := var_to_bytes(packet)
+	if not squeeze or raw.size() <= SAFE_PACKET:
+		return raw
+	return var_to_bytes({"t": "z", "size": raw.size(), "data": raw.compress(FileAccess.COMPRESSION_ZSTD)})
+
+
+## Em lutas muito cheias, nem comprimido o estado cabe num pacote. As criaturas que
+## sobram seguem em pacotes "herd"; combat.alive diz quais ainda existem.
+static func split(state: Dictionary) -> Array:
+	var rows: Array = state.combat.enemies
+	var share := rows.size()
+	while share > 0 and pack(state, true).size() > SAFE_PACKET:
+		share = floori(share / 2.0)
+		state.combat.enemies = rows.slice(0, share)
+	var out: Array = [state]
+	for from in range(share, rows.size(), HERD):
+		out.append({"t": "herd", "seed": state.seed, "area": state.area, "enemies": rows.slice(from, from + HERD)})
+	return out
+
+
+## O dicionário que veio do anfitrião, ou null se não der para ler.
+static func unpack(bytes: PackedByteArray) -> Variant:
+	var packet: Variant = bytes_to_var(bytes)
+	if packet is Dictionary and packet.get("t") is String and packet.t == "z":
+		var size: Variant = packet.get("size")
+		if not (size is int and size > 0 and size <= MAX_STATE and packet.get("data") is PackedByteArray):
+			return null
+		var raw: PackedByteArray = packet.data.decompress(size, FileAccess.COMPRESSION_ZSTD)
+		return null if raw.size() != size else bytes_to_var(raw)
+	return packet
 
 
 func _set_state(value: State) -> void:
