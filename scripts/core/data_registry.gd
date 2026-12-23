@@ -29,6 +29,8 @@ const REQUIRED_FIELDS := {
 	"quirks": ["name", "text"],
 	"balance": [],
 	"weapons": ["name", "description", "category", "rarity", "min_level", "kind", "stat", "damage", "cost", "strength", "range", "interval", "crit_pct", "element", "specialties", "sprite", "muzzle", "strike_frame", "price", "group"],
+	"armors": ["name", "order", "rarity", "origin", "unlock", "material", "two", "five", "price", "pieces"],
+	"armor_fit": ["head", "poses", "shifts"],
 	"materials": ["name", "text", "kind", "region", "element", "price", "buy", "available"],
 	"recipes": ["weapon", "smith_level", "coins", "materials", "xp", "source"],
 	"forge_rarities": ["name", "order", "slots", "coins", "materials", "essence", "boss_material", "damage_pct", "durability",

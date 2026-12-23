@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.250.0 — Forja dos Reinos, etapa 1: vestir armadura
+
+- Cinco espaços de armadura por personagem: capacete, peitoral, luvas, calça e sapatos. Os 10 conjuntos do pacote estão cadastrados em `data/armors.json`, com a arte em `res://armaduras`.
+- Cada peça soma bloqueio, dentro do teto de 50%, e um bônus do espaço: capacete, lentidão 2% mais curta; peitoral, 1 escudo a mais; luvas, 2% de dano nos seus golpes; calça, 5% menos empurrão; sapatos, 3% de movimento. Os valores dos espaços ficam em `armaduras`, em `data/balance.json`.
+- Trocar de peitoral não enche o escudo.
+- A armadura aparece no corpo em todos os quadros, para você e para os amigos. O encaixe nos sete personagens com folha própria vem de `data/armor_fit.json`, medido por `tools/sprites/encaixe_armaduras.py`.
+- Tela Armaduras, dentro da Ficha: boneco que gira, os cinco espaços, comparação e a opção de esconder o elmo sem perder a defesa.
+- A ferraria vende o Couro do Viajante por 30 moedas a peça, com o botão Provar.
+- `PROTOCOL_VERSION` 100: os dois aparelhos precisam da mesma versão. O formato do save não muda: fichas antigas ganham os cinco espaços vazios ao abrir.
+- Testes: `test_armor.gd`, e `tests/captura_armaduras.tscn` faz as pranchas e as fotos das telas.
+- Limitações: os outros nove conjuntos ainda não têm como ser obtidos. Faltam fabricar, reforçar, gastar e reparar (etapa 2), as fontes e missões (etapa 3) e os bônus de 2 e 5 peças (etapa 4). Durante as transformações, a Hora Extra e a pose do cálice, a armadura não aparece. Falta testar em celular e com dois aparelhos.
+
 ## v0.214.0 — Inferno Baiano, o julgamento
 
 - O domínio do Taroba foi refeito. A cada 10 segundos cai uma espada em cada inimigo, com um pentagrama e a espada avisando 1 segundo antes. Aos 60 segundos vem a Sentença Final: uma espada colossal que atinge a sala inteira.

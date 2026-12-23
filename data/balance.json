@@ -162,6 +162,7 @@
       "id": "especializacoes",
       "wins": 15
     },
+    {"id": "armaduras", "max_pieces": 60, "slots": {"capacete": {"debuff_pct": -2}, "peitoral": {"shield": 1}, "luvas": {"hand_pct": 2}, "calca": {"push_pct": -5}, "sapatos": {"speed_pct": 3}}},
     {
       "id": "ferraria",
       "max_level": 20,

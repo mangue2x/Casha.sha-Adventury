@@ -1,0 +1,448 @@
+{
+  "schema_version": 1,
+  "category": "armors",
+  "owner_agent": 11,
+  "note": "Conjuntos de armadura. defense: pontos de bloqueio, em %. price: compra direta na ferraria (0 não se compra). coins, scrap e material: custo de fabricação. two e five: texto dos bônus de conjunto, que ainda não valem. Arte em res://armaduras/<id>.",
+  "entries": [
+    {
+      "id": "couro",
+      "name": "Couro do Viajante",
+      "order": 0,
+      "rarity": "comum",
+      "origin": "Ferraria da vila inicial",
+      "unlock": "Compre por 30 moedas na ferraria",
+      "material": "Retalho curtido",
+      "two": "+3% de movimento",
+      "five": "−10% de recarga da esquiva",
+      "price": 30,
+      "pieces": {
+        "capacete": {
+          "coins": 40,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 65,
+          "scrap": 4,
+          "material": 2,
+          "defense": 2
+        },
+        "luvas": {
+          "coins": 30,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 50,
+          "scrap": 3,
+          "material": 1,
+          "defense": 1
+        },
+        "sapatos": {
+          "coins": 35,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "ferro",
+      "name": "Guarda das Ruínas",
+      "order": 1,
+      "rarity": "comum",
+      "origin": "Ruínas Antigas",
+      "unlock": "Baú final das Ruínas Antigas",
+      "material": "Ferro antigo",
+      "two": "+5% de resistência a empurrões",
+      "five": "+1 de escudo máximo",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 40,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 65,
+          "scrap": 4,
+          "material": 2,
+          "defense": 2
+        },
+        "luvas": {
+          "coins": 30,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 50,
+          "scrap": 3,
+          "material": 1,
+          "defense": 1
+        },
+        "sapatos": {
+          "coins": 35,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "aratu",
+      "name": "Couraça do Caranguejo",
+      "order": 2,
+      "rarity": "raro",
+      "origin": "Pesca na vila inicial",
+      "unlock": "Entregue 3 peixes ao pescador",
+      "material": "Quitina de maré",
+      "two": "+5% de dano de punhos",
+      "five": "Terceiro soco empurra 25% mais",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 80,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 130,
+          "scrap": 4,
+          "material": 2,
+          "defense": 2
+        },
+        "luvas": {
+          "coins": 60,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 100,
+          "scrap": 3,
+          "material": 1,
+          "defense": 1
+        },
+        "sapatos": {
+          "coins": 70,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "cacto",
+      "name": "Espinhos Selvagens",
+      "order": 3,
+      "rarity": "raro",
+      "origin": "Arredores da vila",
+      "unlock": "Vença 3 elites nas expedições iniciais",
+      "material": "Fibra de espinheiro",
+      "two": "+5% de velocidade de caminhada",
+      "five": "Após esquiva perfeita, +15% de velocidade por 2 s",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 80,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 130,
+          "scrap": 4,
+          "material": 2,
+          "defense": 2
+        },
+        "luvas": {
+          "coins": 60,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 100,
+          "scrap": 3,
+          "material": 1,
+          "defense": 1
+        },
+        "sapatos": {
+          "coins": 70,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "nevoa",
+      "name": "Manto da Névoa",
+      "order": 4,
+      "rarity": "epico",
+      "origin": "Ruínas da Fumaça • Renato",
+      "unlock": "Derrote Renato",
+      "material": "Fio de névoa",
+      "two": "−10% de duração de lentidão",
+      "five": "Esquiva perfeita cria uma isca de 1 s, recarga de 15 s",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 160,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 260,
+          "scrap": 4,
+          "material": 2,
+          "defense": 3
+        },
+        "luvas": {
+          "coins": 120,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 200,
+          "scrap": 3,
+          "material": 1,
+          "defense": 2
+        },
+        "sapatos": {
+          "coins": 140,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "tranca",
+      "name": "Vestes da Fúria",
+      "order": 5,
+      "rarity": "epico",
+      "origin": "Masmorra dos Fios • Rita",
+      "unlock": "Derrote Rita",
+      "material": "Fivela rubra",
+      "two": "+5% de dano corpo a corpo",
+      "five": "Último ataque de um combo causa +12% de dano",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 160,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 260,
+          "scrap": 4,
+          "material": 2,
+          "defense": 3
+        },
+        "luvas": {
+          "coins": 120,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 200,
+          "scrap": 3,
+          "material": 1,
+          "defense": 2
+        },
+        "sapatos": {
+          "coins": 140,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "rainha",
+      "name": "Traje da Rainha",
+      "order": 6,
+      "rarity": "epico",
+      "origin": "Templo da Gosma • Malucaca",
+      "unlock": "Derrote Malucaca",
+      "material": "Folha real",
+      "two": "−20% de lentidão da gosma",
+      "five": "Ignora gosma por 3 s depois de esquivar, recarga de 12 s",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 160,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 260,
+          "scrap": 4,
+          "material": 2,
+          "defense": 3
+        },
+        "luvas": {
+          "coins": 120,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 200,
+          "scrap": 3,
+          "material": 1,
+          "defense": 2
+        },
+        "sapatos": {
+          "coins": 140,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "mata",
+      "name": "Sentinela Ancestral",
+      "order": 7,
+      "rarity": "raro",
+      "origin": "Trilhas de Igarasselva",
+      "unlock": "Abra 2 baús secretos da região",
+      "material": "Folha trançada",
+      "two": "+5% de alcance dos projéteis",
+      "five": "Primeiro acerto à distância em cada inimigo causa +15% de dano",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 80,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 130,
+          "scrap": 4,
+          "material": 2,
+          "defense": 2
+        },
+        "luvas": {
+          "coins": 60,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 100,
+          "scrap": 3,
+          "material": 1,
+          "defense": 1
+        },
+        "sapatos": {
+          "coins": 70,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "templo",
+      "name": "Vestes dos Mariapolus",
+      "order": 8,
+      "rarity": "epico",
+      "origin": "Igreja de Igarasselva",
+      "unlock": "Conclua a missão proposta Vigília na Mata",
+      "material": "Bordado sagrado",
+      "two": "+5% de cura recebida",
+      "five": "Ao curar vida perdida, cria 1 de escudo temporário por 4 s no alvo, recarga de 20 s",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 160,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 260,
+          "scrap": 4,
+          "material": 2,
+          "defense": 3
+        },
+        "luvas": {
+          "coins": 120,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 200,
+          "scrap": 3,
+          "material": 1,
+          "defense": 2
+        },
+        "sapatos": {
+          "coins": 140,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    },
+    {
+      "id": "zero",
+      "name": "Oráculo 01",
+      "order": 9,
+      "rarity": "lendario",
+      "origin": "Masmorra do Mago • Mago",
+      "unlock": "Derrote o Mago",
+      "material": "Fragmento 01",
+      "two": "−5% de recarga de técnica",
+      "five": "Depois da técnica, o próximo ataque manual em até 4 s causa +20% de dano",
+      "price": 0,
+      "pieces": {
+        "capacete": {
+          "coins": 320,
+          "scrap": 2,
+          "material": 1,
+          "defense": 1
+        },
+        "peitoral": {
+          "coins": 520,
+          "scrap": 4,
+          "material": 2,
+          "defense": 3
+        },
+        "luvas": {
+          "coins": 240,
+          "scrap": 1,
+          "material": 1,
+          "defense": 0
+        },
+        "calca": {
+          "coins": 400,
+          "scrap": 3,
+          "material": 1,
+          "defense": 2
+        },
+        "sapatos": {
+          "coins": 280,
+          "scrap": 2,
+          "material": 1,
+          "defense": 0
+        }
+      }
+    }
+  ]
+}

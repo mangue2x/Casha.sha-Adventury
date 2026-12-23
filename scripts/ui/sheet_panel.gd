@@ -19,8 +19,8 @@ static func traits_text(lineage: Dictionary, passive_id: String, power_id: Strin
 
 
 static func stats_text(stats: Dictionary) -> String:
-	return "Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%" % [CharacterRules.hearts_text(stats.max_hp),
-		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct)]
+	return "Vida %s   Escudo %s   Alcoolismo %d\nCrítico %d%%   Bloqueio %d%%" % [CharacterRules.hearts_text(stats.max_hp),
+		CharacterRules.hearts_text(stats.max_shield), stats.max_alcoholism, roundi(stats.crit_pct), mini(int(CharacterRules.balance().block_max), roundi(stats.defense))]
 
 
 static func _name_of(category: String, id: String) -> String:
@@ -29,6 +29,12 @@ static func _name_of(category: String, id: String) -> String:
 
 func _open_trophies() -> void:
 	var panel := TrophyPanel.new()
+	panel.closed.connect(refresh)
+	add_child(panel)
+
+
+func _open_armor() -> void:
+	var panel := ArmorPanel.new()
 	panel.closed.connect(refresh)
 	add_child(panel)
 
@@ -48,8 +54,9 @@ func refresh() -> void:
 	if title != "":
 		_text(title, Rect2(24, 130, 112, 12), _page, 8, GOLD)
 	_button("Troféus", Rect2(536, 106, 88, 32), _open_trophies)
+	_button("Armaduras", Rect2(400, 8, 104, 32), _open_armor)
 	_icon(load("res://assets/ui/brasoes/%s.png" % sheet.identity.family), Rect2(544, 52, 64, 48))
-	_text(sheet.identity.name, Rect2(136, 20, 360, 20), _page, 16, GOLD)
+	_text(sheet.identity.name, Rect2(136, 20, 260, 20), _page, 16, GOLD)
 	_text(origin_text(sheet.identity), Rect2(136, 44, 400, 100), _page)
 	_text("Nível %d   Experiência %d/%d   Moedas %d" % [int(p.level), int(p.xp), CharacterRules.xp_goal(int(p.level)),
 		int(p.get("coins", 0))], Rect2(24, 146, 592, 20), _page)
