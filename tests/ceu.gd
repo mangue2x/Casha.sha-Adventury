@@ -22,7 +22,9 @@ func _play_ceu() -> void:
 	_check(absf(_sky.minutes() - before - 3.0) < 1.0, "o relógio andou %.1f minutos em 3 s" % (_sky.minutes() - before))
 	for id: String in HOURS:
 		await _look("sol", HOURS[id], id)
-	_check(AmbientManager.wanted.has("grilos") and AmbientManager.wanted.get("passaros", 0.0) == 0.0, "a noite não tem grilos")
+	# A aventura começa numa região sorteada. Em Ardor não há pássaros nem mata, então nem grilos.
+	var place := AmbientManager.place_of(_world.map)
+	_check(AmbientManager.wanted.has("grilos") == (place.has("passaros") or place.has("mata")) and AmbientManager.wanted.get("passaros", 0.0) == 0.0, "sons da noite: %s, %s" % [AmbientManager.wanted, _sky.clock()])
 	for id: String in ["nublado", "neblina", "chuva", "tempestade"]:
 		await _look(id, 13.0, id)
 		_check(AmbientManager.wanted.has("chuva") == (id in ["chuva", "tempestade"]), "som de chuva em %s" % id)
