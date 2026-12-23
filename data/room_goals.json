@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "category": "room_goals",
+  "owner_agent": 6,
+  "note": "Objetivos das salas de luta comuns das expedições com dificuldade, usados por RoomGoals. floor: primeiro andar em que aparece; weight: peso no sorteio; crowd: parte das criaturas de uma sala comum que nasce ao fechar a porta; coins: moedas de cada jogador, multiplicadas pela dificuldade. params depende do objetivo. Todos se resolvem com um jogador só. A sobrevivência fica em room_rules.json.",
+  "entries": [
+    {"id": "cacada", "name": "Caçada", "text": "Derrote o alvo marcado!", "floor": 1, "weight": 3, "crowd": 1.0, "coins": 8, "params": {"hp_mult": 1.8}},
+    {"id": "invasao", "name": "Invasão", "text": "Aguente três ondas!", "floor": 1, "weight": 3, "crowd": 0.6, "coins": 10, "params": {"waves": 3}},
+    {"id": "resgate", "name": "Resgate", "text": "Abra a jaula: fique perto dela!", "floor": 1, "weight": 3, "crowd": 1.0, "coins": 10, "params": {"hold_s": 3.0}},
+    {"id": "cristal", "name": "Defesa do cristal", "text": "Não deixe quebrarem o cristal!", "floor": 2, "weight": 2, "crowd": 0.7, "coins": 12, "params": {"time_s": 32, "hp": 100, "drain": 6, "wave_s": 5, "alive": 4}},
+    {"id": "mecanismos", "name": "Mecanismos", "text": "Puxe as três alavancas!", "floor": 1, "weight": 2, "crowd": 0.6, "coins": 8, "params": {"marks": 3, "hold_s": 1.2, "spikes": 4}},
+    {"id": "memoria", "name": "Sala da memória", "text": "Repita a ordem das placas!", "floor": 1, "weight": 2, "crowd": 0.0, "coins": 10, "params": {"marks": 4, "steps": 4, "beat_s": 0.7}},
+    {"id": "escuridao", "name": "Escuridão", "text": "Acenda as três tochas!", "floor": 2, "weight": 2, "crowd": 0.8, "coins": 10, "params": {"marks": 3, "hold_s": 0.8}},
+    {"id": "fuga", "name": "Fuga", "text": "O teto vai cair: corra até o portal!", "floor": 2, "weight": 2, "crowd": 0.5, "coins": 10, "params": {"time_s": 20, "hold_s": 0.3, "every_s": 0.8}},
+    {"id": "instavel", "name": "Chão instável", "text": "O chão racha: não fique parado!", "floor": 2, "weight": 2, "crowd": 0.8, "coins": 8, "params": {"every_s": 1.3, "warn_s": 1.0}}
+  ]
+}

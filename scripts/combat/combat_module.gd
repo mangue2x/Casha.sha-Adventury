@@ -61,6 +61,7 @@ var profiles := EnemyProfiles.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
 var challenge := RoomChallenge.new(self)
+var goals := RoomGoals.new(self)
 var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
@@ -192,6 +193,7 @@ func tick(delta: float) -> void:
 	_tick_shots(dt)
 	perks.tick(dt)
 	challenge.tick(dt)
+	goals.tick(dt)
 	_tick_rooms()
 	blessings.tick(dt)
 
@@ -203,6 +205,7 @@ func _enter_map(map: VillageMap) -> void:
 	shots.clear()
 	brain.combat.hazards.clear()
 	challenge.reset()
+	goals.reset()
 	_impacts.clear()
 	specs.reset()
 	skills.reset()
@@ -335,8 +338,9 @@ func _tick_rooms() -> void:
 				if not _players[pid].down and room.rect.grow(-1).has_point(cell):
 					_start_room(dungeon, room, pid)
 					break
-		elif not challenge.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+		elif not challenge.holds(room) and not goals.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
 			challenge.ended(room)
+			goals.ended(room)
 			if domain.room == room.rect:
 				domain.stop()
 			dungeon.open_room(room)
@@ -398,10 +402,11 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 				notice(center, "%s apareceu!" % DataRegistry.get_def("enemies", guest).name)
 				_fill_room(room, room_amount(1), level, types)
 			else:
-				_fill_room(room, room_amount(3 + mini(1, int(room.depth / 3.0))), level, types)
+				_fill_room(room, goals.crowd(room, room_amount(3 + mini(1, int(room.depth / 3.0)))), level, types)
 	for eid: String in room.enemies:  # ninguém apanha no instante em que a porta fecha
 		enemies[eid].cooldown = maxf(enemies[eid].cooldown, ROOM_GRACE)
 	challenge.start(room, level, types)
+	goals.start(room, level, types, entry)
 
 
 func _fill_room(room: Dictionary, amount: int, level: int, types: Array) -> void:
@@ -1125,6 +1130,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	# Na masmorra, a criatura nasce com a sala já fechada: uma caixa no caminho não a deixa dormindo.
 	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) \
 		and (_map is DungeonMap or _map.has_sight(e.pos, foe.pos))
+	if goals.steer(e, foe, dt):
+		return
 	if profiles.tick(e, foe, sees, dt):
 		return
 	if EnemyBase.is_one(e) and e.state not in [State.IDLE, State.PATROL]:
@@ -1697,7 +1704,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "allies": tricks.net_state(),
+		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "allies": tricks.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1734,6 +1741,7 @@ static func tag(eid: String) -> int:
 func net_apply(data: Dictionary) -> void:
 	domain.apply(data.get("domain", {}))
 	guardian.apply(data.guardian)
+	goals.apply(data.goal)
 	_players.clear()
 	for pid: String in data.players:
 		var p: Array = data.players[pid]
@@ -1795,6 +1803,8 @@ func net_advance(delta: float) -> void:
 	for h: Dictionary in brain.combat.hazards:
 		h["delay" if h.delay > 0.0 else "left"] -= delta
 	guardian.advance(delta)
+	if not goals.view.is_empty():
+		goals.view.left = maxf(0.0, goals.view.left - delta)
 	for e: Dictionary in enemies.values():
 		e.timer -= delta
 		e.pos = _world().net_glide(e.pos, e.net_pos, delta)
@@ -1806,6 +1816,7 @@ func net_advance(delta: float) -> void:
 func net_clear() -> void:
 	domain.apply({})
 	guardian.reset()
+	goals.reset()
 	enemies.clear()
 	shots.clear()
 	brain.combat.hazards.clear()
