@@ -298,7 +298,7 @@ func _frevo(pid: String, _p: Dictionary, t: Dictionary) -> void:
 func _ceifador(pid: String, p: Dictionary, t: Dictionary) -> void:
 	var a: Dictionary = _world().actor(pid)
 	var dir: Vector2 = a.dir.normalized() if a.dir != Vector2.ZERO else FACING[a.facing]
-	a.position = _world().slide(a.position, dir * float(t.radius))
+	a.position = _world().slide(a.position, dir * float(t.radius), _world().BODY, _world().obstacles())
 	p.mist_left = float(t.duration)
 	p.ambush = true
 

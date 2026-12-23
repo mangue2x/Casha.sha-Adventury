@@ -54,6 +54,7 @@ func _look(weather: String, hour: float, what: String) -> void:
 	var want: Color = _sky.light(_sky.hour(), Color(str(_sky.weather_def().tint)))
 	var now: Color = _scene()._sky_view._light.color
 	_check(absf(now.r - want.r) + absf(now.g - want.g) + absf(now.b - want.b) < 0.03, "luz de %s: %s, esperada %s" % [what, now, want])
+	_check(ModuleRegistry.get_module("scenery").dark.is_empty() == (hour >= 18.0), "lampiões às %s h" % hour)
 	_check(_scene().minimap.clock.text == _sky.clock(), "relógio na tela")
 	print("OK    céu: %s, %s" % [what, _sky.clock()])
 	await _photo(what)

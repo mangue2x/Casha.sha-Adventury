@@ -121,7 +121,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 
 
 static func _look_of(identity: Dictionary) -> int:
-	return hash([identity.get("lineage"), identity.get("appearance"), identity.get("stole", false)])
+	return hash([identity.get("lineage"), identity.get("appearance"), identity.get("stole", false), identity.get("casual")])
 
 
 ## O personagem trocou de roupa depois que este desenho foi montado?

@@ -19,6 +19,8 @@ if not exist "%APPDATA%" mkdir "%APPDATA%"
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=abertura || exit /b 1
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=solo || exit /b 1
 "%GODOT%" --headless --path . res://tests/transicoes.tscn -- --papel=viagem || exit /b 1
+"%GODOT%" --headless --path . res://tests/segundo_plano.tscn -- --papel=fundo --toque || exit /b 1
+"%GODOT%" --headless --path . res://tests/segundo_plano.tscn -- --papel=fundo_luta --toque || exit /b 1
 "%GODOT%" --headless --path . res://tests/musica.tscn -- --papel=musica || exit /b 1
 "%GODOT%" --headless --path . res://tests/ceu.tscn -- --papel=ceu || exit /b 1
 "%GODOT%" --headless --path . res://tests/banda.tscn -- --papel=banda || exit /b 1

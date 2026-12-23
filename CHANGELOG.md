@@ -2,25 +2,28 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.245.0 — Ondas e objetivos nas masmorras
+## v0.252.0 — Ondas e objetivos nas masmorras
 
 - As salas de luta das masmorras agora vêm em ondas: de uma a quatro, conforme o tamanho da sala e do grupo. Cada onda tem uma mistura diferente, e o elite chega na última. As Ruínas Antigas ficam em até duas. O chefe e o subchefe lutam sem ondas.
 - Entre as ondas há 2,5 segundos, com contagem no alto da tela e o lugar de cada criatura marcado no chão, no estilo da masmorra. Se alguém está sendo levantado, a próxima onda espera até 10 segundos.
 - Uma barra pequena no alto mostra masmorra, andar, onda e quantos inimigos faltam.
 - Em dupla, as salas de luta têm 45% mais área e 55% mais inimigos, com 15% mais vida (chefes, 65%). Cada um ganha 10% a mais por sala, e quem cura ou protege recebe o mesmo que quem bate.
 - Quem cai da conexão deixa só as próximas ondas menores. Quem volta, volta com a vida que tinha e ao lado do grupo.
+- Um diretor de combate reparte a luta: há um teto de ataques e de tiros ao mesmo tempo, os inimigos se dividem entre os jogadores e seguram o alvo por alguns segundos, e o chefe alterna. Quem bate chama atenção, e os rápidos procuram quem luta de longe.
+- Com o grupo todo machucado, menos ataques juntos e mais tempo entre as ondas. Com o grupo dominando, a próxima onda vem antes. A vida e a quantidade dos inimigos não mudam.
+- O golpe final do Mago acende no máximo 40 casas, as mais perto de quem luta.
 - Uma criatura presa fora da sala volta para dentro.
 - A câmera se afasta mais nas salas grandes, e o minimapa acompanha o herói quando o andar não cabe nele. Sons novos para onda, última onda, elite e sala limpa.
 - Nove objetivos novos nas salas de luta das expedições com dificuldade: caçada, invasão, resgate, defesa do cristal, mecanismos, sala da memória, escuridão, fuga e chão instável. Quase metade das salas comuns tem um, sem repetir no mesmo andar.
 - Uma barra no alto diz o que fazer e quanto falta, e a seta dourada aponta o objetivo fora da tela.
 - Todos se resolvem com um jogador só. Cumprir dá moedas; perder o cristal ou o tempo da fuga não prende ninguém: a sala abre sem o prêmio.
 - Tudo se ajusta em `data/room_goals.json`.
-- Tudo se ajusta em `data/dungeon_scaling.json` e `data/wave_templates.json`. As contas de três e quatro jogadores já existem, mas a sala continua com dois.
-- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
-- Testes: `test_waves.gd` e `test_room_goals.gd`; `tests/captura_ondas.tscn` e `tests/captura_objetivos.tscn` tiram as fotos.
+- Tudo se ajusta em `data/dungeon_scaling.json` e `data/wave_templates.json`, e o diretor em `data/balance.json`, na entrada `diretor`. As contas de três e quatro jogadores já existem, mas a sala continua com dois.
+- `PROTOCOL_VERSION` 96: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_waves.gd`, `test_director.gd` e `test_room_goals.gd`; `tests/captura_ondas.tscn` e `tests/captura_objetivos.tscn` tiram as fotos.
 - Limitações: falta conferir em celular e com dois aparelhos. Salas espelho, de gravidade, cooperativas e de enigma ficam para depois.
 
-## v0.245.0 — Sinergias e a Vó Mulesta
+## v0.251.0 — Sinergias e a Vó Mulesta
 
 - O Flash Negro agora se chama Tapa da Mulesta e se aprende: no nível 20, com a Vó Mulesta, na praça da Vila Inicial. O treino é acertar três vezes, no boneco ao lado dela, a hora em que o anel fica preto. Vale para todos os personagens, e quem já passou do 20 também aprende com ela.
 - Sem a lição, o golpe carregado funciona como antes, sem o anel preto. O anfitrião confere quem aprendeu, e isso fica guardado na missão `tapa_mulesta`.
@@ -35,6 +38,75 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: `test_synergies.gd`, e `tests/captura_sinergia.tscn` tira as fotos.
 - Limitações: a raridade das 86 perks continua a definir. Falta conferir em celular e com dois aparelhos.
+
+## v0.250.0 — Cada coisa no seu lugar
+
+- Casas, lojas, igreja e terminais: 93 móveis e quadros diminuíram para a medida do personagem, que cabe em 16x16.
+- Nenhum móvel de chão se atravessa mais, e os moradores e fregueses também seguram quem anda. Tocar num lugar atrás de um móvel dá a volta nele.
+- Vila Inicial: as entradas das masmorras foram para as pontas. Fumaça fica no canto nordeste, Fios a leste e Gosma no canto sudoeste, cada uma com estrada.
+- Portais, baús, fontes e a moto do José Delivery são sólidos: o personagem para na frente e usa pelo botão. Quem já estava em cima de um deles consegue sair.
+- Salão: o portal e as estações ficaram sólidos, e quem passa por trás de uma estação some atrás dela.
+- As fichas antigas continuam valendo. Quem foi salvo onde agora tem uma parede acorda na entrada da vila.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão.
+- Arte: `tools/sprites/encolher_interiores.gd` guarda a largura de cada móvel.
+- Testes: `test_homes.gd`, `test_village.gd`, `test_dungeon.gd` e `test_abertura.gd`. As fotos saem de `tests/interiores.tscn -- --solidos` e `tests/captura_colisoes.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.249.0 — Ateliê: roupa casual
+
+- Aba Casual com 319 peças: camisas de times, marcas e casuais, calças, calçados, cabelos, barbas, óculos, chapéus, acessórios e tons de pele. Fica no ritual (em Criar), na estação Personagem do salão (botão Roupas) e no provador e no espelho da vila.
+- A prévia grande gira e anda, e cada miniatura já mostra a peça vestida. Tem busca sem acentos, filtros Times, Marcas e Casual, Desfazer, Confirmar e aviso ao sair sem confirmar.
+- Perfis: salve a roupa com um nome, use em qualquer campanha, exporte e importe o mesmo arquivo JSON do `Atelie.html`, ou copie e cole o texto. Pedro e Nicolas Sousa vêm de exemplo.
+- Amigos do salão: no Ateliê, o botão Amigos veste qualquer um dos 13 com um perfil, e Original devolve o desenho dele. Ninguém muda sem você escolher; lugar, passeio e falas ficam iguais. Em dupla, vale a escolha de quem criou a sala.
+- É só o desenho: linhagem, atributos, poderes e equipamento não mudam. O botão Fantasia volta ao visual de antes, e fichas antigas continuam iguais.
+- O arquivo importado é conferido peça por peça contra o catálogo. Nome repetido só troca o perfil antigo depois de confirmar.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda; `identity.casual` e `friend_looks` são opcionais.
+- Testes: `test_casual.gd` e um caso em `test_network.gd`; `tests/captura_atelie.tscn` tira as fotos. Detalhes em `docs/design/ATELIE.md`.
+- Limitações: falta conferir em celular, com controle e com dois aparelhos. Nomes de times e marcas precisam de permissão antes de uma versão vendida.
+
+## v0.248.0 — World Alive, etapa 4: os 13 amigos
+
+- Pedro, Nicolau, Zé, Tavares, Diego, Henryco, Heitor, Rafael, Nicolas Sousa, Rômulo, Júlio, Augusto e Anthony, o Tururu, vivem no Salão da Casha, no lugar dos oito viajantes.
+- Cada um passeia perto do seu canto, vira para quem chega, tem três falas e um gesto só dele: Pedro ouve o fone, Tavares ajeita os óculos, Nicolas Sousa faz embaixadinha, Anthony confere o relógio.
+- Pedro, Nicolau, Tavares, Diego, Nicolas Sousa e Anthony seguem a descrição do pedido. Os outros sete foram inventados e esperam correção.
+- Só a aparência do salão muda: linhagens, classes, atributos e personagens das campanhas continuam iguais. Os desenhos dos viajantes antigos continuam em `assets/lobby/elenco`.
+- Os amigos ficam em `data/friends.json`, e os desenhos saem de `tools/sprites/amigos.gd`.
+- Testes: `test_lobby_friends.gd` (3).
+- Limitações: eles ainda não sentam, não conversam entre si e não brincam com os pets.
+
+## v0.247.0 — World Alive, etapa 4: as alas do Salão da Casha
+
+- Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
+- Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
+- Ala da memória: sala de troféus, exposição de armas lendárias, quadro de conquistas, biblioteca de descobertas e um pedestal para cada um dos nove Primordiais. O que falta aparece apagado.
+- Quando o outro jogador entra na sala, ele chega pelo portal, com clarão e som, e espera no salão até o anfitrião atravessar.
+- As alas ficam em `data/lobby_wings.json`. Treinar não muda a ficha, e o formato do save não muda.
+- Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
+- Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
+
+## v0.246.0 — World Alive, etapa 3: interações do cenário
+
+- Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
+- Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
+- Os poços da Vila Inicial e de Igarasselva dizem outras coisas à noite e na chuva. O monumento da praça e a placa do portão, à noite.
+- Com isso, a etapa 3 está completa: relógio, clima, iluminação, banda da praça, rotinas e interações.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
+- Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
+
+## v0.245.0 — Voltar ao jogo e o mesmo analógico em todo lugar
+
+- Sair do jogo e voltar não trava mais. O sistema avisa a saída num momento em que o jogo não consegue montar telas: a pausa ficava marcada como aberta sem aparecer, e segurava todos os comandos.
+- Na volta aparece "Jogo pausado", com Continuar, Configurações e Voltar ao menu. Uma tela que já estava aberta continua onde estava. No meio de uma troca de mapa, a pausa espera a troca terminar.
+- Ao sair, tudo é solto: analógico, ataque, golpe carregado e ajuda ao aliado, também para o anfitrião da sala. Baixar as notificações solta os comandos sem pausar. Na volta, o primeiro toque não ataca.
+- O salão e o interior das casas têm o mesmo analógico da vila, no mesmo canto, com o botão Usar no lugar do botão principal. Os botões W, A, S e D saíram do celular.
+- O analógico fica visível no canto quando está solto, some e solta o dedo quando uma tela abre, e aceita movimentos menores (zona morta de 12%).
+- Tocar no chão dos interiores não anda mais sozinho. Quem prefere assim liga em Configurações, Controles, "Tocar no chão para andar". Encostar numa peça ou estação só mostra o que dá para usar: quem abre é o botão.
+- A tecla de usar do salão agora respeita a troca de teclas, e funciona no controle.
+- `AppLife` (novo autoload) cuida da saída e da volta em todas as cenas. `village_scene.blocks()` diz quem está segurando os comandos, e um bloqueio sem tela se desfaz e vai para o registro.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `tests/segundo_plano.tscn`, com toques simulados e 20 saídas seguidas; `-- --toque` mostra no computador os controles do celular.
+- Limitações: falta conferir em Android e iPhone de verdade, e a reconexão depois de muito tempo fora da partida em dupla.
 
 ## v0.244.0 — Moeda na mão
 

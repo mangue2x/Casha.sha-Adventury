@@ -31,6 +31,7 @@ const TABS := {
 		["button_side", "Distância da borda", ["0", "1", "2", "3", "4", "5", "6"]],
 		["button_height", "Altura", ["0", "1", "2", "3", "4", "5", "6"]],
 		["button_opacity", "Opacidade", PERCENTS],
+		["tap_walk", "Tocar no chão para andar", ON_OFF],
 	],
 	"Combate": [
 		["attack_mode", "Botão de atacar", ["Segurar repete", "Um por toque"]],

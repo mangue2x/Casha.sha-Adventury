@@ -39,6 +39,8 @@ const REQUIRED_FIELDS := {
 	"weapon_feels": ["sound", "shape", "color", "amount"],
 	"weapon_looks": ["part", "name"],
 	"trophies": ["name", "text", "need"],
+	"friends": ["name", "at", "roam", "lines"],
+	"lobby_wings": ["name", "door", "tint", "pieces"],
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
 	"enemy_profiles": ["name", "text"],

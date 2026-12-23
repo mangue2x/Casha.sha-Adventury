@@ -30,14 +30,12 @@ Para quem continuar os objetivos: as regras estão em `scripts/combat/room_goals
 Quem abre salas por fora, como testes e roteiros, precisa limpar `room.goal`, porque derrotar todos os inimigos não basta em uma sala com objetivo.
 Não foi testado em celular nem com dois aparelhos.
 
-### Ondas e grupo (branch claude/project-thread-2g4rat)
+### Ondas e grupo (v0.252.0)
 
-- Parte 1 (v0.245.0, provisória): ondas, contas por tamanho do grupo, salas maiores, barra de ondas, câmera e sons. Regras em `wave_manager.gd` e `dungeon_scaling.gd`; explicação em `DIFICULDADES.md`.
-- Parte 2: `combat_director.gd` limita os ataques, escolhe alvos e ajusta o ritmo; números em `balance.json`, `diretor`. Falta entrar no CHANGELOG.
-- Falta corrigir: `test_bosses.gd::test_mago_glitch_leaves_a_way_out` conta 44 casas, e o teto é 40. Causa ainda não investigada; suspeita: o tamanho da arena.
-- Falta rodar com as ondas: rede, os roteiros de `tools/check.sh` e o resto dos testes. Rever as fotos de `tests/captura_ondas.tscn` nas quatro masmorras.
-- Falta comparar as moedas com a v0.244.0: a medida com ondas foi feita, a de antes não. O prêmio por criatura cai conforme o total cresce (`share`).
-- Ao juntar a Fase 4 do combate, manter `Blessings.found_seal(kind)` em `CombatModule._room_won`.
+- Parte 1: ondas, contas por tamanho do grupo, salas maiores, barra de ondas, câmera e sons. Regras em `wave_manager.gd` e `dungeon_scaling.gd`; explicação em `DIFICULDADES.md`.
+- Parte 2: `combat_director.gd` limita os ataques, escolhe alvos e ajusta o ritmo; números em `balance.json`, `diretor`.
+- As criaturas a mais dividem o prêmio (`share`), para as ondas não multiplicarem moedas e materiais. `tests/medir_moedas.tscn` mede.
+- Falta testar em celular e com dois aparelhos.
 - Parte 3: formações próprias de cada masmorra, chefes em dupla e em fases, escolha de caminhos com voto.
 - Parte 4: salas cooperativas, reanimação, perks por andar, prêmios, desempenho, simulação de 1.000 sorteios e relatório final.
 

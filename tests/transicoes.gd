@@ -287,7 +287,7 @@ func _play_anfitriao() -> void:
 	_go_through_portal()
 	await _settled("vila de novo")
 	await _until(func() -> bool: return _world.player_ids().size() == 2, "amigo voltou ao mundo")
-	await _wait(0.5)
+	await _wait(2.0)  # o amigo ainda está abrindo a tela dele
 	# A sala fecha no meio de uma troca: o amigo não pode ficar preso.
 	_world.travel_to("arredores")
 	await _wait(0.1)
