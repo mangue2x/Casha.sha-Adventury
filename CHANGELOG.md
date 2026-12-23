@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.255.0 — A cara de cada masmorra
+
+- A última onda de uma sala com duas ou mais é uma formação da própria masmorra, com nome: Cortejo do Breu, Laço e Tesoura, Panela de Sebo, Última Versão e outras.
+- Ruínas da Fumaça: fumacitos e espadachins machucados somem por um instante e voltam pelo lado. Dá para acertar quem sumiu.
+- Masmorra dos Fios: cabeludos e trancistas avisam uma linha no chão e puxam quem ficar nela. Não machuca, e sair da linha ou esquivar evita.
+- Templo da Gosma: sebosos e mucacões viram dois menores ao cair, sem prêmio extra.
+- Masmorra do Mago: zerildos e macacos binários machucados trocam de lugar.
+- Cada masmorra tem um perigo de arena só dela: névoa, fios soltos, lodo ou runas digitais. Aparece em um quarto das salas comuns sem objetivo na Cerveja, e em mais salas nas outras dificuldades.
+- Tudo se ajusta em `data/enemy_groups.json` e na entrada `arena_pct` de `data/room_rules.json`.
+- `PROTOCOL_VERSION` 97: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_quirks.gd`, e `tests/captura_ondas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos. As Ruínas Antigas só ganharam uma formação.
+
 ## v0.254.0 — Conversas e avisos
 
 - As falas aparecem letra por letra. O primeiro toque completa o texto, e só o segundo escolhe a resposta. Fala já lida na mesma sessão aparece inteira.

@@ -40,6 +40,20 @@ func _ready() -> void:
 				break
 		await _wait(combat, 1.2)
 		_shot(id + "_3_pausa")
+		combat.waves.stop()
+		combat.challenge.now.modifier = DataRegistry.get_def("enemy_groups", id).arena
+		combat.challenge.now.mod_left = 0.3
+		var here: Vector2 = world.actor(pid).position
+		var side := 1.0
+		for type: String in DataRegistry.get_def("enemy_groups", id).quirks:
+			var e: Dictionary = combat.arrive(room, type, world.slide(here, Vector2(70.0 * side, -24)), 3)
+			e.state = combat.State.CHASE
+			e.hp = maxi(1, int(e.max_hp * 0.3))
+			if type == "seboso":
+				combat.companion_hit(pid, e.id, 1.0e6, "")
+			side = -side
+		await _wait(combat, 0.7)
+		_shot(id + "_4_truques")
 	get_tree().quit()
 
 
