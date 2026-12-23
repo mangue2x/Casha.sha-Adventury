@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.242.0 — A barra do chefe
+
+- Na luta contra chefe ou subchefe, a vida dele aparece numa barra enorme no alto da tela, com o nome em letra grande. Ela vai do canto esquerdo até a ilha das bebidas: num celular comprido, três vezes mais larga que a anterior.
+- A cor acompanha a vida que resta, um terço para cada: amarela, laranja e vermelha. Dois riscos marcam onde a cor muda, e a vida perdida escorre em branco.
+- A barra ocupa o lugar do nome do jogador e do lugar, que voltam quando o chefe cai. Botões, bebidas, corações e minimapa ficam onde estavam.
+- Vale para todos os chefes e para quem joga na sala de um amigo. `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `test_expeditions.gd`, e `tests/captura_chefe.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.214.0 — Inferno Baiano, o julgamento
 
 - O domínio do Taroba foi refeito. A cada 10 segundos cai uma espada em cada inimigo, com um pentagrama e a espada avisando 1 segundo antes. Aos 60 segundos vem a Sentença Final: uma espada colossal que atinge a sala inteira.

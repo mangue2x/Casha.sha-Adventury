@@ -2473,6 +2473,7 @@ func _draw_hud() -> void:
 	var boss := {} if _is_busy() else BossBar.pick(_combat, _world.actor(_pid).get("position", Vector2.ZERO))
 	_boss_speech.refresh(boss, get_process_delta_time())
 	_boss_bar.refresh(boss, get_process_delta_time())
+	_info.visible = boss.is_empty()  # a barra do chefe fica no lugar do nome
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
@@ -2655,7 +2656,6 @@ func _layout_touch() -> void:
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
 	_domain_hud.layout(view, margin)
-	_boss_bar.position = Vector2(roundf(minf((view.x - BossBar.WIDTH) / 2.0, view.x - margin.z - 280 - BossBar.WIDTH)), margin.y + 52)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
 	var corner := view - Vector2(margin.z, margin.w)
 	var k: float = Settings.value("button_size")
@@ -2680,6 +2680,7 @@ func _layout_touch() -> void:
 	_drinks_pad.scale = Vector2.ONE
 	_drinks_pad.position = shore + Vector2(_drinks.size.x - 21, 7)
 	_drinks.position = shore - _drinks_pad.position
+	_boss_bar.place(Vector2(margin.x + 8, margin.y + 6), shore.x - 8)
 	for i in _potion_buttons.size():
 		_potion_buttons[i].visible = i in picked
 		_potion_buttons[i].position = shore + Vector2(6 + picked.find(i) * 34, 3)
