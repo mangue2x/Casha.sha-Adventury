@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.244.0 — World Alive, etapa 4: as alas do Salão da Casha
+## v0.245.0 — World Alive, etapa 4: as alas do Salão da Casha
 
 - Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
 - Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
@@ -12,15 +12,24 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
 - Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
 
-## v0.243.0 — World Alive, etapa 3: interações do cenário
+## v0.244.0 — World Alive, etapa 3: interações do cenário
 
 - Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
 - Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
 - Os poços da Vila Inicial e de Igarasselva dizem outras coisas à noite e na chuva. O monumento da praça e a placa do portão, à noite.
 - Com isso, a etapa 3 está completa: relógio, clima, iluminação, banda da praça, rotinas e interações.
-- `PROTOCOL_VERSION` 93: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
 - Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
+## v0.243.0 — O golpe final
+
+- O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.
+- Golpe final: o Flash Negro em um inimigo comum com até 15% da vida, ou em um chefe ou subchefe com até 5%, derrota de vez. A criatura vira uma silhueta preta, é cortada ao meio e some entre os raios.
+- A animação dura 0,7 segundo nos comuns e 1,2 nos chefes. Só quem bateu fica sem levar dano enquanto ela passa, e ninguém fica parado. O fundo escurece só na tela de quem derrotou o chefe.
+- Os números ficam em `data/balance.json`, na entrada `golpes` (`flash_push` e `flash_finish_*`).
+- `PROTOCOL_VERSION` 93: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_black_flash.gd`, e `tests/captura_flash.tscn` com `--caso=comum` ou `--caso=chefe`. O teste dos dois ataques do chefe não depende mais da sorte.
+- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.242.0 — A barra do chefe
 

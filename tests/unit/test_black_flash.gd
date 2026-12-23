@@ -177,3 +177,88 @@ func test_friend_sees_it() -> void:
 	_combat().net_apply(data)
 	check_eq(_combat().enemies[e.id].flash, 2.0)
 	_leave()
+
+
+## O golpe joga a criatura um quadrado para trás, até um chefe que ninguém empurra.
+func test_throws_one_tile_back() -> void:
+	var pid := _enter()
+	for type: String in ["slime", "obelisco", "guardiao"]:
+		_combat().enemies.clear()
+		var e := _foe(pid, type)
+		var from: Vector2 = e.pos
+		var open: Vector2 = _mod("world").slide(from, _mod("world").actor(pid).position.direction_to(from) * 16.0)
+		_release(pid, 1.2)
+		check(from.distance_to(e.pos) >= from.distance_to(open) - 0.01, "%s andou %.1f" % [type, from.distance_to(e.pos)])
+		check(from.distance_to(open) > 15.0, "o teste precisa de chão livre")
+	_leave()
+
+
+## Parede, caixa e água seguram a criatura: ela nunca para dentro delas.
+func test_throw_stops_at_obstacles() -> void:
+	var pid := _enter()
+	var map: VillageMap = _mod("world").map
+	var e := _foe(pid)
+	var cell := VillageMap.cell_of(e.pos)
+	for side: Vector2i in [Vector2i(1, 0), Vector2i(2, 0)]:
+		map.blocked[cell + side] = true
+	var from: Vector2 = e.pos
+	_release(pid, 1.2)
+	check(e.flash > 0.0, "não acertou")
+	check(_mod("world")._fits(e.pos), "parou dentro da parede")
+	check(from.distance_to(e.pos) < 16.0, "atravessou")
+	_leave()
+
+
+## Comum com até 15% da vida e chefe com até 5% caem de vez, com a animação.
+func test_finisher() -> void:
+	var pid := _enter()
+	for try: Array in [["slime", 15000, true], ["slime", 15100, false], ["obelisco", 5000, true], ["obelisco", 5100, false]]:
+		_combat().enemies.clear()
+		var e := _foe(pid, try[0])
+		e.hp = try[1]
+		_combat().player(pid).grace = 0.0
+		_release(pid, 1.2)
+		_combat().tick(0.0)
+		var shows: Array = _combat().events.filter(func(f: Dictionary) -> bool: return f.type == "finish")
+		check_eq(e.state == _combat().State.DEFEATED, try[2], "%s com %d" % [try[0], try[1]])
+		check_eq(shows.size(), 1 if try[2] else 0, "animação de %s" % try[0])
+		if try[2] and not shows.is_empty():
+			check_eq(shows[0].boss, try[0] == "obelisco")
+			check(_combat().player(pid).grace >= float(shows[0].time) - 0.01, "o herói pode apanhar na animação")
+	_leave()
+
+
+## Sem o Flash Negro, pouca vida não derruba ninguém.
+func test_common_charge_does_not_finish() -> void:
+	var pid := _enter()
+	var e := _foe(pid)
+	e.hp = 15000
+	_release(pid, 2.0)
+	check(e.state != _combat().State.DEFEATED, "o golpe carregado comum deu o golpe final")
+	_leave()
+
+
+## A animação desenha as duas formas de criatura e some sozinha.
+func test_finisher_is_drawn_and_goes_away() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var parent := Node2D.new()
+	tree.root.add_child.call_deferred(parent)
+	await tree.process_frame
+	var view := CombatView.new()
+	view.bodies = parent
+	view.ground = Node2D.new()
+	parent.add_child(view.ground)
+	parent.add_child(view)
+	var pid := _enter()
+	for type: String in ["slime", "guardiao", "espadachim_da_bruma"]:
+		if not DataRegistry.has_def("enemies", type):
+			continue
+		var e := _foe(pid, type)
+		view._draw_enemy(e)
+		var show := FlashFinish.show_on(parent, view._nodes[e.id], {"pos": e.pos, "dir": Vector2.RIGHT, "boss": false, "time": 0.05}, false)
+		check(show._sheet != null and show._region.has_area(), type + " sem desenho")
+	await tree.create_timer(0.3).timeout
+	check(parent.get_children().all(func(n: Node) -> bool: return not n is FlashFinish), "a animação ficou na tela")
+	parent.queue_free()
+	await tree.process_frame
+	_leave()

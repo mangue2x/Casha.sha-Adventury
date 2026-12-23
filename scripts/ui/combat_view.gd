@@ -29,6 +29,7 @@ var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
 var _sounds := CombatSounds.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
+var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Flash Negro
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
 
 ## Pausa do golpe na tela, em segundos, por peso. A simulação nunca para.
@@ -245,6 +246,11 @@ func _draw_enemy(e: Dictionary) -> void:
 	var body: Node2D = _nodes[e.id]
 	var state: int = e.state
 	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0 and not EnemyProfiles.is_hidden(e)
+	if _cut.has(e.id):
+		if state == _combat.State.DEFEATED:
+			body.visible = false  # quem aparece é a animação do golpe final
+			return
+		_cut.erase(e.id)
 	var struck: float = _time - _struck.get(e.id, -1.0)
 	if _time < _stopped.get(e.id, 0.0):
 		if Settings.value("flashes"):
@@ -429,9 +435,15 @@ func _show_fact(fact: Dictionary) -> void:
 			_text("Esquivou!", fact.pos, Color("9ce6d1"))
 		"alert":
 			_text("!", fact.pos, Color("ffcb54"))
+		"finish":
+			if _nodes.has(fact.id):
+				_cut[fact.id] = true
+				_nodes[fact.id].visible = false
+				FlashFinish.show_on(self, _nodes[fact.id], fact, fact.boss and fact.player == GameSession.local_player_id)
 		"defeat":
 			_effect(load(EFFECTS % "fumaca"), fact.pos)
-			if fact.get("foe", "") == "guardiao":
+			var finished: bool = _combat.events.any(func(f: Dictionary) -> bool: return f.type == "finish" and f.pos == fact.pos)
+			if fact.get("foe", "") == "guardiao" and not finished:
 				GuardianArt.fall(self, fact.pos)
 		"level":
 			_effect(load(EFFECTS % "brilho_item"), fact.pos)
@@ -471,7 +483,9 @@ func _impact(fact: Dictionary) -> void:
 ## Raios pretos e vermelhos no ponto do impacto.
 func _black_flash(fact: Dictionary) -> void:
 	var at: Vector2 = fact.pos + Vector2(0, -8)
-	var label := _text("FLASH NEGRO!", fact.pos + Vector2(0, -26), BlackFlash.RED, 16)
+	var last: bool = fact.get("finish", false)
+	var label := _text("GOLPE FINAL!" if last else "FLASH NEGRO!", fact.pos + Vector2(0, -26), Color.WHITE if last else BlackFlash.RED, 16)
+	label.z_index = 7  # por cima do fundo escuro do golpe final
 	label.add_theme_color_override("font_outline_color", BlackFlash.BLACK)
 	label.add_theme_constant_override("outline_size", 4)
 	label.position.x = fact.pos.x - label.get_minimum_size().x / 2.0
