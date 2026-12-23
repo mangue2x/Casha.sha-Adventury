@@ -167,6 +167,7 @@ func _play_fundo_luta() -> void:
 	await _leave_by("arredores")
 	_open_spot()
 	await _fighting()
+	await _gamepad()
 	await _changing()
 	await _many_times()
 
@@ -208,6 +209,7 @@ func _walking() -> void:
 	await _hold_stick()
 	_check(v._stick.direction.x > 0.5, "o analógico não responde na vila")
 	await _photo("vila")
+	_check(not v._power.visible and v._action.visible, "o Poder ocupa a tela na vila")
 	await _background()
 	_is_released(v._stick, "andando")
 	_check(v._sent_dir == Vector2.ZERO, "o mundo continuou recebendo a direção")
@@ -368,6 +370,18 @@ func _choosing() -> void:
 			await _photo("morador")
 			return
 	_check(false, "nenhum morador ficou ao alcance")
+
+
+## O direcional do controle físico anda como o de toque.
+func _gamepad() -> void:
+	_open_spot()
+	for value: float in [1.0, 0.0]:
+		var push := InputEventJoypadMotion.new()
+		push.axis = JOY_AXIS_LEFT_X
+		push.axis_value = value
+		Input.parse_input_event(push)
+		await _frames(4)
+		_check((_scene()._sent_dir.x > 0.5) == (value > 0.5), "o controle físico não anda ou não para")
 
 
 func _many_times() -> void:

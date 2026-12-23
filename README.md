@@ -61,7 +61,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 
 | Ação | Celular | Teclado | Controle |
 |---|---|---|---|
-| Andar | Analógico à esquerda | WASD ou setas | |
+| Andar | Analógico à esquerda | WASD ou setas | Analógico esquerdo |
 | Correr | Analógico até o fim | Shift | |
 | Atacar (segurar repete) | Atacar | J ou botão esquerdo do mouse | Botão superior esquerdo |
 | Golpe carregado (segurar e soltar) | Carga | L | Apertar o analógico direito |

@@ -107,6 +107,7 @@ var _drawn_map: VillageMap
 var _view: CombatView
 var _marker: Sprite2D
 var _aim: TargetMark           # desenho sobre o que o botão de usar vai pegar
+var _peace := false            # na vila, longe do boneco de treino: some o que só serve para lutar
 var _aimed := ""               # porta ou morador escolhido no quadro anterior
 var _quick: TouchScreenButton  # usar no meio da briga, sem tirar o Atacar do lugar
 var _objects: Node2D
@@ -1304,6 +1305,7 @@ func _show_confirm(action: Callable) -> void:
 ## quem está batendo sem parar não pegar uma arma sem querer. Levantar um aliado
 ## caído vale mesmo no meio da briga. No teclado, as duas teclas seguem separadas.
 func _refresh_action(target: Dictionary, delta: float) -> void:
+	_peace = _world.map.area == "vila" and target.get("id", "") != "treino"
 	if _action.is_pressed():
 		_calm = 0.0 if _action.action == "attack" else _calm
 		return  # trocar a ação com o dedo no botão deixaria a antiga apertada
@@ -2710,7 +2712,8 @@ func _draw_hud() -> void:
 	_swap_sign.visible = slots[0] != slots[1]
 	_draw_wear(_combat.held(_pid))
 	var skill: Dictionary = _combat.skills.active(_pid)
-	_skill.visible = not skill.is_empty()
+	_skill.visible = not skill.is_empty() and not _peace
+	_power.visible = not _peace
 	if _skill.visible:
 		var skill_rest: float = p.get("skill_rest", 0.0)
 		_skill_icon.texture = WeaponArt.skill_icon(skill.id)
@@ -2750,7 +2753,7 @@ func _draw_hud() -> void:
 	(_power.get_child(0) as Label).text = "%ds" % ceili(rest) if rest > 0.0 else "Poder"
 	_power.self_modulate = Color("ffcb54") if active else (Color(0.4, 0.4, 0.45) if rest > 0.0 else Color.WHITE)
 	var spec: String = _combat.specs.equipped(_pid)[0]
-	_tech.visible = spec != "" and _combat.specs.level(_pid, spec) >= 2
+	_tech.visible = not _peace and spec != "" and _combat.specs.level(_pid, spec) >= 2
 	if _tech.visible:
 		var tech_rest: float = p.get("tech_rest", 0.0)
 		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(Specs.def(spec).technique.cost)
