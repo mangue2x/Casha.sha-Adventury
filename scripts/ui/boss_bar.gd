@@ -1,29 +1,58 @@
 class_name BossBar
 extends Control
 ## Módulo 09 — nome e vida do chefe ou subchefe da sala. Enquanto ele luta, a
-## barra ocupa o alto da tela no lugar do nome do jogador e do lugar, até a ilha
-## das bebidas: fica enorme sem cobrir mais nada da sala. A cor acompanha a vida
-## que resta: amarela, laranja e vermelha.
+## barra ocupa o alto da tela no lugar do nome do jogador e do lugar: uma caveira
+## de chifres, o nome em letra grande e a vida em blocos, tudo no mesmo tamanho de
+## pixel do resto do jogo. A cor acompanha a vida que resta: amarela, laranja e
+## vermelha. No último terço, os olhos da caveira acendem.
 
-const HEIGHT := 40.0      # nome e barra, acima dos corações
-const LIFE_TOP := 21.0
-const NAME_SIZE := 16     # nome que não cabe usa a letra pequena
+const FONT := preload("res://assets/ui/fonte_pixel.fnt")
+const PX := 2.0           # um pixel do desenho, como na letra grande
+const WIDTH := 250.0
+const HEIGHT := 38.0      # nome e barra, acima dos corações
+const LIFE := Rect2(20, 20, 0, 16)
+const TEXT_LEFT := 32.0
+const BLOCKS := 12        # a vida é dividida em blocos
 const BACK := Color("1a1024")
+const EMPTY := Color("3a1f3d")
 const LOST := Color("fff3d6")
+const BONE := Color("f4e7c9")
+const IRON := Color("8d7f9e")
+const IRON_DARK := Color("4b3f5c")
+const GOLD := Color("ffcb54")
+const GOLD_DARK := Color("a8541f")
 const YELLOW := Color("ffd23f")
 const ORANGE := Color("ff8a24")
 const RED := Color("e8283c")
+## Onde o nome se separa do título: "Renato — The Father", "Rita the Black".
+const CUTS := [" — ", ", ", " the ", " das "]
+## #: contorno, o: osso, s: sombra do osso, h: chifre, e: olho.
+const SKULL := [
+	"##.........##",
+	"#h#.......#h#",
+	"#hh#######hh#",
+	".#hhoooooh#h#",
+	"..#ooooooo##.",
+	".#ooooooooo#.",
+	".#oeeoooeeo#.",
+	".#oeeoooeeo#.",
+	".#sooo#ooos#.",
+	"..#sooooos#..",
+	"...#o#o#o#...",
+	"...#s#s#s#...",
+	"....#####....",
+]
 
-var _name: Label
+var title := ""
+var epithet := ""
 var _shown := 0.0   # a vida perdida escorre atrás da barra
 var _part := 0.0
 var _enemy := ""
+var _time := 0.0
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_name = MenuKit.text("", Rect2(0, 0, 0, 20), self, NAME_SIZE, Color.WHITE)
-	_name.autowrap_mode = TextServer.AUTOWRAP_OFF
 	hide()
 
 
@@ -43,11 +72,10 @@ static func tone(part: float) -> Color:
 	return YELLOW if part > 2.0 / 3.0 else (ORANGE if part > 1.0 / 3.0 else RED)
 
 
-## Do canto do jogador até a ilha das bebidas (`right`).
+## A partir do canto do jogador, sem passar da ilha das bebidas (`right`).
 func place(corner: Vector2, right: float) -> void:
 	position = corner
-	size = Vector2(maxf(0.0, right - corner.x), HEIGHT).floor()
-	_fit_name()
+	size = Vector2(clampf(right - corner.x, 0.0, WIDTH), HEIGHT).floor()
 	queue_redraw()
 
 
@@ -56,35 +84,101 @@ func refresh(e: Dictionary, delta: float) -> void:
 	if not visible:
 		_enemy = ""
 		return
+	_time += delta
 	_part = clampf(float(e.hp) / maxf(1.0, float(e.max_hp)), 0.0, 1.0)
 	if _enemy != e.id:
 		_enemy = e.id
 		_shown = _part
-		_name.text = e.def.name
-		_fit_name()
+		_split(e.def.name)
 	_shown = maxf(_part, _shown - delta * 0.4)
 	queue_redraw()
 
 
-func _fit_name() -> void:
-	_name.add_theme_font_size_override("font_size", NAME_SIZE)
-	if _name.get_minimum_size().x > size.x:
-		_name.add_theme_font_size_override("font_size", 8)
-	_name.size = Vector2(size.x, 20)
+func _split(full: String) -> void:
+	title = full
+	epithet = ""
+	for cut: String in CUTS:
+		if full.contains(cut):
+			title = full.get_slice(cut, 0)
+			epithet = (cut.strip_edges() + " " if cut in [" the ", " das "] else "") + full.get_slice(cut, 1)
+			break
+	title = title.to_upper()
+
+
+## Quanto o nome e o título ocupam, com o contorno.
+func text_width() -> float:
+	return TEXT_LEFT + _wide(title, 16) + (0.0 if epithet == "" else PX * 3.0 + _wide(epithet, 8)) + PX
+
+
+func _wide(text: String, font_size: int) -> float:
+	return FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 
 
 func _draw() -> void:
-	var frame := Rect2(0, LIFE_TOP, size.x, HEIGHT - LIFE_TOP)
-	var inside := frame.grow(-3.0)
-	draw_rect(frame, BACK)
-	draw_rect(Rect2(inside.position, Vector2(roundf(inside.size.x * _shown), inside.size.y)), LOST)
+	_draw_life()
+	_draw_skull()
+	# Nome dourado em relevo; o título vem pequeno, na mesma linha.
+	_write(title, Vector2(TEXT_LEFT, 15), 16, PX, Color("fff0b8"), GOLD_DARK)
+	if epithet != "":
+		_write(epithet, Vector2(TEXT_LEFT + _wide(title, 16) + PX * 3.0, 15), 8, 1.0, Color("ff9d8a"), BACK)
+
+
+func _write(text: String, at: Vector2, font_size: int, step: float, face: Color, edge: Color) -> void:
+	for x in [-step, 0.0, step]:
+		for y in [-step, 0.0, step, step * 2.0]:
+			draw_string(FONT, at + Vector2(x, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, BACK)
+	draw_string(FONT, at + Vector2(0, step), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, edge)
+	draw_string(FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, face)
+
+
+func _draw_life() -> void:
+	var frame := Rect2(LIFE.position, Vector2(size.x - LIFE.position.x - PX * 3.0, LIFE.size.y))
+	# Moldura de ferro com a ponta em lança.
+	_cut_rect(frame, BACK)
+	_cut_rect(frame.grow(-PX), IRON_DARK)
+	_box(frame.position + Vector2(PX, PX), Vector2(frame.size.x - PX * 2.0, PX), IRON)
+	for i in 3:
+		_box(Vector2(frame.end.x + PX * i, frame.position.y + PX * (i + 1)), Vector2(PX, frame.size.y - PX * 2.0 * (i + 1)), BACK if i == 2 else GOLD)
+	var inside := frame.grow(-PX * 2.0)
+	_box(inside.position, inside.size, EMPTY)
+	_box(inside.position, Vector2(_steps(inside.size.x * _shown), inside.size.y), LOST)
+	# O último pixel de vida continua à vista até o chefe cair.
+	var life := maxf(PX, _steps(inside.size.x * _part))
 	var color := tone(_part)
-	# O último fio de vida continua à vista até o chefe cair.
-	var life := Rect2(inside.position, Vector2(maxf(2.0, roundf(inside.size.x * _part)), inside.size.y))
-	draw_rect(life, color)
-	draw_rect(Rect2(life.position, Vector2(life.size.x, 3)), color.lightened(0.4))
-	draw_rect(Rect2(life.position + Vector2(0, life.size.y - 3), Vector2(life.size.x, 3)), color.darkened(0.25))
-	for third in [1, 2]:  # onde a cor muda
-		draw_rect(Rect2(inside.position + Vector2(roundf(inside.size.x * third / 3.0) - 1.0, 0), Vector2(2, inside.size.y)), Color(BACK, 0.55))
-	MapArt.outline(self, frame, BACK)
-	MapArt.outline(self, frame.grow(-1.0), Color("ffcb54"))
+	if _part <= 1.0 / 3.0 and fmod(_time, 0.6) < 0.3:
+		color = color.lightened(0.18)
+	_box(inside.position, Vector2(life, inside.size.y), color)
+	_box(inside.position, Vector2(life, PX), color.lightened(0.5))
+	_box(inside.position + Vector2(0, inside.size.y - PX), Vector2(life, PX), color.darkened(0.35))
+	for i in range(1, BLOCKS):
+		var x := _steps(inside.size.x * i / BLOCKS)
+		_box(inside.position + Vector2(x, 0), Vector2(PX, inside.size.y), Color(BACK, 0.45))
+	for third in [1, 2]:  # um rebite onde a cor muda
+		var x := inside.position.x + _steps(inside.size.x * third / 3.0)
+		_box(Vector2(x, frame.position.y), Vector2(PX, PX * 2.0), GOLD)
+		_box(Vector2(x, frame.end.y - PX * 2.0), Vector2(PX, PX * 2.0), GOLD)
+
+
+func _draw_skull() -> void:
+	var hot := _part <= 1.0 / 3.0
+	var inks := {"#": BACK, "o": BONE, "s": Color("b89a86"), "h": GOLD if hot else IRON,
+		"e": (RED if fmod(_time, 0.6) < 0.3 else ORANGE) if hot else BACK}
+	for y in SKULL.size():
+		for x in SKULL[y].length():
+			var ink: String = SKULL[y][x]
+			if ink != ".":
+				_box(Vector2(x, y) * PX + Vector2(0, 8), Vector2(PX, PX), inks[ink])
+
+
+## Retângulo sem os quatro cantos.
+func _cut_rect(r: Rect2, color: Color) -> void:
+	_box(r.position + Vector2(PX, 0), r.size - Vector2(PX * 2.0, 0), color)
+	_box(r.position + Vector2(0, PX), r.size - Vector2(0, PX * 2.0), color)
+
+
+func _box(at: Vector2, extent: Vector2, color: Color) -> void:
+	draw_rect(Rect2(at, extent), color)
+
+
+static func _steps(value: float) -> float:
+	return roundf(value / PX) * PX

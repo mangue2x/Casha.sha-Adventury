@@ -141,6 +141,9 @@ func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
 		_check(_scene().dialogue is DifficultySelection and _world.map.area == "arredores", "não pediu a dificuldade")
 		_scene().dialogue.select("chicletinho")
 		_scene().dialogue.confirm()
+	elif exit == "descer":
+		_check(_scene().dialogue != null and _world.map.floor_number > 0, "não abriu a escolha do caminho")
+		_scene()._travel("descer", "calma")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var stick := InputEventKey.new()

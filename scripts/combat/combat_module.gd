@@ -425,7 +425,7 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	var def := dungeon.definition()
 	if not def.is_empty():
 		types = _room_types(def, dungeon.floor_number)
-		level = int(def.get("level", 0)) + dungeon.floor_number + int(room.depth / 3.0)
+		level = int(def.get("level", 0)) + dungeon.floor_number + int(room.depth / 3.0) + PathChoice.levels(dungeon.path)
 		elite = types[rng.randi_range(0, types.size() - 1)]
 		elite_level = level + ELITE_LEVELS
 	match room.kind:

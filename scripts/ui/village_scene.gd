@@ -183,6 +183,7 @@ var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
 var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
+var _ballot_seen := ""  # votação de caminho já mostrada, com o estado
 var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
 var _synergies: Array = []  # avisos de sinergia esperando a vez
@@ -639,6 +640,7 @@ func _process(delta: float) -> void:
 		_start_tour()
 	_watch_trip()
 	_watch_proposal()
+	_watch_paths()
 	_watch_result()
 	_watch_synergies()
 	_watch_lessons()
@@ -757,7 +759,10 @@ func interact() -> void:
 			elif target.id == "arredores" and _expedition() != null:
 				_show_confirm(_travel.bind(target.id))
 			elif target.id in _world.map.exits:
-				_travel(target.id)
+				if target.id == "descer":
+					_choose_path()
+				else:
+					_travel(target.id)
 			else:
 				_talk_to(target.id)
 
@@ -1203,11 +1208,52 @@ func _hit_dummy(dummy: Sprite2D) -> void:
 		float(w.interval) / (1.0 + haste / 100.0)])
 
 
-func _travel(to: String) -> void:
+func _travel(to: String, path := "") -> void:
 	_close_dialogue()
-	GameSession.request("world.travel", {"to": to}, func(r: Dictionary) -> void:
+	GameSession.request("world.travel", {"to": to, "path": path}, func(r: Dictionary) -> void:
 		if r.get("error") == "ally_down":
 			toast("Levante seu aliado antes de descer."))
+
+
+## Na escada, cada um escolhe por onde o grupo segue.
+func _choose_path() -> void:
+	if _world.paths.voting():
+		return  # a votação já abriu a janela de cada um
+	_path_panel("Por onde vamos?", func(path: String) -> void: _travel("descer", path), "Ficar mais um pouco")
+
+
+func _path_panel(title: String, choose: Callable, stay: String) -> void:
+	var body := "O caminho muda as salas do próximo andar."
+	if _world.player_ids().size() > 1:
+		body += " Vale o mais votado, em até %d segundos." % int(PathChoice.VOTE_TIME)
+	var options: Array = DataRegistry.list_defs("floor_paths").map(func(d: Dictionary) -> Array:
+		return ["%s: %s" % [d.name, d.text], choose.bind(str(d.id))])
+	options.append([stay, _close_dialogue])
+	_open_panel(title, body, options)
+
+
+## Quando alguém escolhe na escada, a janela abre para quem falta votar.
+func _watch_paths() -> void:
+	var ballot: Dictionary = _world.paths.ballot
+	var now := "%s %s" % [ballot.get("id", 0), ballot.get("state", "")]
+	if now == _ballot_seen:
+		return
+	var asked: bool = _world.paths.voting() and not ballot.votes.has(_pid)
+	if asked and _is_busy():
+		return  # espera a janela aberta fechar
+	var was_open := _ballot_seen.ends_with("aberta")
+	_ballot_seen = now
+	if asked:
+		var who: Dictionary = ModuleRegistry.get_module("character").sheet(ballot.by)
+		var number: int = ballot.id
+		_path_panel("%s quer descer" % who.identity.name, func(path: String) -> void:
+			_close_dialogue()
+			GameSession.request("world.path", {"id": number, "path": path}), "Tanto faz")
+	elif ballot.get("state", "") == "aberta":
+		toast("Esperando o voto\ndo grupo.")
+	elif ballot.get("state", "") == "desfeita" and was_open:
+		_close_dialogue()
+		toast("A descida ficou\npara depois.")
 
 
 ## Todo acesso temático passa por aqui, só com o id da expedição. O grupo vai até

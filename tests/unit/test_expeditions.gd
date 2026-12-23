@@ -291,6 +291,8 @@ func test_scene_shows_the_expedition() -> void:
 	check_eq(scene._portals.size(), 2, "a escada não apareceu")
 	_put(pid, _map().exits.descer)
 	scene.interact()
+	check(scene.dialogue != null and _map().floor_number == 1, "a escada não perguntou o caminho")
+	scene._travel("descer", "calma")
 	scene._process(0.016)
 	check_eq(_map().floor_number, 2)
 	_put(pid, _map().exits.arredores)
@@ -525,7 +527,7 @@ func test_boss_bar_names_every_boss() -> void:
 	for def in DataRegistry.list_defs("enemies").filter(func(d: Dictionary) -> bool: return d.behavior == "chefe"):
 		bar.refresh({"id": def.id, "def": def, "hp": 50.0, "max_hp": 100.0}, 0.1)
 		check(bar.visible, def.id)
-		check(bar._name.get_minimum_size().x <= bar.size.x, "nome fora da barra: " + def.id)
+		check(bar.text_width() <= bar.size.x, "nome fora da barra: %s, %d" % [def.id, bar.text_width()])
 	bar.free()
 
 
@@ -561,7 +563,7 @@ func test_boss_bar_keeps_the_rest_of_the_screen_free() -> void:
 	check(scene._boss_bar.visible and not scene._info.visible, "sem barra na luta")
 	var view: Vector2 = scene.get_viewport_rect().size
 	var bar := Rect2(scene._boss_bar.position, scene._boss_bar.size)
-	check(bar.size.x > view.x * 0.5, "barra pequena: %s" % bar)
+	check(bar.size.x > view.x * 0.25 and bar.size.x < view.x * 0.42, "tamanho da barra: %s" % bar)
 	check(bar.end.x < scene._drinks_pad.position.x + scene._drinks.position.x, "barra nas bebidas")
 	check(bar.end.y <= scene._hearts.position.y - HeartsBar.PIXEL, "barra nos corações")
 	scene.free()

@@ -49,6 +49,7 @@ var rooms: Array[Dictionary] = []
 ## Id em expeditions.json. Vazio na masmorra de um andar da campanha.
 var expedition := ""
 var floor_number := 1
+var path := ""  # caminho escolhido na escada (floor_paths.json), vazio no primeiro andar
 var party := 1  # tamanho do grupo quando o andar abriu: as salas de luta crescem com ele
 var crates := {}  # Vector2i -> golpes que a caixa ainda aguenta
 
@@ -68,7 +69,7 @@ static func generate(region: String, world_seed: int, players := 1) -> VillageMa
 
 
 ## Um andar de uma expedição. Não depende da região em que o grupo está.
-static func generate_floor(region: String, id: String, number: int, floor_seed: int, players := 1) -> DungeonMap:
+static func generate_floor(region: String, id: String, number: int, floor_seed: int, players := 1, path := "") -> DungeonMap:
 	var m := DungeonMap.new()
 	m.party = DungeonScaling.size_of(players)
 	m.region_id = region
@@ -76,6 +77,7 @@ static func generate_floor(region: String, id: String, number: int, floor_seed: 
 	m.npcs = {}
 	m.expedition = id
 	m.floor_number = number
+	m.path = path
 	if m.definition().get("arena", false):
 		m._build_arena()
 		return m
@@ -240,6 +242,7 @@ func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
 	var kinds: Array = plan.rooms.duplicate()
 	if not plan.extra.is_empty():
 		kinds.push_front(plan.extra[rng.randi_range(0, plan.extra.size() - 1)])
+	kinds = PathChoice.apply(kinds, path)
 	var ready: bool = plan.last == "chefe"
 	var last := _layout(rng, kinds.size() + (3 if ready else 2))
 	if last < 0:

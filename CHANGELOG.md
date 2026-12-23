@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.258.0 — Escolha de caminhos e barra do chefe nova
+
+- Na escada, vocês escolhem como será o andar seguinte:
+  - Trilha calma: uma sala de descanso a mais e um tesouro a menos.
+  - Rastro de moedas: um tesouro no lugar de uma luta, e criaturas um nível acima.
+  - Toca braba: uma elite no lugar de uma luta, com o elixir que toda elite dá.
+- Sozinho, escolher já desce. Em grupo, a janela abre para todos e vale o caminho mais votado. No empate, vale o voto do anfitrião.
+- A votação dura até 20 segundos. Quem não responde ou sai do jogo não segura o grupo, e ninguém desce com um aliado caído.
+- Tudo se ajusta em `data/floor_paths.json`.
+- A barra de vida do chefe foi refeita, menor e toda em pixel: caveira de chifres, nome em letra dourada, título ao lado e vida em blocos com moldura de ferro. No último terço da vida, os olhos da caveira acendem e a barra pisca.
+- `PROTOCOL_VERSION` 99: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_paths.gd`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.257.0 — Voltar para a partida, "Estou preso" e o analógico do seu jeito
 
 - Se a conexão da dupla cair, aparece "Conexão com a partida interrompida.", com Tentar reconectar e Voltar ao menu. Quem volta entra com o mesmo personagem, e o anfitrião manda o mundo inteiro outra vez. Se a tentativa falhar, dá para tentar de novo.

@@ -49,6 +49,8 @@ var _held := false             # cliente: o anfitrião ainda espera alguém
 var _waited := 0.0
 ## Dificuldade em curso, combinação em grupo e recordes.
 var difficulty := DifficultyManager.new(self)
+## Escolha do caminho na escada.
+var paths := PathChoice.new(self)
 
 
 func _init() -> void:
@@ -65,6 +67,7 @@ func setup() -> void:
 	GameSession.register_handler("world.dodge", _on_dodge)
 	GameSession.register_handler("world.unstick", _on_unstick)
 	GameSession.register_handler("world.travel", _on_travel)
+	GameSession.register_handler("world.path", _on_path)
 	GameSession.register_handler("world.expedition", _on_expedition)
 	GameSession.register_handler("world.access", _on_access)
 	GameSession.register_handler("world.ready", _on_ready_answer)
@@ -139,14 +142,20 @@ func open_expedition(id: String, mode: String) -> void:
 		start_expedition(id, randi(), mode)
 
 
-func _open_floor(id: String, number: int) -> void:
+func _open_floor(id: String, number: int, path := "") -> void:
 	store_locations()
 	if number > 1:
 		rooms_before = trip().get("rooms", 0)
 	map_seed = floor_seed(expedition_seed, number)
-	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed, _party())
+	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed, _party(), path)
 	explored = 0  # cada andar começa por explorar
 	_arrive()
+
+
+## Desce a escada pelo caminho que o grupo escolheu. Só o host chama.
+func descend(path: String) -> void:
+	var dungeon := map as DungeonMap
+	_open_floor(dungeon.expedition, dungeon.floor_number + 1, path)
 
 
 ## Tamanho do grupo para as salas. Sem dificuldade, a masmorra é sempre a do solo.
@@ -275,6 +284,7 @@ func leave() -> void:
 	interrupted = {}
 	difficulty.choose("")
 	difficulty.proposal = {}
+	paths.ballot = {}
 
 
 ## Estado do jogador no mundo. A interface só lê.
@@ -355,6 +365,7 @@ func tick(delta: float) -> void:
 			_move(a, a.dir * speed * a.speed_factor * a.boost * walk)
 	_explore()
 	difficulty.tick(dt)
+	paths.tick(dt)
 
 
 # --- Descobertas
@@ -634,10 +645,26 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 		# Quem caiu precisa ser levantado antes: ninguém desce carregado.
 		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen):
 			return Intent.fail("ally_down")
-		_open_floor((map as DungeonMap).expedition, (map as DungeonMap).floor_number + 1)
+		var path: Variant = intent.payload.get("path", "")
+		if not PathChoice.is_valid(path):
+			return Intent.fail("bad_path")
+		paths.vote(intent.player_id, path)
 	else:
 		travel_to(EXIT_AREAS.get(to, to))
 	return Intent.ok({"area": map.area})
+
+
+## Voto de quem não está na escada. Só vale com a votação aberta.
+func _on_path(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if not paths.voting() or intent.payload.get("id") is not int or intent.payload.id != paths.ballot.id:
+		return Intent.fail("no_vote")
+	var path: Variant = intent.payload.get("path")
+	if not PathChoice.is_valid(path):
+		return Intent.fail("bad_path")
+	paths.vote(intent.player_id, path)
+	return Intent.ok()
 
 
 ## Expedições da entrada desta região. As sem o campo region são da Vila Inicial.
@@ -745,6 +772,7 @@ func net_area() -> Dictionary:
 		for room in dungeon.rooms:
 			rooms.append([room.closed, room.cleared, room.found])
 	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
+		"path": dungeon.path if dungeon != null else "",
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"crates": dungeon.crates.duplicate() if dungeon != null else {},
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
@@ -758,6 +786,7 @@ func apply_area(data: Dictionary) -> bool:
 		interrupted = {}
 		difficulty.choose("")
 		difficulty.proposal = {}
+		paths.ballot = {}
 		_actors.clear()
 		_loading.clear()
 		_held = false
@@ -766,7 +795,7 @@ func apply_area(data: Dictionary) -> bool:
 	if fresh:
 		map_seed = data.seed
 		map = _generate(data.region, data.area, map_seed, data.party) if data.expedition == "" \
-			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed, data.party)
+			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed, data.party, data.path)
 		_actors.clear()
 		_held = true  # até o anfitrião dizer que todos chegaram
 	map.features = data.features
