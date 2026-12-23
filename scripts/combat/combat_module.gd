@@ -832,12 +832,15 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 		stun = maxf(stun, float(w.stun_s))
 		notice(e.pos, w.stun_text)
 	stun = maxf(stun, perks.freeze(pid))
+	var flash: bool = w.get("flash", false)
+	var from: Vector2 = e.pos
+	var finish := flash and WeaponMoves.can_finish(e)
 	strike(e, pid, {"raw": raw, "crit": crit, "element": _weapon_element(pid, w),
 		"push": dir * float(w.knockback) * (1.0 + _character().trait_of(pid, "push_pct") / 100.0),
 		"stun": stun, "category": w.category, "instance": w.get("instance_id", ""),
-		"weight": int(w.get("weight", 0)), "arm": w.id, "flash": w.get("flash", false)})
-	if w.get("flash", false):
-		moves.flash_hit(pid, p, e)
+		"weight": int(w.get("weight", 0)), "arm": w.id, "flash": flash, "finish": finish})
+	if flash:
+		moves.flash_hit(pid, p, e, from, dir, finish)
 	skills.on_hit(pid, w, e)
 	perks.landed(pid, e, crit, raw)
 	if e.state == State.DEFEATED and not p.down:
@@ -885,6 +888,8 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	if e.flash > 0.0:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
+	if hit.get("finish", false):
+		amount = maxi(amount, int(e.hp))  # golpe final do Flash Negro
 	_apply_enemy_hit(e, pid, hit, amount)
 
 
@@ -906,7 +911,7 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	push(e, pid, hit.push)
 	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element,
 		"burn": hit.get("burn", false) or hit.get("wound", false), "weight": hit.get("weight", 0), "by": pid, "dir": hit.push.normalized(),
-		"arm": hit.get("arm", ""), "flash": hit.get("flash", false), "surface": e.def.get("surface", ""), "last": e.hp == 0 and e.def.behavior == "chefe" and e.fades <= 0.0})
+		"arm": hit.get("arm", ""), "flash": hit.get("flash", false), "finish": hit.get("finish", false), "surface": e.def.get("surface", ""), "last": e.hp == 0 and e.def.behavior == "chefe" and e.fades <= 0.0})
 	EventBus.entity_damaged.emit(e.id, amount, element)
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)

@@ -261,6 +261,16 @@ func test_stacked_enemies_move_apart() -> void:
 	_leave()
 
 
+## Canto livre da sala mais longe de um ponto.
+func _far_corner(room: Dictionary, from: Vector2) -> Vector2i:
+	var last: Vector2i = room.rect.size - Vector2i(2, 2)
+	var corners: Array = [Vector2i(1, 1), Vector2i(last.x, 1), Vector2i(1, last.y), last].map(func(c: Vector2i) -> Vector2i: return room.rect.position + c)
+	corners = corners.filter(func(c: Vector2i) -> bool: return _mod("world").map.is_free(c))
+	corners.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return VillageMap.center_of(a).distance_to(from) > VillageMap.center_of(b).distance_to(from))
+	return corners[0]
+
+
 func test_boss_attacks_and_gets_angry() -> void:
 	var pid := _enter()
 	_mod("world").travel_to("masmorra")
@@ -278,7 +288,8 @@ func test_boss_attacks_and_gets_angry() -> void:
 		_mod("combat").player(pid).hp = 1.0e6
 		if boss.state == _mod("combat").State.ATTACK:
 			attacks[boss.attack] = true
-			_put(pid, VillageMap.cell_of(boss.pos) if attacks.size() == 1 and boss.attack == "tiros" else room.rect.position + Vector2i(1, 1))
+			# De perto ele dá a pancada; no canto mais longe, atira.
+			_put(pid, VillageMap.cell_of(boss.pos) if attacks.has("tiros") else _far_corner(room, boss.pos))
 	check_eq(attacks.size(), 2, "ataques vistos: %s" % [attacks])
 	check(not boss.raged, "zangou com a vida cheia")
 	boss.hp = int(boss.max_hp / 3.0)

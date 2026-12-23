@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.243.0 — O golpe final
+
+- O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.
+- Golpe final: o Flash Negro em um inimigo comum com até 15% da vida, ou em um chefe ou subchefe com até 5%, derrota de vez. A criatura vira uma silhueta preta, é cortada ao meio e some entre os raios.
+- A animação dura 0,7 segundo nos comuns e 1,2 nos chefes. Só quem bateu fica sem levar dano enquanto ela passa, e ninguém fica parado. O fundo escurece só na tela de quem derrotou o chefe.
+- Os números ficam em `data/balance.json`, na entrada `golpes` (`flash_push` e `flash_finish_*`).
+- `PROTOCOL_VERSION` 93: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_black_flash.gd`, e `tests/captura_flash.tscn` com `--caso=comum` ou `--caso=chefe`. O teste dos dois ataques do chefe não depende mais da sorte.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.242.0 — A barra do chefe
 
 - Na luta contra chefe ou subchefe, a vida dele aparece numa barra enorme no alto da tela, com o nome em letra grande. Ela vai do canto esquerdo até a ilha das bebidas: num celular comprido, três vezes mais larga que a anterior.

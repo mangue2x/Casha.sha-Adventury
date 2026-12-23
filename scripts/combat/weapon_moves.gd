@@ -180,9 +180,20 @@ func move_body(pid: String, target: Dictionary, step: Dictionary, dir: Vector2) 
 # --- Flash Negro
 
 
+## Com tão pouca vida, o Flash Negro derrota de vez.
+static func can_finish(e: Dictionary) -> bool:
+	var pct := float(rules().flash_finish_boss_pct if _is_boss(e) else rules().flash_finish_pct)
+	return e.hp > 0 and e.hp * 100.0 <= e.max_hp * pct
+
+
+static func _is_boss(e: Dictionary) -> bool:
+	return e.def.behavior == "chefe" and e.fades <= 0.0
+
+
 ## O golpe acertou esta criatura: defesa menor, passo lento e nenhum ataque por um
-## tempo. Quem bateu recupera Alcoolismo e as esperas, uma vez por golpe.
-func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
+## tempo, e ela voa para trás a partir de `from`. Quem bateu recupera Alcoolismo e
+## as esperas, uma vez por golpe.
+func flash_hit(pid: String, p: Dictionary, e: Dictionary, from: Vector2, dir: Vector2, finish: bool) -> void:
 	if p.flash_due:
 		p.flash_due = false
 		_combat.gain_alcoholism(pid, p.max_alcoholism * float(rules().flash_alcoholism_pct) / 100.0)
@@ -192,6 +203,11 @@ func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
 		_combat.held(pid).erase("rest")
 		_combat.domain.end_rest(pid)
 	if e.state == _combat.State.DEFEATED:
+		if finish:
+			var boss := _is_boss(e)
+			var show := float(rules().flash_finish_boss_s if boss else rules().flash_finish_s)
+			p.grace = maxf(p.grace, show)  # ninguém apanha olhando a própria animação
+			_combat.events.append({"type": "finish", "id": e.id, "pos": e.pos, "player": pid, "dir": dir, "boss": boss, "time": show})
 		return
 	var time := float(rules().flash_time_s)
 	e.flash = time
@@ -200,6 +216,11 @@ func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
 	if e.state in [_combat.State.PREPARE, _combat.State.ATTACK, _combat.State.BLOCK]:
 		_combat.brain.coordinator.release(e)
 		_combat._set_state(e, _combat.State.CHASE)
+	# Um quadrado para trás, até para chefes; `slide` para na parede, na caixa e na água.
+	# Uma arma que já empurra mais do que isso continua empurrando mais.
+	var goal: Vector2 = _world().slide(from, dir * float(rules().flash_push))
+	if from.distance_to(goal) > from.distance_to(e.pos):
+		e.pos = goal
 
 
 # --- Esquiva perfeita
