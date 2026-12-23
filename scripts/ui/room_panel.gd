@@ -104,7 +104,7 @@ func refresh() -> void:
 	_page.add_child(_stage)
 	for d: Dictionary in room.get("decor", []):
 		_furnish(d)
-	for item: Dictionary in _scenery.pieces(place_id):
+	for item: Dictionary in _scenery.pieces(place_id, _pid):
 		_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
 	if room.music:
 		_show_decor()
@@ -164,6 +164,15 @@ func _piece(item: Dictionary) -> Node2D:
 		return who
 	if item.kind == "fregues":
 		return _patron(item)
+	if item.kind == "conversa":  # desenhado como freguês, mas fica no lugar
+		var still := AnimatedSprite2D.new()
+		still.sprite_frames = Patrons.frames(item.npc)
+		still.offset = Patrons.OFFSET
+		still.position = at
+		still.flip_h = item.get("flip", false)
+		_stage.add_child(still)
+		still.play(item.anim)
+		return still
 	if not item.has("art"):  # já está desenhada no fundo
 		var mark := Node2D.new()
 		mark.position = at
@@ -463,8 +472,8 @@ func use(piece: Dictionary) -> void:
 			leave()
 		"porta":
 			go(item.to, item.arrive)
-		"fregues":
-			_talk(item.npc)
+		"fregues", "conversa":
+			_talk(piece)
 		"cama":
 			if _scenery.guests(_pid, place_id).any(func(pid: String) -> bool: return _scenery.inside[pid].lying):
 				say("Já tem gente nesta cama.")
@@ -518,13 +527,13 @@ func _draw_balloon() -> void:
 			_balloon.position.y = maxf(_balloon.position.y, 2.0)
 
 
-func _talk(npc: String) -> void:
+func _talk(piece: Dictionary) -> void:
 	_share_wait = 0.0
 	_share(0.0)  # o host confere a distância
-	GameSession.request("quests.talk", {"npc": npc}, func(r: Dictionary) -> void:
+	GameSession.request("quests.talk", {"npc": piece.item.npc}, func(r: Dictionary) -> void:
 		if is_inside_tree() and r.ok and child == null:
 			_told = 0.0
-			_open(TalkPanel.create(r.changes), true, maxf(0.0, CORNER.y + _patrons.place_of(npc).y * ZOOM - TALK_BASE)))
+			_open(TalkPanel.create(r.changes), true, maxf(0.0, CORNER.y + _at(piece).y * ZOOM - TALK_BASE)))
 
 
 ## Gaveta autorizada: a primeira vez pode ter alguma coisa.

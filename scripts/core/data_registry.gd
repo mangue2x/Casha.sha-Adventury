@@ -51,6 +51,7 @@ const REQUIRED_FIELDS := {
 	"seals": ["number", "frame", "name", "file", "collection", "rarity", "price", "sellers", "family", "primary", "secondary", "catalyst", "look_of"],
 	"combos": ["name", "elements", "text", "mods", "burst", "heal_pct", "visual"],
 	"catalysts": ["name", "text", "power", "duration", "cooldown"],
+	"rumors": ["name", "topic", "npc", "text", "hint", "check", "truth", "result"],
 	"quests": ["name", "type", "giver", "steps", "rewards", "memory"],
 	"npcs": ["name", "race", "appearance", "start", "return", "nodes"],
 	"places": ["name", "kind", "cell", "size", "solid", "door", "art", "text"],

@@ -180,7 +180,7 @@ func test_talking_to_a_patron() -> void:
 	check(_send(pid, "quests.leave").ok, "não saiu da conversa")
 	check_eq(_mod("quests").mood_with("seu_ednaldo"), "", "ficou preso na conversa")
 	view = _send(pid, "quests.talk", {"npc": "seu_ednaldo"})
-	check(str(view.changes.text).contains("Tonho"), "não lembrou de quem já conversou")
+	check(str(view.changes.text).contains("Eu perdi a fotografia"), "não pediu ajuda a quem já conhece")
 	_finish()
 
 
@@ -189,19 +189,25 @@ func test_every_dialogue_is_reachable() -> void:
 	for def in DataRegistry.list_defs("patrons"):
 		var npc := DataRegistry.get_def("npcs", def.id)
 		var seen := {}
-		var queue: Array = [npc.start, npc["return"]]
+		var queue: Array = [npc.start, npc["return"]] + npc.get("after", {}).values()
+		queue.append_array(npc.nodes.keys().filter(func(n: String) -> bool: return n.begins_with("missao_")))
+		for quest: String in npc.get("after", {}):
+			queue.append_array(DataRegistry.get_def("quests", quest).get("memories", {}).keys() \
+				.map(func(e: String) -> String: return "%s_%s" % [npc.after[quest], e]).filter(func(n: String) -> bool: return npc.nodes.has(n)))
 		var ends := false
 		while not queue.is_empty():
 			var node_id: String = queue.pop_back()
 			if seen.has(node_id):
 				continue
 			seen[node_id] = true
-			check(npc.nodes[node_id].options.size() <= 3, "%s/%s com respostas demais" % [npc.id, node_id])
+			check(npc.nodes[node_id].options.size() <= 4, "%s/%s com respostas demais" % [npc.id, node_id])
 			check(str(npc.nodes[node_id].text).length() <= 170, "%s/%s comprido demais" % [npc.id, node_id])
 			for o: Dictionary in npc.nodes[node_id].options:
 				ends = ends or o.goto == ""
 				if o.goto != "":
 					queue.append(o.goto)
+				if o.has("else"):
+					queue.append(o["else"])
 		check(ends, "%s sem despedida" % npc.id)
 		check_eq(seen.size(), npc.nodes.size(), "%s tem fala que ninguém ouve" % npc.id)
 

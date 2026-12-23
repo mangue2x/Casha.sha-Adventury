@@ -82,6 +82,8 @@ func is_ready(player_id: String, spot: Dictionary) -> bool:
 	match spot.kind:
 		"segredo":
 			return not found(player_id, spot.id)
+		"pista":  # só quem procura vê: uma missão ou um rumor por conferir
+			return _quests().wants(player_id, spot.id) != "" or _rumors().is_waiting(player_id, spot.id)
 		"fruta":
 			return not picked.has(spot.id)
 		"banco", "rede":
@@ -158,6 +160,9 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			_character().sheet(pid).get_or_add("secrets", []).append(spot.id)
 			_character().add_coins(pid, int(spot.coins))
 			changes.coins = int(spot.coins)
+		"pista":
+			_quests().learn(pid, spot.id)
+	_rumors().check(pid, "ponto", spot.id)
 	return Intent.ok(changes)
 
 
@@ -190,7 +195,7 @@ func _on_room(intent: Dictionary) -> Dictionary:
 ## O jogador está num cômodo, ao lado desta pessoa?
 func beside(player_id: String, npc: String) -> bool:
 	var here: Dictionary = inside.get(player_id, {})
-	return not here.is_empty() and pieces(here.room).any(func(i: Dictionary) -> bool:
+	return not here.is_empty() and pieces(here.room, player_id).any(func(i: Dictionary) -> bool:
 		if i.get("npc", "") != npc:
 			return false
 		var at: Vector2 = ModuleRegistry.get_module("patrons").place_of(npc) if i.kind == "fregues" else Vector2(i.at[0], i.at[1])
@@ -202,10 +207,13 @@ static func place_of(room: String) -> String:
 	return str(DataRegistry.get_def("rooms", room).get("place", room))
 
 
-## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila").
-func pieces(room: String) -> Array:
+## Peças do cômodo neste mapa. `only` limita a peça às vilas natais ("vila") e
+## `quest`, a quem já aceitou a missão.
+func pieces(room: String, player_id := "") -> Array:
 	var map: VillageMap = _world().map
 	return DataRegistry.get_def("rooms", room).get("items", []).filter(func(i: Dictionary) -> bool:
+		if i.has("quest") and not (_character().has_character(player_id) and _quests().has_started(player_id, i.quest)):
+			return false
 		return not i.has("only") or (map != null and map.area == i.only and not IslandMap.exists(map.region_id)))
 
 
@@ -298,6 +306,14 @@ func _world() -> GameModule:
 
 func _alchemy() -> GameModule:
 	return ModuleRegistry.get_module("alchemy")
+
+
+func _quests() -> GameModule:
+	return ModuleRegistry.get_module("quests")
+
+
+func _rumors() -> GameModule:
+	return ModuleRegistry.get_module("rumors")
 
 
 func _combat() -> GameModule:

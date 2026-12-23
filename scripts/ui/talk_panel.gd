@@ -34,7 +34,7 @@ func refresh() -> void:
 	var rows := roundf(FONT.get_multiline_string_size(_view.text, HORIZONTAL_ALIGNMENT_LEFT, WIDE, 16).y / FONT.get_height(16))
 	var tall := maxf(124.0, 24.0 + LINE * maxf(rows, 2.0) + 28.0 * options.size() + 16.0)
 	var frame := PanelContainer.new()
-	frame.add_theme_stylebox_override("panel", SpeechBox.STYLE)
+	frame.add_theme_stylebox_override("panel", SpeechBox.style)
 	frame.position = Vector2(16, SCREEN.y - 6.0 - tall)
 	frame.size = Vector2(608, tall)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE

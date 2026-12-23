@@ -160,6 +160,7 @@
       "door": 2,
       "art": "",
       "text": "Uma placa com um aratu vermelho entre dois B. Lá dentro, rótulos lacrados até o teto."
-    }
+    },
+    {"id": "gruta_espelho", "name": "Fenda na pedra", "kind": "gruta", "cell": [5, 3], "size": [2, 3], "solid": [0, 1, 2, 2], "door": 0, "art": "fenda", "region": "igarasselva", "area": "arredores", "text": "Uma fenda na pedra, na largura de uma pessoa de lado. Lá dentro alguma coisa brilha."}
   ]
 }

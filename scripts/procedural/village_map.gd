@@ -170,14 +170,14 @@ func _path(from: Vector2i, to: Vector2i) -> void:
 
 ## Estabelecimentos de uma região. Os sem o campo region são da Vila Inicial, que
 ## é igual nas três regiões natais.
-static func places_of(region: String) -> Array:
+static func places_of(region: String, area := "vila") -> Array:
 	var own := region if IslandMap.exists(region) else ""
-	return DataRegistry.list_defs("places").filter(func(p: Dictionary) -> bool: return p.get("region", "") == own)
+	return DataRegistry.list_defs("places").filter(func(p: Dictionary) -> bool: return p.get("region", "") == own and p.get("area", "vila") == area)
 
 
 ## Constrói o que está em data/places.json e guarda a célula em frente a cada porta.
 func _place_buildings() -> void:
-	for place: Dictionary in places_of(region_id):
+	for place: Dictionary in places_of(region_id, area):
 		var corner := to_cell(place.cell)
 		var extent := to_cell(place.size)
 		var solid := Rect2i(int(place.solid[0]), int(place.solid[1]), int(place.solid[2]), int(place.solid[3]))

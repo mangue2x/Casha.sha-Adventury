@@ -1,12 +1,15 @@
 extends SceneTree
 ## Godot --headless --path . --script tools/sprites/salao_bora.gd
 ## Desenha o salão do Bora Bora da Vila Inicial: o fundo, os móveis, os balões
-## de pensamento e os sete frequentadores, cada um com 16 animações.
+## de pensamento e os sete frequentadores, cada um com 16 animações. E o que as
+## histórias deles pedem: a Gruta do Espelho, o outro Jailson, a moldura Fiscal de
+## Gaia e o Fragmento Dimensional.
 ##
 ## Folha de frequentador: quadros de 32x32, uma linha por animação de ANIMS, na
 ## ordem, voltada para a direita. Os pés ficam na linha 29.
 
 const OUT := "res://assets/bora_bora/salao/"
+const CAVE := "res://assets/interiores/gruta/"
 const INK := Color("1b1424")
 const WOOD := Color("8f6243")
 const WOOD_D := Color("5f3f2c")
@@ -24,6 +27,7 @@ const CAST := {
 	"dona_creuza": {"skin": "b9794f", "hair": "b8b0bd", "top": "d85a8a", "legs": "d85a8a", "feet": "6a3a4a", "look": "creuza"},
 	"valdir": {"skin": "e0ab7c", "hair": "6a3b22", "top": "f0ead8", "legs": "7a2f45", "feet": "2a1c26", "look": "valdir"},
 	"betinho": {"skin": "dca67a", "hair": "f0ece4", "top": "5a8a5a", "legs": "7d705c", "feet": "4a3528", "look": "betinho"},
+	"outro_jailson": {"skin": "7f9fc4", "hair": "e8f4ff", "top": "7a4ac0", "legs": "2c2238", "feet": "70f7d6", "look": "jailson"},
 	"gilvan": {"skin": "8a5434", "hair": "1f1620", "top": "f0b83c", "legs": "3f5a86", "feet": "c98a5a", "look": "gilvan"},
 }
 
@@ -46,6 +50,12 @@ func _init() -> void:
 	_save("pensamentos", _thoughts())
 	for id: String in CAST:
 		_save(id, _patron(CAST[id]))
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CAVE))
+	_cave().save_png(CAVE + "fundo.png")
+	_crystal().save_png(CAVE + "cristal.png")
+	_crack().save_png("res://assets/vila/fenda.png")
+	_horns_frame().save_png("res://assets/ui/molduras/gaia.png")
+	_shard().save_png("res://assets/materials/fragmento_dimensional.png")
 	quit()
 
 
@@ -712,3 +722,114 @@ func _props(p: Dictionary, down: int) -> void:
 		"suspiro":
 			_r(24, 13 + down, 3, 2, Color(1, 1, 1, 0.75))
 			_r(27, 11 + down, 2, 2, Color(1, 1, 1, 0.5))
+
+
+# --- A Gruta do Espelho e os prêmios
+
+
+func _cave() -> Image:
+	var im := _new(304, 140)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 404
+	_r(0, 0, 304, 140, Color("2a2140"))
+	for i in 420:  # pedra da parede
+		_r(rng.randi_range(0, 300), rng.randi_range(0, 66), rng.randi_range(3, 9), rng.randi_range(1, 3), [Color("332a4e"), Color("231b36"), Color("3d3260")][rng.randi_range(0, 2)])
+	for x in range(0, 304, 7):  # estalactites
+		var tall := rng.randi_range(3, 17)
+		for y in tall:
+			_r(x + y / 5, y, maxi(1, 6 - y / 3), 1, Color("1b1424") if y > tall - 3 else Color("231b36"))
+	_r(0, 68, 304, 72, Color("4a3d66"))  # chão
+	for i in 260:
+		_r(rng.randi_range(0, 298), rng.randi_range(70, 138), rng.randi_range(2, 8), 1, [Color("54467a"), Color("403458"), Color("5e5088")][rng.randi_range(0, 2)])
+	for x in range(0, 304, 4):
+		_r(x, 66 + (x / 4) % 3, 4, 3, Color("1b1424"))
+	for y in 72:  # luz da trilha entrando pela fenda
+		_r(8 + y / 6, 68 + y, 22, 1, Color("6a5c86"))
+	_r(8, 22, 22, 46, INK)
+	_r(11, 26, 16, 42, Color("9fd0a8"))
+	_r(11, 26, 5, 42, Color("cfeac0"))
+	# O espelho do Mago: moldura de pedra com zeros e uns, vidro que ondula.
+	_r(122, 6, 60, 62, INK)
+	_r(124, 8, 56, 60, Color("7a5cc0"))
+	_r(127, 11, 50, 57, Color("3a2c5e"))
+	_r(130, 14, 44, 54, Color("70c8e0"))
+	for y in range(14, 68):
+		var wave := int(3.0 * sin(y * 0.35))
+		_r(136 + wave, y, 12, 1, Color("a8ecf4"))
+		_r(158 + wave, y, 3, 1, Color("d8fbff"))
+	for i in 9:  # os nove tracinhos
+		_r(131 + i * 2, 63, 1, 4, INK)
+	for i in 7:
+		_dots(126 + i * 8, 7, ["##", "##", "##"] if i % 2 else [".#", ".#", ".#"], Color("70f7d6"))
+	for row in 4:  # recado do teste, riscado na parede
+		for x in range(222, 252, 4):
+			if rng.randf() < 0.8:
+				_r(x, 34 + row * 6, rng.randi_range(1, 3), 2, Color("8a7ab8"))
+	return im
+
+
+func _crystal() -> Image:
+	var im := _new(24, 26)
+	for shard: Array in [[3, 10, 5, 15, "2fa893"], [9, 1, 7, 24, "70f7d6"], [16, 8, 5, 17, "4fc8b0"]]:
+		for y in int(shard[3]):
+			var wide := mini(int(shard[2]), 1 + y)
+			_r(int(shard[0]) + (int(shard[2]) - wide) / 2, int(shard[1]) + y, wide, 1, Color(str(shard[4])))
+		_r(int(shard[0]) + 1, int(shard[1]) + 5, 1, int(shard[3]) - 7, Color("d8fff4"))
+	_outline(Rect2i(0, 0, 24, 26))
+	return im
+
+
+## A pedra da trilha, com a fenda por onde se entra.
+func _crack() -> Image:
+	var im := _new(32, 48)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	for y in 42:
+		var wide := mini(30, 12 + y * 2)
+		_r(16 - wide / 2, 5 + y, wide, 1, Color("6d6a80"))
+		_r(16 - wide / 2, 5 + y, 3, 1, Color("8d8a9e"))
+		_r(16 + wide / 2 - 4, 5 + y, 4, 1, Color("4e4b62"))
+	for i in 26:
+		_r(rng.randi_range(4, 24), rng.randi_range(14, 44), rng.randi_range(2, 5), 1, [Color("7d7a90"), Color("5c596e")][rng.randi_range(0, 1)])
+	for i in 9:  # musgo
+		_r(rng.randi_range(3, 26), rng.randi_range(8, 16), rng.randi_range(2, 4), 2, Color("4f9a4a"))
+	for y in 30:  # a fenda, com o brilho lá do fundo
+		var wide := 2 + y / 5
+		_r(11 - wide / 2 + (y / 7) % 2, 17 + y, wide, 1, INK)
+		if y > 12:
+			_p(11 + (y / 7) % 2, 17 + y, Color("9a7bff") if y % 3 else Color("70f7d6"))
+	_outline(Rect2i(0, 0, 32, 48))
+	return im
+
+
+## Moldura do retrato, 56x56 com 48x48 livres: vermelha, com chifrinhos.
+func _horns_frame() -> Image:
+	var im := _new(56, 56)
+	for i in 5:
+		var tint: Color = [INK, Color("ffd0da"), RED, Color("7a1f3a"), INK][i]
+		_r(i, i, 56 - i * 2, 1, tint)
+		_r(i, 55 - i, 56 - i * 2, 1, tint)
+		_r(i, i, 1, 56 - i * 2, tint)
+		_r(55 - i, i, 1, 56 - i * 2, tint)
+	var horn := [".##.......", "#oO#......", "#ooO#.....", "#oooO#....", ".#oooO#...", ".#ooooO##.", "..#ooooOO#", "...#oooo#.", "....####.."]
+	for side in 2:
+		for y in horn.size():
+			for x in 10:
+				var c: String = horn[y][x]
+				if c != ".":
+					_p(4 + x if side == 0 else 51 - x, y, {"#": INK, "o": CREAM, "O": Color("c9b48a")}[c])
+	for at: Vector2i in [Vector2i(4, 46), Vector2i(45, 46)]:  # coração partido nos cantos de baixo
+		_dots(at.x, at.y, [".#..#.", "######", "######", ".####.", "..##.."], RED)
+		_dots(at.x + 2, at.y + 1, ["#", ".#", "#", ".#"], INK)
+	return im
+
+
+func _shard() -> Image:
+	var im := _new(16, 16)
+	for y in 13:
+		var wide: int = [2, 4, 6, 7, 8, 9, 9, 8, 7, 6, 4, 3, 1][y]
+		_r(8 - wide / 2, 1 + y, wide, 1, Color("9a7bff"))
+		_r(8 - wide / 2, 1 + y, maxi(1, wide / 3), 1, Color("70f7d6"))
+	_line(Vector2(9, 3), Vector2(6, 11), 1, Color("f4fff8"))
+	_outline(Rect2i(0, 0, 16, 16))
+	return im

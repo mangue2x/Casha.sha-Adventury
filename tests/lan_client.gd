@@ -137,6 +137,16 @@ func _hall() -> void:
 		return _finish("Ednaldo não conversou: %s" % talk.error)
 	print("LAN conversou no salão")
 	await _ask("quests.choose", {"option": 2})
+	# O amigo aceita uma missão: ela entra no diário dele, e só no dele.
+	await _ask("quests.talk", {"npc": "seu_ednaldo"})
+	await _ask("quests.choose", {"option": 0})
+	var quests := ModuleRegistry.get_module("quests")
+	limit = Time.get_ticks_msec() + 5000
+	while not quests.has_started(_pid, "muie_me_deixou") and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	if not quests.has_started(_pid, "muie_me_deixou") or quests.has_started(_network.host_id, "muie_me_deixou"):
+		return _finish("a missão não chegou só ao diário do amigo")
+	print("LAN aceitou missão no salão")
 	GameSession.submit_intent("scenery.room", {"room": ""})
 
 

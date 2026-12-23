@@ -2,6 +2,24 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.181.0 — Missões e rumores do Bora Bora
+
+- Quatro missões secundárias, contadas pelos frequentadores do salão:
+  - **Minha Muié Me Deixou**, de Seu Ednaldo: siga os rastros da fotografia pela vila. Rende moedas, experiência, reputação e o título Conselheiro Amoroso.
+  - **Quem Ama Cuida**, de Dona Creuza: ouça os dois lados de uma briga antes de decidir. Há três decisões, e uma delas só aparece para quem investigar o chão.
+  - **Gaia Interdimensional**, de Jailson: entre na Gruta do Espelho, na trilha de Igarasselva. Rende o Fragmento Dimensional, a moldura com chifrinhos e o título Fiscal de Gaia.
+  - **O Último Romântico**, de Valdir: leve uma carta de ônibus até Jurema. Tem três finais.
+- As duas últimas pedem a passagem de ônibus. Depois de cada missão, o frequentador muda a conversa conforme o final.
+- 15 rumores: pergunte "O que o povo anda dizendo?" no salão. Cada um é verdade, meia verdade ou conversa fiada, e só se descobre indo conferir. Conferir rende 10 moedas, uma vez.
+- "Missões", no menu, virou o Diário: uma página de missões, com as amizades do Bora Bora, e outra de Rumores.
+- O mapa aponta as pistas que faltam e a porta do bar quando a pessoa está no salão. O brilho de uma pista só aparece para quem a procura.
+- A tela de Troféus rola, e aceita troféus que vêm de missões.
+- Correções: a fonte do jogo não tinha aspas, e elas saíam como um quadradinho. O retrato na conversa dentro dos cômodos voltou a abrir depois da caixa de fala nova.
+- No cooperativo, missões, pistas, finais e rumores são de cada jogador.
+- `PROTOCOL_VERSION` continua 66. O formato do save não muda: `journal.quests` ganha `clues` e `ending`, e `journal.rumors` é novo e opcional.
+- Limitações: "A Música que Ela Gostava" espera o Mestre Sanfona, e as músicas próprias, a chuva e a madrugada vêm depois. Não foi testado em celular nem em dois aparelhos, só com dois jogos no mesmo computador.
+- Onde mexer: `data/quests.json`, `data/rumors.json`, `data/spots.json` (pistas) e `data/npcs.json` (`witness`, `after`, `clue`, `ending`, `needs`).
+
 ## v0.180.0 — O salão do Bora Bora
 
 - O Bora Bora da vila natal ganhou um salão, por uma passagem ao lado do balcão. Ronaldo, Cleitinho e a loja continuam iguais. Nos outros mapas o bar ainda não tem salão.

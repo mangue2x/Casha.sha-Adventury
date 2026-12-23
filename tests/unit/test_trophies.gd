@@ -44,9 +44,12 @@ func _leave() -> void:
 ## Todo troféu aponta para coisas que existem, e a arma é a do chefe de lá.
 func test_the_catalog_is_whole() -> void:
 	for def in DataRegistry.list_defs("trophies"):
-		check(DungeonDifficulty.exists(def.need.mode) and def.need.rank in DifficultyManager.RANKS, def.id)
-		for place: String in def.need.expeditions:
-			check(DataRegistry.has_def("expeditions", place), "%s: %s" % [def.id, place])
+		if def.need.has("quest"):
+			check(DataRegistry.has_def("quests", def.need.quest), def.id)
+		else:
+			check(DungeonDifficulty.exists(def.need.mode) and def.need.rank in DifficultyManager.RANKS, def.id)
+			for place: String in def.need.expeditions:
+				check(DataRegistry.has_def("expeditions", place), "%s: %s" % [def.id, place])
 		if def.has("frame"):
 			check_eq((load(Trophies.FRAME % def.frame) as Texture2D).get_size(), Vector2(56, 56), def.id)
 		if def.has("weapon"):

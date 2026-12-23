@@ -83,6 +83,7 @@ static func generate_trail(region: String, world_seed: int) -> VillageMap:
 	m.npcs = {}
 	for rect in TRAIL_EDGES:
 		m._block(rect)
+	m._place_buildings()
 	m._place_spots()
 	m.spawn = TRAIL_ENTRY + Vector2i(0, -2)
 	m.exits = {"vila": TRAIL_ENTRY, "masmorra": TRAIL_END}

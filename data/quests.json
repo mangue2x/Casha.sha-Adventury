@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "quests",
   "owner_agent": 8,
-  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional), viajar (stop: parada de routes.json; ready é o texto de quando a estrada já abriu) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. stop, opcional, é a parada em que a missão se resolve, se não for a Vila Inicial. rewards aceita também pet, coins, smith_xp, recipes e rarity.",
+  "note": "steps.kind: entregar (item, amount), derrotar (target, amount), vincular (species), visitar (targets: portas em places.json), conversar (targets: moradores), chegar (area), pescar (amount, fish opcional), viajar (stop: parada de routes.json; ready é o texto de quando a estrada já abriu) ou falar com quem deu a missão. gives, opcional, são itens que o morador entrega ao fim da etapa. requires, opcional, é a missão que precisa terminar antes. A conversa de cada etapa fica em npcs.json, nos nós missao_<id da etapa>, e o convite em missao_nova_<id da missão> ou missao_nova. forjar (amount, rarity opcional: arma fundida dessa raridade ou melhor) e ranque (rank da expedição). smith_level, opcional, é o nível de ferreiro que abre a missão. stop, opcional, é a parada em que a missão se resolve, se não for a Vila Inicial. rewards aceita também pet, coins, smith_xp, recipes e rarity. apurar (targets: pistas, que são pontos de spots.json ou respostas com clue em npcs.json; at, opcional, diz a pessoa ou o lugar de cada uma). extras são pistas opcionais. stop e area, na etapa, dizem onde ela acontece. memories troca a lembrança pelo final escolhido (ending).",
   "entries": [
     {
       "id": "boas_vindas",
@@ -614,6 +614,175 @@
         "reputation": 2
       },
       "memory": "Venci o Guardião das Rachaduras e aprendi Inferno Baiano. O tesouro era o calor."
+    },
+    {
+      "id": "muie_me_deixou",
+      "name": "Minha Muié Me Deixou",
+      "type": "secundaria",
+      "giver": "seu_ednaldo",
+      "steps": [
+        {
+          "id": "foto_rastro",
+          "kind": "apurar",
+          "targets": [
+            "rastro_praca",
+            "rastro_poco",
+            "rastro_lago"
+          ],
+          "text": "Procure rastros da fotografia na praça, no poço e no lago."
+        },
+        {
+          "id": "foto_achar",
+          "kind": "apurar",
+          "targets": [
+            "fotografia"
+          ],
+          "text": "Siga as pegadas para o leste da vila, abaixo da casa de quem ronca."
+        },
+        {
+          "id": "foto_entrega",
+          "kind": "falar",
+          "text": "Leve a fotografia para Seu Ednaldo, no salão do Bora Bora."
+        }
+      ],
+      "rewards": {
+        "coins": 60,
+        "xp": 90,
+        "items": {},
+        "reputation": 2
+      },
+      "memory": "O dia em que a fotografia de Seu Ednaldo apareceu, e a saudade dele tinha quatro patas e gravata."
+    },
+    {
+      "id": "quem_ama_cuida",
+      "name": "Quem Ama Cuida",
+      "type": "secundaria",
+      "giver": "dona_creuza",
+      "extras": [
+        "pegadas_gato"
+      ],
+      "steps": [
+        {
+          "id": "briga_lados",
+          "kind": "apurar",
+          "targets": [
+            "lado_zefinha",
+            "lado_pescador"
+          ],
+          "at": {
+            "lado_zefinha": "dona_zefinha",
+            "lado_pescador": "pescador"
+          },
+          "text": "Ouça Dona Zefinha e o Pescador. O chão perto da cabana de pesca também pode contar algo."
+        },
+        {
+          "id": "briga_decisao",
+          "kind": "falar",
+          "text": "Diga a Dona Creuza, no salão, quem está errado. Dá para investigar mais antes."
+        }
+      ],
+      "rewards": {
+        "coins": 50,
+        "xp": 90,
+        "items": {
+          "tilapia": 1
+        },
+        "reputation": 1
+      },
+      "memory": "O dia em que Dona Zefinha e o Pescador fizeram as pazes na mesa do Bora Bora.",
+      "memories": {
+        "gato": "O dia em que um gato quase acabou com trinta anos de amizade, e ganhou um pires por isso.",
+        "culpa": "O dia em que o Pescador pediu desculpa sem saber de quê."
+      }
+    },
+    {
+      "id": "gaia_interdimensional",
+      "name": "Gaia Interdimensional",
+      "type": "secundaria",
+      "giver": "jailson",
+      "requires": "passagem",
+      "steps": [
+        {
+          "id": "gaia_passagem",
+          "kind": "visitar",
+          "targets": [
+            "gruta_espelho"
+          ],
+          "stop": "igarasselva",
+          "area": "arredores",
+          "text": "Ache a fenda na pedra, à esquerda do arco, na trilha da mata de Igarasselva."
+        },
+        {
+          "id": "gaia_outro",
+          "kind": "apurar",
+          "targets": [
+            "verdade_gaia"
+          ],
+          "at": {
+            "verdade_gaia": "gruta_espelho"
+          },
+          "stop": "igarasselva",
+          "area": "arredores",
+          "text": "Descubra quem está dentro da Gruta do Espelho."
+        },
+        {
+          "id": "gaia_volta",
+          "kind": "falar",
+          "text": "Conte a Jailson, no salão do Bora Bora, o que tem do outro lado."
+        }
+      ],
+      "rewards": {
+        "coins": 120,
+        "xp": 220,
+        "items": {
+          "fragmento_dimensional": 1
+        },
+        "reputation": 2
+      },
+      "memory": "O dia em que Jailson descobriu que perdoou pela nona vez, em outra dimensão.",
+      "memories": {
+        "poupou": "O dia em que uma mentira boa e um caco de espelho no cabelo consolaram Jailson."
+      }
+    },
+    {
+      "id": "ultimo_romantico",
+      "name": "O Último Romântico",
+      "type": "secundaria",
+      "giver": "valdir",
+      "requires": "passagem",
+      "steps": [
+        {
+          "id": "carta_entrega",
+          "kind": "apurar",
+          "targets": [
+            "carta_lida"
+          ],
+          "at": {
+            "carta_lida": "jurema"
+          },
+          "stop": "igarasselva",
+          "text": "Pegue o ônibus no Terminal Pelopedas Silvestre e entregue a carta a Jurema, em Igarasselva."
+        },
+        {
+          "id": "carta_volta",
+          "kind": "falar",
+          "text": "Leve a resposta de Jurema para Valdir, no salão do Bora Bora."
+        }
+      ],
+      "rewards": {
+        "coins": 100,
+        "xp": 160,
+        "items": {
+          "flor_dourada": 2
+        },
+        "reputation": 1
+      },
+      "memory": "O dia em que uma carta de Valdir pegou o ônibus.",
+      "memories": {
+        "verdade": "O dia em que Valdir ganhou uma amiga que escreve sobre sapos.",
+        "bravata": "O dia em que Valdir virou herói sem saber, e passou a ter medo de aranha com hora marcada.",
+        "silencio": "O dia em que uma carta voltou corrigida, e Valdir escreveu a próxima para ele mesmo."
+      }
     }
   ]
 }
