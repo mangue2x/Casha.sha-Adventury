@@ -9,8 +9,23 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Nas vilas natais, a janela do salão mostra o lugar: o vulcão em Ardor, a roça em Ludegreens e o mar em Piratobas. Cada uma tem uma lembrança na parede e uma conversa que só se ouve lá.
 - Só um salão vive por vez, o da região em que o grupo está, e o pacote de rede leva só a turma dele.
 - `region` em `data/rooms.json` guarda uma peça para uma região, e `room` em `data/patrons.json` diz o salão de cada um. As próximas regiões entram por esses arquivos.
-- Rede: a lista de criaturas vivas vai com um número curto no lugar do id inteiro. Com muita criatura o pacote passava do limite de vez em quando, e o teste reprovava por sorte.
 - Limitações: Woodlist Old Town, Jangateros e Hellcity ainda não são jogáveis e ficam sem salão. A madrugada, a chuva e a missão 05 esperam o relógio, o clima e o Mestre Sanfona. Não testado em celular.
+
+## v0.201.0 — O Sino sem Corda e os interiores
+
+
+- Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
+- Missão O Sino sem Corda, em seis etapas: a folha molhada de Davi, o registro de Irmão Bento, os pulsos da lagoa, as placas da cripta, o Mago e a corda de volta no altar.
+- Na primeira chegada a Igarasselva o sino toca duas vezes, e os macacos olham a lagoa.
+- Davi sai do acampamento para a enfermaria quando entrega a folha, e fica de pé no fim da missão.
+- A ordem das placas é a dos pulsos. Errar recomeça sem castigo, e depois de três erros Irmão Bento dá uma dica.
+- Descobrir algo antes de aceitar a missão conta, e quem já venceu o Mago não precisa vencer de novo.
+- Recompensa: 60 de XP, reputação, o título Guardião do Sino e a estola azul, que se veste ou guarda em qualquer provador ou espelho. Sai uma vez por personagem, mesmo com a bolsa cheia.
+- Na dupla, cada um tem o seu progresso, e só uma pessoa por vez monta a ordem das placas. Se a conexão dela cai, a vez fica livre.
+- As conversas dentro das salas usam a caixa de fala nova. O Bora Bora de Igarasselva acompanhou o mapa maior.
+- Correções: a roupa trocada no provador aparece logo na rua, e a mesa de poções do salão abre a página dos selos.
+- `PROTOCOL_VERSION` 76: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
+- Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.200.0 — Cada arma com o seu jeito de bater
 
@@ -23,21 +38,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - As sequências ficam em `data/weapon_moves.json` e os sons das armas improvisadas em `data/weapon_feels.json`. `tests/captura_golpes.tscn` tira as fotos.
 - `PROTOCOL_VERSION` 75: os dois aparelhos precisam da mesma versão. O formato do save não muda.
 - Limitações: falta conferir em celular e com dois aparelhos. Arcos carregam, mas não têm sequência; armas de disparo e totens não têm nenhum dos dois.
-
-## v0.192.0 — O Sino sem Corda e os interiores
-
-- Entram juntas as versões v0.101.0 a v0.104.0: as casas da Vila Inicial e de Igarasselva por dentro, o mapa ampliado de Igarasselva e a Igreja dos Mariapolus. As seções delas estão mais abaixo.
-- Missão O Sino sem Corda, em seis etapas: a folha molhada de Davi, o registro de Irmão Bento, os pulsos da lagoa, as placas da cripta, o Mago e a corda de volta no altar.
-- Na primeira chegada a Igarasselva o sino toca duas vezes, e os macacos olham a lagoa.
-- Davi sai do acampamento para a enfermaria quando entrega a folha, e fica de pé no fim da missão.
-- A ordem das placas é a dos pulsos. Errar recomeça sem castigo, e depois de três erros Irmão Bento dá uma dica.
-- Descobrir algo antes de aceitar a missão conta, e quem já venceu o Mago não precisa vencer de novo.
-- Recompensa: 60 de XP, reputação, o título Guardião do Sino e a estola azul, que se veste ou guarda em qualquer provador ou espelho. Sai uma vez por personagem, mesmo com a bolsa cheia.
-- Na dupla, cada um tem o seu progresso, e só uma pessoa por vez monta a ordem das placas. Se a conexão dela cai, a vez fica livre.
-- As conversas dentro das salas usam a caixa de fala nova. O Bora Bora de Igarasselva acompanhou o mapa maior.
-- Correções: a roupa trocada no provador aparece logo na rua, e a mesa de poções do salão abre a página dos selos.
-- `PROTOCOL_VERSION` 70: os dois aparelhos precisam da mesma versão. O formato das campanhas não muda; os campos novos da ficha são opcionais.
-- Conferido no Windows, com dois jogos no mesmo computador. Ainda não foi testado em celular nem em dois aparelhos.
 
 ## v0.191.1 — Testes da main de volta
 
