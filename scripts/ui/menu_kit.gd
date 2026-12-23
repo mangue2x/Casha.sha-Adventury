@@ -7,7 +7,7 @@ const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const GOLD := Color("ffcb54")
 const CREAM := Color("f4e7c9")
 const SOFT := Color("b8a9c9")
-const SHADE := Color(0.08, 0.05, 0.12, 0.82)
+const SHADE := Color(0.08, 0.05, 0.12, 0.4)  # o jogo continua visível atrás
 const OPEN_TIME := 0.16
 const TAB_TIME := 0.12
 

@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.164.1 — Menu menor
+
+- A janela do menu encolheu e o escurecimento caiu pela metade, então o jogo aparece em volta. Vale também para as confirmações e para a aventura interrompida.
+- Nomes mais curtos para caber: Continuar, Ficha, Habilidades, Abandonar, Sair do mundo, Tela inicial e Fechar jogo. A confirmação continua explicando cada saída.
+- Os dados, os saves e a rede não mudam.
+
 ## v0.164.0 — Inferno Baiano e o Guardião das Rachaduras
 
 - Domínio do Taroba, para quem tem o poder Hexu no nível 10. A sala vira um cofre de obsidiana, e as caixas viram jarros com caveiras, que continuam quebrando.

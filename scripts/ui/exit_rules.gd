@@ -23,10 +23,10 @@ const EXITS := {
 	"salao": [TO_TITLE],
 }
 const LABELS := {
-	"continuar": "Continuar aventura", "ficha": "Ficha do personagem", "inventario": "Inventário", "armas": "Armas",
-	"habilidades": "Evoluir habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
-	"configuracoes": "Configurações", LEAVE_DUNGEON: "Sair da masmorra", LEAVE_WORLD: "Salvar e sair do mundo",
-	TO_TITLE: "Voltar à tela inicial", QUIT: "Encerrar o jogo",
+	"continuar": "Continuar", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
+	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
+	"configuracoes": "Configurações", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
+	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
 }
 ## Telas de outras entregas: a opção aparece quando o arquivo existir.
 const SKILLS := "res://scripts/ui/skills_panel.gd"
