@@ -12,6 +12,11 @@ const MAX_DT := 0.1
 const MAX_STEP := 4.0        # maior avanço por checagem, para não atravessar paredes
 const BODY := Vector2(5, 3)  # metade da caixa de colisão, nos pés
 const TALK_RANGE := 30.0
+## Meia largura e meia altura do que não se atravessa, em volta do ponto dos pés de
+## quem anda. Só vale para jogadores.
+const PORTAL_BASE := Vector2(21, 7)
+const SOLID_FEATURES := {"bau": Vector2(12, 7), "bau_trancado": Vector2(12, 7), "fonte": Vector2(15, 8),
+	"moto": Vector2(15, 7)}
 const DOOR_RANGE := 20.0
 const NOWHERE := Vector2i(-1, -1)
 const SAFE_CHECKPOINT := "vila"
@@ -781,19 +786,43 @@ func shove(player_id: String, motion: Vector2) -> void:
 
 
 func _move(a: Dictionary, motion: Vector2) -> void:
-	a.position = slide(a.position, motion, a.body)
+	a.position = slide(a.position, motion, a.body, obstacles())
+
+
+## Portais, baús, fontes e outros objetos que se usa pelo botão, de fora. O portão da
+## vila e os arcos das ilhas já são tratados pelas células do mapa.
+func obstacles() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if map == null:
+		return out
+	if map is not IslandMap:
+		for id: String in map.exits:
+			if id != "arredores" or map.area != "vila":
+				out.append(Rect2(VillageMap.center_of(map.exits[id]) - PORTAL_BASE - Vector2(0, 3), PORTAL_BASE * 2.0))
+	for cell: Vector2i in map.features:
+		var half: Vector2 = SOLID_FEATURES.get(map.features[cell].kind, Vector2.ZERO)
+		if half != Vector2.ZERO:
+			out.append(Rect2(VillageMap.center_of(cell) - half, half * 2.0))
+	return out
+
+
+## Só segura quem chega mais perto do meio: quem nasceu ou foi salvo encostado num
+## objeto sempre consegue sair.
+static func _runs_into(solids: Array[Rect2], from: Vector2, to: Vector2) -> bool:
+	return solids.any(func(r: Rect2) -> bool:
+		return r.has_point(to) and to.distance_squared_to(r.get_center()) < from.distance_squared_to(r.get_center()))
 
 
 ## Anda um eixo por vez, para deslizar ao longo das paredes. Retorna onde parou.
-func slide(from: Vector2, motion: Vector2, body := BODY) -> Vector2:
+func slide(from: Vector2, motion: Vector2, body := BODY, solids: Array[Rect2] = []) -> Vector2:
 	var steps := maxi(1, ceili(motion.length() / MAX_STEP))
 	var part := motion / steps
 	for i in steps:
 		var x := from + Vector2(part.x, 0)
-		if _fits(x, body):
+		if _fits(x, body) and not _runs_into(solids, from, x):
 			from = x
 		var y := from + Vector2(0, part.y)
-		if _fits(y, body):
+		if _fits(y, body) and not _runs_into(solids, from, y):
 			from = y
 	return from
 

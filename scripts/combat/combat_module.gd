@@ -357,6 +357,7 @@ func _room_won(dungeon: DungeonMap, room: Dictionary) -> void:
 		if dungeon.expedition != "":
 			return  # a expedição acabou, e uma bênção agora não serviria
 	blessings.cleared("sala")
+	blessings.found_seal(room.kind)
 	if room.last and room.kind != "chefe":
 		blessings.cleared("andar")
 
@@ -486,6 +487,21 @@ func _new_player(pid: String) -> Dictionary:
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0, "snare": 0.0, "robbed": 0,
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank())
+
+
+## O que a arma da mão faz num boneco de treino. No salão ainda não há ninguém em
+## combate, então vale um jogador recém-chegado, só para a conta.
+func practice(pid: String) -> Dictionary:
+	var guest := not _players.has(pid)
+	if guest:
+		_players[pid] = _new_player(pid)
+	var w := weapon(pid)
+	var haste: float = mastery_pct(pid, w.category) + classes.mod(pid, "haste_pct", w)
+	var out := {"name": w.name, "damage": raw_damage(pid, w) * int(w.pellets), "interval": float(w.interval) / (1.0 + haste / 100.0),
+		"crit_pct": float(_stats(pid).crit_pct) + float(w.crit_pct), "crit_mult": perks.crit_mult(pid, float(_rules().crit_mult))}
+	if guest:
+		_players.erase(pid)
+	return out
 
 
 ## Bônus temporário de movimento, em %: elixires, Instinto Selvagem e poder.
@@ -681,7 +697,7 @@ func _pick_target(pid: String) -> Dictionary:
 
 
 ## Sem alvo ao alcance, o golpe sai para onde o jogador olha. `level` é a força
-## de um golpe carregado, e `flash`, o Flash Negro.
+## de um golpe carregado, e `flash`, o Tapa da Mulesta.
 func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> void:
 	var p: Dictionary = _players[pid]
 	var w := _striking_weapon(pid)
@@ -692,7 +708,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
-		+ classes.mod(pid, "haste_pct", w)
+		+ classes.mod(pid, "haste_pct", w) + perks.haste_pct(pid)
 	# Sem Alcoolismo, a coronhada não tem sequência nem carga.
 	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 else moves.next(pid, w, level)
 	p.cooldown = float(w.interval) * float(step.get("pace", 1.0)) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)
@@ -833,7 +849,8 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	if rng.randf() * 100.0 < float(w.get("stun_chance", 0)):
 		stun = maxf(stun, float(w.stun_s))
 		notice(e.pos, w.stun_text)
-	stun = maxf(stun, perks.freeze(pid))
+	var ice := perks.freeze(pid)
+	stun = maxf(stun, ice)
 	var flash: bool = w.get("flash", false)
 	var from: Vector2 = e.pos
 	var finish := flash and WeaponMoves.can_finish(e)
@@ -845,6 +862,8 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 		moves.flash_hit(pid, p, e, from, dir, finish)
 	skills.on_hit(pid, w, e)
 	perks.landed(pid, e, crit, raw)
+	if ice > 0.0:
+		perks.froze(pid, e)
 	if e.state == State.DEFEATED and not p.down:
 		p.hp = minf(p.max_hp, p.hp + float(w.get("kill_heal", 0)))
 
@@ -891,7 +910,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
 	if hit.get("finish", false):
-		amount = maxi(amount, int(e.hp))  # golpe final do Flash Negro
+		amount = maxi(amount, int(e.hp))  # golpe final do Tapa da Mulesta
 	_apply_enemy_hit(e, pid, hit, amount)
 
 
@@ -1703,6 +1722,7 @@ func _tick_help(pid: String, p: Dictionary, dt: float) -> void:
 		p.help_time = 0.0
 		if ally != "":
 			rise(ally)
+			perks.helped(pid, ally)
 
 
 ## Com o grupo todo no chão, volta à vila com a vida cheia. Se um aliado ainda

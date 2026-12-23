@@ -29,10 +29,12 @@ func _process(delta: float) -> void:
 			_views[i].play(step)
 
 
-## Aparência com a prova por cima.
+## Aparência com a prova por cima. Provar fantasia tira a roupa casual da prévia.
 func look() -> Dictionary:
 	var identity: Dictionary = _character.sheet(_pid).identity.duplicate(true)
 	identity.appearance.merge(trial, true)
+	if not trial.is_empty():
+		identity.erase("casual")
 	return identity
 
 
@@ -87,10 +89,24 @@ func wear_stole(on: bool) -> void:
 			refresh())
 
 
+func open_casual() -> void:
+	var panel := AtelierPanel.create(Casual.worn(_character.sheet(_pid).identity))
+	panel.confirmed.connect(func(chosen: Dictionary) -> void:
+		trial = {}
+		message = "De volta à fantasia." if chosen.is_empty() else "Ficou com a sua cara.")
+	panel.closed.connect(func() -> void:
+		_page.show()
+		refresh())
+	_page.hide()
+	add_child(panel)
+
+
 func refresh() -> void:
 	super()
 	_views.clear()
-	_text("Provador", Rect2(16, 14, 400, 20), _page, 16, GOLD)
+	_text("Provador", Rect2(16, 14, 150, 20), _page, 16, GOLD)
+	_button("Fantasia", Rect2(262, 8, 122, 32), Callable(), true)
+	_button("Casual", Rect2(390, 8, 122, 32), open_casual)
 	_button("Cancelar" if not trial.is_empty() else "Fechar", Rect2(518, 8, 106, 32), close)
 	var frame := Panel.new()
 	frame.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))

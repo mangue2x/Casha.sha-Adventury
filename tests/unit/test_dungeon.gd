@@ -444,3 +444,25 @@ func test_scene_plays_the_dungeon() -> void:
 	check(scene._follower_nodes.has(pid), "Brask não aparece")
 	scene.free()
 	character.unload_all()
+
+
+## Baú, fonte e portal seguram o jogador, mas o botão alcança todos.
+func test_objects_stop_the_player() -> void:
+	var pid := _enter()
+	var world := _mod("world")
+	world.travel_to("arredores")
+	world.travel_to("masmorra")
+	var map: DungeonMap = world.map
+	var spots: Array = map.features.keys().filter(func(c: Vector2i) -> bool: return world.SOLID_FEATURES.has(map.features[c].kind)) + map.exits.values()
+	check(spots.size() >= 3, "faltou o que conferir")
+	for cell: Vector2i in spots:
+		var middle := VillageMap.center_of(cell)
+		var a: Dictionary = world.actor(pid)
+		a.position = middle + Vector2(0, 26)
+		if not world._fits(a.position):
+			continue
+		for i in 30:
+			world._move(a, Vector2(0, -3))
+		check(a.position.y > middle.y, "atravessou %s" % cell)
+		check(world.near_feature_cell(pid) == cell or world.near_exit(pid) != "", "botão longe de %s" % cell)
+	_leave()

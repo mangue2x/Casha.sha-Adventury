@@ -2,16 +2,89 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.246.0 — O botão diz o que faz
+## v0.252.0 — O botão diz o que faz
 
 - O botão principal mostra a ação do que está perto: Falar, Entrar, Pegar, Abrir, Ler, Sentar, Jogar, Reanimar. Nas casas e no salão também.
 - Um desenho pequeno flutua sobre o alvo: balão, porta, mão, interrogação, letra i ou exclamação. A dica embaixo diz a ação e o nome, com a tecla da pessoa no computador.
 - Entre uma porta e um morador, vale mais quem está à frente, e o alvo não fica trocando por uma diferença pequena.
 - Na briga, o botão de Atacar não sai do lugar: o que dá para pegar ganha um botão pequeno ao lado.
-- Na vila, sem nada por perto, o botão principal fica apagado.
+- Na vila, sem nada por perto, o botão principal fica apagado. Poder, Técnica e Magia somem ali, e voltam perto do boneco de treino e fora da vila.
+- Trocas de tela mais curtas: 0,15 s para escurecer e 0,2 s para clarear.
+- O direcional do controle físico agora anda em todos os lugares.
 - `PROTOCOL_VERSION` e formato do save não mudam.
 - Testes: `tests/segundo_plano.tscn` confere o alvo, o balão e o verbo.
 - Limitações: falta conferir em celular. A escolha ainda não olha se há parede entre o personagem e o alvo.
+
+## v0.251.0 — Sinergias e a Vó Mulesta
+
+- O Flash Negro agora se chama Tapa da Mulesta e se aprende: no nível 20, com a Vó Mulesta, na praça da Vila Inicial. O treino é acertar três vezes, no boneco ao lado dela, a hora em que o anel fica preto. Vale para todos os personagens, e quem já passou do 20 também aprende com ela.
+- Sem a lição, o golpe carregado funciona como antes, sem o anel preto. O anfitrião confere quem aprendeu, e isso fica guardado na missão `tapa_mulesta`.
+- A expansão de domínio agora se aprende no nível 30, e não mais no 10, em todos os personagens. A prova do Mestre das Expansões é a mesma. Quem já aprendeu ou já aceitou a prova não perde nada.
+- Quando chega o nível de uma dessas lições, um aviso diz com quem falar.
+- Dez sinergias: duas perks certas dão um efeito a mais. Oxente, Agora Lascou; Parede de Tijolo; Ninguém Me Pega; Sol do Meio-Dia; Tempestade Polar; Cabra da Peste; Bala Perdida; Corte das Trevas; Anjo da Guarda; Café da Manhã dos Campeões.
+- Quando a dupla se fecha, os dois elixires se juntam na tela, com o nome e o efeito. A descoberta fica guardada na ficha, e o bônus acaba com a expedição.
+- A sala de elite agora dá uma escolha de perk, além da que vem a cada dois andares. Com uma escolha só por expedição, nenhuma sinergia aconteceria.
+- Quem tem metade de uma dupla encontra a outra com mais frequência. As chances de raridade não mudam.
+- O cartão da perk mostra a vida e o escudo antes e depois, e avisa quando fecha uma sinergia. A página de perks lista as sinergias ativas e as descobertas.
+- O Passo Fantasma, que nunca aparecia, agora dá 0,4 s sem dano depois da esquiva.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_synergies.gd`, e `tests/captura_sinergia.tscn` tira as fotos.
+- Limitações: a raridade das 86 perks continua a definir. Falta conferir em celular e com dois aparelhos.
+
+## v0.250.0 — Cada coisa no seu lugar
+
+- Casas, lojas, igreja e terminais: 93 móveis e quadros diminuíram para a medida do personagem, que cabe em 16x16.
+- Nenhum móvel de chão se atravessa mais, e os moradores e fregueses também seguram quem anda. Tocar num lugar atrás de um móvel dá a volta nele.
+- Vila Inicial: as entradas das masmorras foram para as pontas. Fumaça fica no canto nordeste, Fios a leste e Gosma no canto sudoeste, cada uma com estrada.
+- Portais, baús, fontes e a moto do José Delivery são sólidos: o personagem para na frente e usa pelo botão. Quem já estava em cima de um deles consegue sair.
+- Salão: o portal e as estações ficaram sólidos, e quem passa por trás de uma estação some atrás dela.
+- As fichas antigas continuam valendo. Quem foi salvo onde agora tem uma parede acorda na entrada da vila.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão.
+- Arte: `tools/sprites/encolher_interiores.gd` guarda a largura de cada móvel.
+- Testes: `test_homes.gd`, `test_village.gd`, `test_dungeon.gd` e `test_abertura.gd`. As fotos saem de `tests/interiores.tscn -- --solidos` e `tests/captura_colisoes.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.249.0 — Ateliê: roupa casual
+
+- Aba Casual com 319 peças: camisas de times, marcas e casuais, calças, calçados, cabelos, barbas, óculos, chapéus, acessórios e tons de pele. Fica no ritual (em Criar), na estação Personagem do salão (botão Roupas) e no provador e no espelho da vila.
+- A prévia grande gira e anda, e cada miniatura já mostra a peça vestida. Tem busca sem acentos, filtros Times, Marcas e Casual, Desfazer, Confirmar e aviso ao sair sem confirmar.
+- Perfis: salve a roupa com um nome, use em qualquer campanha, exporte e importe o mesmo arquivo JSON do `Atelie.html`, ou copie e cole o texto. Pedro e Nicolas Sousa vêm de exemplo.
+- Amigos do salão: no Ateliê, o botão Amigos veste qualquer um dos 13 com um perfil, e Original devolve o desenho dele. Ninguém muda sem você escolher; lugar, passeio e falas ficam iguais. Em dupla, vale a escolha de quem criou a sala.
+- É só o desenho: linhagem, atributos, poderes e equipamento não mudam. O botão Fantasia volta ao visual de antes, e fichas antigas continuam iguais.
+- O arquivo importado é conferido peça por peça contra o catálogo. Nome repetido só troca o perfil antigo depois de confirmar.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda; `identity.casual` e `friend_looks` são opcionais.
+- Testes: `test_casual.gd` e um caso em `test_network.gd`; `tests/captura_atelie.tscn` tira as fotos. Detalhes em `docs/design/ATELIE.md`.
+- Limitações: falta conferir em celular, com controle e com dois aparelhos. Nomes de times e marcas precisam de permissão antes de uma versão vendida.
+
+## v0.248.0 — World Alive, etapa 4: os 13 amigos
+
+- Pedro, Nicolau, Zé, Tavares, Diego, Henryco, Heitor, Rafael, Nicolas Sousa, Rômulo, Júlio, Augusto e Anthony, o Tururu, vivem no Salão da Casha, no lugar dos oito viajantes.
+- Cada um passeia perto do seu canto, vira para quem chega, tem três falas e um gesto só dele: Pedro ouve o fone, Tavares ajeita os óculos, Nicolas Sousa faz embaixadinha, Anthony confere o relógio.
+- Pedro, Nicolau, Tavares, Diego, Nicolas Sousa e Anthony seguem a descrição do pedido. Os outros sete foram inventados e esperam correção.
+- Só a aparência do salão muda: linhagens, classes, atributos e personagens das campanhas continuam iguais. Os desenhos dos viajantes antigos continuam em `assets/lobby/elenco`.
+- Os amigos ficam em `data/friends.json`, e os desenhos saem de `tools/sprites/amigos.gd`.
+- Testes: `test_lobby_friends.gd` (3).
+- Limitações: eles ainda não sentam, não conversam entre si e não brincam com os pets.
+
+## v0.247.0 — World Alive, etapa 4: as alas do Salão da Casha
+
+- Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
+- Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
+- Ala da memória: sala de troféus, exposição de armas lendárias, quadro de conquistas, biblioteca de descobertas e um pedestal para cada um dos nove Primordiais. O que falta aparece apagado.
+- Quando o outro jogador entra na sala, ele chega pelo portal, com clarão e som, e espera no salão até o anfitrião atravessar.
+- As alas ficam em `data/lobby_wings.json`. Treinar não muda a ficha, e o formato do save não muda.
+- Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
+- Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
+
+## v0.246.0 — World Alive, etapa 3: interações do cenário
+
+- Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
+- Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
+- Os poços da Vila Inicial e de Igarasselva dizem outras coisas à noite e na chuva. O monumento da praça e a placa do portão, à noite.
+- Com isso, a etapa 3 está completa: relógio, clima, iluminação, banda da praça, rotinas e interações.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
+- Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
 
 ## v0.245.0 — Voltar ao jogo e o mesmo analógico em todo lugar
 

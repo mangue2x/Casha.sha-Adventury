@@ -356,6 +356,17 @@ func _choosing() -> void:
 	v._aimed = "b"
 	a.facing = "up"
 	_check(v._pull("b", a.position + Vector2(-16, 0)) < v._pull("a", a.position + Vector2(14, 0)), "o alvo trocou por quase nada")
+	# A mestra e o boneco ao lado dela: cada um se escolhe olhando para ele.
+	var teacher: Vector2 = VillageMap.center_of(_world.map.npcs["vo_mulesta"])
+	var straws: Array = v._dummies.keys().map(func(d: Sprite2D) -> Vector2: return d.position + Vector2(8, -8))
+	straws.sort_custom(func(one: Vector2, two: Vector2) -> bool: return one.distance_to(teacher) < two.distance_to(teacher))
+	var straw: Vector2 = straws[0]
+	print("mestra ", teacher, " boneco ", straw)
+	a.position = (straw + teacher) / 2.0 + Vector2(0, 12)
+	for turn: Array in [[teacher, "vo_mulesta"], [straw, "treino"]]:
+		v._aimed = ""
+		a.facing = "right" if turn[0].x > a.position.x else "left"
+		_check(v._target().get("id", "") == turn[1], "olhando para %s, o alvo foi %s" % [turn[1], v._target().get("id", "")])
 	v._aimed = ""
 	for npc: String in _world.map.npcs:
 		if v.residents.walking(npc):
