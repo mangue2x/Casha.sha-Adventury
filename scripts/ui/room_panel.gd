@@ -476,6 +476,8 @@ func use(piece: Dictionary) -> void:
 			go(item.to, item.arrive)
 		"fregues", "conversa":
 			_talk(piece)
+		"musica":
+			say("A máquina engoliu a ficha. Agora: %s." % BarMusic.skip())
 		"cama":
 			if _scenery.guests(_pid, place_id).any(func(pid: String) -> bool: return _scenery.inside[pid].lying):
 				say("Já tem gente nesta cama.")

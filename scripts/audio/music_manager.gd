@@ -8,6 +8,7 @@ extends Node
 ## Quem tem música própria (o fliperama, um bar) reserva o som com claim():
 ##   MusicManager.claim(self)            silêncio, para tocar o próprio AudioStreamPlayer
 ##   MusicManager.claim(self, "brega")   uma faixa de data/music_tracks.json
+##   MusicManager.claim(self, "brega", 0.3)   a mesma, abafada (1 é a faixa inteira)
 ## e devolve com release(self) ou ao sair da árvore. A música volta de onde parou.
 
 signal track_changed(id: String)
@@ -20,7 +21,8 @@ var track := ""       # faixa que sobe ou já toca; vazio é silêncio
 var intensity := 0.0  # 0 a 100, já suavizada
 
 var _voices: Dictionary = {}    # faixa -> {player, level (0 a 1)}
-var _claims: Array[Array] = []  # [nó, faixa]; vale a última
+var _claims: Array[Array] = []  # [nó, faixa, abertura]; vale a última
+var _open := 1.0      # abertura do lugar que reservou o som, já suavizada
 var _fade := 0.85
 var _clock := 0.0
 var _calm := 0.0      # segundos que faltam para a intensidade começar a cair
@@ -76,9 +78,13 @@ static func base_track() -> String:
 	return bases()[Settings.value("base_music")].id
 
 
-func claim(by: Node, id := "") -> void:
-	release(by)
-	_claims.append([by, id])
+func claim(by: Node, id := "", open := 1.0) -> void:
+	# Trocar de faixa não passa pela música de base nem perde o lugar na fila.
+	var at := _claims.find_custom(func(c: Array) -> bool: return is_same(c[0], by))
+	if at < 0:
+		_claims.append([by, id, open])
+	else:
+		_claims[at] = [by, id, open]
 	if not by.tree_exiting.is_connected(release.bind(by)):
 		by.tree_exiting.connect(release.bind(by))
 	_choose()
@@ -89,6 +95,11 @@ func release(by: Node) -> void:
 	if left.size() != _claims.size():
 		_claims.assign(left)
 		_choose()
+
+
+## Há luta em volta deste jogador?
+func fighting() -> bool:
+	return _wanted > 0.0
 
 
 ## Lê o jogo agora. Durante uma tela de carregamento, tudo segue como estava.
@@ -139,7 +150,8 @@ func advance(delta: float) -> void:
 	_follow(delta)
 	_duck = move_toward(_duck, _duck_to, float(_rules("abaixar").speed) * delta)
 	var reacts: bool = state != "" and _claims.is_empty() and DataRegistry.get_def("music_states", state).reacts
-	var open := _openness() if reacts else 1.0
+	_open = move_toward(_open, 1.0 if _claims.is_empty() else float(_claims.back()[2]), delta * 1.5)
+	var open := _openness() if reacts else _open
 	_tone(open)
 	var quiet := _duck + lerpf(float(_rules("reacao").calm_db), 0.0, open)
 	for id: String in _voices.keys():

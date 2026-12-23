@@ -171,3 +171,50 @@ func test_the_music_page_marks_the_choice() -> void:
 	check_eq(Settings.value("base_music"), 2)
 	Settings.put("base_music", 0)
 	page.free()
+
+
+## O bar abafa a própria faixa sem recomeçar, e a troca não passa pela base.
+func test_the_bar_is_heard_through_the_wall() -> void:
+	var m := _manager()
+	_go(m, "vila")
+	var bar := Node.new()
+	_root().add_child(bar)
+	m.claim(bar, "ela_foi_embora", 0.2)
+	_go(m, "vila")
+	check_eq(_playing(m), ["ela_foi_embora"])
+	var player: AudioStreamPlayer = m._voices.ela_foi_embora.player
+	var muffled: float = m._filter.cutoff_hz
+	var low := player.volume_db
+	m.claim(bar, "ela_foi_embora")
+	_go(m, "vila")
+	check(m._voices.ela_foi_embora.player == player, "entrar no bar recomeçou a música")
+	check(m._filter.cutoff_hz > muffled * 4.0 and player.volume_db > low + 2.0, "a porta não abriu o som")
+	var heard: Array[String] = []
+	m.track_changed.connect(func(id: String) -> void: heard.append(id))
+	m.claim(bar, "gaia_interdimensional")
+	_go(m, "vila")
+	check_eq(heard, ["gaia_interdimensional"], "passou pela base na troca")
+	bar.free()
+	_go(m, "vila")
+	check_eq(_playing(m), ["coracao"])
+	m.free()
+
+
+## As cinco do Bora Bora têm de 2 a 4 minutos, andamento lento, e giram todas.
+func test_the_bar_songs() -> void:
+	var all := BarMusic.songs()
+	check_eq(all.size(), 5)
+	for id: String in all:
+		var def := DataRegistry.get_def("music_tracks", id)
+		var long := (load(def.file) as AudioStream).get_length()
+		check(long >= 120.0 and long <= 240.0, "%s dura %d s" % [id, long])
+		check(def.bpm >= 70 and def.bpm <= 95 and not def.base, id)
+	var heard := {}
+	for i in all.size():
+		BarMusic.skip()
+		heard[BarMusic.song] = true
+		check(BarMusic.left > 60.0, "sem tempo para tocar")
+	check_eq(heard.size(), 5, "alguma não toca")
+	check(BarMusic.from_door(10.0) > BarMusic.from_door(100.0) and BarMusic.from_door(100.0) > 0.0, "não abafa com a distância")
+	check_eq(BarMusic.from_door(150.0), -1.0)
+	check(BarMusic.from_door(150.0, true) >= 0.0, "troca na beirada")

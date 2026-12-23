@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.191.0 — As músicas do Bora Bora
+
+- Cinco músicas instrumentais originais, de 3 a 3 minutos e meio: Saudade de Mainha (sanfona e violão), Ela Foi Embora (bolero de guitarra), O Último Romântico de Piratobas (balada de sax), Coração Parcelado em Doze Vezes (brega de teclado, com estrofe de doze compassos) e Gaia Interdimensional (brega espacial). De 70 a 94 batidas por minuto.
+- No salão a música toca inteira, no balcão um pouco abafada, e na rua só o grave atravessa a parede, mais claro perto da porta. Vale para o Bora Bora de qualquer região.
+- A música abaixa enquanto se conversa com um frequentador. Uma luta perto do bar traz a música do lugar de volta.
+- A máquina de música do salão foi consertada: cada ficha passa para a próxima, e o jogo diz o nome.
+- As músicas são feitas por `tools/audio/bares.cjs`, sem gravação, melodia nem banco de sons de terceiros. O jogo fica cerca de 10 MB maior.
+- A rede e o formato do save não mudam. Cada aparelho escolhe a sua música.
+- Limitações: a madrugada e a chuva esperam o relógio e o clima do mundo. O som não foi ouvido em celular.
+
 ## v0.190.0 — O letreiro desde o primeiro instante
 
 - O letreiro "Casha.sha Adventury" aparece junto com a janela, na imagem parada do Godot, e ondula como bandeira na abertura. O caranguejo pula e bate nele.
