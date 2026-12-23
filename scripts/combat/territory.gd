@@ -4,6 +4,7 @@ signal penalty(pid: String, lost_clash: bool)
 signal started(pid: String)
 signal pulse(pid: String, second: int)
 
+const DURATION := 60.0
 const TAP_LIMIT := 15
 const BOSS_THRESHOLD := 0.25
 const BOSS_STUN := 5.0
@@ -90,7 +91,7 @@ func defender_percent() -> float:
 
 
 func _begin() -> void:
-	left = 60.0
+	left = DURATION
 	elapsed_seconds = 0
 	started.emit(owner)
 	if owner != boss_id:
@@ -224,7 +225,7 @@ func tick(dt: float) -> void:
 	if owner.is_empty():
 		return
 	left = maxf(0, left - dt)
-	while not owner.is_empty() and elapsed_seconds < floori(60.0 - left):
+	while not owner.is_empty() and elapsed_seconds < floori(DURATION - left):
 		elapsed_seconds += 1
 		pulse.emit(owner, elapsed_seconds)
 	if left == 0 and not owner.is_empty():
