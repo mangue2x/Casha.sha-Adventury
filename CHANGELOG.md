@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.244.0 — Objetivos nas salas
+
+- Nove objetivos novos nas salas de luta das expedições com dificuldade: caçada, invasão, resgate, defesa do cristal, mecanismos, sala da memória, escuridão, fuga e chão instável. Quase metade das salas comuns tem um, sem repetir no mesmo andar.
+- Uma barra no alto diz o que fazer e quanto falta, e a seta dourada aponta o objetivo fora da tela.
+- Todos se resolvem com um jogador só. Cumprir dá moedas; perder o cristal ou o tempo da fuga não prende ninguém: a sala abre sem o prêmio.
+- Tudo se ajusta em `data/room_goals.json`.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_room_goals.gd`, e `tests/captura_objetivos.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos. Salas espelho, de gravidade, cooperativas e de enigma ficam para depois.
+
 ## v0.243.0 — O golpe final
 
 - O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.

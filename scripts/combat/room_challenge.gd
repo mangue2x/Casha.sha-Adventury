@@ -45,7 +45,7 @@ func rules() -> Dictionary:
 
 ## Subchefe que toma o lugar de parte das criaturas desta sala, ou "".
 func guest(room: Dictionary, expedition: Dictionary) -> String:
-	if rules().is_empty() or room.kind != "combate" or _used.has("guest") or not expedition.has("subboss") or not _chance("subboss_pct"):
+	if rules().is_empty() or room.kind != "combate" or room.goal != "" or _used.has("guest") or not expedition.has("subboss") or not _chance("subboss_pct"):
 		return ""
 	_used["guest"] = room.grid
 	return expedition.subboss
@@ -59,9 +59,9 @@ func start(room: Dictionary, level: int, types: Array) -> void:
 	now = {"room": room, "level": level, "types": types, "runes": _chance("runes_pct"), "rune_left": float(r.rune_every),
 		"modifier": "", "mod_left": 1.5, "survive": 0.0, "wave_left": WAVE_S}
 	for spot: Vector2 in _spots(_module.rng.randi_range(int(r.spikes[0]), int(r.spikes[1]))):
-		var h := _drop("espinhos", spot, SPIKE_RADIUS, float(r.spike_rest) + SPIKE_WARN, SPIKE_UP, DAMAGE)
+		var h := spike(spot, float(r.spike_rest))
 		h.delay = h.warn * _module.rng.randf_range(0.5, 1.0)  # sobem desencontrados
-	if room.kind != "combate" or _used.get("guest", Vector2i(-1, -1)) == room.grid:
+	if room.kind != "combate" or room.goal != "" or _used.get("guest", Vector2i(-1, -1)) == room.grid:
 		return
 	var center := VillageMap.center_of(room.rect.get_center())
 	if not _used.has("survive") and _chance("survival_pct"):
@@ -123,6 +123,19 @@ func _survive(dt: float) -> void:
 		var missing: int = mini(2, _module.room_amount(WAVE_ALIVE) - alive.size())
 		if missing > 0:
 			_module._fill_room(now.room, missing, now.level, now.types)
+
+
+func spike(pos: Vector2, rest: float) -> Dictionary:
+	return _drop("espinhos", pos, SPIKE_RADIUS, rest + SPIKE_WARN, SPIKE_UP, DAMAGE)
+
+
+## Pedaço de chão que cede, com aviso.
+func crack(pos: Vector2, warn: float) -> void:
+	_drop("impacto", pos, RUNE_RADIUS, warn, 0.25, DAMAGE)
+
+
+func clear_spikes() -> void:
+	_module.brain.combat.hazards = _module.brain.combat.hazards.filter(func(h: Dictionary) -> bool: return h.kind != "espinhos")
 
 
 func _drop(kind: String, pos: Vector2, radius: float, delay: float, left: float, damage: float) -> Dictionary:

@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.243.0" | Cada entrega |
+| `GAME_VERSION` | "0.244.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 93 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 94 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -66,6 +66,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, pasta da arte e região da entrada |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
+| room_goals.json | 06 | Objetivos das salas de luta: andar, peso no sorteio, criaturas, moedas e parâmetros. `RoomGoals` roda no host e manda à tela o `goal` do estado de rede |
 | enemies.json | 06 | Criaturas, chefes e humanoides (docs/design/INIMIGOS.md) |
 | ingredients.json, combos.json, catalysts.json | 05 | Essências, combinações e catalisadores dos selos |
 | sellers.json | 05 | Vendedores do Bora Bora: fala, quantos rótulos de cada raridade por remessa e o estoque de cada um |

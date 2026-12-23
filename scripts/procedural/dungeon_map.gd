@@ -35,10 +35,13 @@ const FLOORS: Array[Dictionary] = [
 	{"last": "subchefe", "rooms": ["tesouro", "descanso", "elite", "combate", "combate"], "extra": ["tesouro", "descanso"]},
 	{"last": "chefe", "rooms": ["tesouro", "elite", "combate", "combate"], "extra": []},
 ]
+## Salas de luta comuns com objetivo: 35 de cada 75, somando objetivos, eventos e enigmas.
+const GOAL_PCT := 46.0
 const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 ## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies,
-## last, found, cells, block, shape, holes}. `block` é o pedaço da grade em que ela
+## last, found, cells, block, shape, holes, goal}. `goal` é o id em
+## room_goals.json, ou "" numa luta comum. `block` é o pedaço da grade em que ela
 ## cabe, e `holes` são as paredes dentro de `rect`, conforme o formato. Só a sala secreta começa com found falso: até lá ela é
 ## parede, e `cells` guarda o chão dela e do corredor.
 var rooms: Array[Dictionary] = []
@@ -77,6 +80,7 @@ static func generate_floor(region: String, id: String, number: int, floor_seed: 
 	m._build(rng, m._plan_floor.bind(FLOORS[number - 1]))
 	m._furnish()
 	m._place_crates(rng)
+	m._set_goals(rng)
 	return m
 
 
@@ -246,6 +250,34 @@ func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
 	return _hide_room(rng)
 
 
+## Sorteia os objetivos das lutas comuns. Um andar nunca repete um objetivo, e
+## nunca há três lutas sem objetivo em seguida.
+func _set_goals(rng: RandomNumberGenerator) -> void:
+	var fights: Array = range(rooms.size()).filter(func(i: int) -> bool: return rooms[i].kind == "combate")
+	var free := DataRegistry.list_defs("room_goals").filter(func(g: Dictionary) -> bool: return int(g.floor) <= floor_number)
+	for i: int in fights:
+		if rng.randf() * 100.0 < GOAL_PCT:
+			rooms[i].goal = _draw_goal(rng, free)
+	for i: int in fights:
+		var plain: Array = rooms[i].links.filter(func(j: int) -> bool: return rooms[j].kind == "combate" and rooms[j].goal == "")
+		if rooms[i].goal == "" and plain.size() >= 2:
+			rooms[i].goal = _draw_goal(rng, free)
+
+
+## Tira de `free` um objetivo, conforme o peso, ou "" se já acabaram.
+func _draw_goal(rng: RandomNumberGenerator, free: Array) -> String:
+	var total := 0.0
+	for g: Dictionary in free:
+		total += float(g.weight)
+	var pick := rng.randf() * total
+	for g: Dictionary in free:
+		pick -= float(g.weight)
+		if pick <= 0.0:
+			free.erase(g)
+			return g.id
+	return ""
+
+
 ## Põe a sala secreta num bloco vazio ao lado de qualquer sala, menos a última.
 ## Prefere ficar acima, onde a parede rachada aparece de frente.
 func _hide_room(rng: RandomNumberGenerator) -> bool:
@@ -287,7 +319,7 @@ func _add_room(at: Dictionary, spot: Vector2i) -> void:
 	at[spot] = rooms.size()
 	rooms.append({"grid": spot, "rect": Rect2i(), "kind": "combate", "depth": 0, "links": [],
 		"doors": [], "closed": false, "cleared": false, "enemies": [], "last": false, "found": true, "cells": {},
-		"block": Rect2i(), "shape": "", "holes": {}})
+		"block": Rect2i(), "shape": "", "holes": {}, "goal": ""})
 
 
 func _link(a: int, b: int) -> void:

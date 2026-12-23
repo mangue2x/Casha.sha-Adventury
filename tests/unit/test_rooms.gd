@@ -20,6 +20,8 @@ func _enter(mode: String, seed := 5) -> String:
 	_mod("world").enter_village(pid, "ardor", 5)
 	_mod("world").start_expedition("ruinas_fumaca", seed, mode)
 	_combat().rng.seed = seed
+	for room in _mod("world").map.rooms:
+		room.goal = ""  # os objetivos têm testes próprios, em test_room_goals.gd
 	_combat().tick(0.0)
 	return pid
 

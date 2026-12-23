@@ -50,6 +50,7 @@ func _expeditions() -> Array:
 
 ## Entra na sala, vence tudo e escolhe a bênção que aparecer. Retorna os tipos.
 func _win(pid: String, room: Dictionary) -> Array:
+	room.goal = ""  # aqui se testa a expedição; os objetivos estão em test_room_goals.gd
 	_put(pid, room.rect.get_center())
 	_mod("combat").tick(0.0)
 	check(room.closed, "sala %s não fechou" % room.kind)
