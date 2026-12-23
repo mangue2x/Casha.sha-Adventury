@@ -56,10 +56,12 @@ const DUMMY_RANGE := 26.0
 const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
 const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
-const PAD_SCALE := 1.75
 const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
 const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
 const PARTICLES := "particulas"
+## Tudo o que segura os comandos: variável da tela -> motivo.
+const PANELS := {"inventory": "INVENTORY", "dialogue": "DIALOGUE", "defeat_panel": "DEFEAT", "offer_panel": "OFFER",
+	"map_panel": "MAP", "menu": "PAUSE", "results_panel": "RESULTS", "_tour": "CUTSCENE"}
 
 var _access := ""  # expedição escolhida num acesso da vila, até o grupo chegar às ruínas
 var _falls: Array[Vector2] = []  # pés das cachoeiras do mapa
@@ -108,6 +110,8 @@ var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
 var _recover_button: Button
 var _leaving := false
+var _pause_due := false  # o jogo saiu da tela e a pausa ainda não apareceu
+var _muted := false      # espera soltar tudo antes de voltar a atacar
 var _entered := false
 var _resumed := false  # já olhou se o personagem estava numa casa
 var _asked_class := false
@@ -217,6 +221,9 @@ var _offer_votes: Array[Label] = []
 ## Numa troca com tela de carregamento, o Transitions chama os passos, um por
 ## quadro. Fora dela, a cena se monta de uma vez.
 func _ready() -> void:
+	AppLife.left.connect(_drop_commands)
+	AppLife.suspended.connect(_on_suspended)
+	AppLife.returned.connect(_on_returned)
 	if not Transitions.staging:
 		_call_all(LoadingJobs.VILLAGE_ENTRY)
 
@@ -324,6 +331,7 @@ func arrive() -> bool:
 		GameSession.request("world.enter", {"area": _world.map.area, "seed": _world.map_seed})
 	if _world.actor(_pid).is_empty() or _world.waiting():
 		return false
+	_stick.release()
 	_sent_dir = Vector2.ZERO  # o mundo novo começa com todos parados
 	_sent_run = false
 	_view.refresh(0.0)
@@ -467,17 +475,86 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	# No celular o sistema pode fechar o jogo depois de minimizado.
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:  # minimizar é com o AppLife
 		ModuleRegistry.get_module("save").checkpoint()
-	if what == NOTIFICATION_APPLICATION_PAUSED and GameSession.mode == GameSession.Mode.SOLO and Settings.value("pause_on_leave"):
-		open_menu()
+
+
+## O jogo saiu da tela: nada continua apertado, nem aqui nem no anfitrião. A
+## árvore está travada neste momento, então nenhuma tela muda aqui.
+func _drop_commands() -> void:
+	_mouse_attack = false
+	_mouse_before = false
+	_attack_time = 0.0
+	_swap_held = -1.0
+	_muted = true
+	if _world.map == null or _world.actor(_pid).is_empty():
+		return
+	if GameSession.submit_intent("world.input", {"dir": [0.0, 0.0], "run": false}).ok:
+		_sent_dir = Vector2.ZERO
+		_sent_run = false
+	if _sent_attack:
+		_sent_attack = not GameSession.submit_intent("combat.attack", {"hold": false}).ok
+	if _charging:
+		_charging = false
+		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": true, "held": 0.0})
+	_hold_help({})
+	_network.flush()  # o aparelho pode parar antes do próximo quadro
+
+
+## Sozinho, a partida espera com a tela de pausa. O que já estava aberto fica.
+func _on_suspended() -> void:
+	_pause_due = GameSession.mode == GameSession.Mode.SOLO and Settings.value("pause_on_leave")
+	_pause_if_due()
+
+
+## No meio de uma troca de tela, a pausa aparece quando ela terminar.
+func _pause_if_due() -> void:
+	if not _pause_due or _leaving or Transitions.busy or _world.map == null or _world.waiting():
+		return
+	_pause_due = false
+	open_menu(true)
+
+
+func _on_returned() -> void:
+	if _touch.get_child_count() > 0:
+		_layout_touch()  # a tela pode ter girado ou mudado de recorte
+
+
+## Quem está segurando os comandos agora, para o diagnóstico.
+func blocks() -> Array[String]:
+	var out: Array[String] = []
+	for part: String in PANELS:
+		if get(part) != null:
+			out.append(PANELS[part])
+	if Transitions.busy:
+		out.append("TRANSITION")
+	if AppLife.away:
+		out.append("APP_BACKGROUND")
+	if _world.waiting():
+		out.append("LOADING")
+	return out
+
+
+## Uma tela que não está na árvore não aparece nem responde, mas seguraria os
+## comandos para sempre. Cada bloqueio só vale com a tela dele no ar.
+func _drop_ghosts() -> void:
+	for part: String in PANELS:
+		var panel: Variant = get(part)
+		if panel == null or (is_instance_valid(panel) and (panel as Node).is_inside_tree()):
+			continue
+		GameLog.error("ui", "%s segurava os comandos sem estar na tela" % PANELS[part])
+		if is_instance_valid(panel):
+			(panel as Node).queue_free()
+		set(part, null)
+		_refresh_touch()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	_drop_ghosts()
 	if _on_hold(delta):
 		return
+	_pause_if_due()
 	if not _resumed and _world.map != null:
 		_resumed = true
 		_resume_room()
@@ -1454,12 +1531,13 @@ func _sync_minimap() -> void:
 # --- Menu
 
 
-func open_menu() -> void:
+## `paused`: o jogo voltou do segundo plano e só mostra a pausa curta.
+func open_menu(paused := false) -> void:
 	if _touch.get_child_count() == 0 or _is_busy() or _leaving or Transitions.busy or _world.map == null or _world.waiting():
 		return
 	_hint.text = ""
 	_hold_help({})  # quem levantava um aliado solta o botão
-	menu = GameMenu.create(func() -> Dictionary: return ExitRules.facts(_world.map.area, _world.trip()))
+	menu = GameMenu.create(func() -> Dictionary: return ExitRules.facts(_world.map.area, _world.trip()), paused)
 	menu.closed.connect(func() -> void:
 		menu = null
 		_quiet = QUIET_TIME
@@ -1650,12 +1728,18 @@ func _send_attack() -> void:
 	var delta := get_process_delta_time()
 	_mouse_attack = _mouse_attack and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var tapped := Input.is_action_just_pressed("attack")
-	var hold := not _is_busy() and (tapped or _mouse_attack or Input.is_action_pressed("attack"))
-	var clicked := _mouse_attack and not _mouse_before
+	if AppLife.settling():
+		_muted = true
+	elif _muted and not (_mouse_attack or Input.is_action_pressed("attack") or Input.is_action_pressed("charge")):
+		_muted = false
+	if _muted:
+		tapped = false
+	var hold := not _muted and not _is_busy() and (tapped or _mouse_attack or Input.is_action_pressed("attack"))
+	var clicked := _mouse_attack and not _mouse_before and not _muted
 	_mouse_before = _mouse_attack
 	_attack_time = _attack_time + delta if hold else 0.0
 	var manual: bool = Settings.value("attack_mode") == 1
-	_send_charge(not _is_busy() and (Input.is_action_pressed("charge") or (manual and _attack_time >= HOLD_CHARGE)), delta)
+	_send_charge(not _muted and not _is_busy() and (Input.is_action_pressed("charge") or (manual and _attack_time >= HOLD_CHARGE)), delta)
 	if manual:
 		if _sent_attack:
 			_sent_attack = not GameSession.submit_intent("combat.attack", {"hold": false}).ok
@@ -2365,7 +2449,7 @@ func _build_hud() -> void:
 	add_child(_brega)
 	_sky_view = SkyView.create(self)
 	_hud.add_child(_sky_view)
-	_stick.width_ratio = 0.5
+	_stick.width_ratio = WalkControls.SIDE
 	_hud.add_child(_hurt)
 	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.add_child(_stick)
@@ -2410,7 +2494,9 @@ func _build_hud() -> void:
 	plaque.expand_margin_top = 2
 	plaque.expand_margin_bottom = 2
 	_domain_hud.install(_hud, plaque, _combat, _pid, _is_busy, toast)
-	_touch.visibility_changed.connect(_sync_minimap)
+	_touch.visibility_changed.connect(func() -> void:
+		_stick.enabled = _touch.visible  # uma tela por cima solta o analógico
+		_sync_minimap())
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -2457,7 +2543,7 @@ func _build_hud() -> void:
 	_skill_icon.position = Vector2(12, 12)
 	_skill.add_child(_skill_icon)
 	_charge_pad = _touch_button("toque_carga", "charge", "Carga")
-	_pads = [[_action, Vector2(76, 88)], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
+	_pads = [[_action, WalkControls.MAIN], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
 		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_charge_pad, Vector2(309, 128)]]
 	var island := StyleBoxFlat.new()
 	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
@@ -2714,20 +2800,14 @@ func _layout_touch() -> void:
 	_domain_hud.layout(view, margin)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
 	var corner := view - Vector2(margin.z, margin.w)
-	var k: float = Settings.value("button_size")
 	var mini: bool = Settings.value("minimap")
-	# O grupo de botões não entra no analógico nem sobe até o minimapa.
 	var reach := Vector2.ZERO
 	for pad in _pads:
 		reach = reach.max(pad[1])
-	k = minf(k, (corner.x - view.x * _stick.width_ratio) / reach.x)
-	reach *= k
-	var roof := Minimap.BELOW_POTIONS + (Minimap.SIZE.y if mini else 50.0)
-	var shift := Vector2(minf(Settings.value("button_side"), maxf(0.0, corner.x - reach.x - view.x * _stick.width_ratio)),
-		minf(Settings.value("button_height"), maxf(0.0, corner.y - reach.y - margin.y - roof)))
+	var fit := WalkControls.fit_buttons(view, reach)
 	for pad in _pads:
-		pad[0].scale = Vector2.ONE * PAD_SCALE * k
-		pad[0].position = corner - pad[1] * k - shift
+		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale
+		pad[0].position = corner - pad[1] * fit.scale - fit.shift
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
 	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
 	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)

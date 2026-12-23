@@ -168,6 +168,12 @@ func send_intent(intent: Dictionary) -> void:
 	_send(1, {"t": "intent", "intent": intent})
 
 
+## Manda já o que está na fila, sem esperar o próximo quadro.
+func flush() -> void:
+	if _peer != null and _peer.host != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_peer.host.flush()
+
+
 ## Chamado pela cena depois das simulações do quadro.
 func tick(delta: float) -> void:
 	if state == State.HOSTING:

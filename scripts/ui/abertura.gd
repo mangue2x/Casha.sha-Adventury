@@ -41,6 +41,7 @@ const LOOK_PARTS := {"skin": "Pele", "hair": "Cabelo", "hair_color": "Cor do cab
 const LOOK_NAMES := {"humano_claro": "Clara", "humano_medio": "Média", "humano_escuro": "Escura", "feral": "Felpuda",
 	"terrano": "Terrana", "umbrano": "Umbrana", "tranca": "Trança", "teal": "Turquesa", "chapeu": "Chapéu", "chapeu_mago": "De mago",
 	"tunica": "Túnica"}
+const USE_WAIT := 0.2
 const PORTAL_POS := Vector2(320, 75)
 const GUEST_POS := Vector2(320, 178)  # onde o outro jogador espera
 const FLASH_S := 0.5   # o clarão do portal
@@ -61,14 +62,14 @@ var popup: Control
 var panel: Control  # configurações ou pergunta, por cima do título
 var menu: GameMenu
 var hint: Label
-var touch_dir := Vector2.ZERO
-var touch_group: Control
+var controls: WalkControls  # analógico e botão de usar, só no salão
 var room: Label  # aviso da sala no salão
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
 var wing: LobbyWing = null  # ala do salão em que o jogador está; null é o salão
 var touch_sounds := TouchSounds.new()
 var guest := {}  # o outro jogador no salão: {pid, art, name, at, since}
 var _note_left := 0.0
+var _quiet := 0.0  # o toque que fecha uma tela não abre outra
 var _network_news := false  # a rede mudou durante uma troca de tela
 static var last_address := ""
 var _lineage := ""  # personagem marcado na tela do ritual
@@ -141,8 +142,9 @@ func clear_ui() -> void:
 	popup = null
 	hint = null
 	room = null
-	touch_group = null
-	touch_dir = Vector2.ZERO
+	if controls != null:
+		controls.queue_free()
+		controls = null
 
 
 func caption(text: String, pos: Vector2, size: int = 16) -> Label:
@@ -865,16 +867,9 @@ func _dress_lobby() -> void:
 	hint = caption("", Vector2(12, 336))
 	room = caption("", Vector2(12, 28), 8)
 	room.add_theme_color_override("font_color", Color("ffcb54"))
-	if OS.has_feature("mobile"):
-		touch_group = Control.new()
-		root.add_child(touch_group)
-		for entry in [["W",Vector2(44,252),Vector2.UP],["A",Vector2(8,286),Vector2.LEFT],
-				["S",Vector2(44,286),Vector2.DOWN],["D",Vector2(80,286),Vector2.RIGHT]]:
-			var b := button(entry[0], entry[1], Vector2(32,32), Callable(), touch_group)
-			var dir: Vector2 = entry[2]
-			b.button_down.connect(func(): touch_dir = dir)
-			b.button_up.connect(func(): touch_dir = Vector2.ZERO)
-		button("Usar", Vector2(552, 288), Vector2(80, 36), interact, touch_group)
+	controls = WalkControls.new()
+	ui.add_child(controls)
+	ui.move_child(controls, 0)  # as telas abrem por cima
 	queue_redraw()
 
 
@@ -894,10 +889,18 @@ func _process(delta: float) -> void:
 	if not lobby or Transitions.busy:
 		queue_redraw()
 		return
-	if popup == null and menu == null:
+	var free := popup == null and menu == null
+	controls.show_controls(free)
+	_quiet = maxf(0.0, _quiet - delta) if free else USE_WAIT
+	if free:
+		controls.offer(not nearby().is_empty())
+		if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
+			interact()
+			if popup != null or Transitions.busy:
+				return
 		var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		if dir == Vector2.ZERO:
-			dir = touch_dir
+			dir = controls.stick.direction
 		moving = dir != Vector2.ZERO
 		if moving:
 			if absf(dir.x) > absf(dir.y):
@@ -1090,8 +1093,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			show_title()
 		else:
 			ask_quit()
-	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E and lobby:
-		interact()
 
 
 func _draw() -> void:

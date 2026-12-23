@@ -32,6 +32,20 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
 - Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
 
+## v0.245.0 — Voltar ao jogo e o mesmo analógico em todo lugar
+
+- Sair do jogo e voltar não trava mais. O sistema avisa a saída num momento em que o jogo não consegue montar telas: a pausa ficava marcada como aberta sem aparecer, e segurava todos os comandos.
+- Na volta aparece "Jogo pausado", com Continuar, Configurações e Voltar ao menu. Uma tela que já estava aberta continua onde estava. No meio de uma troca de mapa, a pausa espera a troca terminar.
+- Ao sair, tudo é solto: analógico, ataque, golpe carregado e ajuda ao aliado, também para o anfitrião da sala. Baixar as notificações solta os comandos sem pausar. Na volta, o primeiro toque não ataca.
+- O salão e o interior das casas têm o mesmo analógico da vila, no mesmo canto, com o botão Usar no lugar do botão principal. Os botões W, A, S e D saíram do celular.
+- O analógico fica visível no canto quando está solto, some e solta o dedo quando uma tela abre, e aceita movimentos menores (zona morta de 12%).
+- Tocar no chão dos interiores não anda mais sozinho. Quem prefere assim liga em Configurações, Controles, "Tocar no chão para andar". Encostar numa peça ou estação só mostra o que dá para usar: quem abre é o botão.
+- A tecla de usar do salão agora respeita a troca de teclas, e funciona no controle.
+- `AppLife` (novo autoload) cuida da saída e da volta em todas as cenas. `village_scene.blocks()` diz quem está segurando os comandos, e um bloqueio sem tela se desfaz e vai para o registro.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `tests/segundo_plano.tscn`, com toques simulados e 20 saídas seguidas; `-- --toque` mostra no computador os controles do celular.
+- Limitações: falta conferir em Android e iPhone de verdade, e a reconexão depois de muito tempo fora da partida em dupla.
+
 ## v0.244.0 — Moeda na mão
 
 - O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
