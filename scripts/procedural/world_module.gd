@@ -445,7 +445,9 @@ func store_discoveries(regions: Dictionary) -> void:
 func is_near_npc(player_id: String, npc_id: String) -> bool:
 	if map == null:
 		return false
-	return _is_near(player_id, map.npcs[npc_id]) if map.npcs.has(npc_id) else ModuleRegistry.get_module("scenery").beside(player_id, npc_id)
+	if map.npcs.has(npc_id):
+		return _is_near(player_id, map.npcs[npc_id]) and map.in_reach(VillageMap.cell_of(_actors[player_id].position), map.npcs[npc_id])
+	return ModuleRegistry.get_module("scenery").beside(player_id, npc_id)
 
 
 ## Porta de estabelecimento mais próxima do jogador, ou "".
@@ -487,7 +489,8 @@ func near_feature_cell(player_id: String) -> Vector2i:
 		if map.features[cell].kind == "altar" and not lost:
 			continue  # só serve para trazer um aliado de volta
 		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
-		if distance > TALK_RANGE or not is_available(map.features[cell], player_id):
+		if distance > TALK_RANGE or not is_available(map.features[cell], player_id) \
+				or not map.in_reach(VillageMap.cell_of(_actors[player_id].position), cell):
 			continue
 		if map.features[cell].has("instance"):
 			distance += TALK_RANGE  # a arma que a pessoa largou não passa na frente do resto

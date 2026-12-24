@@ -18,6 +18,23 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_downed.gd`, e `tests/captura_queda.tscn` tira as fotos.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
+## v0.260.0 — Salas achadas sozinhas, bolsa mais fácil e botões que respondem
+
+- Wi-Fi Local: as salas abertas na mesma rede aparecem sozinhas, com o nome de quem criou. Sala cheia ou de outra versão aparece apagada, com o motivo. Escrever o endereço continua valendo.
+- Em dupla, a demora da rede aparece sob o relógio do minimapa e no salão, em verde, amarelo ou vermelho. Quando o anfitrião para de responder, o amigo recebe um aviso antes de a conexão cair.
+- Uma luta cheia demais não estoura mais o tamanho seguro do pacote: o que sobra segue em outro (`more`).
+- Bolsa, Álbum: busca pelo nome, ordem por preço, nome ou cargas, e o filtro Só os meus. A busca não revela o nome de rótulo que falta.
+- O que chegou desde a última olhada aparece em verde, com um ponto na aba. A marca vale enquanto o jogo está aberto.
+- Bolsa, Materiais: agora tem páginas. Com mais de 16 materiais, os últimos saíam da tela.
+- A bolsa reabre na aba e na página em que foi fechada.
+- Armas: ordem por chegada, dano ou nível, e uma linha que compara a arma escolhida com a da mão.
+- Vender item raro ou de chefe no mercado pede um segundo toque, como já era na ferraria.
+- Todo botão encolhe de leve e faz um som curto ao toque. Configurações, Geral: Som dos botões, ligado, e Vibrar ao tocar, só no celular e desligado. No Android entra a permissão de vibrar.
+- Itens no chão, baús, fontes, plantas e moradores não respondem mais através da parede.
+- `PROTOCOL_VERSION` 101: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: casos novos em `test_alchemy.gd`, `test_arsenal.gd`, `test_menu.gd`, `test_dungeon.gd`, `test_network.gd` e `test_inferno.gd`.
+- Limitações: falta conferir em celular, inclusive o teclado sobre a busca, a vibração e a procura de salas entre dois aparelhos. A procura cobre os 254 endereços vizinhos, o comum em redes de casa.
+
 ## v0.259.0 — Novo Ritual da Casha
 
 - O ritual virou uma cerimônia de cerca de 6 segundos: o personagem entra na plataforma de pedra, as runas e as chamas acendem, os brasões passam cada vez mais devagar e a família aparece com a cor, o som e os efeitos da raridade dela.

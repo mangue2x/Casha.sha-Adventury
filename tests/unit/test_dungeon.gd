@@ -502,3 +502,16 @@ func test_unstick_frees_without_shortcuts() -> void:
 	check_eq(_send(pid, "world.unstick").get("error"), "down")
 	a.frozen = false
 	_leave()
+
+
+## Um item do outro lado da parede fica perto em linha reta, mas não dá para pegar.
+func test_items_behind_a_wall_are_out_of_reach() -> void:
+	var map := VillageMap.new()
+	map.size = Vector2i(20, 20)
+	for y in 20:
+		map.blocked[Vector2i(10, y)] = true
+	check(not map.in_reach(Vector2i(9, 10), Vector2i(11, 10)), "pegou através da parede")
+	check(map.in_reach(Vector2i(8, 10), Vector2i(9, 11)), "não alcançou o vizinho")
+	check(map.in_reach(Vector2i(9, 10), Vector2i(10, 10)), "não alcançou o que está na parede")
+	map.blocked.erase(Vector2i(10, 11))
+	check(map.in_reach(Vector2i(9, 10), Vector2i(11, 10)), "a porta ao lado não valeu")

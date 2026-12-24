@@ -446,3 +446,38 @@ func test_crowded_states_fit_the_network() -> void:
 	_mod("world").leave()
 	combat.tick(0.0)
 	_mod("character").unload_all()
+
+
+## Quem procura acha a sala pela rede, sem digitar o endereço, e ignora o que não é do jogo.
+func test_rooms_are_found_on_the_wifi() -> void:
+	_open_room()
+	var finder := RoomFinder.new()
+	check_eq(finder.search(_net().port), OK)
+	finder._queue = ["127.0.0.1"]
+	finder._wait = 99.0
+	for i in 100:
+		_net().poll(0.01)
+		if finder.look(0.01, PackedStringArray()):
+			break
+		OS.delay_msec(5)
+	check_eq(finder.rooms.get("127.0.0.1", {}).get("name"), "Zefa", "não achou a sala")
+	check(finder.rooms["127.0.0.1"].open and finder.rooms["127.0.0.1"].same, "vaga ou versão")
+	for junk: Variant in ["oi", {"casha": 3}, {"casha": "x", "name": [], "open": true}]:
+		check(not finder._hear("10.0.0.9", var_to_bytes(junk)), "aceitou lixo")
+	finder.look(RoomFinder.FORGET + 1.0, PackedStringArray())
+	check(finder.rooms.is_empty(), "sala que sumiu continua na lista")
+	finder.stop()
+	check_eq(RoomFinder.targets(PackedStringArray(["192.168.0.7"])).size(), 253)
+	_close_room()
+
+
+func test_quality_follows_the_delay() -> void:
+	check_eq([_net().rate(20, 0.0), _net().rate(120, 0.0), _net().rate(20, 0.05), _net().rate(400, 0.0)], [0, 1, 1, 2])
+	check(_net().quality().is_empty(), "qualidade sem ninguém na sala")
+	_open_room()
+	var peer := _connect()
+	_send(peer, _hello(Ids.new_id(Ids.PREFIX_PLAYER)))
+	_receive(peer)
+	check(_net().quality().get("level", 9) < 3, "o anfitrião não mede a conexão")
+	peer.close()
+	_close_room()

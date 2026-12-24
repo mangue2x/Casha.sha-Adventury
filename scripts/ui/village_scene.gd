@@ -123,6 +123,7 @@ var _quick: TouchScreenButton  # usar no meio da briga, sem tirar o Atacar do lu
 var _objects: Node2D
 var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
+var _link_lost := false
 var _leaving := false
 var _pause_due := false  # o jogo saiu da tela e a pausa ainda não apareceu
 var _muted := false      # espera soltar tudo antes de voltar a atacar
@@ -249,6 +250,7 @@ func _ready() -> void:
 	AppLife.left.connect(_drop_commands)
 	AppLife.suspended.connect(_on_suspended)
 	AppLife.returned.connect(_on_returned)
+	InventoryPanel.remember()
 	if not Transitions.staging:
 		_call_all(LoadingJobs.VILLAGE_ENTRY)
 
@@ -1722,7 +1724,7 @@ func _on_used(r: Dictionary) -> void:
 
 
 func open_inventory() -> void:
-	_open_page(InventoryPanel.new())
+	_open_page(InventoryPanel.reopen())
 
 
 func open_skills() -> void:
@@ -2169,7 +2171,16 @@ func _draw_player() -> void:
 		_plants[cell].visible = _alchemy.is_grown(cell)
 
 
+## Avisa uma vez quando o anfitrião some, antes de a conexão cair de vez.
+func _watch_link() -> void:
+	var silent: bool = _network.quality().get("level", 0) == 3
+	if silent and not _link_lost:
+		toast("O outro aparelho não está respondendo.")
+	_link_lost = silent
+
+
 func _draw_friends() -> void:
+	_watch_link()
 	for pid: String in _friends.keys():
 		if _world.actor(pid).is_empty():
 			_friends[pid].remove()

@@ -42,7 +42,7 @@ func _process(_delta: float) -> void:
 					if r.ok and character.has_character(_pid):
 						_scene.show_origin()
 						_scene.enter_lobby()
-						if _scene.room_text() == "Na sala de Zefa":
+						if _scene.room_text().begins_with("Na sala de Zefa\nConexão "):
 							_next("salao"))
 		1:
 			if _world.map != null and not _busy:

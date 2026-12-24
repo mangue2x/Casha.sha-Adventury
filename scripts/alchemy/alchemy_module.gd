@@ -409,7 +409,7 @@ func near_resource(player_id: String) -> Dictionary:
 	var best_distance := GATHER_RANGE
 	for cell: Vector2i in _world().map.resources:
 		var distance: float = actor.position.distance_to(VillageMap.center_of(cell))
-		if distance <= best_distance and is_grown(cell):
+		if distance <= best_distance and is_grown(cell) and _world().map.in_reach(VillageMap.cell_of(actor.position), cell):
 			best = {"cell": cell, "item": _world().map.resources[cell]}
 			best_distance = distance
 	return best
