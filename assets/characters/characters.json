@@ -604,8 +604,8 @@
     "lobisomem": {
       "sheet": "assets/characters/formas/lobisomem.png",
       "frame_size": [
-        32,
-        32
+        40,
+        40
       ],
       "columns": 9,
       "animations": {
@@ -629,8 +629,8 @@
     "gorila": {
       "sheet": "assets/characters/formas/gorila.png",
       "frame_size": [
-        32,
-        32
+        40,
+        40
       ],
       "columns": 9,
       "animations": {
@@ -654,8 +654,8 @@
     "sapo": {
       "sheet": "assets/characters/formas/sapo.png",
       "frame_size": [
-        12,
-        12
+        16,
+        16
       ],
       "columns": 9,
       "animations": {

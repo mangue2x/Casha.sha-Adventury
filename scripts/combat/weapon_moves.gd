@@ -34,6 +34,8 @@ static func rules() -> Dictionary:
 static func family(w: Dictionary) -> Dictionary:
 	if w.is_empty() or w.has("summon"):
 		return {}
+	if w.has("beast"):  # forma do Estouro da Horda
+		return DataRegistry.get_def("weapon_moves", w.beast)
 	var found := {}
 	for f in DataRegistry.list_defs("weapon_moves"):
 		if w.id in f.weapons:

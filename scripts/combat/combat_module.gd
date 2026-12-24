@@ -169,6 +169,7 @@ func _striking_weapon(pid: String) -> Dictionary:
 		w = w.merged({"range": float(w.range) * (1.0 + farther / 100.0)}, true)
 	if float(w.cost) > _players[pid].alcoholism and not domain.active(pid):
 		w = w.merged(BUTT, true)
+	w = RacePowers.beast(_players[pid], w)
 	var longer := perks.range_mult(pid, w)
 	return w if longer == 1.0 else w.merged({"range": float(w.range) * longer}, true)
 
@@ -814,7 +815,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
 		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid)
 	# Sem Alcoolismo, a coronhada não tem sequência nem carga.
-	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 else moves.next(pid, w, level)
+	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 and not w.has("beast") else moves.next(pid, w, level)
 	p.cooldown = float(w.interval) * float(step.get("pace", 1.0)) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)
 	# A sequência se perde ao parar de bater ou trocar de arma.
 	p.combo = 0 if not w.has("combo") else (p.combo + 1 if p.since_attack < COMBO_TIME else 1)
@@ -822,7 +823,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	w = moves.shape(w, step)
 	var focus := moves.spend_focus(p, w)
 	w = focus[0]
-	var luck: float = float(step.get("damage", 1.0)) * float(focus[1]) * closing
+	var luck: float = float(step.get("damage", 1.0)) * float(focus[1]) * closing * float(w.get("part", 1.0))
 	flash = flash and int(step.get("level", 0)) > 0
 	p.flash_due = flash
 	if flash:

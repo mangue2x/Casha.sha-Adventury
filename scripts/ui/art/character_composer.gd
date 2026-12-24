@@ -129,7 +129,7 @@ static func detail(identity: Dictionary) -> Texture2D:
 	return portrait(identity)
 
 
-## A boca do Peludinho tem a cor do colete: portrait_keep guarda essa parte.
+## portrait_keep guarda a parte do retrato que tem a cor da roupa sem ser roupa.
 static func _dyed_portrait(art: Texture2D, identity: Dictionary) -> Texture2D:
 	var keep: Array = DataRegistry.get_def("lineages", identity.lineage).get("portrait_keep", [])
 	var dyed := _dyed(art, identity.lineage, identity.appearance.cloth)

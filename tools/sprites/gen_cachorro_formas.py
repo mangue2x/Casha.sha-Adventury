@@ -1,7 +1,7 @@
 """Formas do Estouro da Horda (Lobisomem, Gorila e Sapo), a corrida de quatro, o
 retrato, o ícone do poder e os efeitos do Cachorro Ouvido.
 Cada corpo é montado com volumes: elipses e membros com luz do alto à esquerda.
-Uso: python tools/sprites/gen_cachorro_formas.py <pasta>
+Uso: python tools/sprites/gen_cachorro_formas.py [pasta]; sem a pasta, troca a arte do jogo.
 """
 import math
 import sys
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from sprite_utils import save_png
+from sprite_utils import ROOT, save_png
 
 LINE = "#1b1424"
 
@@ -139,8 +139,8 @@ def wolf(view, col):
         c.blob(cx + 5, 21 + y, 3.5, 4.5, BELLY, edge=False)
         c.blob(cx, 13 + y, 6.5, 5.5, MANE, tuft=16)
         hx, hy = cx + 7 + (1 if hit == 1 else 0), 11 + y
-        c.tri((hx - 6, hy - 3), (hx - 5, hy - 11), (hx - 1, hy - 4), FUR[2])
-        c.tri((hx - 2, hy - 3), (hx, hy - 10), (hx + 2, hy - 3), FUR[1])
+        c.tri((hx - 6, hy - 3), (hx - 5, hy - 9), (hx - 1, hy - 4), FUR[2])
+        c.tri((hx - 2, hy - 3), (hx, hy - 9), (hx + 2, hy - 3), FUR[1])
         c.dots([(hx, hy - 6), (hx, hy - 5), (hx, hy - 4)], "#c8707c")
         c.blob(hx, hy, 5.2, 4.6, FUR)
         c.limb([(hx + 3, hy + 1), (hx + 9, hy + 1.5)], 2.5, 1.6, BELLY)
@@ -197,10 +197,10 @@ def wolf(view, col):
             c.dots([(px - 2, py - 3), (px, py - 3), (px + 2, py - 3), (px - 2, py - 4), (px, py - 4), (px + 2, py - 4)], "#fff6e0")
         else:
             claws(c, px, py + 3, way)
-    hx, hy = cx, 11 + y + (1 if hit == 1 else 0)
+    hx, hy = cx, 12 + y + (1 if hit == 1 else 0)
     c.blob(hx, hy + 3, 8, 5.5, MANE, tuft=18)
     for way in (-1, 1):
-        c.tri((hx + way * 2, hy - 4), (hx + way * 7, hy - 11), (hx + way * 7, hy - 1), FUR[1] if way < 0 else FUR[2])
+        c.tri((hx + way * 2, hy - 4), (hx + way * 7, hy - 10), (hx + way * 7, hy - 1), FUR[1] if way < 0 else FUR[2])
         if not back:
             c.tri((hx + way * 4, hy - 4), (hx + way * 6, hy - 8), (hx + way * 6, hy - 3), "#c8707c")
     c.blob(hx, hy, 6.5, 5.6, FUR)
@@ -407,8 +407,8 @@ def run(view, col):
         c.dots([(8.6, 5 + y), (8.6, 6 + y), (14.6, 5 + y), (14.6, 6 + y)], LINE)
         c.dots([(11, 10 + y), (12, 10 + y)], "#e4546e")
     lift = 0 if still else 1
-    c.tri((6, 5 + y), (3, 1 + y + lift), (9, 3 + y), COAT[3])
-    c.tri((17, 5 + y), (20, 2 + y + lift), (14, 3 + y), COAT[3])
+    c.tri((9, 2 + y), (4, 1 + y - lift), (7, 6 + y), COAT[3])
+    c.tri((14, 2 + y), (19, 2 + y - lift), (16, 6 + y), COAT[3])
     return c.outline()
 
 
@@ -471,23 +471,23 @@ def icon():
 
 
 def slash():
-    """Três garras que cortam o ar. 5 quadros de 48x48; o centro é o corpo."""
-    out = Image.new("RGBA", (240, 48))
+    """Três garras que cortam o ar. 5 quadros de 72x72; o centro é o corpo."""
+    out = Image.new("RGBA", (360, 72))
     for f in range(5):
-        c = Canvas(48)
-        for n, radius in enumerate((13, 17, 21)):
+        c = Canvas(72)
+        for n, radius in enumerate((19, 25, 31)):
             head = [-20, 25, 60, 66, 68][f]
             tail = [-62, -62, -30, 15, 45][f]
-            for a in range(tail * 2, head * 2):
-                deg = a / 2 + (n - 1) * 5
+            for a in range(tail * 4, head * 4):
+                deg = a / 4 + (n - 1) * 5
                 along = (deg - tail) / max(1, head - tail)
-                wide = 1.7 * math.sin(math.pi * min(1, max(0, along)) * 0.9 + 0.1) * (1 if f < 3 else 0.6)
-                for k in range(-2, 3):
+                wide = 2.7 * math.sin(math.pi * min(1, max(0, along)) * 0.9 + 0.1) * (1 if f < 3 else 0.6)
+                for k in range(-3, 4):
                     if abs(k) <= wide:
                         r = radius + k * 0.7
                         color = "#ffffff" if abs(k) < 1 and along > 0.35 else ("#c9d4ff" if along > 0.3 else "#7d86d8")
-                        c.dot(24 + math.cos(math.radians(deg)) * r, 24 + math.sin(math.radians(deg)) * r, color)
-        out.paste(c.img, (f * 48, 0))
+                        c.dot(36 + math.cos(math.radians(deg)) * r, 36 + math.sin(math.radians(deg)) * r, color)
+        out.paste(c.img, (f * 72, 0))
     return out
 
 
@@ -530,7 +530,7 @@ def quake():
 def roar():
     """Fumaça da transformação, que abre e some. 6 quadros de 48x48."""
     out = Image.new("RGBA", (288, 48))
-    ramp = [rgb("#fff6e0"), rgb("#f0d8b0"), rgb("#c89f78"), rgb("#8f6a58")]
+    ramp = [rgb("#ffffff"), rgb("#f6ead6"), rgb("#dcc6aa"), rgb("#b89a84")]
     for f in range(6):
         c = Canvas(48)
         far = [4, 9, 13, 16, 18, 19][f]
@@ -540,15 +540,16 @@ def roar():
             c.blob(24 + math.cos(a) * far, 26 + math.sin(a) * far * 0.85 - f, size * (0.75 + n % 3 * 0.15), size * (0.75 + n % 3 * 0.15), ramp)
         if f < 2:
             c.blob(24, 25, 10, 10, ramp, edge=False)
-        out.paste(c.outline() if f < 5 else c.img, (f * 48, 0))
+        out.paste(c.img, (f * 48, 0))
     return out
 
 
 if __name__ == "__main__":
-    folder = Path(sys.argv[1])
     for name, image in {
         "lobisomem": body_sheet(wolf, 40), "gorila": body_sheet(ape, 40), "sapo": body_sheet(frog, 16), "estouro": run_sheet(),
         "peludinho_retrato": portrait(), "poder_peludinho": icon(),
         "garras": slash(), "tremor": quake(), "estouro_fumaca": roar(),
     }.items():
-        save_png(image, folder / (name + ".png"))
+        place = "assets/ui" if name.startswith("poder_") else "assets/characters" if name.startswith("peludinho") \
+            else "assets/effects" if name in ("garras", "tremor", "estouro_fumaca") else "assets/characters/formas"
+        save_png(image, (Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / place) / (name + ".png"))

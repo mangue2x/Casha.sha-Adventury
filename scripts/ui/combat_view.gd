@@ -30,6 +30,8 @@ var _delta := 0.0
 var sounds := CombatSounds.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
 var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
+var _beasts: Dictionary = {}  # jogador -> corpo do Estouro da Horda no quadro anterior
+var _dusted: Dictionary = {}  # jogador -> quando levantou poeira
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
 
 ## Pausa do golpe na tela, em segundos, por peso. A simulação nunca para.
@@ -55,6 +57,8 @@ func refresh(delta: float) -> void:
 	for e: Dictionary in _combat.enemies.values():
 		_draw_enemy(e)
 	_draw_shots()
+	for pid: String in _world.player_ids():
+		_watch_beast(pid)
 	queue_redraw()
 	ground.queue_redraw()
 	for fact: Dictionary in _combat.events:
@@ -516,10 +520,35 @@ func _black_flash(fact: Dictionary) -> void:
 		BlackFlash.burst(self, at, fact.get("dir", Vector2.ZERO))
 
 
+## Estouro da Horda: fumaça e rugido quando o corpo muda, e poeira na corrida.
+func _watch_beast(pid: String) -> void:
+	var p: Dictionary = _combat.player(pid)
+	var look := ""
+	if p.get("shape", "") != "" and p.get("power", "") != "":
+		look = "corre" if RacePowers.form(p).is_empty() else p.shape
+	var a: Dictionary = _world.actor(pid)
+	if look != _beasts.get(pid, ""):
+		var grew: bool = look not in ["", "corre"]
+		_beasts[pid] = look
+		BeastArt.smoke(self, a.position)
+		if grew:
+			sounds.hear({"type": "rugido"})
+			_ring(a.position, 34.0, BeastArt.COLORS[look])
+			_bits(a.position + Vector2(0, -10), BeastArt.COLORS[look], 10, 30.0, 3.0)
+	if look != "" and look != "sapo" and a.dir != Vector2.ZERO and _time - _dusted.get(pid, -1.0) > 0.11:
+		_dusted[pid] = _time
+		_bits(a.position + Vector2(0, 2), Color("d8c4a4"), 2, 9.0, 2.0, -a.dir)
+
+
 ## Rastro do golpe do jogador e o nome de quem fecha a sequência.
 func _show_move(fact: Dictionary) -> void:
 	if fact.name != "":
 		_text(fact.name + "!", fact.pos + Vector2(0, -12), Color("ffcb54") if fact.level < 2 else Color("ff8a3c"))
+	var shape: String = _combat.player(fact.player).get("shape", "")
+	if shape != "" and not RacePowers.form(_combat.player(fact.player)).is_empty():
+		if get_child_count() <= MAX_LOOSE:
+			BeastArt.attack(self, ground, shape, fact, int(_combat.player(fact.player).get("step", 0)))
+		return
 	# A arma corpo a corpo já traz o próprio rastro; esta linha fica para as formas de poder.
 	if WeaponArt.melee(_combat.weapon(fact.player)) and RacePowers.shape(_combat.player(fact.player)).is_empty():
 		return

@@ -186,6 +186,7 @@
             "taken_pct": -33
           },
           "sheet": "res://assets/characters/formas/lobisomem.png",
+          "attack": {"range": 32, "arc": 130, "interval": 0.42, "knockback": 8},
           "assembly_s": 0.8,
           "body": [
             9,
@@ -207,6 +208,7 @@
             "taken_pct": -38
           },
           "sheet": "res://assets/characters/formas/gorila.png",
+          "attack": {"range": 32, "arc": 150, "interval": 0.8, "knockback": 18},
           "assembly_s": 0.8,
           "body": [
             9,
@@ -228,6 +230,7 @@
             "taken_pct": 43
           },
           "sheet": "res://assets/characters/formas/sapo.png",
+          "attack": {"range": 58, "arc": 26, "interval": 0.6, "knockback": 6},
           "assembly_s": 0.8,
           "body": [
             5,

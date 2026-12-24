@@ -4,6 +4,9 @@ extends RefCounted
 ## Só o host usa. O estado fica no jogador de combate, nos campos de blank().
 
 const COPY := "mao_leve"
+## Traços que são da arma e não passam para as garras.
+const WEAPON_ONLY := ["ring", "pull", "pierce", "combo", "wild", "summon", "stun_chance", "stun_s", "stun_text", "slow", "hold",
+	"returns", "bounce", "homing", "chain", "burst", "alternate", "reflect"]
 
 var _combat: GameModule
 var _log: Array = []  # [jogador, poder] na ordem de uso, no mapa atual
@@ -54,6 +57,20 @@ static func form(p: Dictionary) -> Dictionary:
 	if f.is_empty() or time_of(p) - p.power_left < float(f.assembly_s):
 		return {}
 	return f
+
+
+## A arma como a forma ataca: corpo a corpo, com o alcance e o ritmo da criatura e
+## o mesmo dano por segundo da arma na mão. `beast` é a família dos golpes dela.
+static func beast(p: Dictionary, w: Dictionary) -> Dictionary:
+	var attack: Dictionary = form(p).get("attack", {})
+	if attack.is_empty() or w.is_empty():
+		return w
+	var out := w.duplicate()
+	for key: String in WEAPON_ONLY:
+		out.erase(key)
+	var pace := float(attack.interval) / float(w.interval)
+	return out.merged(attack.merged({"kind": "corpo", "beast": p.shape, "cost": float(w.cost) * pace,
+		"part": pace * (int(w.pellets) if w.kind == "projetil" else 1)}), true)
 
 
 ## Sorteia uma das formas pela chance de cada uma, em porcentagem.

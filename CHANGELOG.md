@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.266.0 — Cachorro Ouvido de cara nova
+
+- O Cachorro Ouvido foi redesenhado: caramelo, com orelhas grandes, uma em pé e uma caída, focinho branco e lenço verde. Mudam o corpo em todas as animações, o retrato, o ícone do poder e a corrida de quatro. O botão Cor muda o lenço.
+- Lobisomem, Gorila e Sapo têm arte nova; os dois primeiros ficaram um pouco maiores no desenho, com a mesma área de dano.
+- Cada forma do Estouro da Horda ataca do seu jeito, com qualquer arma na mão: o Lobisomem corta com as garras, o Gorila bate no chão e fecha a sequência com um tremor em volta, e o Sapo dá linguadas de longe. Todas têm sequência de três golpes e golpe carregado.
+- O dano por segundo e o gasto de Alcoolismo partem dos da arma na mão. Quem usa arma à distância passa a bater de perto enquanto dura a forma.
+- Fumaça e rugido na transformação, e poeira na corrida.
+- `PROTOCOL_VERSION` 106: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_powers.gd`. Fotos: `tests/captura_cachorro.tscn`. Arte: `tools/sprites/gen_cachorro.py` e `gen_cachorro_formas.py`.
+- Limitações: alcance e ritmo de cada forma são provisórios. Falta conferir em celular e com dois aparelhos.
+
 ## v0.265.0 — Mestre de Habilidades e caminhos das classes
 
 - Mestre de Habilidades no campo de treino da vila: mostra as nove classes, a árvore de cada caminho, ensina, troca a classe, devolve os pontos sem custo e leva ao Campo de treino para experimentar.

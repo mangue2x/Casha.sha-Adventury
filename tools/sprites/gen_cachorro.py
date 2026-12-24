@@ -1,13 +1,13 @@
 """Cachorro Ouvido (id `peludinho`): folha, retrato, ícone do poder e a corrida de quatro.
 As formas do Estouro da Horda ficam em gen_cachorro_formas.py.
-Uso: python tools/sprites/gen_cachorro.py <pasta>
+Uso: python tools/sprites/gen_cachorro.py [pasta]; sem a pasta, troca a arte do jogo.
 """
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-from sprite_utils import save_png
+from sprite_utils import ROOT, save_png
 
 PAL = {
     "o": "#1b1424",  # contorno, olhos e focinho
@@ -182,4 +182,4 @@ def character(folder):
 
 
 if __name__ == "__main__":
-    character(Path(sys.argv[1]))
+    character(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "assets/characters")

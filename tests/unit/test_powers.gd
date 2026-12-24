@@ -224,6 +224,36 @@ func test_stampede_shapes() -> void:
 		_leave()
 
 
+## Cada forma bate do seu jeito, com qualquer arma, e com o dano por segundo dela.
+func test_stampede_attacks() -> void:
+	var reach := {"lobisomem": 30.0, "gorila": 30.0, "sapo": 52.0}
+	for shape: String in reach:
+		var pid := _enter("peludinho")
+		var combat := _mod("combat")
+		combat.enemies.clear()
+		var plain: Dictionary = combat._striking_weapon(pid)
+		_send(pid, "combat.power")
+		_p(pid).shape = shape
+		check(not combat._striking_weapon(pid).has("beast"), "a corrida ainda usa a arma")
+		_run(0.9)
+		var w: Dictionary = combat._striking_weapon(pid)
+		check_eq(w.beast, shape, "golpes da forma")
+		check_eq(w.kind, "corpo", shape)
+		check(is_equal_approx(w.part / w.interval, 1.0 / plain.interval), "dano por segundo " + shape)
+		var gun: Dictionary = RacePowers.beast(_p(pid), DataRegistry.get_def("weapons", "escopeta"))
+		check(is_equal_approx(gun.part / gun.interval, 5.0 / 1.1), "os cinco tiros da escopeta contam")
+		check(is_equal_approx(gun.cost / gun.interval, 4.0 / 1.1), "o Alcoolismo por segundo não muda")
+		var foe: Dictionary = combat.enemies[combat.spawn_enemy("golem", _pos(pid) + Vector2(reach[shape], 0))]
+		foe.merge({"hp": 500, "max_hp": 500}, true)
+		combat._attack(pid, foe)
+		check(foe.hp < 500, "não acertou de " + shape)
+		var told: Array = combat.events.filter(func(f: Dictionary) -> bool: return f.type == "move")
+		check_eq(told.size(), 1, "sem o fato do golpe")
+		_run(9.5)
+		check(not combat._striking_weapon(pid).has("beast"), "não devolveu a arma")
+		_leave()
+
+
 func test_stampede_odds() -> void:
 	var forms: Dictionary = RacePowers.def("estouro").forms
 	var count := {"lobisomem": 0, "gorila": 0, "sapo": 0}
