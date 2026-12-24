@@ -166,7 +166,7 @@ func trip_ended() -> void:
 		for pid: String in trip.who:
 			_write_trip(pid, {"done": false})
 	_trip = {}
-	if not trip.done:
+	if not trip.done and ModuleRegistry.get_module("save").campaign.has("campaign_id"):
 		ModuleRegistry.get_module("save").checkpoint()  # sair do jogo por aqui não perde a linha
 
 
