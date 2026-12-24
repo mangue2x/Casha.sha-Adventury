@@ -145,6 +145,8 @@ func open(id: String) -> void:
 			return
 		"ficha":
 			panel = SheetPanel.new()
+		"perfil":
+			panel = ProfilePanel.new()
 		"inventario":
 			panel = InventoryPanel.reopen()
 		"armas":

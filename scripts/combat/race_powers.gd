@@ -221,9 +221,10 @@ func _bless(pid: String, p: Dictionary, mods: Dictionary, dt: float) -> void:
 			continue
 		if o.down:
 			_combat.rise(other)
+			_combat.chronicle.add(pid, "revived")
 		elif beat:
 			var before: float = o.hp
-			_combat.heal(other, amount)
+			_combat.heal(other, amount, pid)
 			_combat.gain_shield(other, _character().trait_of(pid, "zone_shield"))
 			if other != pid:
 				given += o.hp - before

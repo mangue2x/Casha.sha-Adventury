@@ -138,10 +138,10 @@ func test_chance_text() -> void:
 func test_png_is_written_where_asked() -> void:
 	var image := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	var path := "user://_tests_ficha.png"
-	check(RitualRecord.store(image.save_png_to_buffer(), path), "não gravou")
+	check(ImageSaver.store(image.save_png_to_buffer(), path), "não gravou")
 	check_eq(Image.load_from_file(ProjectSettings.globalize_path(path)).get_size(), Vector2i(4, 4))
 	DirAccess.remove_absolute(path)
-	check(not RitualRecord.store(PackedByteArray([1]), "user://pasta_que_nao_existe/x.png"), "disse que gravou")
+	check(not ImageSaver.store(PackedByteArray([1]), "user://pasta_que_nao_existe/x.png"), "disse que gravou")
 
 
 ## Da escolha até o salão, passando pela cerimônia, com o jogo fechado no meio.

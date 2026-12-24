@@ -2,6 +2,22 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.261.0 — Perfil do aventureiro e insígnias
+
+- Menu, Perfil, com quatro abas:
+  - Carteira: o personagem animado, nome completo, brasão, título, insígnia, classe, especialização, nível, ofício, armas, arma favorita e pet.
+  - Feitos: 16 números, como tempo de jogo, inimigos, chefes, maior dano, maior combo, esquivas perfeitas, cura e moedas.
+  - Insígnias: 14, em bronze, prata e ouro. Tocar em uma sua a coloca na carteira ou a tira. Nenhuma muda atributos.
+  - Viagens: as últimas 20 expedições, também as interrompidas.
+- Em dupla, um botão mostra o perfil do amigo.
+- Salvar imagem guarda a carteira em PNG no lugar que a pessoa escolher. No iPhone, a imagem ocupa a tela, para uma captura; a ficha do ritual passa a funcionar do mesmo jeito.
+- No iPhone, a pasta do jogo, com as campanhas salvas, não aparece mais no app Arquivos.
+- Personagens que já existem começam com as expedições concluídas e as armas fabricadas que tinham. O resto conta a partir desta versão.
+- `chronicle` e `journal.honor.insignia` são partes opcionais da ficha, e `world.insignia` é um pedido novo. `PROTOCOL_VERSION` e formato do save não mudam.
+- O plano da atualização O Legado do Aventureiro está em [docs/design/LEGADO.md](docs/design/LEGADO.md).
+- Testes: `test_profile.gd`. Fotos: `tests/captura_perfil.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos, inclusive o perfil do amigo. As metas das insígnias ainda não foram medidas em partidas reais.
+
 ## v0.260.0 — Salas achadas sozinhas, bolsa mais fácil e botões que respondem
 
 - Wi-Fi Local: as salas abertas na mesma rede aparecem sozinhas, com o nome de quem criou. Sala cheia ou de outra versão aparece apagada, com o motivo. Escrever o endereço continua valendo.
