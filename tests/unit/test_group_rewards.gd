@@ -79,3 +79,15 @@ func test_five_agree_vote_and_get_the_prizes() -> void:
 		check_eq(int(world.difficulty.record(_ids[i], "ruinas_fumaca", "chicletinho").get("times", 0)), 1, "sem a vitória do jogador %d" % i)
 		check(_mod("shops").coins(_ids[i]) > before[i], "sem moedas para o jogador %d" % i)
 	_leave()
+
+
+## Os golpes de área passam por todos, e não só por dois.
+func test_boss_attacks_go_around_the_group() -> void:
+	_gather()
+	var at: Vector2 = _mod("world").actor(_ids[0]).position
+	for i in 5:
+		_mod("world").actor(_ids[i]).position = at + Vector2(i * 60, 0)
+	var spots: Array = range(5).map(func(i: int) -> Vector2: return _mod("combat").bosses._share(at, i))
+	for i in 5:
+		check(at + Vector2(i * 60, 0) in spots, "ninguém mirou o jogador %d" % i)
+	_leave()

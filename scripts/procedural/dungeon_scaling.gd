@@ -2,9 +2,9 @@ class_name DungeonScaling
 extends RefCounted
 ## Módulo 04 — quanto a masmorra muda com o tamanho do grupo. Todos os números
 ## ficam em data/dungeon_scaling.json e valem por cima do solo da dificuldade
-## escolhida. Trio e quarteto já têm contas, mas a rede continua em dois.
+## escolhida. O de cinco jogadores é provisório.
 
-const MAX_PARTY := 4
+const MAX_PARTY := 5
 
 static var _bosses: Dictionary = {}
 

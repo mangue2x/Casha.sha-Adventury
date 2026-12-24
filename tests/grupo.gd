@@ -6,10 +6,11 @@ extends Node
 ## tamanho dos pacotes e o tempo de cada quadro, com 40 criaturas por perto.
 
 const LIMIT_MS := 120000
-const FRIENDS := 4
+const FULL := 4
 const FOES := 40
 const MEASURE_S := 10.0
 
+var _friends := FULL   # com menos de quatro, só mede: --amigos=1 compara a dupla
 var _who := 0          # 0 é o anfitrião; de 1 a 4, os amigos
 var _scene: Node
 var _games: Array = []
@@ -25,6 +26,8 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--amigo="):
 			_who = int(arg.trim_prefix("--amigo="))
+		elif arg.begins_with("--amigos="):
+			_friends = int(arg.trim_prefix("--amigos="))
 	if _who == 0:
 		await _host()
 	else:
@@ -88,7 +91,7 @@ func _pid_of(who: int) -> String:
 
 
 func _all_here() -> bool:
-	return _world.player_ids().size() == FRIENDS + 1 and not _world.waiting()
+	return _world.player_ids().size() == _friends + 1 and not _world.waiting()
 
 
 # --- Anfitrião
@@ -107,10 +110,10 @@ func _host() -> void:
 	var home: String = {"Linux": "XDG_DATA_HOME", "Windows": "APPDATA"}[OS.get_name()]
 	var old := OS.get_environment(home)
 	var base := OS.get_user_data_dir()
-	for who in range(1, FRIENDS + 1):
+	for who in range(1, _friends + 1):
 		OS.set_environment(home, base.path_join("g%d_%d" % [who, Time.get_ticks_usec()]))
 		_games.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"),
-			"res://tests/grupo.tscn", "--", "--amigo=%d" % who]))
+			"res://tests/grupo.tscn", "--", "--amigo=%d" % who, "--amigos=%d" % _friends]))
 	if old == "":
 		OS.unset_environment(home)
 	else:
@@ -119,8 +122,8 @@ func _host() -> void:
 	await _until(_all_here, "cinco na vila")
 	if _failed:
 		return
-	_check(not _network.has_place(), "sobrou vaga")
-	for who in range(1, FRIENDS + 1):
+	_check(_network.has_place() == (_friends < FULL), "vaga errada")
+	for who in range(1, _friends + 1):
 		_check(_character.sheet(_pid_of(who)).get("identity", {}).get("lineage", "") == _lineage(who), "personagem do amigo %d" % who)
 	var from := {}
 	for pid: String in _world.player_ids():
@@ -131,7 +134,12 @@ func _host() -> void:
 	_world.travel_to("arredores")
 	await _until(_all_here, "cinco nos arredores")
 	await _measure()
+	if _friends == FULL:
+		await _help_and_return()
+	await _finish()
 
+
+func _help_and_return() -> void:
 	# Um amigo levanta o outro, com mais gente em volta.
 	_combat.enemies.clear()
 	var fallen := _pid_of(1)
@@ -146,10 +154,12 @@ func _host() -> void:
 
 	# O quarto amigo cai da sala e volta com o mesmo personagem.
 	await _until(func() -> bool: return back not in _network.friends(), "o quarto amigo saiu")
-	_check(_world.player_ids().size() == FRIENDS, "a saída de um derrubou outros")
+	_check(_world.player_ids().size() == _friends, "a saída de um derrubou outros")
 	await _until(func() -> bool: return back in _network.friends() and _all_here(), "o quarto amigo voltou")
 	_check(_pid_of(4) == back, "voltou com outro personagem")
 
+
+func _finish() -> void:
 	_world.travel_to("masmorra")
 	await _until(_all_here, "cinco na masmorra")
 	await _wait(3.0)
@@ -193,7 +203,7 @@ func _measure() -> void:
 			last = Time.get_ticks_usec()
 	frames.sort()
 	print("MEDIDA %d jogadores, %d criaturas: maior pacote %d bytes, estado médio %d bytes, envio do anfitrião %d kB/s" % [
-		_world.player_ids().size(), _combat.enemies.size(), biggest, roundi(float(total) / states), roundi(float(total) / states * 20 * FRIENDS / 1000.0)])
+		_world.player_ids().size(), _combat.enemies.size(), biggest, roundi(float(total) / states), roundi(float(total) / states * 20 * _friends / 1000.0)])
 	print("MEDIDA quadro do anfitrião: mediana %.1f ms, 95%% abaixo de %.1f ms, pior %.1f ms" % [
 		frames[floori(frames.size() / 2.0)], frames[int(frames.size() * 0.95)], frames[-1]])
 	_check(biggest <= _network.SAFE_PACKET, "pacote de %d bytes: %s" % [biggest, worst])
@@ -221,7 +231,9 @@ func _friend() -> void:
 		await _wait(1.0)
 		Input.action_release(action)
 	await _until(func() -> bool: return _world.map.area == "arredores" and _everyone(), "vê os cinco nos arredores")
-	if _who == 2:
+	if _friends < FULL:
+		pass
+	elif _who == 2:
 		await _until(func() -> bool: return _combat.downed.ally_near(_pid) != "", "tem um amigo caído ao lado")
 		Input.action_press("interact")
 		await _until(func() -> bool: return not _combat.player(_pid_of(1)).get("down", true), "levantou o amigo")
@@ -251,8 +263,8 @@ func _enter() -> void:
 
 ## Os quatro outros estão na sala, no mapa e na tela, cada um com a própria ficha.
 func _everyone() -> bool:
-	return _network.friends().size() == FRIENDS and _world.player_ids().size() == FRIENDS + 1 and _scene.get("_friends") != null \
-		and _scene._friends.size() == FRIENDS and range(FRIENDS + 1).all(func(who: int) -> bool: return _pid_of(who) != "")
+	return _network.friends().size() == _friends and _world.player_ids().size() == _friends + 1 and _scene.get("_friends") != null \
+		and _scene._friends.size() == _friends and range(_friends + 1).all(func(who: int) -> bool: return _pid_of(who) != "")
 
 
 func _ask(type: String, payload: Dictionary) -> Dictionary:

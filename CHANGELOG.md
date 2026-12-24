@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.270.0 — Sala para até 5 jogadores
+## v0.271.0 — Cooperativo para até 5 jogadores
 
 - A sala aceita até quatro amigos, além de quem a abriu. A busca no Wi-Fi mostra vaga até ela encher, e o endereço continua na tela do salão enquanto couber mais alguém.
 - Todos sabem quem está na sala: o anfitrião manda `room` a cada entrada e saída. O texto do salão mostra os nomes e quantos já entraram.
@@ -12,9 +12,16 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Os avisos de saída dizem o nome de todos os que saem ou voltam junto.
 - A conexão que o anfitrião vê é a pior entre os amigos. O tempo de jogo conta para todos.
 - Lutas muito cheias: perigos, tiros e outras peças do combate podem seguir em outro pacote. Com 5 jogadores e 52 criaturas, um pacote chegava a 1564 bytes; agora nenhum passa de 1300.
-- `PROTOCOL_VERSION` 110: todos os aparelhos precisam da mesma versão. O formato do save não muda.
+- Várias trocas ao mesmo tempo na vila, uma por pessoa. O botão chama quem está mais perto, ou quem já convidou, e o pedido leva `with`. Quem já está trocando não recebe convite.
+- O espectador escolhe quem acompanhar em "Ver outro" ou na tecla 5. Se essa pessoa cair, ele passa para outra.
+- Quem ajuda levanta o caído mais perto, e não o primeiro da lista.
+- Os golpes de área dos chefes passam por todo o grupo, e não só por dois.
+- Masmorras com a conta própria de 5 jogadores em `data/dungeon_scaling.json`. Os números de 1 a 4 não mudaram.
+- `PROTOCOL_VERSION` 110, a mesma em todos os aparelhos: `room`, `trade.open {with}`, `combat.watch` e `watch` no estado de quem caiu. O formato do save não muda.
 - Testes: `test_network.gd`, `test_group_screen.gd` e `tests/grupo.tscn`, que liga cinco jogos no mesmo computador. Fotos: `tests/captura_grupo.tscn`.
-- Limitações: a troca é uma por vez na sala, e quem cai não escolhe quem acompanhar. A força dos inimigos com 5 é a de 4, e a de 3 e 4 ainda não foi jogada. Falta conferir com aparelhos reais.
+- Testes: `test_group_rewards.gd` (convite, votação, prêmio e golpes com cinco), `test_player_trade.gd` e `test_downed.gd`. `tests/grupo.tscn -- --amigos=1` mede a dupla, para comparar.
+- Medida em um PC só, com todos os jogos ligados nele e 52 criaturas: o quadro do anfitrião fica perto de 20 ms com 2 jogadores e de 29 ms com 5, e o envio passa de 108 para 440 kB/s. Isso não substitui celulares.
+- Limitações: os números de 5 jogadores são provisórios, e os de 3 e 4 ainda não foram jogados. Falta conferir com aparelhos reais.
 
 ## v0.269.0 — Desbloqueio de personagens e poderes
 

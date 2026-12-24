@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.270.0" | Cada entrega |
+| `GAME_VERSION` | "0.271.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
 | `PROTOCOL_VERSION` | 110 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -67,7 +67,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, pasta da arte e região da entrada |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
-| dungeon_scaling.json | 04 | Tabelas por tamanho do grupo (1 a 4): área, quantidade, vida, dano, prêmio, limites e número de ondas. Lidas por `DungeonScaling` |
+| dungeon_scaling.json | 04 | Tabelas por tamanho do grupo (1 a 5): área, quantidade, vida, dano, prêmio, limites e número de ondas. Lidas por `DungeonScaling` |
 | floor_paths.json | 04 | Caminhos da escada: salas que saem (`drop`) e entram (`add`) no andar seguinte e níveis a mais. `PathChoice` conta os votos no host; o cliente recebe `ballot` e o `path` do mapa |
 | enemy_groups.json | 06 | Formações, ambiente e truques das criaturas de cada masmorra. `DungeonQuirks` roda no host; a tela lê o `mood` da criatura |
 | wave_templates.json | 06 | Jeito de cada onda e tempos entre elas. `WaveManager` roda no host e manda à tela o `wave` do estado de rede |
