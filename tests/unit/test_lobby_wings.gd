@@ -79,6 +79,7 @@ func test_dummy_uses_the_weapon_in_hand() -> void:
 	scene.go_to_wing("patio")
 	var wing: LobbyWing = scene.wing
 	var dummy := _piece(scene, "boneco")
+	_mod("combat")._players.clear()  # sobra de outro teste
 	var now: Dictionary = _mod("combat").practice(GameSession.local_player_id)
 	check(_mod("combat").player(GameSession.local_player_id).is_empty(), "o treino deixou alguém em combate")
 	var before := JSON.stringify(_mod("character").sheet(GameSession.local_player_id))

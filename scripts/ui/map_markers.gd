@@ -154,6 +154,8 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"derrotar":
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
+		"bater_ponto":
+			return map.features.keys().filter(func(cell: Vector2i) -> bool: return map.features[cell].kind == "leitor")
 		"vincular":
 			return _spirit_cells(map, step.species)
 	return []
@@ -223,6 +225,8 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return step.area
 	if step.kind == "viajar":  # primeiro as expedições, depois o ônibus
 		return "vila" if _mod("transport").missing(player_id, step.stop).is_empty() else "masmorra"
+	if step.kind in ["usar_poder", "bater_ponto"]:
+		return "masmorra"
 	if step.has("arena"):
 		return "arredores"  # o pentagrama fica escondido por lá
 	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":

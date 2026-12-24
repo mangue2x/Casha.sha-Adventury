@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.262.0 — Domínio do CLT: Salário Mínimo, Esforço Máximo
+
+- Missão nova do Mestre, "Fechar o turno", para quem tem a Hora Extra, a partir do nível 30: usar o poder em uma sala em combate, limpar a sala, passar o crachá no leitor ao lado da porta e voltar ao Mestre. Ela libera o domínio.
+- O domínio transforma a sala num call center preso às 17h59. Aos 10, 20, 30, 40 e 50 segundos, a Demissão em Massa elimina juntos os inimigos comuns com menos de 20% da vida. O relógio apita 1 segundo antes, e um marcador mostra quem está na faixa. Elites, subchefes e chefes nunca são demitidos.
+- Durante a Hora Extra dentro do domínio, a chama fica com o dobro do tamanho e a segunda arma ganha uma chama própria. É só visual.
+- Conserto: uma campanha com dados faltando não derruba mais o salvamento com erro de script.
+- `PROTOCOL_VERSION` 102: os carimbos vão pela rede, então os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_office.gd` e `test_save.gd`. Fotos: `tests/captura_clt.tscn`.
+- Limitação: falta conferir em celular e com dois aparelhos.
+
 ## v0.261.0 — Perfil do aventureiro e insígnias
 
 - Menu, Perfil, com quatro abas:

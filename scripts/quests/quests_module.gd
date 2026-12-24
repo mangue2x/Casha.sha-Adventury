@@ -32,6 +32,7 @@ func setup() -> void:
 		return Intent.ok())
 	GameSession.register_handler("quests.visit", _on_visit)
 	GameSession.register_handler("quests.portal", _on_portal)
+	GameSession.register_handler("quests.badge", _on_badge)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
@@ -237,6 +238,72 @@ func _on_portal(intent: Dictionary) -> Dictionary:
 			_world().start_expedition(arena)
 			return Intent.ok({"arena": arena})
 	return Intent.fail("quest_required")
+
+
+## O jogador usou o poder dele. Etapas "usar_poder" só contam numa sala em combate.
+func power_used(player_id: String) -> void:
+	var dungeon := _world().map as DungeonMap
+	if dungeon == null:
+		return
+	var cell := VillageMap.cell_of(_world().actor(player_id).position)
+	if not dungeon.rooms.any(func(r: Dictionary) -> bool: return r.closed and r.rect.has_point(cell)):
+		return
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "usar_poder" and step.power == _character().power(player_id):
+			_add_count(player_id, quest_id, step)
+
+
+## Missão em que o jogador precisa bater o ponto agora, ou "".
+func badge_quest(player_id: String) -> String:
+	for quest_id in DataRegistry.list_ids("quests"):
+		if current_step(player_id, quest_id).get("kind", "") == "bater_ponto":
+			return quest_id
+	return ""
+
+
+## Sala vencida: o leitor de crachá aparece ao lado da porta se alguém precisa dele.
+## Vale em qualquer sala, para quem perdeu o primeiro não ficar preso na etapa.
+func room_won(dungeon: DungeonMap, room: Dictionary) -> void:
+	if not _world().player_ids().any(func(pid: String) -> bool: return badge_quest(pid) != ""):
+		return
+	var cell := _beside_door(dungeon, room)
+	if cell.x >= 0:
+		dungeon.features[cell] = {"kind": "leitor", "used": false, "taken": []}
+
+
+## Célula livre da sala mais perto de uma porta, sem ficar na passagem.
+func _beside_door(dungeon: DungeonMap, room: Dictionary) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_distance := INF
+	for y in range(room.rect.position.y, room.rect.end.y):
+		for x in range(room.rect.position.x, room.rect.end.x):
+			var cell := Vector2i(x, y)
+			if not dungeon.is_free(cell) or dungeon.features.has(cell) or dungeon.crates.has(cell) or cell in dungeon.exits.values() \
+					or room.doors.any(func(d: Vector2i) -> bool: return (cell.x == d.x or cell.y == d.y) and cell.distance_to(d) < 3.0):
+				continue  # a passagem fica livre
+			for door: Vector2i in room.doors:
+				var distance := cell.distance_to(door)
+				if distance < best_distance:
+					best_distance = distance
+					best = cell
+	return best
+
+
+## Passar o crachá no leitor. Cada um bate o seu ponto.
+func _on_badge(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid) or _world().actor(pid).is_empty():
+		return Intent.fail("not_in_world")
+	var quest_id := badge_quest(pid)
+	if quest_id == "":
+		return Intent.fail("quest_required")
+	var reader: Dictionary = _world().near_feature(pid)
+	if reader.get("kind", "") != "leitor":
+		return Intent.fail("too_far")
+	reader.taken.append(pid)
+	_advance(pid, quest_id)
+	return Intent.ok({"quest": quest_id})
 
 
 ## O que fazer agora nesta missão, com a contagem da etapa.

@@ -96,7 +96,12 @@ func setup() -> void:
 		return blessings.swap(intent.player_id, intent.payload.get("price")))
 	GameSession.register_handler("combat.domain", domain.request)
 	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary:
-		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _powers.use(intent.player_id))
+		if domain.locked(intent.player_id):
+			return Intent.fail("fatigue")
+		var used: Dictionary = _powers.use(intent.player_id)
+		if used.ok:
+			ModuleRegistry.get_module("quests").power_used(intent.player_id)
+		return used)
 	GameSession.register_handler("combat.technique", func(intent: Dictionary) -> Dictionary:
 		return Intent.fail("fatigue") if domain.locked(intent.player_id) else specs.use(intent.player_id))
 	GameSession.register_handler("combat.attack", _on_attack_input)
@@ -402,6 +407,7 @@ func _tick_rooms() -> void:
 
 
 func _room_won(dungeon: DungeonMap, room: Dictionary) -> void:
+	ModuleRegistry.get_module("quests").room_won(dungeon, room)
 	perks.room_won(room.kind)
 	if room.kind == "chefe":
 		var expedition := dungeon.expedition if dungeon.expedition != "" else "ruinas_antigas"

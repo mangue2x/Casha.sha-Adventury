@@ -50,9 +50,21 @@ Os danos percentuais usam a vida máxima do alvo.
 - O caminho de cada bolinha sai da sala e do número dela. A rede leva só o relógio e um bit por bolinha, até 44 bytes.
 - `tests/captura_mae.tscn` tira as fotos no jogo.
 
+## Salário Mínimo, Esforço Máximo
+
+**Missão do CLT (Hora Extra, nível 30).** "Fechar o turno": usar Hora Extra em uma sala em combate, limpar a sala, passar o crachá no leitor ao lado da porta e voltar ao Mestre. O leitor aparece em toda sala vencida enquanto alguém do grupo precisa dele, e cada jogador bate o próprio ponto.
+
+- Aos 10, 20, 30, 40 e 50 s, a Demissão em Massa elimina juntos os inimigos comuns com menos de 20% da vida máxima (provisório). O relógio apita 1 s antes. Sem ninguém na faixa, não sai carimbo.
+- Elites, subchefes e chefes nunca são demitidos. Um marcador amarelo mostra quem está na faixa.
+- A chama da Hora Extra fica com o dobro do tamanho, e a segunda arma ganha uma chama menor. É só visual.
+- Fim normal: o relógio vira para as 18h00 e as baias apagam. Vitória na disputa: "PONTO REGISTRADO". Derrota: o leitor dá erro.
+- As caixas viram caixas de arquivo, com a mesma colisão.
+- A rede leva só os carimbos que estão na tela.
+- `tests/captura_clt.tscn` tira as fotos no jogo.
+
 ## Dados das missões
 
-`domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre.
+`domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre. `usar_poder` conta quando o jogador usa o poder em uma sala em combate, e `bater_ponto`, quando ele passa o crachá.
 
 ## Da vila ao fim da expedição
 
@@ -83,7 +95,7 @@ Lixão industrial de ferrugem e grafite, guindastes, TVs piscando, líquido radi
 Papel e desenhos de giz de cera animados, com a mãe gigante no meio da sala. As regras em vigor estão em "Eu Vou Contar Pra Minha Mãe • v0.211.0".
 
 ### CLT • Salário Mínimo, Esforço Máximo
-Escritório infernal, computadores em chamas, papéis voando, câmeras e relógios presos às 17h59. Sem patrão gigante. Demissão em Massa executa apenas comuns abaixo de 20% de vida. Carimbo DEMITIDO.
+Call center em chamas, preso às 17h59. Sem patrão gigante. As regras em vigor estão em "Salário Mínimo, Esforço Máximo".
 
 ### Taroba • Inferno Baiano
 “Com esse tesouro, eu invoco o INFERNO!” Obsidiana negra, rachaduras carmesim, correntes, olhos e fogo negro. As regras em vigor estão em "Inferno Baiano • v0.214.0".

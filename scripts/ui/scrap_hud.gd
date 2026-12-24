@@ -63,8 +63,8 @@ func refresh(shown: bool, dungeon: bool, camera: Camera2D, zoom := 2.0) -> void:
 	camera.zoom = Vector2.ONE * (zoom + (0.18 * sin(d.intro * PI / 2.0) if d.intro > 0 else 0.0))
 	if _domain_title.visible:
 		var own: String = d.kind(d.owner)
-		# A fala fica embaixo do personagem, para não cobrir a espada.
-		_domain_title.position.y = _title_y + (72.0 if own == "taroba" and d.clash <= 0 else 0.0)
+		# O letreiro fica embaixo do personagem, para não cobrir a espada nem a gravata.
+		_domain_title.position.y = _title_y + (72.0 if own in ["taroba", "clt"] and d.clash <= 0 else 0.0)
 		_domain_title.text = (SPEECH if own == "taroba" else d.NAMES.get(own, "")) if d.clash <= 0 else "Disputa! %d%% / %d%%" % [roundi(d.defender_percent()), 100 - roundi(d.defender_percent())]
 	if not _domain_button.visible:
 		return

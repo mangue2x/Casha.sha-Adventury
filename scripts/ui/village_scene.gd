@@ -21,6 +21,8 @@ const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://asset
 	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
+const BADGE_READER := preload("res://assets/dominios/clt/leitor_cracha.png")
+const BADGE_DONE := preload("res://assets/dominios/clt/leitor_cracha_aceito.png")
 const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
 	"too_many_effects": "Só dois selos por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
@@ -103,6 +105,7 @@ var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _scrap_view
 var _inferno_view
 var _crayon_view
+var _office_view
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
@@ -334,6 +337,9 @@ func finish_stage() -> void:
 	_crayon_view = preload("res://scripts/ui/crayon_view.gd").new()
 	_crayon_view.install(ground, _objects, _combat)
 	_stage.add_child(_crayon_view)
+	_office_view = preload("res://scripts/ui/office_view.gd").new()
+	_office_view.install(ground, _combat)
+	_stage.add_child(_office_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
 	_goal_view = RoomGoalView.new()
@@ -636,6 +642,8 @@ func _process(delta: float) -> void:
 	_inferno_view.refresh(delta, _world)
 	_inferno_view.pose(_player, _friends)
 	_crayon_view.refresh(delta, _world)
+	_office_view.refresh(delta, _world)
+	_office_view.pose(_player, _friends)
 	_draw_hud()
 	_watch_deal()
 	if _tour_due != "":
@@ -728,6 +736,10 @@ func interact() -> void:
 			GameSession.request("quests.portal", {}, func(r: Dictionary) -> void:
 				if r.get("error", "") == "ally_down":
 					toast("Levante seu amigo antes de entrar."))
+		"leitor":
+			GameSession.request("quests.badge", {}, func(r: Dictionary) -> void:
+				if r.ok:
+					toast("Ponto de saída registrado. Volte ao Mestre das Expansões."))
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
@@ -1471,7 +1483,7 @@ func _spot_of(target: Dictionary) -> Vector2:
 			return _world.actor(_combat.downed_ally(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
 		"trocar":
 			return _world.actor(_deals.partner_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
-		"uso", "pentagrama", "moto", "primordial":
+		"uso", "pentagrama", "leitor", "moto", "primordial":
 			return VillageMap.center_of(_world.near_feature_cell(_pid)) + Vector2(0, -14)
 		"treino":
 			return target.dummy.position + Vector2(8, -30)
@@ -2053,6 +2065,9 @@ func _target() -> Dictionary:
 	match feature.get("kind", ""):
 		"pentagrama":
 			return {"id": "pentagrama", "label": "Pisar no pentagrama"}
+		"leitor":
+			if _quests.badge_quest(_pid) != "":
+				return {"id": "leitor", "label": "Passar o crachá"}
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
 		"bau_trancado":
@@ -2189,7 +2204,7 @@ func _draw_features() -> void:
 		_crates[cell].visible = hits > 0
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
-		_crates[cell].texture = _inferno_view.crate_art(cell, CRATE)
+		_crates[cell].texture = _office_view.crate_art(cell, _inferno_view.crate_art(cell, CRATE))
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
@@ -2200,6 +2215,8 @@ func _draw_features() -> void:
 					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
 				"pentagrama":
 					s.texture = PENTAGRAM
+				"leitor":
+					s.texture = BADGE_READER
 				"arma":
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
@@ -2212,6 +2229,9 @@ func _draw_features() -> void:
 					s.texture = load(FEATURE_ART[feature.kind])
 			s.hframes = 7 if spirit else (16 if feature.kind == "pentagrama" else 1)
 			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
+			if feature.kind == "leitor":
+				s.hframes = 8
+				s.offset = Vector2(0, -10)
 			s.position = VillageMap.center_of(cell)
 			if feature.kind == "rachadura":
 				s.offset = Vector2.ZERO
@@ -2232,6 +2252,9 @@ func _draw_features() -> void:
 			node.offset = Vector2.ZERO
 			var close: bool = _world.player_ids().any(func(pid: String) -> bool: return _world.actor(pid).position.distance_to(node.position) < 56.0)
 			node.frame = int(_time * 8) % 8 + (8 if close else 0)
+		elif feature.kind == "leitor":
+			node.texture = BADGE_DONE if _pid in feature.taken else BADGE_READER
+			node.frame = int(_time * 8) % 8
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
 		elif feature.kind == "rachadura":

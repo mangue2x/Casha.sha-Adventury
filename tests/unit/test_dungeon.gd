@@ -489,9 +489,9 @@ func test_unstick_frees_without_shortcuts() -> void:
 	a.unstick_at = 0
 	map.open_room(room)
 	var wall := Vector2.INF
-	for y in range(room.rect.position.y - 2, room.rect.end.y + 2):
+	for y in range(room.rect.position.y, room.rect.end.y):
 		var cell := Vector2i(room.rect.position.x - 1, y)
-		if not map.is_free(cell):
+		if not map.is_free(cell) and world._fits(VillageMap.center_of(cell + Vector2i.RIGHT)):  # o mapa é sorteado
 			wall = VillageMap.center_of(cell)
 	check(wall.is_finite(), "sala sem parede")
 	a.position = wall
