@@ -16,6 +16,8 @@ const DATA_DIR := "res://data"
 ## Campos obrigatórios por categoria, além de "id".
 const REQUIRED_FIELDS := {
 	"attributes": ["name"],
+	"insignias": ["name", "feat", "goals"],
+	"feats": ["name", "unit"],
 	"elements": ["name"],
 	"lineages": ["name", "text", "body", "hearts", "shield", "alcoholism", "primary", "secondary", "appearance",
 		"passive", "strength", "weakness", "mods", "power"],

@@ -69,6 +69,7 @@ func open_campaign(campaign_id: String) -> Dictionary:
 
 func close_campaign() -> void:
 	campaign = {}
+	ModuleRegistry.get_module("combat").chronicle.clear()
 	ModuleRegistry.get_module("world").load_discoveries({})
 	GameSession.campaign_id = ""
 	_character().unload_all()
@@ -79,6 +80,7 @@ func checkpoint() -> Error:
 	if campaign.is_empty() or not GameSession.is_authority():
 		return ERR_UNCONFIGURED
 	ModuleRegistry.get_module("world").store_locations()
+	ModuleRegistry.get_module("combat").chronicle.flush()
 	if not campaign.get("regions") is Dictionary:
 		campaign["regions"] = {}
 	ModuleRegistry.get_module("world").store_discoveries(campaign.regions)
@@ -121,6 +123,7 @@ func _activate(result: Dictionary) -> Dictionary:
 	if not result.ok:
 		return result
 	_character().unload_all()
+	ModuleRegistry.get_module("combat").chronicle.clear()
 	campaign = result.campaign
 	ModuleRegistry.get_module("world").load_discoveries(campaign.get("regions"))
 	GameSession.campaign_id = campaign.campaign_id

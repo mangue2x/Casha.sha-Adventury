@@ -164,20 +164,4 @@ func _draw() -> void:
 
 ## Imagem da ficha inteira, em pontos nítidos, ou null se a tela não desenha.
 static func to_image(host: Node, sheet: Dictionary, times := 3) -> Image:
-	if DisplayServer.get_name() == "headless":
-		return null
-	var view := SubViewport.new()
-	view.size = Vector2i(EXTENT)
-	view.transparent_bg = true
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	view.add_child(create(sheet))
-	host.add_child(view)
-	for i in 2:
-		await RenderingServer.frame_post_draw
-	if not is_instance_valid(view):
-		return null  # a tela fechou no meio
-	var image := view.get_texture().get_image()
-	view.queue_free()
-	if image != null:
-		image.resize(int(EXTENT.x) * times, int(EXTENT.y) * times, Image.INTERPOLATE_NEAREST)
-	return image
+	return await ImageSaver.render(host, create(sheet), Vector2i(EXTENT), times)

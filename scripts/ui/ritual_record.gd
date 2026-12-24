@@ -48,8 +48,7 @@ func show_details() -> void:
 		RitualCeremony.bonus_text(DataRegistry.get_def("family_rarities", d.rarity))])
 
 
-## Grava a ficha em PNG neste aparelho. Nada é enviado: quem escolhe para onde
-## mandar é a pessoa.
+## Guarda a ficha em PNG, ou a mostra na tela inteira no iPhone.
 func share() -> void:
 	if _sharing:
 		return
@@ -61,32 +60,9 @@ func share() -> void:
 		_open("Ficha", "Não deu para montar a imagem agora. Tente de novo.")
 		return
 	var file := str(_sheet.identity.name).validate_filename().replace(" ", "_") + "_casha.png"
-	var data := image.save_png_to_buffer()
-	var ios := OS.has_feature("ios")
-	if not ios and DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
-		var error := DisplayServer.file_dialog_show("Salvar ficha", OS.get_system_dir(OS.SYSTEM_DIR_PICTURES), file, false,
-			DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray(["*.png;Imagem PNG;image/png"]),
-			func(ok: bool, paths: PackedStringArray, _filter: int) -> void:
-				if ok and not paths.is_empty() and is_inside_tree():
-					_tell_saved(store(data, paths[0]), "A imagem está no lugar que você escolheu."))
-		if error == OK:
-			return
-	DirAccess.make_dir_recursive_absolute(FOLDER)
-	_tell_saved(store(data, FOLDER.path_join(file)), "Abra o app Arquivos, entre em No meu iPhone, Casha.sha, fichas, e compartilhe %s." % file if ios \
-		else ProjectSettings.globalize_path(FOLDER.path_join(file)))
-
-
-static func store(data: PackedByteArray, path: String) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	if f == null or data.is_empty():
-		return false
-	f.store_buffer(data)
-	f.close()
-	return f.get_error() == OK
-
-
-func _tell_saved(ok: bool, where: String) -> void:
-	_open("Ficha salva" if ok else "Ficha", where if ok else "Não deu para gravar nesse lugar.")
+	ImageSaver.save(self, image, "Salvar ficha", file, FOLDER, func(ok: bool, where: String) -> void:
+		if is_inside_tree():
+			_open("Ficha salva" if ok else "Ficha", where if ok else "Não deu para gravar nesse lugar."))
 
 
 func close_window() -> bool:

@@ -77,6 +77,9 @@ func setup() -> void:
 	GameSession.register_handler("world.trophy", func(intent: Dictionary) -> Dictionary:
 		var err := Trophies.wear(intent.player_id, intent.payload.get("id"), intent.payload.get("kind"), intent.payload.get("on"))
 		return Intent.ok() if err == "" else Intent.fail(err))
+	GameSession.register_handler("world.insignia", func(intent: Dictionary) -> Dictionary:
+		var err := Insignias.wear(intent.player_id, intent.payload.get("id"))
+		return Intent.ok() if err == "" else Intent.fail(err))
 
 
 func enter_village(player_id: String, region_id: String, world_seed: int) -> void:

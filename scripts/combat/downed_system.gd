@@ -127,6 +127,7 @@ func rise(pid: String, by := "", healer := false) -> bool:
 	freeze(pid)
 	if by != "":
 		tally.revived(by, p.hp)
+		_combat.chronicle.add(by, "revived")
 	_fact("revived", pid)
 	_combat.notice(_pos(pid), "De pé!")
 	_combat.perks.revived(pid)

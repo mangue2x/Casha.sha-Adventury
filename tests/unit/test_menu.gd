@@ -241,6 +241,13 @@ func _check_buttons(left: bool) -> void:
 	_end(scene)
 
 
+## A ficha sem os feitos: o histórico guarda também a expedição largada.
+func _without_chronicle(pid: String) -> String:
+	var sheet: Dictionary = _mod("character").sheet(pid).duplicate(true)
+	sheet.erase("chronicle")
+	return JSON.stringify(sheet)
+
+
 func test_abandon_keeps_items_and_shows_the_summary() -> void:
 	var scene := _scene()
 	var pid := GameSession.local_player_id
@@ -253,7 +260,7 @@ func test_abandon_keeps_items_and_shows_the_summary() -> void:
 	for i in 5:
 		_world().tick(0.1)
 	check(_world().trip().time > 0.4, "o tempo não corre")
-	var before := JSON.stringify(_mod("character").sheet(pid))
+	var before := _without_chronicle(pid)
 	check_eq(GameSession.submit_intent("world.abandon", {"seed": 1}).get("error"), "old_area", "aceitou pedido atrasado")
 	check(_world().map is DungeonMap, "saiu com pedido inválido")
 	scene.open_menu()
@@ -266,7 +273,8 @@ func test_abandon_keeps_items_and_shows_the_summary() -> void:
 	check(_mod("combat").blessings.picks.is_empty(), "as perks não acabaram")
 	scene._process(0.016)
 	check(scene._drawn_map is DungeonMap, "não esperou o jogador")
-	check_eq(JSON.stringify(_mod("character").sheet(pid)), before, "mudou a ficha")
+	check_eq(_without_chronicle(pid), before, "mudou a ficha")
+	check_eq(_mod("combat").chronicle.of(pid).trips[0].done, false, "a desistência não ficou no histórico")
 	scene.results_panel.close()
 	scene._process(0.016)
 	check(scene.results_panel == null and scene._drawn_map == _world().map, "não chegou à vila")

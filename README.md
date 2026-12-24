@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.260.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.262.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -173,7 +173,7 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 - As outras regiões, com seus chefes, missões, armas e pets. Por enquanto só dá para
   conquistar um Primordial.
-- Os desafios das três torres, o balcão do mercado e a Guerra de Pets.
+- O balcão do mercado e a Guerra de Pets.
 - As músicas de cada região e de cada chefe, e os sons do ambiente.
 - Os domínios dos outros personagens.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
@@ -205,7 +205,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.260.0 são 900 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.260.0 são 927 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

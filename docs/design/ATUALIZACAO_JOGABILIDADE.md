@@ -56,7 +56,7 @@ Não foi testado em celular nem com dois aparelhos.
 | Perks | 86, votação, fim com a expedição; todas com raridade pendente | Sinergias, comparação antes e depois |
 | Insígnias | Troféus de expedição e títulos do Bora Bora e do arcade | Coleção com raridades, uso e exibição |
 | Chefes | Duas fases (vida em 50%), falas, barra própria, golpes por dificuldade | Introdução, terceira camada de golpes, vulnerabilidade |
-| Reanimação | Na v0.260.0: 8 s, 4 s para quem cura, 40% da vida e 1,5 s de proteção; Médico de Campo tira um quarto do tempo (6 s ou 3 s) | Conferir em dois aparelhos |
+| Reanimação | Na v0.262.0: 8 s, 4 s para quem cura, 40% da vida e 1,5 s de proteção; Médico de Campo tira um quarto do tempo (6 s ou 3 s) | Conferir em dois aparelhos |
 | Pets | 20 espécies, afinidade, personalidade, formas, especialização, acessórios | Quase tudo pronto; rever navegação |
 | HUD | Tamanho, distância, altura, opacidade; Atacar que vira Usar | Arrastar botões, canhoto, layouts |
 | Resultado | Nota por vida perdida, quedas e tempo | Estatísticas, destaques, o que faltou |

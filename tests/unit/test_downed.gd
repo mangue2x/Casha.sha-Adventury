@@ -135,6 +135,8 @@ func test_common_revive_takes_eight_seconds() -> void:
 	check(p.grace > 1.3 and p.grace <= 1.5, "1,5 s de invulnerabilidade: %f" % p.grace)
 	check(not _p(ids[0]).helping, "continuou ajoelhado")
 	check_eq(_mod("combat").downed.tally.of(ids[0]).revives, 1)
+	check_eq(_mod("combat").chronicle.of(ids[0]).feats.get("revived", 0), 1, "o perfil não contou o aliado levantado")
+	check_eq(_mod("combat").chronicle.of(ids[1]).feats.get("revived", 0), 0, "contou para quem caiu")
 	_leave()
 
 

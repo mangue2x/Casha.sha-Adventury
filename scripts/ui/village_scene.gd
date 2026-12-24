@@ -192,6 +192,7 @@ var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
 var _synergies: Array = []  # avisos de sinergia esperando a vez
 var _synergy: SynergyPopup
+var _insignias: Variant = null  # {id: nível} já vistas; null antes da primeira conferência
 var _told_lessons: Array = []  # lições já anunciadas nesta sessão
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
@@ -658,6 +659,7 @@ func _process(delta: float) -> void:
 	_watch_result()
 	_watch_synergies()
 	_watch_lessons()
+	_watch_insignias()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -1384,6 +1386,22 @@ func _watch_synergies() -> void:
 	_synergy = SynergyPopup.create(fact.id, fact.fresh)
 	_synergy.position = Vector2(roundf((_hud.get_viewport().get_visible_rect().size.x - SynergyPopup.SIZE.x) / 2.0) - 24, _hud.get_viewport().get_visible_rect().size.y - 94)
 	_hud.add_child(_synergy)
+
+
+## Uma insígnia nova, ou um metal melhor: avisa uma de cada vez.
+func _watch_insignias() -> void:
+	if _toast_left > 0.0 or Engine.get_process_frames() % 30 != 0 or not ModuleRegistry.get_module("character").has_character(_pid):
+		return
+	var have := Insignias.owned(AdventurerLog.read(ModuleRegistry.get_module("character").sheet(_pid)).feats)
+	if _insignias == null:
+		_insignias = have
+		return
+	for id: String in have:
+		if have[id] > int(_insignias.get(id, 0)):
+			_insignias[id] = have[id]
+			if not _is_busy():
+				toast("Insígnia: %s" % Insignias.title(id, have[id]), 3.0)
+			return
 
 
 ## Chegou o nível de uma lição que o jogador ainda não começou.
