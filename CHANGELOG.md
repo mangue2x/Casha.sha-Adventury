@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## Próxima versão — Avisos pequenos, embaixo
+## v0.270.0 — Avisos pequenos, embaixo
 
 - Os avisos durante o jogo saem do meio da tela e ficam no canto de baixo, numa faixa escura e fina, com letra média. No celular, ao lado do analógico. Não encostam nos botões nem na fala do chefe. Com uma conversa ou outra tela aberta, vão para o alto.
 - Arma no chão: cartão de duas linhas com o nome na cor da raridade, o dano com seta de melhor ou pior que a da mão e o desenho da que fica no chão.
