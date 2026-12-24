@@ -43,10 +43,25 @@ func _hit(f: Dictionary, amount: int, stun := 0.0) -> void:
 	_combat()._apply_enemy_hit(f.e, f.pid, {"element": "", "category": "corpo", "stun": stun, "push": Vector2.ZERO, "crit": false}, amount)
 
 
+## Nem o golpe mais fraco, com as reduções todas, tira menos de um escudo.
+func test_no_hit_takes_less_than_a_shield() -> void:
+	var f := _enter("slime")
+	for base: float in [0.1, 0.5, 1.0]:
+		f.p.grace = 0.0
+		f.p.shield = float(f.p.max_shield)
+		for i in 40:
+			_combat()._hurt_player(f.pid, 1, base, "")
+			if f.p.shield < f.p.max_shield:
+				break
+			f.p.grace = 0.0
+		check_eq(f.p.max_shield - f.p.shield, 2.0, "golpe de %.1f" % base)
+	_leave()
+
+
 ## O golpe mais fraco do jogo já tira um coração inteiro, no modo mais fácil.
 func test_every_hit_costs_at_least_a_heart() -> void:
 	for def in DataRegistry.list_defs("enemies"):
-		if float(def.get("damage", 0.0)) > 0.0 and def.id != "mendigo_da_roda":  # a briga da abertura ensina, não castiga
+		if float(def.get("damage", 0.0)) > 0.0 and def.id != "mendigo_da_roda":  # na briga da abertura vale só o mínimo por golpe
 			check(float(def.damage) * DungeonDifficulty.of("cerveja").enemy_damage >= 2.0, "%s tira menos de um coração" % def.id)
 
 

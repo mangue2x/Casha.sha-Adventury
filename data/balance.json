@@ -44,6 +44,7 @@
       "respawn_s": 25,
       "level_hp_pct": 25,
       "level_damage_pct": 10,
+      "hit_min": 2,
       "hit_max_pct": 70,
       "shield_delay_s": 5,
       "shield_per_s": 1,

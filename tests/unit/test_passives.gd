@@ -66,9 +66,9 @@ func test_child() -> void:
 	for i in 1000:
 		p.grace = 0.0
 		p.shield = 10.0
-		_mod("combat")._shot_landed({"owner": "", "pos": _mod("world").actor(pid).position, "level": 1, "damage": 1.0, "element": "fogo"})
-		hits += int(p.shield < 10.0)
-	check(hits > 860 and hits < 940, "projéteis com 10%% menos dano: %d" % hits)
+		_mod("combat")._shot_landed({"owner": "", "pos": _mod("world").actor(pid).position, "level": 1, "damage": 4.0, "element": "fogo"})
+		hits += int(p.shield == 7.0)  # 3,6 vira 3 em 40% das vezes
+	check(hits > 340 and hits < 460, "projéteis com 10%% menos dano: %d" % hits)
 	_leave()
 
 

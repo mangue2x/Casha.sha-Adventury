@@ -1192,7 +1192,7 @@ func _reward_kill(pid: String, pos: Vector2) -> void:
 ## direto, e `ailment`, o efeito que ele pode deixar.
 func _hurt_player(pid: String, e_level: int, base_damage: float, element: String, by := {}) -> void:
 	var p: Dictionary = _players.get(pid, {})
-	if p.is_empty() or p.down or p.grace > 0.0 or _indoors(pid):
+	if p.is_empty() or p.down or p.grace > 0.0 or base_damage <= 0.0 or _indoors(pid):
 		return
 	var safe: float = float(_rules().hurt_grace_s) + _character().trait_of(pid, "hurt_grace_s")
 	var pos: Vector2 = _world().actor(pid).position
@@ -1234,12 +1234,8 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	# Nenhum golpe leva sozinho quem está inteiro: há sempre a chance de reagir.
 	if base_damage < CERTAIN:
 		raw = minf(raw, (float(p.max_hp) + float(p.max_shield)) * float(_rules().hit_max_pct) / 100.0)
-	# Uma redução pode zerar um golpe de meio coração.
-	var amount := CharacterRules.round_damage(raw, rng.randf(), 0)
-	if amount == 0:
-		p.grace = safe
-		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
-		return
+	# Nenhuma redução deixa um golpe tirar menos de um escudo inteiro.
+	var amount := maxi(int(_rules().hit_min), CharacterRules.round_damage(raw, rng.randf(), 0))
 	var left: float = _alchemy().absorb(pid, amount)
 	var shield_before: float = p.shield
 	var blocked := minf(p.shield, left - floorf(left * float(by.get("pierce", 0.0))))
