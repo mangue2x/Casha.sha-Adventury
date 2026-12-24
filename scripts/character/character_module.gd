@@ -204,6 +204,7 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 	var result := Ritual.perform(name, rng.randi(), lineage if look.is_empty() else "", look)
 	var s := sheet(pid)
 	s.identity = result.identity
+	Unlocks.prepare(s)
 	s.progression = {"level": 1, "xp": 0, "points": 0, "coins": 0, "attributes": result.attributes, "mastery": {}}
 	Evolution.sync(s.progression)
 	s.journal.biography = result.biography
@@ -321,6 +322,9 @@ func grant_unlock(player_id: String, lineage_id: String, step: String) -> String
 	if step == "personagem" and player_id == GameSession.local_player_id and not s.has("dev"):
 		Roster.release(lineage_id)
 	EventBus.unlock_granted.emit(player_id, lineage_id, step)
+	# A prova feita com um especial emprestado não se repete: conta quando ele é ganho.
+	if step == "especial" and by_unlocks(player_id) and Unlocks.passed_trial(s, lineage_id):
+		grant_unlock(player_id, lineage_id, "dominio")
 	return ""
 
 
@@ -334,7 +338,7 @@ func _powers_changed(player_id: String) -> void:
 ## ou "". Sem o poder certo, ela fica guardada.
 func unlocked_domain(player_id: String) -> String:
 	var owner := Unlocks.owner_of("power", power(player_id))
-	return Unlocks.domain_for(owner) if Unlocks.has(sheet(player_id), owner, "dominio") else ""
+	return Unlocks.domain_for(owner) if Unlocks.is_free(sheet(player_id), owner, "dominio") else ""
 
 
 ## Quem depende dos desbloqueios para ter poderes: o Personalizável e, na sessão de

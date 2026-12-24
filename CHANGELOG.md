@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.271.0 — Poderes de volta, por enquanto
+
+- O Personalizável volta a começar com a passiva e o especial da linhagem e troca por qualquer outro na aba Poderes, no salão ou na vila. Aventuras criadas sem poderes desde a v0.269.0 recebem os da linhagem ao abrir.
+- É um empréstimo até as missões ficarem prontas: nada é gravado como recompensa. Para retirar, basta `Unlocks.LENDING := false`.
+- A Expansão de Domínio não é emprestada: vem da prova do Mestre das Expansões, no nível 30, com o especial que estiver em uso.
+- Os outros personagens continuam com cadeado.
+- `PROTOCOL_VERSION` 111: o anfitrião confere os poderes, então os dois aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_lending.gd`. Regras: `docs/design/DESBLOQUEIOS.md`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.270.0 — A abertura da aventura
 
 - Nova aventura mostra os personagens na ordem do roteiro. Só o Personalizável começa livre; os outros têm cadeado e a ficha do que fazem.

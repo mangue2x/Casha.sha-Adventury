@@ -191,10 +191,12 @@ func can_learn(pid: String, quest: Dictionary) -> bool:
 
 
 ## O Personalizável aprende com o Mestre das Expansões a terceira recompensa do dono
-## do poder: antes dela vêm a passiva e o especial.
+## do poder: antes dela vêm a passiva e o especial. Um especial emprestado também serve.
 func _lesson_open(pid: String, quest: Dictionary) -> bool:
-	return not _character().by_unlocks(pid) \
-		or Unlocks.count(_character().sheet(pid), Unlocks.owner_of("power", quest.required_power)) == Unlocks.POWER
+	if not _character().by_unlocks(pid):
+		return true
+	var got := Unlocks.count(_character().sheet(pid), Unlocks.owner_of("power", quest.required_power))
+	return got == Unlocks.POWER or (Unlocks.lending and got < Unlocks.POWER)
 
 
 ## Domínio que o jogador já aprendeu e pode abrir com o poder que tem, ou "".

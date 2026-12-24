@@ -109,6 +109,8 @@ func _draw_page() -> void:
 	for i in SLOTS.size():
 		_draw_slot(SLOTS[i], 48 + i * 78)
 	var note := "Cada personagem tem quatro missões. A primeira libera a passiva; a segunda, o especial; a terceira, a Expansão de Domínio."
+	if Unlocks.lending:
+		note = "Por enquanto, todas as passivas e especiais estão livres. A Expansão de Domínio vem da prova do Mestre das Expansões, no nível 30."
 	_panel._text(note if custom else "%s usa os próprios poderes. Só o Personalizável pode trocar." % _character.lineage(_pid).get("name", ""),
 		Rect2(16, 286, 204, 64), self, 8)
 	if custom:
@@ -159,7 +161,7 @@ func _draw_options() -> void:
 		picked = owner if owner != "" else str(DataRegistry.list_ids("lineages")[0])
 	var y := 48
 	for l in DataRegistry.list_defs("lineages"):
-		var free := Unlocks.has(sheet, l.id, slot)
+		var free := Unlocks.is_free(sheet, l.id, slot)
 		var o := option(l.id, slot)
 		var b := _panel._button("", Rect2(228, y, 396, 28), pick.bind(l.id), l.id == picked, self)
 		b.name = "Opcao_" + str(l.id)
@@ -167,11 +169,13 @@ func _draw_options() -> void:
 			_panel._icon(o.icon, Rect2(6, 3, 22, 22), b).modulate = Color.WHITE if free else DIM
 		_panel._text(o.name, Rect2(36, 9, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
 		var state := "Em uso" if l.id == owner else ("Liberado" if free else "Missão %d de %s" % [Unlocks.STEPS.find(slot) + 1, l.name])
+		if Unlocks.lending and state.begins_with("Missão"):
+			state = "Prova do Mestre" if Unlocks.domain_for(l.id) != "" else "Ainda não existe"
 		_panel._text(state, Rect2(224, 9, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
 		y += 30
 	var chosen := option(picked, slot)
 	_panel._text(chosen.text, Rect2(228, 262, 396, 34), self, 8)
-	var free := Unlocks.has(sheet, picked, slot)
+	var free := Unlocks.is_free(sheet, picked, slot)
 	var note := _panel.message
 	if note == "" and lesson:
 		note = EQUIPPED
