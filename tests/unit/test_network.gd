@@ -84,7 +84,7 @@ func _hello(pid: String) -> Dictionary:
 		"gen": Schema.GENERATOR_VERSION, "player_id": pid}
 
 
-func test_room_accepts_one_friend_and_keeps_the_character() -> void:
+func test_room_accepts_four_friends_and_keeps_the_character() -> void:
 	_open_room()
 	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 	var peer := _connect()
@@ -100,11 +100,41 @@ func test_room_accepts_one_friend_and_keeps_the_character() -> void:
 	check_eq(_mod("character").sheet(pid).identity.name, "Tonho")
 	check_eq(_mod("character").sheet(GameSession.local_player_id).identity.name, "Zefa", "host foi alterado")
 
-	var third := _connect()
-	_send(third, _hello(Ids.new_id(Ids.PREFIX_PLAYER)))
-	var refused := _of(_receive(third), "refuse")
-	check(refused.size() == 1 and refused[0].reason == "full", "terceiro jogador entrou")
-	third.close()
+	# Cabem mais três, cada um com a própria lista de personagens liberados.
+	var lineages: Array = DataRegistry.list_ids("lineages")
+	Roster.everyone = false  # aqui vale a lista que cada aparelho mandou
+	var more: Array = []
+	var pids: Array = [pid]
+	for i in 3:
+		check(_net().has_place(), "sem vaga com %d na sala" % (i + 2))
+		pids.append(Ids.new_id(Ids.PREFIX_PLAYER))
+		more.append(_connect())
+		_send(more[i], _hello(pids[-1]).merged({"characters": [lineages[i], "não existe"]}))
+		check_eq(_of(_receive(more[i]), "welcome").size(), 1, "amigo %d não entrou" % (i + 2))
+	check_eq(_net().friends(), pids)
+	check(not _net().has_place(), "sobrou vaga com cinco")
+	for i in 3:
+		check_eq(_mod("character").roster(pids[i + 1]), [lineages[i]], "lista de personagens do amigo")
+		var other: String = lineages[(i + 1) % 3]
+		for order: Array in [[1, other, false], [2, lineages[i], true]]:
+			_send(more[i], {"t": "intent", "intent": Intent.make("character.perform_ritual", pids[i + 1], order[0], {"name": "Amigo", "lineage": order[1]})})
+			check_eq(_of(_receive(more[i]), "result").map(func(p: Dictionary) -> bool: return p.result.ok), [order[2]], "ritual de %s" % order[1])
+	Roster.everyone = true
+	var told := _of(_receive(peer), "room")
+	check(not told.is_empty() and told[-1].players == [GameSession.local_player_id] + pids, "o primeiro amigo não soube dos outros")
+	check(_net().quality().has("level"), "conexão com cinco")
+
+	var sixth := _connect()
+	_send(sixth, _hello(Ids.new_id(Ids.PREFIX_PLAYER)))
+	var refused := _of(_receive(sixth), "refuse")
+	check(refused.size() == 1 and refused[0].reason == "full", "sexto jogador entrou")
+	sixth.close()
+	for other: ENetMultiplayerPeer in more:
+		other.close()
+	_pump([peer], 40)
+	check_eq(_net().friends(), [pid], "quem saiu continua na sala")
+	told = _of(_receive(peer), "room")
+	check(not told.is_empty() and told[-1].players == [GameSession.local_player_id, pid], "a saída não chegou ao amigo")
 
 	# Cai e volta: mesmo personagem, e a contagem de intenções recomeça.
 	peer.close()
@@ -443,6 +473,39 @@ func test_crowded_states_fit_the_network() -> void:
 	check_eq(combat.enemies.size(), 1, "criatura derrotada continuou no amigo")
 	combat.enemies.clear()
 	check(_net().unpack(var_to_bytes({"t": "z", "size": 1 << 30, "data": PackedByteArray()})) == null, "aceitou tamanho absurdo")
+	_mod("world").leave()
+	combat.tick(0.0)
+	_mod("character").unload_all()
+
+
+## Com muitos perigos e tiros no ar, as partes do combate seguem em outros pacotes, e
+## o amigo fica com tudo.
+func test_busy_combat_splits_and_comes_back() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	check(GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": "Zefa"}), pid).ok, "ritual")
+	_mod("world").enter_village(pid, "ardor", 5)
+	_mod("world").travel_to("arredores")
+	var combat := _mod("combat")
+	combat.tick(0.0)
+	var sent: Dictionary = _net().snapshot()
+	for i in 45:
+		var at := Vector2(randf() * 900.0, randf() * 900.0)
+		sent.combat.hazards.append(["banana", at, randf() * 20.0, randf(), 1.0, randf(), 1.0, ""])
+		sent.combat.shots.append([at * 0.5, at.normalized() * randf(), randf(), "", "", ""])
+	var hazards: Array = sent.combat.hazards.duplicate()
+	var shots: Array = sent.combat.shots.duplicate()
+	var packets: Array = _net().split(sent)
+	check(_net().pack(packets[0], true).size() <= _net().SAFE_PACKET, "o estado principal não coube")
+	check(packets.size() > 1 and packets[0].t == "state", "não dividiu")
+	combat.net_clear()
+	combat.net_apply(packets[0].combat)
+	for packet: Dictionary in packets.slice(1):
+		if packet.t == "more":
+			combat.net_apply_loose(packet.parts)
+	check_eq([combat.brain.combat.hazards.size(), combat.shots.size()], [hazards.size(), shots.size()], "perigos e tiros do amigo")
+	combat.net_clear()
 	_mod("world").leave()
 	combat.tick(0.0)
 	_mod("character").unload_all()

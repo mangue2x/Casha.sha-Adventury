@@ -1930,23 +1930,35 @@ func net_apply(data: Dictionary) -> void:
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
 			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30]}
 		DownedSystem.net_apply(_players[pid], p[31])
-	skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
-	tricks.net_apply(data.allies)
 	training.net_apply(data.training)
 	blessings.offer = data.offer
 	blessings.picks = data.picks
-	specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})
-	perks.things.assign(data.things.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2], "owner": t[3]}))
-	brain.combat.hazards = data.hazards.map(func(h: Array) -> Dictionary:
-		return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7]})
 	for eid: String in enemies.keys():
 		if tag(eid) not in data.alive:
 			enemies.erase(eid)
 	net_apply_enemies(data.enemies)
-	shots.clear()
-	for n: Array in data.shots:
-		shots.append({"pos": n[0], "vel": n[1], "flown": n[2], "owner": n[3],
-			"weapon": _shot_weapon(n[3], n[4]), "element": n[5]})
+	net_apply_loose(data)
+
+
+## Partes que o host pode mandar em outro pacote quando a luta está cheia (ver
+## NetworkModule.split). A que não veio fica como estava.
+func net_apply_loose(data: Dictionary) -> void:
+	if data.has("zones"):
+		skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
+	if data.has("allies"):
+		tricks.net_apply(data.allies)
+	if data.has("turrets"):
+		specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})
+	if data.has("things"):
+		perks.things.assign(data.things.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2], "owner": t[3]}))
+	if data.has("hazards"):
+		brain.combat.hazards = data.hazards.map(func(h: Array) -> Dictionary:
+			return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7]})
+	if data.has("shots"):
+		shots.clear()
+		for n: Array in data.shots:
+			shots.append({"pos": n[0], "vel": n[1], "flown": n[2], "owner": n[3],
+				"weapon": _shot_weapon(n[3], n[4]), "element": n[5]})
 
 
 ## Criaturas que o host descreveu. As que não vieram ficam como estavam.

@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.270.0 — Sala para até 5 jogadores
+
+- A sala aceita até quatro amigos, além de quem a abriu. A busca no Wi-Fi mostra vaga até ela encher, e o endereço continua na tela do salão enquanto couber mais alguém.
+- Todos sabem quem está na sala: o anfitrião manda `room` a cada entrada e saída. O texto do salão mostra os nomes e quantos já entraram.
+- Cada amigo continua com a própria lista de personagens liberados.
+- A conexão que o anfitrião vê é a pior entre os amigos. O tempo de jogo conta para todos.
+- Lutas muito cheias: perigos, tiros e outras peças do combate podem seguir em outro pacote. Com 5 jogadores e 52 criaturas, um pacote chegava a 1564 bytes; agora nenhum passa de 1300.
+- `PROTOCOL_VERSION` 110: todos os aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_network.gd` e `tests/grupo.tscn`, que liga cinco jogos no mesmo computador.
+- Limitações: o salão ainda desenha só um amigo, e o perfil mostra só o primeiro. A troca é uma por vez na sala. A força dos inimigos com 5 é a de 4, e a de 3 e 4 ainda não foi jogada. Falta conferir com aparelhos reais.
+
 ## v0.269.0 — Desbloqueio de personagens e poderes
 
 - Aventura nova começa só com o Personalizável, no combate básico. Os outros personagens aparecem bloqueados até a quarta missão pessoal.

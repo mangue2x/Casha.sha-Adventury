@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.269.0" | Cada entrega |
+| `GAME_VERSION` | "0.270.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 109 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 110 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -161,11 +161,13 @@ Sinais novos: PR para `develop` com revisão do Módulo 01.
 
 ## Rede local (Módulo 02)
 
-ENet na porta UDP 24690, host autoritativo, até 2 jogadores. As mensagens são dicionários em `var_to_bytes`,
+ENet na porta UDP 24690, host autoritativo, até 5 jogadores (`MAX_PLAYERS`, contando o anfitrião). As mensagens são dicionários em `var_to_bytes`,
 sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 
 - O cliente se apresenta com `hello` e só depois envia intenções. Versão diferente é recusada.
 - O `player_id` de uma intenção é sempre o da conexão.
+- `room {players}` diz a todos quem está na sala, a cada entrada e saída. Telas usam `network.friends()`, que vale nos dois lados; `friend()` é só o primeiro amigo do anfitrião.
+- Um estado que não cabe em um pacote segue em partes: `herd` (criaturas) e `more` (outros módulos e, por último, perigos, tiros e peças do combate).
 - Telas que usam o resultado de uma ação chamam `GameSession.request(tipo, dados, retorno)`, que funciona nos dois lados.
 - Relógio e clima: o host manda `sky {minutes, weather}` a quem entra, a cada 15 minutos do mundo e quando o clima muda. A campanha guarda `world_changes.sky.minutes`, opcional (docs/design/RELOGIO_E_CLIMA.md).
 - Viagem de ônibus: `transport.board {to}` (na dupla, só o anfitrião) e `transport.answer {id, yes}`. O host manda `trip` com o convite ou a viagem sempre antes da área nova.

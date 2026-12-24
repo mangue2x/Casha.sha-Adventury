@@ -2,11 +2,11 @@ extends GameModule
 ## Módulo 02 — Multiplayer LAN.
 ## O host manda em tudo: recebe intenções, simula e devolve o estado. O cliente
 ## só envia intenções e desenha o que recebe. Sem servidor externo: um aparelho
-## abre a sala e o outro entra pelo endereço IP dele.
+## abre a sala e até quatro amigos entram pelo endereço IP dele.
 ##
 ## Mensagens (dicionários em var_to_bytes, sem objetos):
 ##   cliente: hello {game, proto, gen, player_id, characters}, intent {intent}
-##   host: welcome {host}, refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
+##   host: welcome {host}, room {players} (quem está na sala, com o anfitrião), refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
 ##         trip {trip} (convite ou viagem de ônibus, sempre antes da área nova),
 ##         proposal {proposal} (expedição e dificuldade a confirmar),
 ##         result {seq, result}, events {list}, state {...} (20 por segundo),
@@ -20,7 +20,7 @@ signal changed
 enum State { OFF, CONNECTING, HOSTING, ONLINE }
 
 const PORT := 24690
-const MAX_PLAYERS := 2
+const MAX_PLAYERS := 5  # contando o anfitrião
 const CONNECT_TIMEOUT := 8.0
 const HELLO_TIMEOUT := 5.0
 const GOODBYE_TIME := 1.0  # quanto o anfitrião espera o amigo receber o aviso de fim
@@ -29,6 +29,8 @@ const MAX_EVENTS := 64
 const SAFE_PACKET := 1300   # bytes que cabem num pacote só do Wi-Fi, com folga para o cabeçalho
 ## Partes do estado que podem seguir à parte quando a luta está cheia demais.
 const LOOSE: Array[String] = ["patrons", "bora", "fishing", "scenery", "pets", "companions", "alchemy"]
+## Partes do combate que também podem, se ainda não couber.
+const LOOSE_COMBAT: Array[String] = ["hazards", "shots", "things", "zones", "turrets", "allies"]
 const SILENCE := 1.5        # segundos sem notícia do anfitrião para avisar
 const HERD := 12            # criaturas por pacote "herd"
 const MAX_STATE := 262144   # maior estado que o cliente aceita descomprimir
@@ -36,7 +38,7 @@ const STATE_INTERVAL := 0.05
 const SHEET_INTERVAL := 0.25
 const REASONS := {
 	"full": "A sala já está cheia.",
-	"version": "Os dois aparelhos precisam da mesma versão do jogo.",
+	"version": "Todos os aparelhos precisam da mesma versão do jogo.",
 	"already_here": "Este personagem já está na sala.",
 	"save_error": "O anfitrião não conseguiu abrir o seu personagem.",
 	"closed": "O anfitrião encerrou a sessão.",
@@ -52,6 +54,7 @@ var port := int(OS.get_environment("CASHA_PORTA")) if OS.get_environment("CASHA_
 
 var _peer: ENetMultiplayerPeer = null
 var _players: Dictionary = {}   # host: conexão -> player_id
+var _room: Array = []           # cliente: todos os jogadores da sala
 var _greeting: Dictionary = {}  # host: conexão -> segundos sem se apresentar
 var _sent: Dictionary = {}      # host: conexão -> {area, deal, sheets: {player_id: ficha}}
 var _events: Array = []         # cliente: fatos do combate ainda não desenhados
@@ -139,6 +142,7 @@ func close(reason := "", lost := false) -> void:
 		_peer.close()
 	_peer = null
 	_players.clear()
+	_room.clear()
 	_greeting.clear()
 	_sent.clear()
 	_events.clear()
@@ -167,23 +171,38 @@ func gone() -> bool:
 	return _players.is_empty() or _goodbye <= 0.0
 
 
-## Jogador ligado à sala além do host, ou "".
+## O primeiro amigo que entrou na sala deste anfitrião, ou "".
 func friend() -> String:
 	return "" if _players.is_empty() else _players.values()[0]
 
 
+## Todos os outros jogadores da sala, nos dois lados da conexão. Para os amigos, o
+## anfitrião vem primeiro.
+func friends() -> Array:
+	return _players.values() if state == State.HOSTING else _room.filter(func(pid: String) -> bool: return pid != GameSession.local_player_id)
+
+
+## true enquanto cabe mais alguém na sala deste anfitrião.
+func has_place() -> bool:
+	return _players.size() < MAX_PLAYERS - 1
+
+
 ## Como está a conversa com o outro aparelho: {ms, level}. level vai de 0 (boa) a
-## 3 (sem resposta). Vazio sem ninguém do outro lado.
+## 3 (sem resposta). O anfitrião vê a pior das conexões. Vazio sem ninguém do outro lado.
 func quality() -> Dictionary:
-	var other: int = 1 if state == State.ONLINE else (0 if _players.is_empty() else _players.keys()[0])
-	if _peer == null or other == 0:
-		return {}
-	var link := _peer.get_peer(other)
-	if link == null:
-		return {}
-	var ms := roundi(link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
-	var lost := link.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / ENetPacketPeer.PACKET_LOSS_SCALE
-	return {"ms": ms, "level": 3 if state == State.ONLINE and _silence > SILENCE else rate(ms, lost)}
+	var worst := {}
+	if _peer == null:
+		return worst
+	for other: int in ([1] if state == State.ONLINE else _players.keys()):
+		var link := _peer.get_peer(other)
+		if link == null:
+			continue
+		var ms := roundi(link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+		var lost := link.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / ENetPacketPeer.PACKET_LOSS_SCALE
+		var level: int = 3 if state == State.ONLINE and _silence > SILENCE else rate(ms, lost)
+		if worst.is_empty() or level > worst.level or (level == worst.level and ms > worst.ms):
+			worst = {"ms": ms, "level": level}
+	return worst
 
 
 static func rate(ms: int, lost: float) -> int:
@@ -269,7 +288,7 @@ func poll(delta: float) -> void:
 			_silence = 0.0
 			_client_receive(bytes)
 	if state == State.HOSTING:
-		finder.answer(_name(host_id), _players.is_empty())
+		finder.answer(_name(host_id), has_place())
 		_goodbye = maxf(0.0, _goodbye - delta)
 		for peer_id: int in _greeting.keys():
 			_greeting[peer_id] += delta
@@ -338,7 +357,7 @@ func _greet(from: int, hello: Dictionary) -> void:
 	elif typeof(pid) != TYPE_STRING or not Ids.is_instance_id(pid, Ids.PREFIX_PLAYER) \
 			or pid == host_id or pid in _players.values():
 		reason = "already_here"
-	elif _players.size() >= MAX_PLAYERS - 1:
+	elif not has_place():
 		reason = "full"
 	elif _save().join_player(pid) != OK:
 		reason = "save_error"
@@ -357,6 +376,7 @@ func _greet(from: int, hello: Dictionary) -> void:
 	_sync_sky(from)
 	_sync_area(from)
 	_send(from, {"t": "welcome", "host": host_id})
+	_tell_room()
 	EventBus.player_joined.emit(pid)
 	EventBus.toast_requested.emit("%s entrou na sala." % _name(pid))
 	changed.emit()
@@ -370,11 +390,17 @@ func _on_peer_left(peer_id: int) -> void:
 		return
 	var pid: String = _players[peer_id]
 	_players.erase(peer_id)
+	_tell_room()
 	_save().checkpoint()
 	_world().remove_actor(pid)
 	EventBus.player_left.emit(pid)
 	EventBus.toast_requested.emit("%s saiu da sala." % _name(pid))
 	changed.emit()
+
+
+## Quem entrou ou saiu muda a lista de todos.
+func _tell_room() -> void:
+	_broadcast({"t": "room", "players": [host_id] + _players.values()})
 
 
 func _name(pid: String) -> String:
@@ -477,6 +503,8 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			GameSession.set_mode(GameSession.Mode.CLIENT)
 			GameSession.set_transport(self)
 			_set_state(State.ONLINE)
+		"room":
+			_room = packet.players  # sem changed, que na abertura troca de tela
 		"refuse":
 			close(REASONS.get(packet.reason, "O anfitrião recusou a entrada."))
 		"result":
@@ -506,6 +534,7 @@ func _apply_parts(from: Dictionary) -> void:
 	for part in LOOSE:
 		if from.has(part):
 			ModuleRegistry.get_module(part).net_apply(from[part])
+	_combat().net_apply_loose(from)
 
 
 # --- Envio
@@ -513,7 +542,9 @@ func _apply_parts(from: Dictionary) -> void:
 
 func _broadcast(packet: Dictionary, reliable := true) -> void:
 	for peer_id: int in _players:
-		_send(peer_id, packet, reliable)
+		var link := _peer.get_peer(peer_id)
+		if link != null and link.get_state() == ENetPacketPeer.STATE_CONNECTED:  # outro amigo pode ter caído neste mesmo quadro
+			_send(peer_id, packet, reliable)
 
 
 func _send(peer_id: int, packet: Dictionary, reliable := true) -> void:
@@ -535,26 +566,42 @@ static func pack(packet: Dictionary, squeeze := false) -> PackedByteArray:
 
 ## Em lutas muito cheias, nem comprimido o estado cabe num pacote. As criaturas que
 ## sobram seguem em pacotes "herd"; combat.alive diz quais ainda existem. Se nem sem
-## elas couber, outras partes seguem num pacote "more".
+## elas couber, outras partes seguem em pacotes "more", e por último as do combate.
 static func split(state: Dictionary) -> Array:
 	var rows: Array = state.combat.enemies
 	var share := rows.size()
-	while share > 0 and pack(state, true).size() > SAFE_PACKET:
+	while share > 0 and not _fits(state):
 		share = floori(share / 2.0)
 		state.combat.enemies = rows.slice(0, share)
 	var out: Array = [state]
-	var parts := {}
-	for part in LOOSE:
-		if pack(state, true).size() <= SAFE_PACKET:
+	var more := {"t": "more", "seed": state.seed, "area": state.area, "parts": {}}
+	for part in LOOSE + LOOSE_COMBAT:
+		if _fits(state):
 			break
-		if state.has(part):
-			parts[part] = state[part]
-			state.erase(part)
-	if not parts.is_empty():
-		out.append({"t": "more", "seed": state.seed, "area": state.area, "parts": parts})
-	for from in range(share, rows.size(), HERD):
-		out.append({"t": "herd", "seed": state.seed, "area": state.area, "enemies": rows.slice(from, from + HERD)})
+		var from: Dictionary = state if part in LOOSE else state.combat
+		if not from.has(part):
+			continue
+		var value: Variant = from[part]
+		from.erase(part)
+		more.parts[part] = value
+		if more.parts.size() > 1 and not _fits(more):
+			more.parts.erase(part)
+			out.append(more)
+			more = more.merged({"parts": {part: value}}, true)
+	if not more.parts.is_empty():
+		out.append(more)
+	var at := share
+	while at < rows.size():
+		var herd := {"t": "herd", "seed": state.seed, "area": state.area, "enemies": rows.slice(at, at + HERD)}
+		while herd.enemies.size() > 1 and not _fits(herd):
+			herd.enemies = herd.enemies.slice(0, floori(herd.enemies.size() / 2.0))
+		at += herd.enemies.size()
+		out.append(herd)
 	return out
+
+
+static func _fits(packet: Dictionary) -> bool:
+	return pack(packet, true).size() <= SAFE_PACKET
 
 
 ## O dicionário que veio do anfitrião, ou null se não der para ler.

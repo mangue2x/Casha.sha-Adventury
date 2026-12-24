@@ -242,8 +242,9 @@ func _on_frame() -> void:
 		return
 	var dt := minf((Engine.get_main_loop() as SceneTree).root.get_process_delta_time(), 1.0)
 	add(GameSession.local_player_id, "play_s", dt)
-	if GameSession.mode == GameSession.Mode.HOST and ModuleRegistry.get_module("network").friend() != "":
-		add(ModuleRegistry.get_module("network").friend(), "play_s", dt)
+	if GameSession.mode == GameSession.Mode.HOST:
+		for pid: String in ModuleRegistry.get_module("network").friends():
+			add(pid, "play_s", dt)
 	_wait += dt
 	if _wait >= WRITE_S:
 		_wait = 0.0

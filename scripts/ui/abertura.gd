@@ -314,7 +314,7 @@ func _list_rooms() -> void:
 func show_dropped() -> void:
 	open_page("Wi-Fi Local")
 	center(caption("Conexão com a partida interrompida.", Vector2(0, 96)))
-	paragraph("Seu personagem está guardado com o anfitrião. Confira o Wi-Fi e o jogo aberto nos dois aparelhos."
+	paragraph("Seu personagem está guardado com o anfitrião. Confira o Wi-Fi e o jogo aberto em todos os aparelhos."
 		if _network.dropped else _network.message, Vector2(100, 128), Vector2(440, 60))
 	button("Tentar reconectar", Vector2(190, 200), Vector2(260, 36), func() -> void:
 		_again = true
@@ -389,14 +389,20 @@ func _show_network_news() -> void:
 func room_text() -> String:
 	match _network.state:
 		_network.State.HOSTING:
-			var friend: String = _network.friend()
-			if friend != "":
-				return "Sala com " + str(_character().sheet(friend).get("identity", {}).get("name", "um amigo")) + _link_text()
-			var found: PackedStringArray = _network.addresses()
-			return "Sala aberta em " + " ou ".join(found) if not found.is_empty() else "Ligue o Wi-Fi para o amigo entrar."
+			var found: PackedStringArray = _network.addresses_now()
+			var open := "Sala aberta em " + " ou ".join(found) if not found.is_empty() else "Ligue o Wi-Fi para o amigo entrar."
+			if _network.friends().is_empty():
+				return open
+			return "Sala com " + _crowd(_network.friends()) + _link_text() + ("\n" + open if _network.has_place() else "")
 		_network.State.ONLINE:
-			return "Na sala de " + str(_character().sheet(_network.host_id).get("identity", {}).get("name", "um amigo")) + _link_text()
+			return "Na sala de " + _crowd(_network.friends() if not _network.friends().is_empty() else [_network.host_id]) + _link_text()
 	return ""
+
+
+## Um amigo aparece só pelo nome; com mais gente, vai também a conta da sala.
+func _crowd(pids: Array) -> String:
+	var names := ", ".join(pids.map(func(pid: String) -> String: return str(_character().sheet(pid).get("identity", {}).get("name", "um amigo"))))
+	return names if pids.size() == 1 else "%s (%d de %d)" % [names, pids.size() + 1, _network.MAX_PLAYERS]
 
 
 func _link_text() -> String:
