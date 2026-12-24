@@ -61,6 +61,11 @@ func _ready() -> void:
 	combat.player(_ids[2]).hp *= 0.4
 	await _wait(1.0)
 	await _shot("caido")
+	combat.player(GameSession.local_player_id).grace = 0.0
+	combat._hurt_player(GameSession.local_player_id, 1, 1.0e6, "")
+	combat.player(GameSession.local_player_id).out = true
+	await _wait(1.0)
+	await _shot("espectador")
 	get_tree().quit()
 
 

@@ -22,7 +22,7 @@ func _init(combat: GameModule) -> void:
 
 static func blank() -> Dictionary:
 	return {"out": false, "rescue_left": 0.0, "helped": "", "help_from": Vector2.ZERO, "call_left": 0.0,
-		"signal_rest": 0.0, "ward_left": 0.0, "pet_time": 0.0}
+		"signal_rest": 0.0, "ward_left": 0.0, "pet_time": 0.0, "watch": ""}
 
 
 static func rules() -> Dictionary:
@@ -70,24 +70,42 @@ func helper_of(pid: String) -> String:
 	return ""
 
 
-## Aliado de pé que o espectador acompanha, ou "".
+## Aliado de pé que o espectador acompanha, ou "": o que ele escolheu, senão o primeiro.
 func watched(pid: String) -> String:
-	for other: String in _combat._players:
-		if other != pid and not _combat._players[other].down:
-			return other
-	return ""
+	var options := standing_allies(pid)
+	var chosen: String = _combat.player(pid).get("watch", "")
+	return chosen if chosen in options else ("" if options.is_empty() else options[0])
 
 
-## Aliado caído ao alcance deste jogador, ou "".
+func standing_allies(pid: String) -> Array:
+	return _combat._players.keys().filter(func(other: String) -> bool: return other != pid and not _combat._players[other].down)
+
+
+## O espectador passa para o próximo aliado de pé.
+func watch_next(pid: String) -> Dictionary:
+	var p: Dictionary = _combat.player(pid)
+	if not p.get("out", false):
+		return Intent.fail("not_watching")
+	var options := standing_allies(pid)
+	if options.is_empty():
+		return Intent.fail("nobody")
+	p.watch = options[(options.find(watched(pid)) + 1) % options.size()]
+	return Intent.ok({"watch": p.watch})
+
+
+## Aliado caído mais perto, ao alcance deste jogador, ou "".
 func ally_near(pid: String) -> String:
 	var me: Dictionary = _combat.player(pid)
 	if me.is_empty() or me.down:
 		return ""
+	var best := ""
 	for other: String in _combat._players:
 		var o: Dictionary = _combat._players[other]
-		if other != pid and o.down and not o.out and _pos(pid).distance_to(_pos(other)) <= float(rules().range_px):
-			return other
-	return ""
+		var apart := _pos(pid).distance_to(_pos(other))
+		if other != pid and o.down and not o.out and apart <= float(rules().range_px) \
+				and (best == "" or apart < _pos(pid).distance_to(_pos(best))):
+			best = other
+	return best
 
 
 # --- Queda e volta
@@ -261,6 +279,7 @@ func _in_danger(pid: String) -> bool:
 ## O espectador vai com o aliado: a câmera, a rede e os andares seguem juntos.
 func _follow(pid: String) -> void:
 	var ally := watched(pid)
+	_combat.player(pid).watch = ally  # quem cai perde o espectador, e levantar não o puxa de volta
 	if ally != "":
 		_world().place(pid, _pos(ally))
 
@@ -312,7 +331,7 @@ func send_signal(pid: String, kind: String) -> Dictionary:
 # --- Rede
 
 
-const NET_FIELDS := ["out", "rescue_left", "helped", "call_left", "ward_left"]
+const NET_FIELDS := ["out", "rescue_left", "helped", "call_left", "ward_left", "watch"]
 
 
 static func net_state(p: Dictionary) -> Array:

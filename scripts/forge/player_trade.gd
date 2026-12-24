@@ -1,7 +1,7 @@
 class_name PlayerTrade
 extends RefCounted
 ## Módulo 11 — troca de armas, materiais e moedas entre dois jogadores da sala.
-## O host guarda a troca, confere cada oferta e só mexe nas fichas quando os
+## O host guarda as trocas, confere cada oferta e só mexe nas fichas quando os
 ## dois confirmam a mesma versão. Nada sai da bolsa antes disso.
 ## A arma troca de bolsa sem mudar: mesmo id, mesmo autor, mesma maestria.
 
@@ -12,8 +12,16 @@ const MAX_ENTRIES := 7
 var _forge: GameModule
 ## {id, state, from, to, offers: {jogador: oferta}, ready: {jogador: bool}, rev}
 ## state: convite, aberta, feita ou cancelada. Vazio se nunca houve troca.
-var deal: Dictionary = {}
-var _invited_at := 0
+## Cada dupla tem a sua, e ninguém está em duas abertas. O cliente só conhece a dele.
+var deals: Array = []
+## A troca mais recente da sala.
+var deal: Dictionary:
+	get:
+		return {} if deals.is_empty() else deals[-1]
+	set(value):
+		deals = [] if value.is_empty() else [value]
+var _last_id := 0
+var _invited_at: Dictionary = {}  # id da troca: quando foi o convite
 
 
 func _init(forge: GameModule) -> void:
@@ -33,60 +41,99 @@ static func blank_offer() -> Dictionary:
 
 ## Troca aberta de que o jogador participa. Vazio se não houver.
 func open_deal(player_id: String) -> Dictionary:
-	return deal if deal.get("state", "") == "aberta" and player_id in [deal.from, deal.to] else {}
+	return _find(func(d: Dictionary) -> bool: return d.state == "aberta" and player_id in [d.from, d.to])
 
 
-## Quem chamou este jogador para trocar, ou "".
+## O que este jogador precisa saber: a troca aberta, o convite mais novo ou o fim da última.
+func deal_of(player_id: String) -> Dictionary:
+	for state: String in ["aberta", "convite"]:
+		var d := _find(func(o: Dictionary) -> bool: return o.state == state and player_id in [o.from, o.to])
+		if not d.is_empty():
+			return d
+	return _find(func(d: Dictionary) -> bool: return player_id in [d.from, d.to])
+
+
+## Quem chamou este jogador para trocar por último, ou "".
 func invited_by(player_id: String) -> String:
-	return deal.from if deal.get("state", "") == "convite" and deal.to == player_id else ""
+	return _find(func(d: Dictionary) -> bool: return d.state == "convite" and d.to == player_id).get("from", "")
+
+
+func _find(fits: Callable) -> Dictionary:
+	for i in range(deals.size() - 1, -1, -1):
+		if fits.call(deals[i]):
+			return deals[i]
+	return {}
 
 
 static func other(d: Dictionary, player_id: String) -> String:
 	return d.to if d.from == player_id else d.from
 
 
-## Outro jogador ao alcance na vila, ou "".
+## Com quem dá para trocar na vila, ou "": quem já chamou este jogador, senão o mais perto.
 func partner_near(player_id: String) -> String:
+	var caller := invited_by(player_id)
+	if caller != "" and _apart(player_id, caller) <= REACH:
+		return caller
+	var best := ""
+	for pid: String in _forge._world().player_ids():
+		if _apart(player_id, pid) <= REACH and (best == "" or _apart(player_id, pid) < _apart(player_id, best)):
+			best = pid
+	return best
+
+
+## Distância entre dois jogadores que podem trocar. INF quando não podem.
+func _apart(a: String, b: String) -> float:
 	var world: GameModule = _forge._world()
-	if world.map == null or world.map.area != "vila" or world.actor(player_id).is_empty():
-		return ""
-	for pid: String in world.player_ids():
-		if pid != player_id and _forge._character().has_character(pid) \
-				and world.actor(pid).position.distance_to(world.actor(player_id).position) <= REACH:
-			return pid
-	return ""
+	if a == b or world.map == null or world.map.area != "vila" or world.actor(a).is_empty() or world.actor(b).is_empty() \
+			or not _forge._character().has_character(b):
+		return INF
+	return world.actor(a).position.distance_to(world.actor(b).position)
 
 
 ## Só o host: encerra o convite vencido e a troca de quem saiu da vila.
 func refresh() -> void:
-	if deal.get("state", "") not in ["convite", "aberta"]:
-		return
 	var world: GameModule = _forge._world()
-	var gone: bool = world.map == null or world.map.area != "vila" or world.actor(deal.from).is_empty() or world.actor(deal.to).is_empty()
-	if gone or (deal.state == "convite" and Time.get_ticks_msec() - _invited_at > INVITE_MS):
-		deal.state = "cancelada"
+	for d: Dictionary in deals:
+		if d.state not in ["convite", "aberta"]:
+			continue
+		var gone: bool = world.map == null or world.map.area != "vila" or world.actor(d.from).is_empty() or world.actor(d.to).is_empty()
+		if gone or (d.state == "convite" and Time.get_ticks_msec() - int(_invited_at.get(d.id, 0)) > INVITE_MS):
+			d.state = "cancelada"
 
 
-## Chamar quem já me chamou abre a troca.
+## Chamar quem já me chamou abre a troca. `with` é quem o jogador viu no botão;
+## sem ele, vale quem estiver mais perto.
 func _on_open(intent: Dictionary) -> Dictionary:
 	refresh()
 	var pid: String = intent.player_id
 	if not _forge._character().has_character(pid):
 		return Intent.fail("no_character")
-	if deal.get("state", "") == "aberta":
+	if not open_deal(pid).is_empty():
 		return Intent.fail("already_trading")
-	var with := partner_near(pid)
-	if with == "":
+	var asked: Variant = intent.payload.get("with", partner_near(pid))
+	if not asked is String or _apart(pid, asked) > REACH:
 		return Intent.fail("too_far")
-	if invited_by(pid) == with:
-		deal.state = "aberta"
-	elif deal.get("state", "") == "convite" and deal.from == pid:
-		_invited_at = Time.get_ticks_msec()
-	else:
-		_invited_at = Time.get_ticks_msec()
-		deal = {"id": int(deal.get("id", 0)) + 1, "state": "convite", "from": pid, "to": with, "rev": 0,
+	var with: String = asked
+	if not open_deal(with).is_empty():
+		return Intent.fail("partner_busy")
+	var d := _find(func(o: Dictionary) -> bool: return o.state == "convite" and o.from == with and o.to == pid)
+	if not d.is_empty():
+		d.state = "aberta"
+		# Quem abriu uma troca larga os outros convites, os feitos e os recebidos.
+		deals = deals.filter(func(o: Dictionary) -> bool:
+			return is_same(o, d) or not (pid in [o.from, o.to] or with in [o.from, o.to]))
+		return Intent.ok({"player_id": pid, "with": with, "state": d.state})
+	d = _find(func(o: Dictionary) -> bool: return o.state == "convite" and o.from == pid and o.to == with)
+	if d.is_empty():
+		# Um convite por vez, e o fim de uma troca só fica até a próxima.
+		deals = deals.filter(func(o: Dictionary) -> bool:
+			return o.from != pid and (o.state in ["convite", "aberta"] or not (pid == o.to or with in [o.from, o.to])))
+		_last_id += 1
+		d = {"id": _last_id, "state": "convite", "from": pid, "to": with, "rev": 0,
 			"offers": {pid: blank_offer(), with: blank_offer()}, "ready": {pid: false, with: false}}
-	return Intent.ok({"player_id": pid, "with": with, "state": deal.state})
+		deals.append(d)
+	_invited_at[d.id] = Time.get_ticks_msec()
+	return Intent.ok({"player_id": pid, "with": with, "state": d.state})
 
 
 ## A oferta vem inteira. Qualquer mudança desfaz as duas confirmações.
@@ -202,7 +249,8 @@ func _execute(d: Dictionary) -> void:
 
 func _on_cancel(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
-	if deal.get("state", "") not in ["convite", "aberta"] or pid not in [deal.from, deal.to]:
+	var d := deal_of(pid)
+	if d.get("state", "") not in ["convite", "aberta"]:
 		return Intent.fail("not_trading")
-	deal.state = "cancelada"
+	d.state = "cancelada"
 	return Intent.ok({"player_id": pid})

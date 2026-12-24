@@ -458,14 +458,15 @@ func _sync_sky(peer_id: int) -> void:
 		_send(peer_id, {"t": "sky", "sky": sky.net_state()})
 
 
-## Troca em andamento. As fichas vão antes, para a troca feita já mostrar o resultado.
+## A troca deste amigo. As fichas vão antes, para a troca feita já mostrar o resultado.
 func _sync_deal(peer_id: int) -> void:
 	var deals: PlayerTrade = _forge().deals
 	deals.refresh()
-	if _sent[peer_id].deal != deals.deal:
-		_sent[peer_id].deal = deals.deal.duplicate(true)
+	var deal := deals.deal_of(_players[peer_id])
+	if _sent[peer_id].deal != deal:
+		_sent[peer_id].deal = deal.duplicate(true)
 		_sync_sheets(peer_id)
-		_send(peer_id, {"t": "deal", "deal": deals.deal})
+		_send(peer_id, {"t": "deal", "deal": deal})
 
 
 # --- Cliente

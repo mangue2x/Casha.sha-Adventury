@@ -199,6 +199,36 @@ func test_trade_needs_both_near_in_the_village() -> void:
 	_leave()
 
 
+## Quatro jogadores: duas trocas ao mesmo tempo, e uma não mexe na outra.
+func test_two_pairs_trade_at_once() -> void:
+	_enter()
+	var c := _player("Bia")
+	var d := _player("Caco")
+	for pid: String in [c, d]:
+		check(_send(pid, "world.enter").ok, "não entrou")
+	var at: Vector2 = _mod("world").actor(_a).position
+	_mod("world").actor(c).position = at + Vector2(20, 0)
+	_mod("world").actor(d).position = at + Vector2(6, 0)
+	check_eq(_deals().partner_near(_a), d, "não achou o mais perto")
+	_send(c, "trade.open", {"with": _a})
+	check_eq(_deals().partner_near(_a), c, "quem convidou vem antes")
+	_send(_a, "trade.open", {"with": _b})
+	check_eq(_send(_b, "trade.open", {"with": _a}).get("changes", {}).get("state"), "aberta")
+	check_eq([_deals().invited_by(_a), _deals().deal_of(c)], ["", {}], "o convite de fora ficou preso")
+	check_eq(_send(c, "trade.open", {"with": _a}).get("error"), "partner_busy")
+	_send(c, "trade.open", {"with": d})
+	check_eq(_send(d, "trade.open", {"with": c}).get("changes", {}).get("state"), "aberta")
+	_offer(_a, [], {}, 30)
+	_offer(c, [], {}, 5)
+	for pid: String in [c, d, _a, _b]:
+		check(_send(pid, "trade.confirm", {"rev": _deals().open_deal(pid).get("rev", 0)}).ok, "confirmar")
+	check_eq([_a, _b, c, d].map(func(pid: String) -> int: return _mod("shops").coins(pid)), [70, 130, 95, 105])
+	check_eq([_a, _b, c, d].map(func(pid: String) -> String: return _deals().deal_of(pid).state), ["feita", "feita", "feita", "feita"])
+	check_eq(_send(_a, "trade.open", {"with": 3}).get("error"), "too_far")
+	check_eq(_send(_a, "trade.open", {"with": _a}).get("error"), "too_far")
+	_leave()
+
+
 func test_the_table_draws_and_sends_offers() -> void:
 	_open()
 	var local: String = GameSession.local_player_id

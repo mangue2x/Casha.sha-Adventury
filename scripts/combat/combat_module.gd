@@ -97,6 +97,8 @@ func setup() -> void:
 		return downed.hold(intent.player_id, intent.payload.get("hold") == true))
 	GameSession.register_handler("combat.signal", func(intent: Dictionary) -> Dictionary:
 		return downed.send_signal(intent.player_id, str(intent.payload.get("kind", ""))))
+	GameSession.register_handler("combat.watch", func(intent: Dictionary) -> Dictionary:
+		return downed.watch_next(intent.player_id))
 	GameSession.register_handler("combat.choose", func(intent: Dictionary) -> Dictionary:
 		return blessings.vote(intent.player_id, intent.payload.get("option")))
 	GameSession.register_handler("combat.swap_offer", func(intent: Dictionary) -> Dictionary:

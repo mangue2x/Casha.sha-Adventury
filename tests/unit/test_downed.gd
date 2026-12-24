@@ -486,3 +486,30 @@ func test_spectator_panel_and_signals() -> void:
 		check(_mod("combat").events.any(func(f: Dictionary) -> bool: return f.type == "signal" and f.kind == kind), "sinal perdido: " + kind)
 	hud.free()
 	_leave()
+
+
+## Com cinco, o espectador escolhe quem acompanhar, e quem ajuda alcança o mais perto.
+func test_spectator_chooses_whom_to_watch() -> void:
+	var ids := _pair()
+	for i in 3:
+		ids.append(_hero("clt"))
+		_join(ids[0], ids[-1])
+	for i in ids.size():
+		_mod("world").actor(ids[i]).position = _pos(ids[0]) + Vector2(i * 6, 0)
+	_drop(ids[1])
+	_drop(ids[3])
+	check_eq(_mod("combat").downed.ally_near(ids[4]), ids[3], "não é o mais perto")
+	check_eq(_send(ids[1], "combat.watch").get("error"), "not_watching")
+	_p(ids[1]).out = true
+	var seen: Array = [_mod("combat").downed.watched(ids[1])]
+	for i in 3:
+		check(_send(ids[1], "combat.watch").ok, "não trocou")
+		seen.append(_mod("combat").downed.watched(ids[1]))
+	check_eq(seen, [ids[0], ids[2], ids[4], ids[0]])
+	_send(ids[1], "combat.watch")
+	_run(STEP)
+	check(_pos(ids[1]).distance_to(_pos(ids[2])) < 1.0, "não foi com quem escolheu")
+	_drop(ids[2])
+	_run(STEP)
+	check_eq(_mod("combat").downed.watched(ids[1]), ids[0], "ficou com quem caiu")
+	_leave()

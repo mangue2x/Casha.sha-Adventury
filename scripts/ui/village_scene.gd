@@ -792,9 +792,11 @@ func interact() -> void:
 			else:
 				_open_page(TrainingPanel.open())
 		"trocar":
-			GameSession.request("trade.open", {}, func(r: Dictionary) -> void:
+			GameSession.request("trade.open", {"with": target.with}, func(r: Dictionary) -> void:
 				if r.ok and r.changes.state == "convite":
-					toast("Convite enviado. Espere a resposta."))
+					toast("Convite enviado. Espere a resposta.")
+				elif r.get("error") == "partner_busy":
+					toast("Essa pessoa já está trocando com outra."))
 		"pesca":
 			GameSession.request("fishing.cast", {}, func(r: Dictionary) -> void:
 				if FISH_ERRORS.has(r.get("error")):
@@ -890,8 +892,8 @@ func _pull_line() -> void:
 func _watch_deal() -> void:
 	if GameSession.is_authority():
 		_deals.refresh()
-	var d: Dictionary = _deals.deal
-	var state: String = d.get("state", "") if _pid in [d.get("from"), d.get("to")] else ""
+	var d: Dictionary = _deals.deal_of(_pid)
+	var state: String = d.get("state", "")
 	if state == "aberta" and not _is_busy():
 		_open_page(TradePanel.new())
 	var now := "%s %s" % [d.get("id", 0), state]
@@ -2163,7 +2165,7 @@ func _target() -> Dictionary:
 	var partner: String = _deals.partner_near(_pid)
 	if partner != "":
 		var name: String = ModuleRegistry.get_module("character").sheet(partner).identity.name
-		return {"id": "trocar", "label": ("Aceitar a troca de " if _deals.invited_by(_pid) == partner else "Trocar com ") + name}
+		return {"id": "trocar", "with": partner, "label": ("Aceitar a troca de " if _deals.invited_by(_pid) == partner else "Trocar com ") + name}
 	var exit: String = _world.near_exit(_pid)
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else _exit_label(exit)}
