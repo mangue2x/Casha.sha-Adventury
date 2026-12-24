@@ -58,6 +58,7 @@ var tricks := WeaponTricks.new(self)
 var moves := WeaponMoves.new(self)
 var brain := EnemyStateMachine.new(self)
 var run := DungeonRun.new(self)
+var chronicle := AdventurerLog.new(self)
 var profiles := EnemyProfiles.new(self)
 var quirks := DungeonQuirks.new(self)
 var elites := EliteModifier.new(self)
@@ -109,6 +110,7 @@ func setup() -> void:
 	GameSession.register_handler("combat.set_class", func(intent: Dictionary) -> Dictionary:
 		return classes.choose(intent.player_id, str(intent.payload.get("id", ""))))
 	GameSession.register_handler("combat.train_fists", func(intent: Dictionary) -> Dictionary: return fists.train(intent.player_id))
+	chronicle.setup()
 	EventBus.player_leveled_up.connect(_on_level_up)
 	EventBus.expedition_completed.connect(func(pid: String, _expedition: String) -> void: fists.on_expedition(pid))
 
@@ -181,6 +183,7 @@ func tick(delta: float) -> void:
 			_players[pid] = _new_player(pid)
 			domain.bind_player(pid)
 			_come_back(pid)
+	chronicle.tick(dt)
 	if _map is DungeonMap:
 		domain.simulate(dt)
 		if domain.frozen():
@@ -227,12 +230,15 @@ func _enter_map(map: VillageMap) -> void:
 	if onward:
 		domain.stop()
 		_keep_players()
+		chronicle.floor_reached((map as DungeonMap).floor_number)
 	else:
 		_players.clear()
 		_away.clear()
 		_powers.reset()
 		run.reset()
 		_end_expedition()
+		if map is DungeonMap:
+			chronicle.trip_began(map)
 	var types: Array = IslandMap.trail_of(map.region_id).enemies if map is IslandMap and map.area == "arredores" else _types_for(map.area)
 	for i in map.enemy_cells.size():
 		var cell: Vector2i = map.enemy_cells[i]
@@ -242,6 +248,7 @@ func _enter_map(map: VillageMap) -> void:
 
 ## Todos os bônus temporários acabam aqui.
 func _end_expedition() -> void:
+	chronicle.trip_ended()
 	domain.reset_trip()
 	perks.reset()
 	blessings.reset()
@@ -640,10 +647,13 @@ func full_hp(pid: String) -> int:
 	return roundi(max_hp(pid) * (1.0 + _powers.mod(_players[pid], "hp_pct") / 100.0))
 
 
-## Cura em meios corações. O Espírito de quem recebe aumenta o valor.
-func heal(pid: String, amount: float) -> void:
+## Cura em meios corações. O Espírito de quem recebe aumenta o valor. `by` é quem
+## curou, quando não foi o próprio jogador.
+func heal(pid: String, amount: float, by := "") -> void:
 	var p: Dictionary = _players[pid]
+	var before: float = p.hp
 	p.hp = minf(p.max_hp, p.hp + amount * _stats(pid).heal_mult)
+	chronicle.add(by if by != "" else pid, "healed", p.hp - before)
 
 
 func gain_shield(pid: String, points: float) -> void:
@@ -987,6 +997,7 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	domain.damage(pid, minf(e.hp, amount), 1.0)
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
+	chronicle.hit(pid, e, hit, amount)
 	e.hurt_by = pid
 	e.hurt_left = float(CombatDirector.rules().hurt_s)
 	e.target = pid
@@ -1119,6 +1130,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		return
 	if rng.randf() * 100.0 < minf(float(CharacterRules.balance().block_max), _stats(pid).defense):
 		p.grace = safe
+		chronicle.add(pid, "blocked", base_damage)
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	var raw := base_damage * (100 + int(_rules().level_damage_pct) * (e_level - 1)) / 100.0
@@ -1137,6 +1149,8 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	var shield_before: float = p.shield
 	var blocked := minf(p.shield, left)
 	p.shield -= blocked
+	chronicle.add(pid, "blocked", amount - left + blocked)
+	chronicle.break_combo(pid)
 	run.hurt(pid, minf(p.hp, left - blocked))
 	domain.damage(pid, minf(p.hp + blocked, left), 3.0)
 	p.hp = maxf(0.0, p.hp - (left - blocked))
@@ -1790,6 +1804,7 @@ func _tick_help(pid: String, p: Dictionary, dt: float) -> void:
 		p.help_time = 0.0
 		if ally != "":
 			rise(ally)
+			chronicle.add(pid, "revived")
 			perks.helped(pid, ally)
 
 

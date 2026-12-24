@@ -623,7 +623,7 @@ func _burst(pid: String, effect: String, value: float) -> void:
 	if effect == "cura":
 		for ally: String in _world().player_ids():
 			if not _combat().player(ally).get("down", true) and center.distance_to(_world().actor(ally).position) <= EFFECT_RADIUS:
-				_combat().heal(ally, value)
+				_combat().heal(ally, value, pid)
 	if effect not in ["protecao", "atordoar"]:
 		return
 	for enemy: Dictionary in _combat().enemies.values():

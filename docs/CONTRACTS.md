@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.260.0" | Cada entrega |
+| `GAME_VERSION` | "0.261.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
 | `PROTOCOL_VERSION` | 101 | Formato de mensagem de rede muda (host recusa versão diferente) |
@@ -139,6 +139,8 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `journal.records` (opcional) guarda os recordes por dificuldade, `{expedição: {dificuldade: {times, rank, time}}}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.
 `journal.reputation` (opcional) guarda a reputação por região.
+`chronicle` (opcional) guarda os feitos do perfil, `{feats: {id de data/feats.json: valor}, arms: {arma: vitórias}, trips: [últimas 20 expedições]}`. Quem escreve é `AdventurerLog`, no anfitrião.
+`journal.honor.insignia` (opcional) guarda a insígnia escolhida, id de `data/insignias.json` ou "" para nenhuma. Muda pelo pedido `world.insignia {id}`.
 Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.
 A seção `progression` guarda também `coins` e `points`, os pontos livres de personagens criados antes da v0.7.
 `identity.lineage` é o personagem escolhido e `identity.race`, o corpo usado no sprite.

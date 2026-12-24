@@ -283,6 +283,7 @@ func dodged(pid: String) -> bool:
 		return false
 	p.perfect_rest = float(rules().perfect_rest_s)
 	p.focus_left = float(rules().focus_s)  # renova, nunca soma
+	_combat.chronicle.add(pid, "perfects")
 	p.focus_pct = float(rules().focus_pct)
 	p.focus_crit = 0.0
 	var reply: Dictionary = CombatClasses.def(_combat.classes.current(pid)).get("dodge", {})

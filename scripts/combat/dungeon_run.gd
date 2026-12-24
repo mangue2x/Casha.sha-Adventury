@@ -64,6 +64,7 @@ func finish(pid: String, expedition: String) -> void:
 	var coins: int = 0
 	if mode.id != "":
 		coins = _combat.perks.give_coins(pid, float(_rules().coins) * trip.floors * float(_rules().prize[rank]) * mode.coins, false)
+	_combat.chronicle.trip_won(pid, rank, s.falls, s.earned)
 	EventBus.expedition_ranked.emit(pid, expedition, rank)
 	_combat.events.append({"type": "result", "player": pid, "pos": world.actor(pid).position, "amount": 0, "crit": false, "element": "",
 		"name": trip.name, "difficulty": mode.id, "rank": rank, "time": trip.time, "rooms": trip.rooms,

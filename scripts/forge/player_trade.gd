@@ -195,7 +195,7 @@ func _execute(d: Dictionary) -> void:
 		Trophies.dress(who)  # o visual de troféu não muda de dono
 		for item: String in d.offers[giver].materials:
 			_forge._alchemy().add_item(who, item, int(d.offers[giver].materials[item]))
-		_forge._character().add_coins(who, int(d.offers[giver].coins))
+		_forge._character().add_coins(who, int(d.offers[giver].coins), false)
 	d.state = "feita"
 	ModuleRegistry.get_module("save").checkpoint()  # as duas fichas vão juntas para o disco
 

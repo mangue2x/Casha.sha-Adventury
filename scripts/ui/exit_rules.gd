@@ -23,7 +23,7 @@ const EXITS := {
 	"salao": [TO_TITLE],
 }
 const LABELS := {
-	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
+	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "perfil": "Perfil", "inventario": "Inventário", "armas": "Armas",
 	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
 	"configuracoes": "Configurações", "preso": "Estou preso", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
 	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
@@ -49,7 +49,7 @@ static func facts(place: String, trip := {}) -> Dictionary:
 
 
 static func pages(facts: Dictionary) -> Array[String]:
-	var out: Array[String] = ["continuar", "salvar", "ficha", "inventario", "armas"]
+	var out: Array[String] = ["continuar", "salvar", "ficha", "perfil", "inventario", "armas"]
 	if ResourceLoader.exists(SKILLS):
 		out.append("habilidades")
 	out.append("missoes")
@@ -87,6 +87,8 @@ static func icon(id: String) -> Texture2D:
 			return MenuKit.icon("alquimia")
 		"ficha":
 			return load("res://assets/ui/retrato_24.png")
+		"perfil":
+			return MenuKit.icon("memorias")
 		LEAVE_DUNGEON:
 			return MenuKit.stat_icon(1)
 		LEAVE_WORLD:

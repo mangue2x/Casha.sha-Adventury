@@ -130,11 +130,13 @@ func upgrade(player_id: String, id: String) -> Dictionary:
 	return d
 
 
-## Só o host chama.
-func add_coins(player_id: String, amount: int) -> void:
+## Só o host chama. Moedas que já eram de outro jogador não contam como ganhas.
+func add_coins(player_id: String, amount: int, earned := true) -> void:
 	if GameSession.is_authority() and has_character(player_id):
 		var p: Dictionary = sheet(player_id).progression
 		p["coins"] = int(p.get("coins", 0)) + amount
+		if earned:
+			ModuleRegistry.get_module("combat").chronicle.add(player_id, "coins", amount)
 
 
 ## Só o host chama. Sem saldo, não gasta nada e retorna false.
@@ -158,9 +160,12 @@ func grant_xp(player_id: String, amount: int) -> int:
 	if not GameSession.is_authority() or not has_character(player_id):
 		return 0
 	var s := sheet(player_id)
+	var purse := int(s.progression.get("coins", 0))
 	var gained := CharacterRules.grant_xp(s.progression, amount,
 		int(s.identity.bonus.learning_pct) + int(trait_of(player_id, "xp_pct")) + int(_gift(player_id).get("xp_pct", 0.0)),
 		str(s.identity.lineage))
+	# No nível máximo, a experiência vira moeda.
+	ModuleRegistry.get_module("combat").chronicle.add(player_id, "coins", int(s.progression.get("coins", 0)) - purse)
 	if gained > 0:
 		Evolution.sync(s.progression)
 		EventBus.player_leveled_up.emit(player_id, int(s.progression.level))
