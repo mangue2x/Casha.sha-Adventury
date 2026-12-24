@@ -100,7 +100,9 @@ func test_composer_builds_every_hair() -> void:
 
 func test_every_family_has_a_crest() -> void:
 	for id in DataRegistry.list_ids("families"):
-		check(ResourceLoader.exists("res://assets/ui/brasoes/%s.png" % id), "sem brasão: " + id)
+		for side: int in Crest.SIZES:
+			var art := Crest.of(id, side)
+			check(art != null and art.get_size() == Vector2(side, side), "sem brasão de %d: %s" % [side, id])
 
 
 func test_composer_changes_hair_color() -> void:

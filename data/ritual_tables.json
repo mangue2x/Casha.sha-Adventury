@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "category": "ritual_tables",
+  "owner_agent": 3,
+  "note": "Tabelas antigas do Ritual da Casha, para refazer a identidade de um personagem pela seed e pelo nome. A atual fica em families.json e family_rarities.json. Nunca mude uma entrada daqui.",
+  "entries": [
+    {
+      "id": "v1",
+      "rarities": {
+        "lendaria": 100,
+        "epica": 900,
+        "rara": 2000,
+        "comum": 7000
+      }
+    }
+  ]
+}
