@@ -167,6 +167,7 @@ func test_brawl_is_closed_and_worth_nothing_outside() -> void:
 	check_eq(combat.training.open_story(pid, PrologueModule.RIVAL, Rect2i(13, 11, 7, 4)), "")
 	combat.tick(0.0)
 	check_eq(combat.enemies.size(), 1, "um oponente só")
+	check_eq(combat.enemies.values()[0].def.element, "", "a afinidade mudaria a duração da briga")
 	var corner := BrawlView.CORNER
 	var area := Rect2(Vector2(13, 11) * VillageMap.TILE, Vector2(7, 4) * VillageMap.TILE)
 	var roda := PrologueModule.def("roda")

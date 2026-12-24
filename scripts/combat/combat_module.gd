@@ -2182,7 +2182,7 @@ func self_test() -> PackedStringArray:
 			errs.append_array(EnemyBase.problems(e))
 		elif not ResourceLoader.exists("res://assets/creatures/%s.png" % e.sprite):
 			errs.append("criatura %s sem sprite" % e.id)
-		for element: String in ([] if e.behavior == Training.DUMMY else [e.element, e.weakness]):
+		for element: String in ([] if e.behavior == Training.DUMMY or e.id == PrologueModule.RIVAL else [e.element, e.weakness]):
 			if not DataRegistry.has_def("elements", element):
 				errs.append("criatura %s com elemento inexistente %s" % [e.id, element])
 	errs.append_array(BossDifficultyController.problems())
