@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.275.0 — Fechar sem perder nada
+
+- Fechar o jogo no X da janela, no Alt+F4 ou em Fechar jogo, no menu, pergunta antes só quando há algo a perder: progresso depois do último salvamento, ou uma expedição em curso. Com tudo salvo, fecha direto.
+- A caixa oferece Continuar, que volta ao jogo, e Salvar e sair. Se não der para salvar, dá para tentar de novo ou sair assim mesmo. Sozinho, o jogo para enquanto ela está aberta.
+- Andar e deixar o tempo passar não contam como progresso, mas continuam gravados ao sair. O treino também não conta.
+- Na sala de um amigo, quem grava é o anfitrião: a pergunta só aparece no meio de uma expedição ou se ele não responder.
+- No título, Esc fecha direto: ali não há campanha aberta.
+- O save e as mensagens da rede não mudam. `PROTOCOL_VERSION` 115 acompanha a versão.
+- Testes: `test_menu.gd` e `tests/saidas.tscn`, papéis `solo` e `fechar`.
+- Limitações: falta conferir com dois aparelhos.
+
 ## v0.274.0 — Os apagões da abertura
 
 - Primeiro apagão: tocar na Slovan faz o bar inteiro erguer o copo, virar e sentir o efeito. Tavares e Rafael brindam com água.

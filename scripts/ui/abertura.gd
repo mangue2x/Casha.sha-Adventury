@@ -435,13 +435,10 @@ func show_credits() -> void:
 	button("Voltar", Vector2(260, 284), Vector2(120, 36), show_title).grab_focus()
 
 
-func ask_quit() -> void:
-	if panel != null or not ExitRules.can_quit():
-		return
-	panel = ConfirmBox.create({"icon": MenuKit.icon("salvar"), "title": "Encerrar o jogo?",
-		"text": "Suas campanhas já estão salvas."}).on(func() -> void: Transitions.quit(_network.gone, _network.close),
-		func() -> void: panel = null)
-	ui.add_child(panel)
+## No título não há campanha aberta: fecha sem perguntar.
+func quit_game() -> void:
+	if panel == null and ExitRules.can_quit():
+		Transitions.quit(_network.gone, _network.close)
 
 
 # --- Menu do salão
@@ -450,10 +447,14 @@ func ask_quit() -> void:
 func open_menu() -> void:
 	if not lobby or popup != null or menu != null or Transitions.busy:
 		return
-	menu = GameMenu.create(ExitRules.facts.bind("salao"))
+	menu = GameMenu.create(exit_facts)
 	menu.closed.connect(func() -> void: menu = null)
 	menu.leave.connect(_on_leave)
 	add_child(menu)
+
+
+func exit_facts() -> Dictionary:
+	return ExitRules.facts("salao")
 
 
 ## O menu já perguntou e já salvou.
@@ -1414,7 +1415,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif framed:
 			show_title()
 		else:
-			ask_quit()
+			quit_game()
 
 
 func _draw() -> void:

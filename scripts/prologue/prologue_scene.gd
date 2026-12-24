@@ -822,12 +822,16 @@ func _greet() -> void:
 func open_menu() -> void:
 	if menu != null or not _can_pause():
 		return
-	menu = GameMenu.create(ExitRules.facts.bind("prologo"))
+	menu = GameMenu.create(exit_facts)
 	menu.closed.connect(func() -> void:
 		menu = null
 		_quiet = 0.25)
 	menu.leave.connect(_on_leave)
 	add_child(menu)
+
+
+func exit_facts() -> Dictionary:
+	return ExitRules.facts("prologo")
 
 
 func _on_leave(kind: String) -> void:
@@ -864,12 +868,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func load_failed() -> void:
 	_leaving = false
 	get_tree().change_scene_to_file(LoadingJobs.LOBBY)
-
-
-## O jogo fechou de repente: o que já aconteceu fica guardado.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		ModuleRegistry.get_module("save").checkpoint()
 
 
 func _exit_tree() -> void:

@@ -583,11 +583,6 @@ func _exit_tree() -> void:
 		_world.leave()
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:  # minimizar é com o AppLife
-		ModuleRegistry.get_module("save").checkpoint()
-
-
 ## O jogo saiu da tela: nada continua apertado, nem aqui nem no anfitrião. A
 ## árvore está travada neste momento, então nenhuma tela muda aqui.
 func _drop_commands() -> void:
@@ -1886,7 +1881,7 @@ func _open_page(panel: PagePanel) -> void:
 ## Alguma janela já ocupa a tela.
 func _is_busy() -> bool:
 	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null \
-		or menu != null or results_panel != null or _tour != null
+		or menu != null or results_panel != null or _tour != null or ExitGuard.box != null
 
 
 ## O que cobre a tela, para o MusicManager abaixar ou calar a música.
@@ -1919,7 +1914,7 @@ func open_menu(paused := false) -> void:
 		return
 	_hint.text = ""
 	_hold_help({})  # quem levantava um aliado solta o botão
-	menu = GameMenu.create(_facts, paused)
+	menu = GameMenu.create(exit_facts, paused)
 	menu.closed.connect(func() -> void:
 		menu = null
 		_quiet = QUIET_TIME
@@ -1929,7 +1924,10 @@ func open_menu(paused := false) -> void:
 	_refresh_touch()
 
 
-func _facts() -> Dictionary:
+## Onde o jogador está, para o menu e para o ExitGuard.
+func exit_facts() -> Dictionary:
+	if _world.map == null:
+		return ExitRules.facts("vila")
 	return ExitRules.facts("roda") if _brawl != null else ExitRules.facts(_world.map.area, _world.trip())
 
 

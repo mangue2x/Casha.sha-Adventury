@@ -396,6 +396,44 @@ func test_save_from_the_menu_and_by_itself() -> void:
 	save.close_campaign()
 
 
+func test_asks_to_quit_only_with_something_to_lose() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var pid := GameSession.local_player_id
+	var save := _mod("save")
+	check(not save.unsaved(), "sem campanha não há o que perder")
+	check(save.new_campaign().ok, "campanha")
+	check(not save.unsaved(), "campanha recém-criada")
+	var cid: String = save.campaign.campaign_id
+	_mod("character").sheet(pid).location.position = [40, 50]
+	check(not save.unsaved(), "a posição contou como progresso")
+	_mod("character").sheet(pid).progression.coins = 5
+	check(save.unsaved(), "moedas novas não contaram")
+	check(ExitRules.at_risk(ExitRules.facts("vila")), "não avisaria na vila")
+	check_eq(save.checkpoint(), OK)
+	check(not save.unsaved(), "continuou pendente depois de gravar")
+	check(not ExitRules.at_risk(ExitRules.facts("vila")), "avisaria com tudo salvo")
+	check(save.open_campaign(cid).ok, "reabrir")
+	check(not save.unsaved(), "abrir contou como progresso")
+	save.close_campaign()
+	check(ExitRules.at_risk(_facts("masmorra")), "a expedição em curso se perde")
+	var trip := _facts("masmorra")
+	trip.trip.done = true
+	check(not ExitRules.at_risk(trip), "a expedição vencida já conta")
+	# No menu, com tudo salvo, Fechar jogo não pergunta.
+	var left: Array[String] = []
+	var menu := GameMenu.create(_facts.bind("vila"))
+	_root().add_child(menu)
+	menu.leave.connect(func(kind: String) -> void: left.append(kind))
+	menu.ask(ExitRules.QUIT)
+	check_eq(left, ["jogo"] as Array[String], "perguntou com tudo salvo")
+	menu.free()
+	menu = GameMenu.create(_facts.bind("masmorra"))
+	_root().add_child(menu)
+	menu.ask(ExitRules.QUIT)
+	check(menu.page is ConfirmBox, "não perguntou na masmorra")
+	menu.free()
+
+
 func test_friend_asks_the_host_to_save() -> void:
 	GameSession.set_mode(GameSession.Mode.SOLO)
 	var save := _mod("save")

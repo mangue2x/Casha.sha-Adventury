@@ -10,6 +10,7 @@ extends RefCounted
 ##   group   nomes de todos os outros da sala (opcional: sem ele vale friend)
 ##   many    true com mais de um outro jogador (opcional)
 ##   trip    resumo da expedição (WorldModule.trip()), ou vazio fora dela
+##   unsaved houve progresso depois da última gravação (opcional)
 
 const LEAVE_DUNGEON := "masmorra"
 const LEAVE_WORLD := "mundo"
@@ -54,12 +55,19 @@ static func facts(place: String, trip := {}) -> Dictionary:
 		return str(ModuleRegistry.get_module("character").sheet(pid).get("identity", {}).get("name", "seu amigo")))
 	var group := listing(names)
 	return {"place": place, "role": role, "friend": names[0] if role == "convidado" else group, "group": group,
-		"many": names.size() > 1, "trip": trip}
+		"many": names.size() > 1, "trip": trip,
+		"unsaved": ModuleRegistry.get_module("save").unsaved()}
 
 
 ## "Bia", "Bia e Caco" ou "Bia, Caco e Dora".
 static func listing(names: Array) -> String:
 	return "" if names.is_empty() else str(names[0]) if names.size() == 1 else "%s e %s" % [", ".join(names.slice(0, -1)), names[-1]]
+
+
+## Fechar o jogo agora perderia algo: progresso ainda não gravado, ou a expedição
+## em curso, que não continua na volta. O treino não conta.
+static func at_risk(facts: Dictionary) -> bool:
+	return facts.get("unsaved", false) or not facts.trip.get("done", true)
 
 
 static func pages(facts: Dictionary) -> Array[String]:
@@ -131,7 +139,12 @@ static func question(kind: String, facts: Dictionary) -> Dictionary:
 		title = "Encerrar o treino?"
 	elif kind == LEAVE_DUNGEON and not facts.trip.done:
 		title = "Abandonar a masmorra?"
-	return {"icon": icon(kind), "title": title, "text": "\n".join(_lines(kind, facts, host))}
+	var out := {"icon": icon(kind), "title": title, "text": "\n".join(_lines(kind, facts, host))}
+	if kind == QUIT:
+		out.merge({"confirm": "Salvar e sair", "cancel": "Continuar"})
+		if facts.get("unsaved", false):
+			out.text = "Você tem progresso que ainda não foi salvo.\n" + out.text
+	return out
 
 
 static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringArray:
