@@ -280,7 +280,7 @@ func test_store_asks_before_spending() -> void:
 	panel.press(row)
 	panel.press(row)
 	check_eq([_mod("alchemy").count(pid, "cuscuz"), int(_mod("character").sheet(pid).progression.coins)], [2, 70])
-	check_eq(panel.tabs.keys(), ["Comprar", "Vender", "Serviços"])
+	check_eq(panel.tabs.keys(), ["Comprar", "Vender", "Ofertas", "Serviços"])
 	panel.free()
 
 
@@ -379,3 +379,56 @@ func test_forest_rooms() -> void:
 	quests["zero_ou_um"].done = true
 	check_eq(panel.mission_level("zero_ou_um"), 2)
 	panel.free()
+
+
+## Móvel no chão tem colisão e cabe na medida de quem anda, que é de 16x16.
+func test_furniture_is_solid_and_fits_the_rooms() -> void:
+	for room in DataRegistry.list_defs("rooms"):
+		var top: float = _mod("scenery").zones(room.id).map(func(r: Rect2) -> float: return r.position.y).min()
+		for item: Dictionary in room.items + room.get("decor", []):
+			if not item.has("art") or item.get("on", "movel") != "movel" or item.get("kind", "") in ["saida", "porta", "placa_runica"]:
+				continue
+			var art: Texture2D = load(item.art)
+			var grid: Array = item.get("grid", [1, 1])
+			var extent := Vector2(art.get_width() / float(grid[0]), art.get_height() / float(grid[1]))
+			var where := "%s em %s" % [str(item.art).get_file(), room.id]
+			if float(item.at[1]) > top + 2.0 and not item.has("lift"):
+				check(item.has("solid"), "dá para atravessar " + where)
+			if str(item.art).begins_with("res://assets/interiores/") and item.get("kind", "") != "vitrine":
+				check(extent.x <= 66.0 and extent.y <= 62.0 and extent.x * extent.y <= 2500.0, "grande demais: %s %s" % [where, extent])
+
+
+func _push(panel: RoomPanel, from: Vector2, way: Vector2) -> Vector2:
+	var at := from
+	for i in 60:
+		at = panel._step(at, way * 1.5)
+	return at
+
+
+## Contra a mesa e contra um morador ninguém passa; pelo lado, sim.
+func test_nobody_walks_over_furniture_or_people() -> void:
+	_enter()
+	var kitchen := RoomPanel.create("cozinha_zefinha")
+	ModuleRegistry.add_child(kitchen)
+	var table: Dictionary = kitchen._pieces.filter(func(p: Dictionary) -> bool: return str(p.item.get("art", "")).contains("mesa_xadrez"))[0].item
+	var below := Vector2(table.at[0], 130)
+	check(_push(kitchen, below, Vector2.UP).y >= float(table.at[1]), "atravessou a mesa")
+	# O toque do outro lado da mesa dá a volta.
+	kitchen.me = below
+	var goal := kitchen._inside(Vector2(table.at[0], float(table.at[1]) - 30.0))
+	check(not kitchen._is_clear(kitchen.me, goal), "a mesa não está no caminho")
+	var route := kitchen._find_route(goal)
+	check(not route.is_empty() and route[-1].distance_to(goal) <= 6.0, "o toque não acha o caminho: %s" % [route])
+	var before := kitchen.me
+	for point in route:
+		check(before == kitchen.me or kitchen._is_clear(before, point), "a rota corta um móvel em %s" % point)
+		before = point
+	kitchen.free()
+	var arcade := RoomPanel.create("arcade")
+	ModuleRegistry.add_child(arcade)
+	var who: Vector2 = arcade._pieces.filter(func(p: Dictionary) -> bool: return p.item.kind == "pessoa")[0].sprite.position
+	check(_push(arcade, who + Vector2(0, 18), Vector2.UP).y > who.y, "atravessou um morador")
+	check(_push(arcade, who, Vector2.DOWN).y > who.y + RoomPanel.PERSON.y, "ficou preso no morador")
+	arcade.free()
+	_mod("world").leave()
+	_mod("combat").tick(0.0)

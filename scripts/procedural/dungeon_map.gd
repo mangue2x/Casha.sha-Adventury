@@ -11,12 +11,13 @@ const BORDER := Vector2i(2, 2)
 const ARENA := "chefe_aberta"
 const ARENA_EDGE := Vector2i(4, 4)
 const LARGE_PCT := 35.0          # salas de luta comuns que saem do grupo grande
+const SMALL_PCT := 18.0          # e do pequeno, para nem toda luta ser longa
 ## Formatos de cada tipo de sala, em data/room_shapes.json. O resto é "comum".
 const SHAPE_GROUPS := {"entrada": "pequena", "descanso": "pequena", "secreta": "pequena", "tesouro": "pequena",
 	"elite": "elite", "subchefe": "subchefe", "chefe": "chefe"}
 ## Muda quando a mesma semente passa a dar outra masmorra. Fica separada de
 ## Schema.GENERATOR_VERSION, que mudaria também vilas e arredores.
-const ROOMS_VERSION := 4
+const ROOMS_VERSION := 5
 const CRATE_HITS := 2
 const CRATE_EDGE := 2  # faixa livre junto às paredes e entre dois grupos de caixas
 ## Grupos de caixas por tipo de sala. A do chefe tem poucos, para sobrar arena.
@@ -35,21 +36,27 @@ const FLOORS: Array[Dictionary] = [
 	{"last": "subchefe", "rooms": ["tesouro", "descanso", "elite", "combate", "combate"], "extra": ["tesouro", "descanso"]},
 	{"last": "chefe", "rooms": ["tesouro", "elite", "combate", "combate"], "extra": []},
 ]
+## Salas de luta comuns com objetivo: 35 de cada 75, somando objetivos, eventos e enigmas.
+const GOAL_PCT := 46.0
 const STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
 
 ## Cada sala: {grid, rect, kind, depth, links, doors, closed, cleared, enemies,
-## last, found, cells, block, shape, holes}. `block` é o pedaço da grade em que ela
+## last, found, cells, block, shape, holes, goal}. `goal` é o id em
+## room_goals.json, ou "" numa luta comum. `block` é o pedaço da grade em que ela
 ## cabe, e `holes` são as paredes dentro de `rect`, conforme o formato. Só a sala secreta começa com found falso: até lá ela é
 ## parede, e `cells` guarda o chão dela e do corredor.
 var rooms: Array[Dictionary] = []
 ## Id em expeditions.json. Vazio na masmorra de um andar da campanha.
 var expedition := ""
 var floor_number := 1
+var path := ""  # caminho escolhido na escada (floor_paths.json), vazio no primeiro andar
+var party := 1  # tamanho do grupo quando o andar abriu: as salas de luta crescem com ele
 var crates := {}  # Vector2i -> golpes que a caixa ainda aguenta
 
 
-static func generate(region: String, world_seed: int) -> VillageMap:
+static func generate(region: String, world_seed: int, players := 1) -> VillageMap:
 	var m := DungeonMap.new()
+	m.party = DungeonScaling.size_of(players)
 	m.region_id = region
 	m.area = "masmorra"
 	m.npcs = {}
@@ -62,13 +69,15 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 
 
 ## Um andar de uma expedição. Não depende da região em que o grupo está.
-static func generate_floor(region: String, id: String, number: int, floor_seed: int) -> DungeonMap:
+static func generate_floor(region: String, id: String, number: int, floor_seed: int, players := 1, path := "") -> DungeonMap:
 	var m := DungeonMap.new()
+	m.party = DungeonScaling.size_of(players)
 	m.region_id = region
 	m.area = "masmorra"
 	m.npcs = {}
 	m.expedition = id
 	m.floor_number = number
+	m.path = path
 	if m.definition().get("arena", false):
 		m._build_arena()
 		return m
@@ -77,6 +86,7 @@ static func generate_floor(region: String, id: String, number: int, floor_seed: 
 	m._build(rng, m._plan_floor.bind(FLOORS[number - 1]))
 	m._furnish()
 	m._place_crates(rng)
+	m._set_goals(rng)
 	return m
 
 
@@ -195,7 +205,7 @@ func _layout(rng: RandomNumberGenerator, amount: int) -> int:
 ## Uma sala só, com o chefe no meio e o grupo entrando por baixo. A saída aparece
 ## com a vitória; antes dela, dá para abandonar pelo menu.
 func _build_arena() -> void:
-	var extent := VillageMap.to_cell(DataRegistry.get_def("room_shapes", ARENA).size)
+	var extent := DungeonScaling.extent(VillageMap.to_cell(DataRegistry.get_def("room_shapes", ARENA).size), party)
 	size = extent + ARENA_EDGE * 2
 	_add_room({}, Vector2i.ZERO)
 	rooms[0].kind = "chefe"
@@ -207,12 +217,16 @@ func _build_arena() -> void:
 			if not plaza.has(Vector2i(x, y)):
 				blocked[Vector2i(x, y)] = true
 	var center: Vector2i = rooms[0].rect.get_center()
+	spawn = center + Vector2i(0, 5)
+	if Training.is_field(self):  # sem prêmio nem caixas, e a saída já aberta
+		rooms[0].kind = "treino"
+		exits = {"retorno": rooms[0].rect.position + Vector2i(1, 1)}
+		return
 	for side: Vector2i in [Vector2i(-8, -4), Vector2i(8, -4), Vector2i(-8, 4), Vector2i(8, 4)]:
 		var cell := center + side
 		blocked[cell] = true
 		crates[cell] = CRATE_HITS
 	exits = {}
-	spawn = center + Vector2i(0, 5)
 
 
 func _plan(rng: RandomNumberGenerator) -> bool:
@@ -232,6 +246,7 @@ func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
 	var kinds: Array = plan.rooms.duplicate()
 	if not plan.extra.is_empty():
 		kinds.push_front(plan.extra[rng.randi_range(0, plan.extra.size() - 1)])
+	kinds = PathChoice.apply(kinds, path)
 	var ready: bool = plan.last == "chefe"
 	var last := _layout(rng, kinds.size() + (3 if ready else 2))
 	if last < 0:
@@ -244,6 +259,34 @@ func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
 	for kind: String in kinds:
 		rooms[others.pop_front()].kind = kind
 	return _hide_room(rng)
+
+
+## Sorteia os objetivos das lutas comuns. Um andar nunca repete um objetivo, e
+## nunca há três lutas sem objetivo em seguida.
+func _set_goals(rng: RandomNumberGenerator) -> void:
+	var fights: Array = range(rooms.size()).filter(func(i: int) -> bool: return rooms[i].kind == "combate")
+	var free := DataRegistry.list_defs("room_goals").filter(func(g: Dictionary) -> bool: return int(g.floor) <= floor_number)
+	for i: int in fights:
+		if rng.randf() * 100.0 < GOAL_PCT:
+			rooms[i].goal = _draw_goal(rng, free)
+	for i: int in fights:
+		var plain: Array = rooms[i].links.filter(func(j: int) -> bool: return rooms[j].kind == "combate" and rooms[j].goal == "")
+		if rooms[i].goal == "" and plain.size() >= 2:
+			rooms[i].goal = _draw_goal(rng, free)
+
+
+## Tira de `free` um objetivo, conforme o peso, ou "" se já acabaram.
+func _draw_goal(rng: RandomNumberGenerator, free: Array) -> String:
+	var total := 0.0
+	for g: Dictionary in free:
+		total += float(g.weight)
+	var pick := rng.randf() * total
+	for g: Dictionary in free:
+		pick -= float(g.weight)
+		if pick <= 0.0:
+			free.erase(g)
+			return g.id
+	return ""
 
 
 ## Põe a sala secreta num bloco vazio ao lado de qualquer sala, menos a última.
@@ -287,7 +330,7 @@ func _add_room(at: Dictionary, spot: Vector2i) -> void:
 	at[spot] = rooms.size()
 	rooms.append({"grid": spot, "rect": Rect2i(), "kind": "combate", "depth": 0, "links": [],
 		"doors": [], "closed": false, "cleared": false, "enemies": [], "last": false, "found": true, "cells": {},
-		"block": Rect2i(), "shape": "", "holes": {}})
+		"block": Rect2i(), "shape": "", "holes": {}, "goal": ""})
 
 
 func _link(a: int, b: int) -> void:
@@ -313,13 +356,14 @@ func _carve(rng: RandomNumberGenerator) -> void:
 	_measure_blocks(rng)
 	for room in rooms:
 		var shape := DataRegistry.get_def("room_shapes", room.shape)
-		var extent := VillageMap.to_cell(shape.size)
+		var extent := _extent(room, shape)
 		var slack: Vector2i = room.block.size - extent - Vector2i(1, 1)
 		room.rect = Rect2i(room.block.position + Vector2i(rng.randi_range(1, slack.x), rng.randi_range(1, slack.y) + 1), extent)
 		if room.found:
 			_fill(plaza, room.rect)
 			for cut: Array in shape.cut:
-				_fill(room.holes, Rect2i(room.rect.position + Vector2i(int(cut[0]), int(cut[1])), Vector2i(int(cut[2]), int(cut[3]))))
+				var hole := DungeonScaling.cut(Rect2i(int(cut[0]), int(cut[1]), int(cut[2]), int(cut[3])), _party_of(room))
+				_fill(room.holes, Rect2i(room.rect.position + hole.position, hole.size))
 			for cell: Vector2i in room.holes:
 				plaza.erase(cell)
 	for a in rooms.size():
@@ -359,16 +403,27 @@ func _measure_blocks(rng: RandomNumberGenerator) -> void:
 	wide.resize(GRID.x)
 	tall.resize(GRID.y)
 	for room in rooms:
-		var group: String = SHAPE_GROUPS.get(room.kind, "grande" if rng.randf() * 100.0 < LARGE_PCT else "comum")
+		var draw := rng.randf() * 100.0
+		var group: String = SHAPE_GROUPS.get(room.kind, "grande" if draw < LARGE_PCT else ("pequena" if draw >= 100.0 - SMALL_PCT else "comum"))
 		var options := DataRegistry.list_defs("room_shapes").filter(func(s: Dictionary) -> bool: return s.group == group)
 		var pick: Dictionary = options[rng.randi_range(0, options.size() - 1)]
 		room.shape = pick.id
-		wide[room.grid.x] = maxi(wide[room.grid.x], int(pick.size[0]) + GAP.x)
-		tall[room.grid.y] = maxi(tall[room.grid.y], int(pick.size[1]) + GAP.y)
+		var extent := _extent(room, pick)
+		wide[room.grid.x] = maxi(wide[room.grid.x], extent.x + GAP.x)
+		tall[room.grid.y] = maxi(tall[room.grid.y], extent.y + GAP.y)
 	for room in rooms:
 		var corner := Vector2i(_sum(wide.slice(0, room.grid.x)), _sum(tall.slice(0, room.grid.y)))
 		room.block = Rect2i(corner, Vector2i(wide[room.grid.x], tall[room.grid.y]))
 	size = Vector2i(_sum(wide), _sum(tall)) + BORDER
+
+
+## Descanso, tesouro e segredo não crescem com o grupo.
+func _party_of(room: Dictionary) -> int:
+	return party if room.kind in FIGHTS else 1
+
+
+func _extent(room: Dictionary, shape: Dictionary) -> Vector2i:
+	return DungeonScaling.extent(VillageMap.to_cell(shape.size), _party_of(room))
 
 
 static func _sum(numbers: Array) -> int:
@@ -410,6 +465,19 @@ func _furnish() -> void:
 			features[room.rect.get_center()] = {"kind": "fonte", "used": false}
 		elif room.kind == "secreta":
 			_crack_wall(room)
+	_place_altar()
+
+
+## Um altar por andar, num canto da sala de descanso ou, sem ela, da do tesouro.
+func _place_altar() -> void:
+	for kind: String in ["descanso", "tesouro"]:
+		for room in rooms.filter(func(r: Dictionary) -> bool: return r.kind == kind):
+			var far: Vector2i = room.rect.end - Vector2i(2, 2)
+			var near: Vector2i = room.rect.position + Vector2i(1, 1)
+			for cell: Vector2i in [far, Vector2i(near.x, far.y), Vector2i(far.x, near.y), near]:
+				if is_free(cell) and not features.has(cell):
+					features[cell] = {"kind": "altar", "used": false}
+					return
 
 
 ## A parede rachada fica onde o corredor escondido encosta na sala vizinha. O

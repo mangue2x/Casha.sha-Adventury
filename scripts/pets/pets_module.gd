@@ -264,6 +264,8 @@ func _tick_pet(pid: String, f: Dictionary, dt: float) -> void:
 	if f.hold > 0.0:
 		f.state = f.hold_state
 		return
+	if _guard_fallen(pid, f, s, owner, dt):
+		return
 	if f.mode == "ficar":
 		if f.pos.distance_to(owner) > STAY_LEASH:
 			f.mode = "seguir"
@@ -278,6 +280,22 @@ func _tick_pet(pid: String, f: Dictionary, dt: float) -> void:
 		_follow(f, owner, s.speed, dt, "recuando")
 	elif not _forage(pid, f, e, owner, s.speed, dt):
 		_follow(f, owner, s.speed, dt, "", e)
+
+
+## Com o dono caído, o pet larga tudo, enfrenta quem chega perto e chama o aliado
+## com pulos e latidos. Ele não reanima (ver can_revive).
+func _guard_fallen(pid: String, f: Dictionary, s: Dictionary, owner: Vector2, dt: float) -> bool:
+	var p: Dictionary = _combat().player(pid)
+	if not p.get("down", false) or p.out or not _combat().downed.party():
+		return false
+	f.still = 0.0
+	var enemy := "" if f.mode == "recuar" else str(_combat().nearest_enemy(owner, float(rules().guard_range)))
+	if enemy != "":
+		_fight(pid, f, s, enemy, dt)
+		f.state = "protegendo"
+	else:
+		_follow(f, owner, s.speed, dt, "alertando")
+	return true
 
 
 ## Segue o dono. Com `resting`, é esse o estado; senão, parado ele passeia por
@@ -592,6 +610,18 @@ func _on_mode(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"mode": mode})
 
 
+## Só um especial com `revive: true` em pets.json levanta o dono, e nenhum pet
+## de hoje tem um. O gancho fica pronto para uma habilidade futura.
+func can_revive(pid: String) -> bool:
+	var f := _awake(pid)
+	return not f.is_empty() and f.rest <= 0.0 and def(f.species).special.get("revive", false) \
+		and int(entry(pid, f.species).level) >= int(rules().special_level)
+
+
+func spend_special(pid: String) -> void:
+	out[pid].rest = special_rest(out[pid].species, entry(pid, out[pid].species))
+
+
 func _on_special(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	var f: Dictionary = out.get(pid, {})
@@ -623,7 +653,7 @@ func _burst(pid: String, effect: String, value: float) -> void:
 	if effect == "cura":
 		for ally: String in _world().player_ids():
 			if not _combat().player(ally).get("down", true) and center.distance_to(_world().actor(ally).position) <= EFFECT_RADIUS:
-				_combat().heal(ally, value)
+				_combat().heal(ally, value, pid)
 	if effect not in ["protecao", "atordoar"]:
 		return
 	for enemy: Dictionary in _combat().enemies.values():

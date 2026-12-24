@@ -56,7 +56,8 @@ func shape(pid: String, w: Dictionary) -> Dictionary:
 		"spread": float(w.spread) * (1.0 + spread / 100.0) if int(w.pellets) == 1 else float(w.spread)}, true)
 
 
-## A primeira escolha vale em qualquer canto da vila; as outras, com o Mestre.
+## A primeira escolha vale em qualquer canto da vila; as outras, com um dos Mestres.
+## Trocar de classe larga o caminho da antiga e devolve os pontos dele.
 func choose(pid: String, id: String) -> Dictionary:
 	if not _character().has_character(pid):
 		return Intent.fail("no_character")
@@ -67,9 +68,12 @@ func choose(pid: String, id: String) -> Dictionary:
 	if asked(pid):
 		if id == current(pid):
 			return Intent.fail("same_class")
-		if not ModuleRegistry.get_module("world").is_near_npc(pid, Fists.MASTER):
+		var world := ModuleRegistry.get_module("world")
+		if not world.is_near_npc(pid, Fists.MASTER) and not world.is_near_npc(pid, ClassPaths.MASTER):
 			return Intent.fail("too_far")
 	_progression(pid)["combat_class"] = id
+	if _progression(pid).has("path"):
+		_combat.paths.forget(pid)
 	return Intent.ok({"player_id": pid, "class": id})
 
 

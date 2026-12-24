@@ -194,7 +194,7 @@ func _arena(list: Array) -> Array:
 		foes.append(foe)
 	for pid: String in _world.player_ids():
 		var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(pid)
-		sheet.progression.level = 10
+		sheet.progression.level = 30
 		ModuleRegistry.get_module("quests")._quests_of(pid)["inferno_baiano"] = {"step": 2, "done": true}
 		_combat.domain.bind_player(pid)
 	return foes

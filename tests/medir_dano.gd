@@ -2,7 +2,7 @@ extends Node
 ## Mede o dano por segundo de cada personagem com a mesma arma, contra uma
 ## criatura parada. Serve para comparar personagens depois de mexer nos números.
 ##   godot --headless --path . res://tests/medir_dano.tscn -- --arma=espada --nivel=10
-## O jogador bate sem parar ou solta cada carga no meio da janela do Flash Negro,
+## O jogador bate sem parar ou solta cada carga no meio da janela do Tapa da Mulesta,
 ## com um erro de tempo sorteado: bom (0,06 s), médio (0,15 s) ou ruim (0,30 s).
 ## O Alcoolismo fica cheio, os atributos do Ritual são iguais, e o Poder de Raça
 ## sai assim que recarrega.
@@ -17,9 +17,9 @@ var rounds := 4
 var only: PackedStringArray = []
 var plain := false  # sem as vantagens de crítico da Criança
 var _seq := 0
-var _combat: GameModule = ModuleRegistry.get_module("combat")
-var _character: GameModule = ModuleRegistry.get_module("character")
-var _world: GameModule = ModuleRegistry.get_module("world")
+@onready var _combat: GameModule = ModuleRegistry.get_module("combat")
+@onready var _character: GameModule = ModuleRegistry.get_module("character")
+@onready var _world: GameModule = ModuleRegistry.get_module("world")
 
 
 func _ready() -> void:
@@ -75,6 +75,8 @@ func _enter(lineage: String) -> String:
 		CharacterRules._grow(sheet.progression.attributes, def, at)
 	sheet.progression.level = level
 	sheet.identity.weapon_specialty = ""
+	if level >= 20:  # a missão da Vó Mulesta começa no nível 20
+		sheet.journal["quests"] = {"tapa_mulesta": {"step": 1, "done": true}}
 	_world.enter_village(pid, "ardor", 99)
 	_world.travel_to("arredores")
 	_combat.tick(0.0)

@@ -26,9 +26,21 @@ const MOD_TEXT := {
 	"sight_pct": "Visão das criaturas %+d%%",
 }
 
+## O que cada aba guarda, para marcar o que chegou desde a última olhada.
+const KINDS := {"album": "seals", "ingredientes": "ingredients", "peixes": "fish", "comidas": "foods", "materiais": "materials"}
+const ORDERS := ["Preço", "Nome", "Mais cargas"]
+const MATERIALS_PER_PAGE := 14
+const FRESH := Color("8fd66a")
+
+## Pessoa e aventura -> itens que ela já viu na bolsa. Só vale enquanto o jogo está aberto.
+static var _looked: Dictionary = {}
+## Aba e páginas da última bolsa fechada.
+static var _place: Dictionary = {}
+
 var tab := "selos"
 var slot := 0
 var food_page := 0
+var material_page := 0
 ## Receita em edição; só vale depois de preparar.
 var primary := ""
 var secondary := ""
@@ -36,12 +48,65 @@ var catalyst := ""
 ## Página do álbum e rótulo aberto nela.
 var album_page := 0
 var label_id := ""
+var search := ""
+var order := 0  # posição em ORDERS
+var only_mine := false
+var _shelf: Control  # a grade do álbum, refeita a cada letra sem mexer no campo
 
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 
 
+## A bolsa como estava quando foi fechada.
+static func reopen() -> InventoryPanel:
+	var p := InventoryPanel.new()
+	for key: String in _place:
+		p.set(key, _place[key])
+	return p
+
+
+## O que já está na bolsa quando a pessoa chega não conta como novo.
+static func remember() -> void:
+	var key := _owner_key()
+	if not _looked.has(key):
+		_looked[key] = {}
+		for id: String in KINDS:
+			_mark_seen(id)
+
+
+static func _owner_key() -> String:
+	return "%s %s" % [ModuleRegistry.get_module("save").campaign.get("campaign_id", ""), GameSession.local_player_id]
+
+
+static func _mark_seen(of_tab: String) -> void:
+	if not KINDS.has(of_tab):
+		return
+	var alchemy := ModuleRegistry.get_module("alchemy")
+	var seen: Dictionary = _looked.get_or_add(_owner_key(), {})
+	for id: String in DataRegistry.list_ids(KINDS[of_tab]):
+		if alchemy.count(GameSession.local_player_id, id) > 0:
+			seen[id] = true
+		else:
+			seen.erase(id)
+
+
+func is_fresh(item: String) -> bool:
+	return _alchemy.count(_pid, item) > 0 and not _looked.get(_owner_key(), {}).has(item)
+
+
+func has_fresh(of_tab: String) -> bool:
+	return KINDS.has(of_tab) and Array(DataRegistry.list_ids(KINDS[of_tab])).any(is_fresh)
+
+
 func _ready() -> void:
+	remember()
 	_load_slot(0)
+	super()
+
+
+func close() -> void:
+	_mark_seen(tab)
+	_place = {"tab": tab, "food_page": food_page, "material_page": material_page, "album_page": album_page, "label_id": label_id,
+		"order": order, "only_mine": only_mine}
 	super()
 
 
@@ -62,6 +127,8 @@ func _load_slot(index: int) -> void:
 
 
 func show_tab(id: String) -> void:
+	if id != tab:
+		_mark_seen(tab)
 	tab = id
 	message = ""
 	refresh()
@@ -74,7 +141,9 @@ func refresh() -> void:
 	var spare := floori((513.0 - 6.0 * "".join(TABS.values()).length()) / TABS.size())
 	for id: String in TABS:
 		var step: int = 6 * str(TABS[id]).length() + spare
-		_button(TABS[id], Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
+		var b := _button(TABS[id], Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
+		if id != tab and has_fresh(id):
+			_dot(Vector2(step - 12, 4), b)
 		x += step
 	_button("Fechar", Rect2(530, 8, 94, 32), close)
 	match tab:
@@ -94,6 +163,25 @@ func refresh() -> void:
 			_draw_materials()
 		"perks":
 			_page.add_child(PerksPage.create(Rect2(16, 48, 608, 304)))
+
+
+## Ponto de "chegou algo novo".
+func _dot(at: Vector2, parent: Control) -> void:
+	var dot := ColorRect.new()
+	dot.name = "Novo"
+	dot.color = FRESH
+	dot.position = at
+	dot.size = Vector2(5, 5)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(dot)
+
+
+func _amount_tint(item: String, usual: Color) -> Color:
+	return FRESH if is_fresh(item) else usual
+
+
+func _amount_text(title: String, item: String) -> String:
+	return "%s x%d%s" % [title, _alchemy.count(_pid, item), "   novo" if is_fresh(item) else ""]
 
 
 # --- Selos
@@ -247,30 +335,107 @@ func _on_brewed(r: Dictionary) -> void:
 
 
 const ALBUM_COLUMNS := 8
-const ALBUM_CELLS := 48
+const ALBUM_CELLS := 40
 
 
 ## Os 95 rótulos, do mais barato ao mais caro. Os que faltam ficam na sombra.
 func _draw_album() -> void:
-	var seals := DataRegistry.list_defs("seals")
-	var owned: Array = _alchemy.album(_pid)
-	var pages := ceili(seals.size() / float(ALBUM_CELLS))
-	var shown := seals.slice(album_page * ALBUM_CELLS, (album_page + 1) * ALBUM_CELLS)
+	var field := LineEdit.new()
+	field.name = "Busca"
+	field.placeholder_text = "Buscar rótulo"
+	field.text = search
+	field.max_length = 24
+	field.position = Vector2(16, 48)
+	field.size = Vector2(130, 32)
+	field.add_theme_font_override("font", FONT)
+	field.add_theme_font_size_override("font_size", 8)
+	field.text_changed.connect(find_label)
+	_page.add_child(field)
+	_button("Ordem: %s" % ORDERS[order], Rect2(150, 48, 118, 32), turn_order).add_theme_font_size_override("font_size", 8)
+	_button("Só os meus", Rect2(272, 48, 92, 32), toggle_mine, only_mine).add_theme_font_size_override("font_size", 8)
+	_shelf = Control.new()
+	_page.add_child(_shelf)
 	if label_id == "":
-		label_id = shown[0].id
+		var first := labels().slice(album_page * ALBUM_CELLS)
+		label_id = (first if not first.is_empty() else DataRegistry.list_defs("seals"))[0].id
+	_fill_album()
+	_draw_label(Seals.def(label_id), label_id in _alchemy.album(_pid))
+
+
+## Rótulos que a busca e os filtros deixam passar. O nome de um que falta não aparece na busca.
+func labels() -> Array:
+	var owned: Array = _alchemy.album(_pid)
+	var wanted := _plain(search)
+	var list := DataRegistry.list_defs("seals").filter(func(s: Dictionary) -> bool:
+		return (not only_mine or _alchemy.count(_pid, s.id) > 0) and (wanted == "" or (s.id in owned and wanted in _plain(s.name))))
+	var place := {}
+	for i in list.size():
+		place[list[i].id] = i
+	if order == 1:
+		# Os que faltam ficam no fim, para a ordem não entregar o nome.
+		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if (a.id in owned) != (b.id in owned):
+				return a.id in owned
+			return _plain(a.name) < _plain(b.name) if a.id in owned and a.name != b.name else place[a.id] < place[b.id])
+	elif order == 2:
+		list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var x: int = _alchemy.count(_pid, a.id)
+			var y: int = _alchemy.count(_pid, b.id)
+			return x > y if x != y else place[a.id] < place[b.id])
+	return list
+
+
+## Texto sem maiúsculas nem acentos.
+static func _plain(text: String) -> String:
+	var out := text.strip_edges().to_lower()
+	for pair: Array in [["áàâã", "a"], ["éê", "e"], ["í", "i"], ["óôõ", "o"], ["úü", "u"], ["ç", "c"]]:
+		for letter: String in pair[0]:
+			out = out.replace(letter, pair[1])
+	return out
+
+
+func find_label(text: String) -> void:
+	search = text
+	album_page = 0
+	_fill_album()
+
+
+func turn_order() -> void:
+	order = (order + 1) % ORDERS.size()
+	turn_album(-album_page)
+
+
+func toggle_mine() -> void:
+	only_mine = not only_mine
+	turn_album(-album_page)
+
+
+func _fill_album() -> void:
+	for old in _shelf.get_children():
+		_shelf.remove_child(old)
+		old.queue_free()
+	var seals := labels()
+	var owned: Array = _alchemy.album(_pid)
+	var pages := maxi(1, ceili(seals.size() / float(ALBUM_CELLS)))
+	album_page = clampi(album_page, 0, pages - 1)
+	var shown := seals.slice(album_page * ALBUM_CELLS, (album_page + 1) * ALBUM_CELLS)
+	if shown.is_empty():
+		_text("Nenhum rótulo com esse nome." if search != "" else "Você ainda não tem cargas de nenhum rótulo.",
+			Rect2(24, 100, 330, 40), _shelf, 8)
 	for i in shown.size():
 		var seal: Dictionary = shown[i]
 		@warning_ignore("integer_division")
-		var b := _button("", Rect2(16 + i % ALBUM_COLUMNS * 44, 48 + i / ALBUM_COLUMNS * 43, 42, 41), open_label.bind(seal.id), seal.id == label_id)
+		var b := _button("", Rect2(16 + i % ALBUM_COLUMNS * 44, 86 + i / ALBUM_COLUMNS * 43, 42, 41), open_label.bind(seal.id), seal.id == label_id, _shelf)
 		_icon(Seals.icon(seal.id), Rect2(5, 3, 32, 32), b).modulate = Color.WHITE if seal.id in owned else Color(0.12, 0.09, 0.18)
 		var amount: int = _alchemy.count(_pid, seal.id)
+		if is_fresh(seal.id):
+			_dot(Vector2(4, 4), b)
 		if amount > 0:
 			_text(str(amount), Rect2(0, 29, 39, 10), b, 8).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_button("Antes", Rect2(16, 312, 80, 36), turn_album.bind(-1)).disabled = album_page == 0
-	_button("Mais", Rect2(284, 312, 80, 36), turn_album.bind(1)).disabled = album_page == pages - 1
-	_text("%d de %d rótulos\nPágina %d de %d" % [owned.size(), seals.size(), album_page + 1, pages],
-		Rect2(100, 316, 180, 26), _page, 8, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_draw_label(Seals.def(label_id), label_id in owned)
+	_button("Antes", Rect2(16, 312, 80, 36), turn_album.bind(-1), false, _shelf).disabled = album_page == 0
+	_button("Mais", Rect2(284, 312, 80, 36), turn_album.bind(1), false, _shelf).disabled = album_page == pages - 1
+	_text("%d de %d rótulos\nPágina %d de %d" % [owned.size(), DataRegistry.list_ids("seals").size(), album_page + 1, pages],
+		Rect2(100, 316, 180, 26), _shelf, 8, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _draw_label(seal: Dictionary, known: bool) -> void:
@@ -317,7 +482,8 @@ func _draw_ingredients() -> void:
 	for ingredient in DataRegistry.list_defs("ingredients"):
 		var pos := Vector2(20 + i % 2 * 304, 52 + int(i / 2.0) * 52)
 		_icon(load("res://assets/ingredients/%s.png" % ingredient.id), Rect2(pos, Vector2(32, 32)))
-		_text("%s x%d" % [ingredient.name, _alchemy.count(_pid, ingredient.id)], Rect2(pos + Vector2(40, 0), Vector2(256, 16)), _page)
+		_text(_amount_text(ingredient.name, ingredient.id), Rect2(pos + Vector2(40, 0), Vector2(256, 16)), _page, 16,
+			_amount_tint(ingredient.id, Color("f4e7c9")))
 		_text("%s. %s" % [DataRegistry.get_def("elements", ingredient.element).name, ingredient.text],
 			Rect2(pos + Vector2(40, 20), Vector2(256, 20)), _page, 8)
 		i += 1
@@ -404,7 +570,7 @@ func _draw_foods() -> void:
 	for f in all.slice(food_page * 5, food_page * 5 + 5):
 		var amount: int = _alchemy.count(_pid, f.id)
 		_icon(_alchemy.item_icon(f.id), Rect2(24, y, 40, 40)).modulate = Color.WHITE if amount > 0 else Color(0.35, 0.35, 0.4)
-		_text("%s x%d" % [f.name, amount], Rect2(80, y, 380, 18), _page)
+		_text(_amount_text(f.name, f.id), Rect2(80, y, 420, 18), _page, 16, _amount_tint(f.id, Color("f4e7c9")))
 		_text(food_text(f), Rect2(80, y + 22, 420, 22), _page, 8)
 		_button("Comer", Rect2(520, y + 2, 104, 36), eat.bind(f.id)).disabled = amount == 0
 		y += 52
@@ -423,17 +589,26 @@ func turn_foods(step: int) -> void:
 ## Só os materiais que o jogador tem.
 func _draw_materials() -> void:
 	var i := 0
-	for m in DataRegistry.list_defs("materials"):
-		var amount: int = _alchemy.count(_pid, m.id)
-		if amount == 0:
-			continue
+	var mine := DataRegistry.list_defs("materials").filter(func(m: Dictionary) -> bool: return _alchemy.count(_pid, m.id) > 0)
+	var pages := maxi(1, ceili(mine.size() / float(MATERIALS_PER_PAGE)))
+	material_page = clampi(material_page, 0, pages - 1)
+	for m: Dictionary in mine.slice(material_page * MATERIALS_PER_PAGE, (material_page + 1) * MATERIALS_PER_PAGE):
 		var pos := Vector2(20 + i % 2 * 304, 50 + int(i / 2.0) * 34)
 		_icon(_alchemy.item_icon(m.id), Rect2(pos, Vector2(24, 24)))
-		_text("%s x%d" % [m.name, amount], Rect2(pos + Vector2(32, 0), Vector2(266, 12)), _page, 8, GOLD)
+		_text(_amount_text(m.name, m.id), Rect2(pos + Vector2(32, 0), Vector2(266, 12)), _page, 8, _amount_tint(m.id, GOLD))
 		_text(m.text, Rect2(pos + Vector2(32, 13), Vector2(266, 12)), _page, 8)
 		i += 1
 	_text("Materiais viram armas na ferraria da vila." if i > 0 else "Nenhum material ainda. Criaturas deixam minério, e a ferraria vende.",
-		Rect2(20, 334, 600, 16), _page, 8, GOLD)
+		Rect2(20, 324, 400, 24), _page, 8, GOLD)
+	if pages > 1:
+		_button("Antes", Rect2(430, 314, 64, 34), turn_materials.bind(-1)).disabled = material_page == 0
+		_text("%d/%d" % [material_page + 1, pages], Rect2(504, 324, 40, 14), _page, 8)
+		_button("Mais", Rect2(548, 314, 64, 34), turn_materials.bind(1)).disabled = material_page == pages - 1
+
+
+func turn_materials(step: int) -> void:
+	material_page += step
+	refresh()
 
 
 static func food_text(food: Dictionary) -> String:

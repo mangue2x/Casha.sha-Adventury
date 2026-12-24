@@ -9,6 +9,7 @@ extends GameModule
 ## Elas ficam em `clues` até o fim da missão, e `ending` guarda o final escolhido.
 
 const MAX_REPUTATION := 100
+const TEACHERS := ["mestre_expansoes", "vo_mulesta"]  # chamam para a lição já na primeira conversa
 const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
@@ -31,12 +32,18 @@ func setup() -> void:
 		return Intent.ok())
 	GameSession.register_handler("quests.visit", _on_visit)
 	GameSession.register_handler("quests.portal", _on_portal)
+	GameSession.register_handler("quests.badge", _on_badge)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
 	EventBus.expedition_completed.connect(_on_expedition_completed)
 	EventBus.expedition_ranked.connect(_on_expedition_ranked)
 	EventBus.weapon_forged.connect(_on_weapon_forged)
+
+
+## Alguém está conversando com este morador? Só o host sabe.
+func talking_to(npc_id: String) -> bool:
+	return _talks.keys().any(func(pid: String) -> bool: return _talks[pid].npc == npc_id and _world().is_near_npc(pid, npc_id))
 
 
 func reputation(player_id: String, region_id: String) -> int:
@@ -91,6 +98,13 @@ func wants(player_id: String, clue: String) -> String:
 	return ""
 
 
+## Acertou o tempo do golpe no boneco de treino. Só o host chama.
+func practiced(player_id: String, quest_id: String) -> void:
+	var step := current_step(player_id, quest_id)
+	if step.get("kind", "") == "treinar":
+		_add_count(player_id, quest_id, step)
+
+
 ## Só o host. Guarda a pista e fecha a etapa quando não falta nenhuma.
 func learn(player_id: String, clue: String) -> void:
 	var quest_id := wants(player_id, clue)
@@ -134,6 +148,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 func is_open(player_id: String, quest: Dictionary) -> bool:
 	if quest.has("required_power") and not can_learn(player_id, quest):
 		return false
+	if not quest.has("required_power") and not _old_enough(player_id, quest):
+		return false
 	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
 		and _forge().smith_level(player_id) >= int(quest.get("smith_level", 1))
 
@@ -152,8 +168,13 @@ func open_quests(player_id: String) -> Array:
 	return out
 
 
+## Missões com `min_level` só abrem nele. Quem já aceitou ou terminou não perde nada.
+func _old_enough(pid: String, quest: Dictionary) -> bool:
+	return has_started(pid, quest.id) or int(_character().sheet(pid).get("progression", {}).get("level", 1)) >= int(quest.get("min_level", 1))
+
+
 func can_learn(pid: String, quest: Dictionary) -> bool:
-	return _character().has_character(pid) and int(_character().sheet(pid).progression.level) >= int(quest.min_level) \
+	return _character().has_character(pid) and _old_enough(pid, quest) \
 		and _character().power(pid) == quest.required_power
 
 
@@ -219,6 +240,72 @@ func _on_portal(intent: Dictionary) -> Dictionary:
 	return Intent.fail("quest_required")
 
 
+## O jogador usou o poder dele. Etapas "usar_poder" só contam numa sala em combate.
+func power_used(player_id: String) -> void:
+	var dungeon := _world().map as DungeonMap
+	if dungeon == null:
+		return
+	var cell := VillageMap.cell_of(_world().actor(player_id).position)
+	if not dungeon.rooms.any(func(r: Dictionary) -> bool: return r.closed and r.rect.has_point(cell)):
+		return
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "usar_poder" and step.power == _character().power(player_id):
+			_add_count(player_id, quest_id, step)
+
+
+## Missão em que o jogador precisa bater o ponto agora, ou "".
+func badge_quest(player_id: String) -> String:
+	for quest_id in DataRegistry.list_ids("quests"):
+		if current_step(player_id, quest_id).get("kind", "") == "bater_ponto":
+			return quest_id
+	return ""
+
+
+## Sala vencida: o leitor de crachá aparece ao lado da porta se alguém precisa dele.
+## Vale em qualquer sala, para quem perdeu o primeiro não ficar preso na etapa.
+func room_won(dungeon: DungeonMap, room: Dictionary) -> void:
+	if not _world().player_ids().any(func(pid: String) -> bool: return badge_quest(pid) != ""):
+		return
+	var cell := _beside_door(dungeon, room)
+	if cell.x >= 0:
+		dungeon.features[cell] = {"kind": "leitor", "used": false, "taken": []}
+
+
+## Célula livre da sala mais perto de uma porta, sem ficar na passagem.
+func _beside_door(dungeon: DungeonMap, room: Dictionary) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_distance := INF
+	for y in range(room.rect.position.y, room.rect.end.y):
+		for x in range(room.rect.position.x, room.rect.end.x):
+			var cell := Vector2i(x, y)
+			if not dungeon.is_free(cell) or dungeon.features.has(cell) or dungeon.crates.has(cell) or cell in dungeon.exits.values() \
+					or room.doors.any(func(d: Vector2i) -> bool: return (cell.x == d.x or cell.y == d.y) and cell.distance_to(d) < 3.0):
+				continue  # a passagem fica livre
+			for door: Vector2i in room.doors:
+				var distance := cell.distance_to(door)
+				if distance < best_distance:
+					best_distance = distance
+					best = cell
+	return best
+
+
+## Passar o crachá no leitor. Cada um bate o seu ponto.
+func _on_badge(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid) or _world().actor(pid).is_empty():
+		return Intent.fail("not_in_world")
+	var quest_id := badge_quest(pid)
+	if quest_id == "":
+		return Intent.fail("quest_required")
+	var reader: Dictionary = _world().near_feature(pid)
+	if reader.get("kind", "") != "leitor":
+		return Intent.fail("too_far")
+	reader.taken.append(pid)
+	_advance(pid, quest_id)
+	return Intent.ok({"quest": quest_id})
+
+
 ## O que fazer agora nesta missão, com a contagem da etapa.
 func step_text(player_id: String, quest: Dictionary) -> String:
 	var step := current_step(player_id, quest.id)
@@ -236,7 +323,7 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"apurar":
 			total = step.targets.size()
 			made = step.targets.filter(func(c: String) -> bool: return c in clues(player_id, quest.id)).size()
-		"derrotar", "pescar", "forjar":
+		"derrotar", "pescar", "forjar", "treinar":
 			made = int(progress.get("count", 0))
 		"viajar":
 			if _transport().missing(player_id, step.stop).is_empty():
@@ -418,10 +505,12 @@ func _by_ending(player_id: String, quest_id: String, npc_id: String, node: Strin
 	return own if DataRegistry.get_def("npcs", npc_id).nodes.has(own) else node
 
 
-## O que alguém tem a dizer sobre a missão de outra pessoa, ou "".
+## O que alguém tem a dizer sobre a missão de outra pessoa, ou "". Com `after`,
+## só depois de resolver o próprio problema.
 func _witness_node(player_id: String, npc: Dictionary) -> String:
 	for w: Dictionary in npc.get("witness", []):
-		if wants(player_id, w.clue) != "":
+		var waits: bool = DataRegistry.has_def("quests", w.get("after", "")) and not is_done(player_id, w.after)
+		if not waits and wants(player_id, w.clue) != "":
 			return w.node
 	return ""
 
@@ -515,7 +604,7 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
 	elif _witness_node(pid, npc) != "":
 		_talks[pid].node = _witness_node(pid, npc)
-	elif known or npc.id == "mestre_expansoes":
+	elif known or npc.id in TEACHERS:
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", _return_node(pid, npc))
 		for own: Dictionary in npc.get("openings", []):  # assunto do momento

@@ -261,6 +261,16 @@ func test_stacked_enemies_move_apart() -> void:
 	_leave()
 
 
+## Canto livre da sala mais longe de um ponto.
+func _far_corner(room: Dictionary, from: Vector2) -> Vector2i:
+	var last: Vector2i = room.rect.size - Vector2i(2, 2)
+	var corners: Array = [Vector2i(1, 1), Vector2i(last.x, 1), Vector2i(1, last.y), last].map(func(c: Vector2i) -> Vector2i: return room.rect.position + c)
+	corners = corners.filter(func(c: Vector2i) -> bool: return _mod("world").map.is_free(c))
+	corners.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return VillageMap.center_of(a).distance_to(from) > VillageMap.center_of(b).distance_to(from))
+	return corners[0]
+
+
 func test_boss_attacks_and_gets_angry() -> void:
 	var pid := _enter()
 	_mod("world").travel_to("masmorra")
@@ -278,7 +288,8 @@ func test_boss_attacks_and_gets_angry() -> void:
 		_mod("combat").player(pid).hp = 1.0e6
 		if boss.state == _mod("combat").State.ATTACK:
 			attacks[boss.attack] = true
-			_put(pid, VillageMap.cell_of(boss.pos) if attacks.size() == 1 and boss.attack == "tiros" else room.rect.position + Vector2i(1, 1))
+			# De perto ele dá a pancada; no canto mais longe, atira.
+			_put(pid, VillageMap.cell_of(boss.pos) if attacks.has("tiros") else _far_corner(room, boss.pos))
 	check_eq(attacks.size(), 2, "ataques vistos: %s" % [attacks])
 	check(not boss.raged, "zangou com a vida cheia")
 	boss.hp = int(boss.max_hp / 3.0)
@@ -433,3 +444,74 @@ func test_scene_plays_the_dungeon() -> void:
 	check(scene._follower_nodes.has(pid), "Brask não aparece")
 	scene.free()
 	character.unload_all()
+
+
+## Baú, fonte e portal seguram o jogador, mas o botão alcança todos.
+func test_objects_stop_the_player() -> void:
+	var pid := _enter()
+	var world := _mod("world")
+	world.travel_to("arredores")
+	world.travel_to("masmorra")
+	var map: DungeonMap = world.map
+	var spots: Array = map.features.keys().filter(func(c: Vector2i) -> bool: return world.SOLID_FEATURES.has(map.features[c].kind)) + map.exits.values()
+	check(spots.size() >= 3, "faltou o que conferir")
+	for cell: Vector2i in spots:
+		var middle := VillageMap.center_of(cell)
+		var a: Dictionary = world.actor(pid)
+		a.position = middle + Vector2(0, 26)
+		if not world._fits(a.position):
+			continue
+		for i in 30:
+			world._move(a, Vector2(0, -3))
+		check(a.position.y > middle.y, "atravessou %s" % cell)
+		check(world.near_feature_cell(pid) == cell or world.near_exit(pid) != "", "botão longe de %s" % cell)
+	_leave()
+
+
+## "Estou preso" solta de dentro da parede, mas não tira de sala trancada, não
+## serve a quem caiu e tem espera.
+func test_unstick_frees_without_shortcuts() -> void:
+	var pid := _enter()
+	var world := _mod("world")
+	check(_send(pid, "world.unstick").ok, "não soltou na vila")
+	check(VillageMap.cell_of(world.actor(pid).position).distance_to(world.map.spawn) < 3.0, "na vila, longe da entrada")
+	world.travel_to("masmorra")
+	_run(0.05)
+	world.actor(pid).unstick_at = 0
+	var map: DungeonMap = world.map
+	var room := _room("combate")
+	map.close_room(room)
+	var a: Dictionary = world.actor(pid)
+	a.position = VillageMap.center_of(room.rect.get_center())
+	check(_send(pid, "world.unstick").ok, "não soltou na sala trancada")
+	check(room.rect.has_point(VillageMap.cell_of(a.position)) and world._fits(a.position), "saiu da sala trancada: %s" % a.position)
+	check_eq(_send(pid, "world.unstick").get("error"), "cooldown")
+	a.unstick_at = 0
+	map.open_room(room)
+	var wall := Vector2.INF
+	for y in range(room.rect.position.y, room.rect.end.y):
+		var cell := Vector2i(room.rect.position.x - 1, y)
+		if not map.is_free(cell) and world._fits(VillageMap.center_of(cell + Vector2i.RIGHT)):  # o mapa é sorteado
+			wall = VillageMap.center_of(cell)
+	check(wall.is_finite(), "sala sem parede")
+	a.position = wall
+	check(_send(pid, "world.unstick").ok and world._fits(a.position), "continuou na parede")
+	check(a.position.distance_to(wall) < 64.0, "foi longe demais: %s" % a.position.distance_to(wall))
+	a.unstick_at = 0
+	a.frozen = true
+	check_eq(_send(pid, "world.unstick").get("error"), "down")
+	a.frozen = false
+	_leave()
+
+
+## Um item do outro lado da parede fica perto em linha reta, mas não dá para pegar.
+func test_items_behind_a_wall_are_out_of_reach() -> void:
+	var map := VillageMap.new()
+	map.size = Vector2i(20, 20)
+	for y in 20:
+		map.blocked[Vector2i(10, y)] = true
+	check(not map.in_reach(Vector2i(9, 10), Vector2i(11, 10)), "pegou através da parede")
+	check(map.in_reach(Vector2i(8, 10), Vector2i(9, 11)), "não alcançou o vizinho")
+	check(map.in_reach(Vector2i(9, 10), Vector2i(10, 10)), "não alcançou o que está na parede")
+	map.blocked.erase(Vector2i(10, 11))
+	check(map.in_reach(Vector2i(9, 10), Vector2i(11, 10)), "a porta ao lado não valeu")

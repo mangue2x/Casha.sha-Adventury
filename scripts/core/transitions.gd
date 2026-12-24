@@ -21,7 +21,8 @@ extends Node
 ## O progresso é a parte das tarefas já concluída. Nada aqui espera por tempo.
 
 const SCREEN := "res://scenes/menus/LoadingScreen.tscn"
-const FADE := 0.2
+const FADE_OUT := 0.15  # escurece
+const FADE_IN := 0.2    # clareia
 ## Uma tarefa ou um arquivo parado por mais que isto encerra a troca, para
 ## ninguém ficar preso na tela.
 const STUCK_LIMIT := 30.0
@@ -295,7 +296,7 @@ func _fade(alpha: float) -> void:
 	if _tween != null:
 		_tween.kill()
 	_tween = create_tween()
-	_tween.tween_property(_black, "modulate:a", alpha, FADE)
+	_tween.tween_property(_black, "modulate:a", alpha, FADE_OUT if alpha > 0.5 else FADE_IN)
 	await _tween.finished
 
 

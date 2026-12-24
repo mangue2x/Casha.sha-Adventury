@@ -12,6 +12,11 @@ const MAX_DT := 0.1
 const MAX_STEP := 4.0        # maior avanço por checagem, para não atravessar paredes
 const BODY := Vector2(5, 3)  # metade da caixa de colisão, nos pés
 const TALK_RANGE := 30.0
+## Meia largura e meia altura do que não se atravessa, em volta do ponto dos pés de
+## quem anda. Só vale para jogadores.
+const PORTAL_BASE := Vector2(21, 7)
+const SOLID_FEATURES := {"bau": Vector2(12, 7), "bau_trancado": Vector2(12, 7), "fonte": Vector2(15, 8),
+	"moto": Vector2(15, 7)}
 const DOOR_RANGE := 20.0
 const NOWHERE := Vector2i(-1, -1)
 const SAFE_CHECKPOINT := "vila"
@@ -38,11 +43,14 @@ var rooms_before := 0
 ## Resumo da expedição que o grupo acabou de abandonar pelo menu (ver trip()).
 ## Vale até a próxima mudança de mapa.
 var interrupted: Dictionary = {}
+const UNSTICK_WAIT := 10.0  # segundos entre dois pedidos de "Estou preso"
 var _loading: Dictionary = {}  # host: quem ainda carrega a área atual
 var _held := false             # cliente: o anfitrião ainda espera alguém
 var _waited := 0.0
 ## Dificuldade em curso, combinação em grupo e recordes.
 var difficulty := DifficultyManager.new(self)
+## Escolha do caminho na escada.
+var paths := PathChoice.new(self)
 
 
 func _init() -> void:
@@ -57,7 +65,9 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("world.input", _on_input)
 	GameSession.register_handler("world.dodge", _on_dodge)
+	GameSession.register_handler("world.unstick", _on_unstick)
 	GameSession.register_handler("world.travel", _on_travel)
+	GameSession.register_handler("world.path", _on_path)
 	GameSession.register_handler("world.expedition", _on_expedition)
 	GameSession.register_handler("world.access", _on_access)
 	GameSession.register_handler("world.ready", _on_ready_answer)
@@ -66,6 +76,9 @@ func setup() -> void:
 	GameSession.register_handler("world.exit", _on_exit)
 	GameSession.register_handler("world.trophy", func(intent: Dictionary) -> Dictionary:
 		var err := Trophies.wear(intent.player_id, intent.payload.get("id"), intent.payload.get("kind"), intent.payload.get("on"))
+		return Intent.ok() if err == "" else Intent.fail(err))
+	GameSession.register_handler("world.insignia", func(intent: Dictionary) -> Dictionary:
+		var err := Insignias.wear(intent.player_id, intent.payload.get("id"))
 		return Intent.ok() if err == "" else Intent.fail(err))
 
 
@@ -91,7 +104,7 @@ func travel_to(area: String, mode := "", by_ruins := false) -> void:
 	var region := map.region_id
 	var from_dungeon := map.area == "masmorra"
 	map_seed = randi() if area == "masmorra" else _seed
-	map = _generate(region, area, map_seed)
+	map = _generate(region, area, map_seed, _party())
 	explored = _known_of(region, area)
 	_begin_trip()
 	if area == "arredores" and (from_dungeon or by_ruins):
@@ -132,14 +145,25 @@ func open_expedition(id: String, mode: String) -> void:
 		start_expedition(id, randi(), mode)
 
 
-func _open_floor(id: String, number: int) -> void:
+func _open_floor(id: String, number: int, path := "") -> void:
 	store_locations()
 	if number > 1:
 		rooms_before = trip().get("rooms", 0)
 	map_seed = floor_seed(expedition_seed, number)
-	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed)
+	map = DungeonMap.generate_floor(map.region_id, id, number, map_seed, _party(), path)
 	explored = 0  # cada andar começa por explorar
 	_arrive()
+
+
+## Desce a escada pelo caminho que o grupo escolheu. Só o host chama.
+func descend(path: String) -> void:
+	var dungeon := map as DungeonMap
+	_open_floor(dungeon.expedition, dungeon.floor_number + 1, path)
+
+
+## Tamanho do grupo para as salas. Sem dificuldade, a masmorra é sempre a do solo.
+func _party() -> int:
+	return DungeonScaling.size_of(_actors.size()) if difficulty.current.id != "" else 1
 
 
 func _begin_trip() -> void:
@@ -157,7 +181,7 @@ func trip() -> Dictionary:
 	var def := dungeon.definition()
 	return {"name": def.get("name", "Ruínas de " + str(DataRegistry.get_def("regions", map.region_id).get("name", map.region_id))),
 		"floor": dungeon.floor_number, "floors": int(def.get("floors", 1)), "time": trip_time,
-		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe"), "difficulty": difficulty.current.id}
+		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe") or Training.is_field(map), "training": Training.is_field(map), "difficulty": difficulty.current.id}
 
 
 static func floor_seed(from_seed: int, number: int) -> int:
@@ -165,6 +189,7 @@ static func floor_seed(from_seed: int, number: int) -> int:
 
 
 func _arrive() -> void:
+	_training().end()  # quem vinha do treino recebe a ficha de volta
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
@@ -217,10 +242,10 @@ func _free_point_near(cell: Vector2i) -> Vector2:
 	return VillageMap.center_of(cell)
 
 
-static func _generate(region: String, area: String, from_seed: int) -> VillageMap:
+static func _generate(region: String, area: String, from_seed: int, players := 1) -> VillageMap:
 	match area:
 		"masmorra":
-			return DungeonMap.generate(region, from_seed)
+			return DungeonMap.generate(region, from_seed, players)
 		"arredores":
 			return IslandMap.generate_trail(region, from_seed) if IslandMap.exists(region) else WildMap.generate(region, from_seed)
 	if IslandMap.exists(region):
@@ -243,7 +268,7 @@ func add_actor(player_id: String) -> void:
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
-		"frozen": false, "boost": 1.0, "body": BODY,
+		"frozen": false, "crawl": 0.0, "carried": false, "boost": 1.0, "body": BODY,
 		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
 
@@ -251,18 +276,21 @@ func add_actor(player_id: String) -> void:
 ## Tira um jogador do mundo sem mexer nos outros.
 func remove_actor(player_id: String) -> void:
 	store_locations()
+	_training().release(player_id)
 	_actors.erase(player_id)
 	_loading.erase(player_id)
 
 
 func leave() -> void:
 	store_locations()
+	_training().end()
 	_actors.clear()
 	_loading.clear()
 	map = null
 	interrupted = {}
 	difficulty.choose("")
 	difficulty.proposal = {}
+	paths.ballot = {}
 
 
 ## Estado do jogador no mundo. A interface só lê.
@@ -278,10 +306,11 @@ func is_dodging(player_id: String) -> bool:
 	return actor(player_id).get("dodge_left", 0.0) > 0.0
 
 
-## Um jogador caído não anda nem esquiva. Só o host chama.
-func set_frozen(player_id: String, frozen: bool) -> void:
+## Um jogador caído não corre nem esquiva; só rasteja a `crawl` do passo normal.
+## `carried` é o espectador, que acompanha o grupo. Só o host chama.
+func set_frozen(player_id: String, frozen: bool, crawl := 0.0, carried := false) -> void:
 	if _actors.has(player_id):
-		_actors[player_id].frozen = frozen
+		_actors[player_id].merge({"frozen": frozen, "crawl": crawl, "carried": carried}, true)
 
 
 ## Metade da caixa de colisão de uma forma maior; zero volta ao normal. Sem
@@ -331,6 +360,8 @@ func tick(delta: float) -> void:
 	for a: Dictionary in _actors.values():
 		a.dodge_cooldown = maxf(0.0, a.dodge_cooldown - dt)
 		if a.frozen:
+			a.dodge_left = 0.0
+			_move(a, a.dir * WALK_SPEED * a.speed_factor * a.crawl * dt)
 			continue
 		var walk := dt
 		if a.dodge_left > 0.0:
@@ -343,6 +374,7 @@ func tick(delta: float) -> void:
 			_move(a, a.dir * speed * a.speed_factor * a.boost * walk)
 	_explore()
 	difficulty.tick(dt)
+	paths.tick(dt)
 
 
 # --- Descobertas
@@ -419,7 +451,9 @@ func store_discoveries(regions: Dictionary) -> void:
 func is_near_npc(player_id: String, npc_id: String) -> bool:
 	if map == null:
 		return false
-	return _is_near(player_id, map.npcs[npc_id]) if map.npcs.has(npc_id) else ModuleRegistry.get_module("scenery").beside(player_id, npc_id)
+	if map.npcs.has(npc_id):
+		return _is_near(player_id, map.npcs[npc_id]) and map.in_reach(VillageMap.cell_of(_actors[player_id].position), map.npcs[npc_id])
+	return ModuleRegistry.get_module("scenery").beside(player_id, npc_id)
 
 
 ## Porta de estabelecimento mais próxima do jogador, ou "".
@@ -456,9 +490,13 @@ func near_feature_cell(player_id: String) -> Vector2i:
 	if map == null or not _actors.has(player_id):
 		return best
 	var best_distance := INF
+	var lost: bool = _actors.keys().any(func(other: String) -> bool: return other != player_id and _actors[other].frozen)
 	for cell: Vector2i in map.features:
+		if map.features[cell].kind == "altar" and not lost:
+			continue  # só serve para trazer um aliado de volta
 		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
-		if distance > TALK_RANGE or not is_available(map.features[cell], player_id):
+		if distance > TALK_RANGE or not is_available(map.features[cell], player_id) \
+				or not map.in_reach(VillageMap.cell_of(_actors[player_id].position), cell):
 			continue
 		if map.features[cell].has("instance"):
 			distance += TALK_RANGE  # a arma que a pessoa largou não passa na frente do resto
@@ -466,6 +504,10 @@ func near_feature_cell(player_id: String) -> Vector2i:
 			best = cell
 			best_distance = distance
 	return best
+
+
+func _training() -> Training:
+	return ModuleRegistry.get_module("combat").training
 
 
 ## O que cai no chão é de cada um: `taken` guarda quem já pegou a sua parte, e
@@ -568,6 +610,46 @@ func _on_dodge(intent: Dictionary) -> Dictionary:
 	return Intent.ok()
 
 
+## "Estou preso". Na vila, volta para a entrada. Fora dela, vai só até o chão livre
+## mais próximo, sem sair de uma sala trancada: não serve para fugir nem cortar caminho.
+func _on_unstick(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	var a: Dictionary = _actors[intent.player_id]
+	if a.frozen:
+		return Intent.fail("down")
+	var now := Time.get_ticks_msec()
+	if now < int(a.get("unstick_at", 0)):
+		return Intent.fail("cooldown")
+	var spot := _free_point_near(map.spawn) if map.area == SAFE_CHECKPOINT else _way_out(a.position)
+	if not spot.is_finite():
+		return Intent.fail("no_room")
+	a.unstick_at = now + int(UNSTICK_WAIT * 1000.0)
+	a.position = spot
+	a.dir = Vector2.ZERO
+	a.dodge_left = 0.0
+	return Intent.ok()
+
+
+func _way_out(from: Vector2) -> Vector2:
+	var start: Vector2i = map.spawn
+	var inside := Rect2i()
+	var dungeon := map as DungeonMap
+	if dungeon != null:
+		for room in dungeon.rooms:
+			if room.closed and room.rect.has_point(VillageMap.cell_of(from)):
+				inside = room.rect
+				start = VillageMap.cell_of(_free_point_near(inside.get_center()))
+	var best := Vector2.INF
+	for cell: Vector2i in map.reachable_from(start):
+		var point := VillageMap.center_of(cell)
+		var far := from.distance_to(point)
+		if far >= VillageMap.TILE * 0.75 and far < from.distance_to(best) \
+				and (not inside.has_area() or inside.has_point(cell)) and _fits(point):
+			best = point
+	return best
+
+
 func _on_travel(intent: Dictionary) -> Dictionary:
 	if not _actors.has(intent.player_id):
 		return Intent.fail("not_in_world")
@@ -580,12 +662,28 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 		return Intent.fail("no_difficulty")  # a entrada pede uma dificuldade: world.expedition
 	if to == "descer":
 		# Quem caiu precisa ser levantado antes: ninguém desce carregado.
-		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen):
+		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen and not a.carried):
 			return Intent.fail("ally_down")
-		_open_floor((map as DungeonMap).expedition, (map as DungeonMap).floor_number + 1)
+		var path: Variant = intent.payload.get("path", "")
+		if not PathChoice.is_valid(path):
+			return Intent.fail("bad_path")
+		paths.vote(intent.player_id, path)
 	else:
 		travel_to(EXIT_AREAS.get(to, to))
 	return Intent.ok({"area": map.area})
+
+
+## Voto de quem não está na escada. Só vale com a votação aberta.
+func _on_path(intent: Dictionary) -> Dictionary:
+	if not _actors.has(intent.player_id):
+		return Intent.fail("not_in_world")
+	if not paths.voting() or intent.payload.get("id") is not int or intent.payload.id != paths.ballot.id:
+		return Intent.fail("no_vote")
+	var path: Variant = intent.payload.get("path")
+	if not PathChoice.is_valid(path):
+		return Intent.fail("bad_path")
+	paths.vote(intent.player_id, path)
+	return Intent.ok()
 
 
 ## Expedições da entrada desta região. As sem o campo region são da Vila Inicial.
@@ -693,10 +791,11 @@ func net_area() -> Dictionary:
 		for room in dungeon.rooms:
 			rooms.append([room.closed, room.cleared, room.found])
 	return {"expedition": dungeon.expedition if dungeon != null else "", "floor": dungeon.floor_number if dungeon != null else 0,
+		"path": dungeon.path if dungeon != null else "",
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"crates": dungeon.crates.duplicate() if dungeon != null else {},
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
-		"rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
+		"party": dungeon.party if dungeon != null else 1, "rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
 
 
 ## Retorna true quando o mapa mudou.
@@ -706,6 +805,7 @@ func apply_area(data: Dictionary) -> bool:
 		interrupted = {}
 		difficulty.choose("")
 		difficulty.proposal = {}
+		paths.ballot = {}
 		_actors.clear()
 		_loading.clear()
 		_held = false
@@ -713,8 +813,8 @@ func apply_area(data: Dictionary) -> bool:
 	var fresh: bool = map == null or map.region_id != data.region or map.area != data.area or map_seed != data.seed
 	if fresh:
 		map_seed = data.seed
-		map = _generate(data.region, data.area, map_seed) if data.expedition == "" \
-			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed)
+		map = _generate(data.region, data.area, map_seed, data.party) if data.expedition == "" \
+			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed, data.party, data.path)
 		_actors.clear()
 		_held = true  # até o anfitrião dizer que todos chegaram
 	map.features = data.features
@@ -743,7 +843,7 @@ func net_state() -> Dictionary:
 	var out := {}
 	for pid: String in _actors:
 		var a: Dictionary = _actors[pid]
-		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown]
+		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown, a.frozen]
 	return out
 
 
@@ -756,7 +856,7 @@ func net_apply(state: Dictionary) -> void:
 		if not _actors.has(pid):
 			_actors[pid] = {"position": s[0], "frozen": false}
 		_actors[pid].merge({"net_position": s[0], "dir": s[1], "run": s[2], "facing": s[3],
-			"dodge_left": s[4], "dodge_cooldown": s[5]}, true)
+			"dodge_left": s[4], "dodge_cooldown": s[5], "frozen": s[6]}, true)
 
 
 func net_hold(value: bool) -> void:
@@ -781,19 +881,43 @@ func shove(player_id: String, motion: Vector2) -> void:
 
 
 func _move(a: Dictionary, motion: Vector2) -> void:
-	a.position = slide(a.position, motion, a.body)
+	a.position = slide(a.position, motion, a.body, obstacles())
+
+
+## Portais, baús, fontes e outros objetos que se usa pelo botão, de fora. O portão da
+## vila e os arcos das ilhas já são tratados pelas células do mapa.
+func obstacles() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if map == null:
+		return out
+	if map is not IslandMap:
+		for id: String in map.exits:
+			if id != "arredores" or map.area != "vila":
+				out.append(Rect2(VillageMap.center_of(map.exits[id]) - PORTAL_BASE - Vector2(0, 3), PORTAL_BASE * 2.0))
+	for cell: Vector2i in map.features:
+		var half: Vector2 = SOLID_FEATURES.get(map.features[cell].kind, Vector2.ZERO)
+		if half != Vector2.ZERO:
+			out.append(Rect2(VillageMap.center_of(cell) - half, half * 2.0))
+	return out
+
+
+## Só segura quem chega mais perto do meio: quem nasceu ou foi salvo encostado num
+## objeto sempre consegue sair.
+static func _runs_into(solids: Array[Rect2], from: Vector2, to: Vector2) -> bool:
+	return solids.any(func(r: Rect2) -> bool:
+		return r.has_point(to) and to.distance_squared_to(r.get_center()) < from.distance_squared_to(r.get_center()))
 
 
 ## Anda um eixo por vez, para deslizar ao longo das paredes. Retorna onde parou.
-func slide(from: Vector2, motion: Vector2, body := BODY) -> Vector2:
+func slide(from: Vector2, motion: Vector2, body := BODY, solids: Array[Rect2] = []) -> Vector2:
 	var steps := maxi(1, ceili(motion.length() / MAX_STEP))
 	var part := motion / steps
 	for i in steps:
 		var x := from + Vector2(part.x, 0)
-		if _fits(x, body):
+		if _fits(x, body) and not _runs_into(solids, from, x):
 			from = x
 		var y := from + Vector2(0, part.y)
-		if _fits(y, body):
+		if _fits(y, body) and not _runs_into(solids, from, y):
 			from = y
 	return from
 

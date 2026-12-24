@@ -6,55 +6,68 @@
   "entries": [
     {
       "id": "fogo",
-      "name": "Fogo"
+      "name": "Fogo",
+      "color": "#ff5a45"
     },
     {
       "id": "gelo",
-      "name": "Gelo"
+      "name": "Gelo",
+      "color": "#73e4ff"
     },
     {
       "id": "natureza",
-      "name": "Natureza"
+      "name": "Natureza",
+      "color": "#6fcf5a"
     },
     {
       "id": "sombra",
-      "name": "Sombra"
+      "name": "Sombra",
+      "color": "#a66bff"
     },
     {
       "id": "eletricidade",
-      "name": "Eletricidade"
+      "name": "Eletricidade",
+      "color": "#ffe14a"
     },
     {
       "id": "agua",
-      "name": "Água"
+      "name": "Água",
+      "color": "#4a9bff"
     },
     {
       "id": "terra",
-      "name": "Terra"
+      "name": "Terra",
+      "color": "#c98f4e"
     },
     {
       "id": "luz",
-      "name": "Luz"
+      "name": "Luz",
+      "color": "#ffcb54"
     },
     {
       "id": "caos",
-      "name": "Caos"
+      "name": "Caos",
+      "color": "#ff6fae"
     },
     {
       "id": "vento",
-      "name": "Vento"
+      "name": "Vento",
+      "color": "#bff5e0"
     },
     {
       "id": "som",
-      "name": "Som"
+      "name": "Som",
+      "color": "#f2a0ff"
     },
     {
       "id": "metal",
-      "name": "Metal"
+      "name": "Metal",
+      "color": "#aebed5"
     },
     {
       "id": "luz_primordial",
-      "name": "Luz primordial"
+      "name": "Luz primordial",
+      "color": "#fff3a8"
     }
   ]
 }

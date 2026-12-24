@@ -231,12 +231,14 @@ func tick(dt: float) -> void:
 			continue
 		if h.delay > 0.0:
 			h.delay -= dt
+			if h.has("follow") and h.delay > h.stop and _module._players.has(h.follow) and not _module.player(h.follow).down:
+				h.pos = _world().actor(h.follow).get("position", h.pos)
 			if h.delay <= 0.0:
 				_module.events.append({"type": "slam", "pos": h.pos, "radius": h.radius, "element": h.element})
 				for pid: String in _module._players:
 					if _can_hit(pid) and _module.touches(pid, h.pos, h.radius - 4.0):
 						h.struck[pid] = true
-						if h.kind == "raiz" and not _world().is_dodging(pid):
+						if h.kind in ["raiz", "fio"] and not _world().is_dodging(pid):
 							_module.player(pid).snare = SNARE_TIME
 						_hurt(pid, h.level, h.damage, h.element)
 			alive.append(h)

@@ -27,8 +27,9 @@ var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
 var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
-var _sounds := CombatSounds.new()
+var sounds := CombatSounds.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
+var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
 
 ## Pausa do golpe na tela, em segundos, por peso. A simulação nunca para.
@@ -43,7 +44,7 @@ const DAMAGE_COLORS := {"fogo": Color("ff9a3c"), "gelo": Color("7fe8ff"), "luz":
 
 
 func _ready() -> void:
-	add_child(_sounds)
+	add_child(sounds)
 
 
 func refresh(delta: float) -> void:
@@ -57,7 +58,7 @@ func refresh(delta: float) -> void:
 	queue_redraw()
 	ground.queue_redraw()
 	for fact: Dictionary in _combat.events:
-		_sounds.hear(fact)
+		sounds.hear(fact)
 		_show_fact(fact)
 
 
@@ -72,13 +73,16 @@ func _draw_ground() -> void:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e):
+		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e) or e.get("mood", "") == "some":
 			continue
 		EnemyArt.aura(ground, e, _time)
 		if not e.elite.is_empty():
 			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h, _time)
+	var wave: Dictionary = _combat.waves.view
+	for i in wave.get("spots", []).size():
+		SpawnArt.draw(ground, wave.spots[i], wave.warns[i], (_world.map as DungeonMap).expedition, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if EnemyProfiles.is_hidden(e):
 			EnemyArt.disguise(ground, e, _time)
@@ -109,7 +113,10 @@ func _draw() -> void:
 		if p.get("power", "") != "":
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 	for t: Dictionary in _combat.specs.turrets:
-		PowerArt.turret(self, t.kind, t.pos, _time)
+		if t.kind == "conjurador":
+			PathArt.spirit(self, t.pos, _time)
+		else:
+			PowerArt.turret(self, t.kind, t.pos, _time)
 	for z: Dictionary in _combat.skills.zones:
 		WeaponArt.draw_zone(self, z, _time)
 	for a: Dictionary in _combat.tricks.allies:
@@ -162,7 +169,7 @@ func _draw_charges() -> void:
 		for goal: float in goals:
 			var mark := Vector2.from_angle(TAU * goal / float(goals[-1]) - PI / 2.0)
 			draw_line(at + mark * 12.0, at + mark * 18.0, Color.WHITE, 1.0)
-		if WeaponMoves.in_flash(_combat.weapon(pid), held, pid):  # a hora de soltar
+		if WeaponMoves.in_flash(_combat.weapon(pid), held, pid) and WeaponMoves.sees_moment(pid):  # a hora de soltar
 			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.RED, 6.0)
 			draw_arc(at, 15.0, 0.0, TAU, 28, BlackFlash.BLACK, 3.0)
 			BlackFlash.cling(self, at, _time)
@@ -245,6 +252,11 @@ func _draw_enemy(e: Dictionary) -> void:
 	var body: Node2D = _nodes[e.id]
 	var state: int = e.state
 	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0 and not EnemyProfiles.is_hidden(e)
+	if _cut.has(e.id):
+		if state == _combat.State.DEFEATED:
+			body.visible = false  # quem aparece é a animação do golpe final
+			return
+		_cut.erase(e.id)
 	var struck: float = _time - _struck.get(e.id, -1.0)
 	if _time < _stopped.get(e.id, 0.0):
 		if Settings.value("flashes"):
@@ -273,6 +285,10 @@ func _draw_enemy(e: Dictionary) -> void:
 	(bar.get_child(0) as ColorRect).size.x = (bar.size.x - 2.0) * e.hp / e.max_hp
 	if e.fades > 0.0 and state != _combat.State.DEFEATED:
 		body.modulate.a = 0.55 + 0.1 * sin(_time * 9.0)  # cópia de um Duplicador
+	if e.get("mood", "") == "some":
+		body.visible = false  # só a fumaça de EnemyArt.mood mostra onde está
+	elif e.get("mood", "") == "filhote":
+		body.scale *= 0.65
 	if not e.elite.is_empty():
 		EliteArt.dress(body, bar, e, _time)
 		bar.visible = e.hp > 0
@@ -288,6 +304,8 @@ func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 	var attacking: bool = e.state == _combat.State.ATTACK
 	var still: bool = e.state in [_combat.State.IDLE, _combat.State.STUNNED, _combat.State.RECOVERY]
 	var frame := 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+	if e.def.behavior == Training.DUMMY and float(e.def.speed) <= 0.0:
+		frame = 1 if _time - _struck.get(e.id, -1.0) < 0.2 else 0  # o de pé verga com o golpe
 	if e.def.get("guardian", false):
 		GuardianArt.pose(body, e, _combat.State, _time, frame)
 	else:
@@ -356,6 +374,11 @@ static func effect_texture(element: String) -> Texture2D:
 
 func _show_fact(fact: Dictionary) -> void:
 	match fact.type:
+		"practice":
+			if fact.good:
+				_black_flash(fact)
+			else:
+				_bits(fact.pos + Vector2(0, -8), Color("e8c46a"), 6, 18.0)
 		"hit":
 			if not fact.get("burn", false):  # a brasa já mostra a queimadura do domínio
 				_struck[fact.get("id", "")] = _time
@@ -389,6 +412,11 @@ func _show_fact(fact: Dictionary) -> void:
 		"drink":
 			_effect(effect_texture(fact.element), fact.pos)
 			_ring(fact.pos, fact.radius)
+		"path":
+			if fact.shape == "final":
+				_text(str(ClassPaths.def(fact.path).final.name) + "!", fact.pos + Vector2(0, -28), PathArt.tint(fact.path))
+			if Settings.value("particles") and get_child_count() <= MAX_LOOSE:
+				PathArt.show_on(self, fact)
 		"slam":
 			_ring(fact.pos, fact.radius)
 			_effect(effect_texture(fact.element), fact.pos)
@@ -404,7 +432,7 @@ func _show_fact(fact: Dictionary) -> void:
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
 			_text("+%d %s" % [fact.amount, _alchemy.item_def(fact.item).get("name", fact.item)],
-				fact.pos + Vector2(0, -10), Color("9ce6d1"))
+				fact.pos + Vector2(0, -10), CoinPurse.GOLD if fact.item == "moedas" else Color("9ce6d1"))
 		"block":
 			_text("Bloqueou!", fact.pos, Color("6fb7ee"))
 		"guard":
@@ -429,9 +457,15 @@ func _show_fact(fact: Dictionary) -> void:
 			_text("Esquivou!", fact.pos, Color("9ce6d1"))
 		"alert":
 			_text("!", fact.pos, Color("ffcb54"))
+		"finish":
+			if _nodes.has(fact.id):
+				_cut[fact.id] = true
+				_nodes[fact.id].visible = false
+				FlashFinish.show_on(self, _nodes[fact.id], fact, fact.boss and fact.player == GameSession.local_player_id)
 		"defeat":
 			_effect(load(EFFECTS % "fumaca"), fact.pos)
-			if fact.get("foe", "") == "guardiao":
+			var finished: bool = _combat.events.any(func(f: Dictionary) -> bool: return f.type == "finish" and f.pos == fact.pos)
+			if fact.get("foe", "") == "guardiao" and not finished:
 				GuardianArt.fall(self, fact.pos)
 		"level":
 			_effect(load(EFFECTS % "brilho_item"), fact.pos)
@@ -471,7 +505,9 @@ func _impact(fact: Dictionary) -> void:
 ## Raios pretos e vermelhos no ponto do impacto.
 func _black_flash(fact: Dictionary) -> void:
 	var at: Vector2 = fact.pos + Vector2(0, -8)
-	var label := _text("FLASH NEGRO!", fact.pos + Vector2(0, -26), BlackFlash.RED, 16)
+	var last: bool = fact.get("finish", false)
+	var label := _text("GOLPE FINAL!" if last else "TAPA DA MULESTA!", fact.pos + Vector2(0, -26), Color.WHITE if last else BlackFlash.RED, 16)
+	label.z_index = 7  # por cima do fundo escuro do golpe final
 	label.add_theme_color_override("font_outline_color", BlackFlash.BLACK)
 	label.add_theme_constant_override("outline_size", 4)
 	label.position.x = fact.pos.x - label.get_minimum_size().x / 2.0

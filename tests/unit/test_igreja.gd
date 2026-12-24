@@ -201,7 +201,7 @@ func _tap(panel: RoomPanel, item: Dictionary) -> void:
 	tap.pressed = true
 	tap.position = panel._page.position + RoomPanel.CORNER + Vector2(item.at[0], item.at[1] - 6) * RoomPanel.ZOOM
 	var from := panel.place_id
-	panel._gui_input(tap)
+	panel._tap(tap)
 	for i in 300:
 		panel._process(0.05)
 		if panel.place_id != from or panel._goal == Vector2.INF:

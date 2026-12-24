@@ -11,6 +11,7 @@ o ritmo dos pontos e os custos, em `data/balance.json` (`evolucao`).
 - Personagens de versões anteriores recebem os pontos dos níveis que já têm.
 - Evoluir vale em qualquer lugar. Redistribuir devolve tudo, sem custo, e só
   funciona no salão ou na Vila Inicial.
+- Os mesmos pontos compram o caminho da classe ([CAMINHOS.md](CAMINHOS.md)).
 - Com 10 pontos e 12 aprimoramentos de 5 níveis, ninguém completa tudo.
 
 ## 2. Raciais

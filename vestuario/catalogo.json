@@ -1,0 +1,2873 @@
+[
+ {
+  "cat": "Pele",
+  "name": "Tom 1",
+  "c": "e99c64",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_000"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 2",
+  "c": "ffdbad",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_001"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 3",
+  "c": "f5bc8c",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_002"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 4",
+  "c": "ca8055",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_003"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 5",
+  "c": "a65a3c",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_004"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 6",
+  "c": "86462d",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_005"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 7",
+  "c": "623729",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_006"
+ },
+ {
+  "cat": "Pele",
+  "name": "Tom 8",
+  "c": "472b27",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_007"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Sport",
+  "c": "df2146",
+  "b": "1b1424",
+  "m": 1,
+  "tag": "Times",
+  "id": "look_008"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Sport • reserva",
+  "c": "1b1424",
+  "b": "df2146",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_009"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Santa Cruz",
+  "c": "fff5df",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "Times",
+  "id": "look_010"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Santa Cruz • reserva",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_011"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Flamengo",
+  "c": "1b1424",
+  "b": "df2146",
+  "m": 1,
+  "tag": "Times",
+  "id": "look_012"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Flamengo • reserva",
+  "c": "df2146",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_013"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Corinthians",
+  "c": "fff5df",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_014"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Corinthians • reserva",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_015"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Náutico",
+  "c": "fff5df",
+  "b": "df2146",
+  "m": 1,
+  "tag": "Times",
+  "id": "look_016"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Náutico • reserva",
+  "c": "df2146",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_017"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Chelsea",
+  "c": "2454c4",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_018"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Chelsea • reserva",
+  "c": "fff5df",
+  "b": "2454c4",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_019"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Brasil",
+  "c": "ffda34",
+  "b": "178f56",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_020"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Brasil • reserva",
+  "c": "178f56",
+  "b": "ffda34",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_021"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Vasco",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "Times",
+  "id": "look_022"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Vasco • reserva",
+  "c": "fff5df",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_023"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Palmeiras",
+  "c": "087653",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_024"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Palmeiras • reserva",
+  "c": "fff5df",
+  "b": "087653",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_025"
+ },
+ {
+  "cat": "Camisa",
+  "name": "São Paulo",
+  "c": "fff5df",
+  "b": "df2146",
+  "m": 2,
+  "tag": "Times",
+  "id": "look_026"
+ },
+ {
+  "cat": "Camisa",
+  "name": "São Paulo • reserva",
+  "c": "df2146",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_027"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Fluminense",
+  "c": "7b163e",
+  "b": "16815e",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_028"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Fluminense • reserva",
+  "c": "16815e",
+  "b": "7b163e",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_029"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Grêmio",
+  "c": "44a1de",
+  "b": "1b1424",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_030"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Grêmio • reserva",
+  "c": "1b1424",
+  "b": "44a1de",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_031"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Santos",
+  "c": "fff5df",
+  "b": "1b1424",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_032"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Santos • reserva",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_033"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Argentina",
+  "c": "77c8f4",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_034"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Argentina • reserva",
+  "c": "fff5df",
+  "b": "77c8f4",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_035"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Portugal",
+  "c": "b81939",
+  "b": "159561",
+  "m": 4,
+  "tag": "Times",
+  "id": "look_036"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Portugal • reserva",
+  "c": "159561",
+  "b": "b81939",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_037"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Barcelona",
+  "c": "253ca0",
+  "b": "b92550",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_038"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Barcelona • reserva",
+  "c": "b92550",
+  "b": "253ca0",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_039"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Real Madrid",
+  "c": "fff5df",
+  "b": "eab442",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_040"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Real Madrid • reserva",
+  "c": "eab442",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_041"
+ },
+ {
+  "cat": "Camisa",
+  "name": "PSG",
+  "c": "172752",
+  "b": "df2146",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_042"
+ },
+ {
+  "cat": "Camisa",
+  "name": "PSG • reserva",
+  "c": "df2146",
+  "b": "172752",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_043"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Milan",
+  "c": "df2146",
+  "b": "1b1424",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_044"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Milan • reserva",
+  "c": "1b1424",
+  "b": "df2146",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_045"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Inter",
+  "c": "2458cc",
+  "b": "1b1424",
+  "m": 5,
+  "tag": "Times",
+  "id": "look_046"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Inter • reserva",
+  "c": "1b1424",
+  "b": "2458cc",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_047"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Alemanha",
+  "c": "fff5df",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "Times",
+  "id": "look_048"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Alemanha • reserva",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_049"
+ },
+ {
+  "cat": "Camisa",
+  "name": "França",
+  "c": "29379e",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_050"
+ },
+ {
+  "cat": "Camisa",
+  "name": "França • reserva",
+  "c": "fff5df",
+  "b": "29379e",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_051"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Japão",
+  "c": "2450a1",
+  "b": "df2146",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_052"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Japão • reserva",
+  "c": "df2146",
+  "b": "2450a1",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_053"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Holanda",
+  "c": "f27328",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "Times",
+  "id": "look_054"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Holanda • reserva",
+  "c": "1b1424",
+  "b": "f27328",
+  "m": 6,
+  "tag": "Times",
+  "id": "look_055"
+ },
+ {
+  "cat": "Camisa",
+  "name": "LV • monograma",
+  "c": "60412f",
+  "b": "dfb36e",
+  "m": 7,
+  "tag": "Marcas",
+  "id": "look_056"
+ },
+ {
+  "cat": "Camisa",
+  "name": "LV • gelo",
+  "c": "f5eddb",
+  "b": "897b71",
+  "m": 7,
+  "tag": "Marcas",
+  "id": "look_057"
+ },
+ {
+  "cat": "Camisa",
+  "name": "LV • noite",
+  "c": "1b1424",
+  "b": "ffc74f",
+  "m": 7,
+  "tag": "Marcas",
+  "id": "look_058"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Champions League",
+  "c": "1a2576",
+  "b": "78cfff",
+  "m": 8,
+  "tag": "Marcas",
+  "id": "look_059"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Champions • final",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 8,
+  "tag": "Marcas",
+  "id": "look_060"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Champion",
+  "c": "aa2946",
+  "b": "fff5df",
+  "m": 9,
+  "tag": "Marcas",
+  "id": "look_061"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Nike • corrida",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 10,
+  "tag": "Marcas",
+  "id": "look_062"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Nike • branca",
+  "c": "fff5df",
+  "b": "1b1424",
+  "m": 10,
+  "tag": "Marcas",
+  "id": "look_063"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Nike • volt",
+  "c": "acdf38",
+  "b": "1b1424",
+  "m": 10,
+  "tag": "Marcas",
+  "id": "look_064"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Adidas • clássico",
+  "c": "1b1424",
+  "b": "fff5df",
+  "m": 11,
+  "tag": "Marcas",
+  "id": "look_065"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Puma • treino",
+  "c": "2760bb",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "Marcas",
+  "id": "look_066"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jordan • quadra",
+  "c": "df2146",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "Marcas",
+  "id": "look_067"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_068"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_069"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_070"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_071"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_072"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_073"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_074"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Básica • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 12,
+  "tag": "Casual",
+  "id": "look_075"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_076"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_077"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_078"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_079"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_080"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_081"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_082"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Moletom • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 13,
+  "tag": "Casual",
+  "id": "look_083"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_084"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_085"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_086"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_087"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_088"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_089"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_090"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Jaqueta • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 14,
+  "tag": "Casual",
+  "id": "look_091"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_092"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_093"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_094"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_095"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_096"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_097"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_098"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Social • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 15,
+  "tag": "Casual",
+  "id": "look_099"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_100"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_101"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_102"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_103"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_104"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_105"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_106"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Regata • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 16,
+  "tag": "Casual",
+  "id": "look_107"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_108"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_109"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_110"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_111"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_112"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_113"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_114"
+ },
+ {
+  "cat": "Camisa",
+  "name": "Túnica • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 17,
+  "tag": "Casual",
+  "id": "look_115"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_116"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 1,
+  "tag": "",
+  "id": "look_117"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_118"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_119"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_120"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_121"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_122"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Jeans • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_123"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_124"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "",
+  "id": "look_125"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_126"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_127"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_128"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_129"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_130"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Bermuda • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_131"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_132"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "",
+  "id": "look_133"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_134"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_135"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_136"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_137"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_138"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Cargo • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_139"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_140"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 4,
+  "tag": "",
+  "id": "look_141"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_142"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_143"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_144"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_145"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_146"
+ },
+ {
+  "cat": "Pernas",
+  "name": "Saia • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_147"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_148"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 1,
+  "tag": "",
+  "id": "look_149"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_150"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_151"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_152"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_153"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_154"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Tênis • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_155"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_156"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "",
+  "id": "look_157"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_158"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_159"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_160"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_161"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_162"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Bota • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_163"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_164"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "",
+  "id": "look_165"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_166"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_167"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_168"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_169"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_170"
+ },
+ {
+  "cat": "Calçados",
+  "name": "Chinelo • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_171"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Nenhum",
+  "c": "27253a",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_172"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_173"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 1,
+  "tag": "",
+  "id": "look_174"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_175"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_176"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_177"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_178"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_179"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Boné • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_180"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_181"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "",
+  "id": "look_182"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_183"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_184"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_185"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_186"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_187"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Gorro • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_188"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_189"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "",
+  "id": "look_190"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_191"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_192"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_193"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_194"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_195"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Aba larga • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_196"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_197"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 4,
+  "tag": "",
+  "id": "look_198"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_199"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_200"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_201"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_202"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_203"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Coroa • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_204"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_205"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 5,
+  "tag": "",
+  "id": "look_206"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_207"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_208"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • verde",
+  "c": "409274",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_209"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • violeta",
+  "c": "834ab4",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_210"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • laranja",
+  "c": "e98347",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_211"
+ },
+ {
+  "cat": "Chapéu",
+  "name": "Capuz • cinza",
+  "c": "63758b",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_212"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Nenhum",
+  "c": "27253a",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_213"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Escuros • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_214"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Escuros • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 1,
+  "tag": "",
+  "id": "look_215"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Escuros • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_216"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Escuros • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_217"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Grau • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_218"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Grau • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "",
+  "id": "look_219"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Grau • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_220"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Grau • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_221"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Esportivos • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_222"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Esportivos • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "",
+  "id": "look_223"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Esportivos • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_224"
+ },
+ {
+  "cat": "Óculos",
+  "name": "Esportivos • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_225"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Nenhum",
+  "c": "27253a",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_226"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Corrente • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_227"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Corrente • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 1,
+  "tag": "",
+  "id": "look_228"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Corrente • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_229"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Corrente • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_230"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Bolsa • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_231"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Bolsa • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 2,
+  "tag": "",
+  "id": "look_232"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Bolsa • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_233"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Bolsa • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_234"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Cachecol • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_235"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Cachecol • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 3,
+  "tag": "",
+  "id": "look_236"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Cachecol • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_237"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Cachecol • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_238"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Fone • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_239"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Fone • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 4,
+  "tag": "",
+  "id": "look_240"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Fone • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_241"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Fone • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_242"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Brinco • preto",
+  "c": "29263a",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_243"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Brinco • gelo",
+  "c": "f8eddb",
+  "b": "1b1424",
+  "m": 5,
+  "tag": "",
+  "id": "look_244"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Brinco • rubi",
+  "c": "b7314e",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_245"
+ },
+ {
+  "cat": "Acessório",
+  "name": "Brinco • azul",
+  "c": "2e5fbc",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_246"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Nenhum",
+  "c": "27253a",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_247"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Curto • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_248"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Curto • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_249"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Curto • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_250"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Curto • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_251"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Curto • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_252"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Cacheado • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_253"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Cacheado • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_254"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Cacheado • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_255"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Cacheado • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_256"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Cacheado • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_257"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Ondulado • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_258"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Ondulado • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_259"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Ondulado • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_260"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Ondulado • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_261"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Ondulado • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_262"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Degradê • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_263"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Degradê • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_264"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Degradê • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_265"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Degradê • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_266"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Degradê • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_267"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Longo • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_268"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Longo • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_269"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Longo • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_270"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Longo • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_271"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Longo • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 5,
+  "tag": "",
+  "id": "look_272"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Afro • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "",
+  "id": "look_273"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Afro • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "",
+  "id": "look_274"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Afro • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "",
+  "id": "look_275"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Afro • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "",
+  "id": "look_276"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Afro • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 6,
+  "tag": "",
+  "id": "look_277"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Moicano • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 7,
+  "tag": "",
+  "id": "look_278"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Moicano • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 7,
+  "tag": "",
+  "id": "look_279"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Moicano • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 7,
+  "tag": "",
+  "id": "look_280"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Moicano • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 7,
+  "tag": "",
+  "id": "look_281"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Moicano • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 7,
+  "tag": "",
+  "id": "look_282"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Franja • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 8,
+  "tag": "",
+  "id": "look_283"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Franja • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 8,
+  "tag": "",
+  "id": "look_284"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Franja • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 8,
+  "tag": "",
+  "id": "look_285"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Franja • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 8,
+  "tag": "",
+  "id": "look_286"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Franja • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 8,
+  "tag": "",
+  "id": "look_287"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Coque • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 9,
+  "tag": "",
+  "id": "look_288"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Coque • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 9,
+  "tag": "",
+  "id": "look_289"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Coque • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 9,
+  "tag": "",
+  "id": "look_290"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Coque • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 9,
+  "tag": "",
+  "id": "look_291"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Coque • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 9,
+  "tag": "",
+  "id": "look_292"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Tranças • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 10,
+  "tag": "",
+  "id": "look_293"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Tranças • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 10,
+  "tag": "",
+  "id": "look_294"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Tranças • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 10,
+  "tag": "",
+  "id": "look_295"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Tranças • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 10,
+  "tag": "",
+  "id": "look_296"
+ },
+ {
+  "cat": "Cabelo",
+  "name": "Tranças • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 10,
+  "tag": "",
+  "id": "look_297"
+ },
+ {
+  "cat": "Barba",
+  "name": "Nenhum",
+  "c": "27253a",
+  "b": "fff5df",
+  "m": 0,
+  "tag": "",
+  "id": "look_298"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_299"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_300"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_301"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_302"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 1,
+  "tag": "",
+  "id": "look_303"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cavanhaque • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_304"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cavanhaque • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_305"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cavanhaque • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_306"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cavanhaque • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_307"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cavanhaque • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 2,
+  "tag": "",
+  "id": "look_308"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cheia • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_309"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cheia • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_310"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cheia • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_311"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cheia • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_312"
+ },
+ {
+  "cat": "Barba",
+  "name": "Cheia • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 3,
+  "tag": "",
+  "id": "look_313"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode e cavanhaque • preto",
+  "c": "271e2a",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_314"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode e cavanhaque • castanho",
+  "c": "704031",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_315"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode e cavanhaque • loiro",
+  "c": "eab858",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_316"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode e cavanhaque • ruivo",
+  "c": "c14c34",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_317"
+ },
+ {
+  "cat": "Barba",
+  "name": "Bigode e cavanhaque • prata",
+  "c": "d9dcf1",
+  "b": "fff5df",
+  "m": 4,
+  "tag": "",
+  "id": "look_318"
+ }
+]

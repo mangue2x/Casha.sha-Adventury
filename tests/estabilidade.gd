@@ -72,9 +72,10 @@ func _lap() -> void:
 		await _settled()
 	_scene().return_to_lobby()
 	await _settled()
-	# A música da masmorra sai da memória pouco depois da volta. Se ficar presa, o
+	# A música da masmorra e os sons do lugar saem da memória pouco depois da volta. Se algum ficar preso, o
 	# tempo esgota e o teste reprova.
-	await _until(func() -> bool: return MusicManager.state == "salao" and MusicManager._voices.size() == 1)
+	await _until(func() -> bool: return MusicManager.state == "salao" and MusicManager._voices.size() == 1 \
+		and AmbientManager._voices.size() == AmbientManager.wanted.size())
 	for i in 10:
 		await get_tree().process_frame
 

@@ -29,10 +29,12 @@ func _process(delta: float) -> void:
 			_views[i].play(step)
 
 
-## Aparência com a prova por cima.
+## Aparência com a prova por cima. Provar fantasia tira a roupa casual da prévia.
 func look() -> Dictionary:
 	var identity: Dictionary = _character.sheet(_pid).identity.duplicate(true)
 	identity.appearance.merge(trial, true)
+	if not trial.is_empty():
+		identity.erase("casual")
 	return identity
 
 
@@ -87,10 +89,24 @@ func wear_stole(on: bool) -> void:
 			refresh())
 
 
+func open_casual() -> void:
+	var panel := AtelierPanel.create(Casual.worn(_character.sheet(_pid).identity))
+	panel.confirmed.connect(func(chosen: Dictionary) -> void:
+		trial = {}
+		message = "De volta à fantasia." if chosen.is_empty() else "Ficou com a sua cara.")
+	panel.closed.connect(func() -> void:
+		_page.show()
+		refresh())
+	_page.hide()
+	add_child(panel)
+
+
 func refresh() -> void:
 	super()
 	_views.clear()
-	_text("Provador", Rect2(16, 14, 400, 20), _page, 16, GOLD)
+	_text("Provador", Rect2(16, 14, 150, 20), _page, 16, GOLD)
+	_button("Fantasia", Rect2(262, 8, 122, 32), Callable(), true)
+	_button("Casual", Rect2(390, 8, 122, 32), open_casual)
 	_button("Cancelar" if not trial.is_empty() else "Fechar", Rect2(518, 8, 106, 32), close)
 	var frame := Panel.new()
 	frame.add_theme_stylebox_override("panel", load("res://assets/ui/dialogo.tres"))
@@ -127,7 +143,7 @@ func refresh() -> void:
 	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
 	var cost := total()
 	_button("Confirmar" if cost == 0 else "Comprar", Rect2(134, 298, 112, 36), confirm).disabled = trial.is_empty() or cost > coins
-	_text("Moedas: %d" % coins, Rect2(262, 304, 120, 12), _page, 8, GOLD)
+	_purse(Vector2(262, 300), false)
 	if cost > 0:
 		_text("Total: %d moedas. %s" % [cost, "Faltam %d." % (cost - coins) if cost > coins else "A peça fica sua nesta campanha."],
 			Rect2(262, 320, 360, 12), _page, 8, Color("ff8f7a") if cost > coins else GOLD)

@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.221.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.265.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -49,7 +49,10 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 ## Como se joga
 
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
-   sorteia família, terra natal, classe, talento e afinidade.
+   sorteia família, terra natal, classe, talento e afinidade. O botão **Chances** mostra a
+   porcentagem de cada família antes do sorteio, e no fim dá para guardar a ficha em imagem.
+   A família é permanente naquela campanha. Em **Configurações, Gráficos**, a animação do
+   ritual pode ser Completa, Reduzida ou Instantânea.
 2. No salão, carregue os selos na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
@@ -57,15 +60,18 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 4. No fim da trilha ficam as **Ruínas**. Escolha uma expedição, desça três andares e vença o
    chefe.
 
+Para testar armas, use um boneco de treino da vila: ele abre o **Campo de treino**, com alvos, chefes já
+vencidos e números ao vivo. Nada se gasta nem se ganha lá.
+
 ### Controles
 
 | Ação | Celular | Teclado | Controle |
 |---|---|---|---|
-| Andar | Analógico à esquerda | WASD ou setas | |
+| Andar | Analógico à esquerda | WASD ou setas | Analógico esquerdo |
 | Correr | Analógico até o fim | Shift | |
 | Atacar (segurar repete) | Atacar | J ou botão esquerdo do mouse | Botão superior esquerdo |
 | Golpe carregado (segurar e soltar) | Carga | L | Apertar o analógico direito |
-| Flash Negro (arma corpo a corpo) | Soltar a Carga com o anel preto | Soltar o L com o anel preto | Soltar com o anel preto |
+| Tapa da Mulesta (arma corpo a corpo; Vó Mulesta ensina no nível 20) | Soltar a Carga com o anel preto | Soltar o L com o anel preto | Soltar com o anel preto |
 | Esquivar | Esquiva | Espaço ou botão direito do mouse | B |
 | Usar, conversar e pegar do chão | Atacar, que vira Usar | E | A |
 | Poder de Raça | Poder | Q | X |
@@ -85,7 +91,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 No computador, cada botão da tela mostra a sua tecla, e em **Configurações > Controles** dá para trocar as teclas.
 
 Segure **J**, o botão **Atacar** ou o clique do mouse para atacar; **K** ou o botão **Magia** usa a habilidade da arma fundida. Para levantar um aliado caído, segure **Usar** perto dele por
-3 segundos. Os botões do controle seguem o padrão Xbox.
+8 segundos, ou 4 se você for da Mariapolus. Cada andar tem um altar que traz um aliado de volta. Os botões do controle seguem o padrão Xbox.
 
 ## Personagens e poderes
 
@@ -112,6 +118,8 @@ para 1 coração.
 
 - **Punhos e classes:** todo mundo começa só com os punhos, e dá para jogar a campanha inteira
   assim. Na vila você escolhe uma de nove classes de combate, com bônus nas armas do domínio.
+- **Caminhos:** o Mestre de Habilidades, no campo de treino da vila, ensina três caminhos para Lutador,
+  Espadachim e Mago, com talentos, uma técnica e um talento definitivo. Dá para experimentar antes.
 - **Armas:** 191 no projeto. Por enquanto, 50 podem ser encontradas nas duas regiões abertas, e
   as outras esperam as próximas. Cada personagem anda com duas, fora os punhos.
 - **Ferraria:** comprar, vender, fabricar, reparar e desmontar. Na **Fusão Alcoólica**, um
@@ -128,6 +136,14 @@ para 1 coração.
   prêmio. No fim sai um rank de D a S, e há troféus para os melhores.
 - **Pelo caminho:** elites com oito modificadores, armadilhas, salas secretas, baús
   trancados e José Delivery, que para a moto em cada andar para vender selos.
+- **Ondas:** nas salas de luta, os inimigos chegam em até quatro ondas, cada uma com outra
+  mistura. O chefe luta sem ondas.
+- **Cara própria:** cada masmorra tem formações, perigos e truques só dela: inimigos que somem na
+  fumaça, fios que puxam, gosma que se divide e macacos que trocam de lugar.
+- **Em dupla:** salas maiores, mais inimigos, chefes com mais vida e prêmio 10% maior para cada um.
+- **Caminhos:** na escada, o grupo vota entre três caminhos para o andar seguinte.
+- **Chefes em dupla:** cada chefe grande tem um golpe a mais quando há dois de pé, e reparte os
+  outros entre vocês.
 - **Perks:** 86 elixires com bônus que duram até o fim da expedição, alguns com penalidade.
 
 ### Mundo
@@ -135,8 +151,8 @@ para 1 coração.
 - **Duas regiões:** Ardor, onde tudo começa, e Igarasselva, aonde se chega de ônibus pelo
   Terminal Pelopedas Silvestre.
 - **Bora Bora:** o bar está em todo mapa aberto. O da vila natal tem um salão com sete
-  frequentadores, que conversam entre si e com você.
-- **Missões:** 23, da vila à sofrência do bar, mais 15 rumores para conferir se são verdade.
+  frequentadores, que conversam entre si e com você. De madrugada, só três ficam.
+- **Missões:** 27, da vila à sofrência do bar, mais 15 rumores para conferir se são verdade.
   *O Último Cuscuz*, de Dona Zefinha, traz o Primordial Brask para lutar ao seu lado.
 - **Selos:** 95 rótulos de coleção e um grimório de receitas. Os rótulos são peças
   lacradas: a magia vem do selo, e ninguém bebe nada.
@@ -146,6 +162,8 @@ para 1 coração.
 
 ### Conforto
 
+- **Ateliê:** roupa casual por cima da fantasia, com 319 peças entre camisas de time, calças, cabelos e
+  acessórios. Dá para salvar perfis e trocar com amigos por arquivo ou texto.
 - **Música:** cinco faixas, que acompanham a luta nas masmorras. Dá para escolher a de base.
 - **Mapas:** minimapa na tela, mapa do lugar, da ilha e do mundo.
 - **Campanhas:** salvas no aparelho, sozinhas a cada minuto ou pelo menu, com cópia de segurança.
@@ -160,7 +178,7 @@ O personagem do amigo fica guardado na campanha do anfitrião.
 
 - As outras regiões, com seus chefes, missões, armas e pets. Por enquanto só dá para
   conquistar um Primordial.
-- Os desafios das três torres, o balcão do mercado e a Guerra de Pets.
+- O balcão do mercado e a Guerra de Pets.
 - As músicas de cada região e de cada chefe, e os sons do ambiente.
 - Os domínios dos outros personagens.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
@@ -192,7 +210,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.221.0 são 728 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.265.0 são 960 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

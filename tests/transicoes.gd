@@ -141,6 +141,9 @@ func _leave_by(exit: String, expedition := "ruinas_antigas") -> void:
 		_check(_scene().dialogue is DifficultySelection and _world.map.area == "arredores", "não pediu a dificuldade")
 		_scene().dialogue.select("chicletinho")
 		_scene().dialogue.confirm()
+	elif exit == "descer":
+		_check(_scene().dialogue != null and _world.map.floor_number > 0, "não abriu a escolha do caminho")
+		_scene()._travel("descer", "calma")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var stick := InputEventKey.new()
@@ -241,9 +244,11 @@ func _play_solo() -> void:
 ## Vence a última sala do andar, para a escada aparecer.
 func _clear_floor() -> void:
 	var last: Dictionary = (_world.map as DungeonMap).rooms.filter(func(r: Dictionary) -> bool: return r.last)[0]
+	last.goal = ""  # um objetivo pediria mais do que vencer as criaturas
 	_combat.player(_pid).grace = 1.0e6
 	_world.actor(_pid).position = VillageMap.center_of(last.rect.get_center() + Vector2i(0, 1))
 	await _until(func() -> bool: return not last.enemies.is_empty(), "luta da última sala")
+	_combat.waves.stop()  # só a escada interessa aqui
 	for eid: String in last.enemies:
 		_combat.companion_hit(_pid, eid, 1.0e6, "")
 	await _until(func() -> bool: return _world.map.exits.has("descer"), "escada apareceu")
@@ -285,7 +290,7 @@ func _play_anfitriao() -> void:
 	_go_through_portal()
 	await _settled("vila de novo")
 	await _until(func() -> bool: return _world.player_ids().size() == 2, "amigo voltou ao mundo")
-	await _wait(0.5)
+	await _wait(2.0)  # o amigo ainda está abrindo a tela dele
 	# A sala fecha no meio de uma troca: o amigo não pode ficar preso.
 	_world.travel_to("arredores")
 	await _wait(0.1)
@@ -305,6 +310,7 @@ func _play_amigo() -> void:
 		_go_through_portal()
 		await _settled("entrei")
 		_check(not _world.actor(_pid).is_empty(), "sem personagem no mundo")
+		_check(not ModuleRegistry.get_module("sky")._seen.is_empty(), "a hora do anfitrião não chegou")
 		if visit == 0:
 			for area: String in ["arredores", "masmorra", "vila"]:
 				if area == "masmorra":

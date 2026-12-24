@@ -59,11 +59,11 @@ static func npc_frames(npc_id: String) -> SpriteFrames:
 
 
 ## Folha própria do personagem, ou null. Personagens de antes da v0.7 guardam a
-## aparência sorteada e continuam com ela.
+## aparência sorteada e continuam com ela. De roupa casual, ninguém usa a folha.
 static func own_sheet(identity: Dictionary) -> Texture2D:
 	var id := str(identity.get("lineage", ""))
 	var path := OWN_DIR + id + ".png"
-	if id == "" or not ResourceLoader.exists(path):
+	if id == "" or not ResourceLoader.exists(path) or not Casual.worn(identity).is_empty():
 		return null
 	var original: Dictionary = DataRegistry.get_def("lineages", id).appearance
 	if (identity.appearance as Dictionary).merged({"cloth": original.cloth}, true) != original:
@@ -171,6 +171,10 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> Ima
 	if own != null:
 		var picked := pick_columns(own, OWN_COLUMNS[sheet])
 		return _with_stole(picked.get_image()) if identity.get("stole", false) else picked
+	var casual := Casual.worn(identity)
+	if not casual.is_empty():
+		var dressed := Casual.sheet(casual, sheet == "actions")
+		return _with_stole(dressed.get_image()) if identity.get("stole", false) else dressed
 	_load_manifest()
 	var look: Dictionary = identity.appearance
 	var options: Dictionary = _manifest.options

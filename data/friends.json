@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "category": "friends",
+  "owner_agent": 9,
+  "note": "Os amigos do Salão da Casha. at: o lugar de cada um; roam: até onde passeia, para os lados e para cima e baixo. O desenho sai da ficha em tools/sprites/amigos.gd. Só aparência: nenhum muda linhagem, classe ou atributos.",
+  "entries": [
+    {"id": "pedro", "name": "Pedro", "at": [48, 170], "roam": [6, 10], "lines": ["Peraí, deixa eu baixar o som. Pronto. Fala.", "Essa camisa já ganhou jogo que ninguém viu.", "O portal faz um zumbido em lá menor. Reparou?"]},
+    {"id": "nicolau", "name": "Nicolau", "at": [205, 140], "roam": [14, 6], "lines": ["O cabelo eu ajeito. O destino, a gente vê depois.", "Calça clara em masmorra é um ato de fé.", "Se eu voltar limpo, é porque não fui."]},
+    {"id": "ze", "name": "Zé", "at": [435, 140], "roam": [14, 6], "lines": ["Quando a música é boa, o pé decide sozinho.", "Dancei com o Obelisco uma vez. Ele não acompanhou.", "Dois pra lá, dois pra cá e desvia do espinho."]},
+    {"id": "tavares", "name": "Tavares", "at": [592, 170], "roam": [4, 8], "lines": ["Os óculos são pro brilho do portal. E pro estilo.", "Nesta bolsa cabe tudo, menos paciência.", "São quase cinco. Em algum lugar são."]},
+    {"id": "diego", "name": "Diego", "at": [195, 205], "roam": [14, 6], "lines": ["Essa corrente é de prata. O preço era de ouro.", "Só um lado do fone pega. O outro ouve você.", "Manga longa: elegante e protege do mosquito."]},
+    {"id": "henryco", "name": "Henryco", "at": [262, 222], "roam": [14, 6], "lines": ["Alongar antes evita dor. Correr do chefe também.", "Hoje eu encosto a mão no pé. No de alguém.", "Um, dois, três... perdi a conta. De novo."]},
+    {"id": "heitor", "name": "Heitor", "at": [380, 222], "roam": [14, 6], "lines": ["Direita, esquerda, e o ar já pediu desculpa.", "O boneco do pátio me conhece pelo nome.", "Treino todo dia. O soluço ainda me vence."]},
+    {"id": "rafael", "name": "Rafael", "at": [445, 205], "roam": [14, 6], "lines": ["Este capítulo explica as armadilhas. Pena que rasgaram.", "Li que o Bora Bora tem quinze rumores. Eu contei dezesseis.", "Silêncio, estou na parte do dragão. É um livro de receitas."]},
+    {"id": "nicolas_sousa", "name": "Nicolas Sousa", "at": [165, 285], "roam": [8, 3], "lines": ["Vinte e sete sem deixar cair. A vinte e oito foi no portal.", "Tênis branco e chão de masmorra. Rezem por mim.", "Se a bola entrar na forja, eu não vi nada."]},
+    {"id": "romulo", "name": "Rômulo", "at": [235, 290], "roam": [14, 6], "lines": ["Tem alguma coisa do outro lado desse portal. Contas, talvez.", "Pensei num plano. Ele começa com você indo na frente.", "Jaqueta no calor é compromisso."]},
+    {"id": "julio", "name": "Júlio", "at": [405, 290], "roam": [14, 6], "lines": ["Guaraná primeiro, aventura depois.", "Eu dividiria, mas é o último gole. Sempre é.", "Me chama quando o chefe estiver no fim da vida."]},
+    {"id": "augusto", "name": "Augusto", "at": [475, 285], "roam": [14, 6], "lines": ["Ei! Aqui! Isso, você mesmo. Só queria dar oi.", "Conheço todo mundo neste salão. Inclusive a bigorna.", "Camisa passada, coragem amarrotada."]},
+    {"id": "anthony", "name": "Anthony, o Tururu", "at": [592, 240], "roam": [4, 6], "lines": ["Marcamos às sete. Eu cheguei às sete. De ontem.", "Boné baixo, passo leve, ninguém me vê. Você viu?", "Tururu é o barulho que eu faço quando ganho."]}
+  ]
+}

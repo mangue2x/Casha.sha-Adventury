@@ -312,7 +312,7 @@ func test_the_room_has_a_way_out_and_space_for_two() -> void:
 	for seller: String in ["ronaldo", "cleitinho"]:
 		check(_mod("bora").counter_of(seller) != Vector2.INF, seller)
 	for item: Dictionary in room.items:
-		check(ResourceLoader.exists(item.art), item.art)
+		check(not item.has("art") or ResourceLoader.exists(item.art), str(item))
 
 
 func test_nobody_is_hurt_inside() -> void:

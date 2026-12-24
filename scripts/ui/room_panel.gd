@@ -9,6 +9,8 @@ signal boarded(stop: String)  # escolheu uma viagem no guichê
 const ZOOM := 2.0
 const CORNER := Vector2(16, 40)
 const REACH := 26.0
+const PERSON := Vector2(9, 5)  # o que uma pessoa parada ocupa em volta dos pés
+const GRID := 4  # malha do caminho até onde se tocou
 const WALK := 95.0
 const TALK_S := 6.0
 const FADE_S := 0.18
@@ -32,6 +34,8 @@ var _guests := {}     # player_id -> {body, pet, tag}: quem mais está aqui
 var _shared := {}     # o que já contei aos outros
 var _share_wait := 0.0
 var _goal := Vector2.INF
+var _route: Array[Vector2] = []  # desvios até _goal
+var _prizes: Array[Rect2] = []   # prêmios do arcade que ficam no chão
 var _tapped := {}      # peça tocada, para usar ao chegar
 var _facing := "down"
 var _time := 0.0
@@ -55,6 +59,8 @@ var _arrows: Array[Dictionary] = []  # {node, mark}: seta sobre quem a missão e
 var _balloon: Label  # a fala que está no ar no salão
 var _stuck := 0.0
 var _patrons: GameModule = ModuleRegistry.get_module("patrons")
+var _controls := WalkControls.new()
+var _aim: TargetMark  # desenho sobre a peça que o botão vai usar
 
 
 static func create(id: String) -> RoomPanel:
@@ -69,6 +75,7 @@ func _settle(id: String, arrive: Array) -> void:
 	var at: Array = arrive if arrive.size() == 2 else room.start
 	me = Vector2(at[0], at[1])
 	_goal = Vector2.INF
+	_route.clear()
 	_tapped = {}
 	lying = false
 
@@ -93,6 +100,8 @@ func go(id: String, arrive: Array) -> void:
 func _ready() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	super()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE  # o toque no chão é do analógico
+	add_child(_controls)
 	_music.stream = ArcadeMusic.song()
 	_music.volume_db = -14.0
 	_music.bus = "Musica"
@@ -119,11 +128,13 @@ func refresh() -> void:
 	_pieces.clear()
 	_guests.clear()
 	_moving.clear()
+	_prizes.clear()
 	_lights.clear()
 	_arrows.clear()
 	_known = _progress()
 	_text(room.name, Rect2(16, 12, 460, 20), _page, 16, GOLD)
 	_button("Sair", Rect2(530, 6, 94, 28), leave)
+	_purse(Vector2(372, 11))
 	var wall := _icon(load(room.art), Rect2(CORNER, Vector2(304, 140) * ZOOM))
 	wall.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_stage = Node2D.new()
@@ -145,6 +156,12 @@ func refresh() -> void:
 		_stage.add_child(spot)
 		Glow.add(spot, Vector2.ZERO, Color(l[2]), float(l[3]))
 		_lights.append(spot.get_child(0))
+	if room.has("windows"):
+		_stage.add_child(RoomSky.create(room))
+	_aim = TargetMark.new()
+	_aim.z_index = 5
+	_aim.hide()
+	_stage.add_child(_aim)
 	_player = _body(_pid)
 	_pet = _pet_of(_pid, me)
 	_hint = SpeechBox.dress(_text("", Rect2(16, 323, 0, 0), _page, 16))
@@ -257,6 +274,14 @@ func _piece(item: Dictionary) -> Node2D:
 		_stage.add_child(who)
 		who.play("deitado" if item.has("bed") else "idle_down")
 		return who
+	if item.kind == "vendedor":
+		var keeper := AnimatedSprite2D.new()
+		keeper.sprite_frames = CharacterComposer.npc_frames(item.seller)
+		keeper.offset = PlayerView.OFFSET - Vector2(0, item.get("raise", 0))  # o degrau atrás do balcão
+		keeper.position = at
+		_stage.add_child(keeper)
+		keeper.play("idle_down")
+		return keeper
 	if item.kind == "fregues":
 		return _patron(item)
 	if item.kind == "conversa":  # desenhado como freguês, mas fica no lugar
@@ -309,15 +334,15 @@ func _patron(item: Dictionary) -> AnimatedSprite2D:
 	var body := AnimatedSprite2D.new()
 	body.sprite_frames = Patrons.frames(item.npc)
 	body.offset = Patrons.OFFSET
-	body.position = _patrons.place_of(item.npc)
+	body.position = _patrons.who[item.npc].at
 	_stage.add_child(body)
 	var thought := Sprite2D.new()
 	thought.name = "Pensamento"
 	thought.texture = load(Patrons.ART + "pensamentos.png")
 	thought.hframes = 6
 	thought.vframes = Patrons.THOUGHTS.size()
-	thought.position = Vector2(8, -34)
-	thought.z_index = 1
+	thought.position = Vector2(8, -23)
+	thought.z_index = 3  # à frente da sombra da madrugada
 	body.add_child(thought)
 	return body
 
@@ -380,7 +405,7 @@ func _show_pet(item: Dictionary, at: Vector2) -> void:
 	var pets := ModuleRegistry.get_module("pets")
 	if pets.owned(_pid).has(item.pet) and pets.walking(_pid) != item.pet:
 		var view := PetView.create(item.pet, pets.entry(_pid, item.pet), _stage)
-		var spot: Array = item.get("pet_at", [0, -12])
+		var spot: Array = item.get("pet_at", [0, -10])
 		view.position = at + Vector2(0, 1)
 		view.offset += Vector2(spot[0], spot[1])
 		_moving.append({"node": view, "anim": "pet", "home": view.offset, "walk": float(item.get("pet_walk", 0))})
@@ -441,8 +466,8 @@ func _animate() -> void:
 				node.frame = int(_time * 6.0) % node.hframes
 			"borbulha", "peixes":
 				for i in node.get_child_count():
-					var rise := fposmod(_time * (7.0 + i) + i * 9.0, 18.0)
-					node.get_child(i).position = Vector2(-3 + i * 3, -26 - rise) if m.anim == "borbulha" else Vector2(-16 + i * 11, -14 - rise)
+					var rise := fposmod(_time * (7.0 + i) + i * 9.0, 13.0)
+					node.get_child(i).position = Vector2(-2 + i * 2, -18 - rise) if m.anim == "borbulha" else Vector2(-13 + i * 9, -11 - rise)
 			"relogio":
 				node.queue_redraw()
 			"missao":
@@ -475,6 +500,8 @@ func _show_decor() -> void:
 		s.position = Vector2(at[0], at[1])
 		if prize.on == "chao":
 			s.offset = Vector2(0, -s.texture.get_height() / 2.0)
+			var wide := s.texture.get_width() + 10.0
+			_prizes.append(Rect2(s.position - Vector2(wide / 2.0, 6), Vector2(wide, 6)))
 		else:
 			s.z_index = 0
 			s.offset = Vector2(0, s.position.y)
@@ -503,7 +530,9 @@ func _process(delta: float) -> void:
 	_draw_balloon()
 	_share(delta)
 	_draw_guests(delta)
+	_controls.show_controls(child == null)
 	if child != null:
+		_aim.hide()
 		_hint.hide()  # não aparece por trás da caixa de conversa
 		return
 	if _known != _progress():
@@ -512,8 +541,18 @@ func _process(delta: float) -> void:
 	_told = maxf(0.0, _told - delta)
 	_quiet = maxf(0.0, _quiet - delta)
 	var near := near_piece()
+	var verb := "Levantar" if lying else ("Usar" if near.is_empty() else verb_of(near.item))
+	_controls.offer(lying or not near.is_empty(), verb)
+	if near.is_empty() or lying:
+		_aim.hide()
+	else:
+		var high := 22.0
+		if near.sprite is Sprite2D:
+			high = near.sprite.texture.get_height() / float(near.sprite.vframes) + 3.0
+		var over := _at(near)
+		_aim.point(TargetMark.kind_for(verb), Vector2(over.x, maxf(over.y - high, 12.0)), _time)
 	_speech.visible = _told > 0.0
-	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Toque: ") + name_of(near.item)
+	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + name_of(near.item)
 	_hint.visible = _told <= 0.0 and _hint.text != ""
 	_hint.size = Vector2.ZERO  # encolhe até o texto novo
 	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
@@ -526,11 +565,16 @@ func _process(delta: float) -> void:
 
 func _walk(delta: float) -> void:
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if dir == Vector2.ZERO:
+		dir = _controls.stick.direction
 	if dir != Vector2.ZERO:
 		_goal = Vector2.INF
 		_tapped = {}
 	elif _goal != Vector2.INF:
-		dir = me.direction_to(_goal) if me.distance_to(_goal) > 2.0 else Vector2.ZERO
+		while not _route.is_empty() and (me.distance_to(_route[0]) <= 2.0 or (_route.size() > 1 and _is_clear(me, _route[1]))):
+			_route.pop_front()
+		var next := _goal if _route.is_empty() else _route[0]
+		dir = me.direction_to(next) if me.distance_to(_goal) > 2.0 else Vector2.ZERO
 		if dir == Vector2.ZERO:
 			_goal = Vector2.INF
 			if not _tapped.is_empty():
@@ -541,10 +585,11 @@ func _walk(delta: float) -> void:
 		lying = false
 		_facing = CharacterSpriteBuilder.direction_from_vector(dir, _facing)
 		var before := me
-		me = _inside(me + dir * WALK * delta)
+		me = _step(me, dir * WALK * delta)
 		_stuck = 0.0 if me.distance_to(before) > WALK * delta * 0.3 else _stuck + delta
 		if _goal != Vector2.INF and _stuck > STUCK_S:  # um móvel no caminho
 			_goal = me
+			_route.clear()
 	var step := "walk_" if dir != Vector2.ZERO else "idle_"
 	if _player.animation != step + _facing:
 		_player.play(step + _facing)
@@ -565,6 +610,72 @@ func _lead(pet: PetView, owner_at: Vector2, delta: float) -> void:
 
 func _inside(point: Vector2) -> Vector2:
 	return _scenery.clamp_to_floor(place_id, point)
+
+
+## Um passo a partir de `from`. Contra um móvel, desliza ao lado dele; o que não
+## dá para contornar segura o passo.
+func _step(from: Vector2, motion: Vector2) -> Vector2:
+	for way: Vector2 in [motion, Vector2(motion.x, 0), Vector2(0, motion.y)]:
+		var to := _inside(from + way)
+		if to != from and to.distance_to(from) <= motion.length() * 1.5 and not _meets(from, to):
+			return to
+	# Quem já estava dentro de alguma coisa sai pelo lado mais perto.
+	return from if _scenery.is_free(place_id, from) else _inside(from)
+
+
+## Tem gente ou um prêmio no caminho? Só segura quem chega mais perto: quem já está
+## encostado sempre consegue sair.
+func _meets(from: Vector2, to: Vector2) -> bool:
+	return _bodies().any(func(b: Rect2) -> bool:
+		return b.has_point(to) and to.distance_to(b.get_center()) < from.distance_to(b.get_center()))
+
+
+func _bodies() -> Array[Rect2]:
+	var all := _prizes.duplicate()
+	for p in _pieces:
+		if p.item.kind in ["pessoa", "vendedor", "fregues", "conversa"] and not p.item.has("bed") and not _is_gone(p):
+			all.append(Rect2(p.sprite.position - PERSON, PERSON * 2.0))
+	return all
+
+
+func _is_open(point: Vector2, bodies: Array[Rect2]) -> bool:
+	return _scenery.is_free(place_id, point) and not bodies.any(func(b: Rect2) -> bool: return b.has_point(point))
+
+
+func _is_clear(from: Vector2, to: Vector2) -> bool:
+	var bodies := _bodies()
+	for i in ceili(from.distance_to(to) / 2.0) + 1:
+		if not _is_open(from.move_toward(to, i * 2.0), bodies):
+			return false
+	return true
+
+
+## Caminho até onde se tocou, em volta dos móveis e das pessoas.
+func _find_route(to: Vector2) -> Array[Vector2]:
+	var path: Array[Vector2] = []
+	if _is_clear(me, to):
+		return path
+	var bodies := _bodies()
+	var grid := AStarGrid2D.new()
+	grid.region = Rect2i(0, 0, 304 / GRID + 1, 140 / GRID + 1)
+	grid.cell_size = Vector2.ONE * GRID
+	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	grid.update()
+	var marks: Array[Vector2] = [me, to]
+	var ends: Array[Vector2i] = [Vector2i.ZERO, Vector2i.ZERO]
+	var gaps: Array[float] = [INF, INF]
+	for x in grid.region.size.x:
+		for y in grid.region.size.y:
+			var point := Vector2(x, y) * GRID
+			if not _is_open(point, bodies):
+				grid.set_point_solid(Vector2i(x, y))
+				continue
+			for i in 2:
+				if point.distance_to(marks[i]) < gaps[i]:
+					gaps[i] = point.distance_to(marks[i])
+					ends[i] = Vector2i(x, y)
+	path.assign(grid.get_point_path(ends[0], ends[1], true))
+	return path
 
 
 # --- Os dois no mesmo cômodo
@@ -648,7 +759,7 @@ func _place(body: AnimatedSprite2D, at: Vector2, in_bed: bool) -> void:
 	body.offset = PlayerView.OFFSET
 	if in_bed:
 		var bed := _bed()
-		var pose: Array = bed.get("pose", [0, -31])
+		var pose: Array = bed.get("pose", [0, -25])
 		body.position = Vector2(bed.at[0], bed.at[1]) + Vector2(0, 1)
 		body.play("idle_down")
 		body.offset = Vector2(pose[0], pose[1])
@@ -665,7 +776,7 @@ func near_piece() -> Dictionary:
 	var best := {}
 	var reach := REACH
 	for p in _pieces:
-		if p.item.kind == "movel":
+		if p.item.kind == "movel" or _is_gone(p):
 			continue
 		var distance := me.distance_to(_inside(_at(p)))
 		if distance <= reach:
@@ -674,24 +785,42 @@ func near_piece() -> Dictionary:
 	return best
 
 
+## Freguês que já foi para casa: não dá para falar nem tocar.
+func _is_gone(p: Dictionary) -> bool:
+	return p.item.kind == "fregues" and _patrons.who[p.item.npc].gone
+
+
 ## Onde a peça está. Freguês passeia.
 func _at(p: Dictionary) -> Vector2:
 	return p.sprite.position if p.item.kind == "fregues" else Vector2(p.item.at[0], p.item.at[1])
+
+
+## O que o botão faz com a peça.
+static func verb_of(item: Dictionary) -> String:
+	return {"pessoa": "Conversar", "fregues": "Conversar", "conversa": "Conversar", "vendedor": "Conversar", "porta": "Abrir",
+		"trancada": "Abrir", "gaveta": "Abrir", "saida": "Sair", "cama": "Deitar", "maquina": "Jogar", "nota": "Ler", "livro": "Ler",
+		"olhar": "Examinar", "recordes": "Ver", "trofeus": "Ver", "vitrine": "Ver"}.get(item.kind, "Usar")
 
 
 static func name_of(item: Dictionary) -> String:
 	return DataRegistry.get_def("arcade_games", item.game).name if item.kind == "maquina" else item.label
 
 
-## Tocar numa peça leva até ela e usa; tocar no chão só anda.
-func _gui_input(event: InputEvent) -> void:
+func _unhandled_input(event: InputEvent) -> void:
+	if Settings.value("tap_walk"):
+		_tap(event)
+
+
+## Para quem liga em Configurações: tocar numa peça leva até ela e usa; tocar no
+## chão só anda.
+func _tap(event: InputEvent) -> void:
 	if child != null or not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		return
 	var point: Vector2 = (event.position - _page.position - CORNER) / ZOOM
 	_goal = _inside(point)
 	_tapped = {}
 	for p in _pieces:
-		if p.item.kind == "movel":
+		if p.item.kind == "movel" or _is_gone(p):
 			continue
 		var at := _at(p)
 		var half := Vector2(17, 44)
@@ -699,7 +828,8 @@ func _gui_input(event: InputEvent) -> void:
 			half = half.max(Vector2(p.sprite.texture.get_width() / float(p.sprite.hframes) / 2.0, p.sprite.texture.get_height() / float(p.sprite.vframes)))
 		if Rect2(at - half, Vector2(half.x * 2.0, half.y + 4.0)).has_point(point):
 			_tapped = p
-			_goal = _inside(at + Vector2(0, 2))
+			_goal = _inside(at + Vector2(0, PERSON.y + 2.0 if p.sprite is AnimatedSprite2D else 2.0))
+	_route = _find_route(_goal)
 
 
 func use(piece: Dictionary) -> void:
@@ -830,6 +960,10 @@ func _glow_plates() -> void:
 func _act_patron(p: Dictionary, delta: float) -> void:
 	var body: AnimatedSprite2D = p.sprite
 	var w: Dictionary = _patrons.who[p.item.npc]
+	body.visible = not w.gone
+	if w.gone:
+		body.position = w.at
+		return
 	body.position = w.at if body.position.distance_to(w.at) > 24.0 else body.position.move_toward(w.at, 48.0 * delta)
 	body.flip_h = w.flip
 	if p.get("anim", "") != w.anim:
@@ -857,7 +991,7 @@ func _draw_balloon() -> void:
 		_balloon.size = Vector2.ZERO
 	for p in _pieces:
 		if p.item.get("npc", "") == said.npc:
-			var head: Vector2 = CORNER + (p.sprite.position + Vector2(0, -30)) * ZOOM
+			var head: Vector2 = CORNER + (p.sprite.position + Vector2(0, -18)) * ZOOM
 			SpeechBox.fit(_balloon, head.x, head.y)
 			_balloon.position.x = clampf(_balloon.position.x, 2.0, SCREEN.x - _balloon.size.x - 2.0)
 			_balloon.position.y = maxf(_balloon.position.y, 2.0)
@@ -921,7 +1055,7 @@ func travel(stop: String) -> void:
 
 
 func _next_line(piece: Dictionary) -> void:
-	var lines: Array = piece.item.lines
+	var lines: Array = piece.item.rain_lines if piece.item.has("rain_lines") and _patrons.is_raining() else piece.item.lines
 	say(lines[piece.says % lines.size()])
 	piece.says += 1
 

@@ -70,6 +70,8 @@ func trial(pid: String, id: String) -> Array:
 
 ## Conta um feito para os desafios que pedem por ele.
 func count(pid: String, kind: String, target := "") -> void:
+	if _combat.training.on():
+		return
 	for d in DataRegistry.list_defs("specs"):
 		if d.trial.kind != kind or (not d.trial.targets.is_empty() and target not in d.trial.targets) or level(pid, d.id) > 0:
 			continue
@@ -185,27 +187,46 @@ func _near_water(pid: String) -> bool:
 # --- Técnica
 
 
+## true se a especialização principal já dá uma técnica.
+func has_own_technique(pid: String) -> bool:
+	var id: String = equipped(pid)[0]
+	return id != "" and level(pid, id) >= 2
+
+
+## Técnica que está no botão: a do caminho da classe, se o jogador a escolheu, ou a
+## da especialização principal. {} sem nenhuma.
+func technique(pid: String) -> Dictionary:
+	var own: Dictionary = _combat.paths.technique(pid)
+	if not own.is_empty():
+		return own
+	return def(equipped(pid)[0]).technique if has_own_technique(pid) else {}
+
+
 func use(pid: String) -> Dictionary:
 	var p: Dictionary = _combat.player(pid)
 	if p.is_empty():
 		return Intent.fail("not_in_world")
 	if p.down:
 		return Intent.fail("down")
-	var id: String = equipped(pid)[0]
-	if id == "" or level(pid, id) < 2:
+	var t := technique(pid)
+	if t.is_empty():
 		return Intent.fail("no_technique")
 	if p.tech_rest > 0.0:
 		return Intent.fail("cooldown")
-	var t: Dictionary = def(id).technique
+	var by_path: bool = not _combat.paths.technique(pid).is_empty()
+	var id: String = _combat.paths.current(pid) if by_path else equipped(pid)[0]
 	if not _combat.domain.active(pid) and p.alcoholism < float(t.cost):
 		return Intent.fail("no_alcoholism")
 	if id == "domador" and (ModuleRegistry.get_module("companions").active(pid) == "" or _combat.perks.companion_off()):
 		return Intent.fail("no_companion")
 	if not _combat.domain.active(pid):
 		p.alcoholism -= float(t.cost)
-	p.tech_rest = float(t.recharge)
+	p.tech_rest = float(t.recharge) * (1.0 + _combat.paths.sum(pid, "tech_rest_pct") / 100.0)
 	_combat.notice(_pos(pid), t.name + "!")
-	call("_" + id, pid, p, t)
+	if by_path:
+		_combat.paths.cast(pid, p, t)
+	else:
+		call("_" + id, pid, p, t)
 	return Intent.ok({"player_id": pid, "technique": id})
 
 
@@ -223,6 +244,10 @@ func tick_turrets(dt: float) -> void:
 		if _combat.player(t.owner).is_empty():
 			t.left = 0.0
 			continue
+		var path := ClassPaths.def(t.kind)
+		if not path.is_empty():
+			_tick_spirit(t, path.technique)
+			continue
 		var tech: Dictionary = def(t.kind).technique
 		tech = tech.merged({"damage": float(tech.damage) * (1.0 + _combat.classes.mod(t.owner, "device_pct", _combat.weapon(t.owner)) / 100.0)}, true)
 		if t.kind == "tecnomante":
@@ -237,6 +262,15 @@ func tick_turrets(dt: float) -> void:
 		if target != "":
 			_hit(t.owner, _combat.enemies[target], tech, "eletricidade", Vector2.ZERO)
 	turrets = turrets.filter(func(t: Dictionary) -> bool: return t.left > 0.0)
+
+
+## O espírito do caminho gira em volta do dono e bate em quem chega perto.
+func _tick_spirit(t: Dictionary, tech: Dictionary) -> void:
+	t.pos = _pos(t.owner) + Vector2.from_angle(t.left * 2.0) * DRONE_ORBIT
+	var target: String = _combat.nearest_enemy(t.pos, float(tech.radius))
+	if t.beat >= float(tech.every) and target != "":
+		t.beat = 0.0
+		_combat.paths.spirit_hit(t.owner, _combat.enemies[target], tech, t.pos)
 
 
 func _brasa(pid: String, _p: Dictionary, t: Dictionary) -> void:
@@ -298,7 +332,7 @@ func _frevo(pid: String, _p: Dictionary, t: Dictionary) -> void:
 func _ceifador(pid: String, p: Dictionary, t: Dictionary) -> void:
 	var a: Dictionary = _world().actor(pid)
 	var dir: Vector2 = a.dir.normalized() if a.dir != Vector2.ZERO else FACING[a.facing]
-	a.position = _world().slide(a.position, dir * float(t.radius))
+	a.position = _world().slide(a.position, dir * float(t.radius), _world().BODY, _world().obstacles())
 	p.mist_left = float(t.duration)
 	p.ambush = true
 

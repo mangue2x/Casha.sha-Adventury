@@ -16,6 +16,7 @@ const STEP := 24.0    # quanto andar até a porta para ouvir o bar, chegando já
 
 static var song := ""   # a que toca ou tocou por último
 static var left := 0.0  # segundos até a próxima
+static var _won: Array = []  # músicas de missão que este jogador já liberou
 
 var _scene: Node
 var _wait := 0.0
@@ -30,15 +31,23 @@ static func create(scene: Node) -> BarMusic:
 	return b
 
 
+## As músicas do bar a esta hora: de madrugada, só as mais tristes. As de missão
+## tocam para quem terminou a missão.
 static func songs() -> Array:
-	return DataRegistry.list_defs("music_tracks").filter(func(t: Dictionary) -> bool: return t.get("bar", false)) \
+	var late: bool = ModuleRegistry.get_module("patrons").is_late()
+	return DataRegistry.list_defs("music_tracks").filter(func(t: Dictionary) -> bool: return t.get("bar", false) and (not late or t.get("late", false)) \
+		and (not t.has("quest") or ModuleRegistry.get_module("quests").is_done(GameSession.local_player_id, t.quest))) \
 		.map(func(t: Dictionary) -> String: return t.id)
 
 
 ## Passa para a próxima música e devolve o nome dela. É o botão da máquina.
 static func skip() -> String:
 	var all := songs()
-	song = all.pick_random() if song == "" else all[(all.find(song) + 1) % all.size()]
+	return play(all.pick_random() if song == "" else all[(all.find(song) + 1) % all.size()])
+
+
+static func play(id: String) -> String:
+	song = id
 	var def := DataRegistry.get_def("music_tracks", song)
 	left = (load(def.file) as AudioStream).get_length() - 1.0  # a próxima entra enquanto esta termina
 	return def.name
@@ -57,7 +66,12 @@ func _process(delta: float) -> void:
 			MusicManager.release(self)
 		_on = false
 		return
-	if not _on or left <= 0.0:
+	var won := songs().filter(func(id: String) -> bool: return DataRegistry.get_def("music_tracks", id).has("quest"))
+	var debut := won.filter(func(id: String) -> bool: return id not in _won)
+	_won = won
+	if _on and not debut.is_empty():
+		play(debut[0])  # a estreia: quem terminou a missão no salão ouve na hora
+	elif not _on or left <= 0.0:
 		skip()
 	_on = true
 	MusicManager.claim(self, song, open)

@@ -1,7 +1,8 @@
 class_name RoomPointers
 extends Control
 ## Módulo 09 — setas na borda da tela para o que está fora dela: inimigos da sala
-## fechada (vermelho, ponta cheia; chefe com contorno dourado) e aliados (azul,
+## fechada (vermelho, ponta cheia; chefe com contorno dourado), o objetivo da sala
+## (dourado) e aliados (azul,
 ## com um quadrado; caído, com uma cruz piscando).
 
 const EDGE := Vector4(34, 66, 34, 40)  # esquerda, alto, direita e baixo
@@ -36,6 +37,9 @@ func refresh(camera: Camera2D, pid: String, active: bool) -> void:
 				# Um mímico escondido não se entrega aqui.
 				foes = room.enemies.filter(func(eid: String) -> bool:
 					return _combat.enemies.has(eid) and _combat.enemies[eid].state != _combat.State.DEFEATED and not EnemyProfiles.is_hidden(_combat.enemies[eid]))
+		for m: Dictionary in _combat.goals.view.get("marks", []):
+			if not m.on and m.kind not in ["placa", "tocha"]:  # no escuro, a tocha é para procurar
+				_mark(now, camera, screen, m.pos, "objetivo")
 		foes.sort_custom(func(a: String, b: String) -> bool:
 			return me.distance_squared_to(_combat.enemies[a].pos) < me.distance_squared_to(_combat.enemies[b].pos))
 		for eid: String in foes.slice(0, FOES_MAX):
@@ -56,6 +60,8 @@ func _mark(out: Array[Dictionary], camera: Camera2D, screen: Vector2, pos: Vecto
 func _draw() -> void:
 	for m in marks:
 		var tone := FRIEND if m.kind in ["aliado", "caido"] else FOE
+		if m.kind == "objetivo":
+			tone = Color("ffcb54")
 		if m.kind == "caido" and int(Time.get_ticks_msec() / 250.0) % 2 == 0:
 			tone = Color.WHITE
 		var tip: Vector2 = m.at + m.dir * 11.0

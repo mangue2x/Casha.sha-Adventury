@@ -48,7 +48,7 @@ func refresh() -> void:
 	if title != "":
 		_text(title, Rect2(24, 130, 112, 12), _page, 8, GOLD)
 	_button("Troféus", Rect2(536, 106, 88, 32), _open_trophies)
-	_icon(load("res://assets/ui/brasoes/%s.png" % sheet.identity.family), Rect2(544, 52, 64, 48))
+	_icon(Crest.of(sheet.identity.family, 32), Rect2(550, 40, 64, 64))
 	_text(sheet.identity.name, Rect2(136, 20, 360, 20), _page, 16, GOLD)
 	_text(origin_text(sheet.identity), Rect2(136, 44, 400, 100), _page)
 	_text("Nível %d   Experiência %d/%d   Moedas %d" % [int(p.level), int(p.xp), CharacterRules.xp_goal(int(p.level)),

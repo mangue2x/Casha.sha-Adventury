@@ -16,6 +16,8 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 func _hero(pid := "") -> String:
 	if pid == "":
 		pid = Ids.new_id(Ids.PREFIX_PLAYER)
+	if _seq == 0:
+		GameSession.forget_player(GameSession.local_player_id)  # outros testes já numeraram pedidos dele
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "crianca"})
 	return pid
@@ -146,12 +148,12 @@ func test_party_size_is_separate_and_capped() -> void:
 	var combat := _mod("combat")
 	var alone: int = _spawn("renato").max_hp
 	combat._players["plr_amigo"] = combat.player(pid)
-	_near(_spawn("renato").max_hp, alone * 1.4, 1.0)
+	_near(_spawn("renato").max_hp, alone * 1.65, 1.0)
 	for i in 9:
 		combat._players["plr_%d" % i] = combat.player(pid)
-	_near(_spawn("renato").max_hp, alone * 2.0, 1.0, "sem teto")
+	_near(_spawn("renato").max_hp, alone * 2.75, 1.0, "sem teto")
 	for i in 40:
-		check(combat.room_amount(4) <= 8, "sala cheia demais")
+		check(combat.room_amount(4) <= DungeonScaling.limit("active_enemies", 4), "sala cheia demais")
 	combat._players = {pid: combat.player(pid)}
 	_leave()
 

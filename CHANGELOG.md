@@ -2,6 +2,378 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.265.0 — Mestre de Habilidades e caminhos das classes
+
+- Mestre de Habilidades no campo de treino da vila: mostra as nove classes, a árvore de cada caminho, ensina, troca a classe, devolve os pontos sem custo e leva ao Campo de treino para experimentar.
+- Três caminhos para as três primeiras classes. Lutador: Boxeador, Monge e Brigão. Espadachim: Samurai, Duelista e Cavaleiro. Mago: Elementalista, Conjurador e Arcanista. As outras seis classes continuam iguais, e a tela avisa que os caminhos delas ainda não chegaram.
+- Cada caminho tem quatro talentos, uma técnica, um talento definitivo e efeitos próprios. Completo, custa 7 pontos, os mesmos de Evoluir Habilidades. Nada do que já foi comprado muda.
+- Experimentar empresta o caminho inteiro, e uma arma da classe se faltar. Na saída, a ficha volta como estava.
+- A técnica do caminho usa o botão Técnica. Quem já tem a de uma especialização continua com ela até escolher a outra com o Mestre.
+- Corrigido: o efeito, o nome e os números de dano de técnicas, poderes e habilidades de arma sumiam quando saíam direto do toque no botão.
+- `PROTOCOL_VERSION` 105: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_class_paths.gd`. Fotos: `tests/captura_caminhos.tscn`. Regras em `docs/design/CAMINHOS.md`.
+- Limitações: os valores são provisórios. Falta conferir em celular e com dois aparelhos.
+
+## v0.264.0 — Treinamento avançado
+
+- O botão Usar em um boneco de treino da vila abre a escolha do alvo e leva o grupo ao Campo de treino, uma sala só. Atacar o boneco da vila continua mostrando o dano da arma, e a lição da Vó Mulesta continua igual.
+- Alvos: boneco comum, boneco blindado (tira 40% do dano), boneco móvel, inimigo corpo a corpo, inimigo à distância e os chefes que o personagem já venceu. Bonecos não caem; os outros voltam 2 segundos depois da derrota.
+- Painel em tempo real, com os números de cada jogador: dano por segundo, dano total, maior golpe, críticos, combo, golpes por segundo, tempo de combate, dano elemental, cura e precisão. Pausas de mais de 3 segundos não contam como combate, e a cura conta mesmo com a vida cheia.
+- No campo, Usar abre a mesma página, para trocar de alvo, reiniciar ou sair. Em dupla, o anfitrião começa, os dois treinam juntos e qualquer um troca o alvo.
+- Treinar não gasta durabilidade nem Alcoolismo e não dá experiência, moedas, itens, maestria nem feitos. Quem cai levanta na hora. Ao sair, por qualquer caminho, a ficha volta como estava na entrada, com as poções. O jogo salvo durante o treino guarda essa ficha.
+- `PROTOCOL_VERSION` 104: os números vão pela rede, então os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_training.gd`. Fotos: `tests/captura_treino.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos. Só a Vila Inicial e as vilas do mesmo desenho têm bonecos; as de ilha, não.
+
+## v0.263.0 — Reanimar o aliado caído
+
+- Em grupo, quem perde toda a vida fica caído: rasteja devagar, pede ajuda e não é mais atacado. Para levantar, segure o botão Ajudar ao lado dele por 8 segundos, ou 4 se você for da Mariapolus ou de uma classe que cura. As duas coisas não somam.
+- Quem volta tem 40% da vida e 1,5 segundo de proteção. Soltar o botão, levar dano, esquivar, atacar ou se afastar recomeça a contagem.
+- Médico de Campo agora tira um quarto do tempo: 6 segundos, ou 3 para quem cura. Antes era 1,5 segundo fixo.
+- O resgate tem 45 segundos. A contagem para enquanto alguém ajuda e também quando não há criatura por perto, então com a sala vencida dá para levantar o amigo sem pressa.
+- Passado esse tempo, o jogador vira espectador: acompanha o aliado, vê a vida dele e fala por sinais. Cada andar tem um altar, na sala de descanso ou na do tesouro, que traz um aliado de volta uma vez.
+- Entre as ondas, a próxima espera até 10 segundos pela reanimação.
+- Com todos no chão, a tela "O grupo caiu" mostra o que cada um fez e a nota. Itens, moedas e experiência ficam. Sozinho, a derrota é a de sempre.
+- Levantar sozinho depois de 20 segundos acabou. A Invocação da Mariapolus, a Fênix e o Até o Fim continuam como eram.
+- Animações, sons, cartão no alto da tela e marca no minimapa para o aliado caído.
+- Corrigido: no computador, a dica da tecla aparecia entre dois quadradinhos, porque a letra do jogo não tem colchetes.
+- Tudo se ajusta em `data/revive.json`. `PROTOCOL_VERSION` 103: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_downed.gd`, e `tests/captura_queda.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.262.0 — Domínio do CLT: Salário Mínimo, Esforço Máximo
+
+- Missão nova do Mestre, "Fechar o turno", para quem tem a Hora Extra, a partir do nível 30: usar o poder em uma sala em combate, limpar a sala, passar o crachá no leitor ao lado da porta e voltar ao Mestre. Ela libera o domínio.
+- O domínio transforma a sala num call center preso às 17h59. Aos 10, 20, 30, 40 e 50 segundos, a Demissão em Massa elimina juntos os inimigos comuns com menos de 20% da vida. O relógio apita 1 segundo antes, e um marcador mostra quem está na faixa. Elites, subchefes e chefes nunca são demitidos.
+- Durante a Hora Extra dentro do domínio, a chama fica com o dobro do tamanho e a segunda arma ganha uma chama própria. É só visual.
+- Conserto: uma campanha com dados faltando não derruba mais o salvamento com erro de script.
+- `PROTOCOL_VERSION` 102: os carimbos vão pela rede, então os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_office.gd` e `test_save.gd`. Fotos: `tests/captura_clt.tscn`.
+- Limitação: falta conferir em celular e com dois aparelhos.
+
+## v0.261.0 — Perfil do aventureiro e insígnias
+
+- Menu, Perfil, com quatro abas:
+  - Carteira: o personagem animado, nome completo, brasão, título, insígnia, classe, especialização, nível, ofício, armas, arma favorita e pet.
+  - Feitos: 16 números, como tempo de jogo, inimigos, chefes, maior dano, maior combo, esquivas perfeitas, cura e moedas.
+  - Insígnias: 14, em bronze, prata e ouro. Tocar em uma sua a coloca na carteira ou a tira. Nenhuma muda atributos.
+  - Viagens: as últimas 20 expedições, também as interrompidas.
+- Em dupla, um botão mostra o perfil do amigo.
+- Salvar imagem guarda a carteira em PNG no lugar que a pessoa escolher. No iPhone, a imagem ocupa a tela, para uma captura; a ficha do ritual passa a funcionar do mesmo jeito.
+- No iPhone, a pasta do jogo, com as campanhas salvas, não aparece mais no app Arquivos.
+- Personagens que já existem começam com as expedições concluídas e as armas fabricadas que tinham. O resto conta a partir desta versão.
+- `chronicle` e `journal.honor.insignia` são partes opcionais da ficha, e `world.insignia` é um pedido novo. `PROTOCOL_VERSION` e formato do save não mudam.
+- O plano da atualização O Legado do Aventureiro está em [docs/design/LEGADO.md](docs/design/LEGADO.md).
+- Testes: `test_profile.gd`. Fotos: `tests/captura_perfil.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos, inclusive o perfil do amigo. As metas das insígnias ainda não foram medidas em partidas reais.
+
+## v0.260.0 — Salas achadas sozinhas, bolsa mais fácil e botões que respondem
+
+- Wi-Fi Local: as salas abertas na mesma rede aparecem sozinhas, com o nome de quem criou. Sala cheia ou de outra versão aparece apagada, com o motivo. Escrever o endereço continua valendo.
+- Em dupla, a demora da rede aparece sob o relógio do minimapa e no salão, em verde, amarelo ou vermelho. Quando o anfitrião para de responder, o amigo recebe um aviso antes de a conexão cair.
+- Uma luta cheia demais não estoura mais o tamanho seguro do pacote: o que sobra segue em outro (`more`).
+- Bolsa, Álbum: busca pelo nome, ordem por preço, nome ou cargas, e o filtro Só os meus. A busca não revela o nome de rótulo que falta.
+- O que chegou desde a última olhada aparece em verde, com um ponto na aba. A marca vale enquanto o jogo está aberto.
+- Bolsa, Materiais: agora tem páginas. Com mais de 16 materiais, os últimos saíam da tela.
+- A bolsa reabre na aba e na página em que foi fechada.
+- Armas: ordem por chegada, dano ou nível, e uma linha que compara a arma escolhida com a da mão.
+- Vender item raro ou de chefe no mercado pede um segundo toque, como já era na ferraria.
+- Todo botão encolhe de leve e faz um som curto ao toque. Configurações, Geral: Som dos botões, ligado, e Vibrar ao tocar, só no celular e desligado. No Android entra a permissão de vibrar.
+- Itens no chão, baús, fontes, plantas e moradores não respondem mais através da parede.
+- `PROTOCOL_VERSION` 101: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: casos novos em `test_alchemy.gd`, `test_arsenal.gd`, `test_menu.gd`, `test_dungeon.gd`, `test_network.gd` e `test_inferno.gd`.
+- Limitações: falta conferir em celular, inclusive o teclado sobre a busca, a vibração e a procura de salas entre dois aparelhos. A procura cobre os 254 endereços vizinhos, o comum em redes de casa.
+
+## v0.259.0 — Novo Ritual da Casha
+
+- O ritual virou uma cerimônia de cerca de 6 segundos: o personagem entra na plataforma de pedra, as runas e as chamas acendem, os brasões passam cada vez mais devagar e a família aparece com a cor, o som e os efeitos da raridade dela.
+- Cada uma das 20 famílias tem brasão próprio, em três tamanhos, e uma frase de apresentação.
+- Chances novas:
+
+  | Raridade | Famílias | Cada uma | Total |
+  |---|---|---|---|
+  | Comum | 10 | 4,5% | 45% |
+  | Rara | 5 | 6% | 30% |
+  | Épica | 3 | 6% | 18% |
+  | Lendária | 2 | 3,5% | 7% |
+
+- O botão Chances mostra essa tabela antes do ritual. O ritual não custa nada, e a família é permanente naquela campanha.
+- A origem aparece item por item e termina numa ficha de registro da guilda, com Ver detalhes, Compartilhar ficha e Começar aventura. Compartilhar guarda uma imagem PNG no aparelho e não envia nada para ninguém.
+- Botão Pular durante a cerimônia e opção "Animação do ritual" em Configurações, Gráficos: Completa, Reduzida ou Instantânea.
+- O resultado é sorteado e salvo antes da animação. Pular, minimizar ou fechar o jogo não muda nem repete o sorteio: ao voltar, a mesma família aparece.
+- Personagens que já existem não mudam. As chances antigas ficam em `data/ritual_tables.json`, e cada personagem novo guarda a tabela com que nasceu.
+- Em grupo, o anfitrião sorteia e salva, como antes.
+- `PROTOCOL_VERSION` 100: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_ritual.gd` (100 mil sorteios conferidos por estatística) e `test_ceremony.gd`. Fotos: `tests/captura_ritual.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos. No iPhone, a imagem fica no app Arquivos, na pasta do jogo, que agora aparece lá junto com as campanhas salvas.
+
+## v0.258.0 — Escolha de caminhos e barra do chefe nova
+
+- Na escada, vocês escolhem como será o andar seguinte:
+  - Trilha calma: uma sala de descanso a mais e um tesouro a menos.
+  - Rastro de moedas: um tesouro no lugar de uma luta, e criaturas um nível acima.
+  - Toca braba: uma elite no lugar de uma luta, com o elixir que toda elite dá.
+- Sozinho, escolher já desce. Em grupo, a janela abre para todos e vale o caminho mais votado. No empate, vale o voto do anfitrião.
+- A votação dura até 20 segundos. Quem não responde ou sai do jogo não segura o grupo, e ninguém desce com um aliado caído.
+- Tudo se ajusta em `data/floor_paths.json`.
+- A barra de vida do chefe foi refeita, menor e toda em pixel: caveira de chifres, nome em letra dourada, título ao lado e vida em blocos com moldura de ferro. No último terço da vida, os olhos da caveira acendem e a barra pisca.
+- `PROTOCOL_VERSION` 99: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_paths.gd`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.257.0 — Voltar para a partida, "Estou preso" e o analógico do seu jeito
+
+- Se a conexão da dupla cair, aparece "Conexão com a partida interrompida.", com Tentar reconectar e Voltar ao menu. Quem volta entra com o mesmo personagem, e o anfitrião manda o mundo inteiro outra vez. Se a tentativa falhar, dá para tentar de novo.
+- Menu, Estou preso: na vila, leva para a entrada; fora dela, para o chão livre mais próximo. Não tira ninguém de uma sala trancada, não serve a quem caiu em combate e tem espera de 10 segundos. Em dupla, quem decide é o anfitrião.
+- Configurações, Controles, Analógico: tamanho, sensibilidade, opacidade e a escolha entre nascer onde o dedo encosta ou ficar preso no canto.
+- Modo canhoto: o analógico vai para a direita e os botões para a esquerda, na exploração, no salão e nas casas.
+- O padrão de cada opção é o jeito de antes.
+- `world.unstick` é um pedido novo. `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: casos novos em `test_dungeon.gd`, `test_abertura.gd` e `test_touch_stick.gd`; `test_menu.gd` confere os botões também no modo canhoto. `tests/segundo_plano.tscn`, com dois jogos, derruba a conexão, reconecta e confere ficha e personagens. `tests/musica.tscn` não depende mais do objetivo sorteado na sala.
+- Limitações: falta conferir em celular e com dois aparelhos. Dentro das casas o menu não abre, então Estou preso só vale do lado de fora.
+
+## v0.256.0 — Chefes em dupla
+
+- Com dois jogadores de pé, cada chefe grande ganha um golpe novo. Com um só, a luta fica como era.
+- Renato manda uma silhueta de fumaça atrás de cada jogador.
+- Rita marca um jogador: o impacto o segue, para um pouco antes de cair, e enquanto isso ela fica aberta e leva 35% mais dano de todos.
+- Malucaca chama um macaquinho para perseguir cada um. Eles não dão prêmio.
+- O Mago, na metade da vida, ergue um escudo com três runas no chão. Pisar nelas na ordem derruba o escudo e o deixa aberto. Um jogador sozinho consegue terminar, e o escudo cai de qualquer jeito em 20 segundos.
+- Nuvens, gosma e chuva de bananas se dividem entre os dois.
+- Tudo se ajusta em `data/boss_moves.json`, na lista `dupla`.
+- `PROTOCOL_VERSION` 98: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_boss_duo.gd`, e `tests/captura_dupla.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.255.0 — A cara de cada masmorra
+
+- A última onda de uma sala com duas ou mais é uma formação da própria masmorra, com nome: Cortejo do Breu, Laço e Tesoura, Panela de Sebo, Última Versão e outras.
+- Ruínas da Fumaça: fumacitos e espadachins machucados somem por um instante e voltam pelo lado. Dá para acertar quem sumiu.
+- Masmorra dos Fios: cabeludos e trancistas avisam uma linha no chão e puxam quem ficar nela. Não machuca, e sair da linha ou esquivar evita.
+- Templo da Gosma: sebosos e mucacões viram dois menores ao cair, sem prêmio extra.
+- Masmorra do Mago: zerildos e macacos binários machucados trocam de lugar.
+- Cada masmorra tem um perigo de arena só dela: névoa, fios soltos, lodo ou runas digitais. Aparece em um quarto das salas comuns sem objetivo na Cerveja, e em mais salas nas outras dificuldades.
+- Tudo se ajusta em `data/enemy_groups.json` e na entrada `arena_pct` de `data/room_rules.json`.
+- `PROTOCOL_VERSION` 97: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_quirks.gd`, e `tests/captura_ondas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos. As Ruínas Antigas só ganharam uma formação.
+
+## v0.254.0 — Conversas e avisos
+
+- As falas aparecem letra por letra. O primeiro toque completa o texto, e só o segundo escolhe a resposta. Fala já lida na mesma sessão aparece inteira.
+- Opções, Interface: Velocidade das falas (Instantânea, Rápida, Normal ou Lenta).
+- Voltar do Android, Esc ou o botão de menu do controle agora saem da conversa da rua, em vez de abrir o menu por cima dela. Num convite, valem como "Agora não".
+- Avisos seguidos não se apagam mais: até três ficam na mesma caixa, e ganhos repetidos se somam, como "+1 Mel x2".
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: dois casos novos em `test_menu.gd`, e `tests/segundo_plano.tscn` confere os toques na fala.
+- Limitações: falta conferir em celular.
+
+## v0.253.0 — O botão diz o que faz
+
+- O botão principal mostra a ação do que está perto: Falar, Entrar, Pegar, Abrir, Ler, Sentar, Jogar, Reanimar. Nas casas e no salão também.
+- Um desenho pequeno flutua sobre o alvo: balão, porta, mão, interrogação, letra i ou exclamação. A dica embaixo diz a ação e o nome, com a tecla da pessoa no computador.
+- Entre uma porta e um morador, vale mais quem está à frente, e o alvo não fica trocando por uma diferença pequena.
+- Na briga, o botão de Atacar não sai do lugar: o que dá para pegar ganha um botão pequeno ao lado.
+- Na vila, sem nada por perto, o botão principal fica apagado. Poder, Técnica e Magia somem ali, e voltam perto do boneco de treino e fora da vila.
+- Trocas de tela mais curtas: 0,15 s para escurecer e 0,2 s para clarear.
+- O direcional do controle físico agora anda em todos os lugares.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `tests/segundo_plano.tscn` confere o alvo, o balão e o verbo.
+- Limitações: falta conferir em celular. A escolha ainda não olha se há parede entre o personagem e o alvo.
+
+## v0.252.0 — Ondas e objetivos nas masmorras
+
+- As salas de luta das masmorras agora vêm em ondas: de uma a quatro, conforme o tamanho da sala e do grupo. Cada onda tem uma mistura diferente, e o elite chega na última. As Ruínas Antigas ficam em até duas. O chefe e o subchefe lutam sem ondas.
+- Entre as ondas há 2,5 segundos, com contagem no alto da tela e o lugar de cada criatura marcado no chão, no estilo da masmorra. Se alguém está sendo levantado, a próxima onda espera até 10 segundos.
+- Uma barra pequena no alto mostra masmorra, andar, onda e quantos inimigos faltam.
+- Em dupla, as salas de luta têm 45% mais área e 55% mais inimigos, com 15% mais vida (chefes, 65%). Cada um ganha 10% a mais por sala, e quem cura ou protege recebe o mesmo que quem bate.
+- Quem cai da conexão deixa só as próximas ondas menores. Quem volta, volta com a vida que tinha e ao lado do grupo.
+- Um diretor de combate reparte a luta: há um teto de ataques e de tiros ao mesmo tempo, os inimigos se dividem entre os jogadores e seguram o alvo por alguns segundos, e o chefe alterna. Quem bate chama atenção, e os rápidos procuram quem luta de longe.
+- Com o grupo todo machucado, menos ataques juntos e mais tempo entre as ondas. Com o grupo dominando, a próxima onda vem antes. A vida e a quantidade dos inimigos não mudam.
+- O golpe final do Mago acende no máximo 40 casas, as mais perto de quem luta.
+- Uma criatura presa fora da sala volta para dentro.
+- A câmera se afasta mais nas salas grandes, e o minimapa acompanha o herói quando o andar não cabe nele. Sons novos para onda, última onda, elite e sala limpa.
+- Nove objetivos novos nas salas de luta das expedições com dificuldade: caçada, invasão, resgate, defesa do cristal, mecanismos, sala da memória, escuridão, fuga e chão instável. Quase metade das salas comuns tem um, sem repetir no mesmo andar.
+- Uma barra no alto diz o que fazer e quanto falta, e a seta dourada aponta o objetivo fora da tela.
+- Todos se resolvem com um jogador só. Cumprir dá moedas; perder o cristal ou o tempo da fuga não prende ninguém: a sala abre sem o prêmio.
+- Tudo se ajusta em `data/room_goals.json`.
+- Tudo se ajusta em `data/dungeon_scaling.json` e `data/wave_templates.json`, e o diretor em `data/balance.json`, na entrada `diretor`. As contas de três e quatro jogadores já existem, mas a sala continua com dois.
+- `PROTOCOL_VERSION` 96: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_waves.gd`, `test_director.gd` e `test_room_goals.gd`; `tests/captura_ondas.tscn` e `tests/captura_objetivos.tscn` tiram as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos. Salas espelho, de gravidade, cooperativas e de enigma ficam para depois.
+
+## v0.251.0 — Sinergias e a Vó Mulesta
+
+- O Flash Negro agora se chama Tapa da Mulesta e se aprende: no nível 20, com a Vó Mulesta, na praça da Vila Inicial. O treino é acertar três vezes, no boneco ao lado dela, a hora em que o anel fica preto. Vale para todos os personagens, e quem já passou do 20 também aprende com ela.
+- Sem a lição, o golpe carregado funciona como antes, sem o anel preto. O anfitrião confere quem aprendeu, e isso fica guardado na missão `tapa_mulesta`.
+- A expansão de domínio agora se aprende no nível 30, e não mais no 10, em todos os personagens. A prova do Mestre das Expansões é a mesma. Quem já aprendeu ou já aceitou a prova não perde nada.
+- Quando chega o nível de uma dessas lições, um aviso diz com quem falar.
+- Dez sinergias: duas perks certas dão um efeito a mais. Oxente, Agora Lascou; Parede de Tijolo; Ninguém Me Pega; Sol do Meio-Dia; Tempestade Polar; Cabra da Peste; Bala Perdida; Corte das Trevas; Anjo da Guarda; Café da Manhã dos Campeões.
+- Quando a dupla se fecha, os dois elixires se juntam na tela, com o nome e o efeito. A descoberta fica guardada na ficha, e o bônus acaba com a expedição.
+- A sala de elite agora dá uma escolha de perk, além da que vem a cada dois andares. Com uma escolha só por expedição, nenhuma sinergia aconteceria.
+- Quem tem metade de uma dupla encontra a outra com mais frequência. As chances de raridade não mudam.
+- O cartão da perk mostra a vida e o escudo antes e depois, e avisa quando fecha uma sinergia. A página de perks lista as sinergias ativas e as descobertas.
+- O Passo Fantasma, que nunca aparecia, agora dá 0,4 s sem dano depois da esquiva.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_synergies.gd`, e `tests/captura_sinergia.tscn` tira as fotos.
+- Limitações: a raridade das 86 perks continua a definir. Falta conferir em celular e com dois aparelhos.
+
+## v0.250.0 — Cada coisa no seu lugar
+
+- Casas, lojas, igreja e terminais: 93 móveis e quadros diminuíram para a medida do personagem, que cabe em 16x16.
+- Nenhum móvel de chão se atravessa mais, e os moradores e fregueses também seguram quem anda. Tocar num lugar atrás de um móvel dá a volta nele.
+- Vila Inicial: as entradas das masmorras foram para as pontas. Fumaça fica no canto nordeste, Fios a leste e Gosma no canto sudoeste, cada uma com estrada.
+- Portais, baús, fontes e a moto do José Delivery são sólidos: o personagem para na frente e usa pelo botão. Quem já estava em cima de um deles consegue sair.
+- Salão: o portal e as estações ficaram sólidos, e quem passa por trás de uma estação some atrás dela.
+- As fichas antigas continuam valendo. Quem foi salvo onde agora tem uma parede acorda na entrada da vila.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão.
+- Arte: `tools/sprites/encolher_interiores.gd` guarda a largura de cada móvel.
+- Testes: `test_homes.gd`, `test_village.gd`, `test_dungeon.gd` e `test_abertura.gd`. As fotos saem de `tests/interiores.tscn -- --solidos` e `tests/captura_colisoes.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.249.0 — Ateliê: roupa casual
+
+- Aba Casual com 319 peças: camisas de times, marcas e casuais, calças, calçados, cabelos, barbas, óculos, chapéus, acessórios e tons de pele. Fica no ritual (em Criar), na estação Personagem do salão (botão Roupas) e no provador e no espelho da vila.
+- A prévia grande gira e anda, e cada miniatura já mostra a peça vestida. Tem busca sem acentos, filtros Times, Marcas e Casual, Desfazer, Confirmar e aviso ao sair sem confirmar.
+- Perfis: salve a roupa com um nome, use em qualquer campanha, exporte e importe o mesmo arquivo JSON do `Atelie.html`, ou copie e cole o texto. Pedro e Nicolas Sousa vêm de exemplo.
+- Amigos do salão: no Ateliê, o botão Amigos veste qualquer um dos 13 com um perfil, e Original devolve o desenho dele. Ninguém muda sem você escolher; lugar, passeio e falas ficam iguais. Em dupla, vale a escolha de quem criou a sala.
+- É só o desenho: linhagem, atributos, poderes e equipamento não mudam. O botão Fantasia volta ao visual de antes, e fichas antigas continuam iguais.
+- O arquivo importado é conferido peça por peça contra o catálogo. Nome repetido só troca o perfil antigo depois de confirmar.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda; `identity.casual` e `friend_looks` são opcionais.
+- Testes: `test_casual.gd` e um caso em `test_network.gd`; `tests/captura_atelie.tscn` tira as fotos. Detalhes em `docs/design/ATELIE.md`.
+- Limitações: falta conferir em celular, com controle e com dois aparelhos. Nomes de times e marcas precisam de permissão antes de uma versão vendida.
+
+## v0.248.0 — World Alive, etapa 4: os 13 amigos
+
+- Pedro, Nicolau, Zé, Tavares, Diego, Henryco, Heitor, Rafael, Nicolas Sousa, Rômulo, Júlio, Augusto e Anthony, o Tururu, vivem no Salão da Casha, no lugar dos oito viajantes.
+- Cada um passeia perto do seu canto, vira para quem chega, tem três falas e um gesto só dele: Pedro ouve o fone, Tavares ajeita os óculos, Nicolas Sousa faz embaixadinha, Anthony confere o relógio.
+- Pedro, Nicolau, Tavares, Diego, Nicolas Sousa e Anthony seguem a descrição do pedido. Os outros sete foram inventados e esperam correção.
+- Só a aparência do salão muda: linhagens, classes, atributos e personagens das campanhas continuam iguais. Os desenhos dos viajantes antigos continuam em `assets/lobby/elenco`.
+- Os amigos ficam em `data/friends.json`, e os desenhos saem de `tools/sprites/amigos.gd`.
+- Testes: `test_lobby_friends.gd` (3).
+- Limitações: eles ainda não sentam, não conversam entre si e não brincam com os pets.
+
+## v0.247.0 — World Alive, etapa 4: as alas do Salão da Casha
+
+- Duas portas novas na parede do salão, ao lado do portal: o Pátio de treino e a Ala da memória.
+- Pátio: três bonecos que levam golpes com a arma da mão, no ritmo e com o crítico dela, e mostram golpes, dano somado e dano por segundo. Também tem o suporte para trocar de arma, seus pets passeando e a área de espera com bancos e mesa.
+- Ala da memória: sala de troféus, exposição de armas lendárias, quadro de conquistas, biblioteca de descobertas e um pedestal para cada um dos nove Primordiais. O que falta aparece apagado.
+- Quando o outro jogador entra na sala, ele chega pelo portal, com clarão e som, e espera no salão até o anfitrião atravessar.
+- As alas ficam em `data/lobby_wings.json`. Treinar não muda a ficha, e o formato do save não muda.
+- Testes: `test_lobby_wings.gd` (6). Fotos: `tests/captura_alas.tscn`.
+- Limitações: cada jogador vê o outro parado no salão, e não onde ele está andando. Falta testar em celular e com dois aparelhos.
+
+## v0.246.0 — World Alive, etapa 3: interações do cenário
+
+- Os lampiões acendem sozinhos ao anoitecer e apagam de manhã. Ainda dá para mexer em cada um, e isso vale até a próxima virada.
+- Dez sons novos: sentar, deitar na rede, mexer no lampião, colher fruta, puxar água, ler placa, achar segredo, examinar pista, bater à porta e fazer carinho no pet. Ficam no volume "Ambiente".
+- Os poços da Vila Inicial e de Igarasselva dizem outras coisas à noite e na chuva. O monumento da praça e a placa do portão, à noite.
+- Com isso, a etapa 3 está completa: relógio, clima, iluminação, banda da praça, rotinas e interações.
+- `PROTOCOL_VERSION` 95: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_scenery.gd` ganhou os lampiões e os sons, e `tests/ceu.tscn` confere os lampiões em cada hora.
+- Limitações: só quem mexe ouve o som, e o amigo não. Dentro dos cômodos ainda não há som ao mexer. Falta testar em celular e com dois aparelhos.
+
+## v0.245.0 — Voltar ao jogo e o mesmo analógico em todo lugar
+
+- Sair do jogo e voltar não trava mais. O sistema avisa a saída num momento em que o jogo não consegue montar telas: a pausa ficava marcada como aberta sem aparecer, e segurava todos os comandos.
+- Na volta aparece "Jogo pausado", com Continuar, Configurações e Voltar ao menu. Uma tela que já estava aberta continua onde estava. No meio de uma troca de mapa, a pausa espera a troca terminar.
+- Ao sair, tudo é solto: analógico, ataque, golpe carregado e ajuda ao aliado, também para o anfitrião da sala. Baixar as notificações solta os comandos sem pausar. Na volta, o primeiro toque não ataca.
+- O salão e o interior das casas têm o mesmo analógico da vila, no mesmo canto, com o botão Usar no lugar do botão principal. Os botões W, A, S e D saíram do celular.
+- O analógico fica visível no canto quando está solto, some e solta o dedo quando uma tela abre, e aceita movimentos menores (zona morta de 12%).
+- Tocar no chão dos interiores não anda mais sozinho. Quem prefere assim liga em Configurações, Controles, "Tocar no chão para andar". Encostar numa peça ou estação só mostra o que dá para usar: quem abre é o botão.
+- A tecla de usar do salão agora respeita a troca de teclas, e funciona no controle.
+- `AppLife` (novo autoload) cuida da saída e da volta em todas as cenas. `village_scene.blocks()` diz quem está segurando os comandos, e um bloqueio sem tela se desfaz e vai para o registro.
+- `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `tests/segundo_plano.tscn`, com toques simulados e 20 saídas seguidas; `-- --toque` mostra no computador os controles do celular.
+- Limitações: falta conferir em Android e iPhone de verdade, e a reconexão depois de muito tempo fora da partida em dupla.
+
+## v0.244.0 — Moeda na mão
+
+- O saldo de moedas aparece sempre na tela do jogo e em todas as lojas, com o mesmo desenho. Quando entra ou sai dinheiro, o valor aparece ao lado, em verde ou vermelho. Moeda ganha de criatura sai em dourado.
+- O resultado da expedição mostra tudo o que você ganhou nela e quanto disso foi prêmio.
+- O prêmio do fim dobrou de base e agora depende da nota: S paga 50% a mais e D paga a metade.
+- Ferraria: a aba Reforçar deixa a arma até +5, com 5% a mais de dano por nível. Custa moedas e minério, e a fusão mantém o reforço.
+- Mercado: a aba Ofertas tem três materiais raros, um de cada, que mudam a cada expedição vencida.
+- Elixires: dá para pagar e trocar os três da votação. O preço sobe a cada troca da mesma expedição.
+- Preços e prêmios ficam em `data/balance.json`. `tests/medir_moedas.tscn` mede quanto cada masmorra rende.
+- `PROTOCOL_VERSION` 94: os dois aparelhos precisam da mesma versão. As fichas antigas continuam valendo.
+- Testes: `test_coins.gd`, e `tests/captura_moedas.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.243.0 — O golpe final
+
+- O Flash Negro joga o inimigo um quadrado para trás, chefes também. Parede, caixa e água seguram quem é jogado.
+- Golpe final: o Flash Negro em um inimigo comum com até 15% da vida, ou em um chefe ou subchefe com até 5%, derrota de vez. A criatura vira uma silhueta preta, é cortada ao meio e some entre os raios.
+- A animação dura 0,7 segundo nos comuns e 1,2 nos chefes. Só quem bateu fica sem levar dano enquanto ela passa, e ninguém fica parado. O fundo escurece só na tela de quem derrotou o chefe.
+- Os números ficam em `data/balance.json`, na entrada `golpes` (`flash_push` e `flash_finish_*`).
+- `PROTOCOL_VERSION` 93: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_black_flash.gd`, e `tests/captura_flash.tscn` com `--caso=comum` ou `--caso=chefe`. O teste dos dois ataques do chefe não depende mais da sorte.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.242.0 — A barra do chefe
+
+- Na luta contra chefe ou subchefe, a vida dele aparece numa barra enorme no alto da tela, com o nome em letra grande. Ela vai do canto esquerdo até a ilha das bebidas: num celular comprido, três vezes mais larga que a anterior.
+- A cor acompanha a vida que resta, um terço para cada: amarela, laranja e vermelha. Dois riscos marcam onde a cor muda, e a vida perdida escorre em branco.
+- A barra ocupa o lugar do nome do jogador e do lugar, que voltam quando o chefe cai. Botões, bebidas, corações e minimapa ficam onde estavam.
+- Vale para todos os chefes e para quem joga na sala de um amigo. `PROTOCOL_VERSION` e formato do save não mudam.
+- Testes: `test_expeditions.gd`, e `tests/captura_chefe.tscn` tira as fotos.
+
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.241.0 — Madrugada no Bora Bora e A Música que Ela Gostava
+
+- Das 23h às 5h o salão muda. A luz baixa e só fica quem não tem para quem voltar: Ednaldo, Valdir e Betinho na vila natal, Biu e Wellington em Igarasselva. Os outros se despedem, saem pela porta um por vez e voltam de manhã. Quem espera notícia de uma missão sua fica acordado.
+- De madrugada a máquina toca só as músicas mais tristes, e a turma que ficou tem conversas próprias.
+- As janelas mostram a hora e o clima: anoitece, chove, a neblina encosta e o raio clareia. O som da chuva entra mais no salão da mata, que não tem vidro. Os frequentadores comentam a chuva.
+- Missão "A Música que Ela Gostava", com Betinho, depois de "Passagem Só de Ida e Volta": junte quatro folhas de partitura, duas na vila e duas em Igarasselva, e leve ao Mestre Sanfona. Ele só toca com a sanfona inteira.
+- Sexta música do bar, instrumental, composta em `tools/audio/bares.cjs`. Ela entra na máquina de quem terminou a missão; em dupla, o progresso é de cada um.
+- Dados: `late`, `exit`, `bye` e `late_hello` em `patrons.json`, `when` em `patron_chats.json`, `windows`, `open`, `late` e `rain_lines` em `rooms.json`, `late` e `quest` em `music_tracks.json`, e `after` nas testemunhas de `npcs.json`.
+- `PROTOCOL_VERSION` 92: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: cinco em `test_patrons.gd` e dois em `test_sofrencia.gd`; `tests/captura_noite.tscn` tira as fotos.
+- Limitações: falta testar em celular e com dois aparelhos.
+
+## v0.240.0 — Todo mundo do mesmo tamanho
+
+- Os 32 moradores do jogo e o José Delivery agora têm o tamanho e as proporções do personagem do jogador: quadro de 16x16, cabeça maior que o corpo e contorno escuro.
+- Redesenhados: os onze fregueses dos salões do Bora Bora (com as 16 animações de cada um), Ronaldo, Cleitinho, José Delivery com a moto e Seu Silvestre. Os outros já seguiam o padrão.
+- Cadeiras e mesas do salão diminuíram para combinar. Balões de fala e de pensamento desceram junto com as cabeças.
+- Ronaldo e Cleitinho usam a folha comum dos moradores e se mexem atrás do balcão. Os retratos grandes da loja continuam os mesmos.
+- Arte em `tools/sprites/moradores.gd` e `tools/sprites/salao_bora.gd`. `test_npc_size.gd` reprova morador fora do tamanho.
+- Inimigos, chefes, animais e a mãe do domínio da Criança não mudam. O protocolo de rede e o formato do save também não.
+- Ainda não foi testado em celular.
+
+## v0.232.0 — World Alive, etapa 3: rotinas dos moradores
+
+- Os moradores da Vila Inicial mudam de lugar conforme a hora, e vão andando. No fim da tarde, o Ferreiro, o Alquimista, o Mercador e a Dona Zefinha vão à praça ouvir a banda. O Pescador passa no mercado na hora do almoço e dorme perto da cabana.
+- Com chuva, ninguém vai à praça. Quem está conversando com um jogador só sai depois.
+- O marcador de missão acompanha o morador. Enquanto ele anda, não dá para conversar.
+- Os horários ficam em `routine`, em `data/npcs.json` (docs/design/RELOGIO_E_CLIMA.md).
+- `PROTOCOL_VERSION` 84: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_routines.gd`, e o passeio `tests/banda.tscn` confere a praça às 19h.
+- Limitações: só cinco moradores têm rotina, e só na Vila Inicial. As falas não mudam com a hora. Falta testar em celular e com dois aparelhos.
+
+## v0.231.0 — World Alive, etapa 3: a banda da praça
+
+- Mestre Sanfona, Zé da Zabumba e Chico do Triângulo moram na praça da Vila Inicial, com desenho próprio e instrumento na mão.
+- "Bom Dia, Meu Patrão", forró original. Ele começa baixo a uns sete passos da banda e fica inteiro ao lado do Mestre. A música de base espera e volta de onde parou.
+- Missão "O Fole Perdido", depois de "Bom Dia, Vila": o fole da sanfona sumiu, e Zé e Chico põem a culpa um no outro. Até a pessoa achar o fole, só a zabumba e o triângulo tocam. Em dupla, cada um ouve conforme a própria missão.
+- A banda toca das 7h às 22h, e para na chuva e na tempestade.
+- `PROTOCOL_VERSION` 83: os dois aparelhos precisam da mesma versão. O formato do save não muda, e as vilas continuam com as mesmas árvores e o mesmo bar.
+- Testes: `test_band.gd` e o passeio `tests/banda.tscn`.
+- Limitações: recompensa provisória, de 50 moedas e 90 de experiência. À noite os três ficam parados no lugar. Falta testar em celular e com dois aparelhos.
+
+## v0.230.0 — World Alive, etapa 3: relógio e clima
+
+- O mundo tem hora. Um dia dura 24 minutos reais e começa às 07h30: a luz passa pela manhã, pelo entardecer e pela noite, e lanternas e fogueiras brilham mais no escuro.
+- Cinco climas: sol, nublado, neblina, chuva e tempestade, com raios e trovões. Cada região tem o seu: Igarasselva chove mais, e Ardor quase não chove.
+- A hora e o clima aparecem no canto do minimapa.
+- À noite os pássaros dão lugar aos grilos. Na chuva, os bichos se calam, e dentro de casa ela chega abafada. Três sons novos, calculados por `tools/audio/ambiente.cjs`.
+- Em dupla, os dois veem a mesma hora e o mesmo clima. Reabrir a campanha não troca a chuva.
+- Para outros sistemas: `ModuleRegistry.get_module("sky")`, em `docs/design/RELOGIO_E_CLIMA.md`.
+- `PROTOCOL_VERSION` 82: os dois aparelhos precisam da mesma versão. O formato do save não muda, e campanhas antigas começam às 07h30.
+- Testes: `test_sky.gd` e o passeio `tests/ceu.tscn`.
+- Limitações: os moradores ainda não têm rotina, e nada no combate ou na pesca muda com a hora. Com o minimapa desligado, a hora não aparece. Falta testar em celular e com dois aparelhos.
+
 ## v0.221.0 — Flash Negro
 
 - Soltar a carga na hora certa, com arma corpo a corpo, dá o Flash Negro: o dobro do dano do golpe carregado, com raios pretos e vermelhos no impacto, som próprio e uma pausa maior.
@@ -24,7 +396,6 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Vilas, ilhas e arredores não mudam: as masmorras têm a sua própria versão de gerador (`DungeonMap.ROOMS_VERSION`).
 - Quem chega aos arredores bem em cima da porta do Bora Bora volta a ouvir a música do lugar, e não a do bar.
 - `PROTOCOL_VERSION` 90: os dois aparelhos precisam da mesma versão. O formato do save não muda.
-- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.214.0 — Inferno Baiano, o julgamento
 

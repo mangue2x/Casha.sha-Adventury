@@ -137,6 +137,7 @@ func test_nothing_comes_without_the_challenge() -> void:
 ## A tela abre vazia e com tudo ganho.
 func test_the_panel_opens() -> void:
 	var pid := GameSession.local_player_id
+	GameSession.forget_player(pid)  # outros testes já numeraram pedidos dele
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": "Zefa"}), pid)
 	var root := (Engine.get_main_loop() as SceneTree).root.get_child(-1)

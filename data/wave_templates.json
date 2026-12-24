@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "category": "wave_templates",
+  "owner_agent": 6,
+  "note": "Jeito de cada onda das salas, usado por WaveManager. weight: parte do orçamento da sala. roles: peso de cada papel no sorteio (criatura comum: perseguidor conta como frente, investida como flanco, atirador como distancia). far_pct: no máximo esta parte da onda ataca de longe. elite: multiplica a chance de elite da dificuldade. Em regras, order diz os modelos de uma sala com 1, 2, 3 e 4 ondas, e os tempos são em segundos: rest_s entre as ondas, revive_wait_s o máximo que a onda espera um resgate, warn_s o aviso de quem entra no meio da onda, gap_s entre um e outro, grace_s até o primeiro golpe, lost_s até trazer de volta quem ficou preso.",
+  "entries": [
+    {"id": "reconhecimento", "name": "Reconhecimento", "weight": 0.9, "far_pct": 25, "elite": 0.0,
+      "roles": {"frente": 5, "flanco": 3, "distancia": 1, "guarda": 0, "pesado": 0, "apoio": 0}},
+    {"id": "pressao", "name": "Pressão", "weight": 1.0, "far_pct": 45, "elite": 0.5,
+      "roles": {"frente": 3, "flanco": 3, "distancia": 4, "guarda": 1, "pesado": 1, "apoio": 0.5}},
+    {"id": "combinacao", "name": "Combinação", "weight": 1.05, "far_pct": 45, "elite": 1.0,
+      "roles": {"frente": 2, "flanco": 2, "distancia": 3, "guarda": 4, "pesado": 2, "apoio": 4}},
+    {"id": "confronto", "name": "Confronto final", "weight": 1.15, "far_pct": 40, "elite": 1.5,
+      "roles": {"frente": 3, "flanco": 2, "distancia": 2, "guarda": 3, "pesado": 5, "apoio": 2}},
+    {"id": "regras", "name": "Regras",
+      "order": [["pressao"], ["reconhecimento", "pressao"], ["reconhecimento", "pressao", "combinacao"], ["reconhecimento", "pressao", "combinacao", "confronto"]],
+      "rest_s": 2.5, "revive_wait_s": 10, "warn_s": 0.9, "gap_s": 0.25, "grace_s": 1.0, "lost_s": 3}
+  ]
+}

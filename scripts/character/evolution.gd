@@ -51,7 +51,7 @@ static func level(progression: Dictionary, id: String) -> int:
 
 ## Refaz o saldo a partir do nível do personagem. Personagens antigos recebem os
 ## pontos dos níveis que já têm. Uma ficha com mais gasto do que ganho volta sem
-## aprimoramentos, com todos os pontos livres.
+## aprimoramentos, com todos os pontos livres. O caminho da classe gasta do mesmo saldo.
 static func sync(progression: Dictionary) -> void:
 	var kept := {}
 	var saved := levels(progression)
@@ -62,7 +62,9 @@ static func sync(progression: Dictionary) -> void:
 	var total := earned(int(progression.get("level", 1)))
 	if spent(kept) > total:
 		kept = {}
-	progression["skills"] = {"points": total - spent(kept), "levels": kept}
+	if spent(kept) + ClassPaths.spent(progression) > total:
+		progression.erase("path")
+	progression["skills"] = {"points": total - spent(kept) - ClassPaths.spent(progression), "levels": kept}
 
 
 ## Pré-requisitos em outros aprimoramentos que ainda faltam: {id: nível pedido}.

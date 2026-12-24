@@ -69,9 +69,9 @@ func test_mission_from_square_to_domain() -> void:
 	check(not quests.is_open(pid, DataRegistry.get_def("quests", QUEST)), "poder errado")
 	leave()
 	enter()
-	character.sheet(pid).progression.level = 9
-	check(not quests.is_open(pid, DataRegistry.get_def("quests", QUEST)), "nível 9")
-	character.sheet(pid).progression.level = 10
+	character.sheet(pid).progression.level = 29
+	check(not quests.is_open(pid, DataRegistry.get_def("quests", QUEST)), "nível 29")
+	character.sheet(pid).progression.level = 30
 	check(send("quests.talk", {"npc": MASTER}).ok, "conversa")
 	check(send("quests.choose", {"option": 0}).ok, "aceite")
 	world.travel_to("arredores")
