@@ -151,6 +151,7 @@ func test_equip_refuses_bad_requests() -> void:
 	check_eq(_send(pid, "armor.equip").error, "not_owned")
 	check_eq(_send(pid, "armor.remove", {"slot": "rabo"}).error, "bad_slot")
 	check_eq(_send(pid, "armor.hide_helmet", {"on": "sim"}).error, "bad_payload")
+	check_eq(_send(pid, "armor.hide", {}).error, "bad_payload")
 	_leave()
 
 
@@ -191,6 +192,22 @@ func test_armor_is_drawn_on_everyone() -> void:
 					check(bare.get_region(cell).get_data() != clad.get_region(cell).get_data(), "%s sem armadura em %d,%d" % [l.id, col, row])
 
 
+## Por cima da roupa do Ateliê também, sem mexer na folha guardada nem deixar cabelo fora do capacete.
+func test_armor_over_casual_clothes() -> void:
+	var l: Dictionary = DataRegistry.list_defs("lineages")[0]
+	var casual := Casual.FIRST.duplicate()
+	var who := {"race": l.body, "lineage": l.id, "appearance": l.appearance, "casual": casual}
+	for piece: String in ["look_247", "look_172"]:
+		check_eq(Casual.Compor.pecas()[piece].name, "Nenhum")
+	for make: Callable in [CharacterComposer.base_sheet, CharacterComposer.action_sheet]:
+		var bare: PackedByteArray = make.call(who).get_image().get_data()
+		var clad: PackedByteArray = make.call(who, {"capacete": "ferro", "peitoral": "ferro"}).get_image().get_data()
+		check(bare != clad, "a armadura não apareceu na roupa casual")
+		check_eq(make.call(who).get_image().get_data(), bare, "a armadura ficou na folha guardada")
+		var bald := {"race": l.body, "lineage": l.id, "appearance": l.appearance, "casual": casual.merged(Casual.NO_HAIR, true)}
+		check_eq(make.call(bald, {"capacete": "ferro", "peitoral": "ferro"}).get_image().get_data(), clad, "cabelo por baixo do capacete")
+
+
 func test_view_is_rebuilt_when_the_armor_changes() -> void:
 	var pid := _enter()
 	var root := Node2D.new()
@@ -202,6 +219,10 @@ func test_view_is_rebuilt_when_the_armor_changes() -> void:
 	_send(pid, "armor.hide_helmet", {"on": true})
 	check(not view.is_outdated(), "capacete escondido ainda aparece")
 	check_eq(Armor.bonus(_sheet(pid)).defense, 1.0, "esconder tirou a defesa")
+	_send(pid, "armor.hide", {"on": true})
+	_wear(pid, "couro_calca")
+	check_eq(Armor.look(_sheet(pid)), {}, "traje escondido ainda aparece")
+	check(Armor.bonus(_sheet(pid)).defense > 1.0, "esconder tirou a defesa")
 	root.free()
 	_leave()
 

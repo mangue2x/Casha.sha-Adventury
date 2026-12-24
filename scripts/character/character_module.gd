@@ -3,6 +3,8 @@ extends GameModule
 ## Guarda as fichas da sessão (player_id -> save do jogador) e valida no host
 ## o Ritual da Casha, o gasto de pontos de atributo e a evolução de habilidades.
 
+const RITUAL_PENDING := "ritual_pending"
+
 var _sheets: Dictionary = {}
 var _blessing: Dictionary = {}  # bônus da expedição, iguais para o grupo
 
@@ -18,10 +20,13 @@ func _init() -> void:
 
 func setup() -> void:
 	GameSession.register_handler("character.perform_ritual", _on_perform_ritual)
+	GameSession.register_handler("character.finish_ritual", _on_finish_ritual)
 	GameSession.register_handler("character.spend_points", _on_spend_points)
 	GameSession.register_handler("character.set_build", _on_set_build)
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
 	GameSession.register_handler("character.set_look", _on_set_look)
+	GameSession.register_handler("character.set_casual", _on_set_casual)
+	GameSession.register_handler("character.dress_friend", _on_dress_friend)
 	GameSession.register_handler("character.evolve", _on_evolve)
 	GameSession.register_handler("character.reset_skills", _on_reset_skills)
 
@@ -29,6 +34,7 @@ func setup() -> void:
 ## Entrega ao módulo a ficha carregada do save (ou nova, sem identidade).
 func load_sheet(sheet: Dictionary) -> void:
 	_sheets[str(sheet.player_id)] = sheet
+	ClassPaths.clean(sheet.progression)
 	Evolution.sync(sheet.progression)
 	Armor.prepare(sheet)
 
@@ -127,11 +133,13 @@ func upgrade(player_id: String, id: String) -> Dictionary:
 	return d
 
 
-## Só o host chama.
-func add_coins(player_id: String, amount: int) -> void:
+## Só o host chama. Moedas que já eram de outro jogador não contam como ganhas.
+func add_coins(player_id: String, amount: int, earned := true) -> void:
 	if GameSession.is_authority() and has_character(player_id):
 		var p: Dictionary = sheet(player_id).progression
 		p["coins"] = int(p.get("coins", 0)) + amount
+		if earned:
+			ModuleRegistry.get_module("combat").chronicle.add(player_id, "coins", amount)
 
 
 ## Só o host chama. Sem saldo, não gasta nada e retorna false.
@@ -155,9 +163,12 @@ func grant_xp(player_id: String, amount: int) -> int:
 	if not GameSession.is_authority() or not has_character(player_id):
 		return 0
 	var s := sheet(player_id)
+	var purse := int(s.progression.get("coins", 0))
 	var gained := CharacterRules.grant_xp(s.progression, amount,
 		int(s.identity.bonus.learning_pct) + int(trait_of(player_id, "xp_pct")) + int(_gift(player_id).get("xp_pct", 0.0)),
 		str(s.identity.lineage))
+	# No nível máximo, a experiência vira moeda.
+	ModuleRegistry.get_module("combat").chronicle.add(player_id, "coins", int(s.progression.get("coins", 0)) - purse)
 	if gained > 0:
 		Evolution.sync(s.progression)
 		EventBus.player_leveled_up.emit(player_id, int(s.progression.level))
@@ -192,10 +203,27 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 	s.progression = {"level": 1, "xp": 0, "points": 0, "coins": 0, "attributes": result.attributes, "mastery": {}}
 	Evolution.sync(s.progression)
 	s.journal.biography = result.biography
+	# O resultado é gravado antes da cerimônia: se o jogo fechar no meio dela, a
+	# campanha reabre na ficha, com esta mesma identidade.
+	if intent.payload.get("ceremony") is bool and intent.payload.ceremony:
+		s.journal[RITUAL_PENDING] = true
 	s.location.region_id = result.identity.region
 	EventBus.character_created.emit(pid)
 	return Intent.ok({"player_id": pid, "identity": s.identity.duplicate(true),
 		"progression": s.progression.duplicate(true), "biography": result.biography})
+
+
+## Quem pediu a cerimônia ainda não passou da ficha?
+func ritual_pending(player_id: String) -> bool:
+	return has_character(player_id) and sheet(player_id).get("journal", {}).has(RITUAL_PENDING)
+
+
+func _on_finish_ritual(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	sheet(pid).journal.erase(RITUAL_PENDING)
+	return Intent.ok({"player_id": pid})
 
 
 func _on_spend_points(intent: Dictionary) -> Dictionary:
@@ -277,6 +305,7 @@ func _on_set_cloth(intent: Dictionary) -> Dictionary:
 	if not (cloth is String and cloth in Ritual.CLOTHS):
 		return Intent.fail("unknown_cloth")
 	sheet(pid).identity.appearance.cloth = cloth
+	sheet(pid).identity.erase("casual")
 	return Intent.ok({"player_id": pid, "identity": sheet(pid).identity.duplicate(true)})
 
 
@@ -326,7 +355,55 @@ func _on_set_look(intent: Dictionary) -> Dictionary:
 		_keep_look(pid, part, str(worn.get(part, "")))
 		_keep_look(pid, part, look[part])
 	worn.merge(look, true)
+	sheet(pid).identity.erase("casual")  # quem mexe na fantasia quer ser visto com ela
 	return Intent.ok({"player_id": pid, "coins": total, "identity": sheet(pid).identity.duplicate(true)})
+
+
+## Veste uma roupa casual do Ateliê; {} volta para a fantasia. É só o desenho:
+## linhagem, atributos, poderes e equipamento não mudam.
+func _on_set_casual(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if not in_city(pid):
+		return Intent.fail("not_in_city")
+	var look: Variant = intent.payload.get("look")
+	var identity: Dictionary = sheet(pid).identity
+	if look is Dictionary and look.is_empty():
+		identity.erase("casual")
+	elif Casual.is_look(look):
+		identity.casual = (look as Dictionary).duplicate()
+	else:
+		return Intent.fail("bad_look")
+	return Intent.ok({"player_id": pid, "identity": identity.duplicate(true)})
+
+
+## Roupa do Ateliê que um amigo do salão usa, ou {} para o desenho dele. Vale a
+## escolha do anfitrião, que chega ao outro jogador dentro da ficha.
+func friend_look(friend: String) -> Dictionary:
+	var host: String = ModuleRegistry.get_module("network").host_id
+	var looks: Variant = sheet(host if host != "" else GameSession.local_player_id).get("friend_looks")
+	return Casual.worn({"casual": looks.get(friend)}) if looks is Dictionary else {}
+
+
+## Só quem criou a sala. {} devolve o desenho original.
+func _on_dress_friend(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if pid != GameSession.local_player_id:
+		return Intent.fail("not_host")
+	var friend: Variant = intent.payload.get("friend")
+	var look: Variant = intent.payload.get("look")
+	if not (friend is String and DataRegistry.has_def("friends", friend)):
+		return Intent.fail("unknown_friend")
+	if look is Dictionary and look.is_empty():
+		sheet(pid).get("friend_looks", {}).erase(friend)
+	elif Casual.is_look(look):
+		sheet(pid).get_or_add("friend_looks", {})[friend] = (look as Dictionary).duplicate()
+	else:
+		return Intent.fail("bad_look")
+	return Intent.ok({"player_id": pid, "friend": friend})
 
 
 func in_city(player_id: String) -> bool:

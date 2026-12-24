@@ -59,11 +59,11 @@ static func npc_frames(npc_id: String) -> SpriteFrames:
 
 
 ## Folha própria do personagem, ou null. Personagens de antes da v0.7 guardam a
-## aparência sorteada e continuam com ela.
+## aparência sorteada e continuam com ela. De roupa casual, ninguém usa a folha.
 static func own_sheet(identity: Dictionary) -> Texture2D:
 	var id := str(identity.get("lineage", ""))
 	var path := OWN_DIR + id + ".png"
-	if id == "" or not ResourceLoader.exists(path):
+	if id == "" or not ResourceLoader.exists(path) or not Casual.worn(identity).is_empty():
 		return null
 	var original: Dictionary = DataRegistry.get_def("lineages", id).appearance
 	if (identity.appearance as Dictionary).merged({"cloth": original.cloth}, true) != original:
@@ -179,6 +179,18 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i, armor 
 		var picked := pick_columns(own, OWN_COLUMNS[sheet]).get_image()
 		ArmorArt.dress(picked, identity.lineage, OWN_COLUMNS[sheet], armor)
 		return _with_stole(picked) if identity.get("stole", false) else ImageTexture.create_from_image(picked)
+	var casual := Casual.worn(identity)
+	if not casual.is_empty():
+		# A roupa casual usa o mesmo corpo de 16x16 das camadas; o capacete cobre cabelo e chapéu.
+		var bald: Dictionary = casual.merged(Casual.NO_HAIR, true) if armor.has("capacete") else casual
+		var dressed := Casual.sheet(bald, sheet == "actions")
+		if armor.is_empty() and not identity.get("stole", false):
+			return dressed
+		var clad: Image = dressed.get_image().duplicate()
+		for slot: String in ArmorArt.ORDER:
+			if armor.has(slot):
+				clad.blend_rect(ArmorArt.layer(armor[slot], slot, sheet), Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
+		return _with_stole(clad) if identity.get("stole", false) else ImageTexture.create_from_image(clad)
 	_load_manifest()
 	var look: Dictionary = identity.appearance
 	var options: Dictionary = _manifest.options

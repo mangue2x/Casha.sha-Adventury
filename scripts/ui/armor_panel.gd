@@ -69,7 +69,9 @@ func _draw_worn() -> void:
 		_text("vestido" if worn.has(id) else "vazio", Rect2(36, 22, 70, 10), b, 8, MenuKit.SOFT)
 		y += 44
 	var hidden: bool = sheet.equipment.get("hide_helmet", false)
-	_pick("Mostrar elmo" if hidden else "Esconder elmo", Rect2(132, 232, 128, 32), hide_helmet.bind(not hidden))
+	_pick("Mostrar elmo" if hidden else "Esconder elmo", Rect2(132, 214, 128, 30), hide_helmet.bind(not hidden))
+	var plain: bool = sheet.equipment.get("hide_armor", false)
+	_pick("Mostrar traje" if plain else "Esconder traje", Rect2(132, 246, 128, 30), hide_armor.bind(not plain))
 	_text("Traje completo" if worn.size() == Armor.SLOTS.size() else "Traje", Rect2(16, 276, 200, 10), _page, 8, GOLD)
 	var total := bonus_text(Armor.bonus(sheet))
 	_text(total.replace("\n", "   ") if total != "" else "Nenhuma peça vestida.", Rect2(16, 290, 250, 50), _page, 8)
@@ -153,7 +155,7 @@ func _draw_doll() -> void:
 		_doll.atlas = CharacterComposer.base_sheet(sheet.identity, look)
 	_step()
 	_icon(_doll, Rect2(132, 52, 128, 128))
-	_pick("Girar", Rect2(132, 192, 128, 32), spin)
+	_pick("Girar", Rect2(132, 182, 128, 30), spin)
 
 
 func _step() -> void:
@@ -207,6 +209,10 @@ func remove() -> void:
 
 func hide_helmet(on: bool) -> void:
 	_ask("armor.hide_helmet", {"on": on}, "")
+
+
+func hide_armor(on: bool) -> void:
+	_ask("armor.hide", {"on": on}, "")
 
 
 func _ask(intent: String, payload: Dictionary, done: String) -> void:

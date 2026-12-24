@@ -73,6 +73,7 @@ func test_mission_from_square_to_domain() -> void:
 	check(not quests.is_open(pid, DataRegistry.get_def("quests", QUEST)), "linhagem errada")
 	leave()
 	enter()
+	character.sheet(pid).progression.level = 30
 	check(send("quests.talk", {"npc": MASTER}).ok, "conversa")
 	check(send("quests.choose", {"option": 0}).ok, "aceite")
 	check_eq(quests.current_step(pid, QUEST).get("arena"), "cofre_rachado")
@@ -586,6 +587,12 @@ func test_judgment_packet_and_friend_leaving() -> void:
 	var sizes: Array = net.split(net.snapshot()).map(func(p: Dictionary) -> int: return net.pack(p, true).size())
 	print("  pacotes com 12 avisos e 12 impactos: ", sizes)
 	check(sizes.max() <= net.SAFE_PACKET, "o estado não cabe num pacote: %s" % [sizes])
+	# Mesmo com muito mais do que uma luta tem, o que sobra segue em outro pacote.
+	var full: Dictionary = net.snapshot()
+	full.scenery["peso"] = range(400).map(func(_i: int) -> int: return randi())
+	var parts: Array = net.split(full)
+	check(parts.any(func(p: Dictionary) -> bool: return p.t == "more" and p.parts.has("scenery")), "não separou as partes")
+	check(parts[0].t == "state" and net.pack(parts[0], true).size() <= net.SAFE_PACKET, "o estado principal ficou grande")
 	combat.net_clear()
 	check(combat.domain.owner == "" and combat.domain.inferno.warnings.is_empty() and combat.domain.inferno.impacts.is_empty(), "limpo ao sair")
 	leave()

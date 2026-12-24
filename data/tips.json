@@ -6,7 +6,7 @@
   "entries": [
     {"id": "alvo", "text": "Toque numa criatura para fazer dela o seu alvo."},
     {"id": "esquiva", "text": "A esquiva vai para onde você anda ou, parado, olha."},
-    {"id": "flash_negro", "text": "Solte a carga quando o anel ficar preto: Flash Negro!"},
+    {"id": "flash_negro", "text": "No nível 20, Vó Mulesta ensina um tapa daqueles na praça."},
     {"id": "coronhada", "text": "Sem Alcoolismo, a arma vira porrete. Ative um selo."},
     {"id": "visao", "text": "Árvores e paredes tapam a visão das criaturas. Use isso."},
     {"id": "coleta", "text": "Os arredores têm todos os ingredientes da alquimia.", "in": ["salao", "vila", "arredores"]},
@@ -17,6 +17,9 @@
     {"id": "atalho", "text": "Vencer o chefe abre um baú e uma saída direta.", "in": ["masmorra"]},
     {"id": "amigo_caiu", "text": "Um amigo caiu? Segure Usar perto dele para levantar.", "in": ["conexao", "arredores", "masmorra"]},
     {"id": "wifi", "text": "Em dupla, usem o mesmo Wi-Fi e a mesma versão.", "in": ["conexao", "salao"]},
+    {"id": "reforco", "text": "Sobrou moeda? A ferraria reforça sua arma até +5.", "in": ["salao", "vila", "arredores"]},
+    {"id": "ofertas", "text": "O mercado troca as ofertas a cada expedição vencida.", "in": ["salao", "vila"]},
+    {"id": "trocar_elixir", "text": "Não gostou dos elixires? Pague moedas e troque os três.", "in": ["arredores", "masmorra"]},
     {"id": "forja", "text": "Achou uma arma? Abra o menu e toque em Armas para usar.", "in": ["salao", "vila", "arredores", "masmorra"]},
     {"id": "ponto_seguro", "text": "A vila é o ponto seguro: quem sai dos arredores recomeça nela."}
   ]

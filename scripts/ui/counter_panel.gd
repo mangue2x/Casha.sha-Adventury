@@ -50,8 +50,7 @@ func refresh() -> void:
 	for row: Dictionary in rows.slice(page * ROWS, (page + 1) * ROWS):
 		_draw_row(row, y)
 		y += 52
-	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
-	_text("Moedas: %d" % coins, Rect2(16, 334, 200, 14), _page, 8, GOLD)
+	_purse(Vector2(16, 334))
 	_text(message if message != "" else title, Rect2(16, 314, 420, 18), _page, 8, GOLD)
 	if pages > 1:
 		_button("Antes", Rect2(430, 314, 64, 34), turn.bind(-1)).disabled = page == 0

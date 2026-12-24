@@ -57,11 +57,12 @@ static func create(trip: Dictionary, player_id: String) -> TravelView:
 	v._from = _scenery(trip.old_region, trip.from)
 	v._to = _scenery(trip.region, trip.to)
 	for pid: String in trip.riders:
-		var identity: Dictionary = ModuleRegistry.get_module("character").sheet(pid).get("identity", {})
+		var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(pid)
+		var identity: Dictionary = sheet.get("identity", {})
 		if identity.is_empty():
 			continue
 		var body := AnimatedSprite2D.new()
-		body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
+		body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity, Armor.look(sheet)))
 		var pet: Sprite2D = null
 		var species: String = ModuleRegistry.get_module("companions").active(pid)
 		if species != "":
@@ -224,7 +225,7 @@ func _place() -> void:
 			animal.pose(1, _time)
 	_speech.visible = _driver.visible
 	_speech.size = _speech.get_minimum_size()
-	_speech.position = (_driver.position + Vector2(-_speech.size.x / 2.0, -66)).clamp(Vector2(8, 8), size - _speech.size - Vector2(8, 8)).floor()
+	_speech.position = (_driver.position + Vector2(-_speech.size.x / 2.0, -48)).clamp(Vector2(8, 8), size - _speech.size - Vector2(8, 8)).floor()
 	_title.visible = leaving
 	_title.size = Vector2(size.x, 34)
 	_title.position = Vector2(0, 34)

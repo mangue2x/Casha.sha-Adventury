@@ -409,16 +409,16 @@ func near_resource(player_id: String) -> Dictionary:
 	var best_distance := GATHER_RANGE
 	for cell: Vector2i in _world().map.resources:
 		var distance: float = actor.position.distance_to(VillageMap.center_of(cell))
-		if distance <= best_distance and is_grown(cell):
+		if distance <= best_distance and is_grown(cell) and _world().map.in_reach(VillageMap.cell_of(actor.position), cell):
 			best = {"cell": cell, "item": _world().map.resources[cell]}
 			best_distance = distance
 	return best
 
 
 ## Ingrediente deixado por uma criatura, conforme o elemento dela. "" se nada caiu.
-func drop_from(player_id: String, element: String) -> String:
-	if rng.randf() * 100.0 >= float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct \
-			+ _character().trait_of(player_id, "drop_pct"):
+func drop_from(player_id: String, element: String, share := 1.0) -> String:
+	if rng.randf() * 100.0 >= share * (float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct \
+			+ _character().trait_of(player_id, "drop_pct")):
 		return ""
 	potions(player_id)  # garante o kit inicial antes do primeiro item
 	for ingredient in DataRegistry.list_defs("ingredients"):

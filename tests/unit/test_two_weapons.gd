@@ -198,14 +198,14 @@ func test_attack_button_becomes_use_only_when_safe() -> void:
 	scene._process(0.016)
 	var button: TouchScreenButton = scene._action
 	var item := {"id": "uso", "label": "Pegar"}
-	check(not scene._touch.get_children().any(func(b: Node) -> bool: return b != button and b.action == "interact"), "sobrou um botão Usar")
+	check(not scene._touch.get_children().any(func(b: Node) -> bool: return b != button and b.action == "interact" and b.visible), "sobrou um botão Usar")
 	_combat().enemies.clear()
 	scene._show_action("attack")
 	scene._calm = 0.0
 	scene._refresh_action(item, 0.1)
 	check_eq(button.action, "attack", "virou Usar cedo demais")
 	scene._refresh_action(item, 0.4)
-	check_eq([button.action, (button.get_child(0) as Label).text], ["interact", "Usar"])
+	check_eq([button.action, (button.get_child(0) as Label).text], ["interact", "Pegar"])
 	var foe := {"state": _combat().State.PREPARE, "pos": _world().actor(_pid).position}
 	_combat().enemies["teste"] = foe
 	scene._refresh_action(item, 1.0)

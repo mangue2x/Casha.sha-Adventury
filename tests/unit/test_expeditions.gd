@@ -50,15 +50,20 @@ func _expeditions() -> Array:
 
 ## Entra na sala, vence tudo e escolhe a bênção que aparecer. Retorna os tipos.
 func _win(pid: String, room: Dictionary) -> Array:
+	room.goal = ""  # aqui se testa a expedição; os objetivos estão em test_room_goals.gd
 	_put(pid, room.rect.get_center())
 	_mod("combat").tick(0.0)
 	check(room.closed, "sala %s não fechou" % room.kind)
 	var types: Array = room.enemies.map(func(eid: String) -> String: return _mod("combat").enemies[eid].type)
-	for turn in 3:
+	for turn in 400:  # todas as ondas, com a pausa entre elas
+		if room.cleared:
+			break
 		for eid: String in room.enemies.duplicate():
 			if _mod("combat").enemies[eid].state != _mod("combat").State.DEFEATED:
 				_mod("combat").companion_hit(pid, eid, 1.0e6, "")
-		_mod("combat").tick(0.0)
+				if not _mod("combat").enemies[eid].type in types:
+					types.append(_mod("combat").enemies[eid].type)
+		_mod("combat").tick(0.0 if turn < 3 else 0.1)
 	check(room.cleared, "sala %s não abriu" % room.kind)
 	_mod("combat").tick(0.0)
 	if not _mod("combat").blessings.offer.is_empty():
@@ -178,7 +183,7 @@ func test_whole_expeditions() -> void:
 				break
 			if number == 2:
 				check_eq(types, [def.subboss])
-			check_eq(picks, floori(number / 2.0), "perks ao fim do andar %d" % number)
+			check_eq(picks, floori(number / 2.0) + number - 1, "perks ao fim do andar %d" % number)  # a conta dos andares e uma por sala de elite
 			var p: Dictionary = combat.player(pid)
 			p.hp = 1.0
 			p.power_rest = 20.0
@@ -225,7 +230,7 @@ func test_nobody_descends_leaving_a_fallen_ally() -> void:
 	_mod("combat")._hurt_player(friend, 1, 1.0e6, "")
 	_put(pid, _map().exits.descer)
 	check_eq(_send(pid, "world.travel", {"to": "descer"}).get("error"), "ally_down")
-	_mod("combat").rise(friend)
+	_mod("combat").downed.rise(friend)
 	check(_send(pid, "world.travel", {"to": "descer"}).ok, "não desceu")
 	check_eq(_mod("world").player_ids().size(), 2)
 	_leave()
@@ -276,6 +281,7 @@ func test_scene_shows_the_expedition() -> void:
 	check(_mod("world").map is DungeonMap and scene.dialogue != null, "abandonou sem confirmar")
 	scene._close_dialogue()
 	var room := _last()
+	room.goal = ""  # um objetivo sorteado mudaria a luta desta sala
 	_put(pid, room.rect.position + Vector2i(1, 1))
 	scene._process(0.016)
 	check(scene._gates[room.doors[0]].visible, "porta fechada não aparece")
@@ -285,6 +291,8 @@ func test_scene_shows_the_expedition() -> void:
 	check_eq(scene._portals.size(), 2, "a escada não apareceu")
 	_put(pid, _map().exits.descer)
 	scene.interact()
+	check(scene.dialogue != null and _map().floor_number == 1, "a escada não perguntou o caminho")
+	scene._travel("descer", "calma")
 	scene._process(0.016)
 	check_eq(_map().floor_number, 2)
 	_put(pid, _map().exits.arredores)
@@ -505,4 +513,58 @@ func test_boss_bar_follows_the_boss() -> void:
 	combat.companion_hit(pid, boss.id, 1.0e6, "")
 	combat.tick(0.0)
 	check(BossBar.pick(combat, Vector2.ZERO).is_empty(), "barra depois da vitória")
+	_leave()
+
+
+func test_boss_bar_changes_color_with_the_life() -> void:
+	for step: Array in [[1.0, BossBar.YELLOW], [0.67, BossBar.YELLOW], [0.66, BossBar.ORANGE], [0.34, BossBar.ORANGE], [0.33, BossBar.RED], [0.0, BossBar.RED]]:
+		check_eq(BossBar.tone(step[0]), step[1], "cor com %d%% da vida" % roundi(step[0] * 100))
+
+
+func test_boss_bar_names_every_boss() -> void:
+	var bar := BossBar.new()
+	bar.place(Vector2(8, 6), 358.0)  # a tela mais estreita, 640x360
+	for def in DataRegistry.list_defs("enemies").filter(func(d: Dictionary) -> bool: return d.behavior == "chefe"):
+		bar.refresh({"id": def.id, "def": def, "hp": 50.0, "max_hp": 100.0}, 0.1)
+		check(bar.visible, def.id)
+		check(bar.text_width() <= bar.size.x, "nome fora da barra: %s, %d" % [def.id, bar.text_width()])
+	bar.free()
+
+
+## Quem entrou na sala do amigo recebe o chefe pela rede e vê a mesma barra.
+func test_boss_bar_shows_for_the_guest() -> void:
+	var combat := _mod("combat")
+	combat.enemies.clear()
+	combat.net_apply_enemies([["ent_chefe", "renato", Vector2.ZERO, 30.0, 100.0, combat.State.CHASE, 0.0, Vector2.DOWN, 0.0, "", false, 0.0, 0.0, 1, {}, 0.0, "", Vector2.ZERO, 0.0]])
+	var boss := BossBar.pick(combat, Vector2.ZERO)
+	check_eq(boss.get("type"), "renato")
+	check_eq(BossBar.tone(boss.hp / boss.max_hp), BossBar.RED)
+	combat.enemies.clear()
+
+
+## A barra toma o lugar do nome do jogador e não encosta em nada que se toca ou se lê.
+func test_boss_bar_keeps_the_rest_of_the_screen_free() -> void:
+	var character := _mod("character")
+	var save := _mod("save")
+	var pid: String = GameSession.local_player_id
+	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Zefa", "lineage": "crianca"}).ok, "ritual")
+	save.campaign = {"seed": 12, "participants": []}
+	character.sheet(pid).progression["combat_class"] = ""
+	var scene: Node = (load("res://scenes/world/vila.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
+	save.campaign = {}
+	_floor("ruinas_fumaca", 3, 7)
+	scene._process(0.016)
+	check(scene._info.visible and not scene._boss_bar.visible, "barra sem chefe")
+	_put(pid, _last().rect.get_center())
+	_mod("combat").tick(0.0)
+	scene._process(0.016)
+	check(scene._boss_bar.visible and not scene._info.visible, "sem barra na luta")
+	var view: Vector2 = scene.get_viewport_rect().size
+	var bar := Rect2(scene._boss_bar.position, scene._boss_bar.size)
+	check(bar.size.x > view.x * 0.25 and bar.size.x < view.x * 0.42, "tamanho da barra: %s" % bar)
+	check(bar.end.x < scene._drinks_pad.position.x + scene._drinks.position.x, "barra nas bebidas")
+	check(bar.end.y <= scene._hearts.position.y - HeartsBar.PIXEL, "barra nos corações")
+	scene.free()
 	_leave()

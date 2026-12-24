@@ -1,6 +1,6 @@
 extends Node
 ## Autoload ButtonFeel (Módulo 09) — todo botão do jogo clareia sob o mouse e
-## muda ao ser apertado. Vale para qualquer botão que entre na árvore, sem
+## muda ao ser apertado, com um som curto e, se a pessoa quiser, vibração. Vale para qualquer botão que entre na árvore, sem
 ## ligação em cada tela. No celular não há mouse: só o toque responde.
 
 const HOVER := Color(1.0, 0.8, 0.33, 0.2)
@@ -8,18 +8,28 @@ const EDGE := Color(1.0, 0.92, 0.7, 0.9)
 const DOWN := Color(0.05, 0.02, 0.1, 0.35)
 ## Multiplicam a própria imagem, para o brilho seguir o contorno dela.
 const GLOW := Color(5.0, 4.2, 2.6, 0.3)
+const SQUEEZE := 0.95
+const BUZZ_MS := 15
 const FLASH := Color(5.0, 4.2, 2.6, 0.5)
 
 var mouse := not OS.has_feature("mobile")
 ## Botão de toque sob o mouse.
 var over: TouchScreenButton = null
 
+var clicks := 0  # sons tocados, para os testes
+var buzzes := 0
+
 var _pads: Array[TouchScreenButton] = []
+var _click := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	get_tree().node_added.connect(_on_node_added)
+	_click.stream = load("res://assets/audio/interacoes/botao.wav")
+	_click.bus = "Efeitos"
+	_click.volume_db = -12.0
+	add_child(_click)
 
 
 func _on_node_added(node: Node) -> void:
@@ -30,10 +40,14 @@ func _on_node_added(node: Node) -> void:
 	node.set_meta("feel", true)
 	if node is BaseButton:
 		node.draw.connect(_draw_button.bind(node))
+		node.button_down.connect(_squeeze.bind(node))
+		node.button_up.connect(_release.bind(node))
+		node.pressed.connect(_answer)
 		node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		return
 	node.draw.connect(_draw_pad.bind(node))
 	node.pressed.connect(node.queue_redraw)
+	node.pressed.connect(buzz)
 	node.released.connect(node.queue_redraw)
 	node.tree_exiting.connect(_forget.bind(node))
 
@@ -42,6 +56,35 @@ func _forget(pad: TouchScreenButton) -> void:
 	_pads.erase(pad)
 	if over == pad:
 		over = null
+
+
+## Encolhe um pouco a partir do meio. Quem já tem escala própria fica como está.
+func _squeeze(b: BaseButton) -> void:
+	if b.scale != Vector2.ONE:
+		return
+	b.set_meta("pivot", b.pivot_offset)
+	b.pivot_offset = b.size / 2.0
+	b.scale = Vector2.ONE * SQUEEZE
+
+
+func _release(b: BaseButton) -> void:
+	if b.has_meta("pivot"):
+		b.scale = Vector2.ONE
+		b.pivot_offset = b.get_meta("pivot")
+		b.remove_meta("pivot")
+
+
+func _answer() -> void:
+	if Settings.value("button_sound"):
+		clicks += 1
+		_click.play()
+	buzz()
+
+
+func buzz() -> void:
+	if Settings.value("vibration") and Shortcuts.touch:
+		buzzes += 1
+		Input.vibrate_handheld(BUZZ_MS)
 
 
 ## "", "hover" ou "down".

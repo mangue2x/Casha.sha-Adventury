@@ -308,6 +308,11 @@ func test_weapons_panel_equips_during_the_adventure() -> void:
 	GameSession._local_seq = maxi(GameSession._local_seq, _seq)
 	var panel := WeaponsPanel.new()
 	Engine.get_main_loop().root.get_child(-1).add_child(panel)
+	check_eq(panel.compare_text(_combat().held(pid)), "", "comparou a arma da mão com ela mesma")
+	check("Dano" in panel.compare_text(other), panel.compare_text(other))
+	for i in WeaponsPanel.ORDERS.size():
+		panel.turn_order()
+		check_eq(panel._sorted().size(), _mod("forge").weapons(pid).size(), "a ordem perdeu uma arma")
 	panel.select(other.instance_id)
 	panel.equip(1)
 	check_eq(_combat().loadout(pid).weapons[1], other.instance_id)

@@ -1,5 +1,5 @@
 extends GameModule
-## Módulo 11 — armaduras: vestir, tirar, comprar e esconder o capacete. As regras
+## Módulo 11 — armaduras: vestir, tirar, comprar e esconder o capacete ou o traje. As regras
 ## puras ficam em Armor. Tudo aqui é conferido e aplicado pelo host.
 
 const PLACE := "ferraria"
@@ -17,7 +17,8 @@ func _init() -> void:
 func setup() -> void:
 	GameSession.register_handler("armor.equip", _on_equip)
 	GameSession.register_handler("armor.remove", _on_remove)
-	GameSession.register_handler("armor.hide_helmet", _on_hide_helmet)
+	GameSession.register_handler("armor.hide_helmet", _on_hide.bind("hide_helmet"))
+	GameSession.register_handler("armor.hide", _on_hide.bind("hide_armor"))
 	GameSession.register_handler("armor.buy", _on_buy)
 
 
@@ -64,12 +65,13 @@ func _wear(pid: String, slot: String, instance_id: String) -> Dictionary:
 	return Intent.ok({"player_id": pid, "armor": worn.duplicate()})
 
 
-func _on_hide_helmet(intent: Dictionary) -> Dictionary:
+## Só muda o desenho: a defesa continua.
+func _on_hide(intent: Dictionary, what: String) -> Dictionary:
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
 	if not intent.payload.get("on") is bool:
 		return Intent.fail("bad_payload")
-	_sheet(intent.player_id).equipment["hide_helmet"] = intent.payload.on
+	_sheet(intent.player_id).equipment[what] = intent.payload.on
 	return Intent.ok({"player_id": intent.player_id, "on": intent.payload.on})
 
 

@@ -49,6 +49,12 @@ func self_test() -> PackedStringArray:
 	errs.append_array(_check_chance_sum("family_rarities", "chance_bp"))
 	errs.append_array(_check_chance_sum("families", "chance_bp"))
 	errs.append_array(_check_chance_sum("regions", "origin_chance_bp", true))
+	for r in DataRegistry.list_defs("family_rarities"):
+		var total := 0
+		for fam in DataRegistry.list_defs("families"):
+			total += int(fam.chance_bp) if fam.rarity == r.id else 0
+		if total != int(r.chance_bp):
+			errs.append("famílias da raridade %s somam %d bp, a raridade tem %d" % [r.id, total, int(r.chance_bp)])
 	# Cada família precisa de uma raridade existente.
 	for fam in DataRegistry.list_defs("families"):
 		if not DataRegistry.has_def("family_rarities", fam.rarity):

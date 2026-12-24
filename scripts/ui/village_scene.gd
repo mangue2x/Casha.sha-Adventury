@@ -17,10 +17,13 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
-	"moto": "res://assets/bora_bora/npcs/32/jose_delivery.png",
-	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
+	"moto": "res://assets/bora_bora/npcs/moto.png",
+	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png",
+	"altar": "res://assets/masmorras/comum/altar.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
+const BADGE_READER := preload("res://assets/dominios/clt/leitor_cracha.png")
+const BADGE_DONE := preload("res://assets/dominios/clt/leitor_cracha_aceito.png")
 const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
 	"too_many_effects": "Só dois selos por vez."}
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
@@ -30,6 +33,8 @@ const WATER_REACH := 420.0  # pixels
 ## Peças que acendem: centro da luz, cor e alcance.
 const PIECE_LIGHTS := {"cogumelo": [Vector2(20, 12), Color("e07bff"), 34.0], "cristal": [Vector2(16, 16), Color("b98cff"), 44.0],
 	"fogueira": [Vector2(22, 20), Color("ff9a4a"), 72.0]}
+const FACING_PULL := 8.0   # quanto quem está à frente ganha de quem está ao lado, em pixels
+const KEEP_PULL := 5.0     # o alvo já escolhido não troca por uma diferença pequena
 const CALM_TIME := 0.35    # espera até o botão Atacar virar Usar
 const ENEMY_NEAR := 96.0   # inimigo a esta distância mantém o botão em Atacar
 const PICK_ERRORS := {"level_too_low": "Você ainda não tem nível para essa arma.", "in_forge": "A arma da sua mão está na forja.",
@@ -52,14 +57,21 @@ const SHEETS := {"ferraria": [4, 6], "laboratorio": [4, 6], "lanterna": [2, 3], 
 	"horta": [4, 0], "boneco_treino": [2, 0], "pesca/plantas_lago": [4, 0]}
 ## Fumaça das chaminés, a partir do canto superior esquerdo da construção.
 const SMOKE := {"casa_zefinha": Vector2(44, -10), "mercado": Vector2(8, -10)}
-const DUMMY_RANGE := 26.0
+const DUMMY_RANGE := WeaponMoves.DUMMY_RANGE
+## Missões que se anunciam quando o nível delas chega.
+const DOMAIN_CALL := "Nível 30! Fale com o Mestre das Expansões, na praça."
+const LESSONS := {"tapa_mulesta": "Nível 20! Fale com Vó Mulesta, na praça.",
+	"feijao_farinha": DOMAIN_CALL, "vou_contar": DOMAIN_CALL, "inferno_baiano": DOMAIN_CALL}
 const FISH_CYCLE := 9.0   # segundos entre uma sombra de peixe e outra
 const FISH_SWIM := 4.0    # segundos em que ela fica visível
 const TAP_RADIUS := 18.0  # distância do toque até a criatura, no mundo
-const PAD_SCALE := 1.75
 const RESULTS_TIME := 8.0  # em dupla, o resultado fecha sozinho
 const QUIET_TIME := 0.15   # depois de fechar uma tela: o B do controle também é a esquiva
 const PARTICLES := "particulas"
+## Tudo o que segura os comandos: variável da tela -> motivo.
+const PANELS := {"inventory": "INVENTORY", "dialogue": "DIALOGUE", "defeat_panel": "DEFEAT", "offer_panel": "OFFER",
+	"map_panel": "MAP", "menu": "PAUSE", "results_panel": "RESULTS", "_tour": "CUTSCENE"}
+const HELP_AGAIN := 0.4    # com o botão ainda apertado, a reanimação interrompida recomeça
 
 var _access := ""  # expedição escolhida num acesso da vila, até o grupo chegar às ruínas
 var _falls: Array[Vector2] = []  # pés das cachoeiras do mapa
@@ -74,11 +86,15 @@ const HIT_SHAKES := [0.0, 1.0, 2.0]   # por peso do golpe do jogador
 const HOLD_CHARGE := 0.22             # no modo manual, segurar além disto carrega
 const SLOW_SCALE := 0.35              # câmera lenta da esquiva perfeita
 const SLOW_TIME := 0.12
+const NOTES_MAX := 3
 const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
 
 var dialogue: Control = null
 var defeat_panel: Control = null
 var inventory: PagePanel = null
+var residents := ResidentWalk.new()
+var touch_sounds := TouchSounds.new()
+var people := {}  # id do morador -> sprite dele no mapa
 var offer_panel: Control = null
 var map_panel: MapPanel = null
 var minimap: Minimap
@@ -91,20 +107,29 @@ var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _scrap_view
 var _inferno_view
 var _crayon_view
+var _office_view
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
 var _fishing_view: FishingView
+var _downed_view: DownedView
+var _downed_hud := DownedHud.new()
 var _fishing_phase := ""
 var _stage: Node2D
 var _drawn_map: VillageMap
 var _view: CombatView
 var _marker: Sprite2D
+var _aim: TargetMark           # desenho sobre o que o botão de usar vai pegar
+var _peace := false            # na vila, longe do boneco de treino: some o que só serve para lutar
+var _aimed := ""               # porta ou morador escolhido no quadro anterior
+var _quick: TouchScreenButton  # usar no meio da briga, sem tirar o Atacar do lugar
 var _objects: Node2D
 var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
-var _recover_button: Button
+var _link_lost := false
 var _leaving := false
+var _pause_due := false  # o jogo saiu da tela e a pausa ainda não apareceu
+var _muted := false      # espera soltar tudo antes de voltar a atacar
 var _entered := false
 var _resumed := false  # já olhou se o personagem estava numa casa
 var _asked_class := false
@@ -112,6 +137,10 @@ var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _ground: Node2D       # chão da expedição, refeito quando uma sala secreta abre
 var _found := 0           # salas abertas no chão desenhado
 var _boss_bar: BossBar
+var _goal_bar := RoomGoalBar.new()
+var _training_hud := TrainingHud.new()
+var _wave_hud := WaveHud.new()
+var _goal_view: RoomGoalView
 var _boss_speech := BossSpeech.new()
 var _room := -1      # sala da masmorra em que o jogador está
 var _camera := Camera2D.new()
@@ -162,8 +191,13 @@ var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
 var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
+var _ballot_seen := ""  # votação de caminho já mostrada, com o estado
 var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
+var _synergies: Array = []  # avisos de sinergia esperando a vez
+var _synergy: SynergyPopup
+var _insignias: Variant = null  # {id: nível} já vistas; null antes da primeira conferência
+var _told_lessons: Array = []  # lições já anunciadas nesta sessão
 var _trip_seen := ""      # convite ou viagem já mostrado, com o estado
 var _trip_played := 0     # última viagem já animada
 var _tour: RegionTour = null
@@ -178,9 +212,13 @@ var _attack_time := 0.0    # há quanto tempo o ataque está apertado
 var _charging := false     # a carga foi pedida e ainda não foi solta
 var _charge_ask := 0.0     # espera antes de pedir a carga outra vez
 var _brega := BregaFunk.new()
+var _sky: GameModule = ModuleRegistry.get_module("sky")
+var _sky_view: SkyView
 var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
+var _notes: Array[Dictionary] = []  # avisos na caixa: {text, count, left}
+var _back := Callable()             # o que Voltar faz na conversa aberta
 var _known_weapons := {}  # instance_id -> true; vazio até a primeira conferência
 var _plants: Dictionary = {}  # célula -> Sprite2D
 var _companions: GameModule = ModuleRegistry.get_module("companions")
@@ -203,13 +241,21 @@ var _sent_dir := Vector2.ZERO
 var _sent_run := false
 var _time := 0.0
 var _sent_help := false
+var _help_at := 0.0
+var _fallen := false
 var _offer_note: Label
+var _offer_shown: Array = []  # as opções desenhadas: outra oferta redesenha
+var _purse: CoinPurse
 var _offer_votes: Array[Label] = []
 
 
 ## Numa troca com tela de carregamento, o Transitions chama os passos, um por
 ## quadro. Fora dela, a cena se monta de uma vez.
 func _ready() -> void:
+	AppLife.left.connect(_drop_commands)
+	AppLife.suspended.connect(_on_suspended)
+	AppLife.returned.connect(_on_returned)
+	InventoryPanel.remember()
 	if not Transitions.staging:
 		_call_all(LoadingJobs.VILLAGE_ENTRY)
 
@@ -232,6 +278,8 @@ func enter_world() -> void:
 	_camera.limit_top = 0
 	add_child(_camera)
 	_camera.make_current()
+	add_child(PlazaBand.create(self))
+	add_child(touch_sounds)
 	add_child(BarMusic.create(self))
 	_combat.tick(0.0)
 
@@ -279,6 +327,8 @@ func clear_stage() -> void:
 
 
 func finish_stage() -> void:
+	if _sky_view != null:
+		_sky_view.arrive()
 	var ground := Node2D.new()
 	_stage.add_child(ground)
 	_stage.move_child(ground, _objects.get_index())
@@ -293,8 +343,18 @@ func finish_stage() -> void:
 	_crayon_view = preload("res://scripts/ui/crayon_view.gd").new()
 	_crayon_view.install(ground, _objects, _combat)
 	_stage.add_child(_crayon_view)
+	_office_view = preload("res://scripts/ui/office_view.gd").new()
+	_office_view.install(ground, _combat)
+	_stage.add_child(_office_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_goal_view = RoomGoalView.new()
+	_goal_view.install(ground)
+	_stage.add_child(_goal_view)
+	_downed_view = DownedView.new()
+	_downed_view.ground = ground
+	_downed_view.sounds = _view.sounds
+	_stage.add_child(_downed_view)
 	_fishing_view = FishingView.new()
 	_fishing_view.bodies = _objects
 	_stage.add_child(_fishing_view)
@@ -313,6 +373,7 @@ func arrive() -> bool:
 		GameSession.request("world.enter", {"area": _world.map.area, "seed": _world.map_seed})
 	if _world.actor(_pid).is_empty() or _world.waiting():
 		return false
+	_stick.release()
 	_sent_dir = Vector2.ZERO  # o mundo novo começa com todos parados
 	_sent_run = false
 	_view.refresh(0.0)
@@ -333,7 +394,7 @@ func load_failed() -> void:
 	elif load_valid() and GameSession.is_authority():
 		_build_stage()
 	elif load_valid():
-		_network.close("O anfitrião não respondeu.")
+		_network.close("O anfitrião não respondeu.", true)
 		return_to_lobby()
 	elif _world.map == null:
 		return_to_lobby()
@@ -348,7 +409,7 @@ func _on_hold(delta: float) -> bool:
 		if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
 			return_to_lobby()
 		elif _world.map != _drawn_map and results_panel == null:
-			if _drawn_map is DungeonMap and not _world.interrupted.is_empty():
+			if (_drawn_map is DungeonMap or _world.interrupted.has("defeat")) and not _world.interrupted.is_empty():
 				_show_results()
 			else:
 				_change_area()
@@ -361,7 +422,7 @@ func _on_hold(delta: float) -> bool:
 	return true
 
 
-## A expedição foi abandonada pelo menu. O mundo espera o jogador ler o resultado
+## A expedição foi abandonada pelo menu, ou o grupo todo caiu. O mundo espera o jogador ler o resultado
 ## antes da viagem para a vila.
 func _show_results() -> void:
 	_close_dialogue()
@@ -369,7 +430,9 @@ func _show_results() -> void:
 	_close_menu()
 	_hint.text = ""
 	_combat.tick(0.0)  # o combate já sai da masmorra, e as perks se vão
-	results_panel = InterruptedPanel.create(_world.interrupted, 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME)
+	var limit := 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME
+	results_panel = DefeatPanel.open(_world.interrupted, limit * 2.0) if _world.interrupted.has("defeat") \
+		else InterruptedPanel.create(_world.interrupted, limit)
 	results_panel.closed.connect(func() -> void:
 		results_panel.queue_free()
 		results_panel = null
@@ -456,21 +519,90 @@ func _exit_tree() -> void:
 
 
 func _notification(what: int) -> void:
-	# No celular o sistema pode fechar o jogo depois de minimizado.
-	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:  # minimizar é com o AppLife
 		ModuleRegistry.get_module("save").checkpoint()
-	if what == NOTIFICATION_APPLICATION_PAUSED and GameSession.mode == GameSession.Mode.SOLO and Settings.value("pause_on_leave"):
-		open_menu()
+
+
+## O jogo saiu da tela: nada continua apertado, nem aqui nem no anfitrião. A
+## árvore está travada neste momento, então nenhuma tela muda aqui.
+func _drop_commands() -> void:
+	_mouse_attack = false
+	_mouse_before = false
+	_attack_time = 0.0
+	_swap_held = -1.0
+	_muted = true
+	if _world.map == null or _world.actor(_pid).is_empty():
+		return
+	if GameSession.submit_intent("world.input", {"dir": [0.0, 0.0], "run": false}).ok:
+		_sent_dir = Vector2.ZERO
+		_sent_run = false
+	if _sent_attack:
+		_sent_attack = not GameSession.submit_intent("combat.attack", {"hold": false}).ok
+	if _charging:
+		_charging = false
+		GameSession.submit_intent("combat.charge", {"hold": false, "cancel": true, "held": 0.0})
+	_hold_help({})
+	_network.flush()  # o aparelho pode parar antes do próximo quadro
+
+
+## Sozinho, a partida espera com a tela de pausa. O que já estava aberto fica.
+func _on_suspended() -> void:
+	_pause_due = GameSession.mode == GameSession.Mode.SOLO and Settings.value("pause_on_leave")
+	_pause_if_due()
+
+
+## No meio de uma troca de tela, a pausa aparece quando ela terminar.
+func _pause_if_due() -> void:
+	if not _pause_due or _leaving or Transitions.busy or _world.map == null or _world.waiting():
+		return
+	_pause_due = false
+	open_menu(true)
+
+
+func _on_returned() -> void:
+	if _touch.get_child_count() > 0:
+		_layout_touch()  # a tela pode ter girado ou mudado de recorte
+
+
+## Quem está segurando os comandos agora, para o diagnóstico.
+func blocks() -> Array[String]:
+	var out: Array[String] = []
+	for part: String in PANELS:
+		if get(part) != null:
+			out.append(PANELS[part])
+	if Transitions.busy:
+		out.append("TRANSITION")
+	if AppLife.away:
+		out.append("APP_BACKGROUND")
+	if _world.waiting():
+		out.append("LOADING")
+	return out
+
+
+## Uma tela que não está na árvore não aparece nem responde, mas seguraria os
+## comandos para sempre. Cada bloqueio só vale com a tela dele no ar.
+func _drop_ghosts() -> void:
+	for part: String in PANELS:
+		var panel: Variant = get(part)
+		if panel == null or (is_instance_valid(panel) and (panel as Node).is_inside_tree()):
+			continue
+		GameLog.error("ui", "%s segurava os comandos sem estar na tela" % PANELS[part])
+		if is_instance_valid(panel):
+			(panel as Node).queue_free()
+		set(part, null)
+		_refresh_touch()
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	_drop_ghosts()
 	if _on_hold(delta):
 		return
+	_pause_if_due()
 	if not _resumed and _world.map != null:
 		_resumed = true
 		_resume_room()
-	_toast_left -= delta
+	_age_notes(delta)
 	_toast.visible = _toast_left > 0.0
 	_hint.visible = _hint.text != ""  # sem texto, a caixa some
 	if menu == null or GameSession.mode != GameSession.Mode.SOLO:
@@ -495,6 +627,7 @@ func _process(delta: float) -> void:
 		_pets.tick(delta)
 		_scenery.tick(delta)
 	_transport.tick(delta)
+	_sky.tick(delta)
 	ModuleRegistry.get_module("bora").tick(delta)
 	_network.tick(delta)
 	if _world.map != _drawn_map:
@@ -507,11 +640,15 @@ func _process(delta: float) -> void:
 	if _lesson != null:
 		_lesson.update(delta, _world.actor(_pid).get("position", Vector2.INF))
 	_sound_water()
+	residents.refresh(delta, _world.map, people)
+	_sky_view.refresh(delta, _world.map, _camera.get_screen_center_position())
 	for portal in _portals:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
 	_scrap_view.refresh(delta, _world)
+	_downed_view.refresh(delta)
+	_downed_hud.refresh(delta)
 	_feel_hurt(delta)
 	_fishing_view.refresh(delta)
 	_watch_fishing()
@@ -519,23 +656,37 @@ func _process(delta: float) -> void:
 	_inferno_view.refresh(delta, _world)
 	_inferno_view.pose(_player, _friends)
 	_crayon_view.refresh(delta, _world)
+	_office_view.refresh(delta, _world)
+	_office_view.pose(_player, _friends)
 	_draw_hud()
 	_watch_deal()
 	if _tour_due != "":
 		_start_tour()
 	_watch_trip()
 	_watch_proposal()
+	_watch_paths()
 	_watch_result()
+	_watch_synergies()
+	_watch_lessons()
+	_watch_insignias()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
+		if _combat.downed.party():
+			_play_fallen()
+			return
 		if defeat_panel == null:
 			_show_defeat()
-		_draw_defeat()
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
+	_aim.hide()
+	if _fallen:
+		_fallen = false
+		_show_pads(true)
 	if _is_busy():
+		if _sent_help:
+			_hold_help({})
 		return
 	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
 		_asked_class = true
@@ -544,7 +695,8 @@ func _process(delta: float) -> void:
 	_hear_bell()
 	var target := _target()
 	_refresh_action(target, delta)
-	_hint.text = "" if target.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "Usar: ") + str(target.label)
+	_hint.text = "" if target.is_empty() else _use_key() + str(target.label)
+	_point_at(target)
 	_hold_help(target)
 	_quiet -= delta
 	if _quiet > 0.0:
@@ -588,6 +740,9 @@ func interact() -> void:
 	if target.id == Fists.MASTER:
 		_open_page(MasterPanel.open())
 		return
+	if target.id == ClassPaths.MASTER:
+		_open_page(PathsPanel.new())
+		return
 	if target.id == _transport.DRIVER:
 		_show_driver()
 		return
@@ -605,6 +760,10 @@ func interact() -> void:
 			GameSession.request("quests.portal", {}, func(r: Dictionary) -> void:
 				if r.get("error", "") == "ally_down":
 					toast("Levante seu amigo antes de entrar."))
+		"leitor":
+			GameSession.request("quests.badge", {}, func(r: Dictionary) -> void:
+				if r.ok:
+					toast("Ponto de saída registrado. Volte ao Mestre das Expansões."))
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
@@ -615,8 +774,11 @@ func interact() -> void:
 			_cuddle()
 		"cenario":
 			_use_spot(target.spot)
-		"treino":
-			_hit_dummy(target.dummy)
+		"treino", "alvo":
+			if WeaponMoves.in_lesson(_pid) and target.id == "treino":
+				_hit_dummy(target.dummy)  # a Vó Mulesta espera a Carga
+			else:
+				_open_page(TrainingPanel.open())
 		"trocar":
 			GameSession.request("trade.open", {}, func(r: Dictionary) -> void:
 				if r.ok and r.changes.state == "convite":
@@ -639,7 +801,10 @@ func interact() -> void:
 			elif target.id == "arredores" and _expedition() != null:
 				_show_confirm(_travel.bind(target.id))
 			elif target.id in _world.map.exits:
-				_travel(target.id)
+				if target.id == "descer":
+					_choose_path()
+				else:
+					_travel(target.id)
 			else:
 				_talk_to(target.id)
 
@@ -697,6 +862,7 @@ func use_pet_special() -> void:
 func _cuddle() -> void:
 	GameSession.request("pets.cuddle", {}, func(r: Dictionary) -> void:
 		if r.ok:
+			touch_sounds.touch("carinho")
 			toast("%s gostou!\nAfinidade maior." % r.changes.name if r.changes.fresh else "%s adorou o carinho." % r.changes.name))
 
 
@@ -832,7 +998,7 @@ func _watch_weapons() -> void:
 		if not first and not _known_weapons.has(w.instance_id):
 			fresh = w
 	_known_weapons.merge(known)  # a que volta do chão ou do baú não é nova
-	if fresh.is_empty():
+	if fresh.is_empty() or fresh.get("origin", "") == "treino":  # emprestada para experimentar um caminho
 		return
 	var how := "Está no Menu, em Armas."
 	if _combat.held(_pid).instance_id == fresh.instance_id:
@@ -902,6 +1068,7 @@ func _resume_room() -> void:
 ## Bater numa porta fechada: a construção treme e todos ouvem.
 func _knock(id: String) -> void:
 	GameSession.request("scenery.knock")
+	touch_sounds.touch("porta")
 	var door := VillageMap.center_of(_world.map.places[id])
 	for b in _buildings:
 		var width := b.texture.get_width() / float(b.hframes)
@@ -955,16 +1122,17 @@ func _use_spot(spot: Dictionary) -> void:
 			toast("Sua bolsa não cabe mais disso." if r.error == "full" else "Agora não dá.")
 			return
 		var node: Sprite2D = _spot_nodes.get(spot.id)
+		touch_sounds.touch(r.changes.kind)
 		match r.changes.kind:
 			"placa":
 				_wobble(node)
-				_open_panel("Placa", spot.text, [["Fechar", _close_dialogue]])
+				_open_panel("Placa", _scenery.text_of(spot), [["Fechar", _close_dialogue]])
 			"poco":
 				var t := node.create_tween()
 				t.tween_property(node, "frame", 1, 0.0)
 				t.tween_interval(0.7)
 				t.tween_property(node, "frame", 0, 0.0)
-				_open_panel("Poço", spot.lines[randi() % spot.lines.size()], [["Fechar", _close_dialogue]])
+				_open_panel("Poço", _scenery.text_of(spot), [["Fechar", _close_dialogue]])
 			"fruta":
 				_wobble(node)
 				toast("%s! +%d %s" % [spot.fruit, r.changes.amount, DataRegistry.get_def("ingredients", r.changes.item).name])
@@ -1065,8 +1233,16 @@ func _pose(view: PlayerView) -> void:
 		view.offset = PlayerView.OFFSET + Vector2(0, -float(spot.get("seat", 8)))
 
 
+func _can_practice() -> bool:
+	var w: Dictionary = _combat.weapon(_pid)
+	return WeaponMoves.in_lesson(_pid) and WeaponMoves.can_charge(w) and w.kind == "corpo"
+
+
 ## O boneco balança e mostra quanto a arma da mão tira, com todos os bônus.
 func _hit_dummy(dummy: Sprite2D) -> void:
+	if WeaponMoves.in_lesson(_pid):
+		toast("Segure a Carga e solte quando o anel ficar preto." if _can_practice() else "Vó Mulesta só aceita arma de corpo a corpo. Os punhos servem.", 3.0)
+		return
 	_dummies[dummy] = 0.35
 	var w: Dictionary = _combat.weapon(_pid)
 	var haste: float = _combat.mastery_pct(_pid, w.category) + _combat.classes.mod(_pid, "haste_pct", w)
@@ -1074,11 +1250,52 @@ func _hit_dummy(dummy: Sprite2D) -> void:
 		float(w.interval) / (1.0 + haste / 100.0)])
 
 
-func _travel(to: String) -> void:
+func _travel(to: String, path := "") -> void:
 	_close_dialogue()
-	GameSession.request("world.travel", {"to": to}, func(r: Dictionary) -> void:
+	GameSession.request("world.travel", {"to": to, "path": path}, func(r: Dictionary) -> void:
 		if r.get("error") == "ally_down":
 			toast("Levante seu aliado antes de descer."))
+
+
+## Na escada, cada um escolhe por onde o grupo segue.
+func _choose_path() -> void:
+	if _world.paths.voting():
+		return  # a votação já abriu a janela de cada um
+	_path_panel("Por onde vamos?", func(path: String) -> void: _travel("descer", path), "Ficar mais um pouco")
+
+
+func _path_panel(title: String, choose: Callable, stay: String) -> void:
+	var body := "O caminho muda as salas do próximo andar."
+	if _world.player_ids().size() > 1:
+		body += " Vale o mais votado, em até %d segundos." % int(PathChoice.VOTE_TIME)
+	var options: Array = DataRegistry.list_defs("floor_paths").map(func(d: Dictionary) -> Array:
+		return ["%s: %s" % [d.name, d.text], choose.bind(str(d.id))])
+	options.append([stay, _close_dialogue])
+	_open_panel(title, body, options)
+
+
+## Quando alguém escolhe na escada, a janela abre para quem falta votar.
+func _watch_paths() -> void:
+	var ballot: Dictionary = _world.paths.ballot
+	var now := "%s %s" % [ballot.get("id", 0), ballot.get("state", "")]
+	if now == _ballot_seen:
+		return
+	var asked: bool = _world.paths.voting() and not ballot.votes.has(_pid)
+	if asked and _is_busy():
+		return  # espera a janela aberta fechar
+	var was_open := _ballot_seen.ends_with("aberta")
+	_ballot_seen = now
+	if asked:
+		var who: Dictionary = ModuleRegistry.get_module("character").sheet(ballot.by)
+		var number: int = ballot.id
+		_path_panel("%s quer descer" % who.identity.name, func(path: String) -> void:
+			_close_dialogue()
+			GameSession.request("world.path", {"id": number, "path": path}), "Tanto faz")
+	elif ballot.get("state", "") == "aberta":
+		toast("Esperando o voto\ndo grupo.")
+	elif ballot.get("state", "") == "desfeita" and was_open:
+		_close_dialogue()
+		toast("A descida ficou\npara depois.")
 
 
 ## Todo acesso temático passa por aqui, só com o id da expedição. O grupo vai até
@@ -1177,6 +1394,46 @@ func _answer_proposal(yes: bool) -> void:
 	GameSession.request("world.ready", {"id": _world.difficulty.proposal.get("id", 0), "yes": yes})
 
 
+## Sinergias que o próprio jogador fechou, uma de cada vez, fora da escolha.
+func _watch_synergies() -> void:
+	for fact: Dictionary in _combat.events:
+		if fact.type == "synergy" and fact.player == _pid:
+			_synergies.append(fact)
+	if _synergies.is_empty() or offer_panel != null or is_instance_valid(_synergy):
+		return
+	var fact: Dictionary = _synergies.pop_front()
+	_synergy = SynergyPopup.create(fact.id, fact.fresh)
+	_synergy.position = Vector2(roundf((_hud.get_viewport().get_visible_rect().size.x - SynergyPopup.SIZE.x) / 2.0) - 24, _hud.get_viewport().get_visible_rect().size.y - 94)
+	_hud.add_child(_synergy)
+
+
+## Uma insígnia nova, ou um metal melhor: avisa uma de cada vez.
+func _watch_insignias() -> void:
+	if _toast_left > 0.0 or Engine.get_process_frames() % 30 != 0 or not ModuleRegistry.get_module("character").has_character(_pid):
+		return
+	var have := Insignias.owned(AdventurerLog.read(ModuleRegistry.get_module("character").sheet(_pid)).feats)
+	if _insignias == null:
+		_insignias = have
+		return
+	for id: String in have:
+		if have[id] > int(_insignias.get(id, 0)):
+			_insignias[id] = have[id]
+			if not _is_busy():
+				toast("Insígnia: %s" % Insignias.title(id, have[id]), 3.0)
+			return
+
+
+## Chegou o nível de uma lição que o jogador ainda não começou.
+func _watch_lessons() -> void:
+	if _is_busy() or _toast_left > 0.0 or not ModuleRegistry.get_module("character").has_character(_pid):
+		return
+	for id: String in LESSONS:
+		if id not in _told_lessons and not _quests.has_started(_pid, id) and _quests.is_open(_pid, DataRegistry.get_def("quests", id)):
+			_told_lessons.append(id)
+			toast(LESSONS[id], 4.0)
+			return
+
+
 ## O chefe caiu: cada um vê o próprio resultado.
 func _watch_result() -> void:
 	for fact: Dictionary in _combat.events:
@@ -1208,13 +1465,82 @@ func _show_confirm(action: Callable) -> void:
 ## quem está batendo sem parar não pegar uma arma sem querer. Levantar um aliado
 ## caído vale mesmo no meio da briga. No teclado, as duas teclas seguem separadas.
 func _refresh_action(target: Dictionary, delta: float) -> void:
+	_peace = _world.map.area == "vila" and target.get("id", "") != "treino"
 	if _action.is_pressed():
 		_calm = 0.0 if _action.action == "attack" else _calm
 		return  # trocar a ação com o dedo no botão deixaria a antiga apertada
 	var help: bool = target.get("id", "") == "ajudar"
-	var usable: bool = help or (target.get("id", "") not in ["", "treino"] and not _enemy_near())
+	var usable: bool = help or (target.get("id", "") not in ["", "treino", "alvo"] and not _enemy_near())
 	_calm = _calm + delta if usable else 0.0
 	_show_action("interact" if usable and (help or _calm >= CALM_TIME) else "attack")
+	var verb := verb_of(target)
+	if _action.action == "interact":
+		_name_button(_action, verb)
+	# Na vila não há briga: sem nada para usar, o botão fica apagado.
+	_action.self_modulate.a = 0.4 if _world.map.area == "vila" and target.is_empty() else 1.0
+	# Na briga o Atacar não sai do lugar, e o item ganha um botão pequeno.
+	if not _quick.is_pressed():
+		var train: bool = target.get("id", "") == "alvo" or (target.get("id", "") == "treino" and not WeaponMoves.in_lesson(_pid))
+		_quick.visible = Shortcuts.touch and not help and (train or (target.get("id", "") not in ["", "treino"] and _enemy_near()))
+		_name_button(_quick, verb)
+
+
+static func _name_button(b: TouchScreenButton, text: String) -> void:
+	var l := b.get_child(0) as Label
+	text = {"Conversar": "Falar", "Reanimar": "Ajudar"}.get(text, text)  # cabe ao lado da Esquiva
+	if l.text != text:
+		l.text = text
+
+
+## O verbo do botão: a primeira palavra do que o alvo oferece.
+static func verb_of(target: Dictionary) -> String:
+	var first := str(target.get("label", "")).get_slice(" ", 0).trim_suffix(":")
+	if first == "Fazer":
+		return "Carinho"
+	return first if first.length() > 2 and first.right(2) in ["ar", "er", "ir"] else "Usar"
+
+
+## Onde está o alvo, para o desenho flutuar em cima. INF quando não há um lugar.
+func _spot_of(target: Dictionary) -> Vector2:
+	var map: VillageMap = _world.map
+	var id: String = target.id
+	match id:
+		"porta":
+			return VillageMap.center_of(map.places[target.place]) + Vector2(0, -20)
+		"ajudar":
+			return _world.actor(_combat.downed.ally_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
+		"trocar":
+			return _world.actor(_deals.partner_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
+		"uso", "pentagrama", "leitor", "moto", "primordial":
+			return VillageMap.center_of(_world.near_feature_cell(_pid)) + Vector2(0, -14)
+		"treino":
+			return target.dummy.position + Vector2(8, -30)
+		"coleta":
+			return VillageMap.center_of(_alchemy.near_resource(_pid).cell) + Vector2(0, -14)
+		"pesca":
+			return VillageMap.center_of(map.fishing[_fishing.near_spot(_pid)][0]) + Vector2(0, -14)
+		"cenario":
+			return Vector2.INF if _scenery.poses.has(_pid) else _scenery.base_of(target.spot) + Vector2(0, -26)
+	if map.npcs.has(id):
+		return VillageMap.center_of(map.npcs[id]) + Vector2(0, -20)
+	if map.exits.has(id):
+		return VillageMap.center_of(map.exits[id]) + Vector2(0, -20)
+	return Vector2.INF
+
+
+func _point_at(target: Dictionary) -> void:
+	var spot := Vector2.INF if target.is_empty() else _spot_of(target)
+	if spot.is_finite():
+		_aim.point(TargetMark.kind_for(verb_of(target)), spot, _time)
+
+
+## Distância que conta para escolher entre portas e moradores: vale mais quem está
+## à frente, e o alvo de agora só sai por uma diferença clara.
+func _pull(id: String, at: Vector2) -> float:
+	var a: Dictionary = _world.actor(_pid)
+	var ahead: Vector2 = {"up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}.get(a.facing, Vector2.DOWN)
+	var way: Vector2 = at - a.position
+	return way.length() - FACING_PULL * ahead.dot(way.normalized()) - (KEEP_PULL if id == _aimed else 0.0)
 
 
 func _show_action(action: String) -> void:
@@ -1238,16 +1564,57 @@ func _enemy_near() -> bool:
 		return e.state != _combat.State.DEFEATED and me.distance_to(e.pos) <= reach and _world.map.has_sight(me, e.pos))
 
 
-## Levantar um aliado: vale enquanto o botão ficar apertado.
+## Caído em grupo: rasteja, pede ajuda e espera. O menu e o mapa continuam abrindo.
+func _play_fallen() -> void:
+	if not _fallen:  # acabou de cair: solta tudo o que estava aberto
+		_fallen = true
+		_sent_help = false
+		_swap_held = -1.0
+		_close_defeat()
+		_close_dialogue()
+		if inventory != null:
+			inventory.close()
+	_show_pads(false)
+	_show_action("interact")
+	_action.visible = not _combat.player(_pid).out
+	_aim.hide()
+	if _is_busy():
+		return
+	if _combat.player(_pid).out:
+		_downed_hud.watch_keys()
+	else:
+		_hint.text = _use_key() + "Pedir ajuda"
+		_name_button(_action, "Ajuda!")
+		if Input.is_action_just_pressed("interact"):
+			GameSession.submit_intent("combat.signal", {"kind": "socorro"})
+
+
+## Quem caiu só usa o botão de pedir ajuda e o menu. Os botões que dependem da
+## arma ou da situação voltam sozinhos, em _draw_hud() e _refresh_action().
+func _show_pads(alive: bool) -> void:
+	if alive:
+		_action.show()
+	for pad: Node in _touch.get_children():
+		if pad is TouchScreenButton and pad not in [_action, _menu_pad] and not (alive and pad in [_skill, _tech, _pet_pad, _quick, _charge_pad]):
+			pad.visible = alive and (pad not in _potion_buttons or DrinkPicker.shown(_potion_buttons.find(pad)))
+
+
+func _use_key() -> String:
+	return "%s: " % Shortcuts.label("interact") if Shortcuts.visible() else ""
+
+
+## Reanimar um aliado: vale enquanto o botão ficar apertado.
 func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
 	var p: Dictionary = _combat.player(_pid)
 	if p.get("helping", false):
-		_hint.text = "Segure... %d s" % ceili(_combat.help_time(_pid) - p.help_time)
+		_hint.text = "Mantenha pressionado\npara reviver"
 	elif not target.is_empty() and target.id == "ajudar":
 		_hint.text = "Segure " + _hint.text
-	if holding != _sent_help:
+	var again: bool = holding and not p.get("helping", false) and _time - _help_at > HELP_AGAIN
+	if holding != _sent_help or again:
 		_sent_help = holding
+		_help_at = _time
 		GameSession.request("combat.help", {"hold": holding})
 
 
@@ -1260,6 +1627,9 @@ func _draw_offer() -> void:
 			offer_panel = null
 			_refresh_touch()
 		return
+	if offer_panel != null and _offer_shown != offer.options:
+		offer_panel.queue_free()  # alguém pagou para trocar
+		offer_panel = null
 	if offer_panel == null:
 		_show_offer(offer)
 	var mine: int = offer.votes.get(_pid, -1)
@@ -1277,6 +1647,7 @@ func _draw_offer() -> void:
 
 
 func _show_offer(offer: Dictionary) -> void:
+	_offer_shown = offer.options.duplicate(true)
 	_close_dialogue()
 	_close_map()
 	_close_menu()
@@ -1297,18 +1668,25 @@ func _show_offer(offer: Dictionary) -> void:
 	_offer_votes.clear()
 	var looks := ElixirArt.seeds(offer.get("looks", range(offer.options.size())))
 	for i: int in offer.options.size():
-		var b := _perk_card(Blessings.info(offer.options[i]), looks[i], row, choose_blessing.bind(i))
+		var b := _perk_card(offer.options[i], looks[i], row, choose_blessing.bind(i))
 		if i == 0:
 			b.grab_focus()
 	_offer_note = _label("", column)
 	_offer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if offer.has("swap"):
+		var price := int(offer.swap)
+		var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+		var other := _menu_button("Trocar os três por %d moedas (você tem %d)" % [price, coins], column, swap_offer.bind(price))
+		other.name = "Trocar"
+		other.disabled = coins < price
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
 
 
 ## Cartão de uma opção: elixir, nome, raridade, descrição, vantagem e penalidade.
-func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> Button:
+func _perk_card(pick: Array, look: int, row: Node, action: Callable) -> Button:
+	var info := Blessings.info(pick)
 	var b := _menu_button("", row, action)
 	b.custom_minimum_size = CARD
 	var box := VBoxContainer.new()
@@ -1327,11 +1705,23 @@ func _perk_card(info: Dictionary, look: int, row: Node, action: Callable) -> But
 	PerksPage.text(info.gain, box, 8, PerksPage.GAIN)
 	if info.loss != "":
 		PerksPage.text("Penalidade: " + info.loss, box, 8, PerksPage.LOSS)
+	var change := Blessings.preview(pick, _combat.player(_pid))
+	if change != "":
+		PerksPage.text(change, box)
+	var pair := PerksPage.pair_text(pick[0], _combat.blessings.picks, _pid)
+	if pair != "":
+		PerksPage.text(pair, box, 8, Color("ffcb54"))
 	_offer_votes.append(PerksPage.text("", box, 8, Color("ffcb54")))
 	for child in box.get_children():
 		if child is Label:
 			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return b
+
+
+func swap_offer(price: int) -> void:
+	GameSession.request("combat.swap_offer", {"price": price})
+	if GameSession.mode == GameSession.Mode.SOLO:
+		_draw_offer()
 
 
 func choose_blessing(option: int) -> void:
@@ -1360,6 +1750,8 @@ func _on_used(r: Dictionary) -> void:
 		"arma":
 			if r.changes.left != "":
 				toast("%s ficou no chão.\nSe sair daqui, ela se perde." % r.changes.left)
+		"altar":
+			toast("O altar trouxe seu aliado de volta!")
 		"item", "recurso":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
 		"rachadura":
@@ -1370,7 +1762,7 @@ func _on_used(r: Dictionary) -> void:
 
 
 func open_inventory() -> void:
-	_open_page(InventoryPanel.new())
+	_open_page(InventoryPanel.reopen())
 
 
 func open_skills() -> void:
@@ -1421,12 +1813,13 @@ func _sync_minimap() -> void:
 # --- Menu
 
 
-func open_menu() -> void:
+## `paused`: o jogo voltou do segundo plano e só mostra a pausa curta.
+func open_menu(paused := false) -> void:
 	if _touch.get_child_count() == 0 or _is_busy() or _leaving or Transitions.busy or _world.map == null or _world.waiting():
 		return
 	_hint.text = ""
 	_hold_help({})  # quem levantava um aliado solta o botão
-	menu = GameMenu.create(func() -> Dictionary: return ExitRules.facts(_world.map.area, _world.trip()))
+	menu = GameMenu.create(func() -> Dictionary: return ExitRules.facts(_world.map.area, _world.trip()), paused)
 	menu.closed.connect(func() -> void:
 		menu = null
 		_quiet = QUIET_TIME
@@ -1489,14 +1882,42 @@ func drink(slot: int) -> void:
 
 
 ## Aviso curto no alto da tela.
+## Avisos seguidos se somam na mesma caixa, até três. O repetido não ocupa outra
+## linha, e o ganho repetido vira "x2".
 func toast(text: String, seconds := 2.0) -> void:
+	if _toast_left <= 0.0:
+		_notes.clear()
+	var same := _notes.filter(func(n: Dictionary) -> bool: return n.text == text)
+	if same.is_empty():
+		_notes.append({"text": text, "count": 1, "left": seconds})
+		if _notes.size() > NOTES_MAX:
+			_notes.pop_front()
+	else:
+		same[0].count += 1
+		same[0].left = maxf(same[0].left, seconds)
+	_toast_left = maxf(_toast_left, seconds)
+	_write_notes()
+
+
+func _age_notes(delta: float) -> void:
+	_toast_left -= delta
+	var before := _notes.size()
+	for n in _notes:
+		n.left -= delta
+	_notes = _notes.filter(func(n: Dictionary) -> bool: return n.left > 0.0)
+	if _notes.size() != before and not _notes.is_empty():
+		_write_notes()
+
+
+func _write_notes() -> void:
+	var lines: Array = _notes.map(func(n: Dictionary) -> String:
+		return n.text + (" x%d" % n.count if n.count > 1 and n.text.begins_with("+") else ""))
 	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_toast.custom_minimum_size.x = 0.0
-	_toast.text = text
+	_toast.text = "\n".join(lines)
 	if _toast.get_minimum_size().x > TOAST_WIDTH:
 		_toast.custom_minimum_size.x = TOAST_WIDTH
 		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_toast_left = seconds
 
 
 func choose(option: int) -> void:
@@ -1545,7 +1966,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameSession.submit_intent("world.dodge")
 		return
 	if event.button_index != MOUSE_BUTTON_LEFT or _over_button(event.position) \
-			or (not desktop and event.position.x < get_viewport_rect().size.x * _stick.width_ratio):
+			or (not desktop and _stick.on_side(event.position)):
 		return
 	_mouse_attack = desktop  # no computador, o clique ataca até no vazio
 	var point: Vector2 = get_canvas_transform().affine_inverse() * event.position
@@ -1579,6 +2000,8 @@ func _go_back(can_open: bool) -> void:
 		_show_expeditions()
 	elif dialogue is ExpeditionPanel or dialogue is ResultPanel:
 		_close_dialogue()
+	elif _back.is_valid():
+		_back.call()
 	elif inventory != null:
 		inventory.close()
 	elif map_panel != null:
@@ -1617,12 +2040,18 @@ func _send_attack() -> void:
 	var delta := get_process_delta_time()
 	_mouse_attack = _mouse_attack and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	var tapped := Input.is_action_just_pressed("attack")
-	var hold := not _is_busy() and (tapped or _mouse_attack or Input.is_action_pressed("attack"))
-	var clicked := _mouse_attack and not _mouse_before
+	if AppLife.settling():
+		_muted = true
+	elif _muted and not (_mouse_attack or Input.is_action_pressed("attack") or Input.is_action_pressed("charge")):
+		_muted = false
+	if _muted:
+		tapped = false
+	var hold := not _muted and not _is_busy() and (tapped or _mouse_attack or Input.is_action_pressed("attack"))
+	var clicked := _mouse_attack and not _mouse_before and not _muted
 	_mouse_before = _mouse_attack
 	_attack_time = _attack_time + delta if hold else 0.0
 	var manual: bool = Settings.value("attack_mode") == 1
-	_send_charge(not _is_busy() and (Input.is_action_pressed("charge") or (manual and _attack_time >= HOLD_CHARGE)), delta)
+	_send_charge(not _muted and not _is_busy() and (Input.is_action_pressed("charge") or (manual and _attack_time >= HOLD_CHARGE)), delta)
 	if manual:
 		if _sent_attack:
 			_sent_attack = not GameSession.submit_intent("combat.attack", {"hold": false}).ok
@@ -1656,9 +2085,9 @@ func _send_input() -> void:
 func _target() -> Dictionary:
 	if _scenery.poses.has(_pid):
 		return {"id": "cenario", "spot": _scenery.near(_pid), "label": "Levantar"}
-	var ally: String = _combat.downed_ally(_pid)
+	var ally: String = _combat.downed.ally_near(_pid)
 	if ally != "":
-		return {"id": "ajudar", "label": "Levantar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
+		return {"id": "ajudar", "label": "Reanimar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
 	var line: Dictionary = _fishing.casts.get(_pid, {})
 	if line.get("phase", "") in ["recolher", "mostrar", "escapou"]:
 		return {}
@@ -1666,16 +2095,24 @@ func _target() -> Dictionary:
 		return {"id": "puxar", "label": "Puxar agora!" if line.phase == "fisgar" else "Puxar a linha"}
 	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
 	var place: String = _world.near_place(_pid)
-	var best := INF if place == "" else me.distance_to(VillageMap.center_of(_world.map.places[place]))
-	var found := {} if place == "" else {"id": "porta", "place": place, "label": DataRegistry.get_def("places", place).name}
+	var best := INF if place == "" else _pull(place, VillageMap.center_of(_world.map.places[place]))
+	var found := {} if place == "" else {"id": "porta", "place": place, "label": "Entrar: " + str(DataRegistry.get_def("places", place).name)}
 	for npc: String in _world.map.npcs:
-		var distance := me.distance_to(VillageMap.center_of(_world.map.npcs[npc]))
+		if residents.walking(npc):
+			continue
+		var distance := _pull(npc, VillageMap.center_of(_world.map.npcs[npc]))
 		if _world.is_near_npc(_pid, npc) and distance < best:
 			best = distance
-			found = {"id": npc, "label": DataRegistry.get_def("npcs", npc).name}
+			found = {"id": npc, "label": "Conversar com " + str(DataRegistry.get_def("npcs", npc).name)}
+	_aimed = str(found.get("place", found.get("id", "")))
 	var spot: int = _fishing.near_spot(_pid)
 	if spot >= 0 and me.distance_to(VillageMap.center_of(_world.map.fishing[spot][0])) < best:
 		return {"id": "pesca", "label": "Pescar"}
+	for dummy: Sprite2D in _dummies:  # o boneco fica colado na mestra: vale o que está à frente
+		var straw := dummy.position + Vector2(8, -8)
+		if not found.is_empty() and me.distance_to(straw) <= DUMMY_RANGE and _pull("treino", straw) < best:
+			_aimed = "treino"
+			return {"id": "treino", "dummy": dummy, "label": "Treinar no boneco"}
 	if not found.is_empty():
 		return found
 	var feature: Dictionary = _world.near_feature(_pid)
@@ -1699,6 +2136,9 @@ func _target() -> Dictionary:
 	match feature.get("kind", ""):
 		"pentagrama":
 			return {"id": "pentagrama", "label": "Pisar no pentagrama"}
+		"leitor":
+			if _quests.badge_quest(_pid) != "":
+				return {"id": "leitor", "label": "Passar o crachá"}
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
 		"bau_trancado":
@@ -1710,6 +2150,8 @@ func _target() -> Dictionary:
 			return {"id": "moto", "label": "Falar com José Delivery"}
 		"fonte":
 			return {"id": "uso", "label": "Beber da fonte"}
+		"altar":
+			return {"id": "uso", "label": "Chamar o aliado de volta"}
 		"primordial":
 			if _quests.species_to_bond(_pid) == feature.species:
 				return {"id": "primordial", "label": "Oferecer cuscuz a " + str(DataRegistry.get_def("companions", feature.species).name)}
@@ -1722,9 +2164,9 @@ func _target() -> Dictionary:
 	var spot_near: Dictionary = _scenery.near(_pid)
 	if not spot_near.is_empty():
 		return {"id": "cenario", "spot": spot_near, "label": _scenery.label(_pid, spot_near)}
-	if _pets.can_cuddle(_pid):
+	if _pets.can_cuddle(_pid) and not _combat.training.on():
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
-	return {}
+	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() else {}
 
 
 func _exit_label(exit: String) -> String:
@@ -1752,6 +2194,7 @@ func _draw_player() -> void:
 	_room_camera.follow(_world.map as DungeonMap, a, _combat.enemies, get_process_delta_time(), get_viewport_rect().size)
 	_camera.position = (a.position + _room_camera.offset).round() if _tour == null else _tour.camera.floor()
 	_pointers.refresh(_camera, _pid, _tour == null)
+	_goal_view.refresh(_camera.position, get_process_delta_time())
 	if _player.is_outdated():
 		_player.remove()
 		_player = PlayerView.create(_pid, _objects)
@@ -1769,7 +2212,16 @@ func _draw_player() -> void:
 		_plants[cell].visible = _alchemy.is_grown(cell)
 
 
+## Avisa uma vez quando o anfitrião some, antes de a conexão cair de vez.
+func _watch_link() -> void:
+	var silent: bool = _network.quality().get("level", 0) == 3
+	if silent and not _link_lost:
+		toast("O outro aparelho não está respondendo.")
+	_link_lost = silent
+
+
 func _draw_friends() -> void:
+	_watch_link()
 	for pid: String in _friends.keys():
 		if _world.actor(pid).is_empty():
 			_friends[pid].remove()
@@ -1825,17 +2277,18 @@ func _draw_features() -> void:
 		_crates[cell].visible = hits > 0
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
-		_crates[cell].texture = _inferno_view.crate_art(cell, CRATE)
+		_crates[cell].texture = _office_view.crate_art(cell, _inferno_view.crate_art(cell, CRATE))
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
 			var s := Sprite2D.new()
-			var spirit: bool = feature.kind == "primordial"
 			match feature.kind:
 				"primordial":
 					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
 				"pentagrama":
 					s.texture = PENTAGRAM
+				"leitor":
+					s.texture = BADGE_READER
 				"arma":
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
@@ -1846,8 +2299,8 @@ func _draw_features() -> void:
 					s.texture = ExpeditionArt.piece(_expedition(), "parede_secreta")
 				_:
 					s.texture = load(FEATURE_ART[feature.kind])
-			s.hframes = 7 if spirit else (16 if feature.kind == "pentagrama" else 1)
-			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
+			s.hframes = {"primordial": 7, "pentagrama": 16, "altar": 4, "leitor": 8}.get(feature.kind, 1)
+			s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
 			if feature.kind == "rachadura":
 				s.offset = Vector2.ZERO
@@ -1868,12 +2321,17 @@ func _draw_features() -> void:
 			node.offset = Vector2.ZERO
 			var close: bool = _world.player_ids().any(func(pid: String) -> bool: return _world.actor(pid).position.distance_to(node.position) < 56.0)
 			node.frame = int(_time * 8) % 8 + (8 if close else 0)
+		elif feature.kind == "leitor":
+			node.texture = BADGE_DONE if _pid in feature.taken else BADGE_READER
+			node.frame = int(_time * 8) % 8
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
 		elif feature.kind == "rachadura":
 			node.visible = not feature.used
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
+			if feature.kind == "altar" and not feature.used:
+				node.frame = int(_time * 6.0) % 4
 
 
 ## O item salta do baú até o lugar dele.
@@ -2100,18 +2558,22 @@ func _build_objects() -> void:
 		plant.offset = Vector2(0, -4)
 		_objects.add_child(plant)
 		_plants[cell] = plant
+	people.clear()
 	for npc_id: String in _world.map.npcs:
 		var npc := AnimatedSprite2D.new()
+		people[npc_id] = npc
 		if npc_id == _transport.DRIVER:
 			_driver = npc
 			npc.sprite_frames = DriverArt.frames()
 			npc.offset = DriverArt.OFFSET
 		else:
-			npc.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.npc_sheet(npc_id))
+			npc.sprite_frames = CharacterComposer.npc_frames(npc_id)
 			npc.offset = Vector2(0, -6)
 		npc.position = VillageMap.center_of(_world.map.npcs[npc_id])
 		_objects.add_child(npc)
 		npc.play("idle_down")
+	Routines.follow(_world.map, ModuleRegistry.get_module("sky"))
+	residents.arrive(_world.map, people)
 	_friends.clear()
 	_player = PlayerView.create(_pid, _objects)
 	_marker = Sprite2D.new()
@@ -2119,6 +2581,10 @@ func _build_objects() -> void:
 	_marker.rotation = PI / 2.0
 	_marker.scale = Vector2(0.6, 0.6)
 	_stage.add_child(_marker)
+	_aim = TargetMark.new()
+	_aim.z_index = 50
+	_aim.hide()
+	_stage.add_child(_aim)
 
 
 ## Arco da masmorra no fim da trilha, com os números passando.
@@ -2296,6 +2762,11 @@ func _animate_village(delta: float) -> void:
 		var call := "chamar" if fmod(_time, DRIVER_CALL) < 1.6 else "idle_down"
 		if _driver.animation != call:
 			_driver.play(call)
+	for fact: Dictionary in _combat.events:
+		if fact.type == "practice":
+			for dummy: Sprite2D in _dummies:
+				if fact.pos.distance_to(dummy.position + Vector2(8, -8)) < 4.0:
+					_dummies[dummy] = 0.35
 	for dummy: Sprite2D in _dummies:
 		_dummies[dummy] = maxf(0.0, _dummies[dummy] - delta)
 		dummy.frame = 1 if _dummies[dummy] > 0.0 else 0
@@ -2324,7 +2795,9 @@ func _animate_village(delta: float) -> void:
 func _build_hud() -> void:
 	add_child(_hud)
 	add_child(_brega)
-	_stick.width_ratio = 0.5
+	_sky_view = SkyView.create(self)
+	_hud.add_child(_sky_view)
+	_stick.width_ratio = WalkControls.SIDE
 	_hud.add_child(_hurt)
 	_hurt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_hud.add_child(_stick)
@@ -2343,8 +2816,13 @@ func _build_hud() -> void:
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
 	_xp_bar = _bar("xp", corner + Vector2(0, 84))
+	_purse = CoinPurse.create(corner + Vector2(100, 80))
+	_hud.add_child(_purse)
 	_boss_bar = BossBar.new()
 	_hud.add_child(_boss_bar)
+	_hud.add_child(_goal_bar)
+	_hud.add_child(_training_hud)
+	_hud.add_child(_wave_hud)
 	_hud.add_child(_boss_speech)
 	_effects = _label("", _hud)
 	_effects.position = corner + Vector2(0, 122)
@@ -2367,11 +2845,15 @@ func _build_hud() -> void:
 	plaque.expand_margin_top = 2
 	plaque.expand_margin_bottom = 2
 	_domain_hud.install(_hud, plaque, _combat, _pid, _is_busy, toast)
-	_touch.visibility_changed.connect(_sync_minimap)
+	_touch.visibility_changed.connect(func() -> void:
+		_stick.enabled = _touch.visible  # uma tela por cima solta o analógico
+		_sync_minimap())
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast.offset_top = margin.y + 60
+	_downed_hud.top = margin.y + 60
+	_hud.add_child(_downed_hud)
+	_toast.offset_top = _downed_hud.top
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	SpeechBox.dress(_toast).hide()
 	_hint = SpeechBox.dress(_label("", _hud))
@@ -2385,6 +2867,8 @@ func _build_hud() -> void:
 	_hud.add_child(_pointers)
 	_hud.add_child(_touch)
 	_action = _touch_button("toque_ataque", "attack", "Atacar")
+	_quick = _touch_button("toque_interagir", "interact", "Pegar")
+	_quick.hide()
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
 	_power = _touch_button("toque_ataque", "special", "Poder")
 	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
@@ -2414,8 +2898,8 @@ func _build_hud() -> void:
 	_skill_icon.position = Vector2(12, 12)
 	_skill.add_child(_skill_icon)
 	_charge_pad = _touch_button("toque_carga", "charge", "Carga")
-	_pads = [[_action, Vector2(76, 88)], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
-		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_charge_pad, Vector2(309, 128)]]
+	_pads = [[_action, WalkControls.MAIN], [dodge, Vector2(156, 88)], [_tech, Vector2(236, 88)], [_swap, Vector2(69, 168)],
+		[_power, Vector2(149, 168)], [_skill, Vector2(229, 168)], [_quick, Vector2(300, 54), 0.68], [_charge_pad, Vector2(309, 128)]]
 	var island := StyleBoxFlat.new()
 	island.bg_color = Color(0.106, 0.078, 0.141, 0.82)
 	island.border_color = Color("6d5a86")
@@ -2476,6 +2960,20 @@ func _bar(art: String, pos: Vector2) -> TextureProgressBar:
 	return b
 
 
+## As ondas ficam no alto, no meio; com um objetivo na sala, descem uma linha.
+func _draw_wave_hud() -> void:
+	var trip: Dictionary = _world.trip()
+	var busy: bool = _is_busy()
+	_wave_hud.refresh({} if busy else _combat.waves.view, "" if busy else trip.get("name", ""),
+		"Andar %d/%d" % [trip.get("floor", 1), trip.get("floors", 1)], _goal_bar.visible, get_process_delta_time())
+	_wave_hud.position = _goal_bar.position + Vector2(0, RoomGoalBar.HEIGHT + 2.0 if _goal_bar.visible else 0.0)
+	# Os avisos de tela descem para não cobrir a contagem.
+	var below: float = _wave_hud.position.y + _wave_hud.size.y + 4.0 if _wave_hud.visible or _goal_bar.visible else 0.0
+	var free: float = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, below)
+	_downed_hud.top = free  # o cartão de quem caiu também desce, e os avisos ficam embaixo dele
+	_toast.offset_top = free + _downed_hud.depth()
+
+
 func _draw_hud() -> void:
 	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom)
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
@@ -2486,10 +2984,18 @@ func _draw_hud() -> void:
 	var boss := {} if _is_busy() else BossBar.pick(_combat, _world.actor(_pid).get("position", Vector2.ZERO))
 	_boss_speech.refresh(boss, get_process_delta_time())
 	_boss_bar.refresh(boss, get_process_delta_time())
+	_info.visible = boss.is_empty()  # a barra do chefe fica no lugar do nome
+	_goal_bar.refresh(_combat.goals.view)
+	_training_hud.refresh(_combat.training, _pid, _is_busy())
+	# No treino os números ocupam o lugar do objetivo, e os efeitos descem.
+	_effects.position.y = _objective.position.y + (TrainingHud.HEIGHT + 4.0 if _training_hud.visible else 22.0)
+	_draw_wave_hud()
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
-	_objective.text = _quests.objective(_pid)
+	if _combat.training.on():
+		place = floor_map.definition().name
+	_objective.text = "" if _combat.training.on() else _quests.objective(_pid)
 	_watch_rumors()
 	var mode: String = _world.difficulty.current.title
 	_info.text = "%s  Nv %d%s\n%s" % [sheet.identity.name, level, "" if mode == "" else "  " + mode, place]
@@ -2504,7 +3010,8 @@ func _draw_hud() -> void:
 	_swap_sign.visible = slots[0] != slots[1]
 	_draw_wear(_combat.held(_pid))
 	var skill: Dictionary = _combat.skills.active(_pid)
-	_skill.visible = not skill.is_empty()
+	_skill.visible = not skill.is_empty() and not _peace
+	_power.visible = not _peace
 	if _skill.visible:
 		var skill_rest: float = p.get("skill_rest", 0.0)
 		_skill_icon.texture = WeaponArt.skill_icon(skill.id)
@@ -2543,11 +3050,11 @@ func _draw_hud() -> void:
 	var rest: float = p.get("power_rest", 0.0)
 	(_power.get_child(0) as Label).text = "%ds" % ceili(rest) if rest > 0.0 else "Poder"
 	_power.self_modulate = Color("ffcb54") if active else (Color(0.4, 0.4, 0.45) if rest > 0.0 else Color.WHITE)
-	var spec: String = _combat.specs.equipped(_pid)[0]
-	_tech.visible = spec != "" and _combat.specs.level(_pid, spec) >= 2
+	var technique: Dictionary = _combat.specs.technique(_pid)
+	_tech.visible = not _peace and not technique.is_empty()
 	if _tech.visible:
 		var tech_rest: float = p.get("tech_rest", 0.0)
-		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(Specs.def(spec).technique.cost)
+		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(technique.cost)
 		(_tech.get_child(0) as Label).text = "%ds" % ceili(tech_rest) if tech_rest > 0.0 else "Técnica"
 		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
 	_place_charge()
@@ -2579,22 +3086,12 @@ func _show_defeat() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var note := _label("Nada se perdeu, fora a pose.", column)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_recover_button = _menu_button("Acordar na vila", column, recover)
-	_recover_button.custom_minimum_size.x = 300
-	_recover_button.grab_focus()
+	var wake := _menu_button("Acordar na vila", column, recover)
+	wake.custom_minimum_size.x = 300
+	wake.grab_focus()
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-
-
-## Com um aliado de pé, o caído espera ajuda antes de poder se levantar sozinho.
-func _draw_defeat() -> void:
-	var wait: float = _combat.rise_wait(_pid)
-	_recover_button.disabled = wait > 0.0
-	if wait < 0.0:
-		_recover_button.text = "Acordar na vila"
-	else:
-		_recover_button.text = "Levantar" if wait == 0.0 else "Espere ajuda: %d s" % ceili(wait)
 
 
 func _menu_button(text: String, parent: Node, action: Callable) -> Button:
@@ -2656,7 +3153,8 @@ func _draw_wear(w: Dictionary) -> void:
 ## O botão da carga fica na primeira vaga ao lado dos outros e some quando não serve:
 ## na vila, com arma que não carrega ou no modo em que segurar Atacar já carrega.
 func _place_charge() -> void:
-	_charge_pad.visible = Settings.value("attack_mode") == 0 and _world.map.area != "vila" and WeaponMoves.can_charge(_combat.weapon(_pid))
+	_charge_pad.visible = Settings.value("attack_mode") == 0 and WeaponMoves.can_charge(_combat.weapon(_pid)) \
+		and (_world.map.area != "vila" or (_can_practice() and WeaponMoves.dummy_near(_world.map, _world.actor(_pid).position) != Vector2.INF))
 	var spot := Vector2(229, 168) if not _skill.visible else (Vector2(236, 88) if not _tech.visible else Vector2(309, 128))
 	if _pads[-1][1] != spot:
 		_pads[-1][1] = spot
@@ -2668,23 +3166,20 @@ func _layout_touch() -> void:
 	var margin := SafeArea.margins(view)
 	minimap.position = Minimap.spot(view, margin)
 	_domain_hud.layout(view, margin)
-	_boss_bar.position = Vector2(roundf(minf((view.x - BossBar.WIDTH) / 2.0, view.x - margin.z - 280 - BossBar.WIDTH)), margin.y + 52)
+	_goal_bar.position = Vector2(roundf(minf((view.x - RoomGoalBar.WIDTH) / 2.0, view.x - margin.z - 280 - RoomGoalBar.WIDTH)), margin.y + 52)
+	_training_hud.position = Vector2(margin.x + 8, margin.y + 106)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
+	if Settings.value("left_handed"):  # os botões estão do outro lado
+		_boss_speech.base.x = roundf(minf(maxf((view.x - BossSpeech.WIDTH) / 2.0, margin.x + 244), view.x - margin.z - BossSpeech.WIDTH - 8))
 	var corner := view - Vector2(margin.z, margin.w)
-	var k: float = Settings.value("button_size")
 	var mini: bool = Settings.value("minimap")
-	# O grupo de botões não entra no analógico nem sobe até o minimapa.
 	var reach := Vector2.ZERO
 	for pad in _pads:
 		reach = reach.max(pad[1])
-	k = minf(k, (corner.x - view.x * _stick.width_ratio) / reach.x)
-	reach *= k
-	var roof := Minimap.BELOW_POTIONS + (Minimap.SIZE.y if mini else 50.0)
-	var shift := Vector2(minf(Settings.value("button_side"), maxf(0.0, corner.x - reach.x - view.x * _stick.width_ratio)),
-		minf(Settings.value("button_height"), maxf(0.0, corner.y - reach.y - margin.y - roof)))
+	var fit := WalkControls.fit_buttons(view, reach)
 	for pad in _pads:
-		pad[0].scale = Vector2.ONE * PAD_SCALE * k
-		pad[0].position = corner - pad[1] * k - shift
+		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale * (pad[2] if pad.size() > 2 else 1.0)
+		pad[0].position = WalkControls.place(pad[0], fit.corner - pad[1] * fit.scale - fit.shift)
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
 	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
 	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)
@@ -2693,6 +3188,7 @@ func _layout_touch() -> void:
 	_drinks_pad.scale = Vector2.ONE
 	_drinks_pad.position = shore + Vector2(_drinks.size.x - 21, 7)
 	_drinks.position = shore - _drinks_pad.position
+	_boss_bar.place(Vector2(margin.x + 8, margin.y + 6), shore.x - 8)
 	for i in _potion_buttons.size():
 		_potion_buttons[i].visible = i in picked
 		_potion_buttons[i].position = shore + Vector2(6 + picked.find(i) * 34, 3)
@@ -2733,9 +3229,13 @@ func _show_dialogue(view: Dictionary) -> void:
 	for i: int in view.options.size():
 		options.append([view.options[i], choose.bind(i)])
 	_open_panel(DataRegistry.get_def("npcs", view.npc).name, view.text, options)
+	_back = func() -> void:
+		GameSession.request("quests.leave", {})
+		_close_dialogue()
 
 
-## Caixa de conversa. Cada opção é [texto, ação].
+## Caixa de conversa. Cada opção é [texto, ação], e a última é a saída: é o que o
+## botão Voltar faz.
 func _open_panel(title: String, body: String, options: Array) -> void:
 	_close_dialogue()
 	_close_map()
@@ -2755,10 +3255,14 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 534
 	box.add_child(gap.duplicate())
+	var answers: Array = []
 	for i in options.size():
 		var b := _menu_button(options[i][0], box, options[i][1])
+		answers.append(b)
 		if i == 0:
 			b.grab_focus()
+	_back = options[-1][1]
+	TypedText.start(text, answers)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -2767,6 +3271,7 @@ func _open_panel(title: String, body: String, options: Array) -> void:
 
 
 func _close_dialogue() -> void:
+	_back = Callable()
 	if dialogue != null:
 		dialogue.queue_free()
 		dialogue = null

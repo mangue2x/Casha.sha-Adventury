@@ -95,6 +95,8 @@ static func bonus(sheet: Dictionary) -> Dictionary:
 ## Conjunto que aparece em cada espaço do corpo: {capacete: "couro", ...}.
 static func look(sheet: Dictionary) -> Dictionary:
 	var out := {}
+	if sheet.get("equipment", {}).get("hide_armor", false):
+		return out
 	var pieces := worn(sheet)
 	for slot: String in pieces:
 		if slot != "capacete" or not sheet.equipment.get("hide_helmet", false):

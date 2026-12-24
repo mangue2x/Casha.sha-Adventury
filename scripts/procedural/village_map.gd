@@ -14,20 +14,23 @@ const SPAWN_CELL := Vector2i(30, 8)
 const GATE_CELL := Vector2i(5, 10)  # saída para os arredores
 const GATE_TOP := 9                 # acima disso a estrada some na mata
 const NPC_CELLS := {
-	"mestre_expansoes": Vector2i(26, 21),
+	"mestre_expansoes": Vector2i(26, 21), "vo_mulesta": Vector2i(27, 19),
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
-	"mestre_lutas": Vector2i(46, 8), "silvestre": Vector2i(20, 25),
+	"mestre_lutas": Vector2i(46, 8), "mestre_habilidades": Vector2i(43, 9), "silvestre": Vector2i(20, 25),
 	"nalva": Vector2i(32, 16), "lourdes": Vector2i(15, 25),
+	"ze_zabumba": Vector2i(33, 20), "mestre_sanfona": Vector2i(34, 20), "chico_triangulo": Vector2i(35, 20),
 }
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
 	Rect2i(5, 0, 2, 28), Rect2i(5, 17, 20, 2), Rect2i(36, 17, 19, 2), Rect2i(5, 26, 48, 2), Rect2i(29, 24, 3, 2),
-	Rect2i(21, 12, 2, 5), Rect2i(38, 12, 2, 5), Rect2i(47, 10, 2, 7), Rect2i(45, 10, 10, 2),
+	Rect2i(21, 12, 2, 5), Rect2i(47, 10, 2, 7), Rect2i(45, 10, 10, 2),
 	Rect2i(16, 16, 1, 1), Rect2i(41, 16, 1, 1), Rect2i(52, 16, 1, 1), Rect2i(10, 24, 1, 2), Rect2i(43, 24, 2, 2),
 	Rect2i(51, 24, 1, 2), Rect2i(41, 28, 2, 6), Rect2i(32, 32, 13, 2), Rect2i(11, 28, 2, 8), Rect2i(8, 34, 8, 2),
 	Rect2i(8, 33, 1, 1), Rect2i(15, 33, 1, 1),
 	Rect2i(16, 10, 4, 2), Rect2i(19, 12, 2, 2),  # arcade
+	# Os acessos das masmorras ficam nas pontas: Fumaça a nordeste, Fios a leste e Gosma a sudoeste.
+	Rect2i(53, 6, 2, 4), Rect2i(53, 26, 4, 2), Rect2i(3, 35, 5, 2),
 ]
 const STONE_ROAD := Rect2i(29, 4, 3, 12)
 const TRAINING := Rect2i(43, 5, 7, 5)
@@ -120,6 +123,25 @@ func has_sight(from: Vector2, to: Vector2) -> bool:
 		if not is_free(cell) and not water.has(cell):
 			return false
 	return true
+
+
+## Dá para encostar nesta célula andando pouco? Falso quando há uma parede no meio, mesmo
+## que ela esteja perto em linha reta. As duas pontas podem ser ocupadas, como a de um baú.
+func in_reach(from: Vector2i, to: Vector2i, steps := 6) -> bool:
+	var seen := {from: true}
+	var edge: Array[Vector2i] = [from]
+	for i in steps + 1:
+		var next: Array[Vector2i] = []
+		for cell in edge:
+			if cell == to:
+				return true
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var near := cell + side
+				if not seen.has(near) and (near == to or is_free(near)):
+					seen[near] = true
+					next.append(near)
+		edge = next
+	return false
 
 
 ## Células alcançáveis a pé a partir de uma célula.
@@ -225,6 +247,7 @@ func _furnish_village() -> void:
 	_block(Rect2i(29, 20, 3, 2))
 	for cell: Vector2i in [Vector2i(25, 16), Vector2i(35, 16), Vector2i(25, 22), Vector2i(35, 22)]:
 		_solid_prop("lanterna", cell, Vector2i(1, 2))
+	_solid_prop("boneco_treino", Vector2i(25, 18), Vector2i(1, 2))  # o boneco da Vó Mulesta
 	_solid_prop("banco", Vector2i(20, 21), Vector2i(2, 1))
 	# Terminal: placa, banco de espera, lampião e o ônibus na vaga
 	_solid_prop("viagem/rota", Vector2i(21, 23), Vector2i(2, 2))

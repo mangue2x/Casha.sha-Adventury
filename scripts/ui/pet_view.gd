@@ -6,7 +6,7 @@ extends Sprite2D
 const COLUMNS := 8
 const CELL := 24
 const ROWS := {"parado": 0, "seguindo": 1, "explorando": 1, "procurando": 4, "recuando": 1, "recuperando": 5,
-	"dormindo": 5, "interagindo": 6, "atacando": 1, "protegendo": 0}
+	"dormindo": 5, "interagindo": 6, "atacando": 1, "protegendo": 0, "alertando": 6}
 const ATTACK_ROW := 3
 const HURT_ROW := 7
 const FPS := 8.0
@@ -17,6 +17,7 @@ static var _heads: Dictionary = {}
 
 var species := ""
 var _wear := Sprite2D.new()
+var _alert := false  # o dono caiu: chama o aliado
 var _ghosts: Array[Sprite2D] = []
 
 
@@ -58,6 +59,9 @@ func refresh(f: Dictionary, entry: Dictionary, time: float) -> void:
 		pose(HURT_ROW, time)
 	else:
 		pose(row, time)
+	_alert = f.state == "alertando"
+	if _alert:
+		position.y -= absf(sin(time * 9.0)) * 5.0
 	modulate.a = 0.75 if f.tired > 0.0 else 1.0
 	_draw_ghosts(f, time)
 	queue_redraw()
@@ -100,6 +104,10 @@ func _draw() -> void:
 	var ring: String = get_meta("ring", "")
 	if ring != "":
 		draw_arc(Vector2(0, -2), 17.0, 0.0, TAU, 24, Color(ring, 0.8), 1.0)
+	if _alert:
+		for part: Rect2 in [Rect2(-1, -31, 3, 6), Rect2(-1, -23, 3, 3)]:
+			draw_rect(part.grow(1), Color("1b1424"))
+			draw_rect(part, Color("ff4d4d"))
 	var bar: float = get_meta("life", 1.0)
 	if bar < 1.0:
 		draw_rect(Rect2(-9, -24, 18, 3), Color("1b1424"))

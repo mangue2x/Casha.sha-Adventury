@@ -53,7 +53,7 @@ do domínio, que também batem 10% mais forte.
 | Engenheiro | armas tecnológicas | 8% mais rápido, torretas 25% mais fortes |
 
 - A escolha aparece na primeira visita à vila e pode ficar para depois.
-- Trocar de classe só na vila, falando com o Mestre de Lutas. A maestria das armas nunca se perde.
+- Trocar de classe só na vila, falando com o Mestre de Lutas ou o Mestre de Habilidades. A maestria das armas nunca se perde.
 - A classe de combate não tem relação com linhagem, família, poder de raça nem com a classe do ritual.
 - Fica em `progression.combat_class`; vazio quer dizer que a pessoa preferiu decidir depois.
 

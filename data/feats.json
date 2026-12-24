@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "category": "feats",
+  "owner_agent": 6,
+  "note": "Números do perfil do aventureiro, na ordem da tela, contados por AdventurerLog. unit: numero, tempo (segundos) ou coracoes (guardado em meios corações).",
+  "entries": [
+    {"id": "play_s", "name": "Tempo de jogo", "unit": "tempo"},
+    {"id": "trips", "name": "Expedições iniciadas", "unit": "numero"},
+    {"id": "trips_done", "name": "Expedições concluídas", "unit": "numero"},
+    {"id": "s_ranks", "name": "Ranks S", "unit": "numero"},
+    {"id": "coop_wins", "name": "Vitórias em dupla", "unit": "numero"},
+    {"id": "deaths", "name": "Quedas", "unit": "numero"},
+    {"id": "revived", "name": "Aliados levantados", "unit": "numero"},
+    {"id": "crafted", "name": "Armas fabricadas", "unit": "numero"},
+    {"id": "foes", "name": "Inimigos derrotados", "unit": "numero"},
+    {"id": "bosses", "name": "Chefes derrotados", "unit": "numero"},
+    {"id": "max_hit", "name": "Maior dano", "unit": "numero"},
+    {"id": "max_combo", "name": "Maior combo", "unit": "numero"},
+    {"id": "perfects", "name": "Esquivas perfeitas", "unit": "numero"},
+    {"id": "blocked", "name": "Dano bloqueado", "unit": "coracoes"},
+    {"id": "healed", "name": "Cura realizada", "unit": "coracoes"},
+    {"id": "coins", "name": "Moedas adquiridas", "unit": "numero"}
+  ]
+}

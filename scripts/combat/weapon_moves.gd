@@ -4,8 +4,12 @@ extends RefCounted
 ## família de arma tem os seus golpes em data/weapon_moves.json; os tempos e as
 ## forças ficam em balance.json, em `golpes`. Só o host muda estado; a tela lê
 ## `step`, `charge` e `focus_left` do jogador e os fatos "move" e "perfect".
-## Soltar a carga na hora em que ela se completa, com arma corpo a corpo, dá o Flash Negro.
+## Soltar a carga na hora em que ela se completa, com arma corpo a corpo, dá o
+## Tapa da Mulesta (o Flash Negro, nos nomes internos), para quem já aprendeu com a
+## Vó Mulesta: é a missão LESSON, com um treino no boneco da vila.
 
+const LESSON := "tapa_mulesta"
+const DUMMY_RANGE := 26.0  # até onde se treina num boneco
 const THROUGH := 16.0     # até onde a adaga sai do outro lado do alvo
 const FAN := 14.0         # abertura mínima, em graus, de um disparo múltiplo
 
@@ -48,10 +52,57 @@ static func charge_level(seconds: float) -> int:
 	return rules().charge_s.filter(func(s: float) -> bool: return seconds >= s).size()
 
 
-## true se soltar a carga agora dá o Flash Negro.
+## true se este é o momento e a arma do Tapa da Mulesta. Quem ainda não aprendeu não o solta.
 static func in_flash(w: Dictionary, seconds: float) -> bool:
 	var window: Array = rules().flash_s
 	return seconds >= float(window[0]) and seconds <= float(window[1]) and w.get("kind", "") == "corpo" and can_charge(w)
+
+
+static func knows(pid: String) -> bool:
+	return ModuleRegistry.get_module("quests").is_done(pid, LESSON)
+
+
+## true se a Vó Mulesta espera o jogador acertar o tempo num boneco.
+static func in_lesson(pid: String) -> bool:
+	return ModuleRegistry.get_module("quests").current_step(pid, LESSON).get("kind", "") == "treinar"
+
+
+## O anel que mostra a hora de soltar aparece para quem sabe e para quem treina.
+static func sees_moment(pid: String) -> bool:
+	return knows(pid) or in_lesson(pid)
+
+
+## Pés do boneco de treino ao alcance, ou Vector2.INF.
+static func dummy_near(map: VillageMap, from: Vector2) -> Vector2:
+	for prop: Dictionary in map.props:
+		var at := Vector2(prop.cell.x * VillageMap.TILE + 8, (prop.cell.y + prop.size.y) * VillageMap.TILE - 8)
+		if prop.art == "boneco_treino" and from.distance_to(at) <= DUMMY_RANGE:
+			return at
+	return Vector2.INF
+
+
+## Solta a carga no boneco: não machuca nem gasta nada, só confere o tempo.
+func _practice(pid: String, p: Dictionary, held: float) -> void:
+	var at := dummy_near(_world().map, _pos(pid))
+	if at == Vector2.INF or charge_level(held) == 0:
+		return
+	var good := in_flash(_combat.weapon(pid), held)
+	p.attack_left = _combat.ATTACK_ANIM
+	p.since_attack = 0.0
+	p.attack_dir = _pos(pid).direction_to(at)
+	_told.append({"type": "practice", "pos": at, "dir": p.attack_dir, "player": pid, "good": good})
+	if good:
+		ModuleRegistry.get_module("quests").practiced(pid, LESSON)
+	else:
+		_told.append({"type": "notice", "pos": _pos(pid), "amount": 0, "crit": false, "element": "",
+			"text": "Cedo demais!" if held < float(rules().flash_s[0]) else "Passou da hora!"})
+
+
+## Guarda para o próximo quadro os fatos criados por um pedido, de `before` em
+## diante: o quadro começa limpando a lista, e a cena não os veria.
+func keep(before: int) -> void:
+	_told.append_array(_combat.events.slice(before))
+	_combat.events.resize(before)
 
 
 ## Entrega os fatos dos golpes soltos desde o quadro anterior.
@@ -89,9 +140,9 @@ func on_charge(intent: Dictionary) -> Dictionary:
 	if intent.payload.get("hold") == true:
 		if p.down or _combat.domain.locked(pid):
 			return Intent.fail("down")
-		if _world().map.area == "vila":
+		if _world().map.area == "vila" and (not in_lesson(pid) or dummy_near(_world().map, _pos(pid)) == Vector2.INF):
 			return Intent.fail("not_here")
-		if not can_charge(_combat.weapon(pid)):
+		if not can_charge(_combat.weapon(pid)) or (_world().map.area == "vila" and _combat.weapon(pid).kind != "corpo"):
 			return Intent.fail("no_charge")
 		if p.cooldown > 0.0 or _world().is_dodging(pid):
 			return Intent.fail("cooldown")
@@ -106,14 +157,16 @@ func on_charge(intent: Dictionary) -> Dictionary:
 	var seen: Variant = intent.payload.get("held")
 	if seen is float and absf(seen - held) <= float(rules().flash_lag_s):
 		held = seen
-	var flash := in_flash(_combat._striking_weapon(pid), held)
+	if _world().map.area == "vila":
+		_practice(pid, p, held)
+		return Intent.ok()
+	var flash := knows(pid) and in_flash(_combat._striking_weapon(pid), held)
 	var level: int = rules().charge_s.size() if flash else charge_level(held)
 	# O pedido chega entre dois quadros, e cada quadro começa limpando os fatos:
 	# sem guardar os deste golpe, o número, o som e as faíscas não apareceriam.
 	var before: int = _combat.events.size()
 	_combat._attack(pid, _combat._pick_target(pid), level, flash)
-	_told.append_array(_combat.events.slice(before))
-	_combat.events.resize(before)
+	keep(before)
 	return Intent.ok({"level": level, "flash": flash})
 
 
@@ -177,12 +230,23 @@ func move_body(pid: String, target: Dictionary, step: Dictionary, dir: Vector2) 
 	_combat.events.append({"type": "dust", "pos": _pos(pid)})
 
 
-# --- Flash Negro
+# --- Tapa da Mulesta
+
+
+## Com tão pouca vida, o Tapa da Mulesta derrota de vez.
+static func can_finish(e: Dictionary) -> bool:
+	var pct := float(rules().flash_finish_boss_pct if _is_boss(e) else rules().flash_finish_pct)
+	return e.hp > 0 and e.hp * 100.0 <= e.max_hp * pct
+
+
+static func _is_boss(e: Dictionary) -> bool:
+	return e.def.behavior == "chefe" and e.fades <= 0.0
 
 
 ## O golpe acertou esta criatura: defesa menor, passo lento e nenhum ataque por um
-## tempo. Quem bateu recupera Alcoolismo e as esperas, uma vez por golpe.
-func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
+## tempo, e ela voa para trás a partir de `from`. Quem bateu recupera Alcoolismo e
+## as esperas, uma vez por golpe.
+func flash_hit(pid: String, p: Dictionary, e: Dictionary, from: Vector2, dir: Vector2, finish: bool) -> void:
 	if p.flash_due:
 		p.flash_due = false
 		_combat.gain_alcoholism(pid, p.max_alcoholism * float(rules().flash_alcoholism_pct) / 100.0)
@@ -192,6 +256,11 @@ func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
 		_combat.held(pid).erase("rest")
 		_combat.domain.end_rest(pid)
 	if e.state == _combat.State.DEFEATED:
+		if finish:
+			var boss := _is_boss(e)
+			var show := float(rules().flash_finish_boss_s if boss else rules().flash_finish_s)
+			p.grace = maxf(p.grace, show)  # ninguém apanha olhando a própria animação
+			_combat.events.append({"type": "finish", "id": e.id, "pos": e.pos, "player": pid, "dir": dir, "boss": boss, "time": show})
 		return
 	var time := float(rules().flash_time_s)
 	e.flash = time
@@ -200,6 +269,11 @@ func flash_hit(pid: String, p: Dictionary, e: Dictionary) -> void:
 	if e.state in [_combat.State.PREPARE, _combat.State.ATTACK, _combat.State.BLOCK]:
 		_combat.brain.coordinator.release(e)
 		_combat._set_state(e, _combat.State.CHASE)
+	# Um quadrado para trás, até para chefes; `slide` para na parede, na caixa e na água.
+	# Uma arma que já empurra mais do que isso continua empurrando mais.
+	var goal: Vector2 = _world().slide(from, dir * float(rules().flash_push))
+	if from.distance_to(goal) > from.distance_to(e.pos):
+		e.pos = goal
 
 
 # --- Esquiva perfeita
@@ -215,12 +289,14 @@ func dodged(pid: String) -> bool:
 		return false
 	p.perfect_rest = float(rules().perfect_rest_s)
 	p.focus_left = float(rules().focus_s)  # renova, nunca soma
-	p.focus_pct = float(rules().focus_pct)
+	_combat.chronicle.add(pid, "perfects")
+	p.focus_pct = float(rules().focus_pct) + _combat.paths.sum(pid, "focus_pct")
 	p.focus_crit = 0.0
 	var reply: Dictionary = CombatClasses.def(_combat.classes.current(pid)).get("dodge", {})
 	_combat.events.append({"type": "perfect", "player": pid, "pos": _pos(pid), "amount": 0, "crit": false, "element": "",
 		"text": reply.get("name", "")})
 	_answer(pid, p, reply.get("kind", ""))
+	_combat.paths.trigger(pid, "perfect")
 	return true
 
 

@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "category": "enemy_groups",
+  "owner_agent": 6,
+  "note": "A cara de cada masmorra. formations: grupos que chegam na última onda de uma sala com duas ou mais; types é repetido na ordem até completar a onda, e a formação só vale onde todos os seus tipos já aparecem. arena: ambiente próprio (RoomChallenge.MODIFIERS), com a chance arena_pct de room_rules. quirks: truque de cada criatura, executado por DungeonQuirks: some (some por um instante quando cai abaixo de at da vida), laco (avisa e puxa em linha reta), divide (vira duas menores ao cair) e portal (troca de lugar quando cai abaixo de at). Tempos em segundos, distâncias em pixels.",
+  "entries": [
+    {"id": "ruinas_antigas", "name": "Ruínas Antigas", "arena": "", "quirks": {}, "formations": [
+      {"name": "Patrulha de Pedra", "types": ["slime", "lobo", "golem", "morcego", "slime"]}]},
+    {"id": "ruinas_fumaca", "name": "Ruínas da Fumaça", "arena": "nevoa", "formations": [
+      {"name": "Sombra na Névoa", "types": ["espadachim_da_bruma", "fumacito", "espadachim_da_bruma", "carvoaldo"]},
+      {"name": "Cortejo do Breu", "types": ["carrasco_do_breu", "vigia_da_chamine", "incensario_errante", "espadachim_da_bruma"]},
+      {"name": "Revoada de Fuligem", "types": ["corvo_nebuloso", "corvo_nebuloso", "besteira_de_fuligem", "vigia_da_chamine"]}],
+      "quirks": {"fumacito": {"kind": "some", "at": 0.6, "seconds": 1.3, "rest": 7}, "espadachim_da_bruma": {"kind": "some", "at": 0.5, "seconds": 1.3, "rest": 9}}},
+    {"id": "masmorra_fios", "name": "Masmorra dos Fios", "arena": "fios", "formations": [
+      {"name": "Laço e Tesoura", "types": ["cabeludo", "duelista_de_cetim", "punho_de_granada", "marionete_rita"]},
+      {"name": "Salão de Beleza", "types": ["trancista_rubra", "duelista_de_cetim", "cabeludo", "guarda_da_juba"]},
+      {"name": "Obra Embargada", "types": ["quebra_lajes", "punho_de_granada", "tapaldo", "guarda_da_juba"]}],
+      "quirks": {"cabeludo": {"kind": "laco", "near": 44, "far": 104, "pull": 40, "seconds": 0.9, "rest": 6}, "trancista_rubra": {"kind": "laco", "near": 58, "far": 104, "pull": 40, "seconds": 0.9, "rest": 8}}},
+    {"id": "templo_gosma", "name": "Templo da Gosma", "arena": "lodo", "formations": [
+      {"name": "Feira da Banana", "types": ["batedor_da_casca", "bananildo", "seboso", "arremessador_real"]},
+      {"name": "Guarda do Cacho", "types": ["guarda_da_coroa", "lanceira_do_cacho", "xama_do_sebo", "batedor_da_casca"]},
+      {"name": "Panela de Sebo", "types": ["seboso", "seboso", "xama_do_sebo", "mucacao"]}],
+      "quirks": {"seboso": {"kind": "divide", "parts": 2, "hp": 0.3}, "mucacao": {"kind": "divide", "parts": 2, "hp": 0.25}}},
+    {"id": "masmorra_mago", "name": "Masmorra do Mago", "arena": "runas", "formations": [
+      {"name": "Aula de Binário", "types": ["discipulo_zero", "umbelino", "vigia_um", "umbelino"]},
+      {"name": "Macacada 01", "types": ["macaco_binario", "macaco_binario", "domador_de_ecos", "zerildo"]},
+      {"name": "Última Versão", "types": ["sentinela_01", "escriba_binaria", "domador_de_ecos", "discipulo_zero"]}],
+      "quirks": {"zerildo": {"kind": "portal", "at": 0.7, "jump": 90, "rest": 6}, "macaco_binario": {"kind": "portal", "at": 0.5, "jump": 70, "rest": 9}}}
+  ]
+}

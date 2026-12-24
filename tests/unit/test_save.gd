@@ -129,3 +129,12 @@ func test_future_save_blocks_backup_and_write() -> void:
 	check_eq(FileAccess.get_file_as_string(path), original)
 	check_eq(FileAccess.get_file_as_string(path + ".bak"), backup)
 	_clean(path)
+
+
+func test_incomplete_campaign_is_still_saved() -> void:
+	check_eq(CampaignStore.save({"seed": 12, "participants": []}, []), ERR_INVALID_DATA, "gravou sem id")
+	var made := CampaignStore.create(Ids.new_id(Ids.PREFIX_PLAYER), 7)
+	check(made.ok, "não criou")
+	made.campaign.erase("checkpoint")
+	check_eq(CampaignStore.save(made.campaign, [made.player]), OK, "deixou de gravar uma campanha de verdade")
+	check(int(made.campaign.checkpoint.at_unix) > 0, "sem a hora do salvamento")

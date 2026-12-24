@@ -620,7 +620,7 @@
       "name": "O chamado das latas",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "robo_lixo",
       "domain": "mendigo",
       "steps": [
@@ -650,7 +650,7 @@
       "name": "Vou contar tudo",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "choro",
       "domain": "crianca",
       "steps": [
@@ -676,11 +676,44 @@
       "memory": "Contei tudo pra minha mãe. Agora ela vem quando eu chamo, e ela pula."
     },
     {
+      "id": "fechar_turno",
+      "name": "Fechar o turno",
+      "type": "secundaria",
+      "giver": "mestre_expansoes",
+      "min_level": 30,
+      "required_power": "hora_extra",
+      "domain": "clt",
+      "steps": [
+        {
+          "id": "extra",
+          "kind": "usar_poder",
+          "power": "hora_extra",
+          "text": "Use Hora Extra durante uma luta em uma masmorra."
+        },
+        {
+          "id": "ponto",
+          "kind": "bater_ponto",
+          "text": "Limpe a sala e passe o crachá no leitor ao lado da porta."
+        },
+        {
+          "id": "holerite",
+          "kind": "falar",
+          "text": "Volte ao Mestre das Expansões na praça."
+        }
+      ],
+      "rewards": {
+        "xp": 100,
+        "items": {},
+        "reputation": 2
+      },
+      "memory": "Bati o ponto dentro de uma masmorra. Agora quem fecha o expediente dos outros sou eu."
+    },
+    {
       "id": "inferno_baiano",
       "name": "O tesouro lacrado",
       "type": "secundaria",
       "giver": "mestre_expansoes",
-      "min_level": 10,
+      "min_level": 30,
       "required_power": "hexu",
       "domain": "taroba",
       "steps": [
@@ -873,6 +906,62 @@
         "bravata": "O dia em que Valdir virou herói sem saber, e passou a ter medo de aranha com hora marcada.",
         "silencio": "O dia em que uma carta voltou corrigida, e Valdir escreveu a próxima para ele mesmo."
       }
-    }
+    },
+    {"id": "fole_perdido", "name": "O Fole Perdido", "type": "secundaria", "giver": "mestre_sanfona", "requires": "boas_vindas", "steps": [{"id": "fole_versoes", "kind": "apurar", "targets": ["fole_ze", "fole_chico"], "at": {"fole_ze": "ze_zabumba", "fole_chico": "chico_triangulo"}, "text": "Ouça a versão de Zé da Zabumba e a de Chico do Triângulo, na praça."}, {"id": "fole_rastro", "kind": "apurar", "targets": ["fole_rastro"], "text": "Procure um rastro na horta, ao sul da praça."}, {"id": "fole_ninho", "kind": "apurar", "targets": ["fole_ninho"], "text": "Siga os grãos de milho até perto do lago."}, {"id": "fole_volta", "kind": "falar", "text": "Devolva o fole ao Mestre Sanfona, na praça."}], "rewards": {"coins": 50, "xp": 90, "items": {}, "reputation": 2}, "memory": "O dia em que uma galinha chocou três ovos no fole do Mestre Sanfona, e a praça ganhou um forró."},
+    {
+      "id": "musica_dela",
+      "name": "A Música que Ela Gostava",
+      "type": "secundaria",
+      "giver": "betinho",
+      "requires": "passagem",
+      "steps": [
+        {
+          "id": "partitura_vila",
+          "kind": "apurar",
+          "targets": [
+            "folha_companheiros",
+            "folha_rua"
+          ],
+          "text": "Ache duas folhas da partitura na vila: perto da casa dos companheiros e na rua de baixo."
+        },
+        {
+          "id": "partitura_mata",
+          "kind": "apurar",
+          "targets": [
+            "folha_feira",
+            "folha_trilha"
+          ],
+          "at": {
+            "folha_trilha": "trilha_igarasselva"
+          },
+          "stop": "igarasselva",
+          "text": "Ache as outras duas em Igarasselva: uma perto da feira e outra na trilha da mata."
+        },
+        {
+          "id": "partitura_sanfona",
+          "kind": "apurar",
+          "targets": [
+            "musica_tocada"
+          ],
+          "at": {
+            "musica_tocada": "mestre_sanfona"
+          },
+          "text": "Leve as quatro folhas ao Mestre Sanfona, na praça. Ele só toca com a sanfona inteira."
+        },
+        {
+          "id": "partitura_volta",
+          "kind": "falar",
+          "text": "Volte a Betinho, no salão do Bora Bora."
+        }
+      ],
+      "rewards": {
+        "coins": 120,
+        "xp": 200,
+        "items": {},
+        "reputation": 2
+      },
+      "memory": "O dia em que a música de Betinho estreou, quarenta anos depois, com o final que Nair escolheu."
+    },
+    {"id": "tapa_mulesta", "name": "O Tapa da Mulesta", "type": "secundaria", "giver": "vo_mulesta", "min_level": 20, "steps": [{"id": "treino", "kind": "treinar", "target": "boneco_treino", "amount": 3, "text": "Solte a Carga no boneco da praça quando o anel ficar preto."}], "rewards": {"xp": 100, "items": {}, "reputation": 2}, "memory": "Aprendi o Tapa da Mulesta com a Vó Mulesta. O boneco da praça nunca mais foi o mesmo."}
   ]
 }

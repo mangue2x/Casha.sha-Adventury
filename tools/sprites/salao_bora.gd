@@ -5,8 +5,10 @@ extends SceneTree
 ## histórias deles pedem: a Gruta do Espelho, o outro Jailson, a moldura Fiscal de
 ## Gaia e o Fragmento Dimensional.
 ##
-## Folha de frequentador: quadros de 32x32, uma linha por animação de ANIMS, na
-## ordem, voltada para a direita. Os pés ficam na linha 29.
+## Folha de frequentador: uma linha por animação de ANIMS, na ordem, voltada para a
+## direita. O boneco tem o tamanho e as proporções do personagem do jogador (cabe
+## em 16x16, com a cabeça maior que o corpo); o quadro de 32x32 só dá espaço para
+## os braços e o que ele segura. Os pés ficam na linha 29.
 
 const OUT := "res://assets/bora_bora/salao/"
 const CAVE := "res://assets/interiores/gruta/"
@@ -19,6 +21,8 @@ const GOLD := Color("ffcb54")
 const RED := Color("e2405a")
 const TEAR := Color("7fd0ff")
 const ANIMS := Patrons.ANIMS
+const REST_L := Vector2(11, 27)  # as mãos de quem está parado
+const REST_R := Vector2(20, 27)
 
 const CAST := {
 	"seu_ednaldo": {"skin": "c98a5e", "hair": "2c1d24", "top": "9fc4dc", "legs": "5a4436", "feet": "2a1c26", "look": "ednaldo"},
@@ -441,9 +445,9 @@ func _keepsake(region: String) -> Image:
 
 
 func _table(w: int, domino: bool) -> Image:
-	var im := _new(w, 20)
-	_r(3, 8, 3, 12, WOOD_D)
-	_r(w - 6, 8, 3, 12, WOOD_D)
+	var im := _new(w, 15)
+	_r(3, 8, 3, 7, WOOD_D)
+	_r(w - 6, 8, 3, 7, WOOD_D)
 	_r(1, 0, w - 2, 9, WOOD_L)
 	_r(0, 1, w, 7, WOOD_L)
 	_r(2, 1, w - 4, 1, Color("d6a874"))
@@ -456,23 +460,23 @@ func _table(w: int, domino: bool) -> Image:
 		_r(6, 0, 3, 6, Color("63b35a"))
 		_r(7, 0, 1, 1, CREAM)
 		_r(16, 3, 3, 3, Color("d8f0f4"))
-	_outline(Rect2i(0, 0, w, 20))
+	_outline(Rect2i(0, 0, w, 15))
 	return im
 
 
 ## Cadeira de plástico branca, vista de frente e um pouco de lado.
 func _chair() -> Image:
-	var im := _new(18, 22)
+	var im := _new(16, 17)
 	var white := Color("eef0f2")
 	var shade := Color("b9c2cc")
-	_r(2, 1, 14, 11, white)
-	for x: int in [4, 8, 12]:
-		_r(x, 3, 2, 7, shade)
-	_r(2, 12, 14, 4, white)
-	_r(2, 15, 14, 1, shade)
-	_r(2, 16, 2, 5, shade)
-	_r(14, 16, 2, 5, shade)
-	_outline(Rect2i(0, 0, 18, 22))
+	_r(2, 1, 12, 8, white)
+	for x: int in [4, 7, 10]:
+		_r(x, 3, 2, 5, shade)
+	_r(2, 9, 12, 3, white)
+	_r(2, 11, 12, 1, shade)
+	_r(2, 12, 2, 4, shade)
+	_r(12, 12, 2, 4, shade)
+	_outline(Rect2i(0, 0, 16, 17))
 	return im
 
 
@@ -643,7 +647,7 @@ func _patron(who: Dictionary) -> Image:
 func _pose(anim: String, f: int, n: int) -> Dictionary:
 	var t := f / float(n) * TAU
 	var wave := sin(t)
-	var p := {"h": Vector2i.ZERO, "l": Vector2(10, 24), "r": Vector2(21, 24), "e": "aberto", "m": "reta", "tear": -1, "seat": 1.0, "step": -1, "prop": ""}
+	var p := {"h": Vector2i.ZERO, "l": REST_L, "r": REST_R, "e": "aberto", "m": "", "tear": -1, "seat": 1.0, "step": -1, "prop": ""}
 	match anim:
 		"parado":
 			p.seat = 0.0
@@ -653,11 +657,11 @@ func _pose(anim: String, f: int, n: int) -> Dictionary:
 			p.h = Vector2i(0, 1 if wave > 0.3 else 0)
 			p.e = "fechado" if f == n - 1 else "aberto"
 		"conversando":
-			p.r = Vector2(23, 19 + roundf(wave * 2.0))
-			p.m = "aberta" if f % 2 == 0 else "reta"
+			p.r = Vector2(22, 25 + roundf(wave))
+			p.m = "aberta" if f % 2 == 0 else ""
 			p.h = Vector2i(1 if wave > 0.0 else 0, 0)
 		"chorando":
-			p.h = Vector2i(0, 1 + f % 2)
+			p.h = Vector2i(0, f % 2)
 			p.e = "fechado"
 			p.m = "triste" if f % 4 < 2 else "aberta"
 			p.tear = f
@@ -665,168 +669,152 @@ func _pose(anim: String, f: int, n: int) -> Dictionary:
 			p.h = Vector2i(0, 1)
 			p.e = "fechado"
 			p.m = "triste"
-			p.r = Vector2(19 - (f % 4), 12)
+			p.r = Vector2(20 - (f % 4) / 2, 22)
 			p.prop = "lenco"
 			p.tear = f if f < 3 else -1
 		"foto":
-			p.h = Vector2i(1, 1)
-			p.r = Vector2(23, 19 + (1 if wave > 0.4 else 0))
-			p.l = Vector2(20, 21)
+			p.h = Vector2i(0, 1)
+			p.r = Vector2(22, 26 + (1 if wave > 0.4 else 0))
 			p.e = "triste"
 			p.m = "triste"
 			p.prop = "foto"
 		"suspirando":
-			var lift: int = [0, -1, -1, -2, -2, -1, 1, 2, 2, 1][f]
+			var lift: int = [0, 0, -1, -1, -1, 0, 1, 1, 1, 0][f]
 			p.h = Vector2i(0, lift)
 			p.e = "fechado" if f > 1 else "triste"
 			p.m = "o" if f in [5, 6, 7] else "triste"
 			p.prop = "suspiro" if f in [6, 7, 8] else ""
 		"mesa":
-			p.h = Vector2i(4, 5 + (1 if wave > 0.2 else 0))
+			p.h = Vector2i(3, 2 + (1 if wave > 0.2 else 0))
 			p.e = "fechado"
 			p.m = "triste"
-			p.r = Vector2(26, 21)
-			p.l = Vector2(23, 23)
+			p.r = Vector2(23, 26)
 		"balancando":
-			p.h = Vector2i(roundi(wave * 2.0), 0 if f % 2 == 0 else 1)
+			p.h = Vector2i(roundi(wave), 0 if f % 2 == 0 else 1)
 			p.e = "fechado"
 			p.m = "sorriso"
 		"cantando":
 			p.h = Vector2i(roundi(wave), -1 if f % 4 < 2 else 0)
 			p.e = "fechado"
 			p.m = "o" if f % 4 < 2 else "aberta"
-			p.r = Vector2(22, 15)
-			p.l = Vector2(8 - (1 if wave > 0.0 else 0), 20)
+			p.r = Vector2(22, 23)
+			p.l = Vector2(10 - (1 if wave > 0.0 else 0), 25)
 			p.prop = "microfone"
 		"rindo":
 			p.h = Vector2i(0, -1 if f % 2 == 0 else 0)
 			p.e = "feliz"
 			p.m = "aberta"
-			p.l = Vector2(14, 23)
-			p.r = Vector2(18, 23)
+			p.r = Vector2(18, 27)
 		"apontando":
-			var out: float = [18, 20, 23, 26, 27, 26, 27, 26][f]
-			p.r = Vector2(out, 18 if f > 1 else 21)
-			p.m = "aberta" if f in [3, 4, 6] else "reta"
+			p.r = Vector2([20, 21, 22, 23, 24, 23, 24, 23][f], 25 if f > 1 else 27)
+			p.m = "aberta" if f in [3, 4, 6] else ""
 			p.h = Vector2i(1 if f > 1 else 0, 0)
 		"domino":
-			var reach: Array = [Vector2(21, 22), Vector2(21, 21), Vector2(22, 18), Vector2(23, 15), Vector2(24, 14), Vector2(25, 17), Vector2(26, 21), Vector2(26, 21), Vector2(23, 22), Vector2(21, 22)]
-			p.r = reach[f]
+			p.r = [Vector2(20, 27), Vector2(21, 26), Vector2(22, 24), Vector2(22, 22), Vector2(23, 21), Vector2(23, 23), Vector2(24, 25), Vector2(24, 25), Vector2(22, 26), Vector2(20, 27)][f]
 			p.prop = "pedra" if f < 7 else ""
-			p.h = Vector2i(1, 1 if f in [0, 1, 8, 9] else 0)
-			p.m = "sorriso" if f in [6, 7, 8] else "reta"
+			p.h = Vector2i(0, 1 if f in [0, 1, 8, 9] else 0)
+			p.m = "sorriso" if f in [6, 7, 8] else ""
 		"levantando":
 			p.seat = 1.0 - f / float(n - 1)
-			p.h = Vector2i([1, 2, 2, 1, 0, 0][f], 0)
-			p.l = Vector2(12, 24)
+			p.h = Vector2i([0, 1, 1, 1, 0, 0][f], [0, 1, 1, 0, 0, 0][f])
 		"caminhando":
 			p.seat = 0.0
 			p.step = f
 			p.h = Vector2i(0, f % 4 / 2)
-			p.l = Vector2(13 + roundf(wave * 3.0), 23)
-			p.r = Vector2(18 - roundf(wave * 3.0), 23)
+			p.l = REST_L + Vector2(roundf(wave), 0)
+			p.r = REST_R - Vector2(roundf(wave), 0)
 		"cumprimentando":
-			p.r = Vector2(23 + roundf(wave * 2.0), 9)
+			p.r = Vector2(22 + roundf(wave), 20)
 			p.e = "feliz" if f in [3, 4, 5] else "aberto"
 			p.m = "sorriso"
 	return p
 
 
+## O boneco: 10 de cabeça e 8 de tronco, mais o contorno, como nas folhas de
+## assets/characters. Em pé, vai da linha 16 à 30.
 func _puppet(who: Dictionary, p: Dictionary) -> void:
 	var skin := Color(who.skin)
-	var skin_d := skin.darkened(0.2)
 	var top := Color(who.top)
 	var top_d := top.darkened(0.25)
 	var legs := Color(who.legs)
+	var feet := Color(who.feet)
 	var look: String = who.look
-	var down := roundi(3.0 * p.seat)
-	var frame := Rect2i(_o, Vector2i(32, 32))
-	var arm := skin if look == "robson" else top
-	# Braço de trás.
-	_line(Vector2(11, 19 + down), p.l + Vector2(0, down), 2, arm.darkened(0.25))
-	_r(int(p.l.x), int(p.l.y) + down, 2, 2, skin_d)
-	# Pernas.
-	if look in ["creuza", "iraci"]:
-		if p.seat > 0.5:
-			_r(11, 25 + down, 12, 2, top_d)
-			_r(20, 28, 3, 1, skin)
-			_r(20, 29, 4, 1, Color(who.feet))
-		else:
-			_r(10, 24 + down, 12, 4 - down, top_d)
-			var walk: int = p.step % 4 if p.step >= 0 else 1
-			_r(12 + (1 if walk == 0 else 0), 28, 3, 1, skin)
-			_r(17 - (1 if walk == 0 else 0), 28, 3, 1, skin)
-			_r(12 + (1 if walk == 0 else 0), 29, 3, 1, Color(who.feet))
-			_r(17 - (1 if walk == 0 else 0), 29, 3, 1, Color(who.feet))
-	elif p.seat > 0.5:
-		_r(12, 26, 10, 2, legs)
-		_r(12, 27, 8, 1, legs.darkened(0.2))
-		_r(20, 27, 3, 2, legs)
-		_r(20, 29, 4, 1, Color(who.feet))
+	var down := roundi(p.seat)
+	var sleeve := skin if look == "robson" else top
+	_arm(p.l, REST_L, down, sleeve.darkened(0.25), skin.darkened(0.2))
+	# Pernas: sentado, elas vão para a frente.
+	var skirt := look in ["creuza", "iraci"]
+	if p.seat > 0.5:
+		_r(13, 28, 8, 1, top_d if skirt else legs)
+		_r(18, 29, 4, 1, feet)
 	else:
-		var swing := [0, 0]
+		_r(12, 28, 8, 1, top_d if skirt else legs)
+		var shift := 0
+		var lifted := -1
 		if p.step >= 0:
-			var s := roundi(sin(p.step / 8.0 * TAU) * 3.0)
-			swing = [s, -s]
-		var lifts := [1 if swing[0] > 1 else 0, 1 if swing[1] > 1 else 0]
-		_r(12 + swing[0], 24, 3, 5 - lifts[0], legs.darkened(0.2))
-		_r(12 + swing[0], 29 - lifts[0], 4, 1, Color(who.feet))
-		_r(17 + swing[1], 24, 3, 5 - lifts[1], legs)
-		_r(17 + swing[1], 29 - lifts[1], 4, 1, Color(who.feet))
+			shift = [0, 1, 1, 0, 0, -1, -1, 0][p.step]
+			lifted = [-1, 1, 1, -1, -1, 0, 0, -1][p.step]
+		if lifted != 0:
+			_r(12 + shift, 29, 3, 1, feet)
+		if lifted != 1:
+			_r(17 - shift, 29, 3, 1, feet)
 	# Tronco.
-	var y := 17 + down
-	_r(11, y, 10, 8, top)
-	_r(11, y + 1, 2, 7, top_d)
-	_r(11, y + 7, 10, 1, top_d)
+	var y := 25 + down
+	_r(12, y, 8, 3, top)
+	_r(12, y, 1, 3, top_d)
+	_r(12, y + 2, 8, 1, top_d)
 	match look:
 		"ednaldo":  # camisa social aberta no peito
-			_r(16, y, 3, 4, skin)
-			_r(17, y + 4, 1, 2, skin)
-			_p(15, y + 1, CREAM)
-			_p(19, y + 1, CREAM)
-			_p(17, y + 6, INK)
+			_r(16, y, 2, 1, skin)
+			_p(16, y + 1, skin)
+			_p(15, y, CREAM)
+			_p(18, y, CREAM)
 		"jailson":  # camisa do Sertão Esporte Clube
-			for x: int in [13, 16, 19]:
-				_r(x, y, 1, 8, GOLD)
-			_r(15, y, 4, 1, CREAM)
+			for x: int in [13, 15, 17, 19]:
+				_r(x, y, 1, 3, GOLD)
 		"robson":  # couro velho e ombreira
-			_r(11, y + 5, 10, 1, GOLD.darkened(0.2))
-			_line(Vector2(12, y), Vector2(18, y + 5), 1, WOOD_L)
-			_r(19, y - 1, 3, 3, Color("9a9ab0"))
+			_r(12, y + 2, 8, 1, GOLD.darkened(0.2))
+			_line(Vector2(13, y), Vector2(15, y + 1), 1, WOOD_L)
+			_r(18, y, 2, 1, Color("9a9ab0"))
 		"creuza":  # vestido florido
-			for d: Vector2i in [Vector2i(14, 1), Vector2i(18, 2), Vector2i(15, 4), Vector2i(19, 5), Vector2i(13, 6)]:
+			for d: Vector2i in [Vector2i(13, 1), Vector2i(15, 2), Vector2i(17, 0), Vector2i(18, 2)]:
 				_p(d.x, y + d.y, GOLD)
-			_r(15, y, 4, 1, skin)
 		"valdir":  # gravata-borboleta e rosa no bolso
-			_r(15, y, 4, 2, RED)
-			_p(17, y, RED.darkened(0.4))
-			_r(19, y + 3, 2, 2, RED)
-			_p(19, y + 5, Color("4c9a50"))
+			_r(15, y, 3, 1, RED)
+			_p(16, y, RED.darkened(0.4))
+			_p(19, y + 1, RED)
 		"betinho":  # casaco de lã com botões
-			_r(16, y, 2, 8, CREAM)
-			_p(18, y + 2, INK)
-			_p(18, y + 5, INK)
+			_r(16, y, 1, 3, CREAM)
+			_p(17, y + 1, INK)
 		"iraci":  # bata bordada e colar de sementes
-			_r(11, y + 5, 10, 1, GOLD)
+			_r(12, y + 2, 8, 1, GOLD)
 			for x: int in [14, 16, 18]:
-				_p(x, y + (1 if x == 16 else 0), RED)
+				_p(x, y, RED)
 		"biu":  # listras de canoeiro e lenço
-			for i: int in [1, 3, 5]:
-				_r(13, y + i, 8, 1, Color("3a5a78"))
-			_r(14, y - 1, 6, 1, RED)
+			_r(13, y + 1, 7, 1, Color("3a5a78"))
+			_r(14, y, 5, 1, RED)
 		"wellington":  # moletom e crachá
-			_r(16, y, 1, 5, Color("4fae9a"))
-			_r(15, y + 4, 4, 3, CREAM)
-			_p(16, y + 5, INK)
+			_p(16, y, Color("4fae9a"))
+			_r(15, y + 1, 3, 2, CREAM)
+			_p(16, y + 1, INK)
 		"gilvan":  # camisa de botão com folhas
-			for d: Vector2i in [Vector2i(13, 2), Vector2i(18, 1), Vector2i(15, 5), Vector2i(19, 5)]:
-				_r(d.x, y + d.y, 2, 1, Color("4c9a50"))
+			for d: Vector2i in [Vector2i(13, 1), Vector2i(16, 0), Vector2i(18, 2)]:
+				_p(d.x, y + d.y, Color("4c9a50"))
 	_head(who, p, down)
-	# Braço da frente, por cima.
-	_line(Vector2(19, 19 + down), p.r + Vector2(0, down), 2, arm)
-	_r(int(p.r.x), int(p.r.y) + down, 2, 2, skin)
-	_outline(frame)
+	_arm(p.r, REST_R, down, sleeve, skin)
+	_outline(Rect2i(_o, Vector2i(32, 32)))
 	_props(p, down)
+
+
+## Braço caído ao lado do corpo ou esticado até a mão.
+func _arm(hand: Vector2, rest: Vector2, down: int, sleeve: Color, skin: Color) -> void:
+	var at := Vector2i(hand) + Vector2i(0, down)
+	if hand.distance_to(rest) <= 1.0:
+		_p(at.x, at.y - 1, sleeve)
+		_p(at.x, at.y, skin)
+		return
+	_line(Vector2(rest.x, 26 + down), Vector2(at), 1, sleeve)
+	_r(at.x, at.y - 1, 2, 2, skin)
 
 
 func _head(who: Dictionary, p: Dictionary, down: int) -> void:
@@ -835,80 +823,85 @@ func _head(who: Dictionary, p: Dictionary, down: int) -> void:
 	var hair := Color(who.hair)
 	var hair_l := hair.lightened(0.22)
 	var look: String = who.look
-	var x: int = 10 + p.h.x
-	var y: int = 6 + p.h.y + down
-	_r(x + 1, y, 10, 11, skin)
-	_r(x, y + 2, 12, 8, skin)
-	_r(x + 1, y + 10, 9, 1, skin_d)
-	_r(x + 1, y + 6, 2, 2, skin_d)  # orelha
+	var x: int = 11 + p.h.x
+	var y: int = 17 + p.h.y + down
+	_r(x + 1, y, 8, 7, skin)
+	_r(x, y + 1, 10, 5, skin)
+	_r(x + 3, y + 7, 4, 1, skin_d)
+	# Olhos e faces: o rosto olha para a direita, com os dois olhos à vista.
+	var left := x + 3
+	var right := x + 8
+	var blush := skin.lerp(Color("f08aa8"), 0.55)
+	_p(left, y + 6, blush)
+	_p(right, y + 6, blush)
 	match look:
 		"ednaldo":
-			_r(x + 1, y - 1, 10, 3, hair)
-			_r(x, y + 1, 3, 5, hair)
-			_r(x + 3, y, 5, 1, hair_l)
-			_r(x + 10, y + 1, 1, 2, hair)
+			_r(x + 1, y, 8, 2, hair)
+			_r(x, y + 1, 3, 3, hair)
+			_p(x, y + 4, hair)
+			_r(x + 3, y, 4, 1, hair_l)
+			_p(x + 9, y + 1, hair)
 		"jailson":
-			_r(x + 1, y - 1, 10, 3, hair)
-			_r(x, y + 1, 2, 4, hair)
-			for i in range(1, 11, 2):
-				_p(x + i, y - 2, hair)
-				_p(x + i, y, hair_l)
+			_r(x + 1, y, 8, 2, hair)
+			_r(x, y + 1, 2, 3, hair)
+			for i in range(1, 9, 2):
+				_p(x + i, y - 1, hair)
+				_p(x + i, y + 1, hair_l)
 		"robson":
-			_r(x + 1, y - 1, 10, 2, hair)
-			_r(x - 1, y + 1, 4, 9, hair)
-			_r(x, y + 2, 12, 2, Color("b03a3a"))
-			_r(x - 3, y + 3, 3, 1, Color("b03a3a"))
-			_r(x + 3, y + 9, 8, 2, hair)
-			_r(x + 5, y + 11, 5, 1, hair)
-			_line(Vector2(x + 9, y + 4), Vector2(x + 10, y + 7), 1, Color("8a3a3a"))
+			_r(x + 1, y, 8, 1, hair)
+			_r(x, y + 1, 2, 6, hair)
+			_p(x - 1, y + 5, hair)
+			_r(x, y + 1, 10, 2, Color("b03a3a"))
+			_r(x - 2, y + 2, 2, 1, Color("b03a3a"))
+			_r(x + 3, y + 6, 6, 1, hair)
+			_r(x + 3, y + 7, 4, 1, hair)
 		"creuza":
-			_r(x + 1, y - 1, 10, 3, hair)
-			_r(x, y + 1, 3, 6, hair)
-			_r(x + 1, y - 4, 5, 4, hair)
-			_r(x + 2, y - 3, 2, 1, hair_l)
-			_r(x + 5, y, 4, 1, hair_l)
-			_p(x + 2, y + 8, GOLD)
-		"valdir":
-			_r(x + 1, y - 2, 10, 4, hair)
-			_r(x, y, 3, 6, hair)
-			_r(x + 8, y - 3, 4, 3, hair)
-			_r(x + 4, y - 1, 5, 1, hair_l)
-		"betinho":
-			_r(x + 5, y, 4, 1, skin.lightened(0.35))
-			_r(x - 1, y + 4, 3, 5, hair)
-			_r(x + 3, y + 8, 8, 4, hair)
-			_r(x + 5, y + 12, 4, 1, hair)
-		"iraci":  # trança comprida e uma flor
-			_r(x + 1, y - 1, 10, 3, hair)
-			_r(x, y + 1, 3, 5, hair)
-			_r(x - 1, y + 5, 2, 9, hair)
-			for i in range(6, 13, 2):
-				_p(x - 1, y + i, hair_l)
-			_r(x - 1, y + 13, 2, 1, RED)
-			_r(x + 2, y - 2, 3, 3, Color("f0a0b0"))
-			_p(x + 3, y - 1, GOLD)
-		"biu":  # chapéu de folha e barba rala
-			_r(x, y + 2, 2, 5, hair)
-			_r(x + 3, y - 3, 6, 2, Color("8aa050"))
-			_r(x, y - 1, 12, 2, Color("6f8a3e"))
-			_r(x - 3, y + 1, 18, 1, Color("5a7434"))
-			_r(x + 4, y + 10, 6, 1, hair)
-		"wellington":  # fone de ouvido e franja
-			_r(x + 1, y - 1, 10, 3, hair)
+			_r(x + 1, y, 8, 2, hair)
 			_r(x, y + 1, 2, 4, hair)
-			_r(x + 6, y + 1, 5, 2, hair)
-			_r(x + 1, y - 2, 9, 1, Color("4fae9a"))
-			_r(x, y - 1, 1, 6, Color("4fae9a"))
-			_r(x, y + 4, 3, 4, Color("2c6a5e"))
-		"gilvan":  # chapéu de palha
+			_r(x + 1, y - 1, 4, 1, hair)
+			_r(x + 2, y, 2, 1, hair_l)
+			_r(x + 5, y, 3, 1, hair_l)
+			_p(x + 1, y + 5, GOLD)
+		"valdir":
+			_r(x + 1, y, 8, 2, hair)
+			_r(x, y + 1, 2, 4, hair)
+			_r(x + 5, y - 1, 4, 1, hair)
+			_r(x + 8, y, 2, 2, hair)
+			_r(x + 3, y, 4, 1, hair_l)
+		"betinho":
+			_r(x + 4, y, 3, 1, skin.lightened(0.35))
 			_r(x, y + 2, 2, 4, hair)
-			_r(x + 1, y - 3, 10, 4, Color("e8c472"))
-			_r(x + 1, y, 10, 1, RED)
-			_r(x - 3, y + 1, 18, 2, Color("d0a04c"))
-			_r(x + 3, y - 3, 5, 1, Color("f6dc98"))
-	# Olhos: o rosto olha para a direita, com os dois à vista.
-	var eye := y + 5
-	for ex: int in [x + 5, x + 9]:
+			_r(x + 3, y + 6, 6, 1, hair)
+			_r(x + 3, y + 7, 5, 1, hair)
+		"iraci":  # trança comprida e uma flor
+			_r(x + 1, y, 8, 2, hair)
+			_r(x, y + 1, 2, 5, hair)
+			_r(x - 1, y + 5, 1, 5, hair)
+			_p(x - 1, y + 6, hair_l)
+			_p(x - 1, y + 8, hair_l)
+			_p(x - 1, y + 10, RED)
+			_r(x + 1, y - 1, 2, 2, Color("f0a0b0"))
+			_p(x + 2, y, GOLD)
+		"biu":  # chapéu de folha e barba rala
+			_r(x, y + 3, 1, 3, hair)
+			_r(x + 2, y - 1, 6, 1, Color("8aa050"))
+			_r(x + 1, y, 8, 1, Color("6f8a3e"))
+			_r(x - 1, y + 1, 12, 1, Color("5a7434"))
+			_r(x + 3, y + 7, 4, 1, hair)
+		"wellington":  # fone de ouvido e franja
+			_r(x + 1, y, 8, 2, hair)
+			_r(x, y + 1, 2, 3, hair)
+			_r(x + 6, y + 2, 3, 1, hair)
+			_r(x + 1, y - 1, 7, 1, Color("4fae9a"))
+			_r(x, y, 1, 3, Color("4fae9a"))
+			_r(x, y + 3, 2, 3, Color("2c6a5e"))
+		"gilvan":  # chapéu de palha
+			_r(x, y + 2, 2, 3, hair)
+			_r(x + 2, y - 1, 6, 1, Color("f6dc98"))
+			_r(x + 1, y, 8, 1, RED)
+			_r(x - 1, y + 1, 12, 1, Color("e8c472"))
+	var eye := y + 4
+	for ex: int in [left, right]:
 		match str(p.e):
 			"aberto":
 				_r(ex, eye, 1, 2, INK)
@@ -917,65 +910,52 @@ func _head(who: Dictionary, p: Dictionary, down: int) -> void:
 			"feliz":
 				_p(ex - 1, eye + 1, INK)
 				_p(ex, eye, INK)
-				_p(ex + 1, eye + 1, INK)
+				if ex == left:
+					_p(ex + 1, eye + 1, INK)
 			"triste":
 				_r(ex, eye, 1, 2, INK)
-				_p(ex + (-1 if ex == x + 5 else 1), eye - 1, INK)
+				_p(ex + (-1 if ex == left else 1), eye - 1, skin_d.darkened(0.4))
 	if look in ["creuza", "betinho", "wellington"]:  # óculos
 		var rim := Color("7a4a8a") if look == "creuza" else Color("8a8494")
-		for ex: int in [x + 5, x + 9]:
-			_p(ex - 1, eye - 1, rim)
+		for ex: int in [left, right]:
+			_p(ex - 1, eye, rim)
 			_p(ex, eye - 1, rim)
-			_p(ex + 1, eye + 1, rim)
-		_r(x + 2, eye, 2, 1, rim)
-	var mouth := Vector2i(x + 7, y + 8)
-	if look == "ednaldo":
-		_r(x + 4, y + 7, 7, 1, hair)
-		_p(x + 4, y + 8, hair)
-		_p(x + 10, y + 8, hair)
-		mouth.y += 1
-	elif look in ["robson", "betinho"]:
-		mouth.y += 1
+		_r(left + 1, eye, 3, 1, rim)
+	if look == "ednaldo":  # bigode
+		_r(x + 4, y + 6, 4, 1, Color("5a3a34"))
+	var mouth := Vector2i(x + 5, y + 6 + (1 if look in ["ednaldo", "robson", "betinho"] else 0))
 	match str(p.m):
-		"reta":
-			_r(mouth.x - 1, mouth.y, 3, 1, skin_d.darkened(0.35))
 		"aberta":
-			_r(mouth.x - 1, mouth.y, 3, 1, INK)
-			_r(mouth.x - 1, mouth.y + 1, 3, 1, Color("c0404a"))
+			_r(mouth.x, mouth.y, 2, 1, Color("a02c3a"))
 		"o":
-			_r(mouth.x, mouth.y, 2, 2, INK)
+			_p(mouth.x, mouth.y, INK)
 		"sorriso":
-			_p(mouth.x - 2, mouth.y - 1, INK)
-			_r(mouth.x - 1, mouth.y, 3, 1, INK)
-			_p(mouth.x + 2, mouth.y - 1, INK)
+			_r(mouth.x, mouth.y, 2, 1, INK)
 		"triste":
-			_p(mouth.x - 2, mouth.y + 1, INK)
-			_r(mouth.x - 1, mouth.y, 3, 1, INK)
-			_p(mouth.x + 2, mouth.y + 1, INK)
+			_r(mouth.x, mouth.y, 2, 1, skin_d.darkened(0.35))
 	if p.tear >= 0:  # escorre pelo rosto e pinga
-		_r(x + 5, eye + 2 + p.tear % 4, 1, 2, TEAR)
-		_r(x + 9, eye + 2 + (p.tear + 2) % 4, 1, 2, TEAR)
+		_p(left, y + 6 + p.tear % 3, TEAR)
+		_p(right, y + 6 + (p.tear + 1) % 3, TEAR)
 
 
 func _props(p: Dictionary, down: int) -> void:
 	var at := Vector2i(int(p.r.x), int(p.r.y) + down)
 	match str(p.prop):
 		"foto":
-			_b(at.x - 1, at.y - 7, 8, 8, CREAM)
-			_r(at.x + 1, at.y - 5, 4, 3, Color("6e5138"))
+			_b(at.x, at.y - 5, 6, 6, CREAM)
+			_r(at.x + 2, at.y - 3, 2, 2, Color("6e5138"))
 		"lenco":
-			_r(at.x - 1, at.y - 2, 4, 3, Color.WHITE)
+			_r(at.x - 1, at.y - 1, 3, 2, Color.WHITE)
 			_p(at.x, at.y + 1, Color("b9c2cc"))
 		"pedra":
-			_b(at.x, at.y - 4, 4, 6, CREAM)
-			_p(at.x + 1, at.y - 3, INK)
-			_p(at.x + 2, at.y, INK)
+			_b(at.x, at.y - 4, 3, 5, CREAM)
+			_p(at.x + 1, at.y - 2, INK)
 		"microfone":
-			_r(at.x, at.y - 4, 3, 3, Color("c8c8d4"))
-			_r(at.x + 1, at.y - 1, 1, 3, INK)
+			_r(at.x, at.y - 3, 2, 2, Color("c8c8d4"))
+			_p(at.x, at.y - 1, INK)
 		"suspiro":
-			_r(24, 13 + down, 3, 2, Color(1, 1, 1, 0.75))
-			_r(27, 11 + down, 2, 2, Color(1, 1, 1, 0.5))
+			_r(22, 22 + down, 2, 2, Color(1, 1, 1, 0.75))
+			_r(25, 21 + down, 2, 1, Color(1, 1, 1, 0.5))
 
 
 # --- A Gruta do Espelho e os prêmios

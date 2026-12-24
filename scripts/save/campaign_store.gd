@@ -20,6 +20,10 @@ static func create(player_id: String, world_seed: int) -> Dictionary:
 ## O jogador é gravado antes da campanha: se algo falhar no meio, a campanha
 ## antiga continua válida.
 static func save(campaign: Dictionary, players: Array) -> Error:
+	if not Ids.is_instance_id(str(campaign.get("campaign_id", "")), Ids.PREFIX_CAMPAIGN):
+		return ERR_INVALID_DATA  # sem id não há pasta para gravar
+	if not campaign.get("checkpoint") is Dictionary:
+		campaign["checkpoint"] = {"id": "", "at_unix": 0}
 	for p: Dictionary in players:
 		var err := SaveManager.write(
 			Schema.player_path(campaign.campaign_id, p.player_id), Schema.KIND_PLAYER, p)

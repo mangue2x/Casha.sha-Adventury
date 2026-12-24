@@ -1,9 +1,11 @@
 extends "res://scripts/combat/territory.gd"
 ## Domínios em jogo: sala, ativação e disputa valem para todos; os efeitos mudam
 ## com o personagem. Feijão com Farinha (Mendigo) fica aqui; Inferno Baiano
-## (Taroba), em inferno.gd; e Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd.
+## (Taroba), em inferno.gd; Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd; e
+## Salário Mínimo, Esforço Máximo (CLT), em office.gd.
 ## O anfitrião é o único que escolhe alvos e aplica dano.
-const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano", "crianca": "Eu Vou Contar\nPra Minha Mãe"}
+const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano", "crianca": "Eu Vou Contar\nPra Minha Mãe",
+	"clt": "Salário Mínimo,\nEsforço Máximo"}
 const Effects := preload("res://scripts/combat/territory_effects.gd")
 const ROBOT_PERIOD := 1.2
 const RAIN_PERIOD := 4.0
@@ -14,6 +16,7 @@ var rain: Array = []
 var _next_rain := 0.0
 var inferno: RefCounted
 var mother: RefCounted
+var office: RefCounted
 var _combat: GameModule
 
 
@@ -21,6 +24,7 @@ func _init(combat: GameModule) -> void:
 	_combat = combat
 	inferno = preload("res://scripts/combat/inferno.gd").new(combat)
 	mother = preload("res://scripts/combat/mother.gd").new(combat)
+	office = preload("res://scripts/combat/office.gd").new(combat)
 	penalty.connect(_penalty)
 	started.connect(_deploy)
 
@@ -46,6 +50,7 @@ func stop() -> void:
 
 func reset_trip() -> void:
 	stop()
+	office.clear()
 	players.clear()
 
 
@@ -155,6 +160,9 @@ func _deploy(pid: String) -> void:
 	if kind(pid) == "crianca":
 		mother.deploy()
 		return
+	if kind(pid) == "clt":
+		office.deploy()
+		return
 	_next_rain = 2.0
 	var pos: Vector2 = _combat._world().actor(pid).position
 	for i in int(Effects.events("mendigo", 0).robots):
@@ -169,6 +177,8 @@ func _hit(foe: Dictionary, amount: float) -> void:
 func simulate(dt: float) -> void:
 	if not owner.is_empty() and (not _standing(owner) or (challenger != "" and not _standing(challenger))):
 		stop()
+	if not frozen():
+		office.age(dt)
 	if not frozen() and not infernal(owner):
 		inferno.age_impacts(dt)
 	if infernal(owner) and not frozen():
@@ -201,6 +211,9 @@ func simulate(dt: float) -> void:
 		return
 	if kind(owner) == "crianca":
 		mother.simulate(dt, owner, live, room)
+		return
+	if kind(owner) == "clt":
+		office.simulate(DURATION - left, owner, live)
 		return
 	var level := int(players[owner].level)
 	for i in bots.size():
@@ -236,7 +249,7 @@ func simulate(dt: float) -> void:
 func snapshot() -> Dictionary:
 	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
 		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps,
-		"inferno": inferno.snapshot(), "mother": mother.snapshot()}.duplicate(true)
+		"inferno": inferno.snapshot(), "mother": mother.snapshot(), "office": office.snapshot()}.duplicate(true)
 
 
 func apply(data: Dictionary) -> void:
@@ -253,3 +266,4 @@ func apply(data: Dictionary) -> void:
 	taps = data.get("taps", {})
 	inferno.apply(data.get("inferno", {}))
 	mother.apply(data.get("mother", {}))
+	office.apply(data.get("office", {}))
