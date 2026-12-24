@@ -49,6 +49,8 @@ const SOUNDS := {
 	"signal": [700.0, 1050.0, 0.16, 0.0, 0.2],
 	"eliminated": [260.0, 40.0, 0.8, 0.1, 0.32],
 }
+## Som de cada forma de técnica dos caminhos; as outras soam como pancada no chão.
+const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
 const REST := 0.05  # o mesmo som não se repete antes disso
 
 static var _made: Dictionary = {}
@@ -77,6 +79,8 @@ func hear(fact: Dictionary) -> void:
 		id = "shot"
 	elif id == "charge":
 		id = "charge_%d" % fact.level
+	elif id == "path":
+		id = PATH_SOUNDS.get(fact.shape, "slam")
 	elif id == "hit":
 		id = hit_sound(fact)
 	if not SOUNDS.has(id) or _time - _played.get(id, -1.0) < REST:

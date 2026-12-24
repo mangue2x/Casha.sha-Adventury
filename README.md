@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.264.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.265.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -118,6 +118,8 @@ para 1 coração.
 
 - **Punhos e classes:** todo mundo começa só com os punhos, e dá para jogar a campanha inteira
   assim. Na vila você escolhe uma de nove classes de combate, com bônus nas armas do domínio.
+- **Caminhos:** o Mestre de Habilidades, no campo de treino da vila, ensina três caminhos para Lutador,
+  Espadachim e Mago, com talentos, uma técnica e um talento definitivo. Dá para experimentar antes.
 - **Armas:** 191 no projeto. Por enquanto, 50 podem ser encontradas nas duas regiões abertas, e
   as outras esperam as próximas. Cada personagem anda com duas, fora os punhos.
 - **Ferraria:** comprar, vender, fabricar, reparar e desmontar. Na **Fusão Alcoólica**, um
@@ -208,7 +210,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.264.0 são 948 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.265.0 são 960 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

@@ -949,6 +949,8 @@ func show_specs(selected := "") -> void:
 		status = "Nível 1. A técnica chega com %d vitórias (%d/%d)." % [need, specs.wins(pid, selected), need]
 	elif level == 2:
 		status = "Nível 2: técnica liberada."
+		if not specs._combat.paths.technique(pid).is_empty():
+			status += " No botão está a do seu caminho; troque com o Mestre de Habilidades."
 	var text := paragraph("%s\nPassiva: %s\nTécnica %s: %s.\nGasta %d de Alcoolismo e recarrega em %d s." % [status, s.passive,
 		t.name, t.text, int(t.cost), int(t.recharge)], Vector2(40, 184), Vector2(560, 110), popup)
 	text.add_theme_font_size_override("font_size", 8)

@@ -145,6 +145,17 @@ func stop_here() -> String:
 	return ModuleRegistry.get_module("transport").stop_of(_world().map.region_id)
 
 
+## Põe na mão uma arma do modelo pedido, criando-a se faltar. Só para o campo de
+## treino, que devolve a ficha inteira na saída.
+func lend(player_id: String, def_id: String) -> void:
+	var sheet: Dictionary = _character().sheet(player_id)
+	var w := find(player_id, def_id)
+	if w.is_empty():
+		w = _new_weapon(def_id, "treino")
+		sheet.inventory.weapons.append(w)
+	sheet.equipment.weapons[int(sheet.equipment.get("active", 0))] = w.instance_id
+
+
 func _new_weapon(def_id: String, origin: String) -> Dictionary:
 	return {"instance_id": Ids.new_id(Ids.PREFIX_ITEM), "def_id": def_id, "origin": origin}
 

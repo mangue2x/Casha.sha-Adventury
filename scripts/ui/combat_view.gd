@@ -113,7 +113,10 @@ func _draw() -> void:
 		if p.get("power", "") != "":
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 	for t: Dictionary in _combat.specs.turrets:
-		PowerArt.turret(self, t.kind, t.pos, _time)
+		if t.kind == "conjurador":
+			PathArt.spirit(self, t.pos, _time)
+		else:
+			PowerArt.turret(self, t.kind, t.pos, _time)
 	for z: Dictionary in _combat.skills.zones:
 		WeaponArt.draw_zone(self, z, _time)
 	for a: Dictionary in _combat.tricks.allies:
@@ -409,6 +412,11 @@ func _show_fact(fact: Dictionary) -> void:
 		"drink":
 			_effect(effect_texture(fact.element), fact.pos)
 			_ring(fact.pos, fact.radius)
+		"path":
+			if fact.shape == "final":
+				_text(str(ClassPaths.def(fact.path).final.name) + "!", fact.pos + Vector2(0, -28), PathArt.tint(fact.path))
+			if Settings.value("particles") and get_child_count() <= MAX_LOOSE:
+				PathArt.show_on(self, fact)
 		"slam":
 			_ring(fact.pos, fact.radius)
 			_effect(effect_texture(fact.element), fact.pos)

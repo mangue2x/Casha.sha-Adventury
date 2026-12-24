@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.265.0 — Mestre de Habilidades e caminhos das classes
+
+- Mestre de Habilidades no campo de treino da vila: mostra as nove classes, a árvore de cada caminho, ensina, troca a classe, devolve os pontos sem custo e leva ao Campo de treino para experimentar.
+- Três caminhos para as três primeiras classes. Lutador: Boxeador, Monge e Brigão. Espadachim: Samurai, Duelista e Cavaleiro. Mago: Elementalista, Conjurador e Arcanista. As outras seis classes continuam iguais, e a tela avisa que os caminhos delas ainda não chegaram.
+- Cada caminho tem quatro talentos, uma técnica, um talento definitivo e efeitos próprios. Completo, custa 7 pontos, os mesmos de Evoluir Habilidades. Nada do que já foi comprado muda.
+- Experimentar empresta o caminho inteiro, e uma arma da classe se faltar. Na saída, a ficha volta como estava.
+- A técnica do caminho usa o botão Técnica. Quem já tem a de uma especialização continua com ela até escolher a outra com o Mestre.
+- Corrigido: o efeito, o nome e os números de dano de técnicas, poderes e habilidades de arma sumiam quando saíam direto do toque no botão.
+- `PROTOCOL_VERSION` 105: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_class_paths.gd`. Fotos: `tests/captura_caminhos.tscn`. Regras em `docs/design/CAMINHOS.md`.
+- Limitações: os valores são provisórios. Falta conferir em celular e com dois aparelhos.
+
 ## v0.264.0 — Treinamento avançado
 
 - O botão Usar em um boneco de treino da vila abre a escolha do alvo e leva o grupo ao Campo de treino, uma sala só. Atacar o boneco da vila continua mostrando o dano da arma, e a lição da Vó Mulesta continua igual.

@@ -98,6 +98,13 @@ func _practice(pid: String, p: Dictionary, held: float) -> void:
 			"text": "Cedo demais!" if held < float(rules().flash_s[0]) else "Passou da hora!"})
 
 
+## Guarda para o próximo quadro os fatos criados por um pedido, de `before` em
+## diante: o quadro começa limpando a lista, e a cena não os veria.
+func keep(before: int) -> void:
+	_told.append_array(_combat.events.slice(before))
+	_combat.events.resize(before)
+
+
 ## Entrega os fatos dos golpes soltos desde o quadro anterior.
 func tell() -> void:
 	_combat.events.append_array(_told)
@@ -159,8 +166,7 @@ func on_charge(intent: Dictionary) -> Dictionary:
 	# sem guardar os deste golpe, o número, o som e as faíscas não apareceriam.
 	var before: int = _combat.events.size()
 	_combat._attack(pid, _combat._pick_target(pid), level, flash)
-	_told.append_array(_combat.events.slice(before))
-	_combat.events.resize(before)
+	keep(before)
 	return Intent.ok({"level": level, "flash": flash})
 
 
@@ -284,12 +290,13 @@ func dodged(pid: String) -> bool:
 	p.perfect_rest = float(rules().perfect_rest_s)
 	p.focus_left = float(rules().focus_s)  # renova, nunca soma
 	_combat.chronicle.add(pid, "perfects")
-	p.focus_pct = float(rules().focus_pct)
+	p.focus_pct = float(rules().focus_pct) + _combat.paths.sum(pid, "focus_pct")
 	p.focus_crit = 0.0
 	var reply: Dictionary = CombatClasses.def(_combat.classes.current(pid)).get("dodge", {})
 	_combat.events.append({"type": "perfect", "player": pid, "pos": _pos(pid), "amount": 0, "crit": false, "element": "",
 		"text": reply.get("name", "")})
 	_answer(pid, p, reply.get("kind", ""))
+	_combat.paths.trigger(pid, "perfect")
 	return true
 
 

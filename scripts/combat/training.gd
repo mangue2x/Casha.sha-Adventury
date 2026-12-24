@@ -111,15 +111,21 @@ func _on_train(intent: Dictionary) -> Dictionary:
 		return Intent.ok({"target": target})
 	if WeaponMoves.dummy_near(_world().map, _world().actor(pid).position) == Vector2.INF or _combat._indoors(pid):
 		return Intent.fail("too_far")
+	var err := open(pid, asked[0].id)
+	return Intent.ok({"target": target}) if err == "" else Intent.fail(err)
+
+
+## Leva o grupo ao campo e guarda a ficha de cada um. Retorna "" ou um código de erro.
+func open(pid: String, foe: String) -> String:
 	if _world().player_ids().size() > 1 and pid != GameSession.local_player_id:
-		return Intent.fail("host_only")
+		return "host_only"
 	if _world().difficulty.waiting():
-		return Intent.fail("busy")
+		return "busy"
 	_world().start_expedition(FIELD)
-	target = asked[0].id  # depois da viagem, que encerra qualquer treino anterior
+	target = foe  # depois da viagem, que encerra qualquer treino anterior
 	for other: String in _world().player_ids():
 		keep(other)
-	return Intent.ok({"target": target})
+	return ""
 
 
 ## O combate abriu o campo.

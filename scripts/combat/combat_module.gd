@@ -53,6 +53,7 @@ var specs := Specs.new(self)
 var skills := WeaponSkills.new(self)
 var fists := Fists.new(self)
 var classes := CombatClasses.new(self)
+var paths := ClassPaths.new(self)
 var tricks := WeaponTricks.new(self)
 var moves := WeaponMoves.new(self)
 var brain := EnemyStateMachine.new(self)
@@ -119,6 +120,7 @@ func setup() -> void:
 	GameSession.register_handler("combat.set_class", func(intent: Dictionary) -> Dictionary:
 		return classes.choose(intent.player_id, str(intent.payload.get("id", ""))))
 	GameSession.register_handler("combat.train_fists", func(intent: Dictionary) -> Dictionary: return fists.train(intent.player_id))
+	paths.setup()
 	chronicle.setup()
 	training.setup()
 	EventBus.player_leveled_up.connect(_on_level_up)
@@ -156,7 +158,7 @@ func weapon(player_id: String) -> Dictionary:
 		w = domain.inferno.sword(w)
 	if w.id == "punhos":
 		w = w.merged(fists.traits(player_id), true)
-	return classes.shape(player_id, w)
+	return paths.shape(player_id, classes.shape(player_id, w))
 
 
 ## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
@@ -214,6 +216,7 @@ func tick(delta: float) -> void:
 	guardian.tick(dt)
 	_spread_enemies(dt)
 	specs.tick_turrets(dt)
+	paths.tick(dt)
 	skills.tick_zones(dt)
 	elites.tick(dt)
 	brain.combat.tick(dt)
@@ -245,6 +248,7 @@ func _enter_map(map: VillageMap) -> void:
 	director.reset()
 	_impacts.clear()
 	specs.reset()
+	paths.reset()
 	skills.reset()
 	tricks.reset()
 	guardian.reset()
@@ -578,7 +582,8 @@ func _new_player(pid: String) -> Dictionary:
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0, "snare": 0.0, "robbed": 0,
-	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank())
+	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank()) \
+		.merged(ClassPaths.blank())
 
 
 ## O que a arma da mão faz num boneco de treino. No salão ainda não há ninguém em
@@ -588,7 +593,7 @@ func practice(pid: String) -> Dictionary:
 	if guest:
 		_players[pid] = _new_player(pid)
 	var w := weapon(pid)
-	var haste: float = mastery_pct(pid, w.category) + classes.mod(pid, "haste_pct", w)
+	var haste: float = mastery_pct(pid, w.category) + classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w)
 	var out := {"name": w.name, "damage": raw_damage(pid, w) * int(w.pellets), "interval": float(w.interval) / (1.0 + haste / 100.0),
 		"crit_pct": float(_stats(pid).crit_pct) + float(w.crit_pct), "crit_mult": perks.crit_mult(pid, float(_rules().crit_mult))}
 	if guest:
@@ -623,9 +628,9 @@ func _stats(pid: String) -> Dictionary:
 	var p: Dictionary = player(pid)
 	if not p.is_empty():
 		stats.defense *= 1.0 + _powers.mod(p, "defense_pct") / 100.0
-	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid)) \
+	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid)) + paths.mod(pid, "defense", weapon(pid)) \
 		+ float(weapon(pid).get("guard", 0.0)) + _pets().defense(pid)
-	stats.max_shield = 0 if perks.shield_lost(pid) else stats.max_shield + 2 * int(specs.mod(pid, "shield"))
+	stats.max_shield = 0 if perks.shield_lost(pid) else stats.max_shield + 2 * int(specs.mod(pid, "shield") + paths.sum(pid, "shield"))
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + float(mods.get("crit_pct", 0.0)))
 	# Movimento acima do teto vira crítico: 1% a cada 10%.
 	var excess: float = (stats.speed - 1.0) * 100.0 + speed_pct(pid) - float(CharacterRules.balance().speed_bonus_max)
@@ -749,6 +754,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	var form := RacePowers.form(p)
 	_world().set_body(pid, Vector2.ZERO if form.is_empty() else Vector2(form.body[0], form.body[1]))
 	specs.tick(pid, p, dt)
+	paths.tick_player(p, dt)
 	skills.tick(pid, p, dt)
 	moves.tick(pid, p, dt)
 	if p.down:
@@ -806,16 +812,17 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
-		+ classes.mod(pid, "haste_pct", w) + perks.haste_pct(pid)
+		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid)
 	# Sem Alcoolismo, a coronhada não tem sequência nem carga.
 	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 else moves.next(pid, w, level)
 	p.cooldown = float(w.interval) * float(step.get("pace", 1.0)) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)
 	# A sequência se perde ao parar de bater ou trocar de arma.
 	p.combo = 0 if not w.has("combo") else (p.combo + 1 if p.since_attack < COMBO_TIME else 1)
+	var closing := paths.step_mult(pid, w, step)
 	w = moves.shape(w, step)
 	var focus := moves.spend_focus(p, w)
 	w = focus[0]
-	var luck: float = float(step.get("damage", 1.0)) * float(focus[1])
+	var luck: float = float(step.get("damage", 1.0)) * float(focus[1]) * closing
 	flash = flash and int(step.get("level", 0)) > 0
 	p.flash_due = flash
 	if flash:
@@ -918,7 +925,7 @@ func _weapon_element(pid: String, w: Dictionary) -> String:
 func raw_damage(pid: String, w: Dictionary, extra := 0.0) -> float:
 	var raw: float = float(w.damage) + _stats(pid).damage_bonus * float(w.strength) + extra
 	raw *= 1.0 + _alchemy().effects(pid).size() * float(w.get("elixir_pct", 0)) / 100.0
-	var bonus := mastery_pct(pid, w.category) + classes.damage_pct(pid, w)
+	var bonus := mastery_pct(pid, w.category) + classes.damage_pct(pid, w) + paths.mod(pid, "damage_pct", w)
 	if _character().sheet(pid).identity.weapon_specialty in w.specialties:
 		bonus += float(_rules().specialty_pct)
 	return raw * damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 \
@@ -931,7 +938,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	var p: Dictionary = _players[pid]
 	var mods: Dictionary = _alchemy().mods(pid)
 	var raw := strength * raw_damage(pid, w, 2.0 if w.has("combo") and p.combo > 0 and p.combo % int(w.combo) == 0 else 0.0)
-	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e) * perks.weapon_mult(pid, w)
+	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e) * perks.weapon_mult(pid, w) * paths.hit_mult(pid, p, w)
 	if e.hp == e.max_hp:
 		raw *= 1.0 + _character().trait_of(pid, "first_hit_pct") / 100.0
 	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.crit_pct)
@@ -962,6 +969,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 		moves.flash_hit(pid, p, e, from, dir, finish)
 	skills.on_hit(pid, w, e)
 	perks.landed(pid, e, crit, raw)
+	paths.landed(pid, e, crit, w)
 	if ice > 0.0:
 		perks.froze(pid, e)
 	if e.state == State.DEFEATED and not p.down:
@@ -1078,6 +1086,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 			e.hitters[ally] = true
 	if e.def.behavior == "chefe":
 		bosses.fell(e)
+	paths.trigger(pid, "defeat")
 	if training.on():
 		_fell_in_training(e, pid)
 		return
@@ -1183,7 +1192,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		raw *= (100 - int(_character().sheet(pid).identity.bonus.resistance_pct)) / 100.0
 	if element == "agua":
 		raw *= 1.0 + _character().trait_of(pid, "water_taken_pct") / 100.0
-	raw *= perks.form_taken(p, _powers.mod(p, "taken_pct")) * perks.taken_mult(pid)
+	raw *= perks.form_taken(p, _powers.mod(p, "taken_pct")) * perks.taken_mult(pid) * (1.0 + paths.sum(pid, "taken_pct") / 100.0)
 	# Uma redução pode zerar um golpe de meio coração.
 	var amount := CharacterRules.round_damage(raw, rng.randf(), 0)
 	if amount == 0:
@@ -1217,6 +1226,8 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		EventBus.player_defeated.emit(pid)
 	elif left > 0.0:
 		perks.hurt(pid, shield_before)
+		if shield_before > 0.0 and p.shield <= 0.0:
+			paths.trigger(pid, "broken")
 
 
 # --- Criaturas
@@ -1759,7 +1770,9 @@ func _on_attack_input(intent: Dictionary) -> Dictionary:
 
 ## Poder, técnica e habilidade de arma interrompem a reanimação de quem as usa.
 func _busy_hands(intent: Dictionary, action: Callable) -> Dictionary:
+	var before := events.size()
 	var result: Dictionary = action.call(intent.player_id)
+	moves.keep(before)
 	if result.ok:
 		downed.interrupt(intent.player_id)
 	return result
@@ -1959,6 +1972,7 @@ func net_clear() -> void:
 	blessings.picks = []
 	perks.things.clear()
 	specs.reset()
+	paths.reset()
 	skills.reset()
 	tricks.reset()
 
@@ -2137,6 +2151,7 @@ func self_test() -> PackedStringArray:
 	errs.append_array(EnemyProfiles.problems())
 	errs.append_array(DungeonQuirks.problems())
 	errs.append_array(WeaponMoves.problems())
+	errs.append_array(ClassPaths.problems())
 	for s: String in Ritual.CLASS_WEAPON.values():
 		if int(DataRegistry.get_def("weapons", s).get("min_level", 99)) > 1:
 			errs.append("especialidade %s sem arma de nível 1" % s)

@@ -37,6 +37,7 @@ const REQUIRED_FIELDS := {
 	"forge_rarities": ["name", "order", "slots", "coins", "materials", "essence", "boss_material", "damage_pct", "durability",
 		"sell", "repair", "xp", "color"],
 	"combat_classes": ["name", "text", "categories", "groups", "weapons", "mods", "dodge"],
+	"class_paths": ["name", "class", "text", "color", "talents", "technique", "final"],
 	"weapon_moves": ["name", "categories", "weapons", "heft", "steps"],
 	"weapon_feels": ["sound", "shape", "color", "amount"],
 	"weapon_looks": ["part", "name"],

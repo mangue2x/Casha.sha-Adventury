@@ -740,6 +740,9 @@ func interact() -> void:
 	if target.id == Fists.MASTER:
 		_open_page(MasterPanel.open())
 		return
+	if target.id == ClassPaths.MASTER:
+		_open_page(PathsPanel.new())
+		return
 	if target.id == _transport.DRIVER:
 		_show_driver()
 		return
@@ -995,7 +998,7 @@ func _watch_weapons() -> void:
 		if not first and not _known_weapons.has(w.instance_id):
 			fresh = w
 	_known_weapons.merge(known)  # a que volta do chão ou do baú não é nova
-	if fresh.is_empty():
+	if fresh.is_empty() or fresh.get("origin", "") == "treino":  # emprestada para experimentar um caminho
 		return
 	var how := "Está no Menu, em Armas."
 	if _combat.held(_pid).instance_id == fresh.instance_id:
@@ -3047,11 +3050,11 @@ func _draw_hud() -> void:
 	var rest: float = p.get("power_rest", 0.0)
 	(_power.get_child(0) as Label).text = "%ds" % ceili(rest) if rest > 0.0 else "Poder"
 	_power.self_modulate = Color("ffcb54") if active else (Color(0.4, 0.4, 0.45) if rest > 0.0 else Color.WHITE)
-	var spec: String = _combat.specs.equipped(_pid)[0]
-	_tech.visible = not _peace and spec != "" and _combat.specs.level(_pid, spec) >= 2
+	var technique: Dictionary = _combat.specs.technique(_pid)
+	_tech.visible = not _peace and not technique.is_empty()
 	if _tech.visible:
 		var tech_rest: float = p.get("tech_rest", 0.0)
-		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(Specs.def(spec).technique.cost)
+		var ready: bool = tech_rest <= 0.0 and p.get("alcoholism", 0.0) >= float(technique.cost)
 		(_tech.get_child(0) as Label).text = "%ds" % ceili(tech_rest) if tech_rest > 0.0 else "Técnica"
 		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
 	_place_charge()

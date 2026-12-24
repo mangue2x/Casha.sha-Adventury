@@ -1253,6 +1253,31 @@
       }
     },
     {
+      "id": "mestre_habilidades",
+      "name": "Mestre de Habilidades",
+      "race": "humano",
+      "appearance": {
+        "skin": "humano_medio",
+        "hair": "longo",
+        "hair_color": "branco",
+        "cloth": "azul",
+        "outfit": "manto"
+      },
+      "start": "ola",
+      "return": "ola",
+      "nodes": {
+        "ola": {
+          "text": "Toda classe tem três caminhos, {nome}. Dá para experimentar cada um antes de escolher.",
+          "options": [
+            {
+              "text": "Vou pensar.",
+              "goto": ""
+            }
+          ]
+        }
+      }
+    },
+    {
       "id": "nalva",
       "name": "Nalva",
       "race": "humano",

@@ -34,6 +34,7 @@ func setup() -> void:
 ## Entrega ao módulo a ficha carregada do save (ou nova, sem identidade).
 func load_sheet(sheet: Dictionary) -> void:
 	_sheets[str(sheet.player_id)] = sheet
+	ClassPaths.clean(sheet.progression)
 	Evolution.sync(sheet.progression)
 
 
