@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## Sem versão — Missões do Mendigo
+
+- O Mendigo está preso na sala de descanso do último andar das Ruínas da Fumaça, antes do Renato. Solto, passa a morar ao lado da ferraria, com ícone próprio no minimapa.
+- Quatro missões: O Robô Que Só Dá Ré (passiva), Só Estacionar (especial), Mexeram na Minha Marmita (domínio) e Feijão Pra Dois (personagem jogável).
+- A primeira usa o minigame da forja com o alvo fora do meio, para entortar a espada velha do Ferreiro.
+- As duas lutas são palcos (`data/stages.json`): o grupo vai junto, a ficha fica guardada, ninguém cai, e o poder da missão é emprestado só ali.
+- Com Feijão com Farinha aberto, o Robô de Lixo dispara um míssil aos 5 s e outro aos 10 s. A explosão empurra e queima 2% da vida máxima, ao todo, em 3 s.
+- Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
+- Limitações: falta conferir em celular e com dois aparelhos. Há pedidos novos (`quests.rescue`, `quests.curve`): subir o `PROTOCOL_VERSION` ao publicar.
+
 ## v0.271.0 — Poderes de volta, por enquanto
 
 - O Personalizável volta a começar com a passiva e o especial da linhagem e troca por qualquer outro na aba Poderes, no salão ou na vila. Aventuras criadas sem poderes desde a v0.269.0 recebem os da linhagem ao abrir.

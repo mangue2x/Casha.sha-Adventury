@@ -30,11 +30,15 @@ var strikes: Array[float] = []  # acerto de cada rodada, de 0 a 1; -1 = ainda n�
 ## Toques até agora, cada um em um número: tick * 3 + tipo.
 var trace: Array[int] = []
 
+## Onde o martelo acerta em cheio, na faixa de 0 a 1.
+var aim := 0.5
+
 var _phase := 0.0
 var _good_ticks := 0
 
 
-func _init(forge_seed: int) -> void:
+func _init(forge_seed: int, target := 0.5) -> void:
+	aim = target
 	_phase = float(posmod(forge_seed, 1000)) / 1000.0 * TAU
 	for i in ROUNDS:
 		strikes.append(-1.0)
@@ -87,7 +91,7 @@ func _apply(kind: int) -> void:
 		STRIKE:
 			var at := round_index()
 			if at >= 0 and strikes[at] < 0.0:
-				var miss := absf(marker() - 0.5)
+				var miss := absf(marker() - aim)
 				strikes[at] = clampf(1.0 - (miss - PERFECT) / (MISS - PERFECT), 0.0, 1.0) * (1.0 if in_zone() else COLD_STRIKE)
 
 
@@ -109,10 +113,10 @@ func score() -> float:
 
 
 ## Repete os toques recebidos. Retorna a nota, ou -1 se eles não fazem sentido.
-static func replay(forge_seed: int, raw: Variant) -> float:
+static func replay(forge_seed: int, raw: Variant, target := 0.5) -> float:
 	if not raw is Array or raw.size() > MAX_EVENTS:
 		return -1.0
-	var game := ForgeGame.new(forge_seed)
+	var game := ForgeGame.new(forge_seed, target)
 	var last := 0
 	for entry: Variant in raw:
 		if typeof(entry) not in [TYPE_INT, TYPE_FLOAT] or int(entry) < last or int(entry) >= TICKS * 3:

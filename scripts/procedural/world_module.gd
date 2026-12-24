@@ -92,6 +92,7 @@ func enter_village(player_id: String, region_id: String, world_seed: int) -> voi
 	_begin_trip()
 	_actors.clear()
 	add_actor(player_id)
+	_welcome([player_id])
 	_expect_all()
 	EventBus.region_entered.emit(player_id, region_id)
 
@@ -190,10 +191,18 @@ static func floor_seed(from_seed: int, number: int) -> int:
 
 func _arrive() -> void:
 	_training().end()  # quem vinha do treino recebe a ficha de volta
+	_welcome(_actors.keys())
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
 	_expect_all()
+
+
+## Moradores que só aparecem para quem já os encontrou.
+func _welcome(pids: Array) -> void:
+	if map.area == SAFE_CHECKPOINT and not map is IslandMap:
+		map.welcome(VillageMap.GUEST_CELLS.keys().filter(func(id: String) -> bool:
+			return pids.any(func(pid: String) -> bool: return Unlocks.met(_character().sheet(pid), id))))
 
 
 ## Todos precisam avisar, com world.enter, que carregaram a área nova.
@@ -795,6 +804,7 @@ func net_area() -> Dictionary:
 		"region": map.region_id, "area": map.area, "seed": map_seed, "rooms": rooms,
 		"crates": dungeon.crates.duplicate() if dungeon != null else {},
 		"features": map.features.duplicate(true), "exits": map.exits.duplicate(), "explored": explored,
+		"guests": map.guests(),
 		"party": dungeon.party if dungeon != null else 1, "rooms_before": rooms_before, "interrupted": interrupted, "difficulty": difficulty.current.id}
 
 
@@ -817,6 +827,7 @@ func apply_area(data: Dictionary) -> bool:
 			else DungeonMap.generate_floor(data.region, data.expedition, data.floor, map_seed, data.party, data.path)
 		_actors.clear()
 		_held = true  # até o anfitrião dizer que todos chegaram
+	map.welcome(data.get("guests", []))
 	map.features = data.features
 	map.exits = data.exits
 	explored = data.explored

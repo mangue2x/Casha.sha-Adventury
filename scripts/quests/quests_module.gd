@@ -33,6 +33,8 @@ func setup() -> void:
 	GameSession.register_handler("quests.visit", _on_visit)
 	GameSession.register_handler("quests.portal", _on_portal)
 	GameSession.register_handler("quests.badge", _on_badge)
+	GameSession.register_handler("quests.rescue", _on_rescue)
+	GameSession.register_handler("quests.curve", _on_curve)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
@@ -277,6 +279,109 @@ func power_used(player_id: String) -> void:
 			_add_count(player_id, quest_id, step)
 
 
+## Quem está preso numa masmorra, em npcs.json: `captive: {expedition, floor}` e
+## `person`, o personagem dele. Fica na sala de descanso, a que vem antes do chefe,
+## enquanto alguém do grupo ainda não o encontrou.
+func _hide_captive() -> void:
+	var map := _world().map as DungeonMap
+	if not GameSession.is_authority() or map == null or map.features.values().any(func(f: Dictionary) -> bool: return f.kind == "cativo"):
+		return
+	for npc in DataRegistry.list_defs("npcs"):
+		var cage: Dictionary = npc.get("captive", {})
+		if cage.get("expedition", "") != map.expedition or cage.is_empty() or int(cage.floor) != map.floor_number:
+			continue
+		if not _world().player_ids().any(func(pid: String) -> bool: return _stranger(pid, npc)):
+			continue
+		for room in map.rooms:
+			if room.kind == "descanso":
+				var cell := _quiet_corner(map, room)
+				if cell.x >= 0:
+					map.features[cell] = {"kind": "cativo", "npc": npc.id, "used": false}
+
+
+## Este jogador ainda não encontrou esta pessoa. Ninguém resgata a si mesmo.
+func _stranger(pid: String, npc: Dictionary) -> bool:
+	var sheet: Dictionary = _character().sheet(pid)
+	var own: bool = not sheet.get("identity", {}).get("custom", false) and _character().lineage(pid).get("id", "") == npc.get("person", "")
+	return npc.has("person") and not own and not Unlocks.met(sheet, npc.person)
+
+
+## Célula livre longe das portas, da fonte e do altar.
+func _quiet_corner(map: DungeonMap, room: Dictionary) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_distance := 0.0
+	var known: Array = map.features.keys() + room.doors
+	var inner: Rect2i = room.rect.grow(-1)
+	for y in range(inner.position.y, inner.end.y):
+		for x in range(inner.position.x, inner.end.x):
+			var cell := Vector2i(x, y)
+			if not map.is_free(cell) or map.features.has(cell):
+				continue
+			var distance := INF
+			for other: Vector2i in known:
+				distance = minf(distance, cell.distance_to(other))
+			if distance > best_distance:
+				best_distance = distance
+				best = cell
+	return best
+
+
+## Abrir a grade. Vale para o grupo inteiro: é o encontro, sem recompensa.
+func _on_rescue(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid) or _world().actor(pid).is_empty():
+		return Intent.fail("not_in_world")
+	var cage: Dictionary = _world().near_feature(pid)
+	if cage.get("kind", "") != "cativo":
+		return Intent.fail("too_far")
+	cage.used = true
+	for other: String in _world().player_ids():
+		_character().meet(other, DataRegistry.get_def("npcs", cage.npc).person)
+	return Intent.ok({"npc": cage.npc})
+
+
+## Os toques do minigame: a espada precisa sair torta. Pode tentar quantas vezes quiser.
+func _on_curve(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var quest_id := _quest_at(pid, "curva")
+	if quest_id == "":
+		return Intent.fail("quest_required")
+	if not _world().is_near_npc(pid, current_step(pid, quest_id).at):
+		return Intent.fail("too_far")
+	var score := CurveTask.score(pid, intent.payload.get("trace"))
+	if score < 0.0:
+		return Intent.fail("bad_trace")
+	if score >= CurveTask.GOOD:
+		_advance(pid, quest_id)
+	return Intent.ok({"player_id": pid, "score": roundi(score), "bent": score >= CurveTask.GOOD})
+
+
+## Missão em andamento cuja etapa atual é deste tipo, ou "".
+func _quest_at(pid: String, kind: String) -> String:
+	for quest_id in DataRegistry.list_ids("quests"):
+		if current_step(pid, quest_id).get("kind", "") == kind:
+			return quest_id
+	return ""
+
+
+## A luta da missão de quem está falando. Retorna "" ou um código de erro.
+func _open_stage(pid: String, npc_id: String) -> String:
+	for quest in DataRegistry.list_defs("quests"):
+		var step := current_step(pid, quest.id)
+		if quest.giver == npc_id and step.get("kind", "") == "palco":
+			_talks.clear()
+			return ModuleRegistry.get_module("combat").training.stage.open(pid, step.stage)
+	return "no_quest"
+
+
+## O palco terminou: anda para cada um do grupo que estava nesta etapa.
+func stage_done(pid: String, stage_id: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(pid, quest_id)
+		if step.get("kind", "") == "palco" and step.stage == stage_id:
+			_advance(pid, quest_id)
+
+
 ## Missão em que o jogador precisa bater o ponto agora, ou "".
 func badge_quest(player_id: String) -> String:
 	for quest_id in DataRegistry.list_ids("quests"):
@@ -441,6 +546,7 @@ func _add_count(player_id: String, quest_id: String, step: Dictionary) -> void:
 
 func _on_region_entered(player_id: String, _region_id: String) -> void:
 	_hide_pentagram()
+	_hide_captive()
 	for quest_id in DataRegistry.list_ids("quests"):
 		var step := current_step(player_id, quest_id)
 		if step.get("kind", "") == "chegar" and _world().map != null and step.area == _world().map.area:
@@ -539,9 +645,13 @@ func _by_ending(player_id: String, quest_id: String, npc_id: String, node: Strin
 
 
 ## O que alguém tem a dizer sobre a missão de outra pessoa, ou "". Com `after`,
-## só depois de resolver o próprio problema.
+## só depois de resolver o próprio problema. Com `step`, enquanto durar essa etapa.
 func _witness_node(player_id: String, npc: Dictionary) -> String:
 	for w: Dictionary in npc.get("witness", []):
+		if w.has("step"):
+			if _quests_of(player_id).keys().any(func(id: String) -> bool: return current_step(player_id, id).get("id", "") == w.step):
+				return w.node
+			continue
 		var waits: bool = DataRegistry.has_def("quests", w.get("after", "")) and not is_done(player_id, w.after)
 		if not waits and wants(player_id, w.clue) != "":
 			return w.node
@@ -637,7 +747,7 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
 	elif _witness_node(pid, npc) != "":
 		_talks[pid].node = _witness_node(pid, npc)
-	elif known or npc.id in TEACHERS:
+	elif not _stranger(pid, npc) and (known or npc.has("person") or npc.id in TEACHERS):
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", _return_node(pid, npc))
 		for own: Dictionary in npc.get("openings", []):  # assunto do momento
@@ -681,18 +791,23 @@ func _on_choose(intent: Dictionary) -> Dictionary:
 		var err := _quest_action(pid, talk.npc, option.quest)
 		if err != "":
 			return Intent.fail(err)
+	if option.has("meet"):
+		_character().meet(pid, option.meet)
 	if option.has("bell"):
 		_bell().discover(pid, option.bell)
 	if option.has("clue"):
 		learn(pid, option.clue)
 	_record(pid, "%s/%s" % [talk.npc, talk.node], node.options.find(option), int(option.get("reputation", 0)))
+	if option.get("stage", false):
+		var closed := _open_stage(pid, talk.npc)
+		return Intent.ok({"player_id": pid, "ended": true}) if closed == "" else Intent.fail(closed)
 	if option.get("rumor", false):
 		talk["rumor"] = _rumors().tell(pid, talk.npc)
 		talk.node = option.goto if talk.rumor != "" else option["else"]
 		return Intent.ok(_view(pid))
 	if option.goto == "":
 		_talks.erase(pid)
-		return Intent.ok({"player_id": pid, "ended": true})
+		return Intent.ok({"player_id": pid, "ended": true, "open": option.get("open", "")})
 	talk.node = option.goto
 	return Intent.ok(_view(pid))
 
@@ -841,6 +956,8 @@ func self_test() -> PackedStringArray:
 				errs.append("missão %s com alvo inexistente" % quest.id)
 			if step.has("rarity") and not DataRegistry.has_def("forge_rarities", step.rarity):
 				errs.append("missão %s com raridade inexistente" % quest.id)
+			if step.kind == "palco" and not DataRegistry.has_def("stages", step.stage):
+				errs.append("missão %s sem palco" % quest.id)
 			if step.kind == "vincular" and not DataRegistry.has_def("companions", step.species):
 				errs.append("missão %s com Primordial inexistente" % quest.id)
 	return errs

@@ -73,6 +73,7 @@ var director := CombatDirector.new(self)
 var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
+var missiles := preload("res://scripts/combat/scrap_missiles.gd").new(self)
 var guardian := preload("res://scripts/combat/guardian.gd").new(self)
 
 
@@ -188,6 +189,8 @@ func tick(delta: float) -> void:
 			training.end()
 		_map = null
 		return
+	if training.stage.over:
+		training.stage.leave()
 	if world.map != _map:
 		_enter_map(world.map)
 	var dt := clampf(delta, 0.0, MAX_DT)
@@ -211,6 +214,7 @@ func tick(delta: float) -> void:
 		domain.simulate(dt)
 		if domain.frozen():
 			return
+		missiles.tick(dt)
 	for pid: String in world.player_ids():
 		_tick_player(pid, dt)
 	for impact: Dictionary in _impacts:
@@ -257,6 +261,7 @@ func _enter_map(map: VillageMap) -> void:
 	skills.reset()
 	tricks.reset()
 	guardian.reset()
+	missiles.reset()
 	if onward:
 		domain.stop()
 		_keep_players()
@@ -1881,7 +1886,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(), "training": training.net_state(),
+		"domain": domain.snapshot(), "missiles": missiles.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(), "training": training.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1932,6 +1937,7 @@ func net_apply(data: Dictionary) -> void:
 		DownedSystem.net_apply(_players[pid], p[31])
 	skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
 	tricks.net_apply(data.allies)
+	missiles.apply(data.get("missiles", {}))
 	training.net_apply(data.training)
 	blessings.offer = data.offer
 	blessings.picks = data.picks

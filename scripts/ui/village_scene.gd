@@ -4,6 +4,7 @@ extends Node2D
 ## Nenhuma regra de jogo fica aqui.
 
 const HOME := "casa_zefinha"  # onde a abertura termina
+const STAGE_ERRORS := {"ally_down": "Levante seu amigo antes de começar.", "busy": "Resolva antes a expedição proposta."}
 const BRAWL_AREA := Rect2i(13, 11, 7, 4)  # a roda no campo de treino, em células
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
@@ -109,6 +110,8 @@ var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _scrap_view
+var _missile_view
+var _stage_view: StageView = null  # só na luta de uma missão pessoal
 var _inferno_view
 var _crayon_view
 var _office_view
@@ -362,6 +365,13 @@ func finish_stage() -> void:
 	_stage.add_child(_office_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_missile_view = preload("res://scripts/ui/missile_view.gd").new()
+	_stage.add_child(_missile_view)
+	_stage_view = null
+	if _combat.training.stage.on():
+		_stage_view = StageView.new()
+		_stage.add_child(_stage_view)
+		_stage_view.install(ground, _objects)
 	_goal_view = RoomGoalView.new()
 	_goal_view.install(ground)
 	_stage.add_child(_goal_view)
@@ -712,6 +722,7 @@ func _process(delta: float) -> void:
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
 	_scrap_view.refresh(delta, _world)
+	_missile_view.refresh(delta)
 	_downed_view.refresh(delta)
 	_downed_hud.refresh(delta)
 	_feel_hurt(delta)
@@ -726,6 +737,8 @@ func _process(delta: float) -> void:
 	_draw_hud()
 	if _brawl != null:
 		_run_brawl(delta)
+	if _stage_view != null:
+		_stage_view.refresh(delta, _is_busy())
 	_watch_deal()
 	if _tour_due != "":
 		_start_tour()
@@ -840,6 +853,8 @@ func interact() -> void:
 			GameSession.request("quests.badge", {}, func(r: Dictionary) -> void:
 				if r.ok:
 					toast("Ponto de saída registrado. Volte ao Mestre das Expansões."))
+		"cativo":
+			_free_captive()
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
@@ -883,6 +898,17 @@ func interact() -> void:
 					_travel(target.id)
 			else:
 				_talk_to(target.id)
+
+
+func _free_captive() -> void:
+	GameSession.request("quests.rescue", {}, func(r: Dictionary) -> void:
+		if not r.ok:
+			return
+		var npc := DataRegistry.get_def("npcs", r.changes.npc)
+		var face := StoryTalk.first_frame(CharacterComposer.npc_sheet(npc.id))
+		_open_page(StoryTalk.create(npc.captive.talk.map(func(line: String) -> Dictionary:
+			return {"name": npc.name, "face": face, "text": line}), [npc.captive.answer]))
+		ModuleRegistry.get_module("save").checkpoint())
 
 
 ## Um toque no botão Arma troca entre as duas equipadas; segurar mostra quais são.
@@ -1587,7 +1613,7 @@ func _spot_of(target: Dictionary) -> Vector2:
 			return _world.actor(_combat.downed.ally_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
 		"trocar":
 			return _world.actor(_deals.partner_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
-		"uso", "pentagrama", "leitor", "moto", "primordial":
+		"uso", "pentagrama", "leitor", "moto", "primordial", "cativo":
 			return VillageMap.center_of(_world.near_feature_cell(_pid)) + Vector2(0, -14)
 		"treino":
 			return target.dummy.position + Vector2(8, -30)
@@ -2028,6 +2054,10 @@ func choose(option: int) -> void:
 			_show_dialogue(r.changes)
 			return
 		_close_dialogue()
+		if not r.ok and STAGE_ERRORS.has(r.error):
+			toast(STAGE_ERRORS[r.error])
+		if r.ok and r.changes.get("open", "") == "curva":
+			_open_page(CurvePanel.new())
 		ModuleRegistry.get_module("save").checkpoint())
 
 
@@ -2236,6 +2266,8 @@ func _target() -> Dictionary:
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else _exit_label(exit)}
 	match feature.get("kind", ""):
+		"cativo":
+			return {"id": "cativo", "label": "Abrir a grade"}
 		"pentagrama":
 			return {"id": "pentagrama", "label": "Pisar no pentagrama"}
 		"leitor":
@@ -2268,7 +2300,7 @@ func _target() -> Dictionary:
 		return {"id": "cenario", "spot": spot_near, "label": _scenery.label(_pid, spot_near)}
 	if _pets.can_cuddle(_pid) and not _combat.training.on():
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
-	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() and _combat.training.target != Training.DEV else {}
+	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() and _combat.training.target != Training.DEV and not _combat.training.stage.on() else {}
 
 
 func _exit_label(exit: String) -> String:
@@ -2391,6 +2423,12 @@ func _draw_features() -> void:
 					s.texture = PENTAGRAM
 				"leitor":
 					s.texture = BADGE_READER
+				"cativo":
+					s.texture = StoryTalk.first_frame(CharacterComposer.npc_sheet(feature.npc))
+					var bars := Sprite2D.new()
+					bars.texture = load("res://assets/masmorras/objetivos/grade.png")
+					bars.offset = Vector2(0, -10)
+					s.add_child(bars)
 				"arma":
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
@@ -2428,7 +2466,7 @@ func _draw_features() -> void:
 			node.frame = int(_time * 8) % 8
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
-		elif feature.kind == "rachadura":
+		elif feature.kind in ["rachadura", "cativo"]:
 			node.visible = not feature.used
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE

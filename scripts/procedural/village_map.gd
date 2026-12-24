@@ -21,6 +21,8 @@ const NPC_CELLS := {
 	"nalva": Vector2i(32, 16), "lourdes": Vector2i(15, 25),
 	"ze_zabumba": Vector2i(33, 20), "mestre_sanfona": Vector2i(34, 20), "chico_triangulo": Vector2i(35, 20),
 }
+## Quem só aparece na vila depois que alguém do grupo o encontrou.
+const GUEST_CELLS := {"mendigo": Vector2i(11, 19)}
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
 	Rect2i(5, 0, 2, 28), Rect2i(5, 17, 20, 2), Rect2i(36, 17, 19, 2), Rect2i(5, 26, 48, 2), Rect2i(29, 24, 3, 2),
@@ -96,11 +98,27 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m._place_spots()
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
+	for cell: Vector2i in GUEST_CELLS.values():
+		for side: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			m.reserved[cell + side] = true
 	BarSite.place(m, world_seed)
 	m._plant_forest()
 	m._place_trees(rng, VILLAGE_TREES)
 	m._place_details(rng)
 	return m
+
+
+## Põe na vila quem o grupo já encontrou.
+func welcome(ids: Array) -> void:
+	for id: String in ids:
+		if GUEST_CELLS.has(id) and not npcs.has(id):
+			npcs = npcs.duplicate()
+			npcs[id] = GUEST_CELLS[id]
+			blocked[npcs[id]] = true
+
+
+func guests() -> Array:
+	return GUEST_CELLS.keys().filter(func(id: String) -> bool: return npcs.has(id))
 
 
 static func cell_of(point: Vector2) -> Vector2i:
