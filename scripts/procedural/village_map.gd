@@ -125,6 +125,25 @@ func has_sight(from: Vector2, to: Vector2) -> bool:
 	return true
 
 
+## Dá para encostar nesta célula andando pouco? Falso quando há uma parede no meio, mesmo
+## que ela esteja perto em linha reta. As duas pontas podem ser ocupadas, como a de um baú.
+func in_reach(from: Vector2i, to: Vector2i, steps := 6) -> bool:
+	var seen := {from: true}
+	var edge: Array[Vector2i] = [from]
+	for i in steps + 1:
+		var next: Array[Vector2i] = []
+		for cell in edge:
+			if cell == to:
+				return true
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var near := cell + side
+				if not seen.has(near) and (near == to or is_free(near)):
+					seen[near] = true
+					next.append(near)
+		edge = next
+	return false
+
+
 ## Células alcançáveis a pé a partir de uma célula.
 ## Célula livre mais próxima das ruínas a pelo menos esta distância da entrada.
 func beside_ruins(distance: float) -> Vector2i:

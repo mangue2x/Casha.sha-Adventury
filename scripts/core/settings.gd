@@ -17,6 +17,8 @@ const OPTIONS := {
 	"sfx_volume": [0.8, PERCENT],
 	"ambient_volume": [0.7, PERCENT],
 	"muted": [false, SWITCH],
+	"button_sound": [true, SWITCH],
+	"vibration": [false, SWITCH],
 	"base_music": [0, [0, 1, 2]],  # ordem das faixas com base em music_tracks.json
 	"particles": [true, SWITCH],
 	"lights": [true, SWITCH],
