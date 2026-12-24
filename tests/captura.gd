@@ -40,7 +40,7 @@ func _ready() -> void:
 		if tab == "combate":
 			scene.popup.get_child(-1).select("olho_clinico")
 		await _shot("habilidades_" + tab)
-	scene.show_build("malandragem", "hexu")
+	scene.show_powers()
 	await _shot("poderes")
 	scene.close_popup()
 	scene.player_pos = scene.STATIONS[3].pos + Vector2(0, 24)
