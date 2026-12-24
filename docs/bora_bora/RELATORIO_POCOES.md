@@ -18,7 +18,7 @@ São 10 essências puras e 90 pares ordenados, com 3 catalisadores: 300 receitas
 | Alvo | o próprio jogador; as explosões atingem criaturas no raio e com visão livre |
 | Persistência | cargas e efeitos ativos ficam na ficha; a recarga é só da sessão; cair apaga os efeitos |
 | Partículas | anel `drink` na cor do elemento, com o raio da explosão |
-| Origem | kit inicial e preparo com ingredientes de coleta e de criaturas |
+| Origem | achados pelo mapa, baús, missões, lojas e preparo com ingredientes |
 | Alcoolismo | +30 de energia de arma por uso, igual para todas |
 
 Não existe poção de mana nem poção que cause efeito negativo no próprio jogador, fora o Gigantismo (velocidade menor).

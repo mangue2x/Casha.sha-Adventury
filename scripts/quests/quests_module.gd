@@ -9,7 +9,7 @@ extends GameModule
 ## Elas ficam em `clues` até o fim da missão, e `ending` guarda o final escolhido.
 
 const MAX_REPUTATION := 100
-const TEACHERS := ["mestre_expansoes", "vo_mulesta"]  # chamam para a lição já na primeira conversa
+const TEACHERS := ["mestre_expansoes", "vo_mulesta", "ze_latinha", "damiao"]  # chamam para a lição já na primeira conversa
 const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
@@ -355,7 +355,7 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"apurar":
 			total = step.targets.size()
 			made = step.targets.filter(func(c: String) -> bool: return c in clues(player_id, quest.id)).size()
-		"derrotar", "pescar", "forjar", "treinar":
+		"derrotar", "pescar", "forjar", "treinar", "beber", "achar", "brindar":
 			made = int(progress.get("count", 0))
 		"viajar":
 			if _transport().missing(player_id, step.stop).is_empty():
@@ -407,6 +407,8 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 	if enemy.is_empty():
 		return
 	for pid: String in _world().player_ids():
+		if _alchemy().is_drunk(pid):
+			tally(pid, "brindar")
 		for quest_id in DataRegistry.list_ids("quests"):
 			var step := current_step(pid, quest_id)
 			if step.has("where") and (_world().map.area != step.where or _world().map is IslandMap):
@@ -438,6 +440,15 @@ func _on_expedition_ranked(player_id: String, _expedition_id: String, rank: Stri
 	for quest_id in DataRegistry.list_ids("quests"):
 		var step := current_step(player_id, quest_id)
 		if step.get("kind", "") == "ranque" and step.rank == rank:
+			_add_count(player_id, quest_id, step)
+
+
+## Etapas que contam um gesto: "beber" uma bebida, "achar" uma nos barris e "brindar",
+## que é vencer uma criatura com a bebida fazendo efeito. Só o host chama.
+func tally(player_id: String, kind: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == kind:
 			_add_count(player_id, quest_id, step)
 
 
@@ -490,9 +501,7 @@ func _mark(player_id: String, kind: String, target: String) -> void:
 
 func _advance(player_id: String, quest_id: String) -> void:
 	var progress: Dictionary = _quests_of(player_id)[quest_id]
-	var gifts: Dictionary = current_step(player_id, quest_id).get("gives", {})
-	for item: String in gifts:
-		_alchemy().add_item(player_id, item, int(gifts[item]))
+	_give(player_id, current_step(player_id, quest_id).get("gives", {}))
 	progress.step = int(progress.step) + 1
 	progress.erase("seen")
 	progress.erase("count")
@@ -502,10 +511,13 @@ func _advance(player_id: String, quest_id: String) -> void:
 	EventBus.quest_updated.emit(quest_id, "done" if progress.done else str(progress.step))
 
 
+func _give(player_id: String, items: Dictionary) -> void:
+	for item: String in items:
+		_alchemy().receive(player_id, item, int(items[item]))
+
+
 func _reward(player_id: String, quest: Dictionary) -> void:
-	_alchemy().potions(player_id)
-	for item: String in quest.rewards.items:
-		_alchemy().add_item(player_id, item, int(quest.rewards.items[item]))
+	_give(player_id, quest.rewards.items)
 	_add_reputation(player_id, int(quest.rewards.reputation))
 	_forge().reward(player_id, quest.rewards)
 	if quest.rewards.has("pet"):
@@ -591,6 +603,7 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 				if not step.is_empty():
 					return "already_started"
 				_quests_of(player_id)[quest.id] = {"step": 0, "done": false}
+				_give(player_id, quest.get("gift", {}))
 				EventBus.quest_updated.emit(quest.id, "0")
 				_check_trip(player_id, quest.id)
 				settle(player_id)
@@ -826,6 +839,9 @@ func self_test() -> PackedStringArray:
 				errs.append("missão %s ensina %s, que não existe" % [quest.id, recipe])
 		if not nodes.has(_invite_node(quest)):
 			errs.append("missão %s sem conversa inicial" % quest.id)
+		for item: String in quest.get("gift", {}):
+			if _alchemy().item_def(item).is_empty():
+				errs.append("missão %s começa com %s, que não existe" % [quest.id, item])
 		for step: Dictionary in quest.steps:
 			if not nodes.has("missao_" + step.id):
 				errs.append("missão %s sem conversa para a etapa %s" % [quest.id, step.id])

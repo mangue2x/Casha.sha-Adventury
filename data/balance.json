@@ -77,7 +77,9 @@
       "id": "alquimia",
       "doses": 3,
       "brew_cost": 2,
-      "start_items": 2,
+      "gulp_heal_pct": 4,
+      "gulp_regen_s": 2,
+      "gulp_shield": 1,
       "duration_s": 20,
       "cooldown_s": 30,
       "pure_mult": 1.25,
@@ -90,6 +92,15 @@
       "drop_chance_pct": 60,
       "slow_factor": 0.5,
       "history_size": 20
+    },
+    {
+      "id": "achados_bebida",
+      "chances": {"selo_01": 34, "selo_70": 20, "selo_83": 8, "selo_84": 7, "selo_79": 6, "selo_80": 5, "selo_81": 5, "selo_82": 5},
+      "amount": [1, 2],
+      "areas": {"vila": 3, "arredores": 5},
+      "refill_s": 120,
+      "room_s": 900,
+      "crate_pct": 6
     },
     {
       "id": "primordiais",

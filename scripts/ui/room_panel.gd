@@ -798,7 +798,7 @@ func _at(p: Dictionary) -> Vector2:
 ## O que o botão faz com a peça.
 static func verb_of(item: Dictionary) -> String:
 	return {"pessoa": "Conversar", "fregues": "Conversar", "conversa": "Conversar", "vendedor": "Conversar", "porta": "Abrir",
-		"trancada": "Abrir", "gaveta": "Abrir", "saida": "Sair", "cama": "Deitar", "maquina": "Jogar", "nota": "Ler", "livro": "Ler",
+		"trancada": "Abrir", "bebida": "Abrir", "gaveta": "Abrir", "saida": "Sair", "cama": "Deitar", "maquina": "Jogar", "nota": "Ler", "livro": "Ler",
 		"olhar": "Examinar", "recordes": "Ver", "trofeus": "Ver", "vitrine": "Ver"}.get(item.kind, "Usar")
 
 
@@ -880,6 +880,8 @@ func use(piece: Dictionary) -> void:
 				_open(panel)
 		"nota":
 			_read_note(piece)
+		"bebida":
+			_find_drink(piece)
 		"emblema":
 			say(item.lines[mission_level(item.glow)])
 		"vitrine":
@@ -1044,6 +1046,23 @@ func _search(piece: Dictionary) -> void:
 		if r.ok:
 			_checkpoint()
 			say("%s +%d moedas." % [_scenery.def(secret).text, r.changes.coins])
+		else:
+			_next_line(piece))
+
+
+## Barril ou caixote com bebida. Vazio, responde com a fala dele.
+func _find_drink(piece: Dictionary) -> void:
+	_share_wait = 0.0
+	_share(0.0)  # o host confere a distância
+	GameSession.request("alchemy.search", {"id": piece.item.id}, func(r: Dictionary) -> void:
+		if not is_inside_tree():
+			return
+		if r.ok:
+			_checkpoint()
+			var drink := Seals.def(r.changes.item)
+			say("+%d %s. %s." % [r.changes.amount, drink.name, BoraPanel.short_effect(drink)])
+		elif r.error == "full":
+			say("Sua bolsa não cabe mais disso.")
 		else:
 			_next_line(piece))
 

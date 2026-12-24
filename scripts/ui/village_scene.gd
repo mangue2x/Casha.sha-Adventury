@@ -26,7 +26,7 @@ const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
 const BADGE_READER := preload("res://assets/dominios/clt/leitor_cracha.png")
 const BADGE_DONE := preload("res://assets/dominios/clt/leitor_cracha_aceito.png")
-const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
+const DRINK_ERRORS := {"no_drink": "Espaço vazio. Procure bebida em barris, caixotes e isopores.", "cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
 	"too_many_effects": "Só dois selos por vez."}
 const OBJECTIVE_WIDTH := 250.0
 const CARD_WIDEST := 248.0
@@ -1217,7 +1217,7 @@ func _use_spot(spot: Dictionary) -> void:
 			"pulsos":
 				_show_pulses()
 			"pista":
-				_open_panel("Pista", spot.text, [["Fechar", _close_dialogue]])
+				_open_panel(spot.get("title", "Pista"), spot.text, [["Fechar", _close_dialogue]])
 			"segredo":
 				_open_panel("Achou! +%d moedas" % r.changes.coins, spot.text, [["Fechar", _close_dialogue]])
 	)
@@ -1252,8 +1252,8 @@ func _find_spots() -> void:
 			continue
 		if spot.kind in ["segredo", "pista"]:
 			var shine := Sprite2D.new()
-			shine.texture = load(VILLAGE_ART % "brilho")
-			shine.hframes = 4
+			shine.texture = load(spot.get("sprite", VILLAGE_ART % "brilho"))
+			shine.hframes = 1 if spot.has("sprite") else 4
 			shine.position = base
 			shine.hide()
 			_objects.add_child(shine)
@@ -1281,8 +1281,8 @@ func _draw_scenery() -> void:
 			"fruta":
 				node.frame = 1 if _scenery.picked.has(id) else 0
 			"segredo", "pista":
-				node.visible = me.distance_to(node.position) < 56.0 and _scenery.is_ready(_pid, _scenery.def(id))
-				node.frame = int(_time * 5.0) % 4
+				node.visible = (node.hframes == 1 or me.distance_to(node.position) < 56.0) and _scenery.is_ready(_pid, _scenery.def(id))
+				node.frame = int(_time * 5.0) % node.hframes
 	for id: String in _people:  # vai embora quando a conversa termina
 		if _people[id].visible and dialogue == null and not _bell.shows(_pid, _scenery.def(id)):
 			_people[id].hide()
@@ -1852,6 +1852,9 @@ func _on_used(r: Dictionary) -> void:
 				toast("%s ficou no chão.\nSe sair daqui, ela se perde." % r.changes.left)
 		"altar":
 			toast("O altar trouxe seu aliado de volta!")
+		DrinkFinds.KIND:
+			var drink := Seals.def(r.changes.item)
+			toast("+%d %s\n%s" % [r.changes.amount, drink.name, BoraPanel.short_effect(drink)], 4.0)
 		"item", "recurso":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
 		"rachadura":
@@ -1979,8 +1982,7 @@ func _close_map() -> void:
 func drink(slot: int) -> void:
 	GameSession.request("alchemy.drink", {"slot": slot}, func(r: Dictionary) -> void:
 		if r.ok:
-			var combo: String = r.changes.effect.id
-			toast(r.changes.effect.name + (": " + str(DataRegistry.get_def("combos", combo).name) if DataRegistry.has_def("combos", combo) else ""))
+			toast("%s\n%s" % [r.changes.effect.name, BoraPanel.short_effect(_alchemy.potions(_pid)[slot])], 3.0)
 		elif DRINK_ERRORS.has(r.error):
 			toast(DRINK_ERRORS[r.error]))
 
@@ -2250,6 +2252,8 @@ func _target() -> Dictionary:
 			return {"id": "uso", "label": "Abrir com a chave" if price == 0 else "Abrir por %d moedas" % price}
 		"rachadura":
 			return {"id": "uso", "label": "Empurrar a parede"}
+		DrinkFinds.KIND:
+			return {"id": "uso", "label": DrinkFinds.LOOKS[feature.look]}
 		"moto":
 			return {"id": "moto", "label": "Falar com José Delivery"}
 		"fonte":
@@ -2383,6 +2387,10 @@ func _draw_features() -> void:
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
 		_crates[cell].texture = _office_view.crate_art(cell, _inferno_view.crate_art(cell, CRATE))
+	for cell: Vector2i in _features.keys():  # um achado que todos já abriram sai do mapa
+		if not _world.map.features.has(cell):
+			_features[cell].queue_free()
+			_features.erase(cell)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
@@ -2397,7 +2405,11 @@ func _draw_features() -> void:
 				"arma":
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
-					s.texture = _alchemy.item_icon(feature.item)
+					var is_drink := DataRegistry.has_def("seals", feature.item)
+					s.texture = Seals.icon(feature.item) if is_drink else _alchemy.item_icon(feature.item)
+					s.scale = Vector2.ONE * (0.5 if is_drink else 1.0)
+				DrinkFinds.KIND:
+					s.texture = load(DrinkFinds.ART[feature.look])
 				"recurso":
 					s.texture = _alchemy.item_icon(feature.item)
 				"rachadura":
@@ -2407,6 +2419,8 @@ func _draw_features() -> void:
 			s.hframes = {"primordial": 7, "pentagrama": 16, "altar": 4, "leitor": 8}.get(feature.kind, 1)
 			s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
+			if feature.kind == DrinkFinds.KIND:
+				s.offset = Vector2(0, 5 - s.texture.get_height() / 2.0)
 			if feature.kind == "rachadura":
 				s.offset = Vector2.ZERO
 				s.position = VillageMap.center_of(feature.wall)
@@ -2429,6 +2443,8 @@ func _draw_features() -> void:
 		elif feature.kind == "leitor":
 			node.texture = BADGE_DONE if _pid in feature.taken else BADGE_READER
 			node.frame = int(_time * 8) % 8
+		elif feature.kind == DrinkFinds.KIND:  # aberto, fica apagado até sair do mapa
+			node.modulate = Color.WHITE if _world.is_available(feature, _pid) else Color(0.45, 0.45, 0.5)
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
 		elif feature.kind == "rachadura":
@@ -3195,7 +3211,7 @@ func _draw_hud() -> void:
 		var icon: Sprite2D = _potion_buttons[i].get_child(-1)
 		icon.texture = Seals.icon(Seals.of(potion))
 		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
-		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
+		(_potion_buttons[i].get_child(0) as Label).text = "" if Seals.is_empty(potion) else ("%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses))
 	var lines := PackedStringArray()
 	for pid: String in _world.player_ids():
 		var ally: Dictionary = _combat.player(pid)
@@ -3383,7 +3399,8 @@ func _write_objective(text: String) -> void:
 		return
 	var used := FONT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, OBJECTIVE_WIDTH, MenuKit.MEDIUM)
 	_objective.text = ""
-	_objective.size = Vector2(minf(OBJECTIVE_WIDTH, used.x + 2.0), used.y)
+	var gaps := roundi(used.y / FONT.get_height(MenuKit.MEDIUM)) - 1  # sem o espaço entre as linhas, a última sumia
+	_objective.size = Vector2(minf(OBJECTIVE_WIDTH, used.x + 2.0), used.y + gaps * _objective.get_theme_constant("line_spacing"))
 	_objective.text = text
 	_objective.self_modulate.a = 0.0 if text == "" else 1.0
 

@@ -423,7 +423,7 @@ func test_locked_chest_takes_coins() -> void:
 	var r := _send(pid, "combat.use")
 	check(r.ok and r.changes.rarity != "comum", "baú trancado: %s" % r)
 	check_eq(int(purse.coins), 5)
-	check(_cells("arma").size() == 1 and _cells("item").size() == 4, "prêmio do baú")
+	check(_cells("arma").size() == 1 and _cells("item").size() == 5, "prêmio do baú")
 	_leave()
 
 

@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.277.0 — Começar sem bebidas
+
+- Aventura nova começa com os cinco espaços vazios e sem ingredientes. As antigas não perdem nada.
+- Missão *A Primeira Latinha*: Zé Latinha, morador novo, dá uma Pitú e ensina a beber e a procurar mais.
+- Missão *A Caixa de Cachaça*: Damião, morador novo, pede a caixa esquecida no terminal, dá Jureminha e explica o que cada tipo de bebida faz.
+- Barris, caixotes e isopores com bebida surgem na vila e nas trilhas. Há também barris dentro de três casas, chance nas caixas das masmorras e uma bebida em cada baú. Pitú, Itaipava e Slova são as mais fáceis.
+- No cooperativo, cada jogador abre a própria parte.
+- Todo gole cura um pouco na hora; as bebidas de vida curam mais, e as de escudo e bloqueio repõem a barra de escudo. O ganho de Alcoolismo é o mesmo.
+- A bebida achada, comprada ou ganha vai direto para um espaço livre. Ao beber, o aviso mostra o efeito.
+- O objetivo na tela não perde mais a última linha.
+- `PROTOCOL_VERSION` 117, a mesma em todos os aparelhos: `alchemy.search` e o objeto `bebida` no mapa. O formato do save não muda.
+- Tabela e números em `docs/design/BEBIDAS.md`. Testes novos em `tests/unit/test_drinks.gd`. Falta testar no celular e em dois aparelhos.
+
 ## v0.273.0 — Expansões de Domínio livres para o teste
 
 - O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.
