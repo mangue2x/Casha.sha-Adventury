@@ -22,7 +22,7 @@ func _ready() -> void:
 	await get_tree().create_timer(2.5).timeout
 	gifts._grant(["chuva_cuscuz", "pendente"])
 	gifts.offer = {"options": [["coracao_divino", "pendente"], ["arretado", "pendente"], ["pacto_abismo", "pendente"]], "votes": {}, "left": 30.0, "looks": [11, 22, 33]}
-	await _shot("cartao", 0.6)
+	await _shot("cartao", OfferGate.SHOW)
 	get_child(-1).choose_blessing(1)
 	await _shot("aviso_1", 0.45)
 	await _shot("aviso_2", 0.35)

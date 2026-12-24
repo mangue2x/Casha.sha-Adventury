@@ -68,7 +68,7 @@ func _button(text: String, rect: Rect2, action: Callable, selected := false, par
 	b.size = rect.size
 	b.focus_mode = Control.FOCUS_NONE
 	b.add_theme_font_override("font", FONT)
-	b.add_theme_font_size_override("font_size", 16 if text.length() * 12 + 16 <= rect.size.x else 8)
+	b.add_theme_font_size_override("font_size", MenuKit.button_size(text, rect.size.x))
 	b.add_theme_color_override("font_color", GOLD if selected else Color("f4e7c9"))
 	var look := "botao_pressionado" if selected else "botao"
 	for state in ["normal", "hover"]:
@@ -109,7 +109,7 @@ func _text(text: String, rect: Rect2, parent: Control, font_size := 16, tint := 
 	var l := Label.new()
 	l.text = text
 	l.add_theme_font_override("font", FONT)
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", MenuKit.readable(text, rect.size, font_size))
 	l.add_theme_color_override("font_color", tint)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.position = rect.position

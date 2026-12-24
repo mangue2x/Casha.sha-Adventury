@@ -8,12 +8,33 @@ const GOLD := Color("ffcb54")
 const CREAM := Color("f4e7c9")
 const SOFT := Color("b8a9c9")
 const SHADE := Color(0.08, 0.05, 0.12, 0.4)  # o jogo continua visível atrás
+const SMALL := 8
+const MEDIUM := 12
+const LINE_GAP := 3
 const OPEN_TIME := 0.16
 const TAB_TIME := 0.12
 ## Desenhos de icones_menu.png, na ordem de tools/sprites/gen_menu.py.
 const ICONS := ["language", "fullscreen", "pause_on_leave", "master_volume", "music_volume", "sfx_volume", "muted",
 	"particles", "lights", "fps_limit", "screen_shake", "button_size", "button_side", "button_height", "button_opacity",
 	"compact_hud", "toast_size", "controles", "interface", "graficos", "jogo", "memorias", "lugar", "primordial"]
+
+
+## Letra pequena só onde a média não cabe. A média (12) lê bem no celular; a pequena
+## (8) sobra para linhas apertadas. Os outros tamanhos ficam como foram pedidos.
+static func readable(content: String, room: Vector2, asked: int) -> int:
+	if asked != SMALL or content == "" or room.x <= 0.0:
+		return asked
+	var used := FONT.get_multiline_string_size(content, HORIZONTAL_ALIGNMENT_LEFT, room.x, MEDIUM)
+	var lines := roundf(used.y / FONT.get_height(MEDIUM))
+	return MEDIUM if used.x <= room.x and lines * (MEDIUM + LINE_GAP) - LINE_GAP <= room.y + 1.0 else SMALL
+
+
+## A maior letra em que o texto de um botão cabe em uma linha.
+static func button_size(content: String, room: float) -> int:
+	for wanted: int in [16, MEDIUM]:
+		if content.length() * wanted * 0.75 + 16.0 <= room:
+			return wanted
+	return SMALL
 
 
 static func button(content: String, rect: Rect2, action: Callable, parent: Node, art: Texture2D = null, selected := false) -> Button:
@@ -24,7 +45,7 @@ static func button(content: String, rect: Rect2, action: Callable, parent: Node,
 	b.size = rect.size
 	b.add_theme_font_override("font", FONT)
 	var room := rect.size.x - (24.0 if art != null else 0.0)
-	b.add_theme_font_size_override("font_size", 16 if content.length() * 12 + 16 <= room else 8)
+	b.add_theme_font_size_override("font_size", button_size(content, room))
 	for state: String in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(state, GOLD if selected else CREAM)
 	for state: String in ["normal", "hover", "pressed", "disabled"]:
@@ -63,7 +84,7 @@ static func text(content: String, rect: Rect2, parent: Node, font_size := 16, ti
 	var l := Label.new()
 	l.position = rect.position
 	l.add_theme_font_override("font", FONT)
-	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_font_size_override("font_size", readable(content, rect.size, font_size))
 	l.add_theme_color_override("font_color", tint)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE

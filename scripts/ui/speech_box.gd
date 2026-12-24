@@ -8,8 +8,7 @@ static var style := SpeechStyle.new()
 const PLAQUE := preload("res://assets/ui/fala_placa.tres")
 const FLAGS := preload("res://assets/ui/fala_bandeirinhas.png")
 const CRAB := preload("res://assets/ui/fala_caranguejo.png")
-## A fonte já vem tingida de creme (f4e7c9). Este tom compensa e dá branco na tela.
-const INK := Color(255.0 / 244.0, 255.0 / 231.0, 255.0 / 201.0)
+const INK := Color.WHITE
 
 
 ## Põe um texto solto dentro da caixa.

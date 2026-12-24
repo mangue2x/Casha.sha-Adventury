@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.267.0 — Trocar os punhos, cartas sem susto e letra mais fácil de ler
+
+- Corrigido: com os punhos na mão e duas armas, o jogo recusava a arma do chão. Agora ela vai para a mão no lugar dos punhos, e a arma que estava solta na bolsa fica no chão, só para o dono. Vale também para o Lutador, a partir da segunda arma.
+- Corrigido: escolher a segunda arma na troca rápida deixava os punhos presos no outro espaço. Agora as duas armas ficam prontas para alternar. O Lutador continua com os punhos se quiser.
+- Guardar, no menu Armas e na Forja do salão, tira os punhos do espaço mesmo com uma arma só. Para voltar a eles, segure o botão Arma ou use a mesma tela.
+- Corrigido: a carta de elixir era escolhida sozinha. No teclado, Espaço esquiva e também confirmava a carta em foco; no celular, o dedo que atacava caía em cima da terceira. Agora as cartas chegam uma a uma, e só vale um aperto novo, depois de 1,2 segundo e com as mãos paradas por 0,4 segundo.
+- No controle, o botão de usar escolhe a carta em foco. Antes não havia como confirmar.
+- A letra do jogo ganhou g, j, p, q e y com a perna abaixo da linha, e a cor de cada texto sai inteira, sem escurecer.
+- Os textos pequenos passam a uma letra 50% maior onde ela cabe: cartas, perks, bolsa, ferraria, balcões, habilidades, expedições e dificuldade. O objetivo na tela ganhou um fundo escuro. As cartas ficam mais largas em celulares compridos.
+- `PROTOCOL_VERSION` 107: há um pedido novo, `combat.put_away`, então os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_offer_gate.gd`, e casos novos em `test_arsenal.gd`.
+- Limitações: algumas linhas compridas e as abas da bolsa continuam com a letra pequena. Falta conferir em celular, com controle de verdade e com dois aparelhos.
+
 ## v0.266.0 — Forja dos Reinos, etapa 1: vestir armadura
 
 - Cinco espaços de armadura por personagem: capacete, peitoral, luvas, calça e sapatos. Os 10 conjuntos do pacote estão cadastrados em `data/armors.json`, com a arte em `res://armaduras`.

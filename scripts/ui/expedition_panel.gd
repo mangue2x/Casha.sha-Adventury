@@ -44,10 +44,10 @@ func select(id: String) -> void:
 	var y := 52
 	for def: Dictionary in _here:
 		var b := _button("", Rect2(16, y, 236, 56), select.bind(def.id), def.id == selected)
-		_text(def.name, Rect2(12, 10, 212, 10), 8, CREAM, b)
+		_text(def.name, Rect2(12, 10, 212, 12), MenuKit.MEDIUM, CREAM, b)
 		_stars(int(def.stars), Vector2(12, 32), b)
 		if _quests.expeditions_done(_pid, def.id) > 0:
-			_text("Concluída", Rect2(120, 32, 104, 10), 8, GREEN, b).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			_text("Concluída", Rect2(120, 32, 104, 12), MenuKit.MEDIUM, GREEN, b).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		if def.id == selected:
 			b.grab_focus()
 		y += 64
@@ -61,18 +61,18 @@ func _draw_details(def: Dictionary) -> void:
 	box.size = Vector2(360, 248)
 	_page.add_child(box)
 	_text(def.name, Rect2(16, 16, 328, 20), 16, GOLD, box)
-	_text("Desafio", Rect2(16, 46, 100, 10), 8, CREAM, box)
+	_text("Desafio", Rect2(16, 46, 100, 12), MenuKit.MEDIUM, CREAM, box)
 	_stars(int(def.stars), Vector2(112, 44), box)
-	_text(def.text, Rect2(16, 66, 328, 30), 8, CREAM, box)
-	_text("Boss: " + str(DataRegistry.get_def("enemies", def.boss).name), Rect2(16, 104, 328, 10), 8, CREAM, box)
+	_text(def.text, Rect2(16, 64, 328, 42), MenuKit.readable(def.text, Vector2(328, 42), 8), CREAM, box)
+	_text("Boss: " + str(DataRegistry.get_def("enemies", def.boss).name), Rect2(16, 108, 328, 12), MenuKit.MEDIUM, CREAM, box)
 	var floors := int(def.floors)
-	_text("Andares: %d" % floors, Rect2(16, 126, 328, 10), 8, CREAM, box)
+	_text("Andares: %d" % floors, Rect2(16, 126, 328, 12), MenuKit.MEDIUM, CREAM, box)
 	if floors > 1:
 		for i in floors:
-			_text("%d. %s" % [i + 1, DungeonMap.FLOOR_NAMES[i]], Rect2(28, 142 + i * 14, 316, 10), 8, CREAM, box)
+			_text("%d. %s" % [i + 1, DungeonMap.FLOOR_NAMES[i]], Rect2(28, 142 + i * 14, 316, 12), MenuKit.MEDIUM, CREAM, box)
 	var times: int = _quests.expeditions_done(_pid, def.id)
 	var record := "Ainda não concluída" if times == 0 else ("Concluída 1 vez" if times == 1 else "Concluída %d vezes" % times)
-	_text(record, Rect2(16, 204, 328, 10), 8, GREEN if times > 0 else CREAM, box)
+	_text(record, Rect2(16, 204, 328, 12), MenuKit.MEDIUM, GREEN if times > 0 else CREAM, box)
 	_button("Escolher dificuldade", Rect2(264, 308, 360, 40), func() -> void: chosen.emit(selected))
 
 

@@ -26,6 +26,8 @@ const BADGE_READER := preload("res://assets/dominios/clt/leitor_cracha.png")
 const BADGE_DONE := preload("res://assets/dominios/clt/leitor_cracha_aceito.png")
 const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
 	"too_many_effects": "Só dois selos por vez."}
+const OBJECTIVE_WIDTH := 250.0
+const CARD_WIDEST := 248.0
 const CARD := Vector2(200, 270)  # cartão de uma perk; três cabem em 640x360
 const FISH_ERRORS := {"no_rod": "Falta uma vara. O Pescador, no píer, sabe disso.", "busy": "Já tem gente pescando aqui."}
 const WATER_SOUND := preload("res://assets/audio/cachoeira.wav")
@@ -37,8 +39,8 @@ const FACING_PULL := 8.0   # quanto quem está à frente ganha de quem está ao 
 const KEEP_PULL := 5.0     # o alvo já escolhido não troca por uma diferença pequena
 const CALM_TIME := 0.35    # espera até o botão Atacar virar Usar
 const ENEMY_NEAR := 96.0   # inimigo a esta distância mantém o botão em Atacar
-const PICK_ERRORS := {"level_too_low": "Você ainda não tem nível para essa arma.", "in_forge": "A arma da sua mão está na forja.",
-	"fists_in_hand": "Ponha na mão a arma que quer trocar.", "sword_out": "Com a Espada do Inferno na mão não dá para trocar."}
+const PICK_ERRORS := {"level_too_low": "Você ainda não tem nível para essa arma.", "in_forge": "A arma que daria lugar a esta está na forja.",
+	"sword_out": "Com a Espada do Inferno na mão não dá para trocar."}
 const SHOP_ERRORS := {"not_enough_items": "Faltam itens.", "full": "Sua bolsa não cabe mais disso.",
 	"too_far": "Chegue mais perto do balcão.", "not_bought_here": "Isso não se vende aqui."}
 const TRIP_ERRORS := {"host_only": "Quem escolhe o destino é o anfitrião.", "too_far": "Chegue mais perto do ônibus.",
@@ -830,7 +832,7 @@ func _swap_or_choose(delta: float) -> void:
 
 func open_weapon_swap() -> void:
 	if WeaponSwap.choices(_pid).size() < 2:
-		toast(WeaponSwap.ONLY_FISTS)
+		toast(WeaponSwap.excuse(_pid))
 		return
 	var panel := WeaponSwap.new()
 	panel.said.connect(toast)
@@ -1657,6 +1659,8 @@ func _show_offer(offer: Dictionary) -> void:
 	(offer_panel as ColorRect).color = Color(0.08, 0.05, 0.12, 0.88)
 	_hud.add_child(offer_panel)
 	offer_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var gate := OfferGate.new()
+	offer_panel.add_child(gate)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	offer_panel.add_child(column)
@@ -1668,9 +1672,7 @@ func _show_offer(offer: Dictionary) -> void:
 	_offer_votes.clear()
 	var looks := ElixirArt.seeds(offer.get("looks", range(offer.options.size())))
 	for i: int in offer.options.size():
-		var b := _perk_card(offer.options[i], looks[i], row, choose_blessing.bind(i))
-		if i == 0:
-			b.grab_focus()
+		gate.cards.append(_perk_card(offer.options[i], looks[i], row, choose_blessing.bind(i)))
 	_offer_note = _label("", column)
 	_offer_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if offer.has("swap"):
@@ -1688,7 +1690,8 @@ func _show_offer(offer: Dictionary) -> void:
 func _perk_card(pick: Array, look: int, row: Node, action: Callable) -> Button:
 	var info := Blessings.info(pick)
 	var b := _menu_button("", row, action)
-	b.custom_minimum_size = CARD
+	# Em telas largas, as cartas usam a sobra dos lados.
+	b.custom_minimum_size = Vector2(clampf((get_viewport_rect().size.x - 40.0) / 3.0, CARD.x, CARD_WIDEST), CARD.y)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_theme_constant_override("separation", 5)
@@ -1699,23 +1702,44 @@ func _perk_card(pick: Array, look: int, row: Node, action: Callable) -> Button:
 	box.add_child(art)
 	var tint: Color = PerksPage.COLORS[info.rarity]
 	PerksPage.text(info.name, box, 16, tint)
-	PerksPage.text(PerksPage.RARITIES[info.rarity], box, 8, tint)
-	if info.text != "":
-		PerksPage.text(info.text, box)
-	PerksPage.text(info.gain, box, 8, PerksPage.GAIN)
+	var rarity := PerksPage.text(PerksPage.RARITIES[info.rarity], box, MenuKit.MEDIUM, tint)
+	var taste: Label = PerksPage.text(info.text, box) if info.text != "" else null
+	PerksPage.text(info.gain, box, MenuKit.MEDIUM, PerksPage.GAIN)
 	if info.loss != "":
-		PerksPage.text("Penalidade: " + info.loss, box, 8, PerksPage.LOSS)
+		PerksPage.text("Penalidade: " + info.loss, box, MenuKit.MEDIUM, PerksPage.LOSS)
 	var change := Blessings.preview(pick, _combat.player(_pid))
 	if change != "":
 		PerksPage.text(change, box)
 	var pair := PerksPage.pair_text(pick[0], _combat.blessings.picks, _pid)
 	if pair != "":
-		PerksPage.text(pair, box, 8, Color("ffcb54"))
-	_offer_votes.append(PerksPage.text("", box, 8, Color("ffcb54")))
-	for child in box.get_children():
-		if child is Label:
-			(child as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		PerksPage.text(pair, box, MenuKit.MEDIUM, Color("ffcb54"))
+	_offer_votes.append(PerksPage.text("", box, MenuKit.MEDIUM, Color("ffcb54")))
+	var labels := box.get_children().filter(func(child: Node) -> bool: return child is Label)
+	for l: Label in labels:
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# As mais faladoras não cabem com a letra média: nelas encolhem primeiro a raridade e
+	# a frase de efeito, e só depois o que a carta faz.
+	var small := [rarity, taste].filter(func(l: Label) -> bool: return l != null)
+	for shrink: Array in [small, labels.slice(1)]:
+		if _card_height(box, b.custom_minimum_size.x - 24.0) <= CARD.y - 24.0:
+			break
+		for l: Label in shrink:
+			l.add_theme_font_size_override("font_size", MenuKit.SMALL)
 	return b
+
+
+## Altura que o conteúdo da carta pede com esta largura.
+func _card_height(box: VBoxContainer, width: float) -> float:
+	var tall := -5.0
+	for child: Control in box.get_children():
+		tall += 5.0
+		if child is not Label:
+			tall += child.get_combined_minimum_size().y
+			continue
+		var l := child as Label
+		var font_size := l.get_theme_font_size("font_size")
+		tall += PerksPage.FONT.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size).y
+	return tall
 
 
 func swap_offer(price: int) -> void:
@@ -2828,10 +2852,14 @@ func _build_hud() -> void:
 	_effects.position = corner + Vector2(0, 122)
 	_objective = _label("", _hud)
 	_objective.position = corner + Vector2(0, 100)
-	_objective.size = Vector2(250, 20)
 	_objective.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_objective.add_theme_font_size_override("font_size", 8)
+	_objective.add_theme_font_size_override("font_size", MenuKit.MEDIUM)
 	_objective.add_theme_color_override("font_color", Color("ffcb54"))
+	var shade := StyleBoxFlat.new()  # o objetivo passa por cima de grama clara
+	shade.bg_color = Color("191326b0")
+	shade.set_expand_margin_all(3)
+	_objective.add_theme_stylebox_override("normal", shade)
+	_objective.self_modulate.a = 0.0
 	_effects.add_theme_font_size_override("font_size", 8)
 	minimap = MINIMAP.instantiate()
 	minimap.opened.connect(open_map)
@@ -2988,14 +3016,14 @@ func _draw_hud() -> void:
 	_goal_bar.refresh(_combat.goals.view)
 	_training_hud.refresh(_combat.training, _pid, _is_busy())
 	# No treino os números ocupam o lugar do objetivo, e os efeitos descem.
-	_effects.position.y = _objective.position.y + (TrainingHud.HEIGHT + 4.0 if _training_hud.visible else 22.0)
+	_effects.position.y = _objective.position.y + (TrainingHud.HEIGHT + 4.0 if _training_hud.visible else maxf(22.0, _objective.size.y + 6.0))
 	_draw_wave_hud()
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
 	if _combat.training.on():
 		place = floor_map.definition().name
-	_objective.text = "" if _combat.training.on() else _quests.objective(_pid)
+	_write_objective("" if _combat.training.on() else _quests.objective(_pid))
 	_watch_rumors()
 	var mode: String = _world.difficulty.current.title
 	_info.text = "%s  Nv %d%s\n%s" % [sheet.identity.name, level, "" if mode == "" else "  " + mode, place]
@@ -3209,6 +3237,17 @@ func _apply_settings() -> void:
 		c.visible = not Settings.value("compact_hud")
 	get_tree().call_group(PARTICLES, "set_visible", Settings.value("particles"))
 	get_tree().call_group(Glow.GROUP, "set_visible", Settings.value("lights"))
+
+
+## O fundo escuro do objetivo acompanha o texto e some com ele.
+func _write_objective(text: String) -> void:
+	if text == _objective.text:
+		return
+	var used := FONT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, OBJECTIVE_WIDTH, MenuKit.MEDIUM)
+	_objective.text = ""
+	_objective.size = Vector2(minf(OBJECTIVE_WIDTH, used.x + 2.0), used.y)
+	_objective.text = text
+	_objective.self_modulate.a = 0.0 if text == "" else 1.0
 
 
 func _label(text: String, parent: Node) -> Label:

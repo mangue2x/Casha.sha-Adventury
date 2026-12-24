@@ -70,6 +70,7 @@ func refresh() -> void:
 		Rect2(48, 260, 568, 48), _page, 8)
 	var forge := ModuleRegistry.get_module("forge")
 	var weapons := PackedStringArray()
-	for id: String in combat.loadout(_pid).weapons:
+	var slots: Array = combat.loadout(_pid).weapons
+	for id: String in slots if slots[0] != slots[1] else slots.slice(0, 1):
 		weapons.append(forge.stats(forge.find(_pid, id)).name)
 	_text("Armas: %s" % " e ".join(weapons), Rect2(24, 326, 592, 12), _page, 8, GOLD)

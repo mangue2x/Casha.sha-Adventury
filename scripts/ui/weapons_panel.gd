@@ -55,6 +55,9 @@ func refresh() -> void:
 	for slot in 2:
 		var here: bool = loadout.weapons[slot] == chosen
 		var text := "Na mão" if here and int(loadout.active) == slot else "Em uso" if here else "Usar na %d" % (slot + 1)
+		if here and look.id == "punhos" and loadout.weapons[1 - slot] != chosen:
+			_button("Guardar", Rect2(16 + slot * 176, 306, 168, 40), put_away)
+			continue
 		_button(text, Rect2(16 + slot * 176, 306, 168, 40), equip.bind(slot)).disabled = here or locked
 	_text(message, Rect2(376, 314, 248, 24), _page, 8, GOLD)
 
@@ -119,7 +122,16 @@ func select(instance_id: String) -> void:
 
 
 func equip(slot: int) -> void:
-	GameSession.request("combat.equip", {"weapon": chosen, "slot": slot}, func(r: Dictionary) -> void:
+	_ask("combat.equip", {"weapon": chosen, "slot": slot})
+
+
+## Tira os punhos do espaço deles.
+func put_away() -> void:
+	_ask("combat.put_away", {})
+
+
+func _ask(type: String, payload: Dictionary) -> void:
+	GameSession.request(type, payload, func(r: Dictionary) -> void:
 		if r.ok:
 			_checkpoint()
 		if is_queued_for_deletion():

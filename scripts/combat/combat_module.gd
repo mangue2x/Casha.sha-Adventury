@@ -88,6 +88,7 @@ func setup() -> void:
 	rng.randomize()
 	GameSession.register_handler("combat.swap", _on_swap)
 	GameSession.register_handler("combat.equip", _on_equip)
+	GameSession.register_handler("combat.put_away", _on_put_away)
 	GameSession.register_handler("combat.target", _on_target)
 	GameSession.register_handler("combat.recover", _on_recover)
 	GameSession.register_handler("combat.use", _on_use)
@@ -1820,6 +1821,22 @@ func _on_equip(intent: Dictionary) -> Dictionary:
 	if l.weapons[1 - slot] == weapon_id and owned.def_id != "punhos":
 		l.weapons[1 - slot] = l.weapons[slot]
 	l.weapons[slot] = weapon_id
+	return Intent.ok({"player_id": intent.player_id, "equipment": l.duplicate(true)})
+
+
+## Guarda os punhos: os dois espaços ficam com a mesma arma, e o botão Arma não cai
+## mais neles. Uma arma nova ou os próprios punhos ocupam o espaço de volta.
+func _on_put_away(intent: Dictionary) -> Dictionary:
+	if player(intent.player_id).get("down", false):
+		return Intent.fail("down")
+	if not _character().has_character(intent.player_id):
+		return Intent.fail("no_character")
+	var l := loadout(intent.player_id)
+	var fists_id: String = _forge().find(intent.player_id, "punhos").instance_id
+	var slot: int = l.weapons.find(fists_id)
+	if slot < 0 or l.weapons[1 - slot] == fists_id:
+		return Intent.fail("nothing_else")
+	l.weapons[slot] = l.weapons[1 - slot]
 	return Intent.ok({"player_id": intent.player_id, "equipment": l.duplicate(true)})
 
 
