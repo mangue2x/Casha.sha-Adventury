@@ -112,6 +112,11 @@ func _refresh_watch() -> void:
 		"O altar deste andar pode trazer você." if free else "O altar deste andar já foi usado."]
 
 
+## Só assistindo: os sinais ocupam o pé da tela.
+func watching() -> bool:
+	return visible and _signals.visible
+
+
 ## Altura ocupada no alto da tela, para os avisos descerem.
 func depth() -> float:
 	return (CARD.y if _card.visible else WATCH.y) + 6.0 if visible else 0.0

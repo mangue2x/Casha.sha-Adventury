@@ -202,7 +202,7 @@ func test_scene_draws_and_talks() -> void:
 		for label: Label in scene.dialogue.find_children("*", "Label", true, false):
 			check_eq(label.get_theme_color("font_color"), SpeechBox.INK, "letra da conversa")
 		for label: Label in [scene._toast, scene._hint]:
-			check(_speech_box(label.get_theme_stylebox("normal")), "aviso solto, sem a caixa de fala")
+			check_eq(label.get_theme_stylebox("normal"), SpeechBox.note, "aviso sem a faixa")
 		scene.choose(0)
 		scene.choose(1)
 		check(scene.dialogue == null, "conversa não fechou")

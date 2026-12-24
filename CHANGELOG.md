@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## Próxima versão — Avisos pequenos, embaixo
+
+- Os avisos durante o jogo saem do meio da tela e ficam no canto de baixo, numa faixa escura e fina, com letra média. No celular, ao lado do analógico. Não encostam nos botões nem na fala do chefe. Com uma conversa ou outra tela aberta, vão para o alto.
+- Arma no chão: cartão de duas linhas com o nome na cor da raridade, o dano com seta de melhor ou pior que a da mão e o desenho da que fica no chão.
+- "Se sair daqui, ela se perde" aparece só na primeira arma largada de cada visita ao mapa. Outros avisos ficaram mais curtos.
+- O objetivo e o Alcoolismo, à esquerda, não ficam mais tampados pelos avisos.
+- "Tamanho dos alertas" continua com três tamanhos, todos menores que antes. As conversas seguem na caixa de cordel.
+- Testes: `test_notes_stay_out_of_the_way` e `test_weapon_card_is_short`, em `test_menu.gd`. Fotos: `tests/captura_avisos.tscn`.
+- Limitações: falta conferir em celular de verdade.
+
 ## v0.269.0 — Desbloqueio de personagens e poderes
 
 - Aventura nova começa só com o Personalizável, no combate básico. Os outros personagens aparecem bloqueados até a quarta missão pessoal.
