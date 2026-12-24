@@ -298,3 +298,46 @@ func test_the_font_can_write_everything() -> void:
 		if c not in "{}_" and not PagePanel.FONT.has_char(c.unicode_at(0)):
 			missing[c] = true
 	check_eq(missing.keys(), [])
+
+
+## 05: as folhas ficam em duas vilas, a sanfona precisa estar inteira, e a música
+## só entra na máquina de quem terminou.
+func test_the_song_she_liked() -> void:
+	var pid := _hero(true)
+	var quests := _mod("quests")
+	_meet(pid, "betinho")
+	_talk(pid, "betinho", ["junto essas folhas"])
+	check_eq(_spot(pid, "folha_feira").get("error", ""), "too_far", "achou a folha de outra vila")
+	check(_spot(pid, "folha_companheiros").ok and _spot(pid, "folha_rua").ok, "folhas da vila")
+	check_eq(quests.current_step(pid, "musica_dela").id, "partitura_mata")
+	_go_to("igarasselva", "vila")
+	check(_spot(pid, "folha_feira").ok, "folha da feira")
+	_go_to("igarasselva", "arredores")
+	check(_spot(pid, "folha_trilha").ok, "folha da trilha")
+	check_eq(quests.current_step(pid, "musica_dela").id, "partitura_sanfona")
+	_go_to("ardor", "vila")
+	if DataRegistry.has_def("quests", "fole_perdido"):
+		check(not str(_talk(pid, "mestre_sanfona").changes.text).contains("Betinho"), "tocou sem o fole")
+	quests._quests_of(pid)["fole_perdido"] = {"step": 0, "done": true}
+	_talk(pid, "mestre_sanfona", ["quatro folhas", "letra de Nair", "Escutar"])
+	check_eq(quests.current_step(pid, "musica_dela").id, "partitura_volta")
+	var had := _coins(pid)
+	_talk(pid, "betinho", ["bilhete", "gostava da música"])
+	check(quests.is_done(pid, "musica_dela"), "não terminou")
+	check_eq(_coins(pid), had + 120, "moedas")
+	check(str(_talk(pid, "betinho").changes.text).contains("acenou"), "Betinho não lembrou")
+	_finish()
+
+
+## O progresso é de cada um: o amigo que não fez a missão não ganha a música.
+func test_the_song_is_personal() -> void:
+	var me := _hero(true)
+	var friend := _hero(true)
+	var before := GameSession.local_player_id
+	_mod("quests")._quests_of(me)["musica_dela"] = {"step": 3, "done": true}
+	GameSession.local_player_id = friend
+	check("musica_dela" not in BarMusic.songs(), "tocou para quem não fez a missão")
+	GameSession.local_player_id = me
+	check("musica_dela" in BarMusic.songs(), "não liberou a música")
+	GameSession.local_player_id = before
+	_finish()

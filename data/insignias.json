@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "category": "insignias",
+  "owner_agent": 6,
+  "note": "Insígnias do perfil, na ordem da tela e das linhas de assets/ui/insignias.png. Cada uma segue um número de feats.json; goals são as metas de bronze, prata e ouro, na unidade em que o número é guardado (tempo em segundos, corações em meios). Nenhuma muda atributos.",
+  "entries": [
+    {"id": "veterano", "name": "Veterano", "feat": "trips_done", "goals": [5, 25, 100]},
+    {"id": "dedicacao", "name": "Dedicação", "feat": "play_s", "goals": [18000, 90000, 360000]},
+    {"id": "cacador", "name": "Caçador", "feat": "foes", "goals": [100, 1000, 5000]},
+    {"id": "caca_chefes", "name": "Caça-chefes", "feat": "bosses", "goals": [5, 30, 100]},
+    {"id": "excelencia", "name": "Excelência", "feat": "s_ranks", "goals": [1, 10, 30]},
+    {"id": "golpe_pesado", "name": "Golpe pesado", "feat": "max_hit", "goals": [10, 25, 50]},
+    {"id": "ritmo", "name": "Ritmo", "feat": "max_combo", "goals": [20, 50, 100]},
+    {"id": "reflexo", "name": "Reflexo", "feat": "perfects", "goals": [25, 150, 500]},
+    {"id": "muralha", "name": "Muralha", "feat": "blocked", "goals": [100, 500, 2000]},
+    {"id": "cuidado", "name": "Cuidado", "feat": "healed", "goals": [100, 500, 2000]},
+    {"id": "mao_amiga", "name": "Mão amiga", "feat": "revived", "goals": [3, 20, 60]},
+    {"id": "parceria", "name": "Parceria", "feat": "coop_wins", "goals": [3, 15, 50]},
+    {"id": "forja", "name": "Mestre da forja", "feat": "crafted", "goals": [3, 15, 40]},
+    {"id": "fortuna", "name": "Fortuna", "feat": "coins", "goals": [1000, 10000, 50000]}
+  ]
+}

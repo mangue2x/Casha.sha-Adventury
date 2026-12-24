@@ -2,43 +2,51 @@
   "schema_version": 1,
   "category": "family_rarities",
   "owner_agent": 3,
-  "note": "GDD §15. chance_bp em pontos-base (10000 = 100%). Sorteio: raridade primeiro, depois família com chance igual dentro dela.",
+  "note": "GDD §15. chance_bp em pontos-base (10000 = 100%). Sorteio: raridade primeiro, depois a família pelo chance_bp dela. color e color2: cores da raridade no ritual e na ficha.",
   "entries": [
     {
       "id": "lendaria",
       "name": "Lendária",
-      "chance_bp": 100,
+      "chance_bp": 700,
       "resistance_pct": 12,
       "learning_pct": 15,
       "affinity_pct": 10,
-      "origin_difficulty": "facilitada"
+      "origin_difficulty": "facilitada",
+      "color": "#FFD54A",
+      "color2": "#FF8C24"
     },
     {
       "id": "epica",
       "name": "Épica",
-      "chance_bp": 900,
+      "chance_bp": 1800,
       "resistance_pct": 8,
       "learning_pct": 10,
       "affinity_pct": 6,
-      "origin_difficulty": "moderada"
+      "origin_difficulty": "moderada",
+      "color": "#B35CFF",
+      "color2": "#F08CFF"
     },
     {
       "id": "rara",
       "name": "Rara",
-      "chance_bp": 2000,
+      "chance_bp": 3000,
       "resistance_pct": 4,
       "learning_pct": 5,
       "affinity_pct": 3,
-      "origin_difficulty": "normal"
+      "origin_difficulty": "normal",
+      "color": "#459CFF",
+      "color2": "#73E4FF"
     },
     {
       "id": "comum",
       "name": "Comum",
-      "chance_bp": 7000,
+      "chance_bp": 4500,
       "resistance_pct": 0,
       "learning_pct": 0,
       "affinity_pct": 0,
-      "origin_difficulty": "desafiadora"
+      "origin_difficulty": "desafiadora",
+      "color": "#E8E8E8",
+      "color2": "#9399A5"
     }
   ]
 }

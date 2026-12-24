@@ -23,9 +23,9 @@ const EXITS := {
 	"salao": [TO_TITLE],
 }
 const LABELS := {
-	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "inventario": "Inventário", "armas": "Armas",
+	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "perfil": "Perfil", "inventario": "Inventário", "armas": "Armas",
 	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
-	"configuracoes": "Configurações", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
+	"configuracoes": "Configurações", "preso": "Estou preso", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
 	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
 }
 ## Telas de outras entregas: a opção aparece quando o arquivo existir.
@@ -49,7 +49,7 @@ static func facts(place: String, trip := {}) -> Dictionary:
 
 
 static func pages(facts: Dictionary) -> Array[String]:
-	var out: Array[String] = ["continuar", "salvar", "ficha", "inventario", "armas"]
+	var out: Array[String] = ["continuar", "salvar", "ficha", "perfil", "inventario", "armas"]
 	if ResourceLoader.exists(SKILLS):
 		out.append("habilidades")
 	out.append("missoes")
@@ -57,6 +57,7 @@ static func pages(facts: Dictionary) -> Array[String]:
 		out.append("perks")
 	if facts.place != "salao":
 		out.append("mapa")
+		out.append("preso")
 	out.append("configuracoes")
 	return out
 
@@ -86,12 +87,16 @@ static func icon(id: String) -> Texture2D:
 			return MenuKit.icon("alquimia")
 		"ficha":
 			return load("res://assets/ui/retrato_24.png")
+		"perfil":
+			return MenuKit.icon("memorias")
 		LEAVE_DUNGEON:
 			return MenuKit.stat_icon(1)
 		LEAVE_WORLD:
 			return MenuKit.portal()
 		TO_TITLE:
 			return load("res://assets/ui/seta_esquerda.png")
+		"preso":
+			return load("res://assets/ui/icone_tap_walk.png")
 		QUIT:
 			return MenuKit.icon("jogo")
 	return MenuKit.icon(id)
@@ -104,6 +109,8 @@ static func question(kind: String, facts: Dictionary) -> Dictionary:
 	var title: String = LABELS[kind] + "?"
 	if ends_session:
 		title = "Encerrar sessão cooperativa?"
+	elif kind == LEAVE_DUNGEON and facts.trip.get("training", false):
+		title = "Encerrar o treino?"
 	elif kind == LEAVE_DUNGEON and not facts.trip.done:
 		title = "Abandonar a masmorra?"
 	return {"icon": icon(kind), "title": title, "text": "\n".join(_lines(kind, facts, host))}
@@ -113,6 +120,13 @@ static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringA
 	var out := PackedStringArray()
 	var guest: bool = facts.role == "convidado"
 	var trip: Dictionary = facts.trip
+	if trip.get("training", false):
+		out.append("O treino termina, e o personagem volta como estava antes dele.")
+		if kind == LEAVE_DUNGEON:
+			if facts.friend != "":
+				out.append("O grupo sai junto: %s também volta para a vila." % facts.friend)
+			return out
+		trip = {}
 	if not trip.is_empty():
 		out.append("%s, andar %d de %d" % [trip.name, trip.floor, trip.floors])
 		out.append("Tempo: %s     Salas concluídas: %d" % [MenuKit.clock(trip.time), trip.rooms])

@@ -32,9 +32,22 @@ func leave() -> void:
 
 func test_master_requires_power_and_level() -> void:
 	enter("crianca")
-	character.sheet(pid).progression.level = 20
+	character.sheet(pid).progression.level = 40
 	check(not quests.is_open(pid, DataRegistry.get_def("quests", QUEST)), "linhagem errada")
 	check(not quests.has_domain(pid), "sem poder")
+	leave()
+
+
+func test_who_started_before_the_change_keeps_it() -> void:
+	enter()
+	var sheet: Dictionary = character.sheet(pid)
+	sheet.progression.level = 12
+	var def := DataRegistry.get_def("quests", QUEST)
+	check(not quests.is_open(pid, def), "prova nova só no 30")
+	sheet.journal.get_or_add("quests", {})[QUEST] = {"step": 0, "done": false}
+	check(quests.is_open(pid, def), "prova aceita continua")
+	sheet.journal.quests[QUEST].done = true
+	check(quests.has_domain(pid), "quem já aprendeu continua sabendo")
 	leave()
 
 
@@ -42,14 +55,14 @@ func test_from_square_to_combat() -> void:
 	enter()
 	check(CharacterComposer.npc_sheet(MASTER).get_size() == Vector2(96, 64), "folha")
 	var sheet: Dictionary = character.sheet(pid)
-	sheet.progression.level = 9
+	sheet.progression.level = 29
 	var def := DataRegistry.get_def("quests", QUEST)
-	check(not quests.is_open(pid, def), "nível 9")
+	check(not quests.is_open(pid, def), "nível 29")
 	check(send("quests.talk", {"npc": MASTER}).ok, "conversa bloqueada")
 	send("quests.choose", {"option": 0})
 	check(quests.current_step(pid, QUEST).is_empty(), "aceitou cedo")
-	sheet.progression.level = 10
-	check(quests.is_open(pid, def), "nível 10")
+	sheet.progression.level = 30
+	check(quests.is_open(pid, def), "nível 30")
 	check(send("quests.talk", {"npc": MASTER}).ok, "conversa na praça")
 	check(send("quests.choose", {"option":0}).ok, "aceite")
 	send("quests.choose", {"option":0})

@@ -210,12 +210,13 @@
       "group": "movimento",
       "rarity": "pendente",
       "text": "Passou por dentro e nem pediu licença.",
-      "gain": "A esquiva atravessa inimigos sem sofrer dano.",
+      "gain": "Depois de cada esquiva, mais 0,4 s sem levar dano.",
       "loss": "",
       "mods": {},
-      "params": {},
-      "needs": {},
-      "waits": "A esquiva do jogo já atravessa inimigos sem sofrer dano para todos."
+      "params": {
+        "seconds": 0.4
+      },
+      "needs": {}
     },
     {
       "id": "sem_freio",
@@ -813,11 +814,11 @@
       "group": "cooperacao",
       "rarity": "pendente",
       "text": "Levanta, foi nada.",
-      "gain": "Levantar um aliado leva 1,5 s.",
+      "gain": "Levantar um aliado leva um quarto a menos: 6 s, ou 3 s para quem cura.",
       "loss": "",
       "mods": {},
       "params": {
-        "seconds": 1.5
+        "pct": 25
       },
       "needs": {
         "coop": true

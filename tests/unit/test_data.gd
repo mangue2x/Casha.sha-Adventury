@@ -8,8 +8,8 @@ func test_families_match_gdd() -> void:
 	for f in DataRegistry.list_defs("families"):
 		per_rarity[f.rarity] = per_rarity.get(f.rarity, 0) + 1
 	check_eq(per_rarity, {"lendaria": 2, "epica": 3, "rara": 5, "comum": 10})
-	check_eq(int(DataRegistry.get_def("families", "julius").chance_bp), 50, "Julius 0,5%")
-	check_eq(int(DataRegistry.get_def("families", "liras").chance_bp), 300, "Liras 3%")
+	check_eq(int(DataRegistry.get_def("families", "julius").chance_bp), 350, "Julius 3,5%")
+	check_eq(int(DataRegistry.get_def("families", "liras").chance_bp), 600, "Liras 6%")
 
 
 func test_family_rarity_bonuses() -> void:

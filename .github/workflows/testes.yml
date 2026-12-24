@@ -45,7 +45,8 @@ jobs:
           RESUMO="$(grep -E 'RESULTADO|SMOKE|TUDO OK' saida.txt)"
           echo "::notice title=Resultado::${RESUMO//$'\n'/%0A}"
           if [ "$code" != 0 ]; then
-            ERROS="$(grep -E -A3 'SCRIPT ERROR|^ERROR|^FAIL|SMOKE FAIL|^  test_' saida.txt | head -70)"
+            # O motivo primeiro: os erros provocados de propósito enchem o limite do aviso.
+            ERROS="$(grep -E '^FAIL|SMOKE FAIL|^  test_|FALHA|FALHOU' saida.txt | head -30; echo '--'; grep -E -A3 'SCRIPT ERROR|^ERROR' saida.txt | tail -40)"
             ERROS="${ERROS//'%'/%25}"
             echo "::error title=Falhas::${ERROS//$'\n'/%0A}"
           fi

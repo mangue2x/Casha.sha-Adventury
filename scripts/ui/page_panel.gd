@@ -61,7 +61,7 @@ func _checkpoint() -> void:
 # --- Peças
 
 
-func _button(text: String, rect: Rect2, action: Callable, selected := false) -> Button:
+func _button(text: String, rect: Rect2, action: Callable, selected := false, parent: Control = _page) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.position = rect.position
@@ -85,8 +85,13 @@ func _button(text: String, rect: Rect2, action: Callable, selected := false) -> 
 		b.add_child(frame)
 	if action.is_valid():
 		b.pressed.connect(action)
-	_page.add_child(b)
+	parent.add_child(b)
 	return b
+
+
+## Saldo do jogador. Sem `tail`, o ganho ou gasto só muda a cor do número.
+func _purse(at: Vector2, tail := true) -> void:
+	_page.add_child(CoinPurse.create(at, tail))
 
 
 func _icon(texture: Texture2D, rect: Rect2, parent: Control = _page) -> TextureRect:

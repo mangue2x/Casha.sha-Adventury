@@ -127,6 +127,39 @@ func test_menu_pauses_solo_and_blocks_commands() -> void:
 	_end(scene)
 
 
+## Avisos seguidos não se apagam: até três na caixa, e o ganho repetido soma.
+func test_notes_pile_up() -> void:
+	var scene := _scene()
+	scene._toast_left = 0.0
+	for text: String in ["um", "+1 Mel", "+1 Mel", "três"]:
+		scene.toast(text)
+	check_eq(scene._toast.text, "um\n+1 Mel x2\ntrês")
+	scene.toast("quatro", 5.0)
+	check_eq(scene._toast.text, "+1 Mel x2\ntrês\nquatro")
+	scene._age_notes(3.0)
+	check_eq(scene._toast.text, "quatro")
+	scene._age_notes(3.0)
+	check(scene._toast_left <= 0.0, "aviso não some")
+	_end(scene)
+
+
+## Voltar fecha a conversa pela saída dela, sem abrir o menu por cima.
+func test_back_leaves_the_conversation() -> void:
+	var scene := _scene()
+	var left := [0]
+	scene._open_panel("Placa", "Texto", [["Outra", func() -> void: left[0] += 10], ["Sair", func() -> void:
+		left[0] += 1
+		scene._close_dialogue()]])
+	scene._go_back(true)
+	check(left[0] == 1 and scene.dialogue == null and scene.menu == null, "Voltar na conversa: %s" % [left])
+	_mod("world").actor(GameSession.local_player_id).position = VillageMap.center_of(VillageMap.NPC_CELLS.dona_zefinha + Vector2i.DOWN)
+	scene.interact()
+	check(scene.dialogue != null, "conversa não abriu")
+	scene._go_back(true)
+	check(scene.dialogue == null and scene.menu == null, "Voltar não fechou a conversa da rua")
+	_end(scene)
+
+
 ## A cena avisa de cada arma nova e, na primeira, que ela já está em uso.
 func test_the_scene_announces_new_weapons() -> void:
 	var scene := _scene()
@@ -153,7 +186,7 @@ func test_menu_pages_return_to_the_menu() -> void:
 	scene.open_menu()
 	var menu: GameMenu = scene.menu
 	for id: String in ExitRules.pages(_facts("vila")):
-		if id in ["continuar", "salvar"]:
+		if id in ["continuar", "salvar", "preso"]:  # agem na hora, sem abrir tela
 			continue
 		menu.open(id)
 		var page := menu.page
@@ -170,6 +203,13 @@ func test_menu_pages_return_to_the_menu() -> void:
 
 
 func test_buttons_never_overlap() -> void:
+	for left: bool in [false, true]:
+		Settings.put("left_handed", left)
+		_check_buttons(left)
+	Settings.put("left_handed", false)
+
+
+func _check_buttons(left: bool) -> void:
 	var scene := _scene()
 	var keys := ["button_size", "button_side", "button_height", "minimap", "drinks"]
 	var before := keys.map(func(key: String) -> Variant: return Settings.value(key))
@@ -194,10 +234,18 @@ func test_buttons_never_overlap() -> void:
 					used.append(area)
 					check(view.encloses(area), "%s fora da tela" % b.action)
 				for pad: Array in scene._pads:
-					check(pad[0].position.x >= view.size.x * 0.5, "%s em cima do analógico" % pad[0].action)
+					var edge: float = pad[0].position.x + (pad[0].texture_normal.get_width() * pad[0].scale.x if left else 0.0)
+					check(edge <= view.size.x * 0.5 if left else edge >= view.size.x * 0.5, "%s em cima do analógico" % pad[0].action)
 	for i in keys.size():
 		Settings.put(keys[i], before[i])
 	_end(scene)
+
+
+## A ficha sem os feitos: o histórico guarda também a expedição largada.
+func _without_chronicle(pid: String) -> String:
+	var sheet: Dictionary = _mod("character").sheet(pid).duplicate(true)
+	sheet.erase("chronicle")
+	return JSON.stringify(sheet)
 
 
 func test_abandon_keeps_items_and_shows_the_summary() -> void:
@@ -212,7 +260,7 @@ func test_abandon_keeps_items_and_shows_the_summary() -> void:
 	for i in 5:
 		_world().tick(0.1)
 	check(_world().trip().time > 0.4, "o tempo não corre")
-	var before := JSON.stringify(_mod("character").sheet(pid))
+	var before := _without_chronicle(pid)
 	check_eq(GameSession.submit_intent("world.abandon", {"seed": 1}).get("error"), "old_area", "aceitou pedido atrasado")
 	check(_world().map is DungeonMap, "saiu com pedido inválido")
 	scene.open_menu()
@@ -225,7 +273,8 @@ func test_abandon_keeps_items_and_shows_the_summary() -> void:
 	check(_mod("combat").blessings.picks.is_empty(), "as perks não acabaram")
 	scene._process(0.016)
 	check(scene._drawn_map is DungeonMap, "não esperou o jogador")
-	check_eq(JSON.stringify(_mod("character").sheet(pid)), before, "mudou a ficha")
+	check_eq(_without_chronicle(pid), before, "mudou a ficha")
+	check_eq(_mod("combat").chronicle.of(pid).trips[0].done, false, "a desistência não ficou no histórico")
 	scene.results_panel.close()
 	scene._process(0.016)
 	check(scene.results_panel == null and scene._drawn_map == _world().map, "não chegou à vila")
@@ -359,6 +408,21 @@ func test_every_button_answers_to_the_mouse() -> void:
 	check_eq(ButtonFeel.state_of(b), "")
 	b.disabled = true
 	check_eq(ButtonFeel.state_of(b), "")
+	b.disabled = false
+	b.button_down.emit()
+	check(b.scale.x < 1.0, "não encolheu ao ser apertado")
+	b.button_up.emit()
+	check_eq([b.scale, b.pivot_offset], [Vector2.ONE, Vector2.ZERO], "não voltou ao tamanho")
+	var touch := Shortcuts.touch
+	Shortcuts.touch = true
+	for on: bool in [true, false]:
+		Settings.put("button_sound", on)
+		Settings.put("vibration", on)
+		var before := [ButtonFeel.clicks, ButtonFeel.buzzes]
+		b.pressed.emit()
+		check_eq([ButtonFeel.clicks - before[0], ButtonFeel.buzzes - before[1]], [int(on), int(on)], "som e vibração: %s" % on)
+	Settings.put("button_sound", true)
+	Shortcuts.touch = touch
 	b.free()
 	var pad := TouchScreenButton.new()
 	pad.texture_normal = load("res://assets/ui/atalho.png")

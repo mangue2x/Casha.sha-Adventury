@@ -5,6 +5,7 @@ extends GameModule
 
 const RESTING := ["banco", "rede"]
 const SNORE_S := 2.4
+const HALF_BODY := 5.0    # meia largura de quem anda: o ombro também não entra no móvel
 const TALK_REACH := 56.0  # de quem passeia pela sala, com folga para a mesa
 
 ## Tudo que o host decide e o amigo vê.
@@ -14,6 +15,7 @@ var picked: Dictionary = {} # fruteira -> segundos até dar de novo
 var inside: Dictionary = {} # player_id -> {room, at, facing, lying, game}: quem está num cômodo
 
 var _map: VillageMap = null
+var _lamps_at := -1  # 1 com os lampiões da noite, 0 com os do dia, -1 por decidir
 var _knocks: Array[Vector2] = []  # portas batidas, que soam no próximo quadro
 
 
@@ -49,6 +51,7 @@ func clear() -> void:
 	dark.clear()
 	picked.clear()
 	inside.clear()
+	_lamps_at = -1
 
 
 func found(player_id: String, spot: String) -> bool:
@@ -107,6 +110,7 @@ func tick(delta: float) -> void:
 		clear()
 	if not GameSession.is_authority():
 		return
+	_tend_lamps()
 	for door in _knocks:
 		_combat().notice(door, "Toc, toc!")
 	_knocks.clear()
@@ -128,6 +132,32 @@ func tick(delta: float) -> void:
 		pose.time += delta
 		if def(pose.spot).kind == "rede" and int(pose.time / SNORE_S) > before:
 			_combat().notice(base_of(def(pose.spot)) + Vector2(-10, -14), "Zzz")
+
+
+## Os lampiões acendem ao anoitecer e apagam de manhã. Quem mexe num deles muda só
+## aquele, até a próxima virada.
+func _tend_lamps() -> void:
+	var sky := ModuleRegistry.get_module("sky")
+	var now := int(sky.darkness(sky.hour()) > 0.0)
+	if now == _lamps_at:
+		return
+	_lamps_at = now
+	dark.clear()
+	if now == 0:
+		for spot: Dictionary in spots():
+			if spot.kind == "lampiao":
+				dark[spot.id] = true
+
+
+## O que se lê neste ponto agora: à noite e na chuva alguns mudam.
+func text_of(spot: Dictionary) -> String:
+	var sky := ModuleRegistry.get_module("sky")
+	var lines: Array = spot.get("lines", [spot.get("text", "")])
+	if spot.has("rain") and float(sky.weather_def().rain) > 0.0:
+		lines = spot.rain
+	elif spot.has("night") and sky.is_night():
+		lines = spot.night
+	return lines.pick_random()
 
 
 func _on_use(intent: Dictionary) -> Dictionary:
@@ -262,16 +292,27 @@ static func solids(room: String) -> Array:
 		return Rect2(i.at[0] - i.solid[0] / 2.0, i.at[1] - i.solid[1], i.solid[0], i.solid[1]))
 
 
+## O mesmo, com a folga do corpo: onde o ponto dos pés de quem anda não entra.
+static func _barriers(room: String) -> Array:
+	return solids(room).map(func(r: Rect2) -> Rect2: return r.grow_individual(HALF_BODY, 0.0, HALF_BODY, 0.0))
+
+
+## Dá para pisar neste ponto?
+static func is_free(room: String, point: Vector2) -> bool:
+	return _nearest(zones(room), point) == point and not _covered(_barriers(room), point)
+
+
 ## Ponto livre mais perto de `point`: dentro de uma zona e fora dos móveis.
 static func clamp_to_floor(room: String, point: Vector2) -> Vector2:
 	var areas := zones(room)
 	var best := _nearest(areas, point)
-	var blocks := solids(room)
+	var blocks := _barriers(room)
 	if not _covered(blocks, best):
 		return best
 	var out := Vector2.INF
 	for b: Rect2 in blocks:
-		for edge: Vector2 in [Vector2(best.x, b.end.y), Vector2(best.x, b.position.y), Vector2(b.position.x, best.y), Vector2(b.end.x, best.y)]:
+		for edge: Vector2 in [Vector2(best.x, b.end.y), Vector2(best.x, b.position.y), Vector2(b.position.x, best.y), Vector2(b.end.x, best.y),
+				b.position, b.end, Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y)]:
 			if _nearest(areas, edge) == edge and not _covered(blocks, edge) and edge.distance_to(best) < out.distance_to(best):
 				out = edge
 	return best if out == Vector2.INF else out

@@ -25,7 +25,8 @@ func _ready() -> void:
 	if is_instance_valid(_scene.inventory):
 		_scene.inventory.close()
 	var door := VillageMap.center_of(_world.map.places[BarSite.PLACE])
-	_stand(door + Vector2(0, 230))
+	var away := VillageMap.center_of(_world.map.npcs.silvestre) + Vector2(0, 16)  # longe do bar e da banda da praça
+	_stand(away)
 	await _wait(1.5)
 	_check(MusicManager.track == MusicManager.base_track(), "a base toca longe do bar")
 	_stand(door + Vector2(0, 90))
@@ -57,7 +58,7 @@ func _ready() -> void:
 	await _wait(1.5)
 	_check(MusicManager.track != song and MusicManager._voices[MusicManager.track].level >= 1.0, "a próxima entra sozinha")
 	room.leave()
-	_stand(door + Vector2(0, 230))
+	_stand(away)
 	await _wait(2.0)
 	_check(MusicManager.track == MusicManager.base_track() and MusicManager._voices.size() == 1, "a base volta e o bar sai da memória")
 	print("BAR %s" % ("FALHOU" if _failed else "OK"))

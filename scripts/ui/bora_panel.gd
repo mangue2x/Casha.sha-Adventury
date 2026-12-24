@@ -125,7 +125,7 @@ func refresh() -> void:
 	_shown = _bora.visits.get(_pid, {}).get("goods", []).duplicate(true)
 	_icon(portrait(32), Rect2(12, 10, 32, 32))
 	_text(seller.name, Rect2(52, 10, 280, 18), _page, 16, GOLD)
-	_text("Suas moedas: %d" % coins, Rect2(52, 30, 280, 12), _page, 8)
+	_purse(Vector2(52, 28))
 	_focusable(_button("Fechar", Rect2(534, 10, 94, 32), close))
 	if _shown.is_empty():
 		_text("Nada nesta remessa.", Rect2(24, 80, 300, 40), _page)
@@ -146,7 +146,7 @@ func _draw_greeting(coins: int) -> void:
 	_icon(portrait(64), Rect2(48, 84, 128, 128))
 	_text(seller.name, Rect2(216, 84, 380, 20), _page, 16, GOLD)
 	SpeechBox.dress(_text(seller.line, Rect2(203, 104, 406, 78), _page)).vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_text("Suas moedas: %d" % coins, Rect2(216, 184, 380, 16), _page, 8, GOLD)
+	_purse(Vector2(216, 182))
 	_text(message, Rect2(216, 200, 380, 16), _page, 8, Color("ff8f7a"))
 	var open := _focusable(_button("Ver os selos", Rect2(216, 224, 196, 44), browse))
 	open.disabled = visit == ""

@@ -147,6 +147,39 @@ func test_friend_evolves_through_the_host() -> void:
 	_close_room()
 
 
+func test_friend_dresses_through_the_host() -> void:
+	_open_room()
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	var peer := _connect()
+	_send(peer, _hello(pid))
+	_receive(peer)
+	var look: Dictionary = CasualShelf.samples()[0].camadas
+	_send(peer, {"t": "intent", "intent": Intent.make("character.perform_ritual", pid, 1, {"name": "Tonho"})})
+	_receive(peer)
+	_send(peer, {"t": "intent", "intent": Intent.make("character.set_casual", pid, 2, {"look": look.merged({"Camisa": "../../x"}, true)})})
+	_send(peer, {"t": "intent", "intent": Intent.make("character.set_casual", pid, 3, {"look": look})})
+	var packets: Array = []
+	for i in 4:
+		packets.append_array(_receive(peer))
+	check_eq(_of(packets, "result").map(func(p: Dictionary) -> bool: return p.result.ok), [false, true], "o anfitrião não conferiu a roupa")
+	check(_of(packets, "sheet").any(func(p: Dictionary) -> bool: return p.sheet.player_id == pid and Casual.worn(p.sheet.identity) == look),
+		"a roupa não voltou para o amigo")
+	check(not _mod("character").sheet(GameSession.local_player_id).identity.has("casual"), "vestiu o anfitrião")
+	_send(peer, {"t": "intent", "intent": Intent.make("character.dress_friend", pid, 4, {"friend": "ze", "look": look})})
+	check_eq(_of(_receive(peer), "result").map(func(p: Dictionary) -> String: return p.result.get("error", "")), ["not_host"])
+	# A roupa do anfitrião também chega ao amigo.
+	GameSession.submit_intent("character.set_casual", {"look": look})
+	packets = []
+	for i in 4:
+		packets.append_array(_receive(peer))
+		_net().tick(1.0)
+	packets.append_array(_receive(peer))
+	check(_of(packets, "sheet").any(func(p: Dictionary) -> bool:
+		return p.sheet.player_id == GameSession.local_player_id and Casual.worn(p.sheet.identity) == look), "o amigo não vê a roupa do anfitrião")
+	peer.close()
+	_close_room()
+
+
 func test_room_refuses_strangers() -> void:
 	_open_room()
 	var mine := GameSession.local_player_id
@@ -233,7 +266,7 @@ func test_fallen_friend_waits_for_help() -> void:
 		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 		ids.append(pid)
 		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name}), pid)
+		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name, "lineage": "clt"}), pid)
 	world.enter_village(ids[0], "ardor", 5)
 	world.travel_to("arredores")
 	check(GameSession.receive_remote_intent(Intent.make("world.enter", ids[1], 2), ids[1]).ok, "amigo não entrou")
@@ -242,23 +275,26 @@ func test_fallen_friend_waits_for_help() -> void:
 	combat._hurt_player(ids[0], 1, 1.0e6, "")
 	check_eq(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 2), ids[0]).get("error"), "wait")
 	check(GameSession.receive_remote_intent(Intent.make("combat.help", ids[1], 3, {"hold": true}), ids[1]).ok, "não ajudou")
-	for i in 28:
+	for i in 78:
 		combat.tick(0.1)
-	check(combat.player(ids[0]).down, "levantou antes de 3 s")
+	check(combat.player(ids[0]).down, "levantou antes de 8 s")
 	for i in 3:
 		combat.tick(0.1)
 	check(not combat.player(ids[0]).down and combat.player(ids[0]).hp > 1.0, "não levantou")
 	combat.player(ids[0]).grace = 0.0
+	var calm: float = DownedSystem.rules().calm_px
+	DownedSystem.rules().calm_px = 0  # sem criaturas por perto, a contagem pararia
 	combat._hurt_player(ids[0], 1, 1.0e6, "")
-	for i in 210:
+	for i in 460:
 		combat.tick(0.1)
-	check(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 3), ids[0]).ok, "preso no chão")
+	DownedSystem.rules().calm_px = calm
+	check(combat.player(ids[0]).out, "sem resgate em 45 s, vira espectador")
+	check_eq(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 3), ids[0]).get("error"), "wait")
 	check_eq(world.map.area, "arredores", "levou o amigo embora")
-	for pid in ids:
-		combat.player(pid).grace = 0.0
-		combat._hurt_player(pid, 1, 1.0e6, "")
-	check(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[1], 4), ids[1]).ok, "grupo preso")
-	combat.tick(0.05)
+	combat.player(ids[1]).grace = 0.0
+	combat._hurt_player(ids[1], 1, 1.0e6, "")
+	for i in 22:
+		combat.tick(0.1)
 	check_eq(world.map.area, "vila")
 	check(not combat.player(ids[0]).down and not combat.player(ids[1]).down, "alguém ficou no chão")
 	world.remove_actor(ids[1])
@@ -328,6 +364,8 @@ func test_two_games_play_together() -> void:
 		if not combat.player(friend).is_empty():
 			combat.player(friend).hp = 1.0e6
 			combat.player(friend).max_hp = 1.0e6
+			combat.player(friend).grace = 1.0  # um golpe interromperia a ajuda
+		combat.downed.send_signal(pid, "socorro")  # quem ainda carrega o andar não viu a queda
 		return not combat.player(pid).down), "amigo não ajudou")
 	_play(0.5)
 	_host_scene.free()
@@ -408,3 +446,38 @@ func test_crowded_states_fit_the_network() -> void:
 	_mod("world").leave()
 	combat.tick(0.0)
 	_mod("character").unload_all()
+
+
+## Quem procura acha a sala pela rede, sem digitar o endereço, e ignora o que não é do jogo.
+func test_rooms_are_found_on_the_wifi() -> void:
+	_open_room()
+	var finder := RoomFinder.new()
+	check_eq(finder.search(_net().port), OK)
+	finder._queue = ["127.0.0.1"]
+	finder._wait = 99.0
+	for i in 100:
+		_net().poll(0.01)
+		if finder.look(0.01, PackedStringArray()):
+			break
+		OS.delay_msec(5)
+	check_eq(finder.rooms.get("127.0.0.1", {}).get("name"), "Zefa", "não achou a sala")
+	check(finder.rooms["127.0.0.1"].open and finder.rooms["127.0.0.1"].same, "vaga ou versão")
+	for junk: Variant in ["oi", {"casha": 3}, {"casha": "x", "name": [], "open": true}]:
+		check(not finder._hear("10.0.0.9", var_to_bytes(junk)), "aceitou lixo")
+	finder.look(RoomFinder.FORGET + 1.0, PackedStringArray())
+	check(finder.rooms.is_empty(), "sala que sumiu continua na lista")
+	finder.stop()
+	check_eq(RoomFinder.targets(PackedStringArray(["192.168.0.7"])).size(), 253)
+	_close_room()
+
+
+func test_quality_follows_the_delay() -> void:
+	check_eq([_net().rate(20, 0.0), _net().rate(120, 0.0), _net().rate(20, 0.05), _net().rate(400, 0.0)], [0, 1, 1, 2])
+	check(_net().quality().is_empty(), "qualidade sem ninguém na sala")
+	_open_room()
+	var peer := _connect()
+	_send(peer, _hello(Ids.new_id(Ids.PREFIX_PLAYER)))
+	_receive(peer)
+	check(_net().quality().get("level", 9) < 3, "o anfitrião não mede a conexão")
+	peer.close()
+	_close_room()

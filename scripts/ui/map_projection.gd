@@ -16,6 +16,17 @@ func _init(map_cells: Vector2i, area: Rect2) -> void:
 	origin = (area.position + (area.size - Vector2(cells) * scale) / 2.0).floor()
 
 
+## Mapa maior que a área, como o das masmorras em grupo: anda para manter o ponto
+## à vista. Retorna true quando mudou de lugar.
+func follow(point: Vector2, area: Vector2) -> bool:
+	var before := origin
+	var whole := Vector2(cells) * scale
+	for axis in 2:
+		if whole[axis] > area[axis]:
+			origin[axis] = roundf(clampf(area[axis] / 2.0 - point[axis] / VillageMap.TILE * scale, area[axis] - whole[axis], 0.0))
+	return origin != before
+
+
 func from_world(point: Vector2) -> Vector2:
 	return origin + point / VillageMap.TILE * scale
 

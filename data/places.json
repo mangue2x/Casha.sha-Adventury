@@ -2,16 +2,16 @@
   "schema_version": 1,
   "category": "places",
   "owner_agent": 4,
-  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão. sells: categorias que ele vende, pelo preço em buy. sells_only: só estes itens. keeper: o morador que atende. services: o que ele vende além dos itens (bolsa: ampliar a bolsa).",
+  "note": "Estabelecimentos da vila, em células de 16 px. cell é o canto superior esquerdo; solid, [coluna, linha, largura, altura] do que bloqueia; door, a coluna da porta, que fica na base. art é o arquivo em assets/vila; casa usa a arte da região. buys: categorias de item que o lugar compra. cooks: tem fogão. sells: categorias que ele vende, pelo preço em buy. sells_only: só estes itens. keeper: o morador que atende. services: o que ele vende além dos itens (bolsa: ampliar a bolsa). deals: tem a banca de ofertas, que muda a cada expedição vencida.",
   "entries": [
     {
       "id": "torre_ludgreen",
       "name": "Passagem da Gosma",
       "kind": "acesso",
       "expedition": "templo_gosma",
-      "cell": [20, 5],
-      "size": [4, 7],
-      "solid": [0, 4, 4, 3],
+      "cell": [3, 30],
+      "size": [4, 5],
+      "solid": [0, 2, 4, 3],
       "door": 1,
       "art": "acesso_gosma",
       "text": "Cipós e gosma cobrem o arco. Do outro lado, a entrada das ruínas."
@@ -21,9 +21,9 @@
       "name": "Passagem dos Fios",
       "kind": "acesso",
       "expedition": "masmorra_fios",
-      "cell": [37, 5],
-      "size": [4, 7],
-      "solid": [0, 4, 4, 3],
+      "cell": [53, 21],
+      "size": [4, 5],
+      "solid": [0, 2, 4, 3],
       "door": 1,
       "art": "acesso_fios",
       "text": "Fios roxos brilham entre as pedras."
@@ -33,9 +33,9 @@
       "name": "Passagem da Fumaça",
       "kind": "acesso",
       "expedition": "ruinas_fumaca",
-      "cell": [52, 3],
-      "size": [4, 7],
-      "solid": [0, 4, 4, 3],
+      "cell": [53, 1],
+      "size": [4, 5],
+      "solid": [0, 2, 4, 3],
       "door": 1,
       "art": "acesso_fumaca",
       "text": "A lanterna está acesa, e a fumaça sai do chão."
@@ -80,6 +80,7 @@
       "sells": ["foods", "ingredients", "materials"],
       "sells_only": ["cuscuz", "manga", "banana", "pinha", "raiz_carmim", "concha_azul", "folha_lunar", "baga_noturna", "flor_dourada", "sal_de_vento", "semente_faisca", "mineral_cinza", "cogumelo_ambar", "cristal_violeta", "ferro_bruto"],
       "services": ["bolsa"],
+      "deals": true,
       "text": "As bancas estão cheias e a balança voltou. A caixa abre de sol a sol."
     },
     {

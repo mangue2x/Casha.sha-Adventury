@@ -17,9 +17,13 @@ const RESERVED := [KEY_ESCAPE, KEY_SHIFT, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT,
 const NAMES := {"Space": "Espaço", "Escape": "Esc", "Ctrl": "Ctrl", "Backspace": "Apagar", "CapsLock": "Caps"}
 
 
+## Aparelho de toque. "-- --toque" mostra no computador os controles do celular.
+static var touch := OS.has_feature("mobile") or "--toque" in OS.get_cmdline_user_args()
+
+
 ## Teclado só interessa onde não há toque.
 static func visible() -> bool:
-	return not OS.has_feature("mobile")
+	return not touch
 
 
 static func key(action: String) -> int:

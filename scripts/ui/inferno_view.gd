@@ -208,7 +208,7 @@ func _new_ally(type: String) -> Node2D:
 	return body
 
 
-func _tall(def: Dictionary) -> int:
+static func _tall(def: Dictionary) -> int:
 	if def.behavior == EnemyBase.BEHAVIOR:
 		return 30
 	return (load("res://assets/creatures/%s.png" % def.sprite) as Texture2D).get_height()

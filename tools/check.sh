@@ -33,7 +33,11 @@ echo "== Trocas de tela"
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=abertura
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=solo
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/transicoes.tscn -- --papel=viagem
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/segundo_plano.tscn -- --papel=fundo --toque
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/segundo_plano.tscn -- --papel=fundo_luta --toque
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/musica.tscn -- --papel=musica
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/ceu.tscn -- --papel=ceu
+HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/banda.tscn -- --papel=banda
 echo "== Estabilidade"
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/estabilidade.tscn
 echo "== TUDO OK"

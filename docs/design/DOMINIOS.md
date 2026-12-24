@@ -11,13 +11,13 @@ Especificação de jogo • base 0.98.1 • protótipo isolado
 
 ## Mestre e Feijão com Farinha • v0.151.0
 
-**Prova provisória do Mendigo (Robô de Lixo).** A partir do nível 10, aceitar a prova do Mestre das Expansões, derrotar três Gosmas Teimosas nos arredores da Vila Inicial e voltar à praça. Cada outro personagem terá sua missão. Definir nos dados de cada missão qual domínio libera e em que área os objetivos contam.
+**Prova provisória do Mendigo (Robô de Lixo).** A partir do nível 30, aceitar a prova do Mestre das Expansões, derrotar três Gosmas Teimosas nos arredores da Vila Inicial e voltar à praça. Cada outro personagem terá sua missão. Definir nos dados de cada missão qual domínio libera e em que área os objetivos contam.
 
 O Mestre fica na célula (26, 21) da praça, e o domínio usa a tecla G. A rede usa protocolo 50, e o save continua 3. As branches de combate, interiores, vila e bebidas precisam ser ajustadas sobre esta versão. Falta levar para os dados da missão qual domínio ela libera e em que área conta.
 
 ## Inferno Baiano • v0.214.0
 
-**Missão do Taroba (Hexu, nível 10).** "O tesouro lacrado": achar o pentagrama escondido nos arredores da Vila Inicial, vencer o Guardião das Rachaduras no Cofre Rachado e voltar ao Mestre. O pentagrama leva o grupo inteiro. O marcador da missão mostra só os arredores.
+**Missão do Taroba (Hexu, nível 30).** "O tesouro lacrado": achar o pentagrama escondido nos arredores da Vila Inicial, vencer o Guardião das Rachaduras no Cofre Rachado e voltar ao Mestre. O pentagrama leva o grupo inteiro. O marcador da missão mostra só os arredores.
 
 Os danos percentuais usam a vida máxima do alvo.
 
@@ -42,7 +42,7 @@ Os danos percentuais usam a vida máxima do alvo.
 
 ## Eu Vou Contar Pra Minha Mãe • v0.211.0
 
-**Missão da Criança (Choro, nível 10).** "Vou contar tudo": derrotar três gosmas nos arredores da Vila Inicial e voltar ao Mestre.
+**Missão da Criança (Choro, nível 30).** "Vou contar tudo": derrotar três gosmas nos arredores da Vila Inicial e voltar ao Mestre.
 
 - A mãe pula no meio da sala a cada 2 s e solta 12 bolinhas por pulo, até os 58 s. Elas andam devagar, param no chão e ficam lá.
 - Só inimigos gastam as bolinhas. Cada uma tira 2 de vida no nível 10 e 0,1 a mais por nível (provisório). A mesma criatura leva no máximo 5 por segundo.
@@ -50,13 +50,25 @@ Os danos percentuais usam a vida máxima do alvo.
 - O caminho de cada bolinha sai da sala e do número dela. A rede leva só o relógio e um bit por bolinha, até 44 bytes.
 - `tests/captura_mae.tscn` tira as fotos no jogo.
 
+## Salário Mínimo, Esforço Máximo
+
+**Missão do CLT (Hora Extra, nível 30).** "Fechar o turno": usar Hora Extra em uma sala em combate, limpar a sala, passar o crachá no leitor ao lado da porta e voltar ao Mestre. O leitor aparece em toda sala vencida enquanto alguém do grupo precisa dele, e cada jogador bate o próprio ponto.
+
+- Aos 10, 20, 30, 40 e 50 s, a Demissão em Massa elimina juntos os inimigos comuns com menos de 20% da vida máxima (provisório). O relógio apita 1 s antes. Sem ninguém na faixa, não sai carimbo.
+- Elites, subchefes e chefes nunca são demitidos. Um marcador amarelo mostra quem está na faixa.
+- A chama da Hora Extra fica com o dobro do tamanho, e a segunda arma ganha uma chama menor. É só visual.
+- Fim normal: o relógio vira para as 18h00 e as baias apagam. Vitória na disputa: "PONTO REGISTRADO". Derrota: o leitor dá erro.
+- As caixas viram caixas de arquivo, com a mesma colisão.
+- A rede leva só os carimbos que estão na tela.
+- `tests/captura_clt.tscn` tira as fotos no jogo.
+
 ## Dados das missões
 
-`domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre.
+`domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre. `usar_poder` conta quando o jogador usa o poder em uma sala em combate, e `bater_ponto`, quando ele passa o crachá.
 
 ## Da vila ao fim da expedição
 
-Ao alcançar o nível 10, procurar o Mestre das Expansões na vila. Uma missão própria do personagem libera o poder permanentemente. O Personalizável herda o conjunto inteiro do Poder de Raça escolhido. Preservar o ID peludinho ao mudar o nome exibido para Cachorro Ouvido.
+Ao alcançar o nível 30 (era 10 até a v0.244.0), procurar o Mestre das Expansões na vila. Quem já aprendeu ou já aceitou a prova antes disso não perde nada. O Guardião das Rachaduras acompanha o nível do grupo, e a recarga continua contada a partir do nível 10. Uma missão própria do personagem libera o poder permanentemente. O Personalizável herda o conjunto inteiro do Poder de Raça escolhido. Preservar o ID peludinho ao mudar o nome exibido para Cachorro Ouvido.
 
 Dano efetivamente causado e recebido alimenta a barra de 0 a 100. Manter entre salas e andares. Zerar ao abandonar ou concluir a expedição. Calibrar o ganho com armas rápidas e lentas. Primeiro alvo de teste de equilíbrio, duas a três salas por carga.
 
@@ -83,7 +95,7 @@ Lixão industrial de ferrugem e grafite, guindastes, TVs piscando, líquido radi
 Papel e desenhos de giz de cera animados, com a mãe gigante no meio da sala. As regras em vigor estão em "Eu Vou Contar Pra Minha Mãe • v0.211.0".
 
 ### CLT • Salário Mínimo, Esforço Máximo
-Escritório infernal, computadores em chamas, papéis voando, câmeras e relógios presos às 17h59. Sem patrão gigante. Demissão em Massa executa apenas comuns abaixo de 20% de vida. Carimbo DEMITIDO.
+Call center em chamas, preso às 17h59. Sem patrão gigante. As regras em vigor estão em "Salário Mínimo, Esforço Máximo".
 
 ### Taroba • Inferno Baiano
 “Com esse tesouro, eu invoco o INFERNO!” Obsidiana negra, rachaduras carmesim, correntes, olhos e fogo negro. As regras em vigor estão em "Inferno Baiano • v0.214.0".

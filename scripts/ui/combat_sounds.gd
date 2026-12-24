@@ -29,8 +29,28 @@ const SOUNDS := {
 	"charge_1": [330.0, 440.0, 0.1, 0.0, 0.14],
 	"charge_2": [440.0, 880.0, 0.16, 0.0, 0.18],
 	"flash": [1500.0, 45.0, 0.42, 0.55, 0.4],
+	"finish": [2200.0, 30.0, 0.7, 0.35, 0.42],
+	"wave_start": [294.0, 440.0, 0.22, 0.05, 0.2],
+	"wave_last": [196.0, 98.0, 0.5, 0.15, 0.32],
+	"wave_clear": [523.0, 784.0, 0.18, 0.0, 0.18],
+	"elite": [330.0, 150.0, 0.34, 0.25, 0.28],
+	"room_clear": [523.0, 1046.0, 0.4, 0.0, 0.22],
+	"synergy": [520.0, 1560.0, 0.45, 0.0, 0.24],
+	"carpete": [140.0, 90.0, 0.7, 0.9, 0.16],
+	"apito": [1900.0, 2050.0, 0.45, 0.12, 0.2],
+	"carimbo": [160.0, 45.0, 0.2, 0.45, 0.38],
+	"baias": [700.0, 90.0, 0.22, 0.3, 0.22],
+	"leitor_erro": [210.0, 190.0, 0.3, 0.05, 0.26],
 	"boss_down": [220.0, 30.0, 0.6, 0.5, 0.36],
+	"fell": [330.0, 55.0, 0.5, 0.15, 0.34],
+	"alarm": [990.0, 880.0, 0.14, 0.0, 0.24],
+	"reviving": [520.0, 700.0, 0.16, 0.0, 0.12],
+	"revived": [440.0, 1320.0, 0.5, 0.0, 0.24],
+	"signal": [700.0, 1050.0, 0.16, 0.0, 0.2],
+	"eliminated": [260.0, 40.0, 0.8, 0.1, 0.32],
 }
+## Som de cada forma de técnica dos caminhos; as outras soam como pancada no chão.
+const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
 const REST := 0.05  # o mesmo som não se repete antes disso
 
 static var _made: Dictionary = {}
@@ -59,6 +79,8 @@ func hear(fact: Dictionary) -> void:
 		id = "shot"
 	elif id == "charge":
 		id = "charge_%d" % fact.level
+	elif id == "path":
+		id = PATH_SOUNDS.get(fact.shape, "slam")
 	elif id == "hit":
 		id = hit_sound(fact)
 	if not SOUNDS.has(id) or _time - _played.get(id, -1.0) < REST:
@@ -71,6 +93,8 @@ func hear(fact: Dictionary) -> void:
 
 ## O golpe soa conforme a arma, o que ela acertou e o peso, nesta ordem.
 static func hit_sound(fact: Dictionary) -> String:
+	if fact.get("finish", false):
+		return "finish"
 	if fact.get("flash", false):
 		return "flash"
 	if fact.get("last", false):

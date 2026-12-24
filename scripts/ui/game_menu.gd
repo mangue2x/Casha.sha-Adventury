@@ -10,8 +10,11 @@ signal leave(kind: String)
 const SCREEN := Vector2(640, 360)
 const WINDOW := Rect2(110, 0, 420, 0)  # a altura vem do que couber dentro
 const BUTTON := Vector2(196, 28)
+const SHORT := Vector2(248, 178)  # a pausa curta
 const ANSWER_TIME := 6.0  # segundos esperando o anfitrião
 
+## Só o essencial: a pausa de quem voltou do segundo plano.
+var short := false
 ## Devolve os fatos do momento (ver ExitRules).
 var facts: Callable
 ## Tela ou caixa aberta por cima do menu.
@@ -33,8 +36,9 @@ var _state := ""
 var _top := 0.0
 
 
-static func create(from: Callable) -> GameMenu:
+static func create(from: Callable, only_pause := false) -> GameMenu:
 	var menu := GameMenu.new()
+	menu.short = only_pause
 	menu.facts = from
 	return menu
 
@@ -61,7 +65,34 @@ func _center() -> void:
 	_window.position = ((_base.size - SCREEN) / 2.0).floor().max(Vector2.ZERO) + Vector2(0, _top)
 
 
+## "Jogo pausado", com três botões, um embaixo do outro.
+func _build_short() -> void:
+	var left := (SCREEN.x - SHORT.x) / 2.0
+	var frame := Panel.new()
+	frame.add_theme_stylebox_override("panel", load("res://assets/ui/janela.tres"))
+	frame.position = Vector2(left, 0)
+	frame.size = SHORT
+	_window.add_child(frame)
+	_state = "Jogo pausado"
+	_note = MenuKit.text(_state, Rect2(left + 10, 14, SHORT.x - 20, 20), _window, 16, MenuKit.GOLD)
+	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var y := 44.0
+	for row: Array in [["continuar", "Continuar", open], ["configuracoes", "Configurações", open], [ExitRules.TO_TITLE, "Voltar ao menu", ask]]:
+		var b := MenuKit.button(row[1], Rect2(left + 14, y, SHORT.x - 28, 36), Callable(), _window, ExitRules.icon(row[0]))
+		b.name = row[0]
+		b.pressed.connect(func() -> void:
+			_last = b
+			row[2].call(row[0]))
+		y += 42.0
+	_top = floorf((SCREEN.y - SHORT.y) / 2.0)
+	_center()
+	(_window.find_child("continuar", true, false) as Button).grab_focus()
+
+
 func _build() -> void:
+	if short:
+		_build_short()
+		return
 	var frame := Panel.new()
 	frame.add_theme_stylebox_override("panel", load("res://assets/ui/janela.tres"))
 	frame.position = WINDOW.position
@@ -109,10 +140,15 @@ func open(id: String) -> void:
 		"salvar":
 			save_progress()
 			return
+		"preso":
+			unstick()
+			return
 		"ficha":
 			panel = SheetPanel.new()
+		"perfil":
+			panel = ProfilePanel.new()
 		"inventario":
-			panel = InventoryPanel.new()
+			panel = InventoryPanel.reopen()
 		"armas":
 			panel = WeaponsPanel.new()
 		"habilidades":
@@ -127,6 +163,22 @@ func open(id: String) -> void:
 			panel = SettingsPanel.new()
 	panel.connect("closed", _back)
 	_show(panel)
+
+
+const STUCK := {"down": "Espere alguém levantar você.", "cooldown": "Espere um pouco para usar de novo.",
+	"no_room": "Não achei um lugar livre por perto."}
+
+
+## Pede ao anfitrião um lugar livre e volta ao jogo.
+func unstick() -> void:
+	GameSession.request("world.unstick", {}, func(r: Dictionary) -> void:
+		if not is_inside_tree() or is_queued_for_deletion():
+			return
+		if r.ok:
+			close()
+			EventBus.toast_requested.emit("Pronto, você está em um lugar livre.")
+		else:
+			_note.text = STUCK.get(r.error, "Agora não dá."))
 
 
 ## Grava na hora e continua no menu. Na sala do amigo, quem grava é o anfitrião.

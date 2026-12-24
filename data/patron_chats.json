@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "patron_chats",
   "owner_agent": 5,
-  "note": "Conversas espontâneas do salão. lines: [quem fala, a fala, animação]; sem animação, vale conversando. region: só se ouve nesta região. Só começa com todos sentados e livres, e nenhuma se repete antes de todas passarem.",
+  "note": "Conversas espontâneas do salão. lines: [quem fala, a fala, animação]; sem animação, vale conversando. region: só se ouve nesta região. when: só de madrugada (madrugada) ou só com chuva (chuva). Só começa com todos sentados e livres, e nenhuma se repete antes de todas passarem.",
   "entries": [
     {"id": "o_unico", "lines": [["seu_ednaldo", "Ela disse que eu era o único...", "chorando"], ["jailson", "E tu acreditou?"], ["seu_ednaldo", "Acreditei, pô.", "limpando"], ["gilvan", "Eita, menino besta da peste.", "rindo"]]},
     {"id": "domino_fechado", "lines": [["jailson", "Fechei!", "domino"], ["gilvan", "Fechou o quê, homem? Essa pedra é do jogo de ontem.", "apontando"], ["jailson", "Então ganhei ontem.", "rindo"]]},
@@ -28,6 +28,18 @@
     {"id": "remo_torto", "lines": [["dona_iraci", "Biu, tua canoa só anda em roda."], ["biu_canoeiro", "É que ela também não sabe pra onde ir.", "foto"]]},
     {"id": "vulcao_ciumento", "region": "ardor", "lines": [["gilvan", "O vulcão roncou de novo hoje."], ["seu_ednaldo", "Roncou nada. Foi suspiro.", "suspirando"], ["dona_creuza", "Eu soube que foi ciúme do vulcão vizinho.", "rindo"]]},
     {"id": "macaxeira_dupla", "region": "ludegreens", "lines": [["valdir", "Achei duas macaxeiras abraçadas na roça!", "cumprimentando"], ["robson", "E tu fez o quê?"], ["valdir", "Pedi desculpa e enterrei de volta.", "suspirando"]]},
-    {"id": "mare_dela", "region": "piratobas", "lines": [["betinho", "A maré vai, mas a maré volta."], ["seu_ednaldo", "E minha mulher?", "chorando"], ["betinho", "Essa foi de barco."]]}
+    {"id": "mare_dela", "region": "piratobas", "lines": [["betinho", "A maré vai, mas a maré volta."], ["seu_ednaldo", "E minha mulher?", "chorando"], ["betinho", "Essa foi de barco."]]},
+    {"id": "hora_da_verdade", "when": "madrugada", "lines": [["seu_ednaldo", "Essa hora eu quase ligo pra ela.", "foto"], ["valdir", "E por que não liga?"], ["seu_ednaldo", "Porque eu sei quem atende.", "chorando"], ["betinho", "O silêncio também atende, Ednaldo.", "suspirando"]]},
+    {"id": "ultimo_copo", "when": "madrugada", "lines": [["valdir", "Escrevi um verso pra quem dorme sozinho."], ["betinho", "Leia baixo, para não acordar a saudade."], ["valdir", "Era só isso. O verso é o silêncio.", "suspirando"]]},
+    {"id": "lua_cheia", "when": "madrugada", "lines": [["betinho", "A lua também mora só. E olhe a pose.", "apontando"], ["seu_ednaldo", "Mas ela tem as estrelas.", "suspirando"], ["betinho", "De longe, Ednaldo. De longe."]]},
+    {"id": "dormir_pra_que", "when": "madrugada", "lines": [["valdir", "Tu não vai dormir, Ednaldo?"], ["seu_ednaldo", "Pra quê? Eu sonho com ela e acordo sem.", "limpando"], ["valdir", "Posso usar isso?"], ["seu_ednaldo", "Pode. Mas rime com amor.", "suspirando"]]},
+    {"id": "sereno_do_rio", "when": "madrugada", "lines": [["biu_canoeiro", "Essa hora eu ouço o remo dela na água.", "suspirando"], ["wellington", "Pode ser jacaré."], ["biu_canoeiro", "Jacaré não rema chorando.", "limpando"]]},
+    {"id": "madrugada_no_terminal", "when": "madrugada", "lines": [["wellington", "Ela escreveu: até amanhã."], ["biu_canoeiro", "E tu?"], ["wellington", "Tô esperando amanhã. Faz três dias.", "mesa"]]},
+    {"id": "goteira", "when": "chuva", "lines": [["gilvan", "Tem uma goteira em cima de Ednaldo.", "apontando"], ["jailson", "É goteira não, é ele mesmo.", "rindo"], ["seu_ednaldo", "Hoje o céu entendeu o recado.", "chorando"]]},
+    {"id": "roupa_no_varal", "when": "chuva", "lines": [["dona_creuza", "Tem gente com roupa no varal e não sou eu quem vai contar."], ["robson", "É a minha?"], ["dona_creuza", "Eu não disse nada. Mas corra.", "rindo"]]},
+    {"id": "chuva_boa", "when": "chuva", "lines": [["seu_ednaldo", "Foi numa chuva dessa que ela me beijou.", "foto"], ["betinho", "E numa chuva dessa ela foi embora."], ["seu_ednaldo", "Foi. Levou até o guarda-chuva.", "chorando"]]},
+    {"id": "rima_de_chuva", "when": "chuva", "lines": [["valdir", "Chuva rima com luva, com uva..."], ["betinho", "E com viúva."], ["valdir", "Eita. Esse poema ficou sério.", "suspirando"]]},
+    {"id": "agora_e_chuva", "when": "chuva", "lines": [["dona_iraci", "Agora é chuva mesmo. A mata mudou de voz.", "apontando"], ["wellington", "Molha o cabo?"], ["dona_iraci", "Molha tudo, meu filho. Só não lava saudade."]]},
+    {"id": "rio_subindo", "when": "chuva", "lines": [["biu_canoeiro", "O rio vai subir. Eu conheço."], ["wellington", "E a canoa?"], ["biu_canoeiro", "A canoa é essa mesa. Se subir, segure o copo e reme.", "rindo"]]}
   ]
 }

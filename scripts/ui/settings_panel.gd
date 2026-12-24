@@ -7,11 +7,14 @@ const ON_OFF := ["Desligado", "Ligado"]
 const PERCENTS := "%"
 ## Categoria -> linhas [preferência, nome, como mostrar o valor]. O valor é uma
 ## lista de textos, na ordem das opções, ou PERCENTS.
+const STICK := "Analógico"
 const TABS := {
 	"Geral": [
 		["language", "Idioma", ["Português"]],
 		["fullscreen", "Tela cheia", ON_OFF],
 		["pause_on_leave", "Pausar ao minimizar", ON_OFF],
+		["button_sound", "Som dos botões", ON_OFF],
+		["vibration", "Vibrar ao tocar", ON_OFF],
 	],
 	"Áudio": [
 		["master_volume", "Volume geral", PERCENTS],
@@ -25,12 +28,21 @@ const TABS := {
 		["lights", "Iluminação", ON_OFF],
 		["fps_limit", "Quadros por segundo", ["30", "60", "Sem limite"]],
 		["screen_shake", "Tremor da câmera", ON_OFF],
+		["ritual_anim", "Animação do ritual", ["Completa", "Reduzida", "Instantânea"]],
 	],
 	"Controles": [
 		["button_size", "Tamanho dos botões", PERCENTS],
 		["button_side", "Distância da borda", ["0", "1", "2", "3", "4", "5", "6"]],
 		["button_height", "Altura", ["0", "1", "2", "3", "4", "5", "6"]],
 		["button_opacity", "Opacidade", PERCENTS],
+		["tap_walk", "Andar com um toque", ON_OFF],
+	],
+	STICK: [
+		["stick_size", "Tamanho", PERCENTS],
+		["stick_sense", "Sensibilidade", ["Baixa", "Normal", "Alta"]],
+		["stick_fixed", "Preso no canto", ON_OFF],
+		["stick_opacity", "Opacidade", PERCENTS],
+		["left_handed", "Modo canhoto", ON_OFF],
 	],
 	"Combate": [
 		["attack_mode", "Botão de atacar", ["Segurar repete", "Um por toque"]],
@@ -41,6 +53,7 @@ const TABS := {
 	"Interface": [
 		["compact_hud", "HUD reduzida", ON_OFF],
 		["minimap", "Minimapa", ON_OFF],
+		["text_speed", "Velocidade das falas", ["Instantânea", "Rápida", "Normal", "Lenta"]],
 		["toast_size", "Tamanho dos alertas", ["Pequeno", "Médio", "Grande"]],
 		["flashes", "Clarões na tela", ON_OFF],
 	],
@@ -50,6 +63,7 @@ const NOTES := {
 	"Áudio": "Os volumes valem para todos os sons do jogo.",
 	"Gráficos": "Em aparelhos mais simples, 30 quadros por segundo economizam bateria.",
 	"Controles": "Vale para os botões de toque da exploração.",
+	STICK: "Solto, ele nasce onde o dedo encosta. O modo canhoto troca os botões de lado com ele.",
 	"Combate": "Em Um por toque, segurar o botão carrega o golpe. A câmera lenta só vale para quem joga sozinho.",
 	"Interface": "A HUD reduzida mostra só nome, vida e escudo.",
 }
@@ -57,7 +71,7 @@ const TAB_ICONS := {"Geral": "configuracoes", "Áudio": "master_volume", "Gráfi
 	"Controles": "controles", "Combate": "impact", "Interface": "interface"}
 ## Só fazem sentido em um tipo de aparelho.
 const DESKTOP_ONLY := ["fullscreen"]
-const MOBILE_ONLY := ["pause_on_leave"]
+const MOBILE_ONLY := ["pause_on_leave", "vibration"]
 
 var tab := "Geral"
 ## No computador, Controles mostra as teclas; um botão leva aos botões de toque.
@@ -74,8 +88,11 @@ func refresh() -> void:
 	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page)
 	var x := 16
 	for id: String in TABS:
+		if id == STICK:
+			continue  # é uma página de Controles
+		var lit := id == tab or (tab == STICK and id == "Controles")
 		var wide := id.length() * 12 + 8
-		var b := MenuKit.button("", Rect2(x, 44, wide, 44), show_tab.bind(id), _page, null, id == tab)
+		var b := MenuKit.button("", Rect2(x, 44, wide, 44), show_tab.bind(id), _page, null, lit)
 		var art := MenuKit.icon(TAB_ICONS[id])
 		if art.get_width() > 16:  # só o miolo, sem a moldura redonda
 			var core := AtlasTexture.new()
@@ -83,8 +100,8 @@ func refresh() -> void:
 			core.region = Rect2(6, 6, 12, 12)
 			art = core
 		MenuKit.picture(art, Rect2((Vector2(wide / 2.0, 13) - art.get_size() / 2.0).floor(), art.get_size()), b)
-		MenuKit.text(id, Rect2(0, 21, wide, 20), b, 16, GOLD if id == tab else MenuKit.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if id == tab and is_inside_tree():
+		MenuKit.text(id, Rect2(0, 21, wide, 20), b, 16, GOLD if lit else MenuKit.CREAM).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if lit and is_inside_tree():
 			b.grab_focus()
 		x += wide + 5
 	_draw_rows()
@@ -113,6 +130,9 @@ func _draw_rows() -> void:
 		if keys_view:
 			_content.add_child(KeysPage.new())
 			return
+	if tab in ["Controles", STICK]:
+		var other := "Controles" if tab == STICK else STICK
+		MenuKit.button("Botões" if tab == STICK else STICK, Rect2(180, 8, 150, 32), show_tab.bind(other), _content)
 	if tab == "Áudio":
 		MenuKit.button("Volumes" if music_view else "Música de base", Rect2(308, 2, 196, 40), _flip_music, _content)
 		if music_view:

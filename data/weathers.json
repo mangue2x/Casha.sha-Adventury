@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "category": "weathers",
+  "owner_agent": 4,
+  "note": "Os climas. tint escurece a luz do dia; rain e fog vão de 0 a 1; thunder é a média de raios por minuto.",
+  "entries": [
+    {"id": "sol", "name": "Sol", "tint": "ffffff", "rain": 0.0, "fog": 0.0, "thunder": 0.0},
+    {"id": "nublado", "name": "Nublado", "tint": "d9dfe8", "rain": 0.0, "fog": 0.0, "thunder": 0.0},
+    {"id": "neblina", "name": "Neblina", "tint": "e2e6ea", "rain": 0.0, "fog": 1.0, "thunder": 0.0},
+    {"id": "chuva", "name": "Chuva", "tint": "b6c1d3", "rain": 0.6, "fog": 0.0, "thunder": 0.0},
+    {"id": "tempestade", "name": "Tempestade", "tint": "929fba", "rain": 1.0, "fog": 0.0, "thunder": 5.0}
+  ]
+}

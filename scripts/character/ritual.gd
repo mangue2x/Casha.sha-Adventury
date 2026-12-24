@@ -3,6 +3,10 @@ extends RefCounted
 ## Módulo 03 — Ritual da Casha: sorteia a origem permanente do personagem.
 ## Mesma seed e mesmo nome geram sempre a mesma identidade.
 
+## Tabela de probabilidades em uso. As anteriores ficam em data/ritual_tables.json:
+## um personagem antigo, sem ritual_table na identidade, nasceu com a FIRST_TABLE.
+const TABLE := "v2"
+const FIRST_TABLE := "v1"
 const NAME_MIN := 2
 const NAME_MAX := 16
 const HAIRS: Array[String] = ["curto", "longo", "espetado", "careca", "ondulado", "tranca", "coque", "moicano",
@@ -64,13 +68,12 @@ static func is_look(look: Variant) -> bool:
 
 ## Retorna { identity, attributes, biography }. Com `look`, cria um
 ## Personalizável: a aparência é a escolhida e a linhagem é sorteada. Sem `lineage_id`, a linhagem
-## também é sorteada.
-static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}) -> Dictionary:
+## também é sorteada. Com `table`, refaz o sorteio de uma tabela antiga.
+static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}, table := TABLE) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%s" % [ritual_seed, name])
-	var rarity := _weighted(rng, DataRegistry.list_defs("family_rarities"), "chance_bp")
-	var family := _pick(rng, DataRegistry.list_defs("families").filter(
-		func(f: Dictionary) -> bool: return f.rarity == rarity.id))
+	var family := _draw_family(rng, table)
+	var rarity := DataRegistry.get_def("family_rarities", family.rarity)
 	var drawn := _pick(rng, DataRegistry.list_defs("lineages"))
 	var lineage := drawn if lineage_id == "" else DataRegistry.get_def("lineages", lineage_id)
 	var region := _weighted(rng, DataRegistry.list_defs("regions").filter(
@@ -84,6 +87,7 @@ static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}
 	var identity := {
 		"name": name,
 		"ritual_seed": str(ritual_seed),
+		"ritual_table": table,
 		"lineage": lineage.id,
 		"race": lineage.body,
 		"family": family.id,
@@ -112,6 +116,16 @@ static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}
 		ENDINGS[rng.randi_range(0, ENDINGS.size() - 1)],
 	]))
 	return {"identity": identity, "attributes": attributes, "biography": biography}
+
+
+## Raridade primeiro, família depois: sempre dois números do gerador, para que
+## mudar a tabela não mexa no resto da identidade.
+static func _draw_family(rng: RandomNumberGenerator, table: String) -> Dictionary:
+	var old: Dictionary = DataRegistry.get_def("ritual_tables", table).get("rarities", {})
+	var rarity := _weighted(rng, DataRegistry.list_defs("family_rarities").map(func(r: Dictionary) -> Dictionary:
+		return {"id": r.id, "chance_bp": old.get(r.id, r.chance_bp)}), "chance_bp")
+	var families := DataRegistry.list_defs("families").filter(func(f: Dictionary) -> bool: return f.rarity == rarity.id)
+	return _pick(rng, families) if table == FIRST_TABLE else _weighted(rng, families, "chance_bp")
 
 
 ## Classe de maior afinidade. Empate fica com a primeira em data/classes.json.

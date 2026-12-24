@@ -11,6 +11,7 @@ extends GameModule
 ##         proposal {proposal} (expedição e dificuldade a confirmar),
 ##         result {seq, result}, events {list}, state {...} (20 por segundo),
 ##         herd {enemies} (criaturas que não couberam no state),
+##         more {parts} (outras partes que não couberam no state),
 ##         z {size, data} (um state comprimido, para caber num pacote só)
 ## Em state, hold avisa que alguém ainda carrega a área e o jogo espera.
 
@@ -26,6 +27,9 @@ const GOODBYE_TIME := 1.0  # quanto o anfitrião espera o amigo receber o aviso 
 const MAX_CLIENT_PACKET := 8192
 const MAX_EVENTS := 64
 const SAFE_PACKET := 1300   # bytes que cabem num pacote só do Wi-Fi, com folga para o cabeçalho
+## Partes do estado que podem seguir à parte quando a luta está cheia demais.
+const LOOSE: Array[String] = ["patrons", "bora", "fishing", "scenery", "pets", "companions", "alchemy"]
+const SILENCE := 1.5        # segundos sem notícia do anfitrião para avisar
 const HERD := 12            # criaturas por pacote "herd"
 const MAX_STATE := 262144   # maior estado que o cliente aceita descomprimir
 const STATE_INTERVAL := 0.05
@@ -57,6 +61,16 @@ var _state_wait := 0.0
 var _sheet_wait := 0.0
 
 
+## A partida do amigo caiu sem ninguém pedir para sair. A abertura oferece voltar.
+var dropped := false
+## Procura salas no Wi-Fi ou responde a quem procura.
+var finder := RoomFinder.new()
+
+var _addresses := PackedStringArray()
+var _addresses_at := 0
+var _silence := 0.0  # cliente: tempo desde o último pacote
+
+
 func _init() -> void:
 	id = "network"
 	agent = 2
@@ -83,6 +97,7 @@ func host() -> Error:
 	_peer.peer_connected.connect(func(peer_id: int) -> void: _greeting[peer_id] = 0.0)
 	_peer.peer_disconnected.connect(_on_peer_left)
 	host_id = GameSession.local_player_id
+	finder.serve(port)  # sem isto a sala abre igual, só não aparece na busca
 	GameSession.set_mode(GameSession.Mode.HOST)
 	_set_state(State.HOSTING)
 	return OK
@@ -100,7 +115,9 @@ func join(address: String) -> Error:
 		message = "Não foi possível usar a rede deste aparelho."
 		return err
 	_peer = peer
+	finder.stop()
 	_wait = 0.0
+	_silence = 0.0
 	_peer.peer_connected.connect(func(_peer_id: int) -> void:
 		_send(1, {"t": "hello", "game": Schema.GAME_VERSION, "proto": Schema.PROTOCOL_VERSION,
 			"gen": Schema.GENERATOR_VERSION, "player_id": GameSession.local_player_id}))
@@ -109,8 +126,9 @@ func join(address: String) -> Error:
 
 
 ## Encerra a sala ou a conexão e volta ao jogo de um jogador.
-func close(reason := "") -> void:
+func close(reason := "", lost := false) -> void:
 	message = reason
+	dropped = lost
 	if state == State.OFF:
 		return
 	var was_client := state in [State.CONNECTING, State.ONLINE]
@@ -124,6 +142,7 @@ func close(reason := "") -> void:
 	_sent.clear()
 	_events.clear()
 	_goodbye = 0.0
+	finder.stop()
 	host_id = ""
 	GameSession.set_transport(null)
 	GameSession.set_mode(GameSession.Mode.SOLO)
@@ -152,6 +171,24 @@ func friend() -> String:
 	return "" if _players.is_empty() else _players.values()[0]
 
 
+## Como está a conversa com o outro aparelho: {ms, level}. level vai de 0 (boa) a
+## 3 (sem resposta). Vazio sem ninguém do outro lado.
+func quality() -> Dictionary:
+	var other: int = 1 if state == State.ONLINE else (0 if _players.is_empty() else _players.keys()[0])
+	if _peer == null or other == 0:
+		return {}
+	var link := _peer.get_peer(other)
+	if link == null:
+		return {}
+	var ms := roundi(link.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME))
+	var lost := link.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / ENetPacketPeer.PACKET_LOSS_SCALE
+	return {"ms": ms, "level": 3 if state == State.ONLINE and _silence > SILENCE else rate(ms, lost)}
+
+
+static func rate(ms: int, lost: float) -> int:
+	return 0 if ms < 80 and lost < 0.03 else 1 if ms < 200 and lost < 0.1 else 2
+
+
 ## Endereços deste aparelho na rede local.
 func addresses() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -163,9 +200,23 @@ func addresses() -> PackedStringArray:
 	return out
 
 
+## addresses() custa caro para cada quadro: esta relê de 2 em 2 segundos.
+func addresses_now() -> PackedStringArray:
+	if Time.get_ticks_msec() >= _addresses_at:
+		_addresses_at = Time.get_ticks_msec() + 2000
+		_addresses = addresses()
+	return _addresses
+
+
 ## Transporte usado por GameSession no cliente.
 func send_intent(intent: Dictionary) -> void:
 	_send(1, {"t": "intent", "intent": intent})
+
+
+## Manda já o que está na fila, sem esperar o próximo quadro.
+func flush() -> void:
+	if _peer != null and _peer.host != null and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		_peer.host.flush()
 
 
 ## Chamado pela cena depois das simulações do quadro.
@@ -214,8 +265,10 @@ func poll(delta: float) -> void:
 		if state == State.HOSTING:
 			_host_receive(from, bytes)
 		elif from == 1:
+			_silence = 0.0
 			_client_receive(bytes)
 	if state == State.HOSTING:
+		finder.answer(_name(host_id), _players.is_empty())
 		_goodbye = maxf(0.0, _goodbye - delta)
 		for peer_id: int in _greeting.keys():
 			_greeting[peer_id] += delta
@@ -230,12 +283,17 @@ func poll(delta: float) -> void:
 		for peer_id: int in _players:
 			_sync_trip(peer_id)
 			_sync_proposal(peer_id)
+			_sync_sky(peer_id)
 			_sync_area(peer_id)
 			_sync_deal(peer_id)
 	elif _peer != null:
 		_wait += delta
+		_silence += minf(delta, 0.25)  # um engasgo deste aparelho não é culpa da rede
 		if _peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
-			close("A conexão com o anfitrião caiu." if state == State.ONLINE else "Nenhuma sala respondeu nesse endereço.")
+			if state == State.ONLINE:
+				close("Conexão com a partida interrompida.", true)
+			else:
+				close("Nenhuma sala respondeu nesse endereço.")
 		elif state == State.CONNECTING and _wait > CONNECT_TIMEOUT:
 			close("Nenhuma sala respondeu nesse endereço.")
 
@@ -292,8 +350,9 @@ func _greet(from: int, hello: Dictionary) -> void:
 	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
 	# o amigo pode ficar preso na tela de carregamento.
 	_peer.get_peer(from).throttle_configure(5000, 2, 0)
-	_sent[from] = {"area": null, "deal": {}, "trip": {}, "proposal": {}, "sheets": {}}
+	_sent[from] = {"area": null, "deal": {}, "trip": {}, "proposal": {}, "sky": [], "sheets": {}}
 	_sync_sheets(from)
+	_sync_sky(from)
 	_sync_area(from)
 	_send(from, {"t": "welcome", "host": host_id})
 	EventBus.player_joined.emit(pid)
@@ -356,6 +415,19 @@ func _sync_proposal(peer_id: int) -> void:
 	if _sent[peer_id].proposal != proposal:
 		_sent[peer_id].proposal = proposal.duplicate(true)
 		_send(peer_id, {"t": "proposal", "proposal": proposal})
+	var ballot: Dictionary = _world().paths.ballot
+	if _sent[peer_id].get("ballot", {}) != ballot:
+		_sent[peer_id]["ballot"] = ballot.duplicate(true)
+		_send(peer_id, {"t": "ballot", "ballot": ballot})
+
+
+## Hora e clima. Vão só de vez em quando, porque o amigo também conta o tempo.
+func _sync_sky(peer_id: int) -> void:
+	var sky := ModuleRegistry.get_module("sky")
+	var key: Array = sky.net_key()
+	if _sent[peer_id].sky != key:
+		_sent[peer_id].sky = key
+		_send(peer_id, {"t": "sky", "sky": sky.net_state()})
 
 
 ## Troca em andamento. As fichas vão antes, para a troca feita já mostrar o resultado.
@@ -383,8 +455,12 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			_forge().deals.deal = packet.deal
 		"trip":
 			ModuleRegistry.get_module("transport").trip = packet.trip
+		"sky":
+			ModuleRegistry.get_module("sky").net_apply(packet.get("sky"))
 		"proposal":
 			_world().difficulty.proposal = packet.proposal
+		"ballot":
+			_world().paths.ballot = packet.ballot
 		"area":
 			if _world().apply_area(packet.area):
 				_combat().net_clear()
@@ -410,6 +486,9 @@ func _client_receive(bytes: PackedByteArray) -> void:
 		"herd":
 			if _world().map != null and packet.area == _world().map.area and packet.seed == _world().map_seed:
 				_combat().net_apply_enemies(packet.enemies)
+		"more":
+			if _world().map != null and packet.area == _world().map.area and packet.seed == _world().map_seed:
+				_apply_parts(packet.parts)
 		"state":
 			# Um estado do mapa anterior pode chegar depois do mapa novo.
 			var map: VillageMap = _world().map
@@ -418,13 +497,13 @@ func _client_receive(bytes: PackedByteArray) -> void:
 				_world().trip_time = packet.clock
 				_world().net_apply(packet.actors)
 				_combat().net_apply(packet.combat)
-				_alchemy().net_apply(packet.alchemy)
-				_companions().net_apply(packet.companions)
-				_pets().net_apply(packet.pets)
-				_scenery().net_apply(packet.scenery)
-				_fishing().net_apply(packet.fishing)
-				_bora().net_apply(packet.bora)
-				_patrons().net_apply(packet.patrons)
+				_apply_parts(packet)
+
+
+func _apply_parts(from: Dictionary) -> void:
+	for part in LOOSE:
+		if from.has(part):
+			ModuleRegistry.get_module(part).net_apply(from[part])
 
 
 # --- Envio
@@ -453,7 +532,8 @@ static func pack(packet: Dictionary, squeeze := false) -> PackedByteArray:
 
 
 ## Em lutas muito cheias, nem comprimido o estado cabe num pacote. As criaturas que
-## sobram seguem em pacotes "herd"; combat.alive diz quais ainda existem.
+## sobram seguem em pacotes "herd"; combat.alive diz quais ainda existem. Se nem sem
+## elas couber, outras partes seguem num pacote "more".
 static func split(state: Dictionary) -> Array:
 	var rows: Array = state.combat.enemies
 	var share := rows.size()
@@ -461,6 +541,15 @@ static func split(state: Dictionary) -> Array:
 		share = floori(share / 2.0)
 		state.combat.enemies = rows.slice(0, share)
 	var out: Array = [state]
+	var parts := {}
+	for part in LOOSE:
+		if pack(state, true).size() <= SAFE_PACKET:
+			break
+		if state.has(part):
+			parts[part] = state[part]
+			state.erase(part)
+	if not parts.is_empty():
+		out.append({"t": "more", "seed": state.seed, "area": state.area, "parts": parts})
 	for from in range(share, rows.size(), HERD):
 		out.append({"t": "herd", "seed": state.seed, "area": state.area, "enemies": rows.slice(from, from + HERD)})
 	return out

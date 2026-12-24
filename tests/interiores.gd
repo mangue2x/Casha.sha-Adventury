@@ -1,12 +1,13 @@
 extends Node
 ## Entra em cada casa pela porta da rua, passa pelas portas internas, abre cada
 ## serviço e volta, com o jogo de verdade na tela. Uso:
-##   godot --path . --rendering-driver opengl3 res://tests/interiores.tscn -- --pasta=/caminho [--regiao=igarasselva] [--servicos]
+##   godot --path . --rendering-driver opengl3 res://tests/interiores.tscn -- --pasta=/caminho [--regiao=igarasselva] [--servicos] [--solidos]
 ## Sem --pasta só confere (serve com --headless). Sai com 0 se tudo deu certo.
 
 var _folder := ""
 var _region := ""
 var _services := false
+var _solids := false  # marca na foto o chão por onde dá para andar
 var _errors := 0
 var _world: GameModule
 var _pid := ""
@@ -22,6 +23,8 @@ func _ready() -> void:
 			_region = arg.trim_prefix("--regiao=")
 		elif arg == "--servicos":
 			_services = true
+		elif arg == "--solidos":
+			_solids = true
 	# O jogo termina de carregar os módulos depois de criar esta cena.
 	_world = ModuleRegistry.get_module("world")
 	_pid = GameSession.local_player_id
@@ -92,6 +95,8 @@ func _visit(place: String) -> void:
 func _look(room: RoomPanel, id: String) -> void:
 	await _frames(24)
 	_check(ModuleRegistry.get_module("scenery").inside.get(_pid, {}).get("room", "") == id, "o anfitrião não sabe da sala " + id)
+	if _solids:
+		_paint(room, id)
 	await _shot(id)
 	if not _services:
 		return
@@ -105,6 +110,18 @@ func _look(room: RoomPanel, id: String) -> void:
 				room.close()
 			room._told = 0.0
 			await _frames(2)
+
+
+func _paint(room: RoomPanel, id: String) -> void:
+	for x in range(0, 304, 3):
+		for y in range(0, 140, 3):
+			if ModuleRegistry.get_module("scenery").is_free(id, Vector2(x, y)):
+				var dot := ColorRect.new()
+				dot.position = Vector2(x, y)
+				dot.color = Color(0, 1, 0.3, 0.8)
+				dot.size = Vector2.ONE
+				dot.z_index = 5
+				room._stage.add_child(dot)
 
 
 ## Usa a peça que está desenhada agora: depois de fechar um serviço a sala é

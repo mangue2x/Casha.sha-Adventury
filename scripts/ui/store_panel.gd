@@ -12,7 +12,7 @@ const ERRORS := {"not_enough_items": "Você não tem tudo isso.", "not_enough_co
 	"full": "Não cabe na bolsa. Ficou tudo no lugar.", "no_room": "Não cabe no baú. Ficou tudo no lugar.",
 	"too_far": "Chegue mais perto do balcão.", "bad_amount": "Escolha uma quantidade.", "not_sold_here": "Isso não se vende aqui.",
 	"not_bought_here": "Isso ninguém compra aqui.", "equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
-	"permanent": "Essa arma é sua para sempre.", "old_offer": "Essa ampliação já foi feita."}
+	"permanent": "Essa arma é sua para sempre.", "old_offer": "Essa oferta já saiu."}
 const RARITY_TINTS := {"comum": Color("c9d3de"), "raro": Color("6fb7ff"), "epico": Color("d08cff"), "lendario": Color("ffb545")}
 
 var tabs: Dictionary = {}  # nome -> Callable que devolve as pilhas
@@ -39,6 +39,8 @@ static func market(at_place: String, first := "Comprar") -> StorePanel:
 	p.tabs = {"Comprar": p._goods}
 	if not shop.get("buys", []).is_empty():
 		p.tabs["Vender"] = p._bag_to_sell
+	if shop.get("deals", false):
+		p.tabs["Ofertas"] = p._deals
 	if not shop.get("services", []).is_empty():
 		p.tabs["Serviços"] = p._offers
 	p.tab = first if p.tabs.has(first) else "Comprar"
@@ -95,9 +97,10 @@ func change(step: int) -> void:
 func refresh() -> void:
 	super()
 	var x := 16
+	var step := mini(146, floori(512.0 / tabs.size()))
 	for id: String in tabs:
-		_button(id, Rect2(x, 8, 142, 32), show_tab.bind(id), id == tab)
-		x += 146
+		_button(id, Rect2(x, 8, step - 4, 32), show_tab.bind(id), id == tab)
+		x += step
 	_button("Fechar", Rect2(530, 8, 94, 32), close)
 	var all: Array = tabs[tab].call()
 	var kinds := {"": true}
@@ -116,8 +119,8 @@ func refresh() -> void:
 	var pages := maxi(1, ceili(list.size() / float(COLUMNS * ROWS)))
 	page = clampi(page, 0, pages - 1)
 	var shown := list.slice(page * COLUMNS * ROWS, (page + 1) * COLUMNS * ROWS)
-	_text("Moedas: %d" % _shops.coins(_pid), Rect2(16, 336, 200, 14), _page, 8, GOLD)
-	_text(message, Rect2(140, 336, 480, 14), _page, 8, GOLD)
+	_purse(Vector2(16, 334))
+	_text(message, Rect2(190, 338, 434, 14), _page, 8, GOLD)
 	if shown.is_empty():
 		_text("Nada por aqui ainda.", Rect2(24, 90, 260, 40), _page)
 		return
@@ -185,14 +188,19 @@ func _draw_stack(s: Dictionary) -> void:
 	_text("\n".join(facts), Rect2(312, 246, 312, 40), _page, 8)
 	if s.max < 1:
 		_text(s.why, Rect2(312, 280, 312, 14), _page, 8, Color("ff8f7a"))
-	_button("Confirmar compra" if asking else s.verb, Rect2(312, 294, 312, 38), press.bind(s), asking).disabled = s.max < 1 or _waiting
+	_button(("Confirmar venda" if s.get("rare", false) else "Confirmar compra") if asking else s.verb, Rect2(312, 294, 312, 38), press.bind(s), asking).disabled = s.max < 1 or _waiting
 
 
-## Gastar moedas pede um segundo toque.
+## Gastar moedas ou vender algo raro pede um segundo toque.
 func press(s: Dictionary) -> void:
 	if s.get("spends", false) and not asking:
 		asking = true
 		message = "%d moedas. Você fica com %d." % [amount * int(s.unit), _shops.coins(_pid) - amount * int(s.unit)]
+		refresh()
+		return
+	if s.get("rare", false) and not asking:
+		asking = true
+		message = "Isso é difícil de achar. Vender %d por %d moedas?" % [amount, amount * int(s.unit)]
 		refresh()
 		return
 	send(s)
@@ -255,6 +263,21 @@ func _goods() -> Array:
 			"done": func(c: Dictionary) -> String: return "Comprou %d por %d moedas." % [c.amount, c.coins]}))
 
 
+## Materiais raros que chegaram com a última expedição, um de cada.
+func _deals() -> Array:
+	var n: int = _homes.trips(_pid)
+	return _homes.deals(_pid).map(func(d: Dictionary) -> Dictionary:
+		var price: int = _homes.deal_price(d)
+		var full: bool = _alchemy.count(_pid, d.id) >= _limit(d.id)
+		var gone: bool = _homes.deal_taken(_pid, d.id)
+		return _stack(d.id, {"have": _alchemy.count(_pid, d.id), "unit": price, "verb": "Comprar", "spends": true,
+			"max": 0 if gone or full or _shops.coins(_pid) < price else 1,
+			"why": "Você já levou esta." if gone else "Sua bolsa não cabe mais disso." if full else "Moedas insuficientes.",
+			"space": "Um de cada por vez. A banca muda a cada expedição vencida.",
+			"order": func(_n: int) -> Array: return ["homes.deal", {"item": d.id, "n": n}],
+			"done": func(c: Dictionary) -> String: return "%s é seu por %d moedas." % [d.name, c.coins]}))
+
+
 ## Serviços deste balcão. Por enquanto, ampliar a bolsa.
 func _offers() -> Array:
 	var level: int = _alchemy.bag_level(_pid)
@@ -275,7 +298,7 @@ func _bag_to_sell() -> Array:
 		for d in DataRegistry.list_defs(kind):
 			var have: int = _alchemy.count(_pid, d.id)
 			if have > 0:
-				out.append(_stack(d.id, {"have": have, "unit": d.price, "max": have, "verb": "Vender", "why": "",
+				out.append(_stack(d.id, {"have": have, "unit": d.price, "max": have, "verb": "Vender", "why": "", "rare": rarity_of(d.id) != "comum" or d.get("kind", "") == "chefe",
 					"space": "Você tem %d." % have,
 					"order": func(n: int) -> Array: return ["shops.sell", {"item": d.id, "amount": n}],
 					"done": func(c: Dictionary) -> String: return "Vendeu %d por %d moedas." % [c.amount, c.coins]}))

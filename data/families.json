@@ -2,127 +2,147 @@
   "schema_version": 1,
   "category": "families",
   "owner_agent": 3,
-  "note": "GDD §15. 20 famílias. chance_bp por família; soma 10000.",
+  "note": "GDD §15. 20 famílias. chance_bp por família; soma 10000 e, por raridade, igual a family_rarities. Mudou um número? Guarde a tabela antiga em ritual_tables.json e suba Ritual.TABLE.",
   "entries": [
     {
       "id": "julius",
       "name": "Julius",
       "rarity": "lendaria",
-      "chance_bp": 50
+      "chance_bp": 350,
+      "text": "Leões de juba e de fome. Onde um Julius senta, vira trono."
     },
     {
       "id": "romulus",
       "name": "Romulus",
       "rarity": "lendaria",
-      "chance_bp": 50
+      "chance_bp": 350,
+      "text": "Criados por lobos e devolvidos por eles. Uivam na lua crescente."
     },
     {
       "id": "liras",
       "name": "Liras",
       "rarity": "epica",
-      "chance_bp": 300
+      "chance_bp": 600,
+      "text": "Tocam qualquer instrumento, até os que ninguém inventou ainda."
     },
     {
       "id": "nerysters",
       "name": "Nerysters",
       "rarity": "epica",
-      "chance_bp": 300
+      "chance_bp": 600,
+      "text": "Descendem de uma serpente do céu que desceu só para beber água."
     },
     {
       "id": "henbraicos",
       "name": "Henbraicos",
       "rarity": "epica",
-      "chance_bp": 300
+      "chance_bp": 600,
+      "text": "Um grifo de armadura guarda a família. Ele cobra o jantar."
     },
     {
       "id": "rodrigues",
       "name": "Rodrigues",
       "rarity": "rara",
-      "chance_bp": 400
+      "chance_bp": 600,
+      "text": "Navegadores que se perdem com muita segurança e muita bússola."
     },
     {
       "id": "valkyrios",
       "name": "Valkyrios",
       "rarity": "rara",
-      "chance_bp": 400
+      "chance_bp": 600,
+      "text": "Usam elmo alado até para dormir. O travesseiro é que sofre."
     },
     {
       "id": "tururures",
       "name": "Tururures",
       "rarity": "rara",
-      "chance_bp": 400
+      "chance_bp": 600,
+      "text": "Rápidos como raposa: quando você pisca, já comeram o seu pastel."
     },
     {
       "id": "pompozos",
       "name": "Pompozos",
       "rarity": "rara",
-      "chance_bp": 400
+      "chance_bp": 600,
+      "text": "Pavões de nascença. Entram na sala três vezes, para garantir."
     },
     {
       "id": "matheuses",
       "name": "Matheuses",
       "rarity": "rara",
-      "chance_bp": 400
+      "chance_bp": 600,
+      "text": "Guardam o livro de contas da casha. Ninguém entende a letra."
     },
     {
       "id": "nicolos",
       "name": "Nicolos",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Acendem os lampiões da vila e sabem de tudo o que ela apaga."
     },
     {
       "id": "sousas",
       "name": "Sousas",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Aprenderam a nadar antes de andar e a pescar antes de falar."
     },
     {
       "id": "pherlaros",
       "name": "Pherlaros",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Ferreiros de mão pesada. Consertam tudo, menos o próprio telhado."
     },
     {
       "id": "joseres",
       "name": "Joséres",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Plantam cuscuzeiro e juram que um dia ele vai dar fruto."
     },
     {
       "id": "carloz",
       "name": "Carloz",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Teimosos feito touro. Abrem caminho onde já existia porta."
     },
     {
       "id": "mauricius",
       "name": "Mauricius",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Mestres da caneca: a receita da família tem três páginas de sede."
     },
     {
       "id": "gomester",
       "name": "Gomester",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Cascudos como tatu e pacientes como a sesta depois do almoço."
     },
     {
       "id": "isabelos",
       "name": "Isabelos",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Criam abelhas e guardam segredos. O mel eles vendem, o segredo não."
     },
     {
       "id": "malutes",
       "name": "Malutes",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Conversam com sapos. Metade da vila também, mas eles ouvem resposta."
     },
     {
       "id": "tavaroz",
       "name": "Tavaroz",
       "rarity": "comum",
-      "chance_bp": 700
+      "chance_bp": 450,
+      "text": "Uma coruja velha pousa em cada berço da família e dá palpite."
     }
   ]
 }

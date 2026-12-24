@@ -7,7 +7,8 @@ Cerveja (leve), Chicletinho (intermediária) e Destilado (extrema). A escolha é
 | O quê | Onde |
 |---|---|
 | Números de cada dificuldade | `data/difficulty/<id>.tres` |
-| Aumento por jogador e tetos | `data/balance.json`, `inimigos` |
+| Aumento por jogador e limites | `data/dungeon_scaling.json` |
+| Ondas | `data/wave_templates.json` |
 | Pesos do rank e moedas da conclusão | `data/balance.json`, `ranque` |
 | Recurso e ajuste das criaturas | `scripts/procedural/dungeon_difficulty.gd` |
 | Combinação em grupo e recordes | `scripts/procedural/difficulty_manager.gd` |
@@ -20,12 +21,14 @@ Cerveja (leve), Chicletinho (intermediária) e Destilado (extrema). A escolha é
 1. `world.expedition {id, difficulty}` sem dificuldade válida falha com `no_difficulty`. `world.travel` para a masmorra também.
 2. Sozinho, a masmorra abre na hora. Em grupo, só o anfitrião escolhe, `difficulty.proposal` vai pela rede e cada um responde com `world.ready {id, yes}`. A proposta acaba em 30 segundos ou se o grupo sair dos arredores.
 3. `spawn_enemy` usa uma cópia da definição ajustada por `DungeonDifficulty.tune()`. O arquivo de criaturas nunca muda.
-4. O aumento por jogador multiplica à parte, até `party_max`, e uma sala tem no máximo `room_max` criaturas comuns.
+4. O aumento por jogador multiplica à parte, pela tabela de `DungeonScaling`, e `active_enemies` limita quantas criaturas lutam ao mesmo tempo.
 5. Fora da entrada (vila, arredores e testes), vale a dificuldade neutra, sem id e com tudo em 100%.
 
 ## Rank
 
 Parte de 100 pontos e desconta: 30 por barra de vida perdida (até 45), 20 por queda (até 40) e 1 a cada 15 segundos além de 5 minutos por andar (até 20). S pede 90, A 75, B 55 e C 35. A dificuldade não entra na conta: ela muda a quantidade de prêmio.
+
+O prêmio em moedas é de 40 por andar, vezes a dificuldade e a nota (`prize`): S 150%, A 125%, B 100%, C 75% e D 50% ❓.
 
 ## Elites
 
@@ -42,6 +45,19 @@ O Mago usa os mesmos golpes e mais dois dados: `beams` abre o Zero Um em cruz, e
 | Cerveja | Rajada de Zero Um e 2 macacos |
 | Chicletinho | Mais 4 feixes cruzados, 4 macacos e troca de portal |
 | Destilado | 6 feixes, tempestade binária, clones, 2 macacos de elite e a fase ERRO 404 |
+
+## Ondas e grupo
+
+`WaveManager` calcula o total da sala uma vez, quando a porta fecha: criaturas do solo x quantidade da dificuldade x
+grupo. Depois divide esse total entre as ondas; ninguém é multiplicado de novo. Quem passa do limite de vivos espera
+na fila. Sala de chefe e de subchefe não tem ondas. Nas salas com objetivo, só têm ondas os que terminam sem ninguém de
+pé (invasão, resgate, mecanismos, escuridão e chão instável).
+
+O grupo é contado no começo de cada sala. Quem sai diminui só as próximas ondas, quem volta conta a partir da sala
+seguinte, e nenhuma criatura muda de vida no meio da luta. A área das salas usa o grupo que abriu o andar.
+
+Vida e dano por andar não têm multiplicador próprio: o nível das criaturas já sobe a cada andar (`level_hp_pct` e
+`level_damage_pct` em `balance.json`). Trio e quarteto só têm as contas; a rede continua em dois.
 
 ## Salas
 

@@ -52,6 +52,8 @@ static func theme_for(region: String, area: String) -> String:
 
 static func title_for(region: String, area: String, map: VillageMap = null) -> String:
 	var dungeon := map as DungeonMap
+	if Training.is_field(map):
+		return dungeon.definition().name
 	if dungeon != null and dungeon.expedition != "":
 		return "%s, andar %d" % [dungeon.definition().name, dungeon.floor_number]
 	var name := str(DataRegistry.get_def("regions", region).get("name", region))
@@ -78,14 +80,12 @@ static func area_art(region: String, area: String, map: VillageMap = null) -> Pa
 
 
 static func lobby_art() -> PackedStringArray:
-	var out := PackedStringArray()
-	for layer: String in ["corpo", "traje", "cabelo", "extra"]:
-		out.append_array(_folder("res://assets/lobby/elenco/%s/" % layer))
-	return out
+	return _folder("res://assets/lobby/amigos/")
 
 
 static func ritual_art() -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := _folder("res://assets/ritual/")
+	out.append_array(_folder("res://assets/ui/brasoes/64/"))
 	for id in DataRegistry.list_ids("lineages"):
 		for path: String in ["res://assets/characters/%s.png" % id, "res://assets/characters/%s_retrato.png" % id]:
 			if ResourceLoader.exists(path):

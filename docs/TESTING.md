@@ -62,6 +62,7 @@ nova, migração, campos do save coletivo, perfil estável.
 - [ ] Exportar APK e abrir em Android (Módulo 10, Fase 2+).
 - [x] Exportar para iOS e abrir em um iPhone com iOS 18.1 (2026-12-21, IPA do GitHub Actions instalado pelo Sideloadly).
 - [ ] Testes de rede local em dois aparelhos (dois jogos no mesmo computador já passam em `test_network.gd`).
+- [ ] Segundo plano em Android e iPhone: minimizar, bloquear a tela e abrir as notificações andando, atacando, numa conversa e numa troca de mapa. Na volta aparece "Jogo pausado", o toque responde e nada fica apertado. Também depois de 1, 5 e 15 minutos fora.
 - [ ] Telas de carregamento em Android e iPhone: todas as trocas, dica legível, botão Cancelar no toque, sair e voltar ao jogo no meio do carregamento.
 - [ ] Telas de carregamento em dupla com dois aparelhos, incluindo desligar o Wi-Fi durante a troca.
 - [ ] Medir FPS, memória e bateria em aparelho real (Módulo 10).

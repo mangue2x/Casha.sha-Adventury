@@ -19,11 +19,11 @@ const ERRORS := {
 	"equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
 	"fists_in_hand": "Ponha na mão a arma que quer trocar.",
 	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Essa arma não está com você.",
-	"permanent": "Essa arma é sua para sempre.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
+	"permanent": "Essa arma é sua para sempre.", "max_boost": "Essa arma já está no reforço máximo.", "old_offer": "Esse reforço já foi feito.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
 }
 
 var tabs := {"Comprar": _buy_pieces, "Vender": _sell_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces,
-	"Reparar": _repair_pieces, "Desmontar": _scrap_pieces, "Receitas": _recipe_pieces}
+	"Reforçar": _boost_pieces, "Reparar": _repair_pieces, "Desmontar": _scrap_pieces, "Receitas": _recipe_pieces}
 var tab := "Comprar"
 var place := "ferraria"
 var keeper := "ferreiro"  # rosto no rodapé
@@ -83,7 +83,15 @@ func refresh() -> void:
 	var x := 16
 	for id: String in tabs:
 		var width := mini(160, int(508.0 * (id.length() + 4) / letters) - 2)
-		_button(id, Rect2(x, 8, width, 30), show_tab.bind(id), id == tab)
+		var b := _button(id, Rect2(x, 8, 10, 30), show_tab.bind(id), id == tab)
+		for state in ["normal", "hover", "pressed"]:  # margem fina: oito nomes cabem sem encostar na borda
+			var look: StyleBox = b.get_theme_stylebox(state).duplicate()
+			look.content_margin_left = 3
+			look.content_margin_right = 3
+			b.add_theme_stylebox_override(state, look)
+		b.size = Vector2(width, 30)
+		if b.get_child_count() > 0:
+			b.get_child(0).size = b.size
 		x += width + 2
 	_button("Fechar", Rect2(530, 8, 94, 30), close)
 	if not style.is_empty():
@@ -147,8 +155,8 @@ func _draw_footer() -> void:
 	var goal: int = _forge.smith_goal(int(smith.level))
 	_text(message if message != "" else "Toque numa peça para ver de perto." if plan.is_empty() and style.is_empty()
 		else "Dê um nome e escolha como a arma vai ficar.", Rect2(64, 304, 228, 20), _page, 8, GOLD)
-	_text("Moedas: %d   Ferreiro nível %d%s" % [ModuleRegistry.get_module("shops").coins(_pid), int(smith.level),
-		" (%d/%d)" % [int(smith.xp), goal] if goal > 0 else ""], Rect2(64, 330, 228, 14), _page, 8)
+	_purse(Vector2(64, 327), false)
+	_text("Ferreiro nível %d%s" % [int(smith.level), " (%d/%d)" % [int(smith.xp), goal] if goal > 0 else ""], Rect2(156, 332, 142, 14), _page, 8)
 
 
 func press(piece: Dictionary) -> void:
@@ -281,6 +289,23 @@ func _repair_pieces() -> Array:
 			"done": func(_c: Dictionary) -> String: return "%s está inteira de novo." % w.name}))
 
 
+## Armas com a pessoa que ainda ganham dano por moedas e metal.
+func _boost_pieces() -> Array:
+	var coins: int = ModuleRegistry.get_module("shops").coins(_pid)
+	var list: Array = _forge.weapons(_pid).filter(func(w: Dictionary) -> bool: return SmithTrade.can_boost(w))
+	return list.map(func(w: Dictionary) -> Dictionary:
+		var plus := SmithTrade.plus_of(w)
+		var step := SmithTrade.next_boost(w)
+		if step.is_empty():
+			return _own_piece(w, "Reforço máximo: +%d%% de dano." % SmithTrade.boost_pct(plus), {"button": "No máximo", "ready": false,
+				"intent": "forge.boost", "done": func(_c: Dictionary) -> String: return ""})
+		return _own_piece(w, "Reforço %d de %d: o dano passa de +%d%% para +%d%%.\n%s\nFundir a arma mantém o reforço. Vender não devolve." % [plus + 1,
+			SmithTrade.boosts().size(), SmithTrade.boost_pct(plus), SmithTrade.boost_pct(plus + 1), _cost_text(step.materials, int(step.coins), coins)],
+			{"button": "Reforçar por %d" % int(step.coins), "ready": coins >= int(step.coins) and _alchemy.can_pay(_pid, step.materials),
+			"intent": "forge.boost", "payload": {"weapon": w.instance_id, "plus": plus},
+			"done": func(c: Dictionary) -> String: return "%s ficou mais forte!" % _forge.stats(c.weapon).name}))
+
+
 func _scrap_pieces() -> Array:
 	return (_forge.weapons(_pid) + _forge.trade.chest(_pid)).map(func(w: Dictionary) -> Dictionary:
 		var back := SmithTrade.scrap(w)
@@ -297,7 +322,7 @@ func _own_piece(w: Dictionary, note: String, extra: Dictionary) -> Dictionary:
 	return {"id": w.instance_id, "icon": weapon_icon(look), "title": look.name, "dim": not extra.ready,
 		"tint": Color(DataRegistry.get_def("forge_rarities", w.rarity).color) if w.get("fused", false) else GOLD,
 		"text": "%s%s\n\n%s" % ["Está no baú. " if w in _forge.trade.chest(_pid) else "", note, fused_text(w) if w.get("fused", false) else weapon_text(look)],
-		"payload": {"weapon": w.instance_id}}.merged(extra)
+		"payload": {"weapon": w.instance_id}}.merged(extra, true)
 
 
 func _free(w: Dictionary) -> bool:
@@ -368,7 +393,7 @@ func _recipe_pieces() -> Array:
 func start_plan(weapon_id: String) -> void:
 	var look: Dictionary = _forge.stats(_forge.find(_pid, weapon_id))
 	plan = {"weapon": weapon_id, "element": "fogo" if int(_rarity().slots) > 0 else "", "skills": [], "page": 0, "shown": "",
-		"name": str(look.name).left(Fusion.NAME_MAX)}
+		"name": str(look.name).trim_suffix(SmithTrade.mark(_forge.find(_pid, weapon_id))).left(Fusion.NAME_MAX)}
 	message = ""
 	refresh()
 
@@ -587,7 +612,7 @@ static func fused_text(w: Dictionary) -> String:
 	var look: Dictionary = ModuleRegistry.get_module("forge").stats(w)
 	var lines := PackedStringArray(["%s   Rank %s (%s%%)" % [DataRegistry.get_def("forge_rarities", w.rarity).name, w.rank, ("%+.1f" % float(w.quality)).replace(".", ",")],
 		"Base: %s" % DataRegistry.get_def("weapons", w.def_id).name,
-		"Dano %s   Velocidade %s   Crítico %d%%   Alcoolismo gasto %d" % [damage_text(w.damage), pace_text(look), int(look.crit_pct), int(look.cost)],
+		"Dano %s   Velocidade %s   Crítico %d%%   Alcoolismo gasto %d" % [damage_text(float(w.damage) * SmithTrade.boost_mult(w)), pace_text(look), int(look.crit_pct), int(look.cost)],
 		"Durabilidade %d/%d (%s)" % [ceili(float(w.durability)), int(w.max_durability), SmithTrade.condition(w).to_lower()]])
 	if SmithTrade.is_broken(w):
 		lines.append("Quebrada: causa só %d%% do dano até o conserto." % int(float(DataRegistry.get_def("balance", "ferraria").broken_mult) * 100.0))

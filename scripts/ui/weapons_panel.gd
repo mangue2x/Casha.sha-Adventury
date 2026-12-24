@@ -5,17 +5,19 @@ extends PagePanel
 
 const PER_PAGE := 27
 const COLUMNS := 9
+const ORDERS := ["Chegada", "Dano", "Nível"]
 
 var chosen := ""  # instance_id
 
 var _forge := ModuleRegistry.get_module("forge")
 var _combat := ModuleRegistry.get_module("combat")
 var _sheet_page := 0
+static var order := 0  # posição em ORDERS
 
 
 func refresh() -> void:
 	super()
-	var owned: Array = _forge.weapons(_pid)
+	var owned := _sorted()
 	var loadout: Dictionary = _combat.loadout(_pid)
 	var w: Dictionary = _forge.find(_pid, chosen)
 	if w.is_empty():
@@ -27,7 +29,8 @@ func refresh() -> void:
 	_text("Armas", Rect2(16, 14, 100, 20), _page, 16, GOLD)
 	var stored: int = _forge.trade.chest(_pid).size()
 	_text("Pegar outra troca a que está na mão.%s" % ("\nNo baú: %d." % stored if stored > 0 else ""),
-		Rect2(120, 12, 270, 28), _page, 8)
+		Rect2(100, 8, 170, 36), _page, 8)
+	_button("Ordem: %s" % ORDERS[order], Rect2(276, 8, 112, 32), turn_order).add_theme_font_size_override("font_size", 8)
 	if pages > 1:
 		_button("Mais %d/%d" % [_sheet_page + 1, pages], Rect2(392, 8, 112, 32), _turn.bind((_sheet_page + 1) % pages))
 	MenuKit.button("Voltar", Rect2(512, 8, 112, 32), close, _page).grab_focus()
@@ -47,7 +50,8 @@ func refresh() -> void:
 	var look: Dictionary = _forge.stats(w)
 	var locked := int(look.min_level) > level
 	_text(look.name + ("   (nível %d)" % int(look.min_level) if locked else ""), Rect2(16, 192, 600, 20), _page, 16, GOLD)
-	_text(ForgePanel.fused_text(w) if w.get("fused", false) else _details(look), Rect2(16, 214, 608, 84), _page, 8)
+	_text(ForgePanel.fused_text(w) if w.get("fused", false) else _details(look), Rect2(16, 214, 608, 72), _page, 8)
+	_text(compare_text(w), Rect2(16, 290, 608, 12), _page, 8, GOLD)
 	for slot in 2:
 		var here: bool = loadout.weapons[slot] == chosen
 		var text := "Na mão" if here and int(loadout.active) == slot else "Em uso" if here else "Usar na %d" % (slot + 1)
@@ -59,6 +63,48 @@ func _details(look: Dictionary) -> String:
 	return "%s\n\nDano %s%s   Velocidade %s   Crítico %d%%\nAlcoolismo gasto %d   Alcance %d" % [look.description,
 		ForgePanel.damage_text(float(look.damage)), " x%d" % int(look.pellets) if int(look.pellets) > 1 else "",
 		ForgePanel.pace_text(look), int(look.crit_pct), int(look.cost), int(look.range)]
+
+
+func _sorted() -> Array:
+	var list: Array = _forge.weapons(_pid).duplicate()
+	if order == 0:
+		return list
+	var place := {}
+	for i in list.size():
+		place[list[i].instance_id] = i
+	var rank := func(w: Dictionary) -> float:
+		var look: Dictionary = _forge.stats(w)
+		return _hit(look) if order == 1 else float(look.min_level)
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var x: float = rank.call(a)
+		var y: float = rank.call(b)
+		return x > y if x != y else place[a.instance_id] < place[b.instance_id])
+	return list
+
+
+func turn_order() -> void:
+	order = (order + 1) % ORDERS.size()
+	_sheet_page = 0
+	refresh()
+
+
+static func _hit(look: Dictionary) -> float:
+	return float(look.damage) * int(look.pellets)
+
+
+## O que muda em relação à arma na mão. Vazio para ela mesma.
+func compare_text(w: Dictionary) -> String:
+	var held: Dictionary = _combat.held(_pid)
+	if held.is_empty() or held.instance_id == w.instance_id:
+		return ""
+	var a: Dictionary = _forge.stats(w)
+	var b: Dictionary = _forge.stats(held)
+	var parts := PackedStringArray()
+	for gap: Array in [["Dano", (_hit(a) - _hit(b)) / 2.0, "%+.2f"], ["Velocidade", 1.0 / float(a.interval) - 1.0 / float(b.interval), "%+.1f/s"],
+			["Crítico", float(a.crit_pct) - float(b.crit_pct), "%+.0f%%"], ["Alcance", float(a.range) - float(b.range), "%+.0f"]]:
+		if absf(gap[1]) >= 0.05:
+			parts.append("%s %s" % [gap[0], (gap[2] % gap[1]).replace(".", ",")])
+	return "Perto da arma na mão: %s" % ("   ".join(parts) if not parts.is_empty() else "tudo igual")
 
 
 func _turn(to: int) -> void:
