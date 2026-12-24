@@ -6,7 +6,6 @@ extends RefCounted
 
 const CHECKER_MAX := 40  # casas acesas por golpe; todas vão pela rede
 const KINDS := ["deixar", "clones", "salto", "chicote", "quebra", "onda", "investida", "invocar", "chuva", "arena", "rajada", "cruz", "falha", "marca", "cacada", "runas"]
-const OPEN_MULT := 1.35   # dano a mais em quem está aberto
 const WARD_MULT := 0.1    # dano que passa pelo escudo de runas
 const SPECIAL_CHANCE := 0.7
 const REACH := 210.0
@@ -19,7 +18,11 @@ func _init(module: GameModule) -> void:
 
 
 static func blank() -> Dictionary:
-	return {"rests": {}, "stance": "", "stance_left": 0.0, "last_phase": false, "open_left": 0.0, "ward": {}, "warded": false}
+	return {"rests": {}, "stance": "", "stance_left": 0.0, "last_phase": false, "open_left": 0.0, "heat": 0.0, "ward": {}, "warded": false}
+
+
+static func rules() -> Dictionary:
+	return DataRegistry.get_def("balance", "chefes")
 
 
 func skills(e: Dictionary) -> Array:
@@ -36,7 +39,7 @@ func standing() -> Array:
 
 ## Dano que chega ao chefe aberto ou protegido.
 func taken_mult(e: Dictionary) -> float:
-	return WARD_MULT if not e.ward.is_empty() else (OPEN_MULT if e.open_left > 0.0 else 1.0)
+	return WARD_MULT if not e.ward.is_empty() else (float(rules().open_mult) if e.open_left > 0.0 else 1.0)
 
 
 func skill(e: Dictionary, id: String) -> Dictionary:
@@ -52,6 +55,7 @@ func tick(e: Dictionary, dt: float) -> void:
 	if e.def.behavior != "chefe" or e.fades > 0.0:
 		return
 	_tick_open(e, dt)
+	e.heat = maxf(0.0, e.heat - e.max_hp * float(rules().heat_cool_pct) / 100.0 * dt)
 	if skills(e).is_empty():
 		return
 	for id: String in e.rests:
@@ -158,7 +162,9 @@ func perform(e: Dictionary, foe: Dictionary) -> void:
 		"onda":
 			for i in int(s.count):
 				var span := float(s.radius) / EnemyCombat.WAVE_SPEED * (1.0 + 0.8 * i)
-				_module.brain.combat.hazards.append(_module.brain.combat._hazard("onda", e.pos, float(s.radius), 0.0, span, damage, e))
+				var wave: Dictionary = _module.brain.combat._hazard("onda", e.pos, float(s.radius), 0.0, span, damage, e)
+				wave["by"] = s
+				_module.brain.combat.hazards.append(wave)
 			_module.events.append({"type": "slam", "pos": e.pos, "radius": 20.0, "element": e.def.element})
 		"investida":
 			e.dir = e.pos.direction_to(target)
@@ -183,8 +189,8 @@ func perform(e: Dictionary, foe: Dictionary) -> void:
 			var mark: Dictionary = _module.brain.combat._hazard("marca", target, float(s.radius), _warning(float(s.delay)), 0.25, damage, e)
 			mark["follow"] = foe.get("id", "")
 			mark["stop"] = float(s.stop)
+			mark["by"] = s
 			_module.brain.combat.hazards.append(mark)
-			_open(e, float(s.open_s))
 		"cacada":
 			var hunted := standing()
 			for i in mini(hunted.size(), int(s.limit) - helpers(e)):
@@ -201,6 +207,8 @@ func perform(e: Dictionary, foe: Dictionary) -> void:
 		"falha":
 			for tile: Array in _checker(e, int(s.step)):
 				_leave(e, s, s.hazard, tile[0], _warning(float(s.delay)) + tile[1] * float(s.gap), 0.35, damage)
+	if s.has("open_s"):
+		_open(e, float(s.open_s) + float(s.get("time", 0.0)))
 
 
 ## Quantos feixes o golpe abre em volta do chefe, ou 0 se não for uma cruz.
@@ -250,7 +258,7 @@ func advance(e: Dictionary, dt: float) -> void:
 	for pid: String in _module._players:
 		if not e.struck.has(pid) and _module.brain.combat._can_hit(pid) and _module.touches(pid, e.pos, _module._radius(e)):
 			e.struck[pid] = true
-			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "")
+			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "", s)
 
 
 ## Em dupla, os golpes de área se alternam entre os dois.
@@ -265,6 +273,32 @@ func _share(target: Vector2, i: int) -> Vector2:
 
 
 # --- Chefe aberto e escudo de runas
+
+
+## Golpes de perto esquentam o chefe; os de longe, metade. Aberto, ele não revida.
+func struck(e: Dictionary, pid: String, amount: int) -> void:
+	if e.def.behavior != "chefe" or e.fades > 0.0 or e.open_left > 0.0 or not e.ward.is_empty():
+		return
+	var close: bool = _world().actor(pid).get("position", Vector2.INF).distance_to(e.pos) <= maxf(50.0, float(e.def.slam_radius))
+	e.heat += minf(amount, e.max_hp * 0.04) * (1.0 if close else 0.5)
+
+
+## Apanhou demais de uma vez: revida na hora, sem esperar a recarga. O aviso
+## continua, então quem bate e sai não leva nada.
+func provoked(e: Dictionary, foe: Dictionary) -> bool:
+	return e.def.behavior == "chefe" and e.fades <= 0.0 and e.heat >= e.max_hp * float(rules().heat_pct) / 100.0 \
+		and foe.distance <= maxf(50.0, float(e.def.slam_radius))
+
+
+func answer(e: Dictionary) -> String:
+	e.heat = 0.0
+	return "bracos" if e.def.get("guardian", false) else "pancada"
+
+
+## Abre a guarda por um instante depois de um golpe pesado.
+func tire(e: Dictionary, seconds: float) -> void:
+	if e.fades <= 0.0:
+		_open(e, seconds)
 
 
 ## Cansado por alguns segundos: não ataca e leva mais dano.
@@ -369,7 +403,9 @@ func _row(e: Dictionary, s: Dictionary, dir: Vector2, count: int, step: float, d
 
 
 func _leave(e: Dictionary, s: Dictionary, kind: String, pos: Vector2, delay: float, left: float, damage: float) -> void:
-	_module.brain.combat.hazards.append(_module.brain.combat._hazard(kind, pos, float(s.radius), delay, left, damage, e))
+	var h: Dictionary = _module.brain.combat._hazard(kind, pos, float(s.radius), delay, left, damage, e)
+	h["by"] = s
+	_module.brain.combat.hazards.append(h)
 
 
 func _around(center: Vector2, spread: float) -> Vector2:

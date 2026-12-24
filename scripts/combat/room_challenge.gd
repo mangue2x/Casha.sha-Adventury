@@ -9,7 +9,7 @@ const SPIKE_UP := 0.7
 const SPIKE_RADIUS := 15.0
 const RUNE_RADIUS := 22.0
 const RUNE_WARN := 1.1
-const DAMAGE := 2.0
+const DAMAGE := 3.0
 const DOOR_GAP := 3
 ## Sobrevivência: segundos, intervalo entre reforços e criaturas vivas por vez.
 const SURVIVE_S := 40.0
@@ -17,11 +17,11 @@ const WAVE_S := 6.0
 const WAVE_ALIVE := 4
 const COUNTDOWN := [30, 20, 10, 5, 3, 2, 1]
 const MODIFIERS := {
-	"nevoa": {"text": "A névoa engoliu a sala!", "kind": "nuvem", "every": 5.0, "radius": 26.0, "stay": 4.0, "damage": 1.0},
+	"nevoa": {"text": "A névoa engoliu a sala!", "kind": "nuvem", "every": 5.0, "radius": 26.0, "stay": 4.0, "damage": 1.5},
 	"lodo": {"text": "O chão virou lodo!", "kind": "poca", "every": 4.0, "radius": 28.0, "stay": 6.0, "damage": 0.0},
-	"tremor": {"text": "O teto está caindo!", "kind": "impacto", "every": 1.6, "radius": 18.0, "stay": 0.25, "damage": 2.0},
-	"fios": {"text": "Tem fio solto no chão!", "kind": "fio", "every": 2.4, "radius": 20.0, "stay": 0.5, "damage": 0.5},
-	"runas": {"text": "As runas acordaram!", "kind": "glitch", "every": 2.4, "radius": 20.0, "stay": 0.35, "damage": 1.0},
+	"tremor": {"text": "O teto está caindo!", "kind": "impacto", "every": 1.6, "radius": 18.0, "stay": 0.25, "damage": 3.0},
+	"fios": {"text": "Tem fio solto no chão!", "kind": "fio", "every": 2.4, "radius": 20.0, "stay": 0.5, "damage": 1.0},
+	"runas": {"text": "As runas acordaram!", "kind": "glitch", "every": 2.4, "radius": 20.0, "stay": 0.35, "damage": 2.0},
 }
 ## Os que o Destilado sorteia em qualquer masmorra. Os outros são de uma só.
 const ANYWHERE := ["nevoa", "lodo", "tremor"]

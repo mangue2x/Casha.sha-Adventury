@@ -67,7 +67,7 @@ func test_plans_are_valid_and_grow() -> void:
 		var plan := DataRegistry.get_def("boss_moves", type)
 		check(plan.cerveja.size() < plan.chicletinho.size() and plan.chicletinho.size() < plan.destilado.size(), type)
 		check(plan.has("final"), type + " sem fase final")
-	check_eq(DataRegistry.get_def("boss_moves", "renato").cerveja.map(func(s: Dictionary) -> String: return s.id), ["nuvens"])
+	check_eq(DataRegistry.get_def("boss_moves", "renato").cerveja.map(func(s: Dictionary) -> String: return s.id), ["nuvens", "baforada"])
 
 
 ## Cada golpe extra aparece mesmo numa luta longa, nunca antes do aviso mínimo.

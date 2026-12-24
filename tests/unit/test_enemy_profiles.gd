@@ -81,7 +81,7 @@ func test_strong_hits_warn_for_longer() -> void:
 		for m: Dictionary in blows:
 			var time := float(m.get("windup", def.windup))
 			check(time >= DungeonDifficulty.MIN_WINDUP, "%s avisa por %.2f" % [def.id, time])
-			if float(def.damage) * float(m.get("mult", 1.0)) >= 2.0 and m.get("kind", "") not in ["cura", "teleporte"]:
+			if float(def.damage) * float(m.get("mult", 1.0)) >= 3.0 and m.get("kind", "") not in ["cura", "teleporte"]:
 				check(time >= 0.6, "%s é forte e avisa por %.2f" % [def.id, time])
 
 
