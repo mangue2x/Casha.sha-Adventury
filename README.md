@@ -49,7 +49,10 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 ## Como se joga
 
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
-   sorteia família, terra natal, classe, talento e afinidade.
+   sorteia família, terra natal, classe, talento e afinidade. O botão **Chances** mostra a
+   porcentagem de cada família antes do sorteio, e no fim dá para guardar a ficha em imagem.
+   A família é permanente naquela campanha. Em **Configurações, Gráficos**, a animação do
+   ritual pode ser Completa, Reduzida ou Instantânea.
 2. No salão, carregue os selos na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
@@ -202,7 +205,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.260.0 são 879 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.260.0 são 894 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

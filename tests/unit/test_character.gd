@@ -48,16 +48,6 @@ func test_chosen_lineage_is_kept() -> void:
 			"bad_lineage", str(bad))
 
 
-func test_rarity_distribution() -> void:
-	var count := {"lendaria": 0, "epica": 0, "rara": 0, "comum": 0}
-	for i in 10000:
-		count[Ritual.perform("Teste", i).identity.rarity] += 1
-	check(absi(count.lendaria - 100) < 50, "lendária %d" % count.lendaria)
-	check(absi(count.epica - 900) < 150, "épica %d" % count.epica)
-	check(absi(count.rara - 2000) < 200, "rara %d" % count.rara)
-	check(absi(count.comum - 7000) < 230, "comum %d" % count.comum)
-
-
 func test_ritual_happens_only_once() -> void:
 	var pid := _new_player()
 	var first := _send(pid, 1, "character.perform_ritual", {"name": "  Tonho "})

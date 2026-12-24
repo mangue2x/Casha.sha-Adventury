@@ -3,6 +3,8 @@ extends GameModule
 ## Guarda as fichas da sessão (player_id -> save do jogador) e valida no host
 ## o Ritual da Casha, o gasto de pontos de atributo e a evolução de habilidades.
 
+const RITUAL_PENDING := "ritual_pending"
+
 var _sheets: Dictionary = {}
 var _blessing: Dictionary = {}  # bônus da expedição, iguais para o grupo
 
@@ -18,6 +20,7 @@ func _init() -> void:
 
 func setup() -> void:
 	GameSession.register_handler("character.perform_ritual", _on_perform_ritual)
+	GameSession.register_handler("character.finish_ritual", _on_finish_ritual)
 	GameSession.register_handler("character.spend_points", _on_spend_points)
 	GameSession.register_handler("character.set_build", _on_set_build)
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
@@ -192,10 +195,27 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 	s.progression = {"level": 1, "xp": 0, "points": 0, "coins": 0, "attributes": result.attributes, "mastery": {}}
 	Evolution.sync(s.progression)
 	s.journal.biography = result.biography
+	# O resultado é gravado antes da cerimônia: se o jogo fechar no meio dela, a
+	# campanha reabre na ficha, com esta mesma identidade.
+	if intent.payload.get("ceremony") is bool and intent.payload.ceremony:
+		s.journal[RITUAL_PENDING] = true
 	s.location.region_id = result.identity.region
 	EventBus.character_created.emit(pid)
 	return Intent.ok({"player_id": pid, "identity": s.identity.duplicate(true),
 		"progression": s.progression.duplicate(true), "biography": result.biography})
+
+
+## Quem pediu a cerimônia ainda não passou da ficha?
+func ritual_pending(player_id: String) -> bool:
+	return has_character(player_id) and sheet(player_id).get("journal", {}).has(RITUAL_PENDING)
+
+
+func _on_finish_ritual(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	sheet(pid).journal.erase(RITUAL_PENDING)
+	return Intent.ok({"player_id": pid})
 
 
 func _on_spend_points(intent: Dictionary) -> Dictionary:

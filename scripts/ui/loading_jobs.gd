@@ -82,7 +82,8 @@ static func lobby_art() -> PackedStringArray:
 
 
 static func ritual_art() -> PackedStringArray:
-	var out := PackedStringArray()
+	var out := _folder("res://assets/ritual/")
+	out.append_array(_folder("res://assets/ui/brasoes/64/"))
 	for id in DataRegistry.list_ids("lineages"):
 		for path: String in ["res://assets/characters/%s.png" % id, "res://assets/characters/%s_retrato.png" % id]:
 			if ResourceLoader.exists(path):
