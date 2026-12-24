@@ -7,10 +7,12 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Aventura nova começa só com o Personalizável, no combate básico. Os outros personagens aparecem bloqueados até a quarta missão pessoal.
 - Quatro recompensas por personagem, em ordem e uma vez só: passiva, especial, Expansão de Domínio e personagem jogável. Encontrar alguém não dá recompensa. As missões em si vêm depois.
 - Aba Poderes na bolsa, com três espaços. O primeiro desbloqueio de um espaço vazio se equipa sozinho. O domínio continua acompanhando o especial.
+- A Mistura de Deuses saiu: usar o especial de outro personagem não deixa mais a vida em 1 coração. Personagens antigos voltam à vida normal.
 - No primeiro poder, a bolsa pulsa e a aba mostra onde trocar. Depois disso, só um aviso.
 - `SAVE_SCHEMA_VERSION` 4: saves antigos mantêm personagens, poderes e domínios, e cada ficha ganha uma cópia `.antes_dos_desbloqueios`. Uma ficha nova não abre em versões anteriores.
 - `PROTOCOL_VERSION` 109: os dois aparelhos precisam da mesma versão.
 - Testes: `test_unlocks.gd`. Fotos: `tests/captura_poderes.tscn`. Regras: `docs/design/DESBLOQUEIOS.md`.
+- Painel de teste escondido, só no editor e nos pacotes `Android teste` e `Windows teste`: libera tudo, ajusta nível, armas, elixires, poderes e recargas, mede o dano e gera mobs no ponto tocado. A sessão não grava nada. Ver `docs/design/PAINEL_DEV.md`. Testes: `test_dev_panel.gd`. Fotos: `tests/captura_dev.tscn`.
 - Limitações: ainda não há missão que entregue as recompensas 1, 2 e 4. Falta conferir em celular e com dois aparelhos.
 
 ## v0.268.0 — Trocar os punhos, cartas sem susto e letra mais fácil de ler

@@ -11,7 +11,6 @@ const EQUIPPED := "Poder equipado! Você pode trocá-lo aqui."
 const ERRORS := {"not_in_city": "Só dá para trocar na vila ou no salão.", "locked": "Você ainda não liberou esse poder.",
 	"not_custom": "Só o Personalizável troca de poderes."}
 const DIM := Color(0.35, 0.35, 0.4)
-const WARN := Color("e2705a")
 
 ## Espaço aberto e personagem marcado na lista.
 var slot := "passiva"
@@ -173,14 +172,10 @@ func _draw_options() -> void:
 	var chosen := option(picked, slot)
 	_panel._text(chosen.text, Rect2(228, 262, 396, 34), self, 8)
 	var free := Unlocks.has(sheet, picked, slot)
-	var mixed: bool = slot != "passiva" and DataRegistry.get_def("balance", "desbloqueios").get("mixed_gods", true) \
-		and DataRegistry.get_def("lineages", picked).power != _character.lineage(_pid).get("power", "")
 	var note := _panel.message
 	if note == "" and lesson:
 		note = EQUIPPED
-	elif note == "" and mixed:
-		note = "Mistura de Deuses: especial de outra linhagem deixa a vida máxima em 1 coração."
-	_panel._text(note, Rect2(228, 300, 270, 50), self, 16 if note == EQUIPPED else 8, WARN if mixed and note != EQUIPPED else PagePanel.GOLD)
+	_panel._text(note, Rect2(228, 300, 270, 50), self, 16 if note == EQUIPPED else 8, PagePanel.GOLD)
 	var there: bool = _character.in_city(_pid)
 	var b := _panel._button("Equipar" if there else "Só na vila", Rect2(504, 304, 120, 40), equip, false, self)
 	b.name = "Equipar"

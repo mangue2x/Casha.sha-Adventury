@@ -108,9 +108,9 @@ fraqueza e um Poder de Raça.
 | Mariapolus | Invocação | Runas curam por 10 s e levantam aliados. |
 | Ratão | Mão Leve | Copia o último poder de um aliado, com 70% da força. |
 
-A oitava opção é o **Personalizável**: você monta a aparência e escolhe a passiva e o
-poder. Usar o poder de outra linhagem é **Mistura de Deuses**, que baixa a vida máxima
-para 1 coração.
+A oitava opção é o **Personalizável**: você monta a aparência e começa só
+com o combate básico. A passiva, o especial e a Expansão de Domínio vêm das missões dos outros
+personagens, e você combina os que liberar.
 
 ## O que já existe
 
@@ -210,7 +210,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.269.0 são 984 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.269.0 são 1011 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

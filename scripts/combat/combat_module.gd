@@ -60,6 +60,7 @@ var brain := EnemyStateMachine.new(self)
 var run := DungeonRun.new(self)
 var chronicle := AdventurerLog.new(self)
 var training := Training.new(self)
+var dev: RefCounted = null  # comandos do painel de teste; null na versão pública
 var profiles := EnemyProfiles.new(self)
 var quirks := DungeonQuirks.new(self)
 var downed := DownedSystem.new(self)
@@ -124,6 +125,9 @@ func setup() -> void:
 	paths.setup()
 	chronicle.setup()
 	training.setup()
+	dev = DevGate.session(self)
+	if dev != null:
+		dev.setup()
 	EventBus.player_leveled_up.connect(_on_level_up)
 	EventBus.expedition_completed.connect(func(pid: String, _expedition: String) -> void: fists.on_expedition(pid))
 

@@ -117,14 +117,14 @@ func test_custom_character_from_look_to_build() -> void:
 		for l: String in [own, other]:
 			for step: String in ["passiva", "especial"]:
 				character.grant_unlock(pid, l, step)
-		check(not character.is_mixed(pid), "o primeiro especial é o da linhagem")
+		var full: int = character.stats(pid).max_hp
 		scene.show_powers()
 		var page: PowersPage = scene.popup.find_children("*", "PowersPage", true, false)[0]
 		page.open("especial")
 		page.pick(other)
 		page.equip()
 		check_eq(character.power(pid), DataRegistry.get_def("lineages", other).power)
-		check(character.is_mixed(pid), "sem Mistura de Deuses")
+		check_eq(character.stats(pid).max_hp, full, "o especial de outra linhagem tirou vida")
 	scene.free()
 	save.close_campaign()
 	for dir in [Schema.campaign_dir(cid) + "/players", Schema.campaign_dir(cid)]:

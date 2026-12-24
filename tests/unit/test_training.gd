@@ -267,7 +267,7 @@ func test_scene_shows_the_field() -> void:
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
 	save.campaign = {}
 	scene._process(0.016)
-	_seq = 1000
+	_seq = 1000000  # acima do que o jogador local já gastou na suíte
 	_world.actor(pid).position = _dummy()
 	check_eq(scene._target().get("id"), "treino")
 	var touch := Shortcuts.touch
@@ -283,7 +283,7 @@ func test_scene_shows_the_field() -> void:
 		scene.inventory.show_tab(tab)
 	scene.inventory.close()
 	var hud := TrainingHud.new()
-	_send(pid, "combat.train", {"target": "boneco_comum"})
+	check_eq(_send(pid, "combat.train", {"target": "boneco_comum"}).get("error", ""), "")
 	_combat.tick(0.0)
 	hud.refresh(_t(), pid, false)
 	check(hud.visible, "painel escondido")

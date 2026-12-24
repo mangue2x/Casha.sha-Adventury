@@ -117,7 +117,7 @@ func _look() -> Dictionary:
 		"cloth": "teal", "accessory": "capa", "gear": "palha"}
 
 
-func test_custom_character_mixes_gods_only_in_the_city() -> void:
+func test_custom_character_swaps_powers_only_in_the_city() -> void:
 	var pid := _new_player()
 	var seq := 0
 	for bad: Variant in ["x", {"skin": "feral"}, _look().merged({"hat": "coroa"}, true), _look().merged({"x": "y"})]:
@@ -138,15 +138,14 @@ func test_custom_character_mixes_gods_only_in_the_city() -> void:
 	check_eq(_module().stats(pid).max_hp, full, "misturar passivas não custa nada")
 	var power := "hexu" if lineage.power != "hexu" else "choro"
 	check(_send(pid, 22, "character.set_build", {"passive": passive, "power": power}).ok, "poder")
-	check_eq([_module().stats(pid).max_hp, _module().stats(pid).max_shield], [2, shield], "1 coração, escudo normal")
+	check_eq([_module().stats(pid).max_hp, _module().stats(pid).max_shield], [full, shield], "especial de outra linhagem não custa vida")
 	check_eq(_send(pid, 23, "character.set_build", {"passive": "x", "power": power}).get("error"), "unknown_build")
 	var world := ModuleRegistry.get_module("world")
 	world.enter_village(pid, "ardor", 5)
 	world.travel_to("arredores")
 	check_eq(_send(pid, 24, "character.set_build", {"passive": passive, "power": lineage.power}).get("error"), "not_in_city")
 	world.travel_to("vila")
-	check(_send(pid, 25, "character.set_build", {"passive": passive, "power": lineage.power}).ok, "na vila pode desfazer")
-	check_eq(_module().stats(pid).max_hp, full, "penalidade desfeita")
+	check(_send(pid, 25, "character.set_build", {"passive": passive, "power": lineage.power}).ok, "na vila pode trocar")
 	world.leave()
 
 

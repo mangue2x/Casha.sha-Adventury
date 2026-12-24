@@ -122,7 +122,9 @@ func test_every_family_and_look_has_ceremony_and_record() -> void:
 	for i in 60:  # todas as linhagens, talentos e elementos passam pela ficha
 		var r := Ritual.perform("Zefinha", i, "", look if i % 2 == 0 else {})
 		for row: Array in RecordCard.rows(r.identity):
-			check(str(row[1]) != "" and row[3] != null, "%s vazio ou sem desenho em %s" % [row[0], r.identity.affinity])
+			# O Personalizável nasce sem passiva e sem poder, e essas duas linhas ficam sem ícone.
+			var empty: bool = r.identity.has("custom") and row[0] in ["Poder racial", "Passiva"]
+			check(str(row[1]) != "" and (row[3] != null or empty), "%s vazio ou sem desenho em %s" % [row[0], r.identity.affinity])
 		var card := RecordCard.create({"identity": r.identity, "progression": {"attributes": r.attributes}})
 		_host().add_child(card)
 		card.play()

@@ -77,20 +77,12 @@ func stats(player_id: String) -> Dictionary:
 	out.power_mult += trait_of(player_id, "power_pct") / 100.0
 	out.elixir_power *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
 	out.elixir_duration *= 1.0 + trait_of(player_id, "elixir_pct") / 100.0
-	if is_mixed(player_id):
-		out.max_hp = 2
 	return out
 
 
 ## Quem está fora do mundo não leva os bônus da expedição.
 func _gift(player_id: String) -> Dictionary:
 	return {} if ModuleRegistry.get_module("world").actor(player_id).is_empty() else _blessing
-
-
-## Mistura de Deuses: poder de outra linhagem, ao preço de viver com 1 coração.
-func is_mixed(player_id: String) -> bool:
-	return DataRegistry.get_def("balance", "desbloqueios").get("mixed_gods", true) and has_character(player_id) \
-		and power(player_id) not in ["", str(lineage(player_id).get("power", ""))]
 
 
 ## Bônus temporários da expedição, à parte das evoluções permanentes da ficha.

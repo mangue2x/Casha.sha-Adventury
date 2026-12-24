@@ -1,7 +1,7 @@
 extends TestCase
 ## Módulo 06: perks temporárias da expedição (docs/design/PERKS.md).
 
-const NEEDS := ["power", "passive", "lineage", "weapon", "companion", "life", "coins", "revive", "coop", "ahead"]
+const NEEDS := ["power", "passive", "lineage", "weapon", "companion", "coins", "revive", "coop", "ahead"]
 const FIELDS := ["id", "name", "group", "rarity", "text", "gain", "loss", "mods", "params", "needs", "excludes", "waits", "pending"]
 ## Perks por parte do design, da 2 à 8.
 const GROUPS := {"combate": 12, "movimento": 12, "elementos": 12, "amaldicoadas": 12, "cooperacao": 12, "caoticas": 12, "raciais": 14}

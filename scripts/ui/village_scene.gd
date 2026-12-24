@@ -293,6 +293,7 @@ func enter_world() -> void:
 
 func build_interface() -> void:
 	_build_hud()
+	DevGate.attach(self)
 	get_viewport().size_changed.connect(_layout_touch)
 	Settings.changed.connect(func(_key: String) -> void: _apply_settings())
 	_apply_settings()
@@ -2199,7 +2200,7 @@ func _target() -> Dictionary:
 		return {"id": "cenario", "spot": spot_near, "label": _scenery.label(_pid, spot_near)}
 	if _pets.can_cuddle(_pid) and not _combat.training.on():
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
-	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() else {}
+	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() and _combat.training.target != Training.DEV else {}
 
 
 func _exit_label(exit: String) -> String:

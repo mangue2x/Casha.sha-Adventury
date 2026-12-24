@@ -560,9 +560,7 @@
         "hearts_mult": 2
       },
       "params": {},
-      "needs": {
-        "life": true
-      }
+      "needs": {}
     },
     {
       "id": "frenesi",
@@ -592,9 +590,7 @@
       "params": {
         "damage_pct": 100
       },
-      "needs": {
-        "life": true
-      }
+      "needs": {}
     },
     {
       "id": "corpo_vidro",
@@ -625,9 +621,7 @@
         "hearts": -2
       },
       "params": {},
-      "needs": {
-        "life": true
-      }
+      "needs": {}
     },
     {
       "id": "sobrecarga_divina",
@@ -725,9 +719,7 @@
         "hearts": -1
       },
       "params": {},
-      "needs": {
-        "life": true
-      }
+      "needs": {}
     },
     {
       "id": "imortalidade_imperfeita",

@@ -327,7 +327,6 @@
     {"id": "arcade", "medal_coins": [10, 20, 40]},
     {"id": "scenery", "range": 26, "fruit_s": 180, "fruit_amount": 1},
     {"id": "homes", "chest_stack": 999, "deals": 3, "deal_mult": 3, "deal_tier": 2},
-    {"id": "desbloqueios", "mixed_gods": true},
     {"id": "provador", "hat": {"capuz": 100, "chapeu": 150, "elmo": 300, "chapeu_mago": 500}, "outfit": {"tunica": 150, "colete": 300, "manto": 500, "armadura": 800}, "accessory": {"cachecol": 100, "capa": 600}},
     {"id": "sino", "sequence": [0, 1, 0], "pulse_s": 1.0, "tries_before_hint": 3, "turn_s": 12.0}
   ]

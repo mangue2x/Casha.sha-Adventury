@@ -67,7 +67,6 @@ caminho. Com três andares, a escolha vem depois do único subchefe, e o chefe e
 - **Irmãos de Guerra:** os 15% de defesa viraram 15% menos dano recebido, porque a Defesa do jogo é chance de bloqueio e costuma ser zero.
 - **Calamidade:** cada explosão gasta um ponto de escudo. Sem escudo, ela espera pronta.
 - **Incompatíveis:** Combustão com a bênção Crítico em Brasa; Reino das Sombras com as três perks do Primordial.
-- **Mistura de Deuses:** com a vida presa em um coração, as perks que mexem na vida máxima não aparecem.
 - **Moedas:** Mão de Ouro e Midas só aparecem se alguém ganha moedas em combate.
 - **Efeitos de perk** não disparam as perks de golpe, só as de vitória. Cada criatura paga uma recompensa.
 

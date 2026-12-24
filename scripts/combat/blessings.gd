@@ -236,9 +236,6 @@ func _serves(needs: Dictionary, pid: String) -> bool:
 		return false
 	if needs.has("companion") and ModuleRegistry.get_module("companions").active(pid) == "":
 		return false
-	# Com a vida presa em um coração, esta perk não teria efeito ou não teria preço.
-	if needs.has("life") and _character().is_mixed(pid):
-		return false
 	if needs.has("revive") and _world().player_ids().size() < 2 and not _combat.perks.can_revive(pid):
 		return false
 	return true

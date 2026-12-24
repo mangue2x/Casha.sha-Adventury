@@ -32,7 +32,7 @@ func refresh(training: Training, pid: String, busy: bool) -> void:
 	visible = training.on() and not busy and training.target != ""
 	if not visible:
 		return
-	_title.text = DataRegistry.get_def("enemies", training.target).name
+	_title.text = DataRegistry.get_def("enemies", training.target).get("name", "Sessão de teste")
 	var texts := lines(Training.report(training.view(pid)))
 	for i in texts.size():
 		_values[i].text = texts[i]

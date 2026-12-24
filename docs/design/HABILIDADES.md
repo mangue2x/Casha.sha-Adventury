@@ -116,10 +116,7 @@ Regras gerais:
 - Herda permanentemente a vantagem, a fraqueza e o crescimento de atributos da linhagem.
 - Escolhe livremente aparência, cabelo, chapéu, roupa e cores (o gerador de sprites por camadas já suporta isso).
 - Desde a v0.269.0, começa sem passiva e sem Poder de Raça e troca só entre os que liberou nas missões. Ver [DESBLOQUEIOS.md](DESBLOQUEIOS.md).
-- **Mistura de Deuses**: equipar um Poder de Raça de outra linhagem limita a vida máxima a 1 coração. O escudo fica normal.
-  - Mostrar aviso da penalidade antes de confirmar.
-  - A penalidade pode ser desfeita na cidade.
-  - Misturar **passivas** não ativa a penalidade.
+- Misturar passiva e Poder de Raça de outras linhagens não tem penalidade. A **Mistura de Deuses** (1 coração de vida máxima) saiu na v0.269.0.
 
 ---
 
@@ -198,7 +195,7 @@ Regras gerais:
 | C5 | Autorressurreição da Mariapolus no solo: como usar o poder estando morto? | Se morrer dentro da área ativa, revive; ou a revive fica "armada" por alguns segundos após o uso. |
 | C6 | CLT "baixa estamina", mas não há recurso de estamina. | Trocar por algo nos recursos existentes (ex.: escudo recarrega mais devagar). |
 | C7 | "Defesa dá 1% de bloqueio por ponto" e ressaca "−30% de defesa", mas Defesa não é atributo nem recurso definido. | Defesa vem de equipamento (armaduras e acessórios). |
-| C8 | Mistura de Deuses "pode ser desfeita na cidade", mas o poder já é escolhido antes de cada expedição. | Penalidade dura enquanto o poder de outra linhagem estiver equipado; trocar só na cidade. |
+| C8 | Mistura de Deuses "pode ser desfeita na cidade", mas o poder já é escolhido antes de cada expedição. | Resolvido: a penalidade saiu na v0.269.0. A troca continua só na cidade. |
 | C9 | Buff de Dano: Comum e Raro ambos +1. | Confirmar se é intencional. |
 | C10 | Briefing: masmorra de 5–12 **salas**. Buffs: "a cada 2 **andares**". | Definir se andar = sala ou se cada andar tem várias salas. |
 | C11 | Dano em corações (FOR, buffs) x dano base das armas e vida dos inimigos. | Tudo em corações inteiros (ou meios corações). ⚖️ |

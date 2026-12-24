@@ -44,7 +44,7 @@ As provas do Mestre das Expansões (nível 30) contam como a terceira missão do
 - A troca vale no salão e na vila, como antes.
 - **O domínio acompanha o especial.** Essa regra já existia e continua: o domínio ativo é o do especial equipado. Escolher um domínio na aba equipa também o especial do mesmo personagem. Um domínio liberado com outro especial em uso fica como opção.
 - Cachorro Ouvido, Mariapolus e Ratão ainda não têm Expansão. A etapa existe, a aba diz “Ainda não existe”, e a quarta recompensa não fica presa por isso.
-- **Mistura de Deuses** continua como em HABILIDADES.md §5: especial de outra linhagem deixa a vida máxima em 1 coração. A linhagem do Personalizável é sorteada, então o primeiro especial de uma missão quase sempre cai nessa regra, e ele se equipa sozinho. A aba avisa. Para desligar, `mixed_gods` em `desbloqueios`, no `data/balance.json`. Decisão do Romulo pendente.
+- A **Mistura de Deuses** saiu do jogo em 24/12/2026, por decisão do usuário: usar o especial de outra linhagem não custa mais vida. Fichas antigas que viviam com 1 coração voltam à vida máxima normal ao abrir, porque ela é calculada na hora e nunca ficou gravada.
 
 ## Quem confere
 

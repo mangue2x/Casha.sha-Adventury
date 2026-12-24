@@ -9,6 +9,7 @@ extends RefCounted
 const FIELD := "campo_treino"  # em expeditions.json
 const DUMMIES := ["boneco_comum", "boneco_blindado", "boneco_movel"]
 const FIGHTERS := ["espadachim_da_bruma", "besteira_de_fuligem"]
+const DEV := "dev"            # alvo da sessão de teste: o campo fica vazio, e o painel põe os mobs
 const DUMMY := "boneco"        # comportamento de quem só apanha
 const BACK_S := 2.0            # até o alvo derrotado voltar
 const PAUSE_S := 3.0           # uma pausa maior que esta não conta como combate
@@ -105,6 +106,8 @@ func _on_train(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_target")
 	if not asked[0].open:
 		return Intent.fail("not_conquered")
+	if on() and target == DEV:
+		return Intent.fail("busy")
 	if on():
 		target = asked[0].id
 		restart()
@@ -139,9 +142,13 @@ func enter() -> void:
 
 ## Zera os números do grupo e traz o alvo inteiro de volta.
 func restart() -> void:
+	zero()
+	_place()
+
+
+func zero() -> void:
 	rows.clear()
 	_open.clear()
-	_place()
 
 
 func _place() -> void:
@@ -149,17 +156,24 @@ func _place() -> void:
 	if not is_field(map):
 		return  # o combate ainda não trocou de mapa: enter() cuida disso
 	_wait = 0.0
-	_combat.enemies.clear()
-	_combat.shots.clear()
-	_combat.brain.combat.hazards.clear()
-	_combat.guardian.reset()
+	clear_field()
+	if target == DEV:
+		return
 	var room: Dictionary = map.rooms[0]
-	room.enemies.clear()
 	var e: Dictionary = _combat.arrive(room, target, VillageMap.center_of(room.rect.get_center()), 1 + int(_combat._party_level() / 5.0))
 	if e.def.behavior == "chefe":
 		e.rank = "chefe"
 	e.cooldown = maxf(e.cooldown, START_GRACE)
 	_foe = e.id
+
+
+## Tira do campo todas as criaturas e o que elas deixaram.
+func clear_field() -> void:
+	_combat.enemies.clear()
+	_combat.shots.clear()
+	_combat.brain.combat.hazards.clear()
+	_combat.guardian.reset()
+	(_combat._map as DungeonMap).rooms[0].enemies.clear()
 
 
 ## Guarda a ficha de quem entrou no campo, uma vez por visita.
@@ -210,6 +224,10 @@ func clear() -> void:
 
 func tick(dt: float) -> void:
 	_clock += dt
+	if target == DEV:
+		if _combat.dev != null:
+			_combat.dev.tick(dt)
+		return
 	for pid: String in _combat._players:
 		var p: Dictionary = _combat._players[pid]
 		p.alcoholism = float(p.max_alcoholism)  # treinar não gasta

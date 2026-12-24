@@ -58,8 +58,7 @@ func test_new_adventure_starts_with_only_the_custom_character() -> void:
 	check(_send(pid, "character.perform_ritual", {"name": "Zefa", "look": LOOK}).ok, "Personalizável")
 	var identity: Dictionary = _character().sheet(pid).identity
 	check_eq([identity.appearance, identity.passive, identity.power], [LOOK, "", ""])
-	check(_character().passive(pid).is_empty() and not _character().is_mixed(pid), "começou com poder")
-	check(_character().stats(pid).max_hp > 2, "sem poder não há Mistura de Deuses")
+	check(_character().passive(pid).is_empty(), "começou com poder")
 	check_eq(_mod("quests").domain_of(pid), "")
 	check_eq(Roster.list(), [], "jogar com o Personalizável não libera ninguém")
 	Roster.pretend(["clt"])
@@ -243,6 +242,11 @@ func test_old_saves_keep_what_they_had() -> void:
 	_character().load_sheet(s)
 	check_eq([_character().passive(s.player_id).id, _character().power(s.player_id)], ["malandragem", "hexu"])
 	check_eq(_mod("quests").domain_of(s.player_id), "taroba")
+	# A ficha antiga vivia com 1 coração por usar o especial de outra linhagem.
+	var mixed: int = _character().stats(s.player_id).max_hp
+	s.identity.power = _character().lineage(s.player_id).power
+	check_eq([mixed, mixed > 2], [_character().stats(s.player_id).max_hp, true], "a vida máxima não voltou ao normal")
+	s.identity.power = "hexu"
 	check(_send(s.player_id, "character.set_build", {"passive": "bencao_sagrada", "power": "invocacao"}).ok, "perdeu opções que tinha")
 	# Personagem fixo antigo: nada muda, e ele continua disponível.
 	var fixed: Dictionary = old.duplicate(true)
