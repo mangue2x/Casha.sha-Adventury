@@ -118,6 +118,7 @@ func _look() -> Dictionary:
 
 
 func test_custom_character_swaps_powers_only_in_the_city() -> void:
+	Unlocks.lending = false
 	var pid := _new_player()
 	var seq := 0
 	for bad: Variant in ["x", {"skin": "feral"}, _look().merged({"hat": "coroa"}, true), _look().merged({"x": "y"})]:
@@ -146,6 +147,7 @@ func test_custom_character_swaps_powers_only_in_the_city() -> void:
 	check_eq(_send(pid, 24, "character.set_build", {"passive": passive, "power": lineage.power}).get("error"), "not_in_city")
 	world.travel_to("vila")
 	check(_send(pid, 25, "character.set_build", {"passive": passive, "power": lineage.power}).ok, "na vila pode trocar")
+	Unlocks.lending = Unlocks.LENDING
 	world.leave()
 
 

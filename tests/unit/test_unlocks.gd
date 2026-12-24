@@ -9,6 +9,11 @@ const QUEST := "teste_pessoal"
 var _seq := 1000
 
 
+## Aqui valem as regras de verdade; o empréstimo tem a suíte dele, test_lending.gd.
+func _init() -> void:
+	Unlocks.lending = false
+
+
 func _mod(id: String) -> GameModule:
 	return ModuleRegistry.get_module(id)
 

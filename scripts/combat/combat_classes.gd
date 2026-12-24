@@ -65,6 +65,8 @@ func choose(pid: String, id: String) -> Dictionary:
 		return Intent.fail("unknown_class")
 	if not _character().in_city(pid):
 		return Intent.fail("not_in_city")
+	if id == "" and ModuleRegistry.get_module("prologue").active(pid):
+		return Intent.fail("class_required")  # a abertura só termina com uma classe
 	if asked(pid):
 		if id == current(pid):
 			return Intent.fail("same_class")

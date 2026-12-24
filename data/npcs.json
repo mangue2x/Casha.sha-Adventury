@@ -84,7 +84,7 @@
           ]
         },
         "cuscuz": {
-          "text": "Fale baixo! Dona Zefinha tem ouvido de morcego e mão de cozinheira.",
+          "text": "Fale baixo! Tia Branca tem ouvido de morcego e mão de cozinheira.",
           "options": [
             {
               "text": "Não está mais aqui quem falou.",
@@ -127,7 +127,7 @@
           ]
         },
         "vila": {
-          "text": "Ferreiro e Mercador ficam a oeste da praça, o Alquimista a leste. Dona Zefinha mora ali embaixo, de telhado vermelho, e o Pescador não sai do píer.",
+          "text": "Ferreiro e Mercador ficam a oeste da praça, o Alquimista a leste. Tia Branca mora ali embaixo, de telhado vermelho, e o Pescador não sai do píer.",
           "options": [
             {
               "text": "Mais uma coisa...",
@@ -388,7 +388,7 @@
     },
     {
       "id": "dona_zefinha",
-      "name": "Dona Zefinha",
+      "name": "Tia Branca",
       "race": "humano",
       "appearance": {
         "skin": "humano_medio",
@@ -404,7 +404,7 @@
           "text": "Tu é da família {familia}, não é? Conheço pela testa. Já comeu hoje?",
           "options": [
             {
-              "text": "Ainda não, Dona Zefinha.",
+              "text": "Ainda não, Tia Branca.",
               "goto": "comida",
               "reputation": 1
             },
@@ -449,7 +449,7 @@
           "text": "Voltou inteiro, já é um bom começo. Lembre: {afinidade} é o teu forte.",
           "options": [
             {
-              "text": "Obrigado, Dona Zefinha.",
+              "text": "Obrigado, Tia Branca.",
               "goto": ""
             }
           ]
@@ -531,7 +531,7 @@
           "text": "Brask! O fogão acendeu só de te ver. E olhe, ele não quer mais largar de ti, {nome}. Pois que vá, desde que venha almoçar.",
           "options": [
             {
-              "text": "Combinado, Dona Zefinha.",
+              "text": "Combinado, Tia Branca.",
               "goto": "missao_fim",
               "quest": "concluir"
             }
@@ -642,7 +642,7 @@
           "text": "Leve duas tigelas de caldo. E diga ao Seu Toin que acabou, senão ele come tudo.",
           "options": [
             {
-              "text": "Obrigado, Dona Zefinha.",
+              "text": "Obrigado, Tia Branca.",
               "goto": ""
             }
           ]
@@ -1196,7 +1196,7 @@
           ]
         },
         "briga": {
-          "text": "Zefinha me mandou uma panela vazia. Vazia! E eu deixei meu melhor peixe na porta dela pra agradecer. Ela nem me deu bom dia.",
+          "text": "Tia Branca me mandou uma panela vazia. Vazia! E eu deixei meu melhor peixe na porta dela pra agradecer. Ela nem me deu bom dia.",
           "options": [
             {
               "text": "Agradecer uma panela vazia?",
@@ -2777,7 +2777,7 @@
           "mood": "suspirando"
         },
         "missao_nova_quem_ama_cuida": {
-          "text": "Zefinha e o Pescador não se falam faz três dias, por causa de uma panela! Eu não gosto de fofoca, mas alguém precisa ouvir os dois. Vá tu.",
+          "text": "Tia Branca e o Pescador não se falam faz três dias, por causa de uma panela! Eu não gosto de fofoca, mas alguém precisa ouvir os dois. Vá tu.",
           "options": [
             {
               "text": "Vou ouvir os dois lados.",
@@ -2792,7 +2792,7 @@
           "mood": "apontando"
         },
         "missao_briga_lados": {
-          "text": "Ouça Zefinha e ouça o Pescador. E olhe perto da cabana dele, que o chão também conta fofoca.",
+          "text": "Ouça a Tia Branca e ouça o Pescador. E olhe perto da cabana dele, que o chão também conta fofoca.",
           "options": [
             {
               "text": "Já vou.",
@@ -2831,7 +2831,7 @@
           "mood": "apontando"
         },
         "missao_briga_gato": {
-          "text": "O gato! Pois eu vi esse bichano gordo e não falei nada, que eu não gosto de fofoca. Zefinha já tá fazendo cuscuz pra dois. E um pires.",
+          "text": "O gato! Pois eu vi esse bichano gordo e não falei nada, que eu não gosto de fofoca. Tia Branca já tá fazendo cuscuz pra dois. E um pires.",
           "options": [
             {
               "text": "Então tá resolvido.",
@@ -2874,7 +2874,7 @@
           "mood": "cumprimentando"
         },
         "depois": {
-          "text": "{nome}, tu viu Zefinha e o Pescador hoje? Dividindo panela! Fui eu que juntei. Com uma ajudinha tua.",
+          "text": "{nome}, tu viu a Tia Branca e o Pescador hoje? Dividindo panela! Fui eu que juntei. Com uma ajudinha tua.",
           "options": [
             {
               "text": "O que o povo anda dizendo?",
@@ -2894,7 +2894,7 @@
           "mood": "rindo"
         },
         "depois_gato": {
-          "text": "O Pescador agora deixa três peixes na porta de Zefinha: um pra ela, um pra ele e um pro gato. Isso é família.",
+          "text": "O Pescador agora deixa três peixes na porta da Tia Branca: um pra ela, um pra ele e um pro gato. Isso é família.",
           "options": [
             {
               "text": "O que o povo anda dizendo?",
@@ -2915,7 +2915,7 @@
           "mood": "rindo"
         },
         "depois_culpa": {
-          "text": "Zefinha e o Pescador já se dão bom dia. De longe, mas dão. Se eu fosse tu, perguntava mais da próxima vez.",
+          "text": "Tia Branca e o Pescador já se dão bom dia. De longe, mas dão. Se eu fosse tu, perguntava mais da próxima vez.",
           "options": [
             {
               "text": "O que o povo anda dizendo?",

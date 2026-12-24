@@ -29,6 +29,8 @@ grava sozinho a cada `AUTOSAVE` segundos em quem é anfitrião ou joga sozinho.
 | Vila, arredores e Woodlist Old Town | Sair do mundo, tela inicial |
 | Masmorra | Sair da masmorra, sair do mundo, tela inicial |
 | Salão | Tela inicial |
+| Abertura da aventura | Pular abertura, tela inicial |
+| Briga da abertura | Tela inicial |
 
 Encerrar o jogo aparece em todos, menos no iPhone, que não permite.
 

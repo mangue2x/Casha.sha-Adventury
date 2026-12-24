@@ -59,7 +59,7 @@
           "kind": "entregar",
           "item": "raiz_carmim",
           "amount": 3,
-          "text": "Leve 3 Raízes Carmim para Dona Zefinha."
+          "text": "Leve 3 Raízes Carmim para a Tia Branca."
         },
         {
           "id": "chefe",
@@ -76,7 +76,7 @@
         {
           "id": "volta",
           "kind": "falar",
-          "text": "Volte com Brask para Dona Zefinha."
+          "text": "Volte com Brask para a Tia Branca."
         }
       ],
       "rewards": {
@@ -88,7 +88,7 @@
         },
         "reputation": 5
       },
-      "memory": "O dia em que o fogão de Dona Zefinha voltou a acender, e o cuscuz também."
+      "memory": "O dia em que o fogão da Tia Branca voltou a acender, e o cuscuz também."
     },
     {
       "id": "pe_na_estrada",
@@ -206,7 +206,7 @@
           "kind": "entregar",
           "item": "cogumelo_ambar",
           "amount": 3,
-          "text": "Leve 3 Cogumelos Âmbar para Dona Zefinha."
+          "text": "Leve 3 Cogumelos Âmbar para a Tia Branca."
         }
       ],
       "rewards": {
@@ -230,7 +230,7 @@
           "kind": "entregar",
           "item": "tilapia",
           "amount": 3,
-          "text": "Leve 3 Tilápias para Dona Zefinha."
+          "text": "Leve 3 Tilápias para a Tia Branca."
         }
       ],
       "rewards": {
@@ -796,7 +796,7 @@
             "lado_zefinha": "dona_zefinha",
             "lado_pescador": "pescador"
           },
-          "text": "Ouça Dona Zefinha e o Pescador. O chão perto da cabana de pesca também pode contar algo."
+          "text": "Ouça a Tia Branca e o Pescador. O chão perto da cabana de pesca também pode contar algo."
         },
         {
           "id": "briga_decisao",
@@ -812,7 +812,7 @@
         },
         "reputation": 1
       },
-      "memory": "O dia em que Dona Zefinha e o Pescador fizeram as pazes na mesa do Bora Bora.",
+      "memory": "O dia em que a Tia Branca e o Pescador fizeram as pazes na mesa do Bora Bora.",
       "memories": {
         "gato": "O dia em que um gato quase acabou com trinta anos de amizade, e ganhou um pires por isso.",
         "culpa": "O dia em que o Pescador pediu desculpa sem saber de quê."

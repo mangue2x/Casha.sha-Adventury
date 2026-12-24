@@ -8,6 +8,11 @@ extends RefCounted
 ## `tutorial`: "" antes do primeiro poder, "bolsa" até a pessoa ver onde ele fica e
 ## "feito" depois.
 
+## Empréstimo: enquanto as missões não ficam prontas, o Personalizável usa qualquer
+## passiva e qualquer especial. Nada disso é gravado como recompensa. Para retirar,
+## troque por false: prepare() tira de cada ficha o que não foi ganho de verdade.
+const LENDING := true
+
 const STEPS := ["passiva", "especial", "dominio", "personagem"]
 const PASSIVE := 1
 const POWER := 2
@@ -16,6 +21,10 @@ const CHARACTER := 4
 const WAITING := "bolsa"
 const DONE := "feito"
 const NAMES := {"passiva": "Passiva", "especial": "Especial", "dominio": "Expansão de Domínio", "personagem": "Personagem"}
+
+
+## O valor em uso. Só os testes mudam.
+static var lending := LENDING
 
 
 static func blank() -> Dictionary:
@@ -75,27 +84,57 @@ static func owner_of(key: String, id: String) -> String:
 
 
 static func can_use(sheet: Dictionary, key: String, id: String) -> bool:
-	return has(sheet, owner_of(key, id), "passiva" if key == "passive" else "especial")
+	return is_free(sheet, owner_of(key, id), "passiva" if key == "passive" else "especial")
+
+
+## O Personalizável pode usar isto agora: ganhou de verdade ou está emprestado. O
+## domínio nunca é emprestado, mas a prova feita durante o empréstimo vale.
+static func is_free(sheet: Dictionary, lineage: String, step: String) -> bool:
+	if has(sheet, lineage, step):
+		return true
+	if not lending or not DataRegistry.has_def("lineages", lineage):
+		return false
+	return step in ["passiva", "especial"] or (step == "dominio" and passed_trial(sheet, lineage))
+
+
+## Prova do Mestre das Expansões que ensina o domínio deste personagem, ou {}.
+static func trial_of(lineage: String) -> Dictionary:
+	var power := str(DataRegistry.get_def("lineages", lineage).get("power", ""))
+	for quest in DataRegistry.list_defs("quests"):
+		if quest.has("domain") and quest.get("required_power", "") == power:
+			return quest
+	return {}
+
+
+static func passed_trial(sheet: Dictionary, lineage: String) -> bool:
+	var quests: Dictionary = (sheet.get("journal", {}) as Dictionary).get("quests", {})
+	return (quests.get(trial_of(lineage).get("id", ""), {}) as Dictionary).get("done", false)
 
 
 ## Expansão de Domínio deste personagem, ou "" se ela ainda não existe no jogo.
 static func domain_for(lineage: String) -> String:
-	var power := str(DataRegistry.get_def("lineages", lineage).get("power", ""))
-	for quest in DataRegistry.list_defs("quests"):
-		if quest.has("domain") and quest.get("required_power", "") == power:
-			return quest.domain
-	return ""
+	return trial_of(lineage).get("domain", "")
 
 
 ## Põe a ficha em ordem ao carregar: o Personalizável não fica com um poder que
-## não liberou, nem que o arquivo diga que sim.
+## não liberou, nem que o arquivo diga que sim. No lugar entra o primeiro que ele
+## ganhou, se houver. Durante o empréstimo, o espaço vazio recebe o da linhagem dele.
 static func prepare(sheet: Dictionary) -> void:
 	_open(sheet)
 	var identity: Dictionary = sheet.get("identity", {})
 	if identity.get("custom", false):
 		for key: String in ["passive", "power"]:
 			if str(identity.get(key, "")) != "" and not can_use(sheet, key, identity[key]):
-				identity[key] = ""
+				identity[key] = _first_earned(sheet, key)
+			if lending and str(identity.get(key, "")) == "":
+				identity[key] = DataRegistry.get_def("lineages", identity.get("lineage", "")).get(key, "")
+
+
+static func _first_earned(sheet: Dictionary, key: String) -> String:
+	for l in DataRegistry.list_defs("lineages"):
+		if has(sheet, l.id, "passiva" if key == "passive" else "especial"):
+			return l[key]
+	return ""
 
 
 ## Acesso de uma ficha anterior aos bloqueios. O Personalizável podia usar qualquer

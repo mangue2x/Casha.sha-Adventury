@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.271.0 — Cooperativo para até 5 jogadores
+## v0.272.0 — Cooperativo para até 5 jogadores
 
 - A sala aceita até quatro amigos, além de quem a abriu. A busca no Wi-Fi mostra vaga até ela encher, e o endereço continua na tela do salão enquanto couber mais alguém.
 - Todos sabem quem está na sala: o anfitrião manda `room` a cada entrada e saída. O texto do salão mostra os nomes e quantos já entraram.
@@ -17,11 +17,36 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Quem ajuda levanta o caído mais perto, e não o primeiro da lista.
 - Os golpes de área dos chefes passam por todo o grupo, e não só por dois.
 - Masmorras com a conta própria de 5 jogadores em `data/dungeon_scaling.json`. Os números de 1 a 4 não mudaram.
-- `PROTOCOL_VERSION` 110, a mesma em todos os aparelhos: `room`, `trade.open {with}`, `combat.watch` e `watch` no estado de quem caiu. O formato do save não muda.
+- `PROTOCOL_VERSION` 112, a mesma em todos os aparelhos: `room`, `trade.open {with}`, `combat.watch` e `watch` no estado de quem caiu. O formato do save não muda.
 - Testes: `test_network.gd`, `test_group_screen.gd` e `tests/grupo.tscn`, que liga cinco jogos no mesmo computador. Fotos: `tests/captura_grupo.tscn`.
 - Testes: `test_group_rewards.gd` (convite, votação, prêmio e golpes com cinco), `test_player_trade.gd` e `test_downed.gd`. `tests/grupo.tscn -- --amigos=1` mede a dupla, para comparar.
 - Medida em um PC só, com todos os jogos ligados nele e 52 criaturas: o quadro do anfitrião fica perto de 20 ms com 2 jogadores e de 29 ms com 5, e o envio passa de 108 para 440 kB/s. Isso não substitui celulares.
 - Limitações: os números de 5 jogadores são provisórios, e os de 3 e 4 ainda não foram jogados. Falta conferir com aparelhos reais.
+
+## v0.271.0 — Poderes de volta, por enquanto
+
+- O Personalizável volta a começar com a passiva e o especial da linhagem e troca por qualquer outro na aba Poderes, no salão ou na vila. Aventuras criadas sem poderes desde a v0.269.0 recebem os da linhagem ao abrir.
+- É um empréstimo até as missões ficarem prontas: nada é gravado como recompensa. Para retirar, basta `Unlocks.LENDING := false`.
+- A Expansão de Domínio não é emprestada: vem da prova do Mestre das Expansões, no nível 30, com o especial que estiver em uso.
+- Os outros personagens continuam com cadeado.
+- `PROTOCOL_VERSION` 111: o anfitrião confere os poderes, então os dois aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_lending.gd`. Regras: `docs/design/DESBLOQUEIOS.md`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.270.0 — A abertura da aventura
+
+- Nova aventura mostra os personagens na ordem do roteiro. Só o Personalizável começa livre; os outros têm cadeado e a ficha do que fazem.
+- A história começa no quarto: guarda-roupa, patinho, três quadros e o grupo Os daocu no celular. As três respostas levam ao mesmo encontro.
+- O Uber chega na porta, e o close mostra a roupa escolhida, com a rua passando e as falas embaixo.
+- Na frente do Bora Bora, Júlio leva um golpe e cai no meio da roda. Dá para ajudar, com o tutorial de combate e o botão de pular, ou pegar Júlio e correr para dentro.
+- No bar: conversas com a galera, a Slovan, a sinuca com Nicolas e os apagões. O amigo de cada apagão nunca é o anterior.
+- Três batidas no escuro e o despertar na casa da Tia Branca. A classe se escolhe ao sair da casa.
+- Pular abertura, no menu, leva direto à casa da Tia Branca. Fechar o jogo no meio continua do mesmo passo.
+- Dona Zefinha agora se chama Tia Branca em todo o jogo. Os ids não mudam.
+- O formato do save não muda: a chave nova, `journal.prologue`, é opcional, e campanhas antigas não passam pela abertura.
+- `PROTOCOL_VERSION` 110: há pedidos novos, `prologue.*`, então os dois aparelhos precisam da mesma versão.
+- Testes: `test_prologue.gd` e `tests/prologo.tscn`, que joga a abertura inteira. Regras: `docs/design/ABERTURA.md`.
+- Limitações: a abertura é de uma pessoa só; quem entra na sala de um amigo faz o ritual de sempre. Falta a primeira missão com a Tia Branca e conferir em celular.
 
 ## v0.269.0 — Desbloqueio de personagens e poderes
 

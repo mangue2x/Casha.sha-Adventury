@@ -38,6 +38,11 @@ HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/segundo_plano.tscn -- --pap
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/musica.tscn -- --papel=musica
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/ceu.tscn -- --papel=ceu
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/banda.tscn -- --papel=banda
+echo "== Abertura da aventura"
+for papel in ajuda pular resgate retomar atalho briga "briga --toque"; do
+  # shellcheck disable=SC2086 -- "briga --toque" são dois argumentos
+  HOME="$SAVES" XDG_DATA_HOME="$SAVES" run --max-fps 60 res://tests/prologo.tscn -- --papel=$papel
+done
 echo "== Estabilidade"
 HOME="$SAVES" XDG_DATA_HOME="$SAVES" run res://tests/estabilidade.tscn
 echo "== TUDO OK"

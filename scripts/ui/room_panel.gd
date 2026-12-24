@@ -555,7 +555,7 @@ func _process(delta: float) -> void:
 	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + name_of(near.item)
 	_hint.visible = _told <= 0.0 and _hint.text != ""
 	_hint.size = Vector2.ZERO  # encolhe até o texto novo
-	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
+	if _quiet <= 0.0 and not Transitions.busy and Input.is_action_just_pressed("interact"):
 		if lying:
 			lying = false
 		elif not near.is_empty():
@@ -862,6 +862,8 @@ func use(piece: Dictionary) -> void:
 				go(item.to, item.arrive)
 			else:
 				say(item.locked)
+		"pessoa" when item.has("prologue"):
+			_talk_opening(piece)
 		"pessoa" when item.has("talk"):
 			_talk(piece)
 		"placa_runica":
@@ -1004,6 +1006,30 @@ func _talk(piece: Dictionary) -> void:
 		if is_inside_tree() and r.ok and child == null:
 			_told = 0.0
 			_open(TalkPanel.create(r.changes), true, maxf(0.0, CORNER.y + _at(piece).y * ZOOM - TALK_BASE)))
+
+
+## Acordar aqui, no fim da abertura. Na primeira vez a Tia Branca já está falando.
+func wake_up(first: bool) -> void:
+	lying = true
+	say("Você está na cama. Ande para levantar.")
+	_draw()
+	if first:
+		_speak(PrologueModule.def("tia_branca").first)
+
+
+## As perguntas à Tia Branca durante a abertura. Ela não sabe quem achou ninguém.
+func _talk_opening(_piece: Dictionary) -> void:
+	_speak("Pergunta o que quiser, meu bem.")
+
+
+func _speak(text: String) -> void:
+	var talk := PrologueModule.def("tia_branca")
+	var options: Array = talk.asks.map(func(a: Dictionary) -> String: return a.ask) + [talk.bye]
+	var panel := StoryTalk.create([{"name": "Tia Branca", "face": StoryTalk.first_frame(CharacterComposer.npc_sheet("dona_zefinha")), "text": text}], options)
+	_open(panel, true, 76.0)  # ela e a cama ficam à vista
+	panel.closed.connect(func() -> void:
+		if panel.answer >= 0 and panel.answer < talk.asks.size():
+			_speak(talk.asks[panel.answer].text))
 
 
 ## Gaveta autorizada: a primeira vez pode ter alguma coisa.

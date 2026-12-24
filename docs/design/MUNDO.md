@@ -162,9 +162,9 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 
 ### Casas da Vila Inicial (v0.101.0)
 
-- As 12 portas da vila abrem salas; a cozinha da Dona Zefinha e a galeria do Arcade ficam atrás de portas internas. Tudo em `data/rooms.json`: `decor` (piso, parede, móvel, frente, com `anim`), `lights`, `solid` (o pé que barra o passo), `zones` (chão em pedaços) e `items`.
+- As 12 portas da vila abrem salas; a cozinha da Tia Branca e a galeria do Arcade ficam atrás de portas internas. Tudo em `data/rooms.json`: `decor` (piso, parede, móvel, frente, com `anim`), `lights`, `solid` (o pé que barra o passo), `zones` (chão em pedaços) e `items`.
 - Um item `servico` só diz qual tela abre (`scripts/ui/room_services.gd`). As regras ficam em `scripts/scenery/homes_module.gd`.
-- Quem fica na rua continua na rua: Nalva, Zefinha, o ferreiro, Lourdes, Silvestre e Tião não aparecem dentro das salas, para ninguém estar em dois lugares.
+- Quem fica na rua continua na rua: Nalva, Tia Branca, o ferreiro, Lourdes, Silvestre e Tião não aparecem dentro das salas, para ninguém estar em dois lugares. A exceção é a Tia Branca durante a abertura ([ABERTURA.md](ABERTURA.md)): a peça dela em `rooms.json` tem `prologue` e some depois.
 - Os móveis vieram das artes do pacote de interiores, recortados e reduzidos. Paredes, pisos e peças pequenas saem de `python tools/sprites/gen_interiores.py`.
 - Conferir no jogo: `res://tests/interiores.tscn`, com `--pasta` para as fotos e `--servicos` para abrir cada tela.
 - Igarasselva (v0.102.0): terminal, refúgio da Jurema, feira e Arcade com a Sala 01. A feira só vende o que a mata dá (`sells_only`). Os pets aparecem nas peças com `pet`, e o 01 do emblema segue a missão em `glow`.

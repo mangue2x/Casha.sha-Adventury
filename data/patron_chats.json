@@ -9,7 +9,7 @@
     {"id": "rima_amor", "lines": [["valdir", "Que palavra rima com amor?"], ["seu_ednaldo", "Dor.", "suspirando"], ["robson", "Trator.", "sentado"], ["valdir", "Trator é bom, visse?", "apontando"]]},
     {"id": "tres_cabecas", "lines": [["robson", "Uma vez eu lutei com um bicho de três cabeça.", "apontando"], ["dona_creuza", "Semana passada eram duas."], ["robson", "Ele cresceu, Dona Creuza.", "suspirando"]]},
     {"id": "sentido_da_vida", "lines": [["betinho", "Se a porta tá fechada, será que ela já foi porta?"], ["gilvan", "Betinho, tome um café."], ["betinho", "O café também passa.", "suspirando"]]},
-    {"id": "nao_fui_eu", "lines": [["dona_creuza", "Eu não digo nada, mas o ferreiro comprou perfume."], ["jailson", "E pra quem é?", "sentado"], ["dona_creuza", "Não digo. É pra Dona Zefinha.", "rindo"]]},
+    {"id": "nao_fui_eu", "lines": [["dona_creuza", "Eu não digo nada, mas o ferreiro comprou perfume."], ["jailson", "E pra quem é?", "sentado"], ["dona_creuza", "Não digo. É pra Tia Branca.", "rindo"]]},
     {"id": "cachorro_quente", "lines": [["seu_ednaldo", "Eu fazia até o café dela.", "foto"], ["gilvan", "E ela?"], ["seu_ednaldo", "Tomava com outro.", "chorando"]]},
     {"id": "gol_do_mangue", "lines": [["jailson", "Gol do Mangue!", "rindo"], ["gilvan", "É reprise, Jailson."], ["jailson", "E eu não posso ser feliz de novo?", "suspirando"]]},
     {"id": "carta_devolvida", "lines": [["valdir", "A carta voltou com uma resposta!", "cumprimentando"], ["dona_creuza", "E o que diz?"], ["valdir", "\"Endereço errado\".", "mesa"]]},

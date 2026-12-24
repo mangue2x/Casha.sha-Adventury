@@ -286,7 +286,7 @@ Nv1 passiva · Nv2 técnica ativa · Nv3 segunda passiva · Nv4 técnica melhora
 |---|---|---|---|---|---|---|
 | 01 | Sangue de Brasa | Fogo | críticos queimam (1 ❤ em 3 s) | **Explosão de Brasa**: área de fogo ao redor | Seu Tonho (Ardor) | acender a fornalha da vila |
 | 02 | Guardião do Mangue | Natureza/Água | +1 escudo | **Raízes do Mangue**: prende inimigos e dá +2 escudo | Caranguejo Arnaldo | proteger o mangue da enchente |
-| 03 | Mestre dos Frascos | Alquimia | elixires gastam −20% de Alcoolismo | **Frasco Arremessado**: lança o elixir equipado em área | Dona Zefinha (Ludegreens) | O Último Cuscuz |
+| 03 | Mestre dos Frascos | Alquimia | elixires gastam −20% de Alcoolismo | **Frasco Arremessado**: lança o elixir equipado em área | Tia Branca (Ludegreens) | O Último Cuscuz |
 | 04 | Ferreiro Arcano | Metal | aprimoramento de arma 20% mais barato | **Bigorna Viva**: torreta-bigorna que bate em volta por 8 s | Seu Tonho | forjar a primeira arma arcana |
 | 05 | Navegante Abissal | Água | sem lentidão em água; +10% dano perto de água | **Maré Alta**: onda em linha que empurra | Capitã Marola (Piratobas) ❓ NPC novo | resgatar o barco perdido |
 | 06 | Domador Espiritual | Espírito | Primordial ativo +20% de dano | **Comando**: Primordial usa ataque especial | Mestre Aperreio | primeira Quest de Vinculação |

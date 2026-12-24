@@ -3,6 +3,8 @@ extends Node2D
 ## direção do jogador ao host, mostra conversas e o estado do combate.
 ## Nenhuma regra de jogo fica aqui.
 
+const HOME := "casa_zefinha"  # onde a abertura termina
+const BRAWL_AREA := Rect2i(13, 11, 7, 4)  # a roda no campo de treino, em células
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
 const MINIMAP := preload("res://scenes/world/minimapa.tscn")
@@ -135,6 +137,7 @@ var _muted := false      # espera soltar tudo antes de voltar a atacar
 var _entered := false
 var _resumed := false  # já olhou se o personagem estava numa casa
 var _asked_class := false
+var _brawl: BrawlView = null  # a briga da abertura
 var _asked := false  # já avisou o anfitrião que terminou de carregar
 var _ground: Node2D       # chão da expedição, refeito quando uma sala secreta abre
 var _found := 0           # salas abertas no chão desenhado
@@ -198,6 +201,7 @@ var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
 var _wear: ColorRect
 var _transport: GameModule = ModuleRegistry.get_module("transport")
+var _story: GameModule = ModuleRegistry.get_module("prologue")
 var _ballot_seen := ""  # votação de caminho já mostrada, com o estado
 var _proposal_seen := ""  # proposta de expedição já mostrada, com o estado
 var _result: Dictionary = {}  # resultado que ainda espera a tela ficar livre
@@ -278,6 +282,8 @@ func enter_world() -> void:
 	var campaign: Dictionary = ModuleRegistry.get_module("save").campaign
 	if GameSession.is_authority():  # o amigo já recebeu o mapa do anfitrião
 		_world.enter_village(_pid, _transport.start_region(_pid), int(campaign.seed))
+		if _story.step(_pid) == "roda":
+			_combat.training.open_story(_pid, _story.RIVAL, BRAWL_AREA)
 	_trip_played = _transport.trip.get("id", 0)
 	EventBus.toast_requested.connect(toast)
 	_camera.zoom = Vector2(2, 2)
@@ -366,6 +372,57 @@ func finish_stage() -> void:
 	_fishing_view = FishingView.new()
 	_fishing_view.bodies = _objects
 	_stage.add_child(_fishing_view)
+
+
+## Última etapa da troca para a casa da Tia Branca: a pessoa já está na cama, com
+## ela ao lado, quando a imagem aparece.
+func wake_up() -> void:
+	_resumed = true
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.places[HOME])
+	_enter_home(true)
+	_draw_player()
+
+
+## A casa durante a abertura. Sair dela, por qualquer porta, abre a escolha de classe.
+func _enter_home(in_bed := false) -> void:
+	var room := RoomPanel.create(HOME)
+	_open_page(room)
+	if inventory != room:
+		return
+	room.closed.connect(_ask_class)
+	if in_bed:
+		room.wake_up(not _story.state(_pid).get("woke", false))
+		GameSession.request("prologue.wake")
+
+
+func _ask_class() -> void:
+	if _leaving or _story.step(_pid) != "casa":
+		return
+	var panel := StoryClassPanel.new()
+	_open_page(panel)
+	panel.chosen.connect(func(id: String) -> void: toast("Agora você é %s. A vila é toda sua." % CombatClasses.def(id).name))
+	panel.closed.connect(func() -> void:
+		if _story.step(_pid) == "casa" and not _leaving:
+			_enter_home())
+
+
+## A briga acabou ou foi pulada: o grupo entra no bar andando.
+func _end_brawl() -> void:
+	if _leaving or Transitions.busy:
+		return
+	_leaving = true
+	Transitions.run(LoadingJobs.to_prologue(self, [_story.leave_brawl]))
+
+
+func _run_brawl(delta: float) -> void:
+	_brawl.refresh(delta, _is_busy())
+	_camera.position = _brawl.middle()
+	_camera.zoom = Vector2(2, 2)
+	minimap.hide()
+	for pad in [_bag, _skills, _pet_pad, _swap, _charge_pad, _drinks, _drinks_pad] + _potion_buttons:
+		pad.hide()  # aqui só se anda, bate e esquiva
+	if _brawl.is_won() and not _is_busy():
+		_open_page(_brawl.closing_talk())
 
 
 func check_spawn() -> void:
@@ -667,6 +724,8 @@ func _process(delta: float) -> void:
 	_office_view.refresh(delta, _world)
 	_office_view.pose(_player, _friends)
 	_draw_hud()
+	if _brawl != null:
+		_run_brawl(delta)
 	_watch_deal()
 	if _tour_due != "":
 		_start_tour()
@@ -697,6 +756,11 @@ func _process(delta: float) -> void:
 		if _sent_help:
 			_hold_help({})
 		return
+	if _brawl != null:
+		_quiet -= delta
+		if Input.is_action_just_pressed("dodge") and _world.actor(_pid).dodge_cooldown <= 0.0:
+			GameSession.submit_intent("world.dodge")
+		return  # na briga da abertura só se anda, bate e esquiva
 	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
 		_asked_class = true
 		_open_page(MasterPanel.open(true))
@@ -1843,7 +1907,7 @@ func _refresh_touch() -> void:
 
 
 func _sync_minimap() -> void:
-	minimap.visible = _touch.visible and Settings.value("minimap")
+	minimap.visible = _touch.visible and _brawl == null and Settings.value("minimap")
 
 
 # --- Menu
@@ -1855,7 +1919,7 @@ func open_menu(paused := false) -> void:
 		return
 	_hint.text = ""
 	_hold_help({})  # quem levantava um aliado solta o botão
-	menu = GameMenu.create(func() -> Dictionary: return ExitRules.facts(_world.map.area, _world.trip()), paused)
+	menu = GameMenu.create(_facts, paused)
 	menu.closed.connect(func() -> void:
 		menu = null
 		_quiet = QUIET_TIME
@@ -1863,6 +1927,10 @@ func open_menu(paused := false) -> void:
 	menu.leave.connect(_on_leave)
 	add_child(menu)
 	_refresh_touch()
+
+
+func _facts() -> Dictionary:
+	return ExitRules.facts("roda") if _brawl != null else ExitRules.facts(_world.map.area, _world.trip())
 
 
 func _close_menu() -> void:
@@ -1892,7 +1960,7 @@ func _on_leave(kind: String) -> void:
 
 
 func open_map() -> void:
-	if _is_busy():
+	if _is_busy() or _brawl != null:
 		return
 	_hint.text = ""
 	_touch.hide()
@@ -2450,6 +2518,11 @@ func _build_ground() -> void:
 		_stage.add_child(_ground)
 		_stage.move_child(_ground, 0)
 		_found = _found_rooms()
+		if _combat.training.story:
+			_brawl = BrawlView.new()
+			_brawl.ended.connect(_end_brawl)
+			_ground.add_child(_brawl)
+			return
 		ExpeditionArt.build_ground(_expedition(), _ground)
 		return
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
@@ -2535,6 +2608,8 @@ func _build_objects() -> void:
 	_objects = Node2D.new()
 	_objects.y_sort_enabled = true
 	_stage.add_child(_objects)
+	if _brawl != null:
+		_brawl.dress(_objects)
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	_driver = null
 	_animated.clear()
@@ -3083,7 +3158,7 @@ func _draw_hud() -> void:
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
 	if _combat.training.on():
-		place = floor_map.definition().name
+		place = floor_map.definition().name if _brawl == null else "Bora Bora"
 	_write_objective("" if _combat.training.on() else _quests.objective(_pid))
 	_watch_rumors()
 	var mode: String = _world.difficulty.current.title

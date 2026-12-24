@@ -22,7 +22,10 @@ outro `APPDATA`), um com `--papel=anfitriao` e outro com `--papel=amigo`.
 A viagem em dupla usa `--papel=viagem_anfitriao` e `--papel=viagem_amigo`. Com
 `--fotos=/pasta` e sem `--headless`, o roteiro salva uma imagem de cada tela.
 
-5. `res://tests/estabilidade.tscn` — repete salão, vila, arredores e masmorra e falha se
+5. `--max-fps 60 res://tests/prologo.tscn -- --papel=ajuda` — joga a abertura de Nova aventura até andar pela vila.
+   Os outros papéis são `pular`, `resgate`, `retomar`, `atalho` e `briga`, este também com `--toque`.
+
+6. `res://tests/estabilidade.tscn` — repete salão, vila, arredores e masmorra e falha se
    objetos ou nós se acumulam.
 
 `res://tests/campanhas.tscn` abre, grava e reabre todas as campanhas da pasta de saves.

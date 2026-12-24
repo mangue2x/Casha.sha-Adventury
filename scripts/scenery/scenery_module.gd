@@ -253,6 +253,8 @@ static func place_of(room: String) -> String:
 ## aceitou a missão, e when/until, à hora de O Sino sem Corda.
 func pieces(room: String, player_id := "") -> Array:
 	return DataRegistry.get_def("rooms", room).get("items", []).filter(func(i: Dictionary) -> bool:
+		if i.has("prologue") and ModuleRegistry.get_module("prologue").step(player_id) != "casa":
+			return false
 		if i.has("quest") and not (_character().has_character(player_id) and _quests().has_started(player_id, i.quest)):
 			return false
 		if player_id != "" and not ModuleRegistry.get_module("bell").shows(player_id, i):

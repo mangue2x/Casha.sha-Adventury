@@ -6,6 +6,7 @@ extends RefCounted
 
 const LOBBY := "res://scenes/menus/abertura.tscn"
 const VILLAGE := "res://scenes/world/vila.tscn"
+const PROLOGUE := "res://scenes/prologo/prologo.tscn"
 const AREA_PREFIX := {"vila": "Vila de ", "arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const WAIT_FRIEND := "Esperando o outro jogador..."
 ## Montagem da cena de exploração, em métodos de village_scene.gd.
@@ -18,6 +19,27 @@ static func to_world(owner: Node, region: String, map: VillageMap = null) -> Dic
 	var area := "vila" if map == null else map.area
 	return {"owner": owner, "scene": VILLAGE, "entry": VILLAGE_ENTRY, "theme": theme_for(region, area),
 		"title": title_for(region, area, map), "resources": area_art(region, area, map)}
+
+
+## Para a cena da abertura, no escuro. `steps` rodam antes de ela se montar.
+static func to_prologue(owner: Node, steps: Array = []) -> Dictionary:
+	return {"owner": owner, "scene": PROLOGUE, "steps": steps, "entry": ["begin"], "theme": "vila", "title": "Uma noite qualquer",
+		"resources": _folder("res://assets/abertura/") + lobby_art(), "cover": DarkCover.new(), "valid": func() -> bool: return true}
+
+
+## Da roda para a briga: o mesmo mundo, que se abre já no meio dela.
+static func to_brawl(owner: Node) -> Dictionary:
+	var region: String = ModuleRegistry.get_module("transport").start_region(GameSession.local_player_id)
+	return to_world(owner, region).merged({"title": "Bora Bora", "cover": DarkCover.new()}, true)
+
+
+## Da abertura para a casa da Tia Branca. As batidas soam na primeira vez.
+static func to_waking(owner: Node, steps: Array = []) -> Dictionary:
+	var pid := GameSession.local_player_id
+	var region: String = ModuleRegistry.get_module("transport").start_region(pid)
+	var cover := DarkCover.new()
+	cover.knocks = not ModuleRegistry.get_module("prologue").state(pid).get("woke", false)
+	return to_world(owner, region).merged({"steps": steps, "entry": VILLAGE_ENTRY + ["wake_up"], "title": "Casa da Tia Branca", "cover": cover}, true)
 
 
 static func to_lobby(owner: Node) -> Dictionary:

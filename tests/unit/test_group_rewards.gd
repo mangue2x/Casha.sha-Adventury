@@ -91,3 +91,51 @@ func test_boss_attacks_go_around_the_group() -> void:
 	for i in 5:
 		check(at + Vector2(i * 60, 0) in spots, "ninguém mirou o jogador %d" % i)
 	_leave()
+
+
+## O empréstimo vale igual para todos: o anfitrião confere o pedido de cada um.
+func test_lent_powers_follow_one_rule_for_the_room() -> void:
+	var lending: bool = Unlocks.lending
+	var look := {"skin": "feral", "hair": "tranca", "hair_color": "rosa", "eye": "azul", "hat": "chapeu", "outfit": "manto",
+		"cloth": "teal", "accessory": "capa", "gear": "palha"}
+	var lineage: Dictionary = DataRegistry.list_defs("lineages")[3]
+	for lent: bool in [true, false]:
+		Unlocks.lending = lent
+		for i in 5:
+			var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+			_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+			check(_send(pid, "character.perform_ritual", {"name": "Zefa", "look": look}).ok, "ritual")
+			check_eq(_send(pid, "character.set_build", {"power": lineage.power}).ok, lent, "jogador %d" % i)
+	Unlocks.lending = lending
+	_mod("character").unload_all()
+
+
+## Quem parou no meio da abertura não abre sala; terminada, abre.
+func test_no_room_during_the_opening() -> void:
+	GameSession.set_mode(GameSession.Mode.SOLO)
+	var save := _mod("save")
+	var network := _mod("network")
+	var pid: String = GameSession.local_player_id
+	GameSession.forget_player(pid)
+	check(save.new_campaign().ok, "campanha")
+	var campaign: String = save.campaign.campaign_id
+	check(GameSession.submit_intent("character.perform_ritual", {"name": "Dora", "lineage": "clt"}).ok, "ritual")
+	_mod("character").sheet(pid).journal["prologue"] = {"step": "casa", "blackouts": 3, "last": ""}
+	save.checkpoint()
+	save.close_campaign()
+	var menu: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(menu)
+	network.port = randi_range(20000, 45000)
+	menu._host_room(campaign)
+	check_eq(network.state, network.State.OFF, "abriu a sala no meio da abertura")
+	save.open_campaign(campaign)
+	_mod("character").sheet(pid).journal.prologue.step = "done"
+	save.checkpoint()
+	save.close_campaign()
+	menu._host_room(campaign)
+	check_eq(network.state, network.State.HOSTING, "a sala não abriu depois da abertura")
+	network.close()
+	menu.free()
+	save.close_campaign()
+	_mod("character").unload_all()
+	network.port = network.PORT

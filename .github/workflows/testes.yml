@@ -18,7 +18,7 @@ jobs:
   testes:
     name: Testes
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - name: Cache do Godot

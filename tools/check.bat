@@ -24,6 +24,14 @@ if not exist "%APPDATA%" mkdir "%APPDATA%"
 "%GODOT%" --headless --path . res://tests/musica.tscn -- --papel=musica || exit /b 1
 "%GODOT%" --headless --path . res://tests/ceu.tscn -- --papel=ceu || exit /b 1
 "%GODOT%" --headless --path . res://tests/banda.tscn -- --papel=banda || exit /b 1
+echo == Abertura da aventura
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=ajuda || exit /b 1
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=pular || exit /b 1
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=resgate || exit /b 1
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=retomar || exit /b 1
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=atalho || exit /b 1
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=briga || exit /b 1
+"%GODOT%" --headless --max-fps 60 --path . res://tests/prologo.tscn -- --papel=briga --toque || exit /b 1
 echo == Estabilidade
 "%GODOT%" --headless --path . res://tests/estabilidade.tscn || exit /b 1
 echo == TUDO OK
