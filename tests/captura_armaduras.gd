@@ -29,6 +29,7 @@ func _board(set_id: String) -> void:
 	for hat: String in ["nenhum", "chapeu_mago"]:  # montados por camadas
 		people.append({"race": "humano", "lineage": "", "appearance": {"skin": "humano_medio", "hair": "longo", "hair_color": "loiro",
 			"cloth": "verde", "outfit": "manto", "hat": hat, "accessory": "capa"}})
+	people.append(people[0].merged({"casual": Casual.FIRST}, true))
 	var out := Image.create(18 * 16, people.size() * 64, false, Image.FORMAT_RGBA8)
 	out.fill(Color("5a7a50"))
 	for i in people.size():
