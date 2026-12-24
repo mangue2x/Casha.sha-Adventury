@@ -10,6 +10,8 @@ const ENTRY_CLEARANCE := 11.0  # distância mínima, em células, entre a entrad
 const ENEMY_SPACING := 5.0
 const RESOURCES := 16
 const RESOURCE_SPACING := 4.0
+const LAIR := "giz_toca"  # onde a gosma que roubou o giz espera, no fim da trilha
+const LAIR_AT := 0.85
 
 
 static func generate(region: String, world_seed: int) -> VillageMap:
@@ -22,20 +24,34 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("arredores|%s|%d|%d" % [region, world_seed, Schema.GENERATOR_VERSION])
 	var from := ENTRY_CELL
+	var trail: Array[Vector2i] = [from]
 	for x: int in [34, 22, 10]:
 		var to := Vector2i(x, rng.randi_range(5, SIZE.y - 7))
 		m._path(Vector2i(to.x, from.y), to)
 		m._path(from, Vector2i(to.x, from.y))
+		m._walk(trail, Vector2i(to.x, from.y))
+		m._walk(trail, to)
 		from = to
 	m.exits["masmorra"] = from  # as ruínas ficam no fim da trilha
 	for x: int in [15, 28]:
 		m._add_lake(Vector2(x, 7 if rng.randf() < 0.5 else 25),
 			Vector2(rng.randf_range(2.5, 4.0), rng.randf_range(2.0, 3.2)))
+	for spot: Dictionary in spots_of(region, "arredores"):
+		if spot.has("trail"):
+			m.marks[spot.id] = trail[int(float(spot.trail) * (trail.size() - 1))]
+	m.marks[LAIR] = trail[int(LAIR_AT * (trail.size() - 1))]
 	BarSite.place(m, world_seed)
 	m._place_trees(rng, WILD_TREES)
 	m._place_enemies(rng)
 	m._place_resources(world_seed)
 	return m
+
+
+## Anota, célula por célula, o meio da trilha até `to`.
+func _walk(trail: Array[Vector2i], to: Vector2i) -> void:
+	while trail[-1] != to:
+		var left := to - trail[-1]
+		trail.append(trail[-1] + (Vector2i(signi(left.x), 0) if left.x != 0 else Vector2i(0, signi(left.y))))
 
 
 ## O nível das criaturas sobe conforme a trilha se afasta da vila.

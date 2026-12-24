@@ -16,6 +16,19 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 - O domínio da missão 3 não exige o nível 30 do Mestre das Expansões. A prova do Mestre continua para os personagens fixos. Fora da missão, abrir um domínio ainda pede nível 10.
 - A origem das três batidas fica em aberto de propósito.
 
+## Criança
+
+| | Missão | Etapas | Recompensa |
+|---|---|---|---|
+| Encontro | Vila inicial, abaixo da praça | primeira conversa | libera as missões |
+| 1 | O Giz Que Ninguém Pegou | três rabiscos na trilha, a gosma do giz, devolver | Pequena Demais |
+| 2 | Devolve Meu Giz | palco do cerco e do Choro, conversar | Choro |
+| 3 | Mexeram no Meu Desenho | palco do desenho e da mãe, conversar | Eu Vou Contar Pra Minha Mãe! |
+| 4 | Um Desenho Pra Levar | conversar | Criança na seleção |
+
+- Os rabiscos são pontos de `data/spots.json` com `trail`: a fração da trilha em que ficam. A gosma espera em `WildMap.LAIR`, só enquanto alguém está nessa etapa (`lair` em `data/quests.json`).
+- O crítico do Choro vale para todos que o mesmo golpe pegar e some no quadro seguinte.
+
 ## Palcos
 
 `data/stages.json`, com as regras em `scripts/quests/story_stage.gd`. É o campo de treino com roteiro: uma lista de momentos com fala, dica, inimigos e o que encerra cada um. Qualquer pessoa do grupo abre, e todos vão. Ao terminar, a missão anda para cada um que estava naquela etapa.

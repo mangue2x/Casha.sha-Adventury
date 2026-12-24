@@ -100,7 +100,7 @@ Regras gerais:
 
 | Personagem | Poder | Duração | Efeito | Depois | Recarga |
 |---|---|---|---|---|---|
-| Criança | **Choro** | 5 s | +40 pontos percentuais de crítico (pode passar do limite de 50%); afasta inimigos ao ativar | — | 30 s |
+| Criança | **Choro** | 5 s | afasta inimigos ao ativar; +20% de movimento, +15% de velocidade de ataque e o próximo ataque que acertar é crítico garantido. Errar não gasta (24/12) | — | 30 s |
 | Mendigo | **Robô de Lixo** | 7 s | vira robô com +75% de vida, +100% de dano, −20% de movimento e −25% de velocidade de ataque (24/12) | volta com a vida de antes; se o robô zerar a vida, volta com 1 coração | 30 s |
 | CLT | **Hora Extra** | 5 s | recebe uma ligação, pega fogo e duplica visualmente o equipamento e os disparos | fadiga: −20% de movimento e −15% de dano até a recarga acabar | 30 s |
 | Taroba | **Hexu** | 10 s | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
@@ -146,7 +146,7 @@ Regras gerais:
 | DES | +1 ponto percentual de crítico por ponto |
 | SOR | +1 ponto percentual de "sorte" a cada 5 pontos (influencia resultados aleatórios) ⚖️ |
 
-- Crítico: base 5%, limite 50%, causa 2× dano. Choro pode passar do limite.
+- Crítico: base 5%, limite 50%, causa 2× dano.
 - Defesa: 1% de chance de bloquear um golpe por ponto, até 50%. ❓ origem da Defesa (C7)
 - Coop: a maior SOR do grupo define o loot compartilhado dos baús.
 

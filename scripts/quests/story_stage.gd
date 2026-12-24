@@ -8,7 +8,10 @@ extends RefCounted
 ##   power: poder emprestado daqui em diante. domain: Expansão de Domínio emprestada
 ##   a quem abriu a missão. hold: o poder não acaba. until: o que encerra o momento:
 ##   "fala" (o tempo de ler), "vencer", "vida" (o primeiro inimigo em `pct` %),
-##   "poder", "dominio" ou "vaga" (parar dentro de `zone`, já transformado).
+##   "poder", "dominio", "vaga" (parar dentro de `zone`, já transformado), "critico"
+##   (acertar um), "cansaco" (o que vem depois do poder), "bolinhas" (inimigos
+##   gastaram `amount` da mãe) ou "carimbo" (alguém foi demitido).
+##   near: a que distância do centro chegam, em células.
 ## O host conta tudo; o amigo recebe só o momento atual, por net_state().
 
 const READ := 0.055      # segundos por letra
@@ -25,6 +28,7 @@ var over := false
 var _combat: GameModule
 var _power := ""
 var _domain := ""
+var _crits := 0  # críticos do grupo quando o momento começou
 
 
 func _init(combat: GameModule) -> void:
@@ -108,6 +112,14 @@ func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
 			return live.is_empty() or int(live[0].hp) * 100 <= int(live[0].max_hp) * int(now.pct)
 		"poder":
 			return _world().player_ids().any(func(pid: String) -> bool: return _shaped(pid))
+		"critico":
+			return _count_crits() > _crits
+		"cansaco":
+			return _world().player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("after", "") == _power)
+		"bolinhas":
+			return _balls() >= int(now.amount)
+		"carimbo":
+			return not _combat.domain.office.stamps.is_empty()
 		"dominio":
 			return _combat.domain.owner == lead and _combat.domain.left > 0.0
 		"vaga":
@@ -123,7 +135,22 @@ func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
 ## O poder emprestado já vale: com forma, só depois da montagem.
 func _shaped(pid: String) -> bool:
 	var p: Dictionary = _combat.player(pid)
-	return _power != "" and p.get("power", "") == _power and (RacePowers.shape(p).is_empty() or not RacePowers.form(p).is_empty())
+	return _power != "" and p.get("power", "") == _power and RacePowers.calling(p) <= 0.0 and (RacePowers.shape(p).is_empty() or not RacePowers.form(p).is_empty())
+
+
+func _count_crits() -> int:
+	var out := 0
+	for pid: String in _world().player_ids():
+		out += int(_combat.training.row(pid).crits)
+	return out
+
+
+## Bolinhas da mãe que já bateram em alguém.
+func _balls() -> int:
+	var out := 0
+	for id in _combat.domain.mother.used.size() * 8:
+		out += int(_combat.domain.mother.is_spent(id))
+	return out
 
 
 ## Lugar marcado no chão, em pixels.
@@ -144,6 +171,10 @@ func _go(next: int) -> void:
 		over = true
 		return
 	var now := beat()
+	_crits = _count_crits()
+	if now.get("until", "") == "cansaco":
+		for pid: String in _world().player_ids():
+			_combat.player(pid).merge({"after": "", "after_left": 0.0}, true)
 	if now.has("power"):
 		_power = now.power
 	if now.has("domain"):
@@ -206,7 +237,7 @@ func _bring(now: Dictionary) -> void:
 	for type: String in now.get("foes", {}):
 		var here := _live().filter(func(e: Dictionary) -> bool: return e.type == type).size()
 		for n in int(now.foes[type]) - here:
-			var spot: Vector2 = VillageMap.center_of(_middle()) + Vector2.from_angle(-2.2 + i * 1.3) * FAR * VillageMap.TILE * Vector2(1.0, 0.6)
+			var spot: Vector2 = VillageMap.center_of(_middle()) + Vector2.from_angle(-2.2 + i * 1.3) * float(now.get("near", FAR)) * VillageMap.TILE * Vector2(1.0, 0.6)
 			if not _combat._map.is_free(VillageMap.cell_of(spot)):
 				spot = _combat._spot_in(room)
 			var e: Dictionary = _combat.arrive(room, type, spot, level)

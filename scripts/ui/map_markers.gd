@@ -165,6 +165,8 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 				return [map.places[step.place]] if map.places.has(step.place) else []
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"derrotar":
+			if map.marks.has(step.get("lair", "")):
+				return [map.marks[step.lair]]
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"bater_ponto":
 			return map.features.keys().filter(func(cell: Vector2i) -> bool: return map.features[cell].kind == "leitor")
@@ -213,6 +215,8 @@ static func _person_cells(map: VillageMap, npc: String) -> Array:
 
 ## Uma pista está num ponto do chão ou com `at`: uma pessoa ou um lugar.
 static func _clue_cells(map: VillageMap, clue: String, at: String) -> Array:
+	if map.marks.has(clue):
+		return [map.marks[clue]]
 	if at == "":
 		return [VillageMap.cell_of(Vector2(DataRegistry.get_def("spots", clue).base[0], DataRegistry.get_def("spots", clue).base[1]))]
 	return [map.places[at]] if map.places.has(at) else _person_cells(map, at)

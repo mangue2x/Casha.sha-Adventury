@@ -282,6 +282,7 @@ func _enter_map(map: VillageMap) -> void:
 	finds.enter(map)
 	if Training.is_field(map):
 		training.enter()
+	ModuleRegistry.get_module("quests").wake_foes()
 
 
 ## Todos os bônus temporários acabam aqui.
@@ -968,8 +969,10 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e) * perks.weapon_mult(pid, w) * paths.hit_mult(pid, p, w)
 	if e.hp == e.max_hp:
 		raw *= 1.0 + _character().trait_of(pid, "first_hit_pct") / 100.0
-	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.crit_pct)
+	var crit: bool = p.sure_crit or p.cry != "" or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.crit_pct)
 	p.sure_crit = false
+	if p.cry != "":
+		p.cry = "agora"  # vale para todos que este mesmo golpe pegar
 	if crit:
 		raw *= perks.crit_mult(pid, float(rules.crit_mult))
 	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))

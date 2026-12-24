@@ -20,6 +20,7 @@ const NPC_CELLS := {
 	"mestre_lutas": Vector2i(46, 8), "mestre_habilidades": Vector2i(43, 9), "silvestre": Vector2i(20, 25),
 	"nalva": Vector2i(32, 16), "lourdes": Vector2i(15, 25),
 	"ze_zabumba": Vector2i(33, 20), "mestre_sanfona": Vector2i(34, 20), "chico_triangulo": Vector2i(35, 20),
+	"crianca": Vector2i(34, 25),
 }
 ## Quem só aparece na vila depois que alguém do grupo o encontrou.
 const GUEST_CELLS := {"mendigo": Vector2i(11, 19)}
@@ -58,6 +59,8 @@ var spawn := SPAWN_CELL
 var exits := {"salao": PORTAL_CELL, "arredores": GATE_CELL}
 var npcs := NPC_CELLS
 var enemy_cells: Array[Vector2i] = []
+## Lugares das missões que mudam com o mapa: id do ponto -> célula (WildMap).
+var marks := {}
 var features := {}  # Vector2i -> {kind, used, ...}: baú, fonte ou Primordial
 var resources := {}  # Vector2i -> id do ingrediente
 var landmarks := {}  # Vector2i -> nome do ponto de interesse, para o mapa

@@ -356,6 +356,20 @@ func _on_curve(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"player_id": pid, "score": roundi(score), "bent": score >= CurveTask.GOOD})
 
 
+## Criatura de missão que espera num lugar do mapa: etapa com `lair`. Aparece para
+## quem está nela, ao chegar ou assim que a etapa começa.
+func wake_foes() -> void:
+	var map: VillageMap = _world().map
+	if not GameSession.is_authority() or map == null or map.marks.is_empty():
+		return
+	var combat := ModuleRegistry.get_module("combat")
+	for pid: String in _world().player_ids():
+		for quest_id: String in _quests_of(pid):
+			var step := current_step(pid, quest_id)
+			if map.marks.has(step.get("lair", "")) and not combat.enemies.values().any(func(e: Dictionary) -> bool: return e.type == step.target and e.hp > 0):
+				combat.spawn_enemy(step.target, VillageMap.center_of(map.marks[step.lair]))
+
+
 ## Missão em andamento cuja etapa atual é deste tipo, ou "".
 func _quest_at(pid: String, kind: String) -> String:
 	for quest_id in DataRegistry.list_ids("quests"):
@@ -597,6 +611,8 @@ func _advance(player_id: String, quest_id: String) -> void:
 		progress.done = true
 		_reward(player_id, DataRegistry.get_def("quests", quest_id))
 	EventBus.quest_updated.emit(quest_id, "done" if progress.done else str(progress.step))
+	if current_step(player_id, quest_id).has("lair"):
+		wake_foes()
 
 
 func _reward(player_id: String, quest: Dictionary) -> void:
@@ -791,7 +807,7 @@ func _on_choose(intent: Dictionary) -> Dictionary:
 		var err := _quest_action(pid, talk.npc, option.quest)
 		if err != "":
 			return Intent.fail(err)
-	if option.has("meet"):
+	if option.has("meet") and _stranger(pid, DataRegistry.get_def("npcs", talk.npc)):
 		_character().meet(pid, option.meet)
 	if option.has("bell"):
 		_bell().discover(pid, option.bell)
@@ -858,7 +874,7 @@ func _view(player_id: String) -> Dictionary:
 		"sinais": _bell().sequence().size(),
 		"rumor": talk.get("rumor", ""),
 	})
-	return {"player_id": player_id, "ended": false, "npc": npc.id, "text": text,
+	return {"player_id": player_id, "ended": false, "npc": node.get("who", npc.id), "text": text,
 		"options": _options(player_id).map(func(o: Dictionary) -> String: return o.text)}
 
 

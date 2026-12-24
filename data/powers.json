@@ -7,12 +7,14 @@
     {
       "id": "choro",
       "name": "Choro",
-      "text": "40% mais crítico por 5 s e empurra quem estiver perto.",
+      "text": "Empurra quem estiver perto. Por 5 s, corre 20% mais e bate 15% mais rápido, e o primeiro golpe que acertar é crítico.",
       "shout": "Buááá!",
       "duration": 5,
       "recharge": 30,
       "mods": {
-        "crit_pct": 40,
+        "sure_crit": 1,
+        "speed_pct": 20,
+        "haste_pct": 15,
         "burst_px": 80,
         "burst_push": 45
       },

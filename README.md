@@ -100,7 +100,7 @@ fraqueza e um Poder de Raça.
 
 | Personagem | Poder | O que faz |
 |---|---|---|
-| Criança | Choro | 40% mais crítico por 5 s e empurra quem estiver perto. |
+| Criança | Choro | Empurra quem estiver perto; por 5 s, corre e bate mais rápido, e o primeiro acerto é crítico. |
 | Mendigo | Robô de Lixo | Vira robô por 7 s, com mais vida e o dobro do dano, mas anda e bate mais devagar. |
 | CLT | Hora Extra | Atende a chefia e ataca em dobro por 5 s. Depois, cansa. |
 | Taroba | Hexu | 10 s sem levar dano e com 150% mais dano. Depois, ressaca. |

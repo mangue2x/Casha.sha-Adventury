@@ -61,6 +61,9 @@
     {"id": "folha_companheiros", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [616, 250], "text": "Uma folha de partitura, com marca de pata. No alto: \"Para Nair, primeira tentativa\"."},
     {"id": "folha_rua", "kind": "pista", "label": "Olhar de perto", "region": "", "base": [280, 520], "text": "Outra folha, dobrada em forma de barquinho. O final está riscado. E riscado de novo, por cima do risco."},
     {"id": "folha_feira", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "base": [734, 870], "text": "A terceira folha, embrulhando um peixe que já foi vendido. \"Para Nair, tentativa trinta e nove\"."},
-    {"id": "folha_trilha", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "area": "arredores", "base": [196, 222], "text": "A última folha. No rodapé, uma letra que não é a dele: \"Betinho, pare de mudar o final. Eu escuto da janela desde a primeira\"."}
+    {"id": "folha_trilha", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "area": "arredores", "base": [196, 222], "text": "A última folha. No rodapé, uma letra que não é a dele: \"Betinho, pare de mudar o final. Eu escuto da janela desde a primeira\"."},
+    {"id": "giz_porta", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.22, "text": "Uma casa riscada na pedra, com porta e sem maçaneta. O risco é vermelho e está melado."},
+    {"id": "giz_gente", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.45, "text": "Três bonequinhos de mãos dadas. O do meio não tem rosto ainda. Um rastro de gosma passa por cima."},
+    {"id": "giz_seta", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.65, "text": "Uma seta torta, com a letra de quem está aprendendo: \"ELA FOI PRA LÁ\"."}
   ]
 }

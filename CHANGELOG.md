@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## Sem versão — Missões da Criança
+
+- A Criança mora na vila inicial, abaixo da praça, com ícone próprio no minimapa. A primeira conversa já é o encontro.
+- Quatro missões: O Giz Que Ninguém Pegou (passiva), Devolve Meu Giz (especial), Mexeram no Meu Desenho (domínio) e Um Desenho Pra Levar (personagem jogável).
+- Na primeira, três rabiscos vermelhos aparecem ao longo da trilha dos arredores e levam até a gosma que engoliu o giz. O lugar muda com o mapa, mas fica sempre na trilha.
+- Choro novo: empurra quem está perto e, por 5 s, dá 20% de movimento e 15% de velocidade de ataque. O próximo ataque que acertar é crítico garantido. Errar não gasta, e a velocidade continua depois do crítico. Os 40% de chance de crítico saíram.
+- Os ratos do Mendigo ganharam som ao apanhar.
+- Testes: `test_missoes.gd` e `test_powers.gd`. Fotos: `tests/captura_crianca.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## Sem versão — Missões do Mendigo
 
 - O Mendigo está preso na sala de descanso do último andar das Ruínas da Fumaça, antes do Renato. Solto, passa a morar ao lado da ferraria, com ícone próprio no minimapa.

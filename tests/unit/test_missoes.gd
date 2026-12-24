@@ -80,7 +80,9 @@ func _play(pid: String, seconds := 90.0) -> void:
 				_send(pid, "combat.domain")
 			"vaga":
 				actor.position = stage.zone_of(now).get_center()
-			"vencer", "vida":
+			"critico", "vencer", "vida", "bolinhas", "carimbo", "cansaco":
+				if now.until == "critico" and _combat.player(pid).power == "":
+					_send(pid, "combat.power")
 				for e: Dictionary in _combat.enemies.values():
 					if e.hp > 0:
 						actor.position = e.pos + Vector2(0, 14)
@@ -151,6 +153,57 @@ func test_mendigo_from_first_talk_to_playable() -> void:
 	check("mendigo" in Roster.list(), "não entrou na seleção")
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)  # as outras suítes jogam com todos
 	check_eq(_send(pid, "quests.talk", {"npc": "mendigo"}).changes.get("node", "parceiro"), "parceiro")
+
+
+func test_crianca_from_first_talk_to_playable() -> void:
+	Roster.pretend([])
+	var pid := _village()
+	_talk(pid, "crianca")
+	check(Unlocks.met(_character.sheet(pid), "crianca"), "o encontro é a primeira conversa")
+	_talk(pid, "crianca")
+	check_eq(_step(pid, "giz_vermelho"), "giz_rastro")
+	_world.travel_to("arredores")
+	_combat.tick(0.0)
+	var thieves := func() -> Array: return _combat.enemies.values().filter(func(e: Dictionary) -> bool: return e.type == "gosma_giz" and e.hp > 0)
+	check(thieves.call().is_empty(), "a gosma apareceu antes da hora")
+	var reach: Dictionary = _world.map.reachable_from(_world.map.spawn)
+	for id: String in ["giz_porta", "giz_gente", "giz_seta"]:
+		check(reach.has(_world.map.marks[id]), id + " fora de alcance")
+		_world.actor(pid).position = VillageMap.center_of(_world.map.marks[id])
+		check(_send(pid, "scenery.use", {"spot": id}).ok, id)
+	check_eq(_step(pid, "giz_vermelho"), "giz_gosma")
+	check_eq(thieves.call().size(), 1, "gosma na toca")
+	_world.travel_to("vila")
+	_world.travel_to("arredores")
+	_combat.tick(0.0)
+	check_eq(thieves.call().size(), 1, "a gosma some para quem sai e volta")
+	var thief: Dictionary = thieves.call()[0]
+	_combat.strike(thief, pid, {"raw": 9999.0, "crit": false, "element": "", "push": Vector2.ZERO, "stun": 0.0, "category": "espada"})
+	check_eq(_step(pid, "giz_vermelho"), "giz_volta")
+	_world.travel_to("vila")
+	_combat.tick(0.0)
+	_talk(pid, "crianca")
+	check_eq(_character.sheet(pid).identity.passive, "pequena_demais")
+	_talk(pid, "crianca")
+	_play(pid)
+	_talk(pid, "crianca")
+	check_eq(_character.sheet(pid).identity.power, "choro")
+	_talk(pid, "crianca")
+	_play(pid, 150.0)
+	_talk(pid, "crianca")
+	check_eq(_quests.domain_of(pid), "crianca")
+	_talk(pid, "crianca")
+	check("crianca" in Roster.list(), "não entrou na seleção")
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
+
+
+func test_trail_marks_in_every_map() -> void:
+	for region: String in ["ardor", "piratobas"]:
+		for world_seed in 40:
+			var map := WildMap.generate(region, world_seed)
+			var reach: Dictionary = map.reachable_from(map.spawn)
+			for id: String in map.marks:
+				check(reach.has(map.marks[id]), "%s em %s/%d" % [id, region, world_seed])
 
 
 ## Mantém o fole na faixa e bate quando o marcador passa pela ponta.

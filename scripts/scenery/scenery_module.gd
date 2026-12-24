@@ -42,7 +42,11 @@ static func def(spot: String) -> Dictionary:
 	return DataRegistry.get_def("spots", spot)
 
 
+## Os da trilha dos arredores mudam com o mapa.
 static func base_of(spot: Dictionary) -> Vector2:
+	var map: VillageMap = ModuleRegistry.get_module("world").map
+	if map != null and map.marks.has(spot.get("id", "")):
+		return VillageMap.center_of(map.marks[spot.id])
 	return Vector2(spot.base[0], spot.base[1])
 
 
