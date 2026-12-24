@@ -41,7 +41,7 @@ func _ready() -> void:
 	resized.connect(_center)
 	_center()
 	MenuKit.text("Escolha sua dificuldade", Rect2(16, 12, 440, 20), _page, 16, MenuKit.GOLD)
-	MenuKit.text(DataRegistry.get_def("expeditions", expedition).name, Rect2(16, 36, 340, 10), _page, 8, MenuKit.SOFT)
+	MenuKit.text(DataRegistry.get_def("expeditions", expedition).name, Rect2(16, 36, 340, 12), _page, 8, MenuKit.SOFT)
 	_glow = Panel.new()
 	_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_glow.size = CARD + Vector2(8, 8)
@@ -145,18 +145,18 @@ func _toggle() -> void:
 
 func _draw_details() -> void:
 	_consult.text = "Ver recompensas" if consulting else "Consultar modificadores"
-	_consult.add_theme_font_size_override("font_size", 8)
+	_consult.add_theme_font_size_override("font_size", MenuKit.button_size(_consult.text, 224))
 	for child in _details.get_children():
 		_details.remove_child(child)
 		child.queue_free()
 	var info := DungeonDifficulty.of(selected)
 	MenuKit.text(info.title, Rect2(16, 14, 220, 20), _details, 16, info.color)
-	MenuKit.text(info.grade, Rect2(16, 36, 220, 10), _details, 8, MenuKit.SOFT)
+	MenuKit.text(info.grade, Rect2(16, 36, 220, 12), _details, 8, MenuKit.SOFT)
 	if consulting:
 		_rows("Inimigos", info.modifiers(), 58, 20)
 		return
-	MenuKit.text(info.text, Rect2(16, 56, 220, 52), _details, 8)
-	_rows("Recompensas", info.rewards(), 112, 16)
+	MenuKit.text(info.text, Rect2(16, 53, 220, 58), _details, 8)
+	_rows("Recompensas", info.rewards(), 118, 16)
 	var record := _manager.record(_pid, expedition, selected)
 	var best := "Você ainda não venceu esta dificuldade." if record.is_empty() \
 		else "Melhor: rank %s em %s" % [record.rank, MenuKit.clock(record.time)]
@@ -164,11 +164,11 @@ func _draw_details() -> void:
 
 
 func _rows(title: String, rows: Array, y: int, step: int) -> void:
-	MenuKit.text(title, Rect2(16, y, 220, 10), _details, 8, MenuKit.GOLD)
+	MenuKit.text(title, Rect2(16, y, 220, 12), _details, 8, MenuKit.GOLD)
 	y += step
 	for row: Array in rows:
-		MenuKit.text(row[0], Rect2(16, y, 160, 10), _details, 8)
-		MenuKit.text(row[1], Rect2(160, y, 76, 10), _details, 8).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		MenuKit.text(row[0], Rect2(16, y, 160, 12), _details, 8)
+		MenuKit.text(row[1], Rect2(160, y, 76, 12), _details, 8).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += step
 
 

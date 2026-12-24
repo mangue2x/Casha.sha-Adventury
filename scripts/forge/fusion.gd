@@ -210,8 +210,9 @@ func _transform(player_id: String, job: Dictionary, result: Dictionary) -> Dicti
 		w["plus"] = SmithTrade.plus_of(base)  # o reforço pago não se perde
 	owned[owned.find(base)] = w
 	var slots: Array = _forge._character().sheet(player_id).equipment.weapons
-	if base.instance_id in slots:
-		slots[slots.find(base.instance_id)] = w.instance_id
+	for slot in 2:
+		if slots[slot] == base.instance_id:
+			slots[slot] = w.instance_id
 	Trophies.dress(player_id)  # só com a arma nova já na mão
 	return w
 

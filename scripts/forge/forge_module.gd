@@ -192,7 +192,8 @@ func can_take(player_id: String) -> bool:
 	return has_room(player_id) or trade.chest(player_id).size() < int(rules().max_stored)
 
 
-## Uma arma recém-chegada ocupa um espaço vazio, isto é, com os punhos: primeiro o
+## Uma arma recém-chegada ocupa um espaço vazio, isto é, com os punhos ou com a mesma
+## arma do outro, de quem guardou os punhos: primeiro o
 ## que não está na mão. Os punhos na mão de quem é da classe deles não saem.
 func settle(player_id: String, w: Dictionary) -> void:
 	var sheet: Dictionary = _character().sheet(player_id)
@@ -202,10 +203,20 @@ func settle(player_id: String, w: Dictionary) -> void:
 		return
 	var fists: String = find(player_id, FISTS).instance_id
 	var active := int(sheet.equipment.active)
-	if slots[1 - active] == fists:
+	if slots[1 - active] == fists or slots[0] == slots[1]:
 		slots[1 - active] = w.instance_id
 	elif slots[active] == fists and not CombatClasses.in_domain(
 			CombatClasses.def(str(sheet.progression.get("combat_class", ""))), DataRegistry.get_def("weapons", FISTS)):
+		slots[active] = w.instance_id
+
+
+## Quem pega uma arma do chão quer usá-la. Se ela não ganhou um espaço, é porque os
+## punhos estão na mão de quem é da classe deles: aí eles dão o lugar.
+func _grip(player_id: String, w: Dictionary) -> void:
+	var sheet: Dictionary = _character().sheet(player_id)
+	var slots: Array = sheet.equipment.weapons
+	var active := int(sheet.equipment.active)
+	if w.instance_id not in slots and _can_use(sheet, w) and find(player_id, slots[active]).def_id == FISTS:
 		slots[active] = w.instance_id
 
 
@@ -220,22 +231,23 @@ func swap_error(player_id: String, w: Dictionary) -> String:
 	if _combat().domain.has_sword(player_id):
 		return "sword_out"  # a Espada do Inferno cobre a arma de verdade
 	var out := outgoing(player_id)
-	if out.is_empty():
-		return "fists_in_hand"
 	return "in_forge" if fusion.pending(player_id).get("weapon", "") == out.instance_id else ""
 
 
-## A arma que sai numa troca: a da mão. Com os punhos na mão, sai uma que a pessoa
-## ainda não tem nível para segurar, senão ela nunca abriria lugar. {} se não houver.
+## A arma que sai numa troca, com as duas ocupadas: a da mão. Com os punhos na mão,
+## sai a que está solta na bolsa, primeiro uma que a pessoa ainda não tem nível para
+## segurar; a do outro espaço fica.
 func outgoing(player_id: String) -> Dictionary:
 	var hand: Dictionary = _combat().held(player_id)
 	if not hand.is_empty() and hand.def_id != FISTS:
 		return hand
 	var sheet: Dictionary = _character().sheet(player_id)
-	for w: Dictionary in weapons(player_id):
+	var loose := weapons(player_id).filter(func(w: Dictionary) -> bool:
+		return w.def_id != FISTS and w.instance_id not in sheet.equipment.weapons)
+	for w: Dictionary in loose:
 		if not _can_use(sheet, w):
 			return w
-	return {}
+	return loose[0]
 
 
 ## Só o host chama, depois de swap_error(). Põe `w` no lugar da arma que sai e
@@ -262,6 +274,7 @@ func pick_up(player_id: String, feature: Dictionary) -> Dictionary:
 	var left := ""
 	if has_room(player_id):
 		take(player_id, w)
+		_grip(player_id, w)
 	else:
 		var err := swap_error(player_id, w)
 		var spot: Vector2i = _world().drop_spot(player_id)
@@ -270,6 +283,7 @@ func pick_up(player_id: String, feature: Dictionary) -> Dictionary:
 		if err != "":
 			return {"error": err}
 		var out := swap_held(player_id, w)
+		_grip(player_id, w)
 		left = stats(out).name
 		if loose:  # as duas só trocam de lugar
 			feature.weapon = out.def_id

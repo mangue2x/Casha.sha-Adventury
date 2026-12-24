@@ -6,6 +6,7 @@ extends FloatBox
 
 const HOLD := 0.3   # segundos segurando o botão para abrir
 const ONLY_FISTS := "Por enquanto você só tem os punhos."
+const TOO_HEAVY := "A sua arma pede mais nível. Por enquanto, só os punhos."
 
 signal said(text: String)
 
@@ -14,13 +15,13 @@ var _combat: GameModule = ModuleRegistry.get_module("combat")
 
 
 ## As duas armas, com as equipadas primeiro. Os punhos só entram quando ocupam um
-## dos espaços.
+## dos espaços ou quando um espaço está livre para eles.
 static func choices(pid: String) -> Array:
 	var forge: GameModule = ModuleRegistry.get_module("forge")
 	var level := int(ModuleRegistry.get_module("character").sheet(pid).progression.level)
 	var slots: Array = ModuleRegistry.get_module("combat").loadout(pid).weapons
 	var usable: Array = forge.weapons(pid).filter(func(w: Dictionary) -> bool:
-		return int(forge.stats(w).min_level) <= level and (w.def_id != "punhos" or w.instance_id in slots))
+		return int(forge.stats(w).min_level) <= level and (w.def_id != "punhos" or w.instance_id in slots or slots[0] == slots[1]))
 	return usable.filter(func(w: Dictionary) -> bool: return w.instance_id in slots) \
 		+ usable.filter(func(w: Dictionary) -> bool: return w.instance_id not in slots)
 
@@ -36,14 +37,29 @@ func refresh() -> void:
 		_cell(ForgePanel.weapon_icon(_forge.stats(all[i])), corner, i, pick.bind(all[i].instance_id), all[i].instance_id == held.instance_id)
 
 
-## A que já está no outro espaço só passa para a mão; as outras entram no lugar
-## da que está na mão.
+## Por que não há o que escolher.
+static func excuse(pid: String) -> String:
+	return ONLY_FISTS if ModuleRegistry.get_module("forge").weapons(pid).size() < 2 else TOO_HEAVY
+
+
+## A que já está no outro espaço só passa para a mão. As outras entram no lugar da
+## que está na mão ou, se os punhos estão no outro espaço, no lugar deles: assim as
+## duas armas ficam prontas. Quem é da classe dos punhos não os perde assim.
 func pick(weapon: String) -> void:
 	var loadout: Dictionary = _combat.loadout(_pid)
 	if _combat.held(_pid).instance_id != weapon:
-		if loadout.weapons[1 - int(loadout.active)] == weapon:
+		var other := 1 - int(loadout.active)
+		if loadout.weapons[other] == weapon:
+			GameSession.submit_intent("combat.swap")
+		elif _combat.held(_pid).def_id != "punhos" and _forge.find(_pid, loadout.weapons[other]).def_id == "punhos" and not _fighter():
+			GameSession.submit_intent("combat.equip", {"weapon": weapon, "slot": other})
 			GameSession.submit_intent("combat.swap")
 		else:
 			GameSession.submit_intent("combat.equip", {"weapon": weapon, "slot": int(loadout.active)})
 		said.emit(_forge.stats(_forge.find(_pid, weapon)).name)
 	close()
+
+
+func _fighter() -> bool:
+	var progression: Dictionary = ModuleRegistry.get_module("character").sheet(_pid).progression
+	return CombatClasses.in_domain(CombatClasses.def(str(progression.get("combat_class", ""))), DataRegistry.get_def("weapons", "punhos"))

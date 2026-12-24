@@ -787,7 +787,7 @@ func show_sheet() -> void:
 		button("Cor", Vector2(520, 92), Vector2(80, 32), next_cloth, popup)
 	var pid := GameSession.local_player_id
 	var traits := paragraph(SheetPanel.traits_text(_character().lineage(pid), _character().passive(pid).id, _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
-	traits.add_theme_font_size_override("font_size", 8)
+	traits.add_theme_font_size_override("font_size", MenuKit.readable(traits.text, Vector2(446, 50), MenuKit.SMALL))
 	var badge := TextureRect.new()
 	badge.texture = PowerArt.passive_icon(_character().passive(pid).id)
 	badge.position = Vector2(140, 246)
@@ -903,6 +903,9 @@ func show_weapons(selected := "", page := -1) -> void:
 			Vector2(40, 240), Vector2(560, 60), popup)
 	for slot in 2:
 		var here: bool = equipped[slot] == chosen.instance_id
+		if here and chosen.def_id == "punhos" and equipped[1 - slot] != chosen.instance_id:
+			button("Guardar", Vector2(40 + slot * 170, 304), Vector2(160, 36), put_fists_away, popup)
+			continue
 		var b := button("Em uso" if here else "Arma %d" % (slot + 1), Vector2(40 + slot * 170, 304),
 			Vector2(160, 36), equip_weapon.bind(chosen.instance_id, slot), popup)
 		b.disabled = here or locked
@@ -970,6 +973,14 @@ func _change_spec(intent: String, id: String, slot: int) -> void:
 			_save().checkpoint()
 		if popup != null:
 			show_specs(id))
+
+
+func put_fists_away() -> void:
+	GameSession.request("combat.put_away", {}, func(r: Dictionary) -> void:
+		if r.ok:
+			_save().checkpoint()
+		if popup != null:
+			show_weapons())
 
 
 func equip_weapon(weapon: String, slot: int) -> void:

@@ -17,7 +17,6 @@ const ERRORS := {
 	"bad_name": "O nome precisa de 3 a 24 letras.", "bad_element": "Escolha uma essência.",
 	"no_slots": "Essas habilidades não cabem juntas.", "two_actives": "Só cabe uma habilidade ativa por arma.",
 	"equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
-	"fists_in_hand": "Ponha na mão a arma que quer trocar.",
 	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Essa arma não está com você.",
 	"armor_full": "Não cabem mais armaduras com você.",
 	"permanent": "Essa arma é sua para sempre.", "max_boost": "Essa arma já está no reforço máximo.", "old_offer": "Esse reforço já foi feito.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",

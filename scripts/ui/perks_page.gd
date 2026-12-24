@@ -49,8 +49,8 @@ static func _pair_row(d: Dictionary) -> Control:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(column)
 	text("Sinergia: " + d.name, column, 16, COLORS.lendario)
-	text("%s + %s" % names(d), column, 8, COLORS.pendente)
-	text(d.gain, column, 8, GAIN)
+	text("%s + %s" % names(d), column, MenuKit.MEDIUM, COLORS.pendente)
+	text(d.gain, column, MenuKit.MEDIUM, GAIN)
 	return panel
 
 
@@ -63,7 +63,7 @@ static func _collection(list: Control) -> void:
 		if d.id in found:
 			text("%s (%s + %s). %s" % ([d.name] + names(d) + [d.gain]), list)
 	if found.size() < all.size():
-		text("As outras aparecem quando você junta as duas perks certas.", list, 8, COLORS.pendente)
+		text("As outras aparecem quando você junta as duas perks certas.", list, MenuKit.MEDIUM, COLORS.pendente)
 
 
 static func names(d: Dictionary) -> Array:
@@ -97,16 +97,16 @@ static func _row(pick: Array) -> Control:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(column)
 	text(info.name, column, 16, COLORS[info.rarity])
-	text(RARITIES[info.rarity], column, 8, COLORS[info.rarity])
-	text(info.gain, column, 8, GAIN)
+	text(RARITIES[info.rarity], column, MenuKit.MEDIUM, COLORS[info.rarity])
+	text(info.gain, column, MenuKit.MEDIUM, GAIN)
 	if info.loss != "":
-		text("Penalidade: " + info.loss, column, 8, LOSS)
+		text("Penalidade: " + info.loss, column, MenuKit.MEDIUM, LOSS)
 	if not Blessings.is_owner(info.get("needs", {}), GameSession.local_player_id):
-		text("Vale para outro personagem do grupo.", column, 8, COLORS.pendente)
+		text("Vale para outro personagem do grupo.", column, MenuKit.MEDIUM, COLORS.pendente)
 	return panel
 
 
-static func text(content: String, parent: Node, font_size := 8, tint := Color("f4e7c9")) -> Label:
+static func text(content: String, parent: Node, font_size := MenuKit.MEDIUM, tint := Color("f4e7c9")) -> Label:
 	var l := Label.new()
 	l.text = content
 	l.add_theme_font_override("font", FONT)

@@ -133,7 +133,8 @@ func _card(pid: String) -> Panel:
 
 	var forge := ModuleRegistry.get_module("forge")
 	var x := 14.0
-	for id: String in ModuleRegistry.get_module("combat").loadout(pid).weapons:
+	var slots: Array = ModuleRegistry.get_module("combat").loadout(pid).weapons
+	for id: String in slots if slots[0] != slots[1] else slots.slice(0, 1):
 		var w: Dictionary = forge.stats(forge.find(pid, id))
 		if w.is_empty() or w.id == "punhos":
 			continue

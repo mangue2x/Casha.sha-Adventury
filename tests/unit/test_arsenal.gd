@@ -285,17 +285,66 @@ func test_picked_weapon_goes_to_the_hand_only_when_chosen() -> void:
 	_leave()
 
 
-func test_fists_in_hand_leave_the_third_weapon_on_the_floor() -> void:
+## Com os punhos na mão e as duas armas ocupadas, a do chão entra no lugar deles, e a
+## que estava solta na bolsa fica no chão.
+func test_floor_weapon_takes_the_place_of_the_fists() -> void:
+	for own_class: String in ["", "lutador"]:
+		var pid := _begin(own_class)
+		var world: GameModule = _mod("world")
+		var forge: GameModule = _mod("forge")
+		forge.add_weapon(pid, "espada", "achada")
+		forge.add_weapon(pid, "bastao_de_madeira", "achada")
+		_send(pid, "combat.equip", {"weapon": "espada", "slot": 1})
+		_send(pid, "combat.equip", {"weapon": "punhos", "slot": 0})
+		if int(_combat().loadout(pid).active) == 1:
+			_send(pid, "combat.swap")
+		check_eq(_combat().held(pid).def_id, "punhos")
+		world.map.features[VillageMap.cell_of(world.actor(pid).position)] = {"kind": "arma", "weapon": "adaga", "used": false, "taken": []}
+		var r := _send(pid, "combat.use")
+		check(r.ok, "recusou a troca: %s" % r)
+		check_eq(_combat().held(pid).def_id, "adaga", "os punhos não saíram")
+		check(forge.is_equipped(pid, forge.find(pid, "espada").instance_id), "tirou a do outro espaço")
+		check(forge.find(pid, "bastao_de_madeira").is_empty(), "ficou com três armas")
+		check(world.map.features.values().any(func(f: Dictionary) -> bool: return f.has("instance") and f.weapon == "bastao_de_madeira"), "a arma solta se perdeu")
+		_leave()
+
+
+## Escolher a outra arma na troca rápida tira os punhos do espaço deles.
+func test_quick_swap_replaces_the_fists() -> void:
 	var pid := _begin()
-	var world: GameModule = _mod("world")
-	while _mod("forge").has_room(pid):
-		_mod("forge").add_weapon(pid, "espada", "achada")
-	_send(pid, "combat.equip", {"weapon": "punhos", "slot": 0})
-	var before: int = _mod("forge").weapons(pid).size()
-	world.map.features[VillageMap.cell_of(world.actor(pid).position)] = {"kind": "arma", "weapon": "espada", "used": false, "taken": []}
-	check_eq(_send(pid, "combat.use").get("error"), "fists_in_hand")
-	check_eq(_mod("forge").weapons(pid).size(), before)
-	check(not world.near_feature(pid).is_empty(), "sumiu do chão")
+	var forge: GameModule = _mod("forge")
+	forge.add_weapon(pid, "espada", "achada")
+	forge.add_weapon(pid, "bastao_de_madeira", "achada")
+	_send(pid, "combat.equip", {"weapon": "espada", "slot": 0})
+	_send(pid, "combat.equip", {"weapon": "punhos", "slot": 1})
+	if int(_combat().loadout(pid).active) == 1:
+		_send(pid, "combat.swap")
+	var before: String = GameSession.local_player_id
+	GameSession.local_player_id = pid
+	GameSession._local_seq = maxi(GameSession._local_seq, _seq)
+	var box := WeaponSwap.new()
+	Engine.get_main_loop().root.get_child(-1).add_child(box)
+	box.pick(forge.find(pid, "bastao_de_madeira").instance_id)
+	var names: Array = _combat().loadout(pid).weapons.map(func(id: String) -> String: return forge.find(pid, id).def_id)
+	check_eq([_combat().held(pid).def_id, "espada" in names, "punhos" in names], ["bastao_de_madeira", true, false])
+	GameSession.local_player_id = before
+	_leave()
+
+
+## Com uma arma só, dá para guardar os punhos, e eles voltam quando a pessoa quiser.
+func test_fists_can_be_put_away() -> void:
+	var pid := _begin()
+	var forge: GameModule = _mod("forge")
+	check_eq(_send(pid, "combat.put_away").get("error"), "nothing_else")
+	var sword: Dictionary = forge.add_weapon(pid, "espada", "achada")
+	check(_send(pid, "combat.put_away").ok, "não guardou")
+	check_eq(_combat().loadout(pid).weapons, [sword.instance_id, sword.instance_id])
+	_send(pid, "combat.swap")
+	check_eq(_combat().held(pid).def_id, "espada", "caiu nos punhos")
+	check_eq(WeaponSwap.choices(pid).size(), 2, "os punhos precisam poder voltar")
+	var staff: Dictionary = forge.add_weapon(pid, "bastao_de_madeira", "achada")
+	check(forge.is_equipped(pid, staff.instance_id) and forge.is_equipped(pid, sword.instance_id), "a segunda não ocupou o espaço livre")
+	check(_send(pid, "combat.equip", {"weapon": "punhos", "slot": 0}).ok, "os punhos não voltaram")
 	_leave()
 
 

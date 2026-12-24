@@ -340,11 +340,13 @@ func _shoot_perks(world: GameModule, combat: GameModule, pid: String) -> void:
 		for i in 2:
 			combat.blessings.cleared("andar")
 		combat.blessings.tick(0.0)
+		await get_tree().create_timer(OfferGate.SHOW).timeout
 		await _shot("perks_%d" % seed_value)
 		combat.blessings.offer = {}
 		await get_tree().create_timer(0.1).timeout
 	combat.blessings.offer = {"options": [["imortalidade_imperfeita", "pendente"], ["galinha", "pendente"], ["pacto_abismo", "pendente"]],
 		"votes": {}, "left": 30.0, "looks": [11, 12, 13]}
+	await get_tree().create_timer(OfferGate.SHOW).timeout
 	await _shot("perks_textos")
 	combat.blessings.offer = {}
 	for id: String in ["pacto_abismo", "cabecao", "alma_blindada", "imortalidade_imperfeita", "galinha"]:
