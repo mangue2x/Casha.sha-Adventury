@@ -1,0 +1,149 @@
+# --- Salas de grupo
+
+
+## Traz um segundo jogador para dentro da sala aberta.
+func _friend() -> String:
+	var pid := Ids.new_id(Ids.PREFIX_PLAYER)
+	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
+	_seq += 1
+	GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, _seq, {"name": "Tonho", "lineage": "crianca"}), pid)
+	_mod("world").add_actor(pid)
+	_mod("world").actor(pid).position = _mod("world").actor(_pid).position
+	_step()
+	return pid
+
+
+## Sem deixar o amigo morrer no meio do teste.
+func _run(pid: String, seconds: float) -> void:
+	for i in roundi(seconds / DT):
+		if not _combat().player(pid).get("down", true):
+			_combat().player(pid).hp = 1.0e6
+		_step()
+
+
+func _fell(pid: String) -> void:
+	_combat().player(pid).grace = 0.0
+	_combat()._hurt_player(pid, 1, 1.0e9, "")
+	check(_combat().player(pid).down, "deveria ter caído")
+
+
+func test_two_seals_need_both_or_one_at_a_time() -> void:
+	_open("selos")
+	var friend := _friend()
+	var marks: Array = _goals().view.marks
+	var gap: float = marks[0].pos.distance_to(marks[1].pos)
+	check(gap > RoomGoals.TOUCH * 2.0, "selos colados: um jogador pisaria nos dois")
+	var far := VillageMap.center_of(_room.rect.position + Vector2i.ONE)
+	_put(marks[0].pos)
+	_mod("world").actor(friend).position = marks[0].pos
+	_run(friend, 2.0)
+	check(marks[0].on and not marks[1].on, "o primeiro selo não acendeu")
+	_put(marks[1].pos)
+	_mod("world").actor(friend).position = marks[1].pos
+	_run(friend, 1.0)
+	check(marks[0].on, "apagou depressa demais")
+	_put(marks[0].pos)
+	_run(friend, 1.0)
+	check_eq(_goals().view.count, 2, "os dois juntos não acenderam a sala")
+	_leave()
+	# Com o amigo no chão, quem ficou de pé acende um de cada vez, com o tempo que quiser.
+	_open("selos")
+	friend = _friend()
+	marks = _goals().view.marks
+	_fell(friend)
+	_put(marks[0].pos)
+	_step(40)
+	_put(far)
+	_step(200)
+	check(marks[0].on, "o selo apagou para quem ficou só")
+	_put(marks[1].pos)
+	_step(40)
+	check_eq(_goals().view.count, 2, "não dá para terminar sozinho")
+	_leave()
+
+
+func test_crystal_is_dropped_and_can_break() -> void:
+	_open("travessia")
+	var friend := _friend()
+	var gem: Dictionary = _goals().view.marks[0]
+	_put(gem.pos)
+	_mod("world").actor(friend).position = VillageMap.center_of(_room.rect.position + Vector2i.ONE)
+	_step()
+	var coop := _goals().coop
+	check(coop.carries(_pid), "não pegou o cristal")
+	check(coop.speed_pct(_pid) < 0.0 and coop.speed_pct(friend) == 0.0, "o peso é só de quem carrega")
+	check(coop.lure(_pid) > 0.0, "as criaturas não procuram quem carrega")
+	_combat().player(_pid).hp = 1.0
+	_fell(_pid)
+	_combat().tick(DT)
+	check(not coop.carries(_pid) and _goals().view.count == 0, "quem caiu continuou com o cristal")
+	_mod("world").actor(friend).position = gem.pos
+	_combat().tick(DT)
+	check(coop.carries(friend), "o aliado não pôde continuar")
+	var before := _coins()
+	for i in 6:
+		coop.hurt(friend)
+	check(_goals().now.lost, "o cristal não quebrou")
+	_wipe()
+	_combat().tick(DT)
+	_combat().tick(DT)
+	check(_room.cleared, "o cristal quebrado prendeu o grupo")
+	check_eq(_coins(), before, "pagou pelo cristal quebrado")
+	_leave()
+
+
+func test_mirrors_copy_each_player() -> void:
+	_open("espelhos")
+	var copies: Array = _room.enemies.map(func(eid: String) -> Dictionary: return _combat().enemies[eid])
+	check_eq(copies.map(func(e: Dictionary) -> String: return e.mood), [CoopGoals.MIRROR_MOOD + _pid])
+	_step(60)
+	check_eq(copies[0].mood, CoopGoals.MIRROR_MOOD + _pid, "o reflexo perdeu a cara")
+	_leave()
+
+
+func test_chain_hurts_only_far_apart() -> void:
+	_open("correntes")
+	var friend := _friend()
+	var world := _mod("world")
+	for eid: String in _room.enemies:
+		_combat().enemies[eid].held = 99.0
+	var a := VillageMap.center_of(_room.rect.position + Vector2i.ONE)
+	_put(a)
+	world.actor(friend).position = a + Vector2(20, 0)
+	_step(20)
+	check_eq(_goals().now.strain, 0.0)
+	check(_goals().coop.damage_pct() > 0.0, "ligados não ficam mais fortes")
+	world.actor(friend).position = a + Vector2(200, 0)
+	_step(10)
+	check(_goals().now.strain > 0.0, "longe e a corrente não aperta")
+	check_eq(_goals().coop.damage_pct(), 0.0, "esticada não dá força")
+	world.remove_actor(friend)
+	_step(2)
+	check(_goals().view.marks.size() == 2 and not _goals().view.marks[0].on, "sem o amigo, a corrente vai para o poste")
+	_put(_goals()._center())
+	_step(30)
+	check_eq(_goals().now.strain, 0.0, "perto do poste não aperta")
+	_leave()
+
+
+func test_pact_is_optional_and_pays_more() -> void:
+	_open("pacto")
+	var friend := _friend()
+	var at: Vector2 = _goals().view.marks[0].pos
+	_put(at)
+	_mod("world").actor(friend).position = at + Vector2(60, 0)
+	_run(friend, 3.0)
+	check(not _goals().view.marks[0].on, "um só decidiu pelo grupo")
+	check_eq(_goals().coop.taken_mult(), 1.0)
+	_mod("world").actor(friend).position = at
+	_run(friend, 2.2)
+	check(_goals().view.marks[0].on, "os dois no altar e nada")
+	check_eq(_goals().coop.taken_mult(), 1.25)
+	_leave()
+	# Quem não quer só espera: o altar apaga, e a sala segue normal.
+	_open("pacto")
+	_put(VillageMap.center_of(_room.rect.position + Vector2i.ONE))
+	_step(420)
+	check(_goals().view.get("marks", []).is_empty(), "o altar não apagou")
+	check_eq(_goals().coop.taken_mult(), 1.0)
+	_leave()
