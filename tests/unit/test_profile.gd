@@ -98,6 +98,21 @@ func test_healing_counts_what_came_back() -> void:
 	_leave()
 
 
+func test_reviving_counts_for_who_helped() -> void:
+	var pid := _hero()
+	var other := _hero("Tonho")
+	_start([pid, other])
+	var downed: DownedSystem = _mod("combat").downed
+	downed.fall(other)
+	check(downed.rise(other, pid), "não levantou")
+	check(not downed.rise(other, pid), "levantou de novo")
+	downed.fall(other)
+	check(downed.rise(other), "o altar não levantou")  # sem ninguém ajudando
+	check_eq(_log().of(pid).feats.revived, 1)
+	check(not _log().of(other).feats.has("revived"), "contou para quem caiu")
+	_leave()
+
+
 func test_a_fraction_waits_for_a_whole() -> void:
 	var pid := _hero()
 	for i in 5:

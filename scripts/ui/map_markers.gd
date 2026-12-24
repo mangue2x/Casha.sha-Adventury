@@ -14,7 +14,7 @@ const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", 
 	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
 	"retorno": ["portal", "Portal para a vila"]}
 const ISLAND_EXITS := {"arredores": "Trilha da mata", "masmorra": "Entrada da masmorra"}
-const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso", "moto": "José Delivery"}
+const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso", "altar": "Altar da ressurreição", "moto": "José Delivery"}
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
@@ -45,6 +45,8 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 		out.append(_marker("ponto", cell, map.landmarks[cell]))
 	for cell: Vector2i in map.features:
 		var feature: Dictionary = map.features[cell]
+		if feature.kind == "altar" and not _mod("combat").downed.party():
+			continue  # sozinho, não há quem chamar de volta
 		if FEATURES.has(feature.kind) and not feature.used:
 			out.append(_marker("bau" if feature.kind == "bau_trancado" else feature.kind, cell, FEATURES[feature.kind]))
 	if map is DungeonMap:
@@ -67,9 +69,13 @@ static func people(player_id: String) -> Array[Dictionary]:
 		var a: Dictionary = world.actor(pid)
 		var mine: bool = pid == player_id
 		var kind := "jogador" if mine else "aliado"
-		if not mine and _mod("combat").player(pid).get("down", false):
+		var p: Dictionary = _mod("combat").player(pid)
+		if not mine and p.get("down", false):
+			if p.get("out", false):
+				continue  # o espectador anda com quem ele acompanha
 			kind = "caido"
-		var entry := {"kind": kind, "position": a.position, "facing": a.get("facing", "down") if kind != "caido" else "up"}
+		var entry := {"kind": kind, "position": a.position, "facing": a.get("facing", "down") if kind != "caido" else "up",
+			"urgent": kind == "caido" and DownedView.is_urgent(p)}
 		if mine:
 			out.append(entry)
 		else:

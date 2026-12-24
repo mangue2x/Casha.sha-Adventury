@@ -16,6 +16,8 @@ func _send(pid: String, type: String, payload: Dictionary = {}) -> Dictionary:
 func _hero(pid := "") -> String:
 	if pid == "":
 		pid = Ids.new_id(Ids.PREFIX_PLAYER)
+	if _seq == 0:
+		GameSession.forget_player(GameSession.local_player_id)  # outros testes já numeraram pedidos dele
 	_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 	_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "crianca"})
 	return pid

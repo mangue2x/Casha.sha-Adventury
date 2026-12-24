@@ -267,7 +267,7 @@ func add_actor(player_id: String) -> void:
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
 		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
-		"frozen": false, "boost": 1.0, "body": BODY,
+		"frozen": false, "crawl": 0.0, "carried": false, "boost": 1.0, "body": BODY,
 		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
 
@@ -303,10 +303,11 @@ func is_dodging(player_id: String) -> bool:
 	return actor(player_id).get("dodge_left", 0.0) > 0.0
 
 
-## Um jogador caído não anda nem esquiva. Só o host chama.
-func set_frozen(player_id: String, frozen: bool) -> void:
+## Um jogador caído não corre nem esquiva; só rasteja a `crawl` do passo normal.
+## `carried` é o espectador, que acompanha o grupo. Só o host chama.
+func set_frozen(player_id: String, frozen: bool, crawl := 0.0, carried := false) -> void:
 	if _actors.has(player_id):
-		_actors[player_id].frozen = frozen
+		_actors[player_id].merge({"frozen": frozen, "crawl": crawl, "carried": carried}, true)
 
 
 ## Metade da caixa de colisão de uma forma maior; zero volta ao normal. Sem
@@ -356,6 +357,8 @@ func tick(delta: float) -> void:
 	for a: Dictionary in _actors.values():
 		a.dodge_cooldown = maxf(0.0, a.dodge_cooldown - dt)
 		if a.frozen:
+			a.dodge_left = 0.0
+			_move(a, a.dir * WALK_SPEED * a.speed_factor * a.crawl * dt)
 			continue
 		var walk := dt
 		if a.dodge_left > 0.0:
@@ -484,7 +487,10 @@ func near_feature_cell(player_id: String) -> Vector2i:
 	if map == null or not _actors.has(player_id):
 		return best
 	var best_distance := INF
+	var lost: bool = _actors.keys().any(func(other: String) -> bool: return other != player_id and _actors[other].frozen)
 	for cell: Vector2i in map.features:
+		if map.features[cell].kind == "altar" and not lost:
+			continue  # só serve para trazer um aliado de volta
 		var distance: float = _actors[player_id].position.distance_to(VillageMap.center_of(cell))
 		if distance > TALK_RANGE or not is_available(map.features[cell], player_id) \
 				or not map.in_reach(VillageMap.cell_of(_actors[player_id].position), cell):
@@ -649,7 +655,7 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 		return Intent.fail("no_difficulty")  # a entrada pede uma dificuldade: world.expedition
 	if to == "descer":
 		# Quem caiu precisa ser levantado antes: ninguém desce carregado.
-		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen):
+		if _actors.values().any(func(a: Dictionary) -> bool: return a.frozen and not a.carried):
 			return Intent.fail("ally_down")
 		var path: Variant = intent.payload.get("path", "")
 		if not PathChoice.is_valid(path):
@@ -830,7 +836,7 @@ func net_state() -> Dictionary:
 	var out := {}
 	for pid: String in _actors:
 		var a: Dictionary = _actors[pid]
-		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown]
+		out[pid] = [a.position, a.dir, a.run, a.facing, a.dodge_left, a.dodge_cooldown, a.frozen]
 	return out
 
 
@@ -843,7 +849,7 @@ func net_apply(state: Dictionary) -> void:
 		if not _actors.has(pid):
 			_actors[pid] = {"position": s[0], "frozen": false}
 		_actors[pid].merge({"net_position": s[0], "dir": s[1], "run": s[2], "facing": s[3],
-			"dodge_left": s[4], "dodge_cooldown": s[5]}, true)
+			"dodge_left": s[4], "dodge_cooldown": s[5], "frozen": s[6]}, true)
 
 
 func net_hold(value: bool) -> void:

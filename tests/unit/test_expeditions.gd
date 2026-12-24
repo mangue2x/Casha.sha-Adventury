@@ -230,7 +230,7 @@ func test_nobody_descends_leaving_a_fallen_ally() -> void:
 	_mod("combat")._hurt_player(friend, 1, 1.0e6, "")
 	_put(pid, _map().exits.descer)
 	check_eq(_send(pid, "world.travel", {"to": "descer"}).get("error"), "ally_down")
-	_mod("combat").rise(friend)
+	_mod("combat").downed.rise(friend)
 	check(_send(pid, "world.travel", {"to": "descer"}).ok, "não desceu")
 	check_eq(_mod("world").player_ids().size(), 2)
 	_leave()

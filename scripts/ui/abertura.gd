@@ -1064,7 +1064,7 @@ func _process(delta: float) -> void:
 		_note_left -= delta
 		room.text = room_text()
 		if hint and _note_left <= 0.0:
-			hint.text = ("[%s] " % Shortcuts.label("interact") if Shortcuts.visible() else "") + str(target.get("name", "")) if not target.is_empty() else friend_line()
+			hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + str(target.get("name", "")) if not target.is_empty() else friend_line()
 	if wing != null:
 		wing.tick(delta)
 	else:

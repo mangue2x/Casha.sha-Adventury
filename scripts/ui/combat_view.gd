@@ -27,7 +27,7 @@ var _shot_nodes: Array[Sprite2D] = []
 var _time := 0.0
 var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
-var _sounds := CombatSounds.new()
+var sounds := CombatSounds.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
 var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
@@ -44,7 +44,7 @@ const DAMAGE_COLORS := {"fogo": Color("ff9a3c"), "gelo": Color("7fe8ff"), "luz":
 
 
 func _ready() -> void:
-	add_child(_sounds)
+	add_child(sounds)
 
 
 func refresh(delta: float) -> void:
@@ -58,7 +58,7 @@ func refresh(delta: float) -> void:
 	queue_redraw()
 	ground.queue_redraw()
 	for fact: Dictionary in _combat.events:
-		_sounds.hear(fact)
+		sounds.hear(fact)
 		_show_fact(fact)
 
 

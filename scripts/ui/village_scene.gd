@@ -18,7 +18,8 @@ const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
 	"moto": "res://assets/bora_bora/npcs/moto.png",
-	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png"}
+	"bau_trancado": "res://assets/masmorras/comum/bau_chefe.png",
+	"altar": "res://assets/masmorras/comum/altar.png"}
 const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
 const BADGE_READER := preload("res://assets/dominios/clt/leitor_cracha.png")
@@ -70,6 +71,7 @@ const PARTICLES := "particulas"
 ## Tudo o que segura os comandos: variável da tela -> motivo.
 const PANELS := {"inventory": "INVENTORY", "dialogue": "DIALOGUE", "defeat_panel": "DEFEAT", "offer_panel": "OFFER",
 	"map_panel": "MAP", "menu": "PAUSE", "results_panel": "RESULTS", "_tour": "CUTSCENE"}
+const HELP_AGAIN := 0.4    # com o botão ainda apertado, a reanimação interrompida recomeça
 
 var _access := ""  # expedição escolhida num acesso da vila, até o grupo chegar às ruínas
 var _falls: Array[Vector2] = []  # pés das cachoeiras do mapa
@@ -110,6 +112,8 @@ var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
 var _fishing_view: FishingView
+var _downed_view: DownedView
+var _downed_hud := DownedHud.new()
 var _fishing_phase := ""
 var _stage: Node2D
 var _drawn_map: VillageMap
@@ -123,7 +127,6 @@ var _objects: Node2D
 var _player: PlayerView
 var _friends: Dictionary = {}  # player_id -> PlayerView
 var _link_lost := false
-var _recover_button: Button
 var _leaving := false
 var _pause_due := false  # o jogo saiu da tela e a pausa ainda não apareceu
 var _muted := false      # espera soltar tudo antes de voltar a atacar
@@ -237,6 +240,8 @@ var _sent_dir := Vector2.ZERO
 var _sent_run := false
 var _time := 0.0
 var _sent_help := false
+var _help_at := 0.0
+var _fallen := false
 var _offer_note: Label
 var _offer_shown: Array = []  # as opções desenhadas: outra oferta redesenha
 var _purse: CoinPurse
@@ -345,6 +350,10 @@ func finish_stage() -> void:
 	_goal_view = RoomGoalView.new()
 	_goal_view.install(ground)
 	_stage.add_child(_goal_view)
+	_downed_view = DownedView.new()
+	_downed_view.ground = ground
+	_downed_view.sounds = _view.sounds
+	_stage.add_child(_downed_view)
 	_fishing_view = FishingView.new()
 	_fishing_view.bodies = _objects
 	_stage.add_child(_fishing_view)
@@ -399,7 +408,7 @@ func _on_hold(delta: float) -> bool:
 		if _world.map == null:  # o anfitrião fechou a exploração ou a conexão caiu
 			return_to_lobby()
 		elif _world.map != _drawn_map and results_panel == null:
-			if _drawn_map is DungeonMap and not _world.interrupted.is_empty():
+			if (_drawn_map is DungeonMap or _world.interrupted.has("defeat")) and not _world.interrupted.is_empty():
 				_show_results()
 			else:
 				_change_area()
@@ -412,7 +421,7 @@ func _on_hold(delta: float) -> bool:
 	return true
 
 
-## A expedição foi abandonada pelo menu. O mundo espera o jogador ler o resultado
+## A expedição foi abandonada pelo menu, ou o grupo todo caiu. O mundo espera o jogador ler o resultado
 ## antes da viagem para a vila.
 func _show_results() -> void:
 	_close_dialogue()
@@ -420,7 +429,9 @@ func _show_results() -> void:
 	_close_menu()
 	_hint.text = ""
 	_combat.tick(0.0)  # o combate já sai da masmorra, e as perks se vão
-	results_panel = InterruptedPanel.create(_world.interrupted, 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME)
+	var limit := 0.0 if GameSession.mode == GameSession.Mode.SOLO else RESULTS_TIME
+	results_panel = DefeatPanel.open(_world.interrupted, limit * 2.0) if _world.interrupted.has("defeat") \
+		else InterruptedPanel.create(_world.interrupted, limit)
 	results_panel.closed.connect(func() -> void:
 		results_panel.queue_free()
 		results_panel = null
@@ -635,6 +646,8 @@ func _process(delta: float) -> void:
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
 	_scrap_view.refresh(delta, _world)
+	_downed_view.refresh(delta)
+	_downed_hud.refresh(delta)
 	_feel_hurt(delta)
 	_fishing_view.refresh(delta)
 	_watch_fishing()
@@ -658,14 +671,21 @@ func _process(delta: float) -> void:
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
+		if _combat.downed.party():
+			_play_fallen()
+			return
 		if defeat_panel == null:
 			_show_defeat()
-		_draw_defeat()
 		return
 	if defeat_panel != null:
 		_close_defeat()  # um aliado ajudou
 	_aim.hide()
+	if _fallen:
+		_fallen = false
+		_show_pads(true)
 	if _is_busy():
+		if _sent_help:
+			_hold_help({})
 		return
 	if _world.map.area == "vila" and not _asked_class and not _combat.classes.asked(_pid):
 		_asked_class = true
@@ -674,7 +694,7 @@ func _process(delta: float) -> void:
 	_hear_bell()
 	var target := _target()
 	_refresh_action(target, delta)
-	_hint.text = "" if target.is_empty() else ("[%s] " % Shortcuts.label("interact") if Shortcuts.visible() else "") + str(target.label)
+	_hint.text = "" if target.is_empty() else _use_key() + str(target.label)
 	_point_at(target)
 	_hold_help(target)
 	_quiet -= delta
@@ -1459,7 +1479,7 @@ func _refresh_action(target: Dictionary, delta: float) -> void:
 
 static func _name_button(b: TouchScreenButton, text: String) -> void:
 	var l := b.get_child(0) as Label
-	text = "Falar" if text == "Conversar" else text  # cabe ao lado da Esquiva
+	text = {"Conversar": "Falar", "Reanimar": "Ajudar"}.get(text, text)  # cabe ao lado da Esquiva
 	if l.text != text:
 		l.text = text
 
@@ -1480,7 +1500,7 @@ func _spot_of(target: Dictionary) -> Vector2:
 		"porta":
 			return VillageMap.center_of(map.places[target.place]) + Vector2(0, -20)
 		"ajudar":
-			return _world.actor(_combat.downed_ally(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
+			return _world.actor(_combat.downed.ally_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
 		"trocar":
 			return _world.actor(_deals.partner_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
 		"uso", "pentagrama", "leitor", "moto", "primordial":
@@ -1536,16 +1556,57 @@ func _enemy_near() -> bool:
 		return e.state != _combat.State.DEFEATED and me.distance_to(e.pos) <= reach and _world.map.has_sight(me, e.pos))
 
 
-## Levantar um aliado: vale enquanto o botão ficar apertado.
+## Caído em grupo: rasteja, pede ajuda e espera. O menu e o mapa continuam abrindo.
+func _play_fallen() -> void:
+	if not _fallen:  # acabou de cair: solta tudo o que estava aberto
+		_fallen = true
+		_sent_help = false
+		_swap_held = -1.0
+		_close_defeat()
+		_close_dialogue()
+		if inventory != null:
+			inventory.close()
+	_show_pads(false)
+	_show_action("interact")
+	_action.visible = not _combat.player(_pid).out
+	_aim.hide()
+	if _is_busy():
+		return
+	if _combat.player(_pid).out:
+		_downed_hud.watch_keys()
+	else:
+		_hint.text = _use_key() + "Pedir ajuda"
+		_name_button(_action, "Ajuda!")
+		if Input.is_action_just_pressed("interact"):
+			GameSession.submit_intent("combat.signal", {"kind": "socorro"})
+
+
+## Quem caiu só usa o botão de pedir ajuda e o menu. Os botões que dependem da
+## arma ou da situação voltam sozinhos, em _draw_hud() e _refresh_action().
+func _show_pads(alive: bool) -> void:
+	if alive:
+		_action.show()
+	for pad: Node in _touch.get_children():
+		if pad is TouchScreenButton and pad not in [_action, _menu_pad] and not (alive and pad in [_skill, _tech, _pet_pad, _quick, _charge_pad]):
+			pad.visible = alive and (pad not in _potion_buttons or DrinkPicker.shown(_potion_buttons.find(pad)))
+
+
+func _use_key() -> String:
+	return "%s: " % Shortcuts.label("interact") if Shortcuts.visible() else ""
+
+
+## Reanimar um aliado: vale enquanto o botão ficar apertado.
 func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
 	var p: Dictionary = _combat.player(_pid)
 	if p.get("helping", false):
-		_hint.text = "Segure... %d s" % ceili(_combat.help_time(_pid) - p.help_time)
+		_hint.text = "Mantenha pressionado\npara reviver"
 	elif not target.is_empty() and target.id == "ajudar":
 		_hint.text = "Segure " + _hint.text
-	if holding != _sent_help:
+	var again: bool = holding and not p.get("helping", false) and _time - _help_at > HELP_AGAIN
+	if holding != _sent_help or again:
 		_sent_help = holding
+		_help_at = _time
 		GameSession.request("combat.help", {"hold": holding})
 
 
@@ -1681,6 +1742,8 @@ func _on_used(r: Dictionary) -> void:
 		"arma":
 			if r.changes.left != "":
 				toast("%s ficou no chão.\nSe sair daqui, ela se perde." % r.changes.left)
+		"altar":
+			toast("O altar trouxe seu aliado de volta!")
 		"item", "recurso":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
 		"rachadura":
@@ -2014,7 +2077,7 @@ func _send_input() -> void:
 func _target() -> Dictionary:
 	if _scenery.poses.has(_pid):
 		return {"id": "cenario", "spot": _scenery.near(_pid), "label": "Levantar"}
-	var ally: String = _combat.downed_ally(_pid)
+	var ally: String = _combat.downed.ally_near(_pid)
 	if ally != "":
 		return {"id": "ajudar", "label": "Reanimar " + str(ModuleRegistry.get_module("character").sheet(ally).identity.name)}
 	var line: Dictionary = _fishing.casts.get(_pid, {})
@@ -2079,6 +2142,8 @@ func _target() -> Dictionary:
 			return {"id": "moto", "label": "Falar com José Delivery"}
 		"fonte":
 			return {"id": "uso", "label": "Beber da fonte"}
+		"altar":
+			return {"id": "uso", "label": "Chamar o aliado de volta"}
 		"primordial":
 			if _quests.species_to_bond(_pid) == feature.species:
 				return {"id": "primordial", "label": "Oferecer cuscuz a " + str(DataRegistry.get_def("companions", feature.species).name)}
@@ -2209,7 +2274,6 @@ func _draw_features() -> void:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
 			var s := Sprite2D.new()
-			var spirit: bool = feature.kind == "primordial"
 			match feature.kind:
 				"primordial":
 					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
@@ -2227,11 +2291,8 @@ func _draw_features() -> void:
 					s.texture = ExpeditionArt.piece(_expedition(), "parede_secreta")
 				_:
 					s.texture = load(FEATURE_ART[feature.kind])
-			s.hframes = 7 if spirit else (16 if feature.kind == "pentagrama" else 1)
-			s.offset = Vector2(0, -8 if FEATURE_ART.has(feature.kind) else -5)
-			if feature.kind == "leitor":
-				s.hframes = 8
-				s.offset = Vector2(0, -10)
+			s.hframes = {"primordial": 7, "pentagrama": 16, "altar": 4, "leitor": 8}.get(feature.kind, 1)
+			s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
 			if feature.kind == "rachadura":
 				s.offset = Vector2.ZERO
@@ -2261,6 +2322,8 @@ func _draw_features() -> void:
 			node.visible = not feature.used
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
+			if feature.kind == "altar" and not feature.used:
+				node.frame = int(_time * 6.0) % 4
 
 
 ## O item salta do baú até o lugar dele.
@@ -2779,7 +2842,9 @@ func _build_hud() -> void:
 	_toast = _label("", _hud)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast.offset_top = margin.y + 60
+	_downed_hud.top = margin.y + 60
+	_hud.add_child(_downed_hud)
+	_toast.offset_top = _downed_hud.top
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	SpeechBox.dress(_toast).hide()
 	_hint = SpeechBox.dress(_label("", _hud))
@@ -2895,7 +2960,9 @@ func _draw_wave_hud() -> void:
 	_wave_hud.position = _goal_bar.position + Vector2(0, RoomGoalBar.HEIGHT + 2.0 if _goal_bar.visible else 0.0)
 	# Os avisos de tela descem para não cobrir a contagem.
 	var below: float = _wave_hud.position.y + _wave_hud.size.y + 4.0 if _wave_hud.visible or _goal_bar.visible else 0.0
-	_toast.offset_top = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, below)
+	var free: float = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, below)
+	_downed_hud.top = free  # o cartão de quem caiu também desce, e os avisos ficam embaixo dele
+	_toast.offset_top = free + _downed_hud.depth()
 
 
 func _draw_hud() -> void:
@@ -3005,22 +3072,12 @@ func _show_defeat() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var note := _label("Nada se perdeu, fora a pose.", column)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_recover_button = _menu_button("Acordar na vila", column, recover)
-	_recover_button.custom_minimum_size.x = 300
-	_recover_button.grab_focus()
+	var wake := _menu_button("Acordar na vila", column, recover)
+	wake.custom_minimum_size.x = 300
+	wake.grab_focus()
 	column.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.grow_vertical = Control.GROW_DIRECTION_BOTH
-
-
-## Com um aliado de pé, o caído espera ajuda antes de poder se levantar sozinho.
-func _draw_defeat() -> void:
-	var wait: float = _combat.rise_wait(_pid)
-	_recover_button.disabled = wait > 0.0
-	if wait < 0.0:
-		_recover_button.text = "Acordar na vila"
-	else:
-		_recover_button.text = "Levantar" if wait == 0.0 else "Espere ajuda: %d s" % ceili(wait)
 
 
 func _menu_button(text: String, parent: Node, action: Callable) -> Button:

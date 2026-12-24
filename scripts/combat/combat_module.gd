@@ -8,7 +8,6 @@ enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEF
 
 ## Criaturas mais longe que isto de todos os jogadores não vão para a rede.
 const NET_DISTANCE := 320.0
-const HELP_RANGE := 30.0
 const MAX_DT := 0.1
 const COMBO_TIME := 1.2
 const TAP_TIME := 0.15          # um toque rápido espera este tempo pela arma
@@ -61,6 +60,7 @@ var run := DungeonRun.new(self)
 var chronicle := AdventurerLog.new(self)
 var profiles := EnemyProfiles.new(self)
 var quirks := DungeonQuirks.new(self)
+var downed := DownedSystem.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
 var challenge := RoomChallenge.new(self)
@@ -89,7 +89,10 @@ func setup() -> void:
 	GameSession.register_handler("combat.target", _on_target)
 	GameSession.register_handler("combat.recover", _on_recover)
 	GameSession.register_handler("combat.use", _on_use)
-	GameSession.register_handler("combat.help", _on_help)
+	GameSession.register_handler("combat.help", func(intent: Dictionary) -> Dictionary:
+		return downed.hold(intent.player_id, intent.payload.get("hold") == true))
+	GameSession.register_handler("combat.signal", func(intent: Dictionary) -> Dictionary:
+		return downed.send_signal(intent.player_id, str(intent.payload.get("kind", ""))))
 	GameSession.register_handler("combat.choose", func(intent: Dictionary) -> Dictionary:
 		return blessings.vote(intent.player_id, intent.payload.get("option")))
 	GameSession.register_handler("combat.swap_offer", func(intent: Dictionary) -> Dictionary:
@@ -98,16 +101,16 @@ func setup() -> void:
 	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary:
 		if domain.locked(intent.player_id):
 			return Intent.fail("fatigue")
-		var used: Dictionary = _powers.use(intent.player_id)
+		var used := _busy_hands(intent, _powers.use)
 		if used.ok:
 			ModuleRegistry.get_module("quests").power_used(intent.player_id)
 		return used)
 	GameSession.register_handler("combat.technique", func(intent: Dictionary) -> Dictionary:
-		return Intent.fail("fatigue") if domain.locked(intent.player_id) else specs.use(intent.player_id))
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _busy_hands(intent, specs.use))
 	GameSession.register_handler("combat.attack", _on_attack_input)
 	GameSession.register_handler("combat.charge", moves.on_charge)
 	GameSession.register_handler("combat.weapon_skill", func(intent: Dictionary) -> Dictionary:
-		return Intent.fail("fatigue") if domain.locked(intent.player_id) else skills.use(intent.player_id))
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _busy_hands(intent, skills.use))
 	GameSession.register_handler("combat.learn_spec", func(intent: Dictionary) -> Dictionary:
 		return specs.learn(intent.player_id, str(intent.payload.get("id", ""))))
 	GameSession.register_handler("combat.equip_spec", func(intent: Dictionary) -> Dictionary:
@@ -182,12 +185,14 @@ func tick(delta: float) -> void:
 		if world.actor(pid).is_empty():
 			domain.player_left(pid)  # a ficha fica, para a volta não apagar a fadiga
 			_away[pid] = _players[pid]
+			downed.leave(pid)
 			_players.erase(pid)  # saiu da sala
 	for pid: String in world.player_ids():
 		if not _players.has(pid):
 			_players[pid] = _new_player(pid)
 			domain.bind_player(pid)
 			_come_back(pid)
+			downed.back(pid)
 	chronicle.tick(dt)
 	if _map is DungeonMap:
 		domain.simulate(dt)
@@ -215,6 +220,7 @@ func tick(delta: float) -> void:
 	goals.tick(dt)
 	_tick_rooms()
 	blessings.tick(dt)
+	downed.tick(dt)
 
 
 func _enter_map(map: VillageMap) -> void:
@@ -241,6 +247,7 @@ func _enter_map(map: VillageMap) -> void:
 		_away.clear()
 		_powers.reset()
 		run.reset()
+		downed.reset()
 		_end_expedition()
 		if map is DungeonMap:
 			chronicle.trip_began(map)
@@ -264,7 +271,7 @@ func _end_expedition() -> void:
 func _keep_players() -> void:
 	perks.leave_floor()
 	for pid: String in _players:
-		_players[pid].merge({"target": "", "attack_left": 0.0, "combo": 0, "step": 0, "charge": -1.0, "helping": false, "help_time": 0.0, "robbed": 0,
+		_players[pid].merge({"target": "", "attack_left": 0.0, "combo": 0, "step": 0, "charge": -1.0, "helping": false, "help_time": 0.0, "helped": "", "robbed": 0,
 			"zone": _world().actor(pid).get("position", Vector2.ZERO)}, true)
 
 
@@ -559,7 +566,7 @@ func _new_player(pid: String) -> Dictionary:
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0, "snare": 0.0, "robbed": 0,
-	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank())
+	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank())
 
 
 ## O que a arma da mão faz num boneco de treino. No salão ainda não há ninguém em
@@ -654,12 +661,16 @@ func full_hp(pid: String) -> int:
 
 
 ## Cura em meios corações. O Espírito de quem recebe aumenta o valor. `by` é quem
-## curou, quando não foi o próprio jogador.
+## curou, quando não foi o próprio jogador. Quem caiu não se cura: precisa ser reanimado.
 func heal(pid: String, amount: float, by := "") -> void:
 	var p: Dictionary = _players[pid]
+	if p.down:
+		return
 	var before: float = p.hp
 	p.hp = minf(p.max_hp, p.hp + amount * _stats(pid).heal_mult)
-	chronicle.add(by if by != "" else pid, "healed", p.hp - before)
+	var healer := by if by != "" else pid
+	chronicle.add(healer, "healed", p.hp - before)
+	downed.tally.healed(healer, p.hp - before)
 
 
 func gain_shield(pid: String, points: float) -> void:
@@ -729,9 +740,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	moves.tick(pid, p, dt)
 	if p.down:
 		p.down_time += dt
-		p.helping = false
 		return
-	_tick_help(pid, p, dt)
 	p.max_hp = full_hp(pid)
 	heal(pid, p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
 	# A vida não volta sozinha; o escudo, sim, depois de um tempo sem apanhar.
@@ -1001,6 +1010,7 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
 	var element: String = hit.element
 	domain.damage(pid, minf(e.hp, amount), 1.0)
+	downed.tally.hit(pid, minf(e.hp, amount))
 	e.hp = maxi(0, int(e.hp) - amount)
 	e.hitters[pid] = true
 	chronicle.hit(pid, e, hit, amount)
@@ -1052,6 +1062,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	if e.def.behavior == "chefe":
 		bosses.fell(e)
 	domain.defeated(e, category)
+	downed.tally.killed(pid)
 	_learn_weapon(pid, category, e)
 	specs.on_defeat(pid, e, category)
 	fists.on_defeat(pid, e, category)
@@ -1161,15 +1172,14 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	domain.damage(pid, minf(p.hp + blocked, left), 3.0)
 	p.hp = maxf(0.0, p.hp - (left - blocked))
 	p.grace = safe
+	downed.interrupt(pid)
 	events.append({"type": "hurt", "player": pid, "shield": left - blocked <= 0.0, "pos": pos, "amount": amount, "crit": false, "element": element})
 	EventBus.entity_damaged.emit(pid, amount, element)
 	if p.hp <= 0.0 and not _powers.survives(pid) and not perks.survives(pid):
 		if p.power != "":
 			_powers.finish(pid)
-		p.down = true
 		run.fell(pid)
-		p.down_time = 0.0
-		_world().set_frozen(pid, true)
+		downed.fall(pid)
 		EventBus.player_defeated.emit(pid)
 	elif left > 0.0:
 		perks.hurt(pid, shield_before)
@@ -1701,13 +1711,24 @@ func _on_attack_input(intent: Dictionary) -> Dictionary:
 	if not _players.has(intent.player_id):
 		return Intent.fail("not_in_world")
 	var p: Dictionary = _players[intent.player_id]
-	p.attacking = intent.payload.get("hold") == true
+	p.attacking = intent.payload.get("hold") == true and not p.down
 	if p.attacking or intent.payload.get("tap") == true:
 		p.tap_left = TAP_TIME
+		downed.interrupt(intent.player_id)
 	return Intent.ok()
 
 
+## Poder, técnica e habilidade de arma interrompem a reanimação de quem as usa.
+func _busy_hands(intent: Dictionary, action: Callable) -> Dictionary:
+	var result: Dictionary = action.call(intent.player_id)
+	if result.ok:
+		downed.interrupt(intent.player_id)
+	return result
+
+
 func _on_swap(intent: Dictionary) -> Dictionary:
+	if player(intent.player_id).get("down", false):
+		return Intent.fail("down")
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
 	var l := loadout(intent.player_id)
@@ -1718,6 +1739,8 @@ func _on_swap(intent: Dictionary) -> Dictionary:
 ## Coloca uma arma do jogador em um dos dois espaços. Se ela já estiver no
 ## outro, troca. `weapon` é o instance_id ou o id do modelo.
 func _on_equip(intent: Dictionary) -> Dictionary:
+	if player(intent.player_id).get("down", false):
+		return Intent.fail("down")
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
 	var asked := str(intent.payload.get("weapon", ""))
@@ -1749,83 +1772,13 @@ func _on_target(intent: Dictionary) -> Dictionary:
 	return Intent.ok()
 
 
-## Aliado caído ao alcance do jogador, ou "".
-func downed_ally(pid: String) -> String:
-	if not _players.has(pid) or _players[pid].down:
-		return ""
-	for other: String in _players:
-		if other != pid and _players[other].down \
-				and _world().actor(pid).position.distance_to(_world().actor(other).position) <= HELP_RANGE:
-			return other
-	return ""
-
-
-func _ally_standing(pid: String) -> bool:
-	return _players.keys().any(func(other: String) -> bool: return other != pid and not _players[other].down)
-
-
-## Segundos até poder se levantar sozinho. -1 quando o grupo todo caiu e só
-## resta voltar para a vila.
-func rise_wait(pid: String) -> float:
-	if not _ally_standing(pid):
-		return -1.0
-	return maxf(0.0, float(_rules().rise_alone_s) - float(player(pid).get("down_time", 0.0)))
-
-
-func rise(pid: String) -> void:
-	var p: Dictionary = _players[pid]
-	p.down = false
-	p.hp = ceilf(p.max_hp * float(_rules().rise_hp_pct) / 100.0)
-	p.grace = float(_rules().rise_grace_s)
-	_world().set_frozen(pid, false)
-	notice(_world().actor(pid).position, "De pé!")
-	perks.revived(pid)
-
-
-func _on_help(intent: Dictionary) -> Dictionary:
-	var pid: String = intent.player_id
-	if not _players.has(pid):
-		return Intent.fail("not_in_world")
-	var hold: bool = intent.payload.get("hold") == true
-	if hold and downed_ally(pid) == "":
-		return Intent.fail("too_far")
-	_players[pid].helping = hold
-	_players[pid].help_time = 0.0
-	return Intent.ok({"player_id": pid})
-
-
-## Segundos que este jogador leva para levantar alguém.
-func help_time(pid: String) -> float:
-	return perks.help_time(pid, float(_rules().help_s))
-
-
-## Levantar um aliado pede alguns segundos segurando, sem sair de perto.
-func _tick_help(pid: String, p: Dictionary, dt: float) -> void:
-	if not p.helping:
-		return
-	var ally := downed_ally(pid)
-	p.help_time += dt
-	if ally == "" or p.help_time >= help_time(pid):
-		p.helping = false
-		p.help_time = 0.0
-		if ally != "":
-			rise(ally)
-			chronicle.add(pid, "revived")
-			perks.helped(pid, ally)
-
-
-## Com o grupo todo no chão, volta à vila com a vida cheia. Se um aliado ainda
-## luta, o caído espera ajuda ou se levanta sozinho depois de um tempo. Nada
-## permanente se perde.
+## Sozinho, quem cai volta à vila com a vida cheia e nada permanente se perde.
+## Em grupo, quem decide é DownedSystem.
 func _on_recover(intent: Dictionary) -> Dictionary:
 	if not player(intent.player_id).get("down", false):
 		return Intent.fail("not_down")
-	var wait := rise_wait(intent.player_id)
-	if wait > 0.0:
+	if downed.party():
 		return Intent.fail("wait")
-	if wait == 0.0:
-		rise(intent.player_id)
-		return Intent.ok({"player_id": intent.player_id})
 	_players.clear()
 	_world().travel_to("vila")  # refaz os jogadores, já de pé
 	return Intent.ok({"player_id": intent.player_id})
@@ -1846,7 +1799,7 @@ func net_state() -> Dictionary:
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px,
-			p.step, p.charge, p.focus_left]
+			p.step, p.charge, p.focus_left, DownedSystem.net_state(p)]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
@@ -1886,6 +1839,7 @@ func net_apply(data: Dictionary) -> void:
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
 			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30]}
+		DownedSystem.net_apply(_players[pid], p[31])
 	skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
 	tricks.net_apply(data.allies)
 	blessings.offer = data.offer
@@ -1933,6 +1887,7 @@ func net_advance(delta: float) -> void:
 			p.charge += delta
 		if p.down:
 			p.down_time += delta
+	downed.net_advance(delta)
 	for z: Dictionary in skills.zones:
 		z.left -= delta
 	for h: Dictionary in brain.combat.hazards:
@@ -2004,6 +1959,9 @@ func _on_use(intent: Dictionary) -> Dictionary:
 					p.hp = float(p.max_hp)
 					p.shield = float(p.max_shield)
 					p.alcoholism = float(p.max_alcoholism)
+		"altar":
+			if not downed.use_altar(intent.player_id):
+				return Intent.fail("no_one")
 		_:
 			return Intent.fail("too_far")
 	feature.used = true

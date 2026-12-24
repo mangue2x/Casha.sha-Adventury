@@ -36,7 +36,11 @@ var copies: Array[AnimatedSprite2D] = []
 var _look := 0  # aparência com que este desenho foi montado
 var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
 
+var _was_down := false
+var _crawl_left := false
+var _rose_at := -10.0
 var _title: Label = null
+var _tag: Label = null
 var _world: GameModule = ModuleRegistry.get_module("world")
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -79,6 +83,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 			view.sprite_frames.set_animation_speed("pose", 0.0)
 			for i in 4:
 				view.sprite_frames.add_frame("pose", CharacterSpriteBuilder._cell(CharacterComposer.call_sheet(identity, d.pose.sheet), i, 0, 16))
+	DownedFrames.add(view.sprite_frames, CharacterComposer.base_sheet(identity))
 	view.offset = OFFSET
 	parent.add_child(view)
 	for i in COPIES:
@@ -146,6 +151,7 @@ func show_title(text: String) -> void:
 
 func _add_name(text: String) -> void:
 	var l := Label.new()
+	_tag = l
 	l.text = text
 	_style(l, "9ce6d1")
 	l.size.x = 100
@@ -184,7 +190,10 @@ func refresh(time: float) -> void:
 	var shape := RacePowers.shape(p)
 	var formed := not shape.is_empty()
 	var calling: float = RacePowers.calling(p) if formed or p.get("power", "") != "" else 0.0
+	if _tag != null:
+		_tag.visible = not p.get("down", false)  # o lugar é da contagem
 	var skin := _skin(p, calling)
+	var body := _body(p, a, time, attacking or dodging)
 	var on_phone: bool = calling > 0.0 and own_skins and sprite_frames.has_animation("ligacao") and not moving and not attacking
 	offset = SKIN_OFFSET if on_phone or _is_big(skin) else OFFSET
 	var leaving := _leaving(p)
@@ -200,9 +209,12 @@ func refresh(time: float) -> void:
 			if prefix == "hexu" and _combat.domain.infernal(pid):
 				prefix = HEXU_INFERNO if _combat.domain.has_sword(pid) else HEXU_UNARMED
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
-	elif p.get("down", false):
-		offset = SKIN_OFFSET if _is_big(skin) else OFFSET
-		play((skin if _is_big(skin) else "") + "queda_down")
+	elif not body.is_empty():
+		offset = DownedFrames.OFFSET
+		if animation != DownedFrames.PREFIX + body[0]:
+			play(DownedFrames.PREFIX + body[0])
+		pause()
+		frame = _body_frame(body[0], body[1])
 	elif leaving:
 		play(p.after + "_volta")
 	elif _posing(p) and not moving and not attacking:
@@ -223,6 +235,9 @@ func refresh(time: float) -> void:
 	cry.frame = int(time * 7.0) % 4
 	var power := RacePowers.def(p.get("power", ""))
 	modulate = Color(str(power.get("tint", "ffffff"))) * PowerArt.tint(p)
+	if p.get("out", false):
+		modulate.a = 0.0  # o espectador só acompanha
+		return
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
 	# Clarão branco no golpe e, em seguida, um piscar vermelho.
 	var since := time - hurt_at
@@ -243,9 +258,42 @@ func refresh(time: float) -> void:
 			copies[i].play(animation)
 
 
+## [animação, segundos desde o começo] de quem caiu, ajuda ou acabou de levantar;
+## vazio para o corpo de sempre. Também vira o corpo para o lado certo.
+func _body(p: Dictionary, a: Dictionary, time: float, busy: bool) -> Array:
+	var down: bool = p.get("down", false)
+	if _was_down and not down:
+		_rose_at = time
+	_was_down = down
+	if p.get("helping", false):
+		flip_h = _world.actor(p.helped).get("position", position).x < position.x
+		var kneel := DownedFrames.seconds("ajoelha")
+		return ["ajoelha", p.help_time] if p.help_time < kneel else ["reanima", p.help_time - kneel]
+	if not down:
+		flip_h = false
+		return ["levanta", time - _rose_at] if time - _rose_at < DownedFrames.seconds("levanta") and not busy else []
+	if p.down_time < DownedFrames.seconds("queda"):
+		flip_h = a.facing == "left"
+		return ["queda", p.down_time]
+	if p.call_left > 0.0:
+		return ["ajuda", time]
+	if a.dir != Vector2.ZERO and _combat.downed.party() and _combat.downed.helper_of(pid) == "":
+		if absf(a.dir.x) > 0.1:
+			_crawl_left = a.dir.x < 0.0
+		flip_h = _crawl_left
+		return ["rasteja", time]
+	return ["respira", time]
+
+
+static func _body_frame(anim: String, since: float) -> int:
+	var count := int(DownedFrames.ANIMATIONS[anim][0])
+	var at := int(since * float(DownedFrames.ANIMATIONS[anim][1]))
+	return at % count if DownedFrames.ANIMATIONS[anim][2] else mini(at, count - 1)
+
+
 func _draw_head() -> void:
 	var art: AtlasTexture = null
-	if _combat.blessings.has("cabecao") and not String(animation).begins_with("queda"):
+	if _combat.blessings.has("cabecao") and not String(animation).begins_with(DownedFrames.PREFIX):
 		art = sprite_frames.get_frame_texture(animation, frame) as AtlasTexture
 	head.visible = art != null
 	if art == null:
@@ -344,7 +392,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) -> void:
 	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
-		and RacePowers.shape(p).is_empty()
+		and RacePowers.shape(p).is_empty() and not String(animation).begins_with(DownedFrames.PREFIX)
 	held.visible = held.visible and animation != "pose"
 	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
 	melee.visible = held.visible
