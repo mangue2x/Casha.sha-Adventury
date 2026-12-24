@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "armors",
   "owner_agent": 11,
-  "note": "Conjuntos de armadura. defense: pontos de bloqueio, em %. price: compra direta na ferraria (0 não se compra). coins, scrap (sucata) e material (quantas unidades de `material`): custo de fabricação. two e five: texto dos bônus de conjunto, que ainda não valem. Arte em res://armaduras/<id>.",
+  "note": "Conjuntos de armadura. defense: pontos de bloqueio, em %. price: compra direta na ferraria (0 não se compra). coins, scrap (sucata) e material (quantas unidades de `material`): custo de fabricação. two e five: texto dos bônus de conjunto, que ainda não valem. Arte em res://armaduras/<id>. source: a fonte do conjunto (how: expedicao, bau_final, elite, bau_secreto, missao ou peixes; amount: quantas vezes até o molde; spots: achados do mapa que também contam). again: o que rende 1 material depois do molde.",
   "entries": [
     {
       "id": "couro",
@@ -54,11 +54,16 @@
       "order": 1,
       "rarity": "comum",
       "origin": "Ruínas Antigas",
-      "unlock": "Baú final das Ruínas Antigas",
+      "unlock": "Abra o baú final das Ruínas Antigas",
       "material": "ferro_antigo",
       "two": "+5% de resistência a empurrões",
       "five": "+1 de escudo máximo",
       "price": 0,
+      "source": {
+        "how": "bau_final",
+        "target": "ruinas_antigas"
+      },
+      "again": "baú final",
       "pieces": {
         "capacete": {
           "coins": 40,
@@ -98,11 +103,16 @@
       "order": 2,
       "rarity": "raro",
       "origin": "Pesca na vila inicial",
-      "unlock": "Entregue 3 peixes ao pescador",
+      "unlock": "Entregue 3 peixes ao Pescador",
       "material": "quitina_mare",
       "two": "+5% de dano de punhos",
       "five": "Terceiro soco empurra 25% mais",
       "price": 0,
+      "source": {
+        "how": "peixes",
+        "fish": 3
+      },
+      "again": "troca de 3 peixes",
       "pieces": {
         "capacete": {
           "coins": 80,
@@ -142,11 +152,17 @@
       "order": 3,
       "rarity": "raro",
       "origin": "Arredores da vila",
-      "unlock": "Vença 3 elites nas expedições iniciais",
+      "unlock": "Vença 3 elites nas expedições da Vila Inicial",
       "material": "fibra_espinheiro",
       "two": "+5% de velocidade de caminhada",
       "five": "Após esquiva perfeita, +15% de velocidade por 2 s",
       "price": 0,
+      "source": {
+        "how": "elite",
+        "target": "vila_inicial",
+        "amount": 3
+      },
+      "again": "elite",
       "pieces": {
         "capacete": {
           "coins": 80,
@@ -185,12 +201,17 @@
       "name": "Manto da Névoa",
       "order": 4,
       "rarity": "epico",
-      "origin": "Ruínas da Fumaça • Renato",
+      "origin": "Ruínas da Fumaça",
       "unlock": "Derrote Renato",
       "material": "fio_nevoa",
       "two": "−10% de duração de lentidão",
       "five": "Esquiva perfeita cria uma isca de 1 s, recarga de 15 s",
       "price": 0,
+      "source": {
+        "how": "expedicao",
+        "target": "ruinas_fumaca"
+      },
+      "again": "vitória",
       "pieces": {
         "capacete": {
           "coins": 160,
@@ -229,12 +250,17 @@
       "name": "Vestes da Fúria",
       "order": 5,
       "rarity": "epico",
-      "origin": "Masmorra dos Fios • Rita",
+      "origin": "Masmorra dos Fios",
       "unlock": "Derrote Rita",
       "material": "fivela_rubra",
       "two": "+5% de dano corpo a corpo",
       "five": "Último ataque de um combo causa +12% de dano",
       "price": 0,
+      "source": {
+        "how": "expedicao",
+        "target": "masmorra_fios"
+      },
+      "again": "vitória",
       "pieces": {
         "capacete": {
           "coins": 160,
@@ -273,12 +299,17 @@
       "name": "Traje da Rainha",
       "order": 6,
       "rarity": "epico",
-      "origin": "Templo da Gosma • Malucaca",
+      "origin": "Templo da Gosma",
       "unlock": "Derrote Malucaca",
       "material": "folha_real",
       "two": "−20% de lentidão da gosma",
       "five": "Ignora gosma por 3 s depois de esquivar, recarga de 12 s",
       "price": 0,
+      "source": {
+        "how": "expedicao",
+        "target": "templo_gosma"
+      },
+      "again": "vitória",
       "pieces": {
         "capacete": {
           "coins": 160,
@@ -318,11 +349,22 @@
       "order": 7,
       "rarity": "raro",
       "origin": "Trilhas de Igarasselva",
-      "unlock": "Abra 2 baús secretos da região",
+      "unlock": "Abra 2 baús secretos da região: nas trilhas ou atrás das paredes rachadas da Masmorra do Mago",
       "material": "folha_trancada",
       "two": "+5% de alcance dos projéteis",
       "five": "Primeiro acerto à distância em cada inimigo causa +15% de dano",
       "price": 0,
+      "source": {
+        "how": "bau_secreto",
+        "target": "igarasselva",
+        "amount": 2,
+        "spots": [
+          "bau_da_trilha",
+          "bau_ancestral",
+          "bau_da_gruta"
+        ]
+      },
+      "again": "baú secreto",
       "pieces": {
         "capacete": {
           "coins": 80,
@@ -362,11 +404,16 @@
       "order": 8,
       "rarity": "epico",
       "origin": "Igreja de Igarasselva",
-      "unlock": "Conclua a missão proposta Vigília na Mata",
+      "unlock": "Conclua a missão Vigília na Mata, de Irmã Luzia, depois de O Sino sem Corda",
       "material": "bordado_sagrado",
       "two": "+5% de cura recebida",
       "five": "Ao curar vida perdida, cria 1 de escudo temporário por 4 s no alvo, recarga de 20 s",
       "price": 0,
+      "source": {
+        "how": "missao",
+        "target": "vigilia_na_mata"
+      },
+      "again": "vigília",
       "pieces": {
         "capacete": {
           "coins": 160,
@@ -405,12 +452,17 @@
       "name": "Oráculo 01",
       "order": 9,
       "rarity": "lendario",
-      "origin": "Masmorra do Mago • Mago",
+      "origin": "Masmorra do Mago",
       "unlock": "Derrote o Mago",
       "material": "fragmento_01",
       "two": "−5% de recarga de técnica",
       "five": "Depois da técnica, o próximo ataque manual em até 4 s causa +20% de dano",
       "price": 0,
+      "source": {
+        "how": "expedicao",
+        "target": "masmorra_mago"
+      },
+      "again": "vitória",
       "pieces": {
         "capacete": {
           "coins": 320,

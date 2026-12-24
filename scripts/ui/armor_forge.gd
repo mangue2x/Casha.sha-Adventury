@@ -89,7 +89,7 @@ func _craft_pieces() -> Array:
 			if error != "":
 				lines.append("\n" + str(CRAFT_ERRORS.get(error, "")))
 				if error == "no_mold":
-					lines.append("Onde encontrar: %s. %s. Em breve." % [kit.origin, kit.unlock])
+					lines.append("Onde encontrar: %s. %s." % [kit.origin, kit.unlock])
 			if had > 0:
 				lines.append("\nVocê já tem %s." % ("esta peça" if had == 1 else "%d destas" % had))
 			lines.append("\nA forja dá de %d a %d de integridade. Assistida: %d, na hora." % [100 + ArmorSmith.quality_pct("D"),

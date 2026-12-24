@@ -132,7 +132,13 @@ func friendship(player_id: String, npc_id: String) -> int:
 
 
 func is_done(player_id: String, quest_id: String) -> bool:
-	return _quests_of(player_id).get(quest_id, {}).get("done", false)
+	var progress: Dictionary = _quests_of(player_id).get(quest_id, {})
+	return progress.get("done", false) or progress.get("again", false)
+
+
+## Já terminada, mas pode ser pedida de novo a quem a deu.
+func can_repeat(player_id: String, quest: Dictionary) -> bool:
+	return quest.get("repeat", false) and _quests_of(player_id).get(quest.id, {}).get("done", false)
 
 
 ## Etapa atual da missão. Vazio se não começou ou se já terminou.
@@ -150,14 +156,14 @@ func is_open(player_id: String, quest: Dictionary) -> bool:
 		return false
 	if not quest.has("required_power") and not _old_enough(player_id, quest):
 		return false
-	return not is_done(player_id, quest.id) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
+	return (not is_done(player_id, quest.id) or quest.get("repeat", false)) and (not quest.has("requires") or is_done(player_id, quest.requires)) \
 		and _forge().smith_level(player_id) >= int(quest.get("smith_level", 1))
 
 
 ## Missões por fazer: primeiro as que estão em andamento, depois as que esperam
 ## uma conversa.
 func open_quests(player_id: String) -> Array:
-	var open: Array = DataRegistry.list_defs("quests").filter(func(q: Dictionary) -> bool: return is_open(player_id, q))
+	var open: Array = DataRegistry.list_defs("quests").filter(func(q: Dictionary) -> bool: return is_open(player_id, q) and not can_repeat(player_id, q))
 	var started: Array = open.filter(func(q: Dictionary) -> bool: return not current_step(player_id, q.id).is_empty())
 	var out := started + open.filter(func(q: Dictionary) -> bool: return q not in started)
 	for q: Dictionary in out:
@@ -379,8 +385,13 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 			var step := current_step(pid, quest_id)
 			if step.has("where") and (_world().map.area != step.where or _world().map is IslandMap):
 				continue
-			if step.get("kind", "") == "derrotar" and step.target == enemy.type:
+			if step.get("kind", "") == "derrotar" and (step.target == enemy.type or (step.target == "" and _on_trail(step.stop))):
 				_add_count(pid, quest_id, step)
+
+
+## O grupo está na trilha desta parada?
+func _on_trail(stop: String) -> bool:
+	return _world().map.area == "arredores" and _transport().stop_of(_world().map.region_id) == stop
 
 
 func _on_fish_caught(player_id: String, fish_id: String) -> void:
@@ -466,7 +477,9 @@ func _advance(player_id: String, quest_id: String) -> void:
 	progress.erase("count")
 	if progress.step >= DataRegistry.get_def("quests", quest_id).steps.size():
 		progress.done = true
-		_reward(player_id, DataRegistry.get_def("quests", quest_id))
+		if not progress.get("again", false):
+			_reward(player_id, DataRegistry.get_def("quests", quest_id))
+		ModuleRegistry.get_module("armor").sources.quest_done(player_id, quest_id)
 	EventBus.quest_updated.emit(quest_id, "done" if progress.done else str(progress.step))
 
 
@@ -548,7 +561,8 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 			"aceitar":
 				if not step.is_empty():
 					return "already_started"
-				_quests_of(player_id)[quest.id] = {"step": 0, "done": false}
+				var again := can_repeat(player_id, quest)
+				_quests_of(player_id)[quest.id] = {"step": 0, "done": false}.merged({"again": true} if again else {})
 				EventBus.quest_updated.emit(quest.id, "0")
 				_check_trip(player_id, quest.id)
 				settle(player_id)
@@ -656,6 +670,9 @@ func _on_choose(intent: Dictionary) -> Dictionary:
 	if option.get("rumor", false):
 		talk["rumor"] = _rumors().tell(pid, talk.npc)
 		talk.node = option.goto if talk.rumor != "" else option["else"]
+		return Intent.ok(_view(pid))
+	if option.get("trade", "") == "peixes":
+		talk.node = option.goto if ModuleRegistry.get_module("armor").sources.trade_fish(pid) else option["else"]
 		return Intent.ok(_view(pid))
 	if option.goto == "":
 		_talks.erase(pid)
@@ -768,8 +785,8 @@ func self_test() -> PackedStringArray:
 			for o: Dictionary in npc.nodes[node_id].options:
 				if o.goto != "" and not npc.nodes.has(o.goto):
 					errs.append("%s/%s leva a %s, que não existe" % [npc.id, node_id, o.goto])
-				if o.has("rumor") and not npc.nodes.has(o.get("else", "")):
-					errs.append("%s/%s sem fala para quando os rumores acabam" % [npc.id, node_id])
+				if (o.has("rumor") or o.has("trade")) and not npc.nodes.has(o.get("else", "")):
+					errs.append("%s/%s sem fala para quando não dá certo" % [npc.id, node_id])
 		for node_id: String in npc.get("witness", []).map(func(w: Dictionary) -> String: return w.node) + npc.get("after", {}).values():
 			if not npc.nodes.has(node_id):
 				errs.append("%s: conversa inexistente %s" % [npc.id, node_id])
@@ -802,7 +819,7 @@ func self_test() -> PackedStringArray:
 				errs.append("missão %s com pet inexistente" % quest.id)
 			if step.kind == "viajar" and not DataRegistry.has_def("routes", step.stop):
 				errs.append("missão %s com parada inexistente" % quest.id)
-			if step.kind == "derrotar" and not DataRegistry.has_def("enemies", step.target):
+			if step.kind == "derrotar" and not DataRegistry.has_def("enemies", step.target) and not (step.target == "" and step.has("stop")):
 				errs.append("missão %s com alvo inexistente" % quest.id)
 			if step.has("rarity") and not DataRegistry.has_def("forge_rarities", step.rarity):
 				errs.append("missão %s com raridade inexistente" % quest.id)

@@ -1,10 +1,12 @@
 extends GameModule
 ## Módulo 11 — armaduras: vestir, tirar, comprar e esconder o capacete ou o traje. As regras
-## puras ficam em Armor, e o trabalho da ferraria em ArmorSmith. Tudo aqui é conferido e aplicado pelo host.
+## puras ficam em Armor, o trabalho da ferraria em ArmorSmith
+## e a origem de cada conjunto em ArmorSources. Tudo aqui é conferido e aplicado pelo host.
 
 const PLACE := "ferraria"
 
 var smith := ArmorSmith.new(self)
+var sources := ArmorSources.new(self)
 
 
 func _init() -> void:
@@ -23,6 +25,7 @@ func setup() -> void:
 	GameSession.register_handler("armor.hide", _on_hide.bind("hide_armor"))
 	GameSession.register_handler("armor.buy", _on_buy)
 	smith.setup()
+	sources.setup()
 
 
 ## Só o host chama. Entrega uma peça nova, sem vestir. {} se a bolsa está cheia.
@@ -117,7 +120,7 @@ func _world() -> GameModule:
 
 
 func self_test() -> PackedStringArray:
-	var errs := smith.self_test()
+	var errs := smith.self_test() + sources.self_test()
 	for kit in DataRegistry.list_defs("armors"):
 		for slot: String in Armor.SLOTS:
 			if Armor.def("%s_%s" % [kit.id, slot]).is_empty():

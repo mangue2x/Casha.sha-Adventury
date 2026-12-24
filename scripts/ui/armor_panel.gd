@@ -74,6 +74,7 @@ func refresh() -> void:
 
 func _draw_worn() -> void:
 	_text("Armaduras", Rect2(16, 14, 200, 20), _page, 16, GOLD)
+	MenuKit.button("Onde encontrar", Rect2(376, 8, 124, 32), open_guide, _page)
 	var sheet := _sheet()
 	var worn := Armor.worn(sheet)
 	var y := 48
@@ -224,6 +225,17 @@ func wear() -> void:
 
 func remove() -> void:
 	_ask("armor.remove", {"slot": slot}, "Guardada.")
+
+
+## O Diário na página das armaduras: origem, progresso e peças por escolher.
+func open_guide() -> void:
+	var guide := QuestsPanel.new()
+	guide.tab = "Armaduras"
+	_page.hide()
+	guide.closed.connect(func() -> void:
+		_page.show()
+		refresh())
+	add_child(guide)
 
 
 ## Favorita não pode ser desmontada por engano.

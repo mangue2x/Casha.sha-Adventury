@@ -29,9 +29,11 @@ static func prepare(sheet: Dictionary) -> void:
 		var piece := find(sheet, id)
 		slots[slot] = id if not piece.is_empty() and slot_of(piece) == slot else ""
 	sheet.equipment["armor"] = slots
-	for key: String in ["armor_looks", "armor_molds"]:
+	for key: String in ["armor_looks", "armor_molds", "armor_choices"]:
 		if not sheet.inventory.get(key) is Array:
 			sheet.inventory[key] = []
+	if not sheet.inventory.get("armor_hunt") is Dictionary:
+		sheet.inventory["armor_hunt"] = {}
 	for piece: Dictionary in owned(sheet):
 		discover(sheet, piece.def_id)
 	var chosen: Variant = sheet.equipment.get("armor_look")

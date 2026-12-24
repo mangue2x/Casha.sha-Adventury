@@ -252,7 +252,7 @@ func test_the_panels_open() -> void:
 			_mod("quests")._quests_of(pid)["muie_me_deixou"] = {"step": 0, "done": true, "seen": [], "count": 0}
 		var panel := QuestsPanel.new()
 		root.add_child(panel)
-		panel._show(true)
+		panel._show("Rumores")
 		check(panel.is_inside_tree(), "não abriu")
 		panel.free()
 	_meet(pid, "seu_ednaldo")

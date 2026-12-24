@@ -192,6 +192,7 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			_character().sheet(pid).get_or_add("secrets", []).append(spot.id)
 			_character().add_coins(pid, int(spot.coins))
 			changes.coins = int(spot.coins)
+			ModuleRegistry.get_module("armor").sources.spot_opened(pid, spot.id)
 		"pista":
 			_quests().learn(pid, spot.id)
 	_rumors().check(pid, "ponto", spot.id)

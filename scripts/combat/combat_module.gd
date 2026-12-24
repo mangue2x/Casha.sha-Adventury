@@ -2001,6 +2001,8 @@ func _on_use(intent: Dictionary) -> Dictionary:
 	var rarity := ""
 	match feature.get("kind", ""):
 		"bau":
+			if _map is DungeonMap:
+				ModuleRegistry.get_module("armor").sources.chest_opened(_map, _world().near_feature_cell(intent.player_id))
 			rarity = Blessings.roll_rarity(rng.randf(), party_luck())
 			for pid: String in _players:
 				specs.count(pid, "abrir")

@@ -114,6 +114,12 @@ func _screens() -> void:
 	village._open_page(ArmorPanel.new())
 	village.inventory.select_slot("peitoral")
 	await _photo("ficha_quebrada")
+	ModuleRegistry.get_module("armor").sources.earned(pid, "nevoa")
+	ModuleRegistry.get_module("armor").sources.earned(pid, "cacto")
+	village.inventory.select_slot("peitoral")
+	await _photo("ficha")
+	village.inventory.open_guide()
+	await _photo("diario_armaduras")
 
 
 func _photo(file: String) -> void:

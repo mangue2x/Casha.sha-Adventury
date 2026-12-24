@@ -235,7 +235,7 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return "masmorra"
 	if step.has("arena"):
 		return "arredores"  # o pentagrama fica escondido por lá
-	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":
+	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).get("behavior", "") == "chefe":
 		return "masmorra"
 	var map: VillageMap = _mod("world").map
 	if step.kind == "vincular" and not _spirit_cells(map, step.species).is_empty():

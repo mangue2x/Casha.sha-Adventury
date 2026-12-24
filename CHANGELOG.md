@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.269.0 — Forja dos Reinos, etapa 3: onde conseguir os conjuntos
+
+- Os dez conjuntos já podem ser conseguidos. A primeira conquista na fonte de cada um dá o molde, para sempre, e uma peça à sua escolha. Cada repetição dá 1 material do conjunto.
+- Fontes: baú final das Ruínas Antigas (Guarda das Ruínas), 3 peixes entregues ao Pescador (Couraça do Caranguejo), 3 elites nas expedições da Vila Inicial (Espinhos Selvagens), Renato (Manto da Névoa), Rita (Vestes da Fúria), Malucaca (Traje da Rainha), 2 baús secretos de Igarasselva (Sentinela Ancestral), a missão Vigília na Mata (Vestes dos Mariapolus) e o Mago (Oráculo 01).
+- Os baús secretos são os três das trilhas e da gruta, que cada personagem abre uma vez, e o que fica atrás da parede rachada na Masmorra do Mago, que volta a cada expedição.
+- Vigília na Mata: missão de Irmã Luzia, na igreja de Igarasselva, depois de O Sino sem Corda. Pode ser refeita quantas vezes quiser. Experiência, reputação e memória vêm só na primeira.
+- O Pescador troca 3 peixes por 1 Quitina de Maré e leva sempre os mais baratos.
+- Diário: página Armaduras, com a origem de cada conjunto, o progresso até o molde, as peças descobertas e a escolha da peça que veio com o molde. A Ficha ganhou o botão Onde encontrar.
+- Baús valem para o grupo todo, e elites para quem bateu neles. O elite de sala agora também deixa sucata nos andares sem ondas.
+- Quem já venceu os chefes antes desta versão ganha o molde na próxima vitória.
+- `PROTOCOL_VERSION` 109. O formato do save não muda.
+- Testes: `test_armor_sources.gd`.
+- Limitações: os bônus de 2 e 5 peças ainda não valem. Falta conferir em celular e com dois aparelhos.
+
 ## v0.267.0 — Forja dos Reinos, etapa 2: a ferraria das armaduras
 
 - Botão Armaduras no balcão da ferraria, com Fabricar, Reforçar, Reparar, Desmontar e Aparência, e um filtro por conjunto.
