@@ -168,7 +168,7 @@ var _hearts: HeartsBar
 var _shields: HeartsBar
 var _alcoholism_bar: TextureProgressBar
 var _alcoholism: Label
-var _xp_bar: TextureProgressBar
+var _xp_bar := XpBar.new()
 var _swap: TouchScreenButton
 var _swap_icon: Sprite2D
 var _swap_sign: Sprite2D  # setas de troca no botão Arma, quando há duas para alternar
@@ -2839,7 +2839,8 @@ func _build_hud() -> void:
 	_alcoholism = _label("", _hud)
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
-	_xp_bar = _bar("xp", corner + Vector2(0, 84))
+	_xp_bar.position = corner + Vector2(0, 82)
+	_hud.add_child(_xp_bar)
 	_purse = CoinPurse.create(corner + Vector2(100, 80))
 	_hud.add_child(_purse)
 	_boss_bar = BossBar.new()
@@ -3032,7 +3033,7 @@ func _draw_hud() -> void:
 	_shields.show_points(p.get("shield", 0.0), int(p.get("max_shield", 0)))
 	_alcoholism_bar.value = p.get("alcoholism", 0.0) / float(p.get("max_alcoholism", 1))
 	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
-	_xp_bar.value = float(sheet.progression.xp) / CharacterRules.xp_goal(level)
+	_xp_bar.refresh(int(sheet.progression.xp), CharacterRules.xp_goal(level), level, get_process_delta_time())
 	_swap_icon.texture = WeaponArt.texture("mao", _combat.weapon(_pid))
 	var slots: Array = _combat.loadout(_pid).weapons
 	_swap_sign.visible = slots[0] != slots[1]

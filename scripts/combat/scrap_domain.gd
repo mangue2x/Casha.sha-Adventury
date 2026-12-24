@@ -74,6 +74,28 @@ func has_sword(pid: String) -> bool:
 	return infernal(pid) and int(_combat.loadout(pid).get("active", -1)) == inferno.slot
 
 
+## Carga por ferir uma criatura: a parte da vida dela que o golpe tirou, vezes o
+## que uma igual vale inteira (balance.json, "territorio"). Assim, arma forte,
+## nível e dificuldade não enchem a barra mais depressa por criatura.
+func struck(pid: String, foe: Dictionary, amount: float) -> void:
+	if float(foe.get("fades", 0.0)) > 0.0:
+		return  # cópias não valem carga
+	var rank := DungeonScaling.rank_of(foe.def, foe.get("rank", ""))
+	_charge(pid, minf(foe.hp, amount) / maxf(1.0, foe.max_hp) * float(foe.get("share", 1.0)), rank)
+
+
+## Carga por apanhar, pela parte da própria vida, contando o que o escudo segurou.
+func suffered(pid: String, amount: float) -> void:
+	_charge(pid, amount / maxf(1.0, _combat.player(pid).max_hp), "taken")
+
+
+## Com o poder de raça ativo, a carga entra reduzida.
+func _charge(pid: String, part: float, worth: String) -> void:
+	var rules := DataRegistry.get_def("balance", "territorio")
+	var pace := float(rules.power_pct) / 100.0 if _combat.player(pid).get("power", "") != "" else 1.0
+	damage(pid, part * float(rules[worth]), pace)
+
+
 func defeated(foe: Dictionary, category: String) -> void:
 	if infernal(owner) and room.has_point(VillageMap.cell_of(foe.pos)):
 		inferno.defeated(foe, category)

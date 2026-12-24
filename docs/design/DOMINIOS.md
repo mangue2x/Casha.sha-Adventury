@@ -70,7 +70,7 @@ Os danos percentuais usam a vida máxima do alvo.
 
 Ao alcançar o nível 30 (era 10 até a v0.244.0), procurar o Mestre das Expansões na vila. Quem já aprendeu ou já aceitou a prova antes disso não perde nada. O Guardião das Rachaduras acompanha o nível do grupo, e a recarga continua contada a partir do nível 10. Uma missão própria do personagem libera o poder permanentemente. O Personalizável herda o conjunto inteiro do Poder de Raça escolhido. Preservar o ID peludinho ao mudar o nome exibido para Cachorro Ouvido.
 
-Dano efetivamente causado e recebido alimenta a barra de 0 a 100. Manter entre salas e andares. Zerar ao abandonar ou concluir a expedição. Calibrar o ganho com armas rápidas e lentas. Primeiro alvo de teste de equilíbrio, duas a três salas por carga.
+Dano efetivamente causado e recebido alimenta a barra de 0 a 100. Manter entre salas e andares. Zerar ao abandonar ou concluir a expedição. A carga vem da parte da vida que o golpe tira, vezes o valor do tipo de criatura (`territorio`, em `data/balance.json`), e cai para 35% com o poder de raça ativo. Alvo: duas a três salas por carga sem o poder e cerca de quatro com ele.
 
 Exigir barra cheia, recarga concluída e sala de masmorra com inimigos. Congelar o combate. Em dois segundos, aproximar a câmera, mostrar a pose, anunciar o nome e transformar a sala com uma onda. Sem fala introdutória, exceto para Taroba. Durante a disputa, não deixar o tempo da sala avançar.
 

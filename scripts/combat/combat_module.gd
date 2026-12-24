@@ -1044,7 +1044,7 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
 	var element: String = hit.element
-	domain.damage(pid, minf(e.hp, amount), 1.0)
+	domain.struck(pid, e, amount)
 	downed.tally.hit(pid, minf(e.hp, amount))
 	e.hp = maxi(1 if e.def.behavior == Training.DUMMY else 0, int(e.hp) - amount)
 	e.hitters[pid] = true
@@ -1216,7 +1216,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	chronicle.add(pid, "blocked", amount - left + blocked)
 	chronicle.break_combo(pid)
 	run.hurt(pid, minf(p.hp, left - blocked))
-	domain.damage(pid, minf(p.hp + blocked, left), 3.0)
+	domain.suffered(pid, minf(p.hp + blocked, left))
 	p.hp = maxf(0.0, p.hp - (left - blocked))
 	p.grace = safe
 	downed.interrupt(pid)

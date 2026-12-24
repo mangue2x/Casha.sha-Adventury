@@ -15,6 +15,17 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_offer_gate.gd`, e casos novos em `test_arsenal.gd`.
 - Limitações: algumas linhas compridas e as abas da bolsa continuam com a letra pequena. Falta conferir em celular, com controle de verdade e com dois aparelhos.
 
+### Barras de domínio e de XP
+
+- A barra de domínio enche pela parte da vida que cada golpe tira da criatura, e não mais por ponto de dano. Arma forte, nível e dificuldade deixam de acelerar a carga por criatura. Cópias de chefe não valem.
+- Com o poder de raça ativo, a carga entra a 35%. Os valores ficam em `territorio`, em `data/balance.json`.
+- Medido com `tests/medir_dominio.tscn`, uma simulação no nível 10: usando o poder, uma carga leva cerca de 4 salas (antes, 2); sem ele, cerca de 2,7 (antes, 2).
+- Botão de domínio novo: medalhão com o poder do personagem e a carga em blocos, na cor dele. Cheio, acende e solta raios. Na recarga e na fadiga, conta os segundos no medalhão.
+- Barra de XP nova, no mesmo desenho, com quanto falta para o nível. O ganho acende antes de assentar, e subir de nível faz a barra piscar.
+- O flash negro continua zerando a espera sem encher a barra.
+- Testes: `test_hud_bars.gd` e as regras de carga em `test_scrap_domain.gd`. `tests/captura_barra_dominio.tscn` tira as fotos.
+- Limitações: falta conferir em celular.
+
 ## v0.267.0 — Caminhos de Atirador, Berserker e Guardião
 
 - Mais nove caminhos com o Mestre de Habilidades. Atirador: Pistoleiro, Franco-atirador e Especialista. Berserker: Bárbaro, Demolidor e Carrasco. Guardião: Sentinela, Bastião e Sacerdote. Faltam os de Arqueiro, Invocador e Engenheiro.

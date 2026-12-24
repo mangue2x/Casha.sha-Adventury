@@ -3,7 +3,7 @@ extends RefCounted
 const SPEECH := "Com esse tesouro,\neu invoco o INFERNO!"  # só o Taroba fala na entrada
 
 var _domain_button: Button
-var _domain_bar: ColorRect
+var _meter: DomainMeter
 var _domain_title: Label
 var _title_y := 134.0
 var _combat: GameModule
@@ -17,14 +17,16 @@ func install(hud: CanvasLayer, plaque: StyleBox, combat: GameModule, pid: String
 	_pid = pid
 	_busy = busy
 	_toast = notify_player
-	_domain_button = MenuKit.button("Domínio", Rect2(0, 0, 106, 38), activate, hud)
-	_domain_button.add_theme_font_size_override("font_size", 8)
+	_domain_button = Button.new()
+	_domain_button.size = DomainMeter.SIZE
+	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
+		_domain_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	_domain_button.focus_mode = Control.FOCUS_NONE
+	_domain_button.pressed.connect(activate)
 	_domain_button.visible = false
-	_domain_bar = ColorRect.new()
-	_domain_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_domain_bar.position = Vector2(6, 30)
-	_domain_button.add_child(_domain_bar)
+	hud.add_child(_domain_button)
+	_meter = DomainMeter.new()
+	_domain_button.add_child(_meter)
 	_domain_title = MapArt.label("", hud, Rect2(0, 0, 288, 24), 16, Color("cafe86"))
 	_domain_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_domain_title.add_theme_stylebox_override("normal", plaque)
@@ -68,28 +70,26 @@ func refresh(shown: bool, dungeon: bool, camera: Camera2D, zoom := 2.0) -> void:
 		_domain_title.text = (SPEECH if own == "taroba" else d.NAMES.get(own, "")) if d.clash <= 0 else "Disputa! %d%% / %d%%" % [roundi(d.defender_percent()), 100 - roundi(d.defender_percent())]
 	if not _domain_button.visible:
 		return
-	var tag := Shortcuts.label("domain") + " - " if Shortcuts.visible() else ""
-	var label := "Domínio"
-	var amount := "%d%%" % floori(info.charge)
-	var fill := float(info.charge) / 100.0
+	_meter.key = Shortcuts.label("domain") if Shortcuts.visible() else ""
+	_meter.pressed = _domain_button.button_pressed
+	_meter.refresh(state(d, info), _domain_button.get_process_delta_time())
+
+
+## O que o medalhão e a barra mostram agora.
+func state(d: RefCounted, info: Dictionary) -> Dictionary:
+	var out := {"kind": info.get("kind", "mendigo"), "title": "Domínio", "note": "%d%%" % floori(info.charge),
+		"part": float(info.charge) / 100.0, "seconds": 0, "ready": false, "hot": false, "dim": false}
 	if d.clash > 0:
-		label = "Toque!"
-		amount = "%d s" % ceili(d.clash)
-		fill = d.clash / 5.0
+		out.merge({"title": "Toque!", "note": "%d s" % ceili(d.clash), "part": d.clash / 5.0, "hot": true}, true)
 	elif d.owner == _pid:
-		amount = "Ativando" if d.intro > 0 else "%d s" % ceili(d.left)
-		fill = d.left / 60.0
+		out.merge({"note": "Ativando" if d.intro > 0 else "%d s" % ceili(d.left), "part": 1.0 if d.intro > 0 else d.left / 60.0, "hot": true}, true)
 	elif info.fatigue > 0:
-		label = "Fadiga"
-		amount = "%d s" % ceili(info.fatigue)
+		out.merge({"title": "Fadiga", "seconds": ceili(info.fatigue), "dim": true}, true)
 	elif info.cool > 0:
-		amount = "Recarga %d s" % ceili(info.cool)
+		out.merge({"title": "Recarga", "seconds": ceili(info.cool), "dim": true}, true)
 	elif info.charge >= 100:
-		amount = "Disputar" if d.owner != "" else "Pronto!"
-	_domain_button.text = tag + label + "\n" + amount
-	_domain_bar.size = Vector2(roundf(94 * fill), 3)
-	_domain_bar.color = Color("84f795") if info.cool <= 0 else Color("ef9852")
-	_domain_button.modulate = Color("b3ffac") if info.charge >= 100 and info.cool <= 0 else Color.WHITE
+		out.merge({"title": "Disputar!" if d.owner != "" else "Domínio", "note": "Pronto!", "ready": true}, true)
+	return out
 
 
 func layout(view: Vector2, margin: Vector4) -> void:

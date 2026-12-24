@@ -106,7 +106,8 @@ func test_from_square_to_combat() -> void:
 	enemy.hp = 1000
 	enemy.max_hp = 1000
 	hit(enemy, 125)
-	check_eq(d.players[pid].charge, 100.0)
+	check_charge_rules(enemy)
+	d.players[pid].charge = 100.0
 	check(send("combat.domain").ok, "ativar")
 	check(not send("combat.domain").ok, "ativação duplicada")
 	check(d.frozen(), "introdução")
@@ -132,6 +133,41 @@ func test_from_square_to_combat() -> void:
 	check_eq(send("combat.power").get("error"), "fatigue")
 	leave()
 	check(d.players.is_empty(), "carga persistiu fora da expedição")
+
+
+## A carga vem da parte da vida tirada, e o poder de raça ativo a reduz.
+func check_charge_rules(enemy: Dictionary) -> void:
+	var d = combat.domain
+	var ficha: Dictionary = d.players[pid]
+	var p: Dictionary = combat.player(pid)
+	var rules := DataRegistry.get_def("balance", "territorio")
+	check(ficha.charge > 0.0 and ficha.charge < 10.0, "um golpe ainda enche: %s" % ficha.charge)
+	enemy.merge({"rank": "", "share": 1.0, "fades": 0.0}, true)
+	var worth: float = rules[DungeonScaling.rank_of(enemy.def)]
+	ficha.charge = 0.0
+	d.struck(pid, enemy, enemy.max_hp / 2.0)
+	check_near(ficha.charge, worth / 2.0, "metade da vida")
+	var strong: Dictionary = enemy.merged({"hp": 50000, "max_hp": 50000}, true)
+	ficha.charge = 0.0
+	d.struck(pid, strong, 25000)
+	check_near(ficha.charge, worth / 2.0, "vida maior não rende mais")
+	ficha.charge = 0.0
+	d.struck(pid, enemy.merged({"rank": "elite"}, true), enemy.max_hp / 2.0)
+	check_near(ficha.charge, float(rules.elite) / 2.0, "elite")
+	ficha.charge = 0.0
+	d.struck(pid, enemy.merged({"fades": 3.0}, true), enemy.max_hp / 2.0)
+	check_eq(ficha.charge, 0.0, "cópia")
+	p.power = "robo_lixo"
+	d.struck(pid, enemy, enemy.max_hp / 2.0)
+	check_near(ficha.charge, worth / 2.0 * float(rules.power_pct) / 100.0, "transformado")
+	p.power = ""
+	ficha.charge = 0.0
+	d.suffered(pid, p.max_hp / 2.0)
+	check_near(ficha.charge, float(rules.taken) / 2.0, "apanhar")
+
+
+func check_near(value: float, wanted: float, title: String) -> void:
+	check(absf(value - wanted) < 0.05, "%s: %s, esperado %s" % [title, value, wanted])
 
 
 func hit(enemy: Dictionary, raw: float) -> void:

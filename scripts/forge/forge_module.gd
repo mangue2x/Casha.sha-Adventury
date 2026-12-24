@@ -247,7 +247,8 @@ func outgoing(player_id: String) -> Dictionary:
 	for w: Dictionary in loose:
 		if not _can_use(sheet, w):
 			return w
-	return loose[0]
+	# Sem nenhuma solta (dois pares de punhos na bolsa), sai a última que chegou.
+	return loose[0] if not loose.is_empty() else weapons(player_id)[-1]
 
 
 ## Só o host chama, depois de swap_error(). Põe `w` no lugar da arma que sai e

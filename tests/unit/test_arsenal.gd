@@ -310,6 +310,19 @@ func test_floor_weapon_takes_the_place_of_the_fists() -> void:
 
 
 ## Escolher a outra arma na troca rápida tira os punhos do espaço deles.
+## Um segundo par de punhos ocupa o lugar de uma arma, e não sobra nenhuma solta.
+func test_second_pair_of_fists_does_not_break_the_swap() -> void:
+	var pid := _enter("espada")
+	_mod("forge").add_weapon(pid, "punhos", "compra")
+	_send(pid, "combat.equip", {"weapon": "punhos", "slot": 0})
+	var before: int = _mod("forge").weapons(pid).size()
+	var w: Dictionary = _mod("forge").add_weapon(pid, "adaga", "compra")
+	check_eq(_mod("forge").weapons(pid).size(), before)
+	check(w in _mod("forge").weapons(pid), "a arma nova sumiu")
+	check(not _mod("forge").find(pid, "punhos").is_empty(), "perdeu os punhos")
+	_leave()
+
+
 func test_quick_swap_replaces_the_fists() -> void:
 	var pid := _begin()
 	var forge: GameModule = _mod("forge")
