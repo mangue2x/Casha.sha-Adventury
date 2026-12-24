@@ -207,7 +207,7 @@ func shield_lost(pid: String) -> bool:
 
 
 func help_time(pid: String, base: float) -> float:
-	return minf(base, num("medico_campo", "seconds")) if has(pid, "medico_campo") else base
+	return base * (1.0 - num("medico_campo", "pct") / 100.0) if has(pid, "medico_campo") else base
 
 
 ## Velocidade da criatura perto de quem tem Gravidade Pesada.

@@ -552,7 +552,7 @@ func _process(delta: float) -> void:
 		var over := _at(near)
 		_aim.point(TargetMark.kind_for(verb), Vector2(over.x, maxf(over.y - high, 12.0)), _time)
 	_speech.visible = _told > 0.0
-	_hint.text = "" if near.is_empty() else ("[%s] " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + name_of(near.item)
+	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + name_of(near.item)
 	_hint.visible = _told <= 0.0 and _hint.text != ""
 	_hint.size = Vector2.ZERO  # encolhe até o texto novo
 	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):

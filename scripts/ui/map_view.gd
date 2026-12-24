@@ -112,7 +112,10 @@ func _refresh_people() -> void:
 		_places_layer.queue_redraw()
 	var now: Array[Dictionary] = []
 	for p in MapMarkers.people(player_id):
-		now.append({"kind": p.kind, "facing": p.facing, "point": _projection.from_world(p.position).round()})
+		var ring := 0  # o aliado caído pisca, mais depressa na reta final
+		if p.kind == "caido":
+			ring = 1 + int(Time.get_ticks_msec() / (150.0 if p.urgent else 400.0)) % 2
+		now.append({"kind": p.kind, "facing": p.facing, "point": _projection.from_world(p.position).round(), "ring": ring})
 	if now != people:
 		people = now
 		_people_layer.queue_redraw()
@@ -148,6 +151,9 @@ func _draw_places() -> void:
 func _draw_people() -> void:
 	for p in people:
 		_icon(_people_layer, MapArt.icon(p.kind, p.facing), p.point)
+		if p.ring > 0:
+			var side: Vector2 = Vector2.ONE * (9.0 + 4.0 * p.ring) * icon_scale
+			MapArt.outline(_people_layer, Rect2(p.point - side / 2.0, side), MapArt.DANGER, icon_scale)
 
 
 ## Perto da borda, o ícone encosta nela em vez de sair do mapa.

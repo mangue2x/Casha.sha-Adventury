@@ -532,7 +532,7 @@ func test_group_perks() -> void:
 	_take(["irmaos_guerra", "medico_campo", "ate_o_fim"])
 	check_eq(_perks().damage_pct(a), 15.0)
 	check(is_equal_approx(_perks().taken_mult(b), 0.85), "defesa do grupo")
-	check_eq(_combat().help_time(a), 1.5)
+	check_eq([_combat().downed.help_time(a), _perks().help_time(a, 4.0)], [6.0, 3.0])
 	_p(b).down = true
 	check_eq(_perks().damage_pct(a), 40.0, "caído não conta como próximo, mas dá Até o Fim")
 	_mod("world").remove_actor(b)

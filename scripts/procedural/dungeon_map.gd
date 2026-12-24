@@ -461,6 +461,19 @@ func _furnish() -> void:
 			features[room.rect.get_center()] = {"kind": "fonte", "used": false}
 		elif room.kind == "secreta":
 			_crack_wall(room)
+	_place_altar()
+
+
+## Um altar por andar, num canto da sala de descanso ou, sem ela, da do tesouro.
+func _place_altar() -> void:
+	for kind: String in ["descanso", "tesouro"]:
+		for room in rooms.filter(func(r: Dictionary) -> bool: return r.kind == kind):
+			var far: Vector2i = room.rect.end - Vector2i(2, 2)
+			var near: Vector2i = room.rect.position + Vector2i(1, 1)
+			for cell: Vector2i in [far, Vector2i(near.x, far.y), Vector2i(far.x, near.y), near]:
+				if is_free(cell) and not features.has(cell):
+					features[cell] = {"kind": "altar", "used": false}
+					return
 
 
 ## A parede rachada fica onde o corredor escondido encosta na sala vizinha. O

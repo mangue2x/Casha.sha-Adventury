@@ -266,7 +266,7 @@ func test_fallen_friend_waits_for_help() -> void:
 		var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 		ids.append(pid)
 		_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
-		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name}), pid)
+		GameSession.receive_remote_intent(Intent.make("character.perform_ritual", pid, 1, {"name": name, "lineage": "clt"}), pid)
 	world.enter_village(ids[0], "ardor", 5)
 	world.travel_to("arredores")
 	check(GameSession.receive_remote_intent(Intent.make("world.enter", ids[1], 2), ids[1]).ok, "amigo não entrou")
@@ -275,23 +275,26 @@ func test_fallen_friend_waits_for_help() -> void:
 	combat._hurt_player(ids[0], 1, 1.0e6, "")
 	check_eq(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 2), ids[0]).get("error"), "wait")
 	check(GameSession.receive_remote_intent(Intent.make("combat.help", ids[1], 3, {"hold": true}), ids[1]).ok, "não ajudou")
-	for i in 28:
+	for i in 78:
 		combat.tick(0.1)
-	check(combat.player(ids[0]).down, "levantou antes de 3 s")
+	check(combat.player(ids[0]).down, "levantou antes de 8 s")
 	for i in 3:
 		combat.tick(0.1)
 	check(not combat.player(ids[0]).down and combat.player(ids[0]).hp > 1.0, "não levantou")
 	combat.player(ids[0]).grace = 0.0
+	var calm: float = DownedSystem.rules().calm_px
+	DownedSystem.rules().calm_px = 0  # sem criaturas por perto, a contagem pararia
 	combat._hurt_player(ids[0], 1, 1.0e6, "")
-	for i in 210:
+	for i in 460:
 		combat.tick(0.1)
-	check(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 3), ids[0]).ok, "preso no chão")
+	DownedSystem.rules().calm_px = calm
+	check(combat.player(ids[0]).out, "sem resgate em 45 s, vira espectador")
+	check_eq(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[0], 3), ids[0]).get("error"), "wait")
 	check_eq(world.map.area, "arredores", "levou o amigo embora")
-	for pid in ids:
-		combat.player(pid).grace = 0.0
-		combat._hurt_player(pid, 1, 1.0e6, "")
-	check(GameSession.receive_remote_intent(Intent.make("combat.recover", ids[1], 4), ids[1]).ok, "grupo preso")
-	combat.tick(0.05)
+	combat.player(ids[1]).grace = 0.0
+	combat._hurt_player(ids[1], 1, 1.0e6, "")
+	for i in 22:
+		combat.tick(0.1)
 	check_eq(world.map.area, "vila")
 	check(not combat.player(ids[0]).down and not combat.player(ids[1]).down, "alguém ficou no chão")
 	world.remove_actor(ids[1])
@@ -361,6 +364,8 @@ func test_two_games_play_together() -> void:
 		if not combat.player(friend).is_empty():
 			combat.player(friend).hp = 1.0e6
 			combat.player(friend).max_hp = 1.0e6
+			combat.player(friend).grace = 1.0  # um golpe interromperia a ajuda
+		combat.downed.send_signal(pid, "socorro")  # quem ainda carrega o andar não viu a queda
 		return not combat.player(pid).down), "amigo não ajudou")
 	_play(0.5)
 	_host_scene.free()

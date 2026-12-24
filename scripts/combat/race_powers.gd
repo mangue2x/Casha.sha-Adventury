@@ -220,10 +220,11 @@ func _bless(pid: String, p: Dictionary, mods: Dictionary, dt: float) -> void:
 		if o.is_empty() or not _inside(p, _pos(other)):
 			continue
 		if o.down:
-			_combat.rise(other)
+			if not o.out:  # o espectador só volta num altar
+				_combat.downed.rise(other, pid, true)
 		elif beat:
 			var before: float = o.hp
-			_combat.heal(other, amount)
+			_combat.heal(other, amount, pid)
 			_combat.gain_shield(other, _character().trait_of(pid, "zone_shield"))
 			if other != pid:
 				given += o.hp - before

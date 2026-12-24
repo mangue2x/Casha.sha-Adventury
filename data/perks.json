@@ -814,11 +814,11 @@
       "group": "cooperacao",
       "rarity": "pendente",
       "text": "Levanta, foi nada.",
-      "gain": "Levantar um aliado leva 1,5 s.",
+      "gain": "Levantar um aliado leva um quarto a menos: 6 s, ou 3 s para quem cura.",
       "loss": "",
       "mods": {},
       "params": {
-        "seconds": 1.5
+        "pct": 25
       },
       "needs": {
         "coop": true

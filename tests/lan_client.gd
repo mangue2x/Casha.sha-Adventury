@@ -84,7 +84,7 @@ func _process(_delta: float) -> void:
 				_next("masmorra")
 		7:
 			# O anfitrião cai ao lado; o amigo ajuda.
-			if _combat.downed_ally(_pid) != "":
+			if _combat.downed.ally_near(_pid) != "":
 				Input.action_press("interact")  # segura até levantar
 				_next("ajudou")
 		8:

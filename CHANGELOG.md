@@ -2,6 +2,22 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.259.0 — Reanimar o aliado caído
+
+- Em grupo, quem perde toda a vida fica caído: rasteja devagar, pede ajuda e não é mais atacado. Para levantar, segure o botão Ajudar ao lado dele por 8 segundos, ou 4 se você for da Mariapolus ou de uma classe que cura. As duas coisas não somam.
+- Quem volta tem 40% da vida e 1,5 segundo de proteção. Soltar o botão, levar dano, esquivar, atacar ou se afastar recomeça a contagem.
+- Médico de Campo agora tira um quarto do tempo: 6 segundos, ou 3 para quem cura. Antes era 1,5 segundo fixo.
+- O resgate tem 45 segundos. A contagem para enquanto alguém ajuda e também quando não há criatura por perto, então com a sala vencida dá para levantar o amigo sem pressa.
+- Passado esse tempo, o jogador vira espectador: acompanha o aliado, vê a vida dele e fala por sinais. Cada andar tem um altar, na sala de descanso ou na do tesouro, que traz um aliado de volta uma vez.
+- Entre as ondas, a próxima espera até 10 segundos pela reanimação.
+- Com todos no chão, a tela "O grupo caiu" mostra o que cada um fez e a nota. Itens, moedas e experiência ficam. Sozinho, a derrota é a de sempre.
+- Levantar sozinho depois de 20 segundos acabou. A Invocação da Mariapolus, a Fênix e o Até o Fim continuam como eram.
+- Animações, sons, cartão no alto da tela e marca no minimapa para o aliado caído.
+- Corrigido: no computador, a dica da tecla aparecia entre dois quadradinhos, porque a letra do jogo não tem colchetes.
+- Tudo se ajusta em `data/revive.json`. `PROTOCOL_VERSION` 100: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_downed.gd`, e `tests/captura_queda.tscn` tira as fotos.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.258.0 — Escolha de caminhos e barra do chefe nova
 
 - Na escada, vocês escolhem como será o andar seguinte:
