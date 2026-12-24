@@ -29,6 +29,18 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 - Os rabiscos são pontos de `data/spots.json` com `trail`: a fração da trilha em que ficam. A gosma espera em `WildMap.LAIR`, só enquanto alguém está nessa etapa (`lair` em `data/quests.json`).
 - O crítico do Choro vale para todos que o mesmo golpe pegar e some no quadro seguinte.
 
+## CLT
+
+| | Missão | Etapas | Recompensa |
+|---|---|---|---|
+| Encontro | Vila inicial, ao lado do terminal | primeira conversa | libera as missões |
+| 1 | Cobrir Cinco Minutinhos | conversar | Vale-Refeição |
+| 2 | Só Mais Uma Coisinha | palco dos bonecos e da Hora Extra, conversar | Hora Extra |
+| 3 | O Turno Que Não Acaba | palco das levas e do carimbo, conversar | Salário Mínimo, Esforço Máximo |
+| 4 | Meu Primeiro Dia de Folga | conversar | CLT na seleção |
+
+- `who` num nó de conversa (`data/npcs.json`) troca quem aparece falando, sem trocar com quem se conversa.
+
 ## Palcos
 
 `data/stages.json`, com as regras em `scripts/quests/story_stage.gd`. É o campo de treino com roteiro: uma lista de momentos com fala, dica, inimigos e o que encerra cada um. Qualquer pessoa do grupo abre, e todos vão. Ao terminar, a missão anda para cada um que estava naquela etapa.

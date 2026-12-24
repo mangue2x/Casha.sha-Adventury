@@ -80,7 +80,7 @@ func _play(pid: String, seconds := 90.0) -> void:
 				_send(pid, "combat.domain")
 			"vaga":
 				actor.position = stage.zone_of(now).get_center()
-			"critico", "vencer", "vida", "bolinhas", "carimbo", "cansaco":
+			"critico", "vencer", "vida", "bolinhas", "carimbo", "cansaco", "golpes":
 				if now.until == "critico" and _combat.player(pid).power == "":
 					_send(pid, "combat.power")
 				for e: Dictionary in _combat.enemies.values():
@@ -194,6 +194,26 @@ func test_crianca_from_first_talk_to_playable() -> void:
 	check_eq(_quests.domain_of(pid), "crianca")
 	_talk(pid, "crianca")
 	check("crianca" in Roster.list(), "não entrou na seleção")
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
+
+
+func test_clt_from_first_talk_to_playable() -> void:
+	Roster.pretend([])
+	var pid := _village()
+	_talk(pid, "clt")
+	check(Unlocks.met(_character.sheet(pid), "clt"), "o encontro é a primeira conversa")
+	_talk(pid, "clt")
+	check_eq(_character.sheet(pid).identity.passive, "vale_refeicao")
+	_talk(pid, "clt")
+	_play(pid)
+	_talk(pid, "clt")
+	check_eq(_character.sheet(pid).identity.power, "hora_extra")
+	_talk(pid, "clt")
+	_play(pid, 150.0)
+	_talk(pid, "clt")
+	check_eq(_quests.domain_of(pid), "clt")
+	_talk(pid, "clt")
+	check("clt" in Roster.list(), "não entrou na seleção")
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 
 

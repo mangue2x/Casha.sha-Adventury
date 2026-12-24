@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## Sem versão — Missões do CLT
+
+- O CLT mora na vila inicial, ao lado do terminal, com ícone próprio no minimapa. A primeira conversa já é o encontro.
+- Quatro missões: Cobrir Cinco Minutinhos (passiva), Só Mais Uma Coisinha (especial), O Turno Que Não Acaba (domínio) e Meu Primeiro Dia de Folga (personagem jogável).
+- A primeira e a última são conversas. Na primeira, Seu Toin e Nalva fazem os pedidos no balcão.
+- Na segunda, a Hora Extra é usada nos três bonecos de treino, e depois dá para sentir a Fadiga.
+- Na terceira, o relógio fica parado em 17h59 até alguém ser demitido. Enquanto o jogo espera o carimbo, os inimigos ficam com 1 de vida em vez de cair.
+- Testes: `test_missoes.gd`. Fotos: `tests/captura_clt.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## Sem versão — Missões da Criança
 
 - A Criança mora na vila inicial, abaixo da praça, com ícone próprio no minimapa. A primeira conversa já é o encontro.

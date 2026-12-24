@@ -1066,7 +1066,7 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	var element: String = hit.element
 	domain.struck(pid, e, amount)
 	downed.tally.hit(pid, minf(e.hp, amount))
-	e.hp = maxi(1 if e.def.behavior == Training.DUMMY else 0, int(e.hp) - amount)
+	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
 	e.hitters[pid] = true
 	chronicle.hit(pid, e, hit, amount)
 	e.hurt_by = pid

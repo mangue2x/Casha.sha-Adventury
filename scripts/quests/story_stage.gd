@@ -10,7 +10,9 @@ extends RefCounted
 ##   "fala" (o tempo de ler), "vencer", "vida" (o primeiro inimigo em `pct` %),
 ##   "poder", "dominio", "vaga" (parar dentro de `zone`, já transformado), "critico"
 ##   (acertar um), "cansaco" (o que vem depois do poder), "bolinhas" (inimigos
-##   gastaram `amount` da mãe) ou "carimbo" (alguém foi demitido).
+##   gastaram `amount` da mãe) "carimbo" (alguém foi demitido)
+##   ou "golpes" (o grupo acertou `amount`).
+##   spare: ninguém cai a não ser demitido, para dar tempo de ver o carimbo.
 ##   near: a que distância do centro chegam, em células.
 ## O host conta tudo; o amigo recebe só o momento atual, por net_state().
 
@@ -28,6 +30,7 @@ var over := false
 var _combat: GameModule
 var _power := ""
 var _domain := ""
+var _hits := 0  # acertos do grupo quando o momento começou
 var _crits := 0  # críticos do grupo quando o momento começou
 
 
@@ -113,7 +116,9 @@ func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
 		"poder":
 			return _world().player_ids().any(func(pid: String) -> bool: return _shaped(pid))
 		"critico":
-			return _count_crits() > _crits
+			return _count("crits") > _crits
+		"golpes":
+			return _count("hits") - _hits >= int(now.amount)
 		"cansaco":
 			return _world().player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("after", "") == _power)
 		"bolinhas":
@@ -138,10 +143,10 @@ func _shaped(pid: String) -> bool:
 	return _power != "" and p.get("power", "") == _power and RacePowers.calling(p) <= 0.0 and (RacePowers.shape(p).is_empty() or not RacePowers.form(p).is_empty())
 
 
-func _count_crits() -> int:
+func _count(what: String) -> int:
 	var out := 0
 	for pid: String in _world().player_ids():
-		out += int(_combat.training.row(pid).crits)
+		out += int(_combat.training.row(pid)[what])
 	return out
 
 
@@ -151,6 +156,11 @@ func _balls() -> int:
 	for id in _combat.domain.mother.used.size() * 8:
 		out += int(_combat.domain.mother.is_spent(id))
 	return out
+
+
+## Neste momento, os inimigos ficam com 1 de vida em vez de cair por este golpe.
+func spares(category: String) -> bool:
+	return category != "demissao" and beat().get("spare", false)
 
 
 ## Lugar marcado no chão, em pixels.
@@ -171,7 +181,8 @@ func _go(next: int) -> void:
 		over = true
 		return
 	var now := beat()
-	_crits = _count_crits()
+	_crits = _count("crits")
+	_hits = _count("hits")
 	if now.get("until", "") == "cansaco":
 		for pid: String in _world().player_ids():
 			_combat.player(pid).merge({"after": "", "after_left": 0.0}, true)

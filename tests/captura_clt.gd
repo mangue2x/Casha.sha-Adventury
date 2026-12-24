@@ -1,73 +1,118 @@
 extends Node
-## Fotos do domínio do CLT dentro do jogo.
-##   godot --path . --rendering-driver opengl3 res://tests/captura_clt.tscn -- --pasta=/caminho
+## Fotos das missões do CLT, na tela de um celular.
+##   godot --path . --rendering-driver opengl3 --resolution 1560x720 res://tests/captura_clt.tscn -- --pasta=/caminho
+
+const LOOK := {"skin": "feral", "hair": "tranca", "hair_color": "rosa", "eye": "azul", "hat": "chapeu", "outfit": "manto",
+	"cloth": "teal", "accessory": "capa", "gear": "palha"}
 
 var _folder := "user://clt"
+var _pid: String
+var _world: GameModule
+var _combat: GameModule
+var _scene: Node
 
 
 func _ready() -> void:
-	Roster.pretend(DataRegistry.list_ids("lineages"), true)
+	_pid = GameSession.local_player_id
+	_world = ModuleRegistry.get_module("world")
+	_combat = ModuleRegistry.get_module("combat")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--pasta="):
 			_folder = arg.trim_prefix("--pasta=")
 	DirAccess.make_dir_recursive_absolute(_folder)
-	var menu: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
-	add_child(menu)
-	menu.create_campaign()
-	GameSession.request("character.perform_ritual", {"name": "Tonho", "lineage": "clt"}, func(_r: Dictionary) -> void: pass)
-	menu.free()
-	var world := ModuleRegistry.get_module("world")
-	var combat := ModuleRegistry.get_module("combat")
-	var pid := GameSession.local_player_id
-	ModuleRegistry.get_module("character").sheet(pid).progression.level = 30
-	ModuleRegistry.get_module("quests")._quests_of(pid)["fechar_turno"] = {"step": 2, "done": true}
+	ModuleRegistry.get_module("save").new_campaign()
+	GameSession.request("character.perform_ritual", {"name": "Zefa", "look": LOOK}, func(_r: Dictionary) -> void: pass)
+	ModuleRegistry.get_module("character").sheet(_pid).identity.lineage = "clt"
+	_world.enter_village(_pid, "ardor", 5)
+	_combat.classes.choose(_pid, "")
+	ModuleRegistry.get_module("character").sheet(_pid).journal.get_or_add("expeditions", {})["ruinas_fumaca"] = 1
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
-	world.start_expedition("ruinas_fumaca", 5)
-	combat.tick(0.0)
-	var room: Dictionary = world.map.rooms.filter(func(r: Dictionary) -> bool: return r.kind == "combate")[0]
-	world.actor(pid).position = VillageMap.center_of(room.rect.get_center() + Vector2i(-3, 2))
-	await get_tree().create_timer(2.5).timeout
-	var foes: Array = combat.domain.targets(room.rect)
-	for i in foes.size():  # um fica com vida cheia, para comparar
-		foes[i].max_hp = 1000
-		foes[i].hp = 1000 if i == 0 else 100
-		foes[i].pos = VillageMap.center_of(room.rect.get_center() + Vector2i(-6 + i * 3, -1))
-		combat._set_state(foes[i], combat.State.STUNNED, 99.0)
-	combat.domain.players[pid].charge = 100.0
-	GameSession.request("combat.domain", {}, func(r: Dictionary) -> void: print("DOMÍNIO ", r))
-	await _wait(0.7)
-	await _shot("gravata")
-	await _until(func() -> bool: return combat.domain.intro < 0.7)
-	await _shot("carpete")
-	await _until(func() -> bool: return combat.domain.intro <= 0.0)
-	GameSession.request("combat.power", {}, func(_r: Dictionary) -> void: pass)
-	await _wait(3.0)
-	await _shot("hora_extra")
-	await _until(func() -> bool: return combat.domain.left < 50.6)
-	await _shot("apito")
-	await _until(func() -> bool: return combat.domain.left < 50.1)
-	await _shot("descendo")
-	await _until(func() -> bool: return combat.domain.left < 49.7)
-	await _shot("demitido")
-	world.actor(pid).position = VillageMap.center_of(room.rect.position + Vector2i(floori(room.rect.size.x / 2.0), 3))
-	await _wait(1.0)
-	await _shot("parede")
-	combat.domain.left = 0.1
-	await _wait(0.8)
-	await _shot("fim")
+	_scene = get_child(-1)
+	_scene._asked_class = true
+	Shortcuts.touch = true
+	_scene._touch.show()
+	await _wait(2.0)
+	await _talk("clt", 0, "1_vila")
+	_scene.choose(0)
+	await _wait(0.3)
+	await _talk("clt", 2, "2_pedido_a")
+	_scene.choose(0)
+	await _wait(1.5)
+	await _shot("2_pedido_b")
+	_scene.choose(0)
+	await _wait(1.5)
+	await _shot("3_fila")
+	_scene.choose(0)
+	await _wait(0.5)
+	await _talk("clt", 2)
+	await _stage("extra")
+	await _talk("clt", 1)
+	await _talk("clt", 2)
+	await _stage("turno")
+	await _talk("clt", 1)
+	await _talk("clt", 2, "z_querer")
+	_scene.choose(0)
+	await _wait(0.5)
+	print("recompensas ", Unlocks.count(ModuleRegistry.get_module("character").sheet(_pid), "clt"))
 	get_tree().quit()
 
 
-func _until(done: Callable) -> void:
-	while not done.call():
-		await _wait(0.01)
+## Anda até a pessoa, puxa conversa e escolhe `picks` vezes a primeira resposta.
+func _talk(npc: String, picks: int, title := "") -> void:
+	_world.actor(_pid).position = VillageMap.center_of(_world.map.npcs[npc]) + Vector2(0, 16)
+	await _wait(0.5)
+	if title != "":
+		await _shot(title + "_antes")
+	_scene._talk_to(npc)
+	await _wait(0.4)
+	for i in picks:
+		_scene.choose(0)
+		await _wait(0.2)
+	await _wait(1.5 if title != "" else 0.1)
+	if title != "":
+		await _shot(title)
+
+
+func _stage(title: String) -> void:
+	await _wait(2.0)
+	var stage: StoryStage = _combat.training.stage
+	var last := -1
+	var ready_at := 0.0
+	var clock := 0.0
+	while stage.on() and clock < 150.0:
+		clock += get_process_delta_time()
+		if stage.at != last:
+			last = stage.at
+			ready_at = clock + 1.4
+		elif ready_at > 0.0 and clock >= ready_at:
+			ready_at = 0.0
+			await _shot("9_%s_%d" % [title, last])
+		var now := stage.beat()
+		var actor: Dictionary = _world.actor(_pid)
+		match now.get("until", "fala"):
+			"poder":
+				if ready_at == 0.0:
+					GameSession.submit_intent("combat.power", {})
+			"dominio":
+				if ready_at == 0.0:
+					GameSession.submit_intent("combat.domain", {})
+					if _combat.domain.intro > 0.0 and _combat.domain.intro < 0.9:
+						await _shot("9_%s_abertura" % title)
+			"vaga":
+				actor.position = actor.position.move_toward(stage.zone_of(now).get_center(), 1.5)
+			"vencer", "vida", "cansaco", "golpes", "carimbo":
+				for e: Dictionary in _combat.enemies.values():
+					if e.hp > 0:
+						actor.position = actor.position.move_toward(e.pos + Vector2(0, 14), 2.0)
+						break
+				GameSession.submit_intent("combat.attack", {"hold": true})
+		await get_tree().process_frame
+	print(title, " terminou em ", clock, " no momento ", last)
+	await _wait(2.5)
 
 
 func _wait(seconds: float) -> void:
-	var end := Time.get_ticks_msec() + int(seconds * 1000)
-	while Time.get_ticks_msec() < end:
-		ModuleRegistry.get_module("combat").player(GameSession.local_player_id).grace = 9.0
-		await get_tree().process_frame
+	await get_tree().create_timer(seconds).timeout
 
 
 func _shot(title: String) -> void:
