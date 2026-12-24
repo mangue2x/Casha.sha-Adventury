@@ -20,6 +20,7 @@ var _visited := false  # já passou no salão do Bora Bora
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	_scene = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
 	add_child(_scene)
 	_scene.show_network()

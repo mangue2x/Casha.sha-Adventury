@@ -27,7 +27,7 @@ static func icon(pid: String, id: String) -> Texture2D:
 		"poder":
 			return PowerArt.icon(character.power(pid))
 		"passiva":
-			return PowerArt.passive_icon(character.passive(pid).id)
+			return PowerArt.passive_icon(character.passive(pid).get("id", ""))
 	return load("res://assets/ui/evolucao/%s.png" % id)
 
 
@@ -144,6 +144,9 @@ func _draw_detail() -> void:
 	var full := level >= Evolution.max_level()
 	_icon(icon(_pid, selected), Rect2(284, 92, 48, 48))
 	_text(title_of(_pid, selected), Rect2(344, 92, 280, 20), _page, 16, GOLD)
+	if form.is_empty():  # Personalizável sem passiva ou sem especial
+		_text("Libere primeiro, em uma missão pessoal. Depois você evolui aqui.", Rect2(344, 114, 280, 28), _page, SMALL)
+		return
 	_text(form.text, Rect2(344, 114, 280, 28), _page, SMALL)
 	_text("Nível %d de %d" % [level, Evolution.max_level()], Rect2(284, 148, 150, 20), _page)
 	_pips(selected, Rect2(444, 153, 32, 8), _page)
@@ -167,9 +170,9 @@ static func title_of(pid: String, id: String) -> String:
 	var character := ModuleRegistry.get_module("character")
 	match id:
 		"poder":
-			return DataRegistry.get_def("powers", character.power(pid)).name
+			return DataRegistry.get_def("powers", character.power(pid)).get("name", "Especial")
 		"passiva":
-			return character.passive(pid).name
+			return character.passive(pid).get("name", "Passiva")
 	return DataRegistry.get_def("upgrades", id).name
 
 
@@ -219,7 +222,7 @@ func _permanent() -> Array:
 	var out: Array = []
 	var levels := Evolution.levels(_progression())
 	for id in DataRegistry.list_ids("upgrades"):
-		if levels.has(id):
+		if levels.has(id) and not _character.upgrade(_pid, id).is_empty():
 			out.append(["%s %d" % [title_of(_pid, id), int(levels[id])],
 				Evolution.effect_text(_character.upgrade(_pid, id), int(levels[id]))])
 	return out

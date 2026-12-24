@@ -665,6 +665,14 @@ func grow(pid: String) -> void:
 	p.max_alcoholism = int(stats.max_alcoholism)
 
 
+## A passiva, o poder ou o domínio mudou fora de uma luta.
+func powers_changed(pid: String) -> void:
+	if _players.has(pid):
+		domain.bind_player(pid)
+		_players[pid].hp = minf(_players[pid].hp, full_hp(pid))
+		grow(pid)
+
+
 ## A armadura mudou: o escudo novo não chega cheio, e o que passar do limite se perde.
 func refit(pid: String) -> void:
 	if _players.has(pid):

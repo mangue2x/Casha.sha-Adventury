@@ -573,6 +573,8 @@ func show_ritual() -> void:
 		var card := _card(i, l.name)
 		_portrait(Vector2(8, 6), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
 		cards[l.id] = card
+		if not Roster.has(l.id):
+			(card.get_child(-1) as CanvasItem).modulate = Color(0.12, 0.09, 0.18)
 		card.pressed.connect(func() -> void: _mark_lineage(l.id, cards, details, numbers))
 	var own := _card(lineages.size(), "Criar")
 	var mystery := caption("?", Vector2.ZERO, 32)
@@ -582,7 +584,7 @@ func show_ritual() -> void:
 	mystery.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cards[CUSTOM] = own
 	own.pressed.connect(func() -> void: _mark_lineage(CUSTOM, cards, details, numbers))
-	_mark_lineage(_lineage if cards.has(_lineage) else str(lineages[0].id), cards, details, numbers)
+	_mark_lineage(_lineage if cards.has(_lineage) else CUSTOM, cards, details, numbers)
 	var field := LineEdit.new()
 	field.position = Vector2(180, 236)
 	field.size = Vector2(280, 32)
@@ -596,6 +598,9 @@ func show_ritual() -> void:
 	center(warning)
 	field.text = _name
 	var perform := func() -> void:
+		if _lineage != CUSTOM and not Roster.has(_lineage):
+			warning.text = "Esse personagem ainda está bloqueado."
+			return
 		if _lineage == CUSTOM and Ritual.clean_name(field.text) != "":
 			_name = field.text
 			show_look()
@@ -681,9 +686,13 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 		(cards[other] as Button).add_theme_stylebox_override("normal", box("foco" if other == id else "normal"))
 	if id == CUSTOM:
 		details.text = "Personalizável: do seu jeito."
-		numbers.text = "Você monta a aparência. A casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.\nNo salão, escolha qualquer passiva e qualquer poder antes de cada aventura.\nPoder de outra linhagem é Mistura de Deuses: a vida máxima cai para 1 coração."
+		numbers.text = "Você monta a aparência. A casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.\nVocê começa com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
 		return
 	var l := DataRegistry.get_def("lineages", id)
+	if not Roster.has(id):
+		details.text = "%s: bloqueado." % l.name
+		numbers.text = "Conclua a quarta missão pessoal deste personagem para jogar com ele.\nAté lá, os poderes que você liberar nas missões servem ao Personalizável."
+		return
 	details.text = l.text
 	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
 		_name_of("attributes", l.primary), _name_of("attributes", l.secondary)] + "\n" + SheetPanel.traits_text(l, l.passive, l.power)
@@ -782,14 +791,14 @@ func show_sheet() -> void:
 		i += 1
 	button("Roupas", Vector2(368, 320), Vector2(112, 32), show_casual, popup)
 	if s.identity.get("custom", false):
-		button("Poderes", Vector2(488, 92), Vector2(112, 32), func() -> void: show_build(s.identity.passive, s.identity.power), popup)
+		button("Poderes", Vector2(488, 92), Vector2(112, 32), show_powers, popup)
 	else:
 		button("Cor", Vector2(520, 92), Vector2(80, 32), next_cloth, popup)
 	var pid := GameSession.local_player_id
-	var traits := paragraph(SheetPanel.traits_text(_character().lineage(pid), _character().passive(pid).id, _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
+	var traits := paragraph(SheetPanel.traits_text(_character().lineage(pid), _character().passive(pid).get("id", ""), _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
 	traits.add_theme_font_size_override("font_size", MenuKit.readable(traits.text, Vector2(446, 50), MenuKit.SMALL))
 	var badge := TextureRect.new()
-	badge.texture = PowerArt.passive_icon(_character().passive(pid).id)
+	badge.texture = PowerArt.passive_icon(_character().passive(pid).get("id", ""))
 	badge.position = Vector2(140, 246)
 	popup.add_child(badge)
 	paragraph(SheetPanel.stats_text(_character().stats(pid)), Vector2(40, 300), Vector2(430, 40), popup)
@@ -804,37 +813,14 @@ func show_skills() -> void:
 	popup.add_child(panel)
 
 
-## Personalizável: qualquer passiva e qualquer poder, com o aviso da Mistura de
-## Deuses antes de confirmar.
-func show_build(passive: String, power: String) -> void:
+## Poderes do Personalizável: a mesma aba da bolsa, sem sair da ficha.
+func show_powers() -> void:
 	for child in popup.get_children():
 		child.queue_free()
-	var lineage: Dictionary = _character().lineage(GameSession.local_player_id)
-	paragraph("Passiva", Vector2(40, 12), Vector2(270, 20), popup)
-	paragraph("Poder", Vector2(330, 12), Vector2(270, 20), popup)
-	for column in 2:
-		var y := 36
-		for d in DataRegistry.list_defs(["passives", "powers"][column]):
-			var pick := show_build.bind(d.id, power) if column == 0 else show_build.bind(passive, d.id)
-			var b := button(d.name, Vector2(40 + column * 290, y), Vector2(270, 26), pick, popup)
-			b.icon = PowerArt.passive_icon(d.id) if column == 0 else PowerArt.icon(d.id)
-			if d.id == [passive, power][column]:
-				b.add_theme_stylebox_override("normal", box("foco"))
-			y += 28
-	var text := paragraph("%s\n%s" % [DataRegistry.get_def("passives", passive).text, DataRegistry.get_def("powers", power).text],
-		Vector2(40, 238), Vector2(560, 24), popup)
-	text.add_theme_font_size_override("font_size", 8)
-	if power != lineage.power:
-		var warning := paragraph("Mistura de Deuses! Poder de outra linhagem: sua vida máxima será de 1 coração.", Vector2(40, 262),
-			Vector2(560, 40), popup)
-		warning.add_theme_color_override("font_color", Color("ffcb54"))
-	button("Voltar", Vector2(40, 308), Vector2(112, 36), show_sheet, popup)
-	button("Confirmar", Vector2(448, 308), Vector2(152, 36), func() -> void:
-		GameSession.request("character.set_build", {"passive": passive, "power": power}, func(r: Dictionary) -> void:
-			if r.ok:
-				_save().checkpoint()
-			if popup != null:
-				show_sheet()), popup).grab_focus()
+	var bag := InventoryPanel.new()
+	bag.tab = "poderes"
+	bag.closed.connect(show_sheet)
+	popup.add_child(bag)
 
 
 ## Passa para a próxima cor de roupa.

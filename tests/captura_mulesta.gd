@@ -6,6 +6,7 @@ var _folder := "user://mulesta"
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--pasta="):
 			_folder = arg.trim_prefix("--pasta=")

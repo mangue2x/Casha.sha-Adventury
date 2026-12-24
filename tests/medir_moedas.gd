@@ -10,6 +10,7 @@ var _turns := 12
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--voltas="):
 			_turns = maxi(1, int(arg.trim_prefix("--voltas=")))

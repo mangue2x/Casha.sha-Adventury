@@ -115,7 +115,7 @@ Regras gerais:
 - Sorteia uma das 7 linhagens no Ritual.
 - Herda permanentemente a vantagem, a fraqueza e o crescimento de atributos da linhagem.
 - Escolhe livremente aparência, cabelo, chapéu, roupa e cores (o gerador de sprites por camadas já suporta isso).
-- Pode escolher qualquer passiva e qualquer Poder de Raça **antes de cada expedição**.
+- Desde a v0.269.0, começa sem passiva e sem Poder de Raça e troca só entre os que liberou nas missões. Ver [DESBLOQUEIOS.md](DESBLOQUEIOS.md).
 - **Mistura de Deuses**: equipar um Poder de Raça de outra linhagem limita a vida máxima a 1 coração. O escudo fica normal.
   - Mostrar aviso da penalidade antes de confirmar.
   - A penalidade pode ser desfeita na cidade.

@@ -112,12 +112,18 @@ func test_custom_character_from_look_to_build() -> void:
 		scene.enter_lobby()
 		scene.player_pos = scene.STATIONS[0].pos + Vector2(0, 24)
 		scene.interact()
-		var other := "hexu" if character.power(pid) != "hexu" else "choro"
-		scene.show_build("malandragem", other)
-		for child in scene.popup.get_children():
-			if child is Button and child.text == "Confirmar":
-				child.pressed.emit()
-		check_eq(character.power(pid), other)
+		var own: String = character.lineage(pid).id
+		var other := "taroba" if own != "taroba" else "crianca"
+		for l: String in [own, other]:
+			for step: String in ["passiva", "especial"]:
+				character.grant_unlock(pid, l, step)
+		check(not character.is_mixed(pid), "o primeiro especial é o da linhagem")
+		scene.show_powers()
+		var page: PowersPage = scene.popup.find_children("*", "PowersPage", true, false)[0]
+		page.open("especial")
+		page.pick(other)
+		page.equip()
+		check_eq(character.power(pid), DataRegistry.get_def("lineages", other).power)
 		check(character.is_mixed(pid), "sem Mistura de Deuses")
 	scene.free()
 	save.close_campaign()

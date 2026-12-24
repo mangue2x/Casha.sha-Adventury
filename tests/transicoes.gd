@@ -32,6 +32,7 @@ var _frame_start := 0
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--papel="):
 			_role = arg.trim_prefix("--papel=")

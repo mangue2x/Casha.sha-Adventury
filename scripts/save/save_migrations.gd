@@ -42,10 +42,20 @@ static func _step(kind: String, version: int, data: Dictionary) -> Dictionary:
 			return {"ok": true, "data": _player_v1_to_v2(data)}
 		[Schema.KIND_PLAYER, 2]:
 			return {"ok": true, "data": _player_v2_to_v3(data)}
-		[_, 1], [_, 2]:
+		[Schema.KIND_PLAYER, 3]:
+			return {"ok": true, "data": _player_v3_to_v4(data)}
+		[_, 1], [_, 2], [_, 3]:
 			return {"ok": true, "data": data}  # só a ficha do jogador mudou
 		_:
 			return {"ok": false, "error": "no_migration_%s_v%d" % [kind, version]}
+
+
+## v0.269: personagens e poderes passaram a ser liberados por missões. Quem já tinha
+## personagem continua com tudo o que podia usar. O perfil não muda aqui: roster.gd
+## completa a lista de personagens na primeira leitura.
+static func _player_v3_to_v4(data: Dictionary) -> Dictionary:
+	data["unlocks"] = Unlocks.from_old(data)
+	return data
 
 
 ## v0.80: cada arma virou uma instância com dono. Antes todas eram livres, então

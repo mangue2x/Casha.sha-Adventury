@@ -38,8 +38,8 @@ static func rows(d: Dictionary) -> Array:
 		["Talento", DataRegistry.get_def("talents", d.talent).name, Color("ffb878"), MenuKit.icon("memorias")],
 		["Afinidade", element.name, Color(element.color), _art("res://assets/ui/elemento_%s.png" % ("ar" if d.affinity == "vento" else d.affinity))],
 		["Característica", DataRegistry.get_def("quirks", d.quirk).name, Color("ff9ad8"), MenuKit.icon("language")],
-		["Poder racial", power.name, Color("c9a8ff"), PowerArt.icon(power.id)],
-		["Passiva", passive.name, Color("9fe0c0"), PowerArt.passive_icon(passive.id)],
+		["Poder racial", power.get("name", "Nenhum ainda"), Color("c9a8ff"), PowerArt.icon(power.get("id", ""))],
+		["Passiva", passive.get("name", "Nenhuma ainda"), Color("9fe0c0"), PowerArt.passive_icon(passive.get("id", ""))],
 	]
 
 

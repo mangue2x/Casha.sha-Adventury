@@ -6,14 +6,14 @@ extends RefCounted
 ## (ver docs/CONTRACTS.md e scripts/save/save_migrations.gd).
 
 ## Versão do jogo exibida ao jogador e checada no lobby.
-const GAME_VERSION := "0.268.0"
+const GAME_VERSION := "0.269.0"
 ## Versão do formato dos saves (envelope + conteúdo).
-const SAVE_SCHEMA_VERSION := 3
+const SAVE_SCHEMA_VERSION := 4
 ## Versão do gerador procedural (Módulo 04). Seeds só reproduzem o mesmo mundo
 ## com a mesma versão do gerador.
 const GENERATOR_VERSION := 3
 ## Versão do protocolo de rede (Módulo 02). Host recusa clientes divergentes.
-const PROTOCOL_VERSION := 108
+const PROTOCOL_VERSION := 109
 ## Versão dos arquivos em data/*.json.
 const DATA_SCHEMA_VERSION := 1
 
@@ -44,6 +44,8 @@ static func new_profile(player_id: String) -> Dictionary:
 	return {
 		"player_id": player_id,
 		"display_name": "",
+		# Módulo 03 — personagens fixos liberados para aventuras novas (roster.gd).
+		"characters": [],
 		"settings": {
 			"music_volume": 0.8,
 			"sfx_volume": 0.8,
@@ -63,6 +65,8 @@ static func new_player_save(campaign_id: String, player_id: String) -> Dictionar
 		"identity": {},
 		# Módulo 03 — XP, nível, atributos, maestria.
 		"progression": {"level": 1, "xp": 0, "attributes": {}, "mastery": {}},
+		# Módulo 03 — recompensas das missões pessoais (scripts/character/unlocks.gd).
+		"unlocks": Unlocks.blank(),
 		# Módulo 05 — itens como INSTÂNCIAS (instance_id + def_id + estado).
 		# Módulo 11 — weapons: uma instância por arma; equipment.weapons aponta para elas.
 		# stored: as armas guardadas no baú.

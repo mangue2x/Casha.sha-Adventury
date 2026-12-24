@@ -67,7 +67,8 @@ static func is_look(look: Variant) -> bool:
 
 
 ## Retorna { identity, attributes, biography }. Com `look`, cria um
-## Personalizável: a aparência é a escolhida e a linhagem é sorteada. Sem `lineage_id`, a linhagem
+## Personalizável: a aparência é a escolhida, a linhagem é sorteada e os poderes
+## vêm depois, pelas missões. Sem `lineage_id`, a linhagem
 ## também é sorteada. Com `table`, refaz o sorteio de uma tabela antiga.
 static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}, table := TABLE) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -107,7 +108,7 @@ static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}
 	}
 	if not look.is_empty():
 		var skin := str(look.skin)
-		identity.merge({"custom": true, "appearance": look.duplicate(), "passive": lineage.passive, "power": lineage.power,
+		identity.merge({"custom": true, "appearance": look.duplicate(), "passive": "", "power": "",
 			"race": "humano" if skin.begins_with("humano") else skin}, true)
 	var biography := " ".join(PackedStringArray([
 		OPENINGS[rng.randi_range(0, OPENINGS.size() - 1)] % [name, region.name],

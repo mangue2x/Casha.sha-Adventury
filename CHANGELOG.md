@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.269.0 — Desbloqueio de personagens e poderes
+
+- Aventura nova começa só com o Personalizável, no combate básico. Os outros personagens aparecem bloqueados até a quarta missão pessoal.
+- Quatro recompensas por personagem, em ordem e uma vez só: passiva, especial, Expansão de Domínio e personagem jogável. Encontrar alguém não dá recompensa. As missões em si vêm depois.
+- Aba Poderes na bolsa, com três espaços. O primeiro desbloqueio de um espaço vazio se equipa sozinho. O domínio continua acompanhando o especial.
+- No primeiro poder, a bolsa pulsa e a aba mostra onde trocar. Depois disso, só um aviso.
+- `SAVE_SCHEMA_VERSION` 4: saves antigos mantêm personagens, poderes e domínios, e cada ficha ganha uma cópia `.antes_dos_desbloqueios`. Uma ficha nova não abre em versões anteriores.
+- `PROTOCOL_VERSION` 109: os dois aparelhos precisam da mesma versão.
+- Testes: `test_unlocks.gd`. Fotos: `tests/captura_poderes.tscn`. Regras: `docs/design/DESBLOQUEIOS.md`.
+- Limitações: ainda não há missão que entregue as recompensas 1, 2 e 4. Falta conferir em celular e com dois aparelhos.
+
 ## v0.268.0 — Trocar os punhos, cartas sem susto e letra mais fácil de ler
 
 - Corrigido: com os punhos na mão e duas armas, o jogo recusava a arma do chão. Agora ela vai para a mão no lugar dos punhos, e a arma que estava solta na bolsa fica no chão, só para o dono. Vale também para o Lutador, a partir da segunda arma.

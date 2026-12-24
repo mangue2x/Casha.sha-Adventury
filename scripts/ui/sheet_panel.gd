@@ -14,8 +14,9 @@ static func origin_text(d: Dictionary) -> String:
 static func traits_text(lineage: Dictionary, passive_id: String, power_id: String) -> String:
 	var passive := DataRegistry.get_def("passives", passive_id)
 	var power := DataRegistry.get_def("powers", power_id)
-	return "Passiva %s: %s\nPoder %s: %s\nVantagem: %s. Fraqueza: %s." % [passive.name, passive.text,
-		power.name, power.text, lineage.strength, lineage.weakness]
+	return "%s\n%s\nVantagem: %s. Fraqueza: %s." % [
+		"Passiva: nenhuma ainda" if passive.is_empty() else "Passiva %s: %s" % [passive.name, passive.text],
+		"Poder: nenhum ainda" if power.is_empty() else "Poder %s: %s" % [power.name, power.text], lineage.strength, lineage.weakness]
 
 
 static func stats_text(stats: Dictionary) -> String:
@@ -65,8 +66,8 @@ func refresh() -> void:
 		_text("%s %d" % [a.name, int(p.attributes[a.id])], Rect2(24 + i % 4 * 150, 174 + int(i / 4.0) * 18, 148, 12), _page, 8)
 		i += 1
 	_text(stats_text(character.stats(_pid)), Rect2(24, 214, 592, 40), _page)
-	_icon(PowerArt.passive_icon(character.passive(_pid).id), Rect2(24, 260, 16, 16))
-	_text(traits_text(character.lineage(_pid), character.passive(_pid).id, character.power(_pid)),
+	_icon(PowerArt.passive_icon(character.passive(_pid).get("id", "")), Rect2(24, 260, 16, 16))
+	_text(traits_text(character.lineage(_pid), character.passive(_pid).get("id", ""), character.power(_pid)),
 		Rect2(48, 260, 568, 48), _page, 8)
 	var forge := ModuleRegistry.get_module("forge")
 	var weapons := PackedStringArray()

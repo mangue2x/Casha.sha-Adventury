@@ -7,6 +7,7 @@ const RITUAL_PENDING := "ritual_pending"
 
 var _sheets: Dictionary = {}
 var _blessing: Dictionary = {}  # bônus da expedição, iguais para o grupo
+var _rosters: Dictionary = {}   # host: amigo -> personagens que o aparelho dele liberou
 
 
 func _init() -> void:
@@ -23,6 +24,7 @@ func setup() -> void:
 	GameSession.register_handler("character.finish_ritual", _on_finish_ritual)
 	GameSession.register_handler("character.spend_points", _on_spend_points)
 	GameSession.register_handler("character.set_build", _on_set_build)
+	GameSession.register_handler("character.powers_seen", _on_powers_seen)
 	GameSession.register_handler("character.set_cloth", _on_set_cloth)
 	GameSession.register_handler("character.set_look", _on_set_look)
 	GameSession.register_handler("character.set_casual", _on_set_casual)
@@ -37,6 +39,9 @@ func load_sheet(sheet: Dictionary) -> void:
 	ClassPaths.clean(sheet.progression)
 	Evolution.sync(sheet.progression)
 	Armor.prepare(sheet)
+	Unlocks.prepare(sheet)
+	if sheet.player_id == GameSession.local_player_id:
+		Roster.learn(sheet)
 
 
 func unload_all() -> void:
@@ -84,7 +89,8 @@ func _gift(player_id: String) -> Dictionary:
 
 ## Mistura de Deuses: poder de outra linhagem, ao preço de viver com 1 coração.
 func is_mixed(player_id: String) -> bool:
-	return has_character(player_id) and power(player_id) != str(lineage(player_id).get("power", ""))
+	return DataRegistry.get_def("balance", "desbloqueios").get("mixed_gods", true) and has_character(player_id) \
+		and power(player_id) not in ["", str(lineage(player_id).get("power", ""))]
 
 
 ## Bônus temporários da expedição, à parte das evoluções permanentes da ficha.
@@ -101,7 +107,7 @@ func passive(player_id: String) -> Dictionary:
 	return DataRegistry.get_def("passives", str(_choice(player_id, "passive")))
 
 
-## Id do Poder de Raça.
+## Id do Poder de Raça, ou "" se o Personalizável ainda não tem nenhum.
 func power(player_id: String) -> String:
 	return str(_choice(player_id, "power"))
 
@@ -194,6 +200,12 @@ func _on_perform_ritual(intent: Dictionary) -> Dictionary:
 		look = {}
 	elif not Ritual.is_look(look):
 		return Intent.fail("bad_look")
+	if look.is_empty():
+		var free := roster(pid)
+		if free.is_empty() or (lineage != "" and lineage not in free):
+			return Intent.fail("locked_character")
+		if lineage == "" and free.size() < DataRegistry.list_ids("lineages").size():
+			lineage = free.pick_random()  # sorteia só entre os que a pessoa liberou
 	# A seed é sorteada pelo host e nunca vem do jogador.
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -250,6 +262,8 @@ func _on_evolve(intent: Dictionary) -> Dictionary:
 		return Intent.fail("bad_payload")
 	if DataRegistry.get_def("upgrades", id).get("companion", false) and not has_companion(pid):
 		return Intent.fail("no_companion")
+	if upgrade(pid, id).is_empty() and DataRegistry.has_def("upgrades", id):
+		return Intent.fail("power_locked")  # sem passiva ou sem poder não há o que evoluir
 	var err := Evolution.buy(sheet(pid).progression, id, int(to))
 	if err != "":
 		return Intent.fail(err)
@@ -273,7 +287,84 @@ func has_companion(player_id: String) -> bool:
 	return str(sheet(player_id).get("companions", {}).get("active", "")) != ""
 
 
-## Passiva e poder do Personalizável. Só muda na cidade: no salão ou na vila.
+# --- Desbloqueios (docs/design/DESBLOQUEIOS.md)
+
+
+## Personagens fixos que este jogador pode escolher. O amigo manda a lista dele ao
+## entrar na sala; ela nunca vem junto do pedido do ritual.
+func roster(player_id: String) -> Array:
+	return Roster.list() if player_id == GameSession.local_player_id or Roster.everyone else _rosters.get(player_id, [])
+
+
+func set_roster(player_id: String, raw: Variant) -> void:
+	_rosters[player_id] = Roster.clean(raw)
+
+
+## Encontrou ou resgatou alguém: as missões dele passam a poder ser oferecidas, e
+## nada mais. Só o host chama.
+func meet(player_id: String, lineage_id: String) -> bool:
+	if not GameSession.is_authority() or not has_character(player_id) or not Unlocks.meet(sheet(player_id), lineage_id):
+		return false
+	EventBus.character_met.emit(player_id, lineage_id)
+	return true
+
+
+## Entrega uma das quatro recompensas de um personagem. É por aqui que as missões
+## liberam cada uma. Retorna "" ou um código de erro. Só o host chama.
+func grant_unlock(player_id: String, lineage_id: String, step: String) -> String:
+	if not GameSession.is_authority():
+		return "not_authority"
+	if not has_character(player_id):
+		return "no_character"
+	var s := sheet(player_id)
+	var err := Unlocks.grant(s, lineage_id, step)
+	if err != "":
+		return err
+	var key: String = {"passiva": "passive", "especial": "power"}.get(step, "")
+	if key != "" and s.identity.get("custom", false) and str(s.identity.get(key, "")) == "":
+		s.identity[key] = DataRegistry.get_def("lineages", lineage_id)[key]
+		if s.unlocks.tutorial == "":
+			s.unlocks.tutorial = Unlocks.WAITING
+	_powers_changed(player_id)
+	if step == "personagem" and player_id == GameSession.local_player_id and not s.has("dev"):
+		Roster.release(lineage_id)
+	EventBus.unlock_granted.emit(player_id, lineage_id, step)
+	return ""
+
+
+## A passiva ou o poder mudou: velocidade, vida e domínio acompanham.
+func _powers_changed(player_id: String) -> void:
+	ModuleRegistry.get_module("world").refresh_stats(player_id)
+	ModuleRegistry.get_module("combat").powers_changed(player_id)
+
+
+## Expansão de Domínio que o Personalizável liberou para o poder que está usando,
+## ou "". Sem o poder certo, ela fica guardada.
+func unlocked_domain(player_id: String) -> String:
+	var owner := Unlocks.owner_of("power", power(player_id))
+	return Unlocks.domain_for(owner) if Unlocks.has(sheet(player_id), owner, "dominio") else ""
+
+
+## Quem depende dos desbloqueios para ter poderes: o Personalizável e, na sessão de
+## teste, qualquer um.
+func by_unlocks(player_id: String) -> bool:
+	return sheet(player_id).get("identity", {}).get("custom", false) or sheet(player_id).has("dev")
+
+
+## A pessoa abriu a bolsa e viu onde o poder fica: o tutorial não volta.
+func _on_powers_seen(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not has_character(pid):
+		return Intent.fail("no_character")
+	if Unlocks.of(sheet(pid)).get("tutorial", "") != Unlocks.WAITING:
+		return Intent.fail("nothing_new")
+	sheet(pid).unlocks.tutorial = Unlocks.DONE
+	EventBus.skills_changed.emit(pid)
+	return Intent.ok({"player_id": pid})
+
+
+## Passiva e poder do Personalizável, só entre os que ele liberou. O que não vier no
+## pedido fica como está. Só muda na cidade: no salão ou na vila.
 func _on_set_build(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	if not has_character(pid):
@@ -283,14 +374,20 @@ func _on_set_build(intent: Dictionary) -> Dictionary:
 		return Intent.fail("not_custom")
 	if not in_city(pid):
 		return Intent.fail("not_in_city")
-	var passive_id: Variant = intent.payload.get("passive")
-	var power_id: Variant = intent.payload.get("power")
-	if not (passive_id is String and DataRegistry.has_def("passives", passive_id)) \
-			or not (power_id is String and DataRegistry.has_def("powers", power_id)):
-		return Intent.fail("unknown_build")
-	identity.passive = passive_id
-	identity.power = power_id
-	ModuleRegistry.get_module("world").refresh_stats(pid)
+	var wanted := {}
+	for key: String in ["passive", "power"]:
+		if not intent.payload.has(key):
+			continue
+		var id: Variant = intent.payload[key]
+		if id is String and id == identity.get(key, ""):
+			continue
+		if not (id is String and DataRegistry.has_def(key + "s", id)):
+			return Intent.fail("unknown_build")
+		if not Unlocks.can_use(sheet(pid), key, id):
+			return Intent.fail("locked")
+		wanted[key] = id
+	identity.merge(wanted, true)
+	_powers_changed(pid)
 	return Intent.ok({"player_id": pid, "identity": identity.duplicate(true)})
 
 

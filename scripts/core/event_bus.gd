@@ -31,6 +31,9 @@ signal region_entered(player_id: String, region_id: String)
 signal character_created(player_id: String)
 signal player_leveled_up(player_id: String, level: int)
 signal skills_changed(player_id: String)
+## Módulo 03: recompensas das missões pessoais (scripts/character/unlocks.gd).
+signal unlock_granted(player_id: String, lineage_id: String, step: String)
+signal character_met(player_id: String, lineage_id: String)
 
 # --- Alquimia / inventário (emissor: Módulo 05)
 signal inventory_changed(player_id: String)

@@ -1,0 +1,199 @@
+class_name PowersPage
+extends Control
+## Módulo 09 — aba Poderes da bolsa: os espaços Passiva, Especial e Expansão de
+## Domínio e as opções de cada um. Só o Personalizável troca, e o anfitrião confere.
+## O domínio acompanha o especial: por isso, escolher um domínio equipa também o
+## especial do mesmo personagem.
+
+const SLOTS := ["passiva", "especial", "dominio"]
+const KEYS := {"passiva": "passive", "especial": "power"}
+const EQUIPPED := "Poder equipado! Você pode trocá-lo aqui."
+const ERRORS := {"not_in_city": "Só dá para trocar na vila ou no salão.", "locked": "Você ainda não liberou esse poder.",
+	"not_custom": "Só o Personalizável troca de poderes."}
+const DIM := Color(0.35, 0.35, 0.4)
+const WARN := Color("e2705a")
+
+## Espaço aberto e personagem marcado na lista.
+var slot := "passiva"
+var picked := ""
+## true durante o tutorial do primeiro poder.
+var lesson := false
+
+var _panel: InventoryPanel
+var _glow: ReferenceRect
+var _time := 0.0
+var _pid: String = GameSession.local_player_id
+var _character: GameModule = ModuleRegistry.get_module("character")
+var _seen := ""
+
+
+static func create(panel: InventoryPanel, open_slot: String, is_lesson: bool) -> PowersPage:
+	var page := PowersPage.new()
+	page._panel = panel
+	page.slot = open_slot
+	page.lesson = is_lesson
+	page.size = PagePanel.SCREEN
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page._draw_page()
+	return page
+
+
+## O espaço que o tutorial destaca: o que acabou de ser preenchido.
+static func filled_slot(pid: String) -> String:
+	return "passiva" if not ModuleRegistry.get_module("character").passive(pid).is_empty() else "especial"
+
+
+## Dono do que está em um espaço, ou "" se ele está vazio.
+static func owner_in(pid: String, of_slot: String) -> String:
+	var character := ModuleRegistry.get_module("character")
+	if of_slot == "passiva":
+		return Unlocks.owner_of("passive", character.passive(pid).get("id", ""))
+	if of_slot == "dominio" and ModuleRegistry.get_module("quests").domain_of(pid) == "":
+		return ""
+	return Unlocks.owner_of("power", character.power(pid))
+
+
+## Nome, texto e ícone da opção de um personagem para um espaço.
+static func option(lineage: String, of_slot: String) -> Dictionary:
+	var l := DataRegistry.get_def("lineages", lineage)
+	match of_slot:
+		"passiva":
+			var passive := DataRegistry.get_def("passives", l.passive)
+			return {"name": passive.name, "text": passive.text, "icon": PowerArt.passive_icon(l.passive)}
+		"especial":
+			var power := DataRegistry.get_def("powers", l.power)
+			return {"name": power.name, "text": power.text, "icon": PowerArt.icon(l.power)}
+	var domain := Unlocks.domain_for(lineage)
+	return {"name": domain_name(domain), "icon": PowerArt.icon(l.power) if domain != "" else null,
+		"text": "Funciona junto com o especial %s. Lutando em uma masmorra, encha a barra e abra a Expansão." % DataRegistry.get_def("powers", l.power).name
+			if domain != "" else "A Expansão de Domínio de %s ainda não existe no jogo." % l.name}
+
+
+static func domain_name(domain: String) -> String:
+	var names: Dictionary = (load("res://scripts/combat/scrap_domain.gd") as GDScript).get_script_constant_map().NAMES
+	return str(names.get(domain, "Ainda não existe")).replace("\n", " ")
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _glow != null:
+		_glow.modulate.a = 0.55 + 0.45 * sin(_time * 6.0)
+	if _state() != _seen:  # a ficha do amigo chega do anfitrião depois do pedido
+		_draw_page()
+
+
+func _state() -> String:
+	var s: Dictionary = _character.sheet(_pid)
+	return str([s.get("identity", {}).get("passive"), s.get("identity", {}).get("power"), Unlocks.of(s).get("rewards"), _character.in_city(_pid)])
+
+
+func open(id: String) -> void:
+	slot = id
+	picked = ""
+	_panel.message = ""
+	_draw_page()
+
+
+func pick(lineage: String) -> void:
+	picked = lineage
+	_panel.message = ""
+	_draw_page()
+
+
+func _draw_page() -> void:
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	_glow = null
+	_seen = _state()
+	var custom: bool = _character.sheet(_pid).get("identity", {}).get("custom", false)
+	for i in SLOTS.size():
+		_draw_slot(SLOTS[i], 48 + i * 78)
+	var note := "Cada personagem tem quatro missões. A primeira libera a passiva; a segunda, o especial; a terceira, a Expansão de Domínio."
+	_panel._text(note if custom else "%s usa os próprios poderes. Só o Personalizável pode trocar." % _character.lineage(_pid).get("name", ""),
+		Rect2(16, 286, 204, 64), self, 8)
+	if custom:
+		_draw_options()
+	else:
+		_draw_own()
+
+
+func _draw_slot(id: String, y: float) -> void:
+	var owner := owner_in(_pid, id)
+	var b := _panel._button("", Rect2(16, y, 204, 72), open.bind(id), id == slot, self)
+	b.name = "Espaco_" + id
+	_panel._text(Unlocks.NAMES[id], Rect2(10, 6, 188, 12), b, 8, PagePanel.GOLD)
+	if owner == "":
+		_panel._text("Vazio", Rect2(52, 30, 146, 20), b, 16, Color("b9a9cf"))
+	else:
+		var o := option(owner, id)
+		_panel._icon(o.icon, Rect2(10, 26, 32, 32), b)
+		_panel._text(o.name, Rect2(52, 24, 146, 42), b, 16 if str(o.name).length() < 13 else 8)
+	if lesson and id == slot:
+		_glow = ReferenceRect.new()
+		_glow.name = "Destaque"
+		_glow.border_color = Color.WHITE
+		_glow.border_width = 3.0
+		_glow.editor_only = false
+		_glow.size = Vector2(212, 80)
+		_glow.position = Vector2(-4, -4)
+		_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(_glow)
+
+
+## Personagens fixos: só o texto do que está no espaço.
+func _draw_own() -> void:
+	var owner := owner_in(_pid, slot)
+	if owner == "":
+		_panel._text("Nenhuma Expansão de Domínio ainda. O Mestre das Expansões ensina a de quem já tem uma no jogo.",
+			Rect2(236, 56, 388, 60), self, 16)
+		return
+	var o := option(owner, slot)
+	_panel._text(o.name, Rect2(236, 52, 388, 20), self, 16, PagePanel.GOLD)
+	_panel._text(o.text, Rect2(236, 80, 388, 90), self, 16)
+
+
+func _draw_options() -> void:
+	var sheet: Dictionary = _character.sheet(_pid)
+	var owner := owner_in(_pid, slot)
+	if picked == "":
+		picked = owner if owner != "" else str(DataRegistry.list_ids("lineages")[0])
+	var y := 48
+	for l in DataRegistry.list_defs("lineages"):
+		var free := Unlocks.has(sheet, l.id, slot)
+		var o := option(l.id, slot)
+		var b := _panel._button("", Rect2(228, y, 396, 28), pick.bind(l.id), l.id == picked, self)
+		b.name = "Opcao_" + str(l.id)
+		if o.icon != null:
+			_panel._icon(o.icon, Rect2(6, 3, 22, 22), b).modulate = Color.WHITE if free else DIM
+		_panel._text(o.name, Rect2(36, 9, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
+		var state := "Em uso" if l.id == owner else ("Liberado" if free else "Missão %d de %s" % [Unlocks.STEPS.find(slot) + 1, l.name])
+		_panel._text(state, Rect2(224, 9, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
+		y += 30
+	var chosen := option(picked, slot)
+	_panel._text(chosen.text, Rect2(228, 262, 396, 34), self, 8)
+	var free := Unlocks.has(sheet, picked, slot)
+	var mixed: bool = slot != "passiva" and DataRegistry.get_def("balance", "desbloqueios").get("mixed_gods", true) \
+		and DataRegistry.get_def("lineages", picked).power != _character.lineage(_pid).get("power", "")
+	var note := _panel.message
+	if note == "" and lesson:
+		note = EQUIPPED
+	elif note == "" and mixed:
+		note = "Mistura de Deuses: especial de outra linhagem deixa a vida máxima em 1 coração."
+	_panel._text(note, Rect2(228, 300, 270, 50), self, 16 if note == EQUIPPED else 8, WARN if mixed and note != EQUIPPED else PagePanel.GOLD)
+	var there: bool = _character.in_city(_pid)
+	var b := _panel._button("Equipar" if there else "Só na vila", Rect2(504, 304, 120, 40), equip, false, self)
+	b.name = "Equipar"
+	b.disabled = not free or picked == owner or not there or (slot == "dominio" and Unlocks.domain_for(picked) == "")
+
+
+func equip() -> void:
+	var key: String = KEYS.get(slot, "power")
+	GameSession.request("character.set_build", {key: DataRegistry.get_def("lineages", picked)[key]}, func(r: Dictionary) -> void:
+		if not is_instance_valid(_panel) or not is_inside_tree():
+			return
+		lesson = false
+		_panel.message = "Pronto!" if r.ok else ERRORS.get(r.error, "Não deu certo.")
+		if r.ok:
+			_panel._checkpoint()
+		_draw_page())

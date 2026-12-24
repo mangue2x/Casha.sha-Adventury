@@ -12,6 +12,7 @@ var _combat: GameModule
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	_me = GameSession.local_player_id
 	_world = ModuleRegistry.get_module("world")
 	_combat = ModuleRegistry.get_module("combat")

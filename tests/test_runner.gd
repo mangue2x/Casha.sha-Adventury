@@ -25,6 +25,7 @@ func _ready() -> void:
 			var part := arg.trim_prefix("--parte=").split("/")
 			_part = int(part[0]) - 1
 			_parts = maxi(1, int(part[1]))
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)  # os bloqueios têm a suíte deles, test_unlocks.gd
 	for file in DirAccess.get_files_at(UNIT_DIR):
 		file = file.trim_suffix(".remap")
 		if not (file.begins_with("test_") and file.ends_with(".gd")):

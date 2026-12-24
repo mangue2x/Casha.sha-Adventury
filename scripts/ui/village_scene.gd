@@ -188,6 +188,11 @@ var _quiet := 0.0
 var _skills: TouchScreenButton
 var _known_points := -1
 var _power: TouchScreenButton
+var _power_face: Sprite2D
+var _power_id := "-"          # especial desenhado no botão
+var _known_rewards := {}      # recompensas já vistas; vazio antes da primeira olhada
+var _rewards_ready := false
+var _bag_tip: Label
 var _tech: TouchScreenButton
 var _skill: TouchScreenButton
 var _skill_icon: Sprite2D
@@ -671,6 +676,7 @@ func _process(delta: float) -> void:
 	_watch_synergies()
 	_watch_lessons()
 	_watch_insignias()
+	_watch_unlocks()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -707,7 +713,10 @@ func _process(delta: float) -> void:
 		GameSession.submit_intent("world.dodge")
 	_swap_or_choose(delta)
 	if Input.is_action_just_pressed("special"):
-		GameSession.submit_intent("combat.power")
+		if _power_id == "":
+			toast("Você ainda não tem um especial.")
+		else:
+			GameSession.submit_intent("combat.power")
 	if Input.is_action_just_pressed("technique"):
 		GameSession.request("combat.technique", {}, func(r: Dictionary) -> void:
 			if r.get("error") == "no_alcoholism":
@@ -2900,14 +2909,11 @@ func _build_hud() -> void:
 	_quick.hide()
 	var dodge := _touch_button("toque_habilidade", "dodge", "Esquiva")
 	_power = _touch_button("toque_ataque", "special", "Poder")
-	var power_icon := PowerArt.icon(ModuleRegistry.get_module("character").power(_pid))
-	if power_icon != null:
-		_power.texture_normal = load("res://assets/ui/atalho.png")
-		_power.get_child(0).position = Vector2(-12, 24)
-		var face := Sprite2D.new()
-		face.texture = power_icon
-		face.position = Vector2(12, 12)
-		_power.add_child(face)
+	_power_face = Sprite2D.new()
+	_power_face.position = Vector2(12, 12)
+	_power.add_child(_power_face)
+	_power.texture_normal = load("res://assets/ui/atalho.png")
+	_power.get_child(0).position = Vector2(-12, 24)
 	_tech = _touch_button("toque_habilidade", "technique", "Técnica")
 	_swap = _touch_button("toque_ataque", "swap_weapon", "Arma")
 	_swap.texture_normal = load("res://assets/ui/atalho.png")
@@ -2976,6 +2982,56 @@ func _build_hud() -> void:
 	_skills.add_child(skills_icon)
 
 
+## O Personalizável pode ganhar ou trocar o especial no meio da aventura.
+func _draw_power_face() -> void:
+	var id: String = ModuleRegistry.get_module("character").power(_pid)
+	if id != _power_id:
+		_power_id = id
+		_power_face.texture = PowerArt.icon(id)
+
+
+## Depois do primeiro poder, a bolsa pulsa e diz onde tocar até ser aberta.
+func _pulse_bag() -> void:
+	var waiting: bool = Unlocks.of(ModuleRegistry.get_module("character").sheet(_pid)).get("tutorial", "") == Unlocks.WAITING
+	if _bag_tip == null:
+		if not waiting:
+			return
+		_bag_tip = SpeechBox.dress(_label("", _hud))
+	_bag_tip.visible = waiting and not _is_busy()
+	_bag.modulate = Color.WHITE.lerp(Color(1.7, 1.5, 0.8), 0.5 + 0.5 * sin(_time * 6.0)) if waiting else Color.WHITE
+	if not waiting:
+		return
+	_bag_tip.text = ("Aperte %s!" % Shortcuts.label("inventory")) if Shortcuts.visible() else "Toque aqui!"
+	_bag_tip.size = Vector2.ZERO
+	var at := _bag.position + Vector2(36 - _bag_tip.get_minimum_size().x, 58 + 3.0 * sin(_time * 6.0))
+	_bag_tip.position = at.round()
+
+
+## Avisa cada recompensa nova. A ficha chega pronta também no aparelho do amigo.
+func _watch_unlocks() -> void:
+	if _rewards_ready and (_is_busy() or _toast_left > 0.0):
+		return
+	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
+	var now: Dictionary = Unlocks.of(sheet).get("rewards", {})
+	if _rewards_ready and now != _known_rewards and not sheet.has("dev"):
+		for lineage: String in now:
+			var before := int(_known_rewards.get(lineage, 0))
+			if int(now[lineage]) > before:  # um aviso de cada vez
+				toast(unlock_text(lineage, Unlocks.STEPS[before]), 3.0)
+				_known_rewards[lineage] = before + 1
+				return
+	_known_rewards = now.duplicate()
+	_rewards_ready = true
+
+
+static func unlock_text(lineage: String, step: String) -> String:
+	if step == "personagem":
+		return "%s liberado!\nEscolha em uma aventura nova." % DataRegistry.get_def("lineages", lineage).name
+	if step == "dominio" and Unlocks.domain_for(lineage) == "":
+		return "Expansão de %s:\nainda não existe no jogo." % DataRegistry.get_def("lineages", lineage).name
+	return "%s:\n%s!" % [{"passiva": "Nova passiva", "especial": "Novo especial", "dominio": "Nova Expansão"}[step], PowersPage.option(lineage, step).name]
+
+
 func _bar(art: String, pos: Vector2) -> TextureProgressBar:
 	var b := TextureProgressBar.new()
 	b.texture_under = load("res://assets/ui/barra_%s.png" % art)
@@ -3040,7 +3096,9 @@ func _draw_hud() -> void:
 	_draw_wear(_combat.held(_pid))
 	var skill: Dictionary = _combat.skills.active(_pid)
 	_skill.visible = not skill.is_empty() and not _peace
-	_power.visible = not _peace
+	_draw_power_face()
+	_power.visible = not _peace and _power_id != ""
+	_pulse_bag()
 	if _skill.visible:
 		var skill_rest: float = p.get("skill_rest", 0.0)
 		_skill_icon.texture = WeaponArt.skill_icon(skill.id)

@@ -1,11 +1,11 @@
 class_name InventoryPanel
 extends PagePanel
-## Módulo 09 — bolsa: os cinco selos dos atalhos, álbum dos rótulos, ingredientes, grimório, registro
+## Módulo 09 — bolsa: os cinco selos dos atalhos, poderes, álbum dos rótulos, ingredientes, grimório, registro
 ## de peixes e comidas.
 ## Usado no salão e na exploração. Só envia intenções; as regras ficam no
 ## módulo de alquimia.
 
-const TABS := {"selos": "Selos", "album": "Álbum", "ingredientes": "Ingredientes", "grimorio": "Grimório", "peixes": "Peixes",
+const TABS := {"selos": "Selos", "poderes": "Poderes", "album": "Álbum", "ingredientes": "Ingredientes", "grimorio": "Grimório", "peixes": "Peixes",
 	"comidas": "Comidas", "materiais": "Materiais", "perks": "Perks"}
 const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const ERRORS := {
@@ -51,6 +51,9 @@ var label_id := ""
 var search := ""
 var order := 0  # posição em ORDERS
 var only_mine := false
+## Espaço aberto na aba Poderes, e se a bolsa abriu para o tutorial do primeiro poder.
+var power_slot := "passiva"
+var lesson := false
 var _shelf: Control  # a grade do álbum, refeita a cada letra sem mexer no campo
 
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -100,6 +103,11 @@ func has_fresh(of_tab: String) -> bool:
 func _ready() -> void:
 	remember()
 	_load_slot(0)
+	if Unlocks.of(ModuleRegistry.get_module("character").sheet(_pid)).get("tutorial", "") == Unlocks.WAITING:
+		lesson = true
+		tab = "poderes"
+		power_slot = PowersPage.filled_slot(_pid)
+		GameSession.request("character.powers_seen", {})
 	super()
 
 
@@ -129,6 +137,7 @@ func _load_slot(index: int) -> void:
 func show_tab(id: String) -> void:
 	if id != tab:
 		_mark_seen(tab)
+		lesson = false
 	tab = id
 	message = ""
 	refresh()
@@ -141,14 +150,21 @@ func refresh() -> void:
 	var spare := floori((513.0 - 6.0 * "".join(TABS.values()).length()) / TABS.size())
 	for id: String in TABS:
 		var step: int = 6 * str(TABS[id]).length() + spare
-		var b := _button(TABS[id], Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
+		var b := _button("", Rect2(x, 8, step - 3, 32), show_tab.bind(id), id == tab)
+		var title := _text(TABS[id], Rect2(0, 12, step - 3, 10), b, 8, GOLD if id == tab else Color("f4e7c9"))
+		title.autowrap_mode = TextServer.AUTOWRAP_OFF
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		if id != tab and has_fresh(id):
 			_dot(Vector2(step - 12, 4), b)
+		if lesson and id == "poderes":
+			b.modulate = Color(1.35, 1.25, 0.9)
 		x += step
 	_button("Fechar", Rect2(530, 8, 94, 32), close)
 	match tab:
 		"selos":
 			_draw_seals()
+		"poderes":
+			_page.add_child(PowersPage.create(self, power_slot, lesson))
 		"album":
 			_draw_album()
 		"ingredientes":

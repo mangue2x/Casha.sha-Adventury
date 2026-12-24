@@ -16,6 +16,7 @@ var seq := 0
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	await get_tree().process_frame
 	world = ModuleRegistry.get_module("world")
 	combat = ModuleRegistry.get_module("combat")

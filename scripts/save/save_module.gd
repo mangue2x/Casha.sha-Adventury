@@ -29,6 +29,8 @@ func setup() -> void:
 	EventBus.character_created.connect(_checkpoint_for)
 	EventBus.player_leveled_up.connect(func(pid: String, _level: int) -> void: _checkpoint_for(pid))
 	EventBus.skills_changed.connect(_checkpoint_for)
+	EventBus.unlock_granted.connect(func(pid: String, _lineage: String, _step: String) -> void: _checkpoint_for(pid))
+	EventBus.character_met.connect(func(pid: String, _lineage: String) -> void: _checkpoint_for(pid))
 	EventBus.quest_updated.connect(func(_quest: String, _state: String) -> void: checkpoint())
 	# Adiado: a conclusão precisa estar na ficha antes de gravar.
 	EventBus.expedition_completed.connect(func(pid: String, _id: String) -> void: _checkpoint_for(pid), CONNECT_DEFERRED)

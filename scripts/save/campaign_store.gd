@@ -5,6 +5,8 @@ extends RefCounted
 
 ## Final do nome da cópia de uma ficha com poções, feita antes de trocá-las por selos.
 const SEALS_COPY := ".antes_dos_selos"
+## E da cópia de uma ficha anterior aos desbloqueios, que versões antigas ainda abrem.
+const UNLOCKS_COPY := ".antes_dos_desbloqueios"
 
 
 ## Grava uma campanha nova. Retorna { ok, campaign, player, error }.
@@ -48,21 +50,23 @@ static func open(campaign_id: String, player_id: String, backup := true) -> Dict
 		if not p.ok:
 			return {"ok": false, "error": p.error}
 		player = p.data
+		if backup and int(p.get("migrated_from", Schema.SAVE_SCHEMA_VERSION)) < 4 and _keep_copy(path, UNLOCKS_COPY) != OK:
+			return {"ok": false, "error": "backup_failed"}
 		var before: Dictionary = player.duplicate(true)
 		var problems := Seals.migrate(player)
 		for problem in problems:
 			GameLog.error("save", "Poção sem selo correspondente, mantida como estava: %s" % problem)
-		if backup and player != before and not before.inventory.get("shortcuts", []).is_empty() and _keep_copy(path) != OK:
+		if backup and player != before and not before.inventory.get("shortcuts", []).is_empty() and _keep_copy(path, SEALS_COPY) != OK:
 			return {"ok": false, "error": "backup_failed"}
 	else:
 		player = Schema.new_player_save(campaign_id, player_id)
 	return {"ok": true, "campaign": c.data, "player": player, "error": ""}
 
 
-## Cópia da ficha como era antes dos selos. A primeira nunca é trocada.
-static func _keep_copy(path: String) -> Error:
+## Cópia da ficha como era antes de uma mudança. A primeira nunca é trocada.
+static func _keep_copy(path: String, suffix: String) -> Error:
 	var source := path if FileAccess.file_exists(path) else path + SaveManager.BAK_SUFFIX
-	return OK if FileAccess.file_exists(path + SEALS_COPY) else DirAccess.copy_absolute(source, path + SEALS_COPY)
+	return OK if FileAccess.file_exists(path + suffix) else DirAccess.copy_absolute(source, path + suffix)
 
 
 ## Resumo das campanhas do jogador, da mais recente para a mais antiga.

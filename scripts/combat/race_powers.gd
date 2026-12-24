@@ -93,6 +93,8 @@ func use(pid: String) -> Dictionary:
 	if p.power_rest > 0.0:
 		return Intent.fail("cooldown")
 	var id: String = _character().power(pid)
+	if id == "":
+		return Intent.fail("power_locked")  # o Personalizável ainda não liberou nenhum
 	p.power_scale = _character().stats(pid).power_mult
 	p.gift_scale = _combat.perks.power_scale(pid)
 	p.power_scale *= p.gift_scale
@@ -166,7 +168,7 @@ func finish(pid: String) -> void:
 	var used := def(p.power)
 	p.power = ""
 	p.copied = false
-	p.power_rest = float(def(_character().power(pid)).recharge) * _combat.perks.recharge_mult(pid)
+	p.power_rest = float(def(_character().power(pid)).get("recharge", used.recharge)) * _combat.perks.recharge_mult(pid)
 	p.power_time = 0.0
 	p.zone_px = 0.0
 	if used.mods.has("hp_pct"):

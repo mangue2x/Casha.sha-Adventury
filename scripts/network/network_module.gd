@@ -5,7 +5,7 @@ extends GameModule
 ## abre a sala e o outro entra pelo endereço IP dele.
 ##
 ## Mensagens (dicionários em var_to_bytes, sem objetos):
-##   cliente: hello {game, proto, gen, player_id}, intent {intent}
+##   cliente: hello {game, proto, gen, player_id, characters}, intent {intent}
 ##   host: welcome {host}, refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
 ##         trip {trip} (convite ou viagem de ônibus, sempre antes da área nova),
 ##         proposal {proposal} (expedição e dificuldade a confirmar),
@@ -120,7 +120,8 @@ func join(address: String) -> Error:
 	_silence = 0.0
 	_peer.peer_connected.connect(func(_peer_id: int) -> void:
 		_send(1, {"t": "hello", "game": Schema.GAME_VERSION, "proto": Schema.PROTOCOL_VERSION,
-			"gen": Schema.GENERATOR_VERSION, "player_id": GameSession.local_player_id}))
+			"gen": Schema.GENERATOR_VERSION, "player_id": GameSession.local_player_id,
+			"characters": Roster.list()}))
 	_set_state(State.CONNECTING)
 	return OK
 
@@ -346,6 +347,7 @@ func _greet(from: int, hello: Dictionary) -> void:
 		_greeting[from] = HELLO_TIMEOUT - 1.0  # tempo para a resposta chegar
 		return
 	GameSession.forget_player(pid)
+	_character().set_roster(pid, hello.get("characters"))
 	_players[from] = pid
 	# Sem isto, o ENet descarta de propósito os estados quando o aparelho engasga, e
 	# o amigo pode ficar preso na tela de carregamento.

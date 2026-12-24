@@ -10,6 +10,7 @@ var _failed := false
 
 
 func _ready() -> void:
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	_pid = GameSession.local_player_id
 	_world = ModuleRegistry.get_module("world")
 	var opening: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()

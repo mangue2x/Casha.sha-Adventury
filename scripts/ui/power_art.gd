@@ -20,8 +20,10 @@ static func icon(power: String) -> Texture2D:
 	return null
 
 
-## Ícone de uma passiva: coluna `icon` da folha de 16x16.
+## Ícone de uma passiva: coluna `icon` da folha de 16x16. null sem passiva.
 static func passive_icon(passive: String) -> Texture2D:
+	if not DataRegistry.has_def("passives", passive):
+		return null
 	var art := AtlasTexture.new()
 	art.atlas = PASSIVES
 	art.region = Rect2(16 * int(DataRegistry.get_def("passives", passive).icon), 0, 16, 16)

@@ -146,6 +146,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 ## Ainda não terminou, a missão anterior, se houver, já terminou, e o ofício de
 ## ferreiro chegou ao nível pedido.
 func is_open(player_id: String, quest: Dictionary) -> bool:
+	if not _unlock_open(player_id, quest):
+		return false
 	if quest.has("required_power") and not can_learn(player_id, quest):
 		return false
 	if not quest.has("required_power") and not _old_enough(player_id, quest):
@@ -168,6 +170,16 @@ func open_quests(player_id: String) -> Array:
 	return out
 
 
+## Missão pessoal, com `unlock: {character, step}`: só depois de encontrar o
+## personagem e de receber as recompensas anteriores dele.
+func _unlock_open(pid: String, quest: Dictionary) -> bool:
+	if not quest.has("unlock"):
+		return true
+	var sheet: Dictionary = _character().sheet(pid)
+	return Unlocks.met(sheet, quest.unlock.character) \
+		and Unlocks.count(sheet, quest.unlock.character) >= Unlocks.STEPS.find(quest.unlock.step)
+
+
 ## Missões com `min_level` só abrem nele. Quem já aceitou ou terminou não perde nada.
 func _old_enough(pid: String, quest: Dictionary) -> bool:
 	return has_started(pid, quest.id) or int(_character().sheet(pid).get("progression", {}).get("level", 1)) >= int(quest.get("min_level", 1))
@@ -175,11 +187,20 @@ func _old_enough(pid: String, quest: Dictionary) -> bool:
 
 func can_learn(pid: String, quest: Dictionary) -> bool:
 	return _character().has_character(pid) and _old_enough(pid, quest) \
-		and _character().power(pid) == quest.required_power
+		and _character().power(pid) == quest.required_power and (is_done(pid, quest.id) or _lesson_open(pid, quest))
+
+
+## O Personalizável aprende com o Mestre das Expansões a terceira recompensa do dono
+## do poder: antes dela vêm a passiva e o especial.
+func _lesson_open(pid: String, quest: Dictionary) -> bool:
+	return not _character().by_unlocks(pid) \
+		or Unlocks.count(_character().sheet(pid), Unlocks.owner_of("power", quest.required_power)) == Unlocks.POWER
 
 
 ## Domínio que o jogador já aprendeu e pode abrir com o poder que tem, ou "".
 func domain_of(pid: String) -> String:
+	if _character().by_unlocks(pid):
+		return _character().unlocked_domain(pid)
 	for quest in DataRegistry.list_defs("quests"):
 		if quest.has("domain") and is_done(pid, quest.id) and can_learn(pid, quest):
 			return quest.domain
@@ -483,7 +504,17 @@ func _reward(player_id: String, quest: Dictionary) -> void:
 	_character().sheet(player_id).journal.memories.append(memory)
 	EventBus.memory_recorded.emit(quest.id)
 	_character().grant_xp(player_id, int(quest.rewards.xp))
+	_unlock(player_id, quest)
 	Trophies.award(player_id, Trophies.of_quest(quest.id))
+
+
+## Recompensa da missão pessoal. A ficha recusa a que já foi dada, então nenhuma
+## sai duas vezes.
+func _unlock(player_id: String, quest: Dictionary) -> void:
+	if quest.has("unlock"):
+		_character().grant_unlock(player_id, quest.unlock.character, quest.unlock.step)
+	elif quest.has("domain") and _character().by_unlocks(player_id):
+		_character().grant_unlock(player_id, Unlocks.owner_of("power", quest.required_power), "dominio")
 
 
 ## Conversa de missão do morador, ou "" quando ele não tem nada a tratar.
@@ -775,6 +806,8 @@ func self_test() -> PackedStringArray:
 				errs.append("%s: conversa inexistente %s" % [npc.id, node_id])
 	for quest in DataRegistry.list_defs("quests"):
 		var nodes: Dictionary = DataRegistry.get_def("npcs", quest.giver).get("nodes", {})
+		if quest.has("unlock") and (not DataRegistry.has_def("lineages", quest.unlock.get("character", "")) or quest.unlock.get("step", "") not in Unlocks.STEPS):
+			errs.append("missão %s libera algo que não existe" % quest.id)
 		if quest.has("requires") and not DataRegistry.has_def("quests", quest.requires):
 			errs.append("missão %s depende de uma que não existe" % quest.id)
 		for recipe: String in quest.rewards.get("recipes", []):
