@@ -877,7 +877,7 @@ static func net_glide(from: Vector2, to: Vector2, delta: float) -> Vector2:
 ## Empurrão de um golpe pesado. Só o host chama.
 func shove(player_id: String, motion: Vector2) -> void:
 	if _actors.has(player_id) and not _actors[player_id].frozen:
-		_move(_actors[player_id], motion)
+		_move(_actors[player_id], motion * (1.0 + Armor.bonus(_character().sheet(player_id)).push_pct / 100.0))
 
 
 func _move(a: Dictionary, motion: Vector2) -> void:

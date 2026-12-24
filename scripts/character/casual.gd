@@ -12,6 +12,7 @@ const NAME_MAX := 24
 const TEXT_MAX := 8192  # um perfil tem uns 250 caracteres
 const FIRST := {"Pele": "look_002", "Pernas": "look_119", "Calçados": "look_149", "Camisa": "look_070", "Cabelo": "look_249",
 	"Barba": "look_298", "Óculos": "look_213", "Chapéu": "look_172", "Acessório": "look_226"}
+const NO_HAIR := {"Cabelo": "look_247", "Chapéu": "look_172"}  # as peças "Nenhum", para usar com capacete
 const CACHE_MAX := 64
 const PLAIN := {"á": "a", "à": "a", "â": "a", "ã": "a", "é": "e", "ê": "e", "í": "i", "ó": "o", "ô": "o", "õ": "o", "ú": "u", "ü": "u", "ç": "c"}
 

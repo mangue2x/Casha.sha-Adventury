@@ -50,14 +50,16 @@ var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 static func create(player_id: String, parent: Node2D) -> PlayerView:
 	var view := PlayerView.new()
 	view.pid = player_id
-	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(player_id).identity
-	view._look = _look_of(identity)
-	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
+	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(player_id)
+	var identity: Dictionary = sheet.identity
+	var armor := Armor.look(sheet)
+	view._look = _look_of(sheet)
+	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity, armor))
 	CharacterSpriteBuilder.merge(view.sprite_frames,
-		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity)))
+		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity, armor)))
 	var own := CharacterComposer.own_sheet(identity)
 	if own != null:
-		CharacterSpriteBuilder.add_dodge(view.sprite_frames, CharacterComposer.pick_columns(own, CharacterComposer.OWN_DODGE))
+		CharacterSpriteBuilder.add_dodge(view.sprite_frames, CharacterComposer.dodge_sheet(identity, armor))
 	# Todos levam as formas: a Mão Leve copia o poder dos outros.
 	for d in DataRegistry.list_defs("powers"):
 		if d.has("form"):
@@ -83,7 +85,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 			view.sprite_frames.set_animation_speed("pose", 0.0)
 			for i in 4:
 				view.sprite_frames.add_frame("pose", CharacterSpriteBuilder._cell(CharacterComposer.call_sheet(identity, d.pose.sheet), i, 0, 16))
-	DownedFrames.add(view.sprite_frames, CharacterComposer.base_sheet(identity))
+	DownedFrames.add(view.sprite_frames, CharacterComposer.base_sheet(identity, armor))
 	view.offset = OFFSET
 	parent.add_child(view)
 	for i in COPIES:
@@ -125,13 +127,14 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	return view
 
 
-static func _look_of(identity: Dictionary) -> int:
-	return hash([identity.get("lineage"), identity.get("appearance"), identity.get("stole", false), identity.get("casual")])
+static func _look_of(sheet: Dictionary) -> int:
+	var identity: Dictionary = sheet.get("identity", {})
+	return hash([identity.get("lineage"), identity.get("appearance"), identity.get("stole", false), identity.get("casual"), Armor.look(sheet)])
 
 
 ## O personagem trocou de roupa depois que este desenho foi montado?
 func is_outdated() -> bool:
-	return _look != _look_of(ModuleRegistry.get_module("character").sheet(pid).get("identity", {}))
+	return _look != _look_of(ModuleRegistry.get_module("character").sheet(pid))
 
 
 ## Título conquistado no arcade, acima da cabeça.

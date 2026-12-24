@@ -19,6 +19,7 @@ const ERRORS := {
 	"equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
 	"fists_in_hand": "Ponha na mão a arma que quer trocar.",
 	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Essa arma não está com você.",
+	"armor_full": "Não cabem mais armaduras com você.",
 	"permanent": "Essa arma é sua para sempre.", "max_boost": "Essa arma já está no reforço máximo.", "old_offer": "Esse reforço já foi feito.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
 }
 
@@ -143,7 +144,7 @@ func _draw_piece(piece: Dictionary) -> void:
 	for i in actions.size():
 		var sure: bool = asking and _asked == actions[i].button
 		_button("Confirmar" if sure else actions[i].button, Rect2(300 + i * width, 304, width - i * 2, 40),
-			press.bind(actions[i]), sure).disabled = not piece.ready
+			press.bind(actions[i]), sure).disabled = not actions[i].ready
 
 
 func _draw_footer() -> void:
@@ -188,6 +189,8 @@ func _buy_pieces() -> Array:
 				"text": "%s\n\nVocê tem %d.\n\nPreço: %d moedas%s" % [m.text, _alchemy.count(_pid, m.id), int(m.buy), _short(coins, int(m.buy))],
 				"button": "Comprar por %d" % int(m.buy), "ready": coins >= int(m.buy), "intent": "forge.buy", "payload": {"id": m.id},
 				"done": func(_r: Dictionary) -> String: return "%s na bolsa." % m.name})
+	if place == "ferraria":
+		out.append_array(_armor_pieces(coins))
 	var shelf := DataRegistry.list_defs("weapons")
 	shelf.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return [int(a.min_level), int(a.price)] < [int(b.min_level), int(b.price)])
@@ -201,6 +204,24 @@ func _buy_pieces() -> Array:
 			"button": "Comprar por %d" % int(w.price), "ready": not locked and coins >= int(w.price),
 			"intent": "forge.buy", "payload": {"id": w.id},
 			"done": func(r: Dictionary) -> String: return "%s é sua!%s" % [w.name, stored_text(r)]})
+	return out
+
+
+func _armor_pieces(coins: int) -> Array:
+	var out: Array = []
+	for kit in DataRegistry.list_defs("armors"):
+		if int(kit.price) < 1:
+			continue
+		for slot: String in Armor.SLOTS:
+			var d := Armor.def("%s_%s" % [kit.id, slot])
+			var had := Armor.owned(ModuleRegistry.get_module("character").sheet(_pid)).filter(
+				func(p: Dictionary) -> bool: return p.def_id == d.id).size()
+			out.append({"id": d.id, "icon": Armor.icon(d.id), "title": d.name, "dim": coins < d.price, "ready": coins >= d.price,
+				"text": "%s%s\n\nPreço: %d moedas%s" % [ArmorPanel.bonus_text(Armor.piece_bonus({"def_id": d.id})),
+					"\n\nVocê já tem esta peça (%d)." % had if had > 0 else "", d.price, _short(coins, d.price)],
+				"button": "Comprar por %d" % d.price, "intent": "armor.buy", "payload": {"id": d.id},
+				"done": func(_r: Dictionary) -> String: return "Pronto! Vista na Ficha, em Armaduras.",
+				"second": {"button": "Provar", "ready": true, "open": func() -> void: add_child(ArmorPanel.trying(kit.id))}})
 	return out
 
 

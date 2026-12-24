@@ -36,6 +36,7 @@ func load_sheet(sheet: Dictionary) -> void:
 	_sheets[str(sheet.player_id)] = sheet
 	ClassPaths.clean(sheet.progression)
 	Evolution.sync(sheet.progression)
+	Armor.prepare(sheet)
 
 
 func unload_all() -> void:
@@ -55,16 +56,17 @@ func stats(player_id: String) -> Dictionary:
 		attributes = attributes.duplicate()
 		for a: String in attributes:
 			attributes[a] = int(attributes[a]) + int(gift.attributes)
-	var out := CharacterRules.derived(attributes, lineage(player_id))
+	var armor := Armor.bonus(s)
+	var out := CharacterRules.derived(attributes, lineage(player_id), armor.defense)
 	for step: Array in gift.get("life", []):
 		# A vida é sempre em corações inteiros, arredondada para cima, e nunca menos de um.
 		out.max_hp = maxi(2, out.max_hp + 2 * int(step[1]) if step[0] == "hearts" else 2 * ceili(out.max_hp * step[1] / 2.0))
-	out.max_shield = maxi(0, out.max_shield + 2 * int(gift.get("shield", 0)))
+	out.max_shield = maxi(0, out.max_shield + 2 * int(gift.get("shield", 0)) + 2 * int(armor.shield))
 	out.max_alcoholism += int(gift.get("alcoholism", 0))
 	out.damage_bonus += 2 * int(gift.get("damage", 0))
 	out.crit_pct = minf(float(CharacterRules.balance().crit_max), out.crit_pct + float(gift.get("crit_pct", 0.0)))
 	out.speed += float(gift.get("speed_pct", 0.0)) / 100.0
-	out.speed += trait_of(player_id, "speed_pct") / 100.0
+	out.speed += (trait_of(player_id, "speed_pct") + armor.speed_pct) / 100.0
 	out.dodge_wait *= 1.0 + trait_of(player_id, "dodge_wait_pct") / 100.0
 	out.heal_mult *= 1.0 + trait_of(player_id, "heal_taken_pct") / 100.0
 	out.power_mult += trait_of(player_id, "power_pct") / 100.0

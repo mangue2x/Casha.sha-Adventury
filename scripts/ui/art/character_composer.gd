@@ -157,24 +157,40 @@ static func pick_columns(sheet: Texture2D, columns: Array) -> ImageTexture:
 
 
 ## Folha de 96x64 (parado e andar), para CharacterSpriteBuilder.build().
-static func base_sheet(identity: Dictionary) -> ImageTexture:
-	return _compose(identity, "base", Vector2i(96, 64))
+static func base_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
+	return _compose(identity, "base", Vector2i(96, 64), armor)
 
 
 ## Folha de 160x64 (ações), para CharacterSpriteBuilder.build_actions().
-static func action_sheet(identity: Dictionary) -> ImageTexture:
-	return _compose(identity, "actions", Vector2i(160, 64))
+static func action_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
+	return _compose(identity, "actions", Vector2i(160, 64), armor)
 
 
-static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> ImageTexture:
+## Esquiva da folha própria, com a armadura.
+static func dodge_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
+	var img := pick_columns(own_sheet(identity), OWN_DODGE).get_image()
+	ArmorArt.dress(img, identity.lineage, OWN_DODGE, armor)
+	return ImageTexture.create_from_image(img)
+
+
+static func _compose(identity: Dictionary, sheet: String, size: Vector2i, armor := {}) -> ImageTexture:
 	var own := own_sheet(identity)
 	if own != null:
-		var picked := pick_columns(own, OWN_COLUMNS[sheet])
-		return _with_stole(picked.get_image()) if identity.get("stole", false) else picked
+		var picked := pick_columns(own, OWN_COLUMNS[sheet]).get_image()
+		ArmorArt.dress(picked, identity.lineage, OWN_COLUMNS[sheet], armor)
+		return _with_stole(picked) if identity.get("stole", false) else ImageTexture.create_from_image(picked)
 	var casual := Casual.worn(identity)
 	if not casual.is_empty():
-		var dressed := Casual.sheet(casual, sheet == "actions")
-		return _with_stole(dressed.get_image()) if identity.get("stole", false) else dressed
+		# A roupa casual usa o mesmo corpo de 16x16 das camadas; o capacete cobre cabelo e chapéu.
+		var bald: Dictionary = casual.merged(Casual.NO_HAIR, true) if armor.has("capacete") else casual
+		var dressed := Casual.sheet(bald, sheet == "actions")
+		if armor.is_empty() and not identity.get("stole", false):
+			return dressed
+		var clad: Image = dressed.get_image().duplicate()
+		for slot: String in ArmorArt.ORDER:
+			if armor.has(slot):
+				clad.blend_rect(ArmorArt.layer(armor[slot], slot, sheet), Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
+		return _with_stole(clad) if identity.get("stole", false) else ImageTexture.create_from_image(clad)
 	_load_manifest()
 	var look: Dictionary = identity.appearance
 	var options: Dictionary = _manifest.options
@@ -183,21 +199,30 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i) -> Ima
 	var outfit: Dictionary = options.roupa[look.outfit]
 	var hat: Dictionary = options.chapeu.get(look.get("hat", ""), {})
 	var extra: Dictionary = options.acessorio.get(look.get("accessory", ""), {})
-	var covered: bool = look.get("hat", "") in ["capuz", "elmo"]  # escondem cabelo e orelhas
+	if armor.has("capacete"):
+		hat = {}
+	var covered: bool = armor.has("capacete") or look.get("hat", "") in ["capuz", "elmo"]  # escondem cabelo e orelhas
 	var dye := _swap("cloth", BASE_CLOTH, look.cloth).merged(_swap("gear", BASE_GEAR, look.get("gear", BASE_GEAR)))
 	var layers := [
 		[extra.get("acessorio_tras", {}), dye],
 		[body.corpo, {}],
 		[outfit.roupa, dye],
+		"sapatos", "calca", "peitoral",
 		[body.rosto, _eye_swap(look.get("eye", ""), identity.race)],
 		[{} if covered else hair.cabelo, _swap("hair", BASE_HAIR, look.hair_color)],
 		[{} if covered else body.raca, {}],
 		[hat.get("chapeu", {}), dye],
+		"capacete",
 		[extra.get("acessorio_frente", {}), dye],
 		[body.gesto, {}],
+		"luvas",
 	]
 	var out := Image.create(size.x, size.y, false, Image.FORMAT_RGBA8)
-	for layer: Array in layers:
+	for layer: Variant in layers:
+		if layer is String:
+			if armor.has(layer):
+				out.blend_rect(ArmorArt.layer(armor[layer], layer, sheet), Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
+			continue
 		if not (layer[0] as Dictionary).has(sheet):
 			continue
 		var img := (load("res://" + str(layer[0][sheet])) as Texture2D).get_image()

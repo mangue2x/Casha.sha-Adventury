@@ -57,11 +57,12 @@ static func create(trip: Dictionary, player_id: String) -> TravelView:
 	v._from = _scenery(trip.old_region, trip.from)
 	v._to = _scenery(trip.region, trip.to)
 	for pid: String in trip.riders:
-		var identity: Dictionary = ModuleRegistry.get_module("character").sheet(pid).get("identity", {})
+		var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(pid)
+		var identity: Dictionary = sheet.get("identity", {})
 		if identity.is_empty():
 			continue
 		var body := AnimatedSprite2D.new()
-		body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
+		body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity, Armor.look(sheet)))
 		var pet: Sprite2D = null
 		var species: String = ModuleRegistry.get_module("companions").active(pid)
 		if species != "":

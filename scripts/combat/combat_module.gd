@@ -664,6 +664,14 @@ func grow(pid: String) -> void:
 	p.max_alcoholism = int(stats.max_alcoholism)
 
 
+## A armadura mudou: o escudo novo não chega cheio, e o que passar do limite se perde.
+func refit(pid: String) -> void:
+	if _players.has(pid):
+		var p: Dictionary = _players[pid]
+		p.max_shield = int(_stats(pid).max_shield)
+		p.shield = minf(p.max_shield, p.shield)
+
+
 ## A maior Sorte do grupo vale nos sorteios que são de todos.
 func party_luck() -> float:
 	var best := 0.0
@@ -741,7 +749,8 @@ func _tick_player(pid: String, dt: float) -> void:
 	var p: Dictionary = _players[pid]
 	p.cooldown = maxf(0.0, p.cooldown - dt)
 	p.grace = maxf(0.0, p.grace - dt)
-	p.snare = maxf(0.0, p.snare - dt)
+	if p.snare > 0.0:
+		p.snare = maxf(0.0, p.snare - dt / (1.0 + Armor.bonus(_character().sheet(pid)).debuff_pct / 100.0))
 	p.attack_left = maxf(0.0, p.attack_left - dt)
 	p.calm += dt
 	p.since_attack += dt
@@ -925,7 +934,7 @@ func _weapon_element(pid: String, w: Dictionary) -> String:
 func raw_damage(pid: String, w: Dictionary, extra := 0.0) -> float:
 	var raw: float = float(w.damage) + _stats(pid).damage_bonus * float(w.strength) + extra
 	raw *= 1.0 + _alchemy().effects(pid).size() * float(w.get("elixir_pct", 0)) / 100.0
-	var bonus := mastery_pct(pid, w.category) + classes.damage_pct(pid, w) + paths.mod(pid, "damage_pct", w)
+	var bonus: float = mastery_pct(pid, w.category) + classes.damage_pct(pid, w) + paths.mod(pid, "damage_pct", w) + Armor.bonus(_character().sheet(pid)).hand_pct
 	if _character().sheet(pid).identity.weapon_specialty in w.specialties:
 		bonus += float(_rules().specialty_pct)
 	return raw * damage_mult(pid, w.stat == "magico") * (100 + bonus) / 100.0 \
