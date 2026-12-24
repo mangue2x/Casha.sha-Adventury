@@ -231,9 +231,7 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 	var price := amount * price_of(_alchemy().item_def(item))
 	if not _character().spend_coins(pid, price):
 		return Intent.fail("not_enough_coins")
-	_alchemy().add_item(pid, item, amount * pack(item))
-	if _alchemy().item_kind(item) == "seals":
-		_alchemy().register(pid, item)
+	_alchemy().receive(pid, item, amount * pack(item))
 	return Intent.ok({"item": item, "amount": amount, "coins": price})
 
 

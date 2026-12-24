@@ -45,3 +45,5 @@ func _hit(cell: Vector2i) -> void:
 		return
 	dungeon.hit_crate(cell)
 	_combat.events.append({"type": "spark", "pos": VillageMap.center_of(cell), "amount": 0, "crit": false, "element": ""})
+	if not dungeon.crates.has(cell):
+		ModuleRegistry.get_module("alchemy").finds.from_crate(cell)

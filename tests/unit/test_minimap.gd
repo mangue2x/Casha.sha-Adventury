@@ -561,7 +561,7 @@ func test_map_opens_with_key_and_touch_and_closes() -> void:
 	scene._unhandled_input(key)
 	check(scene.map_panel != null, "M não abriu")
 	check(not scene.minimap.visible, "minimapa por cima do mapa")
-	check("Seu Toin" in scene.map_panel.mission.text, scene.map_panel.mission.text)
+	check("Primeira Latinha" in scene.map_panel.mission.text, scene.map_panel.mission.text)
 	scene.open_inventory()
 	check(scene.inventory == null, "bolsa por cima do mapa")
 	scene._unhandled_input(key)

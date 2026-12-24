@@ -208,6 +208,9 @@ func _draw_seals() -> void:
 	for i in potions.size():
 		var p: Dictionary = potions[i]
 		var b := _button("", Rect2(16, 48 + i * 60, 160, 54), select_slot.bind(i), i == slot)
+		if Seals.is_empty(p):
+			_text("Vazio", Rect2(42, 20, 116, 14), b, 8)
+			continue
 		var seal := Seals.def(Seals.of(p))
 		_icon(Seals.icon(Seals.of(p)), Rect2(6, 11, 32, 32), b)
 		_text(seal.get("name", p.name), Rect2(42, 4, 116, 22), b, 8)
@@ -220,6 +223,8 @@ func _draw_seals() -> void:
 	field.position = Vector2(186, 48)
 	field.size = Vector2(216, 32)
 	field.tooltip_text = "Apelido do selo"
+	field.editable = not Seals.is_empty(potion)
+	field.placeholder_text = "Sem bebida"
 	field.add_theme_font_override("font", FONT)
 	field.add_theme_font_size_override("font_size", 16)
 	field.text_submitted.connect(func(text: String) -> void: edit({"name": text}))
@@ -301,6 +306,8 @@ static func effect_text(recipe: Dictionary) -> String:
 		parts.append("Arma com " + str(DataRegistry.get_def("elements", info.element).name))
 	if info.heal_pct > 0.0:
 		parts.append("Cura %d%%" % roundi(info.heal_pct))
+	if info.guard_pct > 0.0:
+		parts.append("Repõe %d%% do escudo" % roundi(info.guard_pct))
 	var title := "Essência pura"
 	if info.combo != "":
 		var combo := DataRegistry.get_def("combos", info.combo)

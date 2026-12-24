@@ -167,18 +167,19 @@ func test_chest_and_fountain_work_once() -> void:
 	_mod("alchemy").potions(pid)  # os dois de cada ingrediente do começo
 	var amount := int(DataRegistry.get_def("balance", "bencaos").chest_amount[r.changes.rarity])
 	var loot := _floor()
-	check_eq(loot.size(), 4, "três itens e uma arma")
+	check_eq(loot.size(), 5, "três ingredientes, uma bebida e uma arma")
 	var guns := loot.filter(func(cell: Vector2i) -> bool: return _mod("world").map.features[cell].kind == "arma")
 	check_eq(guns.size(), 1, "uma arma por baú")
 	check_eq(_found(pid), 0, "a arma foi sozinha para a bolsa")
 	for cell: Vector2i in loot:
 		var f: Dictionary = _mod("world").map.features[cell]
+		var drink: bool = f.kind == "item" and DataRegistry.has_def("seals", f.item)
 		if f.kind == "item":
-			check_eq(_mod("alchemy").count(pid, f.item), 2, "foi sozinho para a bolsa")
+			check_eq(_mod("alchemy").count(pid, f.item), 0 if drink else 2, "foi sozinho para a bolsa")
 		_put(pid, cell)
 		check(_send(pid, "combat.use").ok, "não pegou " + str(f))
 		if f.kind == "item":
-			check_eq(_mod("alchemy").count(pid, f.item), 2 + amount, f.item)
+			check_eq(_mod("alchemy").count(pid, f.item), 1 if drink else 2 + amount, f.item)
 	check_eq(_found(pid), 1, "não pegou a arma")
 	check_eq(_send(pid, "combat.use").get("error"), "too_far", "pegou ou abriu duas vezes")
 	_mod("world").map.features[VillageMap.cell_of(_mod("world").actor(pid).position)] = {"kind": "fonte", "used": false}
@@ -191,7 +192,7 @@ func test_chest_and_fountain_work_once() -> void:
 ## Células com itens soltos no chão.
 func _floor() -> Array:
 	return _mod("world").map.features.keys().filter(func(cell: Vector2i) -> bool:
-		return _mod("world").map.features[cell].has("taken"))
+		return _mod("world").map.features[cell].has("taken") and _mod("world").map.features[cell].kind != DrinkFinds.KIND)
 
 
 func _found(pid: String) -> int:
@@ -220,7 +221,7 @@ func test_floor_loot_vanishes_but_the_bag_stays() -> void:
 		_send(pid, "combat.use")
 		_put(pid, _floor()[0])
 		check(_send(pid, "combat.use").ok, "não pegou a arma")
-		check_eq(_floor().size(), 4)
+		check_eq(_floor().size(), 5)
 		_mod("world").travel_to(exit)
 		_run(0.05)
 		check_eq(_floor().size(), 0, "ficou no chão ao ir para " + exit)
@@ -312,7 +313,7 @@ func test_boss_attacks_and_gets_angry() -> void:
 func test_quest_from_start_to_companion() -> void:
 	var pid := _enter()
 	var quests := _mod("quests")
-	check("Seu Toin" in quests.objective(pid), "sem objetivo inicial")
+	check("Zé Latinha" in quests.objective(pid), "sem objetivo inicial")
 	check_eq(_send(pid, "companions.bond").get("error"), "quest_required")
 	_talk(pid, [0, 2, 0, 0])  # comida, precisa de ajuda, aceitar, já volto
 	check_eq(quests.current_step(pid, "ultimo_cuscuz").get("id"), "raizes")
@@ -351,7 +352,7 @@ func test_quest_from_start_to_companion() -> void:
 	check(quests.is_done(pid, "ultimo_cuscuz"), "missão não terminou")
 	check_eq(_mod("alchemy").count(pid, "flor_dourada"), before + 4)
 	check_eq(_sheet(pid).journal.memories.size(), 1)
-	check("Seu Toin" in quests.objective(pid), "a missão terminada continua como objetivo")
+	check("Zé Latinha" in quests.objective(pid), "a missão terminada continua como objetivo")
 	_talk(pid, [0])
 	check_eq(_mod("alchemy").count(pid, "flor_dourada"), before + 4, "recompensa repetida")
 	# Passa pelo save sem perder nada.

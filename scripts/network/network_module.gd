@@ -411,7 +411,7 @@ func _sync_sheets(peer_id: int) -> void:
 	var known: Dictionary = _sent[peer_id].sheets
 	for pid: String in [host_id] + _players.values():
 		if _character().has_character(pid):
-			_alchemy().potions(pid)  # garante o kit inicial e as armas antes de copiar
+			_alchemy().potions(pid)  # garante os atalhos e as armas antes de copiar
 			_combat().loadout(pid)
 		var sheet: Dictionary = _character().sheet(pid)
 		if not sheet.is_empty() and sheet != known.get(pid, {}):

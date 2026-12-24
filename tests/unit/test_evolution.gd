@@ -225,7 +225,7 @@ func test_defense() -> void:
 	check(absf(filled[1] / filled[0] - 1.5) < 0.01, "Escudo Ligeiro: %s" % [filled])
 	_set_level(pid, "gole_coragem", 5)
 	p.shield = 0.0
-	combat.potion_impact(pid, {"heal_pct": 0.0, "element": "fogo", "color": 0})
+	combat.potion_impact(pid, {"heal_pct": 0.0, "guard_pct": 0.0, "element": "fogo", "color": 0})
 	check(is_equal_approx(p.shield, 2.0), "Gole de Coragem: %s" % p.shield)
 	combat._impacts.clear()
 	p.max_shield = 1.0
