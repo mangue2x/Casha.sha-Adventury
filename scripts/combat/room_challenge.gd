@@ -17,10 +17,10 @@ const WAVE_S := 6.0
 const WAVE_ALIVE := 4
 const COUNTDOWN := [30, 20, 10, 5, 3, 2, 1]
 const MODIFIERS := {
-	"nevoa": {"text": "A névoa engoliu a sala!", "kind": "nuvem", "every": 5.0, "radius": 26.0, "stay": 4.0, "damage": 1.5},
+	"nevoa": {"text": "A névoa engoliu a sala!", "kind": "nuvem", "every": 5.0, "radius": 26.0, "stay": 4.0, "damage": 1.5, "ailment": "asfixia"},
 	"lodo": {"text": "O chão virou lodo!", "kind": "poca", "every": 4.0, "radius": 28.0, "stay": 6.0, "damage": 0.0},
 	"tremor": {"text": "O teto está caindo!", "kind": "impacto", "every": 1.6, "radius": 18.0, "stay": 0.25, "damage": 3.0},
-	"fios": {"text": "Tem fio solto no chão!", "kind": "fio", "every": 2.4, "radius": 20.0, "stay": 0.5, "damage": 1.0},
+	"fios": {"text": "Tem fio solto no chão!", "kind": "fio", "every": 2.4, "radius": 20.0, "stay": 0.5, "damage": 1.0, "ailment": "queimadura"},
 	"runas": {"text": "As runas acordaram!", "kind": "glitch", "every": 2.4, "radius": 20.0, "stay": 0.35, "damage": 2.0},
 }
 ## Os que o Destilado sorteia em qualquer masmorra. Os outros são de uma só.
@@ -109,7 +109,7 @@ func tick(dt: float) -> void:
 		if now.mod_left <= 0.0:
 			now.mod_left = float(m.every)
 			for spot: Vector2 in _spots(1):
-				_drop(m.kind, spot, m.radius, RUNE_WARN, m.stay, m.damage)
+				_drop(m.kind, spot, m.radius, RUNE_WARN, m.stay, m.damage).ailment = m.get("ailment", "")
 	if now.survive > 0.0:
 		_survive(dt)
 

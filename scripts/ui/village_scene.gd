@@ -51,6 +51,7 @@ const EXPEDITION_ERRORS := {"host_only": "Quem escolhe a expedição é o anfitr
 	"too_far": "Chegue mais perto das ruínas.", "down": "Levante seu aliado antes de entrar."}
 const DRIVER_CALL := 7.0  # segundos entre um chamado e outro de Seu Silvestre
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
+const LIFE_RED := Color("e2405a")
 const WEAPON_RARITY_NAMES := {"comum": "Comum", "incomum": "Incomum", "rara": "Rara"}
 const VILLAGE_ART := "res://assets/vila/%s.png"
 const LAKE := preload("res://assets/vila/pesca/lago.png")
@@ -169,6 +170,7 @@ var _key_tags: Array[Label] = []  # tecla de cada botão, no computador
 var _info: Label
 var _hearts: HeartsBar
 var _shields: HeartsBar
+var _ails: Label  # queimadura, veneno e asfixia, e como sair
 var _alcoholism_bar: TextureProgressBar
 var _alcoholism: Label
 var _xp_bar := XpBar.new()
@@ -2281,14 +2283,37 @@ func _feature_weapon(feature: Dictionary) -> Dictionary:
 	return ModuleRegistry.get_module("forge").stats(feature.instance) if feature.has("instance") else DataRegistry.get_def("weapons", feature.weapon)
 
 
+## Quanto a arma da mão gasta por ataque, ao lado da barra. Vermelho: já não dá para atacar.
+func _drain(p: Dictionary) -> String:
+	var cost := float(_combat.weapon(_pid).cost)
+	_alcoholism.add_theme_color_override("font_color", Color("ff6b6b") if cost > p.get("alcoholism", 0.0) else Color.WHITE)
+	return "  gasta %s" % ForgePanel.drain_text(cost) if cost > 0.0 else ""
+
+
+func _draw_ails(p: Dictionary) -> void:
+	var ids := Ailments.active(p)
+	_ails.visible = not ids.is_empty()
+	_hearts.paint(Color(DataRegistry.get_def("ailments", "veneno").color) if "veneno" in ids else LIFE_RED)
+	if ids.is_empty():
+		return
+	var lines := ids.map(func(id: String) -> String:
+		var def := DataRegistry.get_def("ailments", id)
+		return "%s: %s" % [def.name, def.tip] if ids.size() < 3 else str(def.name))  # três não cabem com a dica
+	_ails.text = ("\n" if ids.size() < 3 else ", ").join(lines)
+	_ails.add_theme_color_override("font_color", Color(DataRegistry.get_def("ailments", ids[-1]).color).lightened(0.25))
+	_ails.size = Vector2.ZERO
+	_ails.position = Vector2(_hearts.position.x + maxf(_hearts.width(), _shields.width()) + 6.0, _hearts.position.y)
+
+
 ## Texto de uma arma no chão, com o dano dela e o da arma na mão. Quem já anda com
 ## duas lê qual delas vai ficar no lugar.
 func _weapon_offer(w: Dictionary) -> String:
 	var now: Dictionary = _combat.weapon(_pid)
 	var forge := ModuleRegistry.get_module("forge")
 	var out: Dictionary = {} if forge.has_room(_pid) else forge.outgoing(_pid)
-	return "Pegar %s\n%s%s   Dano %s (na mão: %s)" % [w.name, "" if out.is_empty() else "e largar %s\n" % forge.stats(out).name, WEAPON_RARITY_NAMES[w.rarity],
-		ForgePanel.damage_text(float(w.damage) * int(w.pellets)), ForgePanel.damage_text(float(now.damage) * int(now.pellets))]
+	return "Pegar %s\n%s%s   Dano %s (na mão: %s)\nGasta %s de Alcoolismo (na mão: %s)" % [w.name, "" if out.is_empty() else "e largar %s\n" % forge.stats(out).name, WEAPON_RARITY_NAMES[w.rarity],
+		ForgePanel.damage_text(float(w.damage) * int(w.pellets)), ForgePanel.damage_text(float(now.damage) * int(now.pellets)),
+		ForgePanel.drain_text(w.cost), ForgePanel.drain_text(now.cost)]
 
 
 func _draw_player() -> void:
@@ -2917,12 +2942,18 @@ func _build_hud() -> void:
 	var corner := Vector2(margin.x + 8, margin.y + 8)
 	_info = _label("", _hud)
 	_info.position = corner
-	_hearts = HeartsBar.new().setup(HeartsBar.HEART, Color("e2405a"))
+	_hearts = HeartsBar.new().setup(HeartsBar.HEART, LIFE_RED)
 	_hearts.position = corner + Vector2(4, 42)
 	_hud.add_child(_hearts)
 	_shields = HeartsBar.new().setup(HeartsBar.SHIELD, Color("6fb7ee"))
 	_shields.position = corner + Vector2(4, 56)
 	_hud.add_child(_shields)
+	_ails = _label("", _hud)
+	_ails.add_theme_font_size_override("font_size", 8)
+	var smoke := StyleBoxFlat.new()  # legível em cima de qualquer chão
+	smoke.bg_color = Color("191326c0")
+	smoke.set_expand_margin_all(2)
+	_ails.add_theme_stylebox_override("normal", smoke)
 	_alcoholism_bar = _bar("energia", corner + Vector2(0, 70))
 	_alcoholism = _label("", _hud)
 	_alcoholism.position = corner + Vector2(100, 70)
@@ -3167,7 +3198,8 @@ func _draw_hud() -> void:
 	_hearts.show_points(p.get("hp", 0.0), int(p.get("max_hp", 0)))
 	_shields.show_points(p.get("shield", 0.0), int(p.get("max_shield", 0)))
 	_alcoholism_bar.value = p.get("alcoholism", 0.0) / float(p.get("max_alcoholism", 1))
-	_alcoholism.text = "Alcoolismo %d/%d" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0))]
+	_alcoholism.text = "Alcoolismo %d/%d%s" % [int(p.get("alcoholism", 0.0)), int(p.get("max_alcoholism", 0)), _drain(p)]
+	_draw_ails(p)
 	_xp_bar.refresh(int(sheet.progression.xp), CharacterRules.xp_goal(level), level, get_process_delta_time())
 	_swap_icon.texture = WeaponArt.texture("mao", _combat.weapon(_pid))
 	var slots: Array = _combat.loadout(_pid).weapons

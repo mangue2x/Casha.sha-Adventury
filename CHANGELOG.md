@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.275.0 — Queimadura, veneno, asfixia e o gasto de cada arma
+
+- Os golpes das criaturas podem deixar um efeito, conforme quem bate: fogo e eletricidade queimam, gosma e picada envenenam, fumaça e cabelo tiram o ar. Golpe pesado de chefe deixa sempre.
+- Cada efeito tem um jeito de sair: esquivar apaga o fogo, beber um elixir cura o veneno e se afastar devolve o ar. A dica aparece ao lado dos corações, que ficam verdes com veneno.
+- O veneno e a falta de ar passam pelo escudo. Nenhum efeito derruba sozinho: sempre sobra meio coração.
+- A chance é de 25% na Cerveja, 35% no Chicletinho e 45% no Destilado, em `data/ailments.json`.
+- A tela mostra quanto a arma da mão gasta de Alcoolismo por ataque, em vermelho quando já não dá para atacar. A arma no chão ou do baú mostra o gasto dela e o da arma na mão. A caixinha de troca e a loja também mostram.
+- `PROTOCOL_VERSION` 115: os efeitos de cada jogador vão no estado do combate, em um número só. O formato do save não muda.
+- Testes: `test_ailments.gd`. Fotos: `tests/captura_efeitos.tscn`.
+- Limitações: os números vêm de simulação. A briga da abertura e a sala de treino não deixam efeitos.
+
 ## v0.274.0 — Inimigos que machucam e chefes que dão medo
 
 - Todo golpe de criatura tira pelo menos um coração, até na Cerveja. Antes o comum era meio coração. Quem bate forte tira de um e meio a dois.
@@ -17,6 +28,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_perigo.gd`. `tests/medir_perigo.tscn` joga a mesma luta com um herói que só avança e outro que desvia, sozinho ou com `--grupo=5`.
 - Medida com punhos, nível 5, sem elixir e sem perk, contra o Renato: quem só avança perdeu todas as lutas, com 1, 3 e 5 jogadores. Quem desvia venceu todas na Cerveja; no Destilado, 1 de 4 sozinho e 3 de 4 em grupo.
 - Limitações: os números vêm de simulação e ainda pedem jogo de verdade, principalmente em grupo.
+
 ## v0.273.0 — Expansões de Domínio livres para o teste
 
 - O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.

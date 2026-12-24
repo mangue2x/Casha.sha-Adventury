@@ -143,7 +143,7 @@ func _touch(e: Dictionary, point: Vector2, radius: float, m: Dictionary) -> void
 		if not _world().map.has_sight(e.pos, _world().actor(pid).position):
 			continue
 		e.struck[pid] = true
-		_hurt(pid, e.level, _module._enemy_damage(e) * float(m.get("mult", 1.0)), e.def.element if m.get("magic", false) else "")
+		_hurt(pid, e.level, _module._enemy_damage(e) * float(m.get("mult", 1.0)), e.def.element if m.get("magic", false) else "", Ailments.blow(e))
 		if m.has("shove") and not _world().is_dodging(pid):
 			_world().shove(pid, e.dir * float(m.shove))
 
@@ -166,7 +166,7 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 			for i in amount:
 				var angle := 0.0 if amount == 1 else deg_to_rad(float(m.fan)) * (float(i) / (amount - 1) - 0.5)
 				_module.shots.append({"pos": e.pos, "vel": e.dir.rotated(angle) * float(m.speed), "left": float(m.reach),
-					"hold": _module.shot_hold(e.pos), "flown": 0.0, "owner": "", "weapon": {}, "damage": damage, "element": e.def.element, "level": e.level})
+					"hold": _module.shot_hold(e.pos), "flown": 0.0, "owner": "", "weapon": {}, "damage": damage, "element": e.def.element, "level": e.level, "ailment": Ailments.of(e)})
 		"onda":
 			hazards.append(_hazard("onda", e.pos + e.dir * float(m.get("offset", 0)), float(m.radius), 0.0,
 				float(m.radius) / WAVE_SPEED, damage, e))
@@ -193,7 +193,7 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 
 func _hazard(kind: String, pos: Vector2, radius: float, delay: float, left: float, damage: float, e: Dictionary) -> Dictionary:
 	return {"kind": kind, "pos": pos, "radius": radius, "delay": delay, "warn": maxf(0.01, delay), "left": left, "span": left,
-		"damage": damage, "element": e.def.element, "level": e.level, "struck": {}, "by": {}}
+		"damage": damage, "element": e.def.element, "level": e.level, "struck": {}, "by": {}, "ailment": Ailments.of(e)}
 
 
 ## Ponto livre e à vista a até `jump` de distância, o mais longe do alvo.
@@ -240,7 +240,7 @@ func tick(dt: float) -> void:
 						h.struck[pid] = true
 						if h.kind in ["raiz", "fio"] and not _world().is_dodging(pid):
 							_module.player(pid).snare = SNARE_TIME
-						_hurt(pid, h.level, h.damage, h.element, h.by)
+						_hurt(pid, h.level, h.damage, h.element, h.by.merged({"ailment": h.ailment}))
 			alive.append(h)
 			continue
 		h.left -= dt
@@ -281,7 +281,7 @@ func _linger(h: Dictionary, dt: float) -> void:
 			_module.player(pid).snare = maxf(_module.player(pid).snare, 0.15)
 		elif not h.struck.has(pid):
 			h.struck[pid] = LINGER_EVERY
-			_hurt(pid, h.level, h.damage, h.element, h.by)
+			_hurt(pid, h.level, h.damage, h.element, h.by.merged({"ailment": h.ailment}))
 
 
 ## A onda só pega quem está na crista dela; esquivar na hora certa atravessa.
@@ -293,7 +293,7 @@ func _spread(h: Dictionary) -> void:
 		var gap: float = h.pos.distance_to(_world().actor(pid).position)
 		if absf(gap - crest) <= WAVE_WIDTH and _world().map.has_sight(h.pos, _world().actor(pid).position):
 			h.struck[pid] = true
-			_hurt(pid, h.level, h.damage, h.element, h.by)
+			_hurt(pid, h.level, h.damage, h.element, h.by.merged({"ailment": h.ailment}))
 
 
 static func wave_radius(h: Dictionary) -> float:

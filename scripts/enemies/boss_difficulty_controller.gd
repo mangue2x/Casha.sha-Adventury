@@ -258,7 +258,7 @@ func advance(e: Dictionary, dt: float) -> void:
 	for pid: String in _module._players:
 		if not e.struck.has(pid) and _module.brain.combat._can_hit(pid) and _module.touches(pid, e.pos, _module._radius(e)):
 			e.struck[pid] = true
-			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "", s)
+			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "", Ailments.blow(e, s))
 
 
 ## Em grupo, os golpes de área passam de um jogador para outro, começando pelo alvo.
