@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.269.0" | Cada entrega |
+| `GAME_VERSION` | "0.270.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 109 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 110 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -48,6 +48,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 |---|---|---|
 | attributes.json | 03 | 7 atributos (§4) |
 | lineages.json | 03 | 7 personagens (docs/design/HABILIDADES.md) |
+| prologue.json | 07 | Abertura de Nova aventura: lugares, conversas e a roda (docs/design/ABERTURA.md) |
 | passives.json | 03 | Passivas dos personagens |
 | upgrades.json | 03 | Aprimoramentos permanentes (Evoluir Habilidades) |
 | weathers.json, climates.json | 04 | Climas, chance de cada um por região, e as regras do relógio (docs/design/RELOGIO_E_CLIMA.md) |

@@ -91,6 +91,7 @@ const REQUIRED_FIELDS := {
 	"notes": ["name", "text", "room"],
 	"orders": ["name", "text", "wants", "coins"],
 	"spots": ["kind", "label", "region", "base"],
+	"prologue": ["kind"],
 	"loading": ["name", "art", "particle", "drift"],
 	"tips": ["text"],
 	"music_tracks": ["name", "text", "file", "gain_db", "bpm", "base"],

@@ -21,7 +21,7 @@
     {"id": "ficha_perdida", "kind": "segredo", "label": "Olhar o brilho", "region": "", "base": [248, 72], "cell": [15, 4], "coins": 15, "text": "Uma ficha de fliperama antiga, atrás do arcade."},
     {"id": "dente_de_ouro", "kind": "segredo", "label": "Olhar o brilho", "region": "", "base": [536, 104], "cell": [33, 6], "coins": 15, "text": "Um dente de ouro. Não é seu, mas agora é."},
     {"id": "carta_molhada", "kind": "segredo", "label": "Olhar o brilho", "region": "", "base": [904, 328], "cell": [56, 20], "coins": 15, "text": "Uma carta: \"me espere no lago\". Está datada de ontem, há cem anos."},
-    {"id": "botao_madreperola", "kind": "segredo", "label": "Olhar o brilho", "region": "", "base": [552, 584], "cell": [34, 36], "coins": 15, "text": "Um botão de madrepérola, igual aos da gaveta da Dona Zefinha."},
+    {"id": "botao_madreperola", "kind": "segredo", "label": "Olhar o brilho", "region": "", "base": [552, 584], "cell": [34, 36], "coins": 15, "text": "Um botão de madrepérola, igual aos da gaveta da Tia Branca."},
     {"id": "chave_torta", "kind": "segredo", "label": "Olhar o brilho", "region": "", "base": [248, 584], "cell": [15, 36], "coins": 15, "text": "Uma chave torta. Não abre nada, mas brilha."},
     {"id": "gaveta_zefinha", "kind": "segredo", "label": "Abrir a gaveta", "region": "", "base": [0, 0], "room": "casa_zefinha", "coins": 20, "text": "Moedas embrulhadas num pano de prato."},
     {"id": "banco_igarasselva", "kind": "banco", "label": "Sentar no banco", "region": "igarasselva", "base": [665, 755], "seat": 9},

@@ -76,7 +76,7 @@ menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e o c
 | especial | 16 | baús e receita: metade pelo nível de ferreiro 10, metade por pergaminho de expedição |
 | regional | 18 | baús e receita com material da região; as de regiões fechadas esperam ela abrir |
 
-- Pexera de Seu Toin: missão "Pé na estrada". Colher de Dona Zefinha: missão da horta. Quem já terminou recebe a receita.
+- Pexera de Seu Toin: missão "Pé na estrada". Colher da Tia Branca: missão da horta. Quem já terminou recebe a receita.
 - Lâmina da Guilda e Martelo do Mestre Ferreiro são de Woodlist Old Town, que ainda não existe no jogo ❓. Por enquanto, vêm por pergaminho.
 - Disparadores: os 12 com arte no kit, com o nome e o custo da última lista ❓.
 - As categorias `escudos` e `totens` são novas. O Guardião domina a primeira e o Invocador, a segunda.

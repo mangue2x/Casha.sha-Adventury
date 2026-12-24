@@ -29,7 +29,7 @@ func _init() -> void:
 
 
 func refresh(training: Training, pid: String, busy: bool) -> void:
-	visible = training.on() and not busy and training.target != ""
+	visible = training.on() and not busy and training.target != "" and not training.story
 	if not visible:
 		return
 	_title.text = DataRegistry.get_def("enemies", training.target).get("name", "Sessão de teste")

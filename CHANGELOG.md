@@ -2,6 +2,21 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.270.0 — A abertura da aventura
+
+- Nova aventura mostra os personagens na ordem do roteiro. Só o Personalizável começa livre; os outros têm cadeado e a ficha do que fazem.
+- A história começa no quarto: guarda-roupa, patinho, três quadros e o grupo Os daocu no celular. As três respostas levam ao mesmo encontro.
+- O Uber chega na porta, e o close mostra a roupa escolhida, com a rua passando e as falas embaixo.
+- Na frente do Bora Bora, Júlio leva um golpe e cai no meio da roda. Dá para ajudar, com o tutorial de combate e o botão de pular, ou pegar Júlio e correr para dentro.
+- No bar: conversas com a galera, a Slovan, a sinuca com Nicolas e os apagões. O amigo de cada apagão nunca é o anterior.
+- Três batidas no escuro e o despertar na casa da Tia Branca. A classe se escolhe ao sair da casa.
+- Pular abertura, no menu, leva direto à casa da Tia Branca. Fechar o jogo no meio continua do mesmo passo.
+- Dona Zefinha agora se chama Tia Branca em todo o jogo. Os ids não mudam.
+- O formato do save não muda: a chave nova, `journal.prologue`, é opcional, e campanhas antigas não passam pela abertura.
+- `PROTOCOL_VERSION` 110: há pedidos novos, `prologue.*`, então os dois aparelhos precisam da mesma versão.
+- Testes: `test_prologue.gd` e `tests/prologo.tscn`, que joga a abertura inteira. Regras: `docs/design/ABERTURA.md`.
+- Limitações: a abertura é de uma pessoa só; quem entra na sala de um amigo faz o ritual de sempre. Falta a primeira missão com a Tia Branca e conferir em celular.
+
 ## v0.269.0 — Desbloqueio de personagens e poderes
 
 - Aventura nova começa só com o Personalizável, no combate básico. Os outros personagens aparecem bloqueados até a quarta missão pessoal.

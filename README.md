@@ -20,7 +20,7 @@ dupla no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.269.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.270.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -153,7 +153,7 @@ personagens, e você combina os que liberar.
 - **Bora Bora:** o bar está em todo mapa aberto. O da vila natal tem um salão com sete
   frequentadores, que conversam entre si e com você. De madrugada, só três ficam.
 - **Missões:** 27, da vila à sofrência do bar, mais 15 rumores para conferir se são verdade.
-  *O Último Cuscuz*, de Dona Zefinha, traz o Primordial Brask para lutar ao seu lado.
+  *O Último Cuscuz*, da Tia Branca, traz o Primordial Brask para lutar ao seu lado.
 - **Selos:** 95 rótulos de coleção e um grimório de receitas. Os rótulos são peças
   lacradas: a magia vem do selo, e ninguém bebe nada.
 - **Pets:** cinco companheiros para encontrar, com nível, afinidade e habilidade própria.
@@ -210,7 +210,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.269.0 são 1011 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.270.0 são 1021 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

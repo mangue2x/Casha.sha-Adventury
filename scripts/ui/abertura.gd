@@ -35,6 +35,10 @@ const STATIONS := [
 	{"id":"missoes", "name":"Missões", "pos":Vector2(220, 82), "tex":preload("res://assets/lobby/missoes.png")},
 ]
 const CUSTOM := "personalizavel"
+## Nova aventura mostra os personagens nesta ordem; o Ratão só para quem já o liberou.
+const CAST: Array[String] = ["crianca", "clt", "mariapolus", "peludinho", "mendigo", "taroba"]
+const HIDDEN := "ratao"
+const NAME_HELP := "Use um nome de 2 a 16 letras."
 const LOOK_PARTS := {"skin": "Pele", "hair": "Cabelo", "hair_color": "Cor do cabelo", "eye": "Olhos", "hat": "Chapéu",
 	"outfit": "Roupa", "cloth": "Cor da roupa", "accessory": "Acessório", "gear": "Detalhe"}
 ## Nomes que não são só o id com a primeira letra maiúscula.
@@ -82,6 +86,7 @@ static var last_address := ""
 static var _again := false  # tentando voltar a uma partida que caiu
 var _lineage := ""  # personagem marcado na tela do ritual
 var _look := {}  # aparência em montagem do Personalizável
+var _solo := false  # Nova aventura: a abertura vem depois da criação
 var _casual := {}  # roupa casual escolhida no ritual, ou {}
 var _asking := false  # o ritual foi pedido e a resposta ainda não chegou
 var _name := ""  # nome digitado antes de montar a aparência
@@ -345,6 +350,9 @@ func load_failed() -> void:
 func _host_room(campaign_id: String) -> void:
 	if not _save().open_campaign(campaign_id).ok:
 		show_campaigns("Não foi possível abrir esta campanha.")
+	elif ModuleRegistry.get_module("prologue").active(GameSession.local_player_id):
+		_save().close_campaign()
+		show_campaigns("Termine a abertura desta aventura antes de abrir a sala.")
 	elif _network.host() == OK:
 		resume()
 	else:
@@ -490,7 +498,7 @@ func show_campaigns(message: String = "") -> void:
 		if not item.ok:
 			text = "Campanha ilegível"
 		elif item.name != "":
-			text = "%s, nível %d, %s" % [item.name, item.level, _name_of("regions", item.region_id)]
+			text = "%s, nível %d, %s" % [item.name, item.level, "uma noite qualquer" if item.opening != "" else _name_of("regions", item.region_id)]
 		var b := button(text, Vector2.ZERO, Vector2(420, 36), open_campaign.bind(item.campaign_id), list)
 		b.custom_minimum_size = Vector2(420, 36)
 		b.mouse_filter = Control.MOUSE_FILTER_PASS  # deixa arrastar a lista por cima do botão
@@ -509,12 +517,17 @@ func create_campaign() -> void:
 func _create_campaign() -> void:
 	var r: Dictionary = _save().new_campaign()
 	if r.ok:
-		show_ritual()
+		show_cast()
 	else:
 		show_campaigns("Não foi possível criar a campanha.")
 
 
 func open_campaign(campaign_id: String) -> void:
+	var kept := CampaignStore.open(campaign_id, GameSession.local_player_id, false)
+	var story: GameModule = ModuleRegistry.get_module("prologue")
+	if kept.ok and _in_opening(kept.player) and not Transitions.busy and _save().open_campaign(campaign_id).ok:
+		Transitions.run(LoadingJobs.to_prologue(self) if story.before_village(GameSession.local_player_id) else LoadingJobs.to_waking(self))
+		return
 	_load("salao", "Salão da Casha", LoadingJobs.lobby_art(), [_open_campaign.bind(campaign_id)])
 
 
@@ -525,7 +538,13 @@ func _open_campaign(campaign_id: String) -> void:
 	elif _character().has_character(GameSession.local_player_id):
 		resume()
 	else:
-		show_ritual()
+		show_cast()
+
+
+## A ficha guardada parou no meio da abertura?
+static func _in_opening(sheet: Dictionary) -> bool:
+	var kept: Variant = sheet.get("journal", {}).get("prologue")
+	return kept is Dictionary and str(kept.get("step", "done")) != "done"
 
 
 ## Quem já tem personagem vai para o salão. Se o jogo fechou durante a
@@ -550,13 +569,134 @@ func _perform_ritual(payload: Dictionary, refused := Callable()) -> void:
 			_name = ""
 			_look = {}
 			_casual = {}
-			show_ceremony()
+			if _solo:
+				_begin_opening()
+			else:
+				show_ceremony()
 		elif refused.is_valid():
 			refused.call())
 
 
+## A cerimônia do ritual fica guardada para a primeira chegada ao salão.
+func _begin_opening() -> void:
+	GameSession.request("prologue.begin", {}, func(r: Dictionary) -> void:
+		if r.ok:
+			Transitions.run(LoadingJobs.to_prologue(self))
+		else:
+			show_ceremony())
+
+
+# --- Nova aventura
+
+
+## Todos os personagens, na ordem do roteiro. Quem está com cadeado também se lê.
+func show_cast(selected := CUSTOM) -> void:
+	_asking = false
+	_solo = true
+	_lineage = selected
+	open_page("NOVA AVENTURA")
+	center(caption("Escolha seu personagem", Vector2(0, 58), 8))
+	var ids: Array[String] = [CUSTOM]
+	ids.append_array(CAST)
+	if Roster.has(HIDDEN):
+		ids.append(HIDDEN)
+	var tall := 224.0 / ids.size()
+	for i in ids.size():
+		var id := ids[i]
+		var open: bool = id == CUSTOM or Roster.has(id)
+		var row := button("" , Vector2(56, 72 + i * tall), Vector2(246, tall - 3), show_cast.bind(id))
+		row.name = id
+		var tag := paragraph(cast_name(id), Vector2.ZERO, Vector2(186, 20), row)
+		tag.position = Vector2(12, floorf((tall - 3 - 18) / 2.0))
+		if not open:
+			tag.modulate = Color(0.68, 0.64, 0.74)
+			var lock := TextureRect.new()
+			lock.name = "Cadeado"
+			lock.texture = load("res://assets/abertura/cadeado.png")
+			lock.position = Vector2(220, floorf((tall - 3 - 16) / 2.0))
+			lock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			row.add_child(lock)
+		if id == selected:
+			row.add_theme_stylebox_override("normal", box("foco"))
+			row.grab_focus.call_deferred()
+	_cast_card(selected)
+	button("Voltar", Vector2(56, 304), Vector2(120, 36), show_title)
+
+
+static func cast_name(id: String) -> String:
+	return "Personalizável" if id == CUSTOM else str(DataRegistry.get_def("lineages", id).name)
+
+
+## O que o escolhido faz, com a condição de quem ainda está com cadeado.
+func _cast_card(id: String) -> void:
+	var card := Panel.new()
+	card.add_theme_stylebox_override("panel", box("normal"))
+	card.position = Vector2(318, 70)
+	card.size = Vector2(268, 230)
+	root.add_child(card)
+	var open: bool = id == CUSTOM or Roster.has(id)
+	var text := "Do seu jeito: você monta o corpo, a roupa e o nome."
+	var small := "A linhagem e a família são sorteadas uma vez e ficam nesta campanha.\n\nComeça com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
+	if id == CUSTOM:
+		if _look.is_empty():
+			_random_look()
+		_portrait(Vector2(12, 12), card, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin, "casual": _casual}, 48)
+	else:
+		var l := DataRegistry.get_def("lineages", id)
+		_portrait(Vector2(12, 12), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
+		text = l.text
+		small = "Vida %d   Escudo %d   Alcoolismo %d\nCresce em %s e %s\n%s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
+			_name_of("attributes", l.primary), _name_of("attributes", l.secondary), SheetPanel.traits_text(l, l.passive, l.power)]
+	var place := func(l: Label, at: Rect2) -> Label:  # paragraph() mantém a posição na tela
+		l.position = at.position
+		l.size = at.size
+		return l
+	place.call(paragraph(cast_name(id), Vector2.ZERO, Vector2(176, 20), card), Rect2(72, 10, 190, 20))
+	var state: Label = place.call(paragraph("Disponível" if open else "Bloqueado", Vector2.ZERO, Vector2(176, 20), card), Rect2(72, 32, 190, 20))
+	state.modulate = Color("9ce6d1") if open else Color("e9a15a")
+	place.call(paragraph(text, Vector2.ZERO, Vector2(244, 40), card), Rect2(12, 59, 248, 58))
+	var facts: Label = place.call(paragraph(small, Vector2.ZERO, Vector2(244, 60), card), Rect2(12, 116, 248, 110))
+	facts.add_theme_font_size_override("font_size", 8)
+	if not open:
+		var how := paragraph("Para liberar, conclua a quarta missão pessoal deste personagem.", Vector2(188, 306), Vector2(188, 34))
+		how.add_theme_font_size_override("font_size", 8)
+		how.modulate = Color("e9a15a")
+	var go := button("Confirmar", Vector2(386, 304), Vector2(200, 36), show_look if id == CUSTOM else show_name)
+	go.name = "Confirmar"
+	go.disabled = not open
+
+
+## Só o nome: a aparência de um personagem pronto é a dele.
+func show_name(warning := "") -> void:
+	open_page(cast_name(_lineage))
+	var l := DataRegistry.get_def("lineages", _lineage)
+	_portrait(Vector2(248, 64), root, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 144)
+	_name_field(Rect2(180, 224, 280, 32))
+	center(caption(warning, Vector2(0, 262), 8))
+	button("Voltar", Vector2(100, 292), Vector2(120, 36), show_cast.bind(_lineage))
+	button("Começar", Vector2(340, 292), Vector2(200, 36), func() -> void:
+		_perform_ritual({"name": _name, "lineage": _lineage}, show_name.bind(NAME_HELP)))
+
+
+## Campo do nome. O texto sobrevive às páginas que se refazem.
+func _name_field(at: Rect2) -> LineEdit:
+	var field := LineEdit.new()
+	field.position = at.position
+	field.size = at.size
+	field.max_length = Ritual.NAME_MAX
+	field.placeholder_text = "Nome"
+	field.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	field.add_theme_font_override("font", FONT)
+	field.add_theme_font_size_override("font_size", 16)
+	field.text = _name
+	field.text_changed.connect(func(text: String) -> void: _name = text)
+	root.add_child(field)
+	return field
+
+
 func show_ritual() -> void:
 	_asking = false
+	_solo = false
 	open_page("Ritual da Casha")
 	center(caption("Escolha quem você é. A casha sorteia o resto.", Vector2(0, 55)))
 	center(caption("A família sorteada é permanente nesta campanha.", Vector2(0, 73), 8))
@@ -634,11 +774,15 @@ func _card(i: int, text: String) -> Button:
 
 
 ## Aparência do Personalizável: uma linha com setas para cada parte.
-func show_look() -> void:
+func show_look(warning := "") -> void:
 	if _look.is_empty():
 		_random_look()
 	open_page("Sua aparência")
-	button("Chances", Vector2(520, 14), Vector2(108, 34), show_odds.bind(show_look))
+	if _solo:
+		_name_field(Rect2(64, 48, 144, 28))
+		caption(warning, Vector2(64, 280), 8)
+	else:
+		button("Chances", Vector2(520, 14), Vector2(108, 34), show_odds.bind(show_look))
 	_portrait(Vector2(64, 82), root, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin,
 		"casual": _casual}, 144)
 	button("Casual", Vector2(64, 240), Vector2(144, 36), _open_casual)
@@ -652,11 +796,12 @@ func show_look() -> void:
 		_arrow("esquerda", Vector2(396, y), part, -1)
 		_arrow("direita", Vector2(540, y), part, 1)
 		y += 25
-	button("Voltar", Vector2(64, 292), Vector2(120, 36), show_ritual)
+	button("Voltar", Vector2(64, 292), Vector2(120, 36), show_cast if _solo else show_ritual)
 	button("Sortear", Vector2(212, 292), Vector2(130, 36), func() -> void:
 		_random_look()
 		show_look())
-	button("Iniciar ritual", Vector2(370, 292), Vector2(200, 36), func() -> void: _perform_ritual({"name": _name, "look": _look}))
+	button("Começar" if _solo else "Iniciar ritual", Vector2(370, 292), Vector2(200, 36), func() -> void:
+		_perform_ritual({"name": _name, "look": _look}, show_look.bind(NAME_HELP)))
 
 
 ## A fonte do jogo não tem os sinais de menor e maior: a seta é um ícone.

@@ -79,11 +79,13 @@ static func list(player_id: String, directory: String = Schema.CAMPAIGNS_DIR) ->
 			continue
 		var r := open(cid, player_id, false)
 		var item := {"campaign_id": cid, "ok": r.ok, "error": r.error, "name": "",
-			"level": 1, "region_id": "", "at_unix": 0}
+			"level": 1, "region_id": "", "at_unix": 0, "opening": ""}
 		if r.ok:
 			item.name = str(r.player.identity.get("name", ""))
 			item.level = int(r.player.progression.level)
 			item.region_id = str(r.player.location.region_id)
+			var kept: Variant = r.player.get("journal", {}).get("prologue")
+			item.opening = str(kept.get("step", "")) if kept is Dictionary and kept.get("step", "done") != "done" else ""  # no meio da abertura
 			item.at_unix = int(r.campaign.checkpoint.at_unix)
 		out.append(item)
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.at_unix > b.at_unix)

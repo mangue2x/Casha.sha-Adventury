@@ -24,6 +24,10 @@ var rows: Dictionary = {}      # player_id -> números (ver blank())
 ## Golpe da vez: os tiros levam este número, para saber depois se ele acertou.
 var swing := 0
 
+## A briga da abertura: um oponente só, que não volta, no espaço da roda.
+var story := false
+var beaten := false            # o oponente da abertura caiu
+
 var _combat: GameModule
 var _kept: Dictionary = {}     # player_id -> ficha como estava antes do treino
 var _open: Dictionary = {}     # golpes que ainda não acertaram ninguém -> player_id
@@ -131,6 +135,30 @@ func open(pid: String, foe: String) -> String:
 	return ""
 
 
+## A briga da abertura, no mesmo campo: a ficha fica guardada, ninguém cai e nada
+## do que acontece vale fora. `area` é onde se pisa, em células.
+func open_story(pid: String, foe: String, area: Rect2i) -> String:
+	var err := open(pid, foe)
+	if err != "":
+		return err
+	story = true
+	var map := _world().map as DungeonMap
+	map.rooms[0].rect = area
+	map.exits = {}
+	map.plaza.clear()
+	map.blocked.clear()
+	for y in map.size.y:
+		for x in map.size.x:
+			var cell := Vector2i(x, y)
+			if area.has_point(cell):
+				map.plaza[cell] = true
+			else:
+				map.blocked[cell] = true
+	map.spawn = Vector2i(area.position.x + 2, area.get_center().y)
+	_world().actor(pid).position = VillageMap.center_of(map.spawn)
+	return ""
+
+
 ## O combate abriu o campo.
 func enter() -> void:
 	if target == "":
@@ -208,6 +236,8 @@ func end() -> void:
 	for pid: String in _kept.keys():
 		release(pid)
 	target = ""
+	story = false
+	beaten = false
 	rows.clear()
 	_open.clear()
 	_foe = ""
@@ -231,6 +261,8 @@ func tick(dt: float) -> void:
 	for pid: String in _combat._players:
 		var p: Dictionary = _combat._players[pid]
 		p.alcoholism = float(p.max_alcoholism)  # treinar não gasta
+	if beaten:
+		return
 	if _wait > 0.0:
 		_wait -= dt
 		if _wait <= 0.0:
@@ -258,7 +290,9 @@ func tick_dummy(e: Dictionary, dt: float) -> void:
 
 ## Alguém caiu no treino: o alvo volta sozinho, sem prêmio nenhum.
 func fell(e: Dictionary) -> void:
-	if e.id == _foe:
+	if e.id == _foe and story:
+		beaten = true
+	elif e.id == _foe:
 		_wait = BACK_S
 
 

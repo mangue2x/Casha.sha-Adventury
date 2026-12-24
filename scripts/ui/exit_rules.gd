@@ -13,6 +13,7 @@ const LEAVE_DUNGEON := "masmorra"
 const LEAVE_WORLD := "mundo"
 const TO_TITLE := "titulo"
 const QUIT := "jogo"
+const SKIP_OPENING := "abertura"
 
 ## Saídas de cada ambiente. Um lugar novo ao ar livre só precisa de uma linha.
 const EXITS := {
@@ -21,12 +22,16 @@ const EXITS := {
 	"woodlist_old_town": [LEAVE_WORLD, TO_TITLE],
 	"masmorra": [LEAVE_DUNGEON, LEAVE_WORLD, TO_TITLE],
 	"salao": [TO_TITLE],
+	"prologo": [SKIP_OPENING, TO_TITLE],
+	"roda": [TO_TITLE],
 }
+## Lugares da abertura: ainda não há mapa, bolsa nem missões para abrir.
+const OPENING := ["prologo", "roda"]
 const LABELS := {
 	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "perfil": "Perfil", "inventario": "Inventário", "armas": "Armas",
 	"habilidades": "Habilidades", "missoes": "Missões", "perks": "Perks ativas", "mapa": "Mapa",
 	"configuracoes": "Configurações", "preso": "Estou preso", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
-	TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
+	SKIP_OPENING: "Pular abertura", TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
 }
 ## Telas de outras entregas: a opção aparece quando o arquivo existir.
 const SKILLS := "res://scripts/ui/skills_panel.gd"
@@ -49,6 +54,8 @@ static func facts(place: String, trip := {}) -> Dictionary:
 
 
 static func pages(facts: Dictionary) -> Array[String]:
+	if facts.place in OPENING:
+		return ["continuar", "salvar", "configuracoes"]
 	var out: Array[String] = ["continuar", "salvar", "ficha", "perfil", "inventario", "armas"]
 	if ResourceLoader.exists(SKILLS):
 		out.append("habilidades")
@@ -93,6 +100,8 @@ static func icon(id: String) -> Texture2D:
 			return MenuKit.stat_icon(1)
 		LEAVE_WORLD:
 			return MenuKit.portal()
+		SKIP_OPENING:
+			return load("res://assets/ui/seta_direita.png")
 		TO_TITLE:
 			return load("res://assets/ui/seta_esquerda.png")
 		"preso":
@@ -120,6 +129,10 @@ static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringA
 	var out := PackedStringArray()
 	var guest: bool = facts.role == "convidado"
 	var trip: Dictionary = facts.trip
+	if facts.place in OPENING:
+		out.append("Você acorda direto na casa da Tia Branca e escolhe a classe ao sair." if kind == SKIP_OPENING \
+			else "O progresso é salvo antes de sair. Na volta, a abertura continua de onde parou.")
+		return out
 	if trip.get("training", false):
 		out.append("O treino termina, e o personagem volta como estava antes dele.")
 		if kind == LEAVE_DUNGEON:

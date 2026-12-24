@@ -34,7 +34,7 @@ const ROADS: Array[Rect2i] = [
 ]
 const STONE_ROAD := Rect2i(29, 4, 3, 12)
 const TRAINING := Rect2i(43, 5, 7, 5)
-const GARDEN := Rect2i(38, 20, 4, 5)  # jardim da Dona Zefinha, encostado na casa
+const GARDEN := Rect2i(38, 20, 4, 5)  # jardim da Tia Branca, encostado na casa
 const FARM := Rect2i(23, 29, 9, 7)    # horta comunitária
 const BUS_STOP := Rect2i(17, 28, 6, 3)  # vaga do ônibus, em frente ao terminal
 const PIER := Rect2i(44, 32, 3, 2)

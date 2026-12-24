@@ -61,7 +61,7 @@
       "id": "frascos",
       "name": "Mestre dos Frascos",
       "element": "",
-      "instructor": "Dona Zefinha",
+      "instructor": "Tia Branca",
       "passive": "Selos devolvem 20% mais Alcoolismo.",
       "mods": {
         "drink_pct": 20

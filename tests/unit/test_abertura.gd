@@ -22,6 +22,9 @@ func test_title_to_character_sheet() -> void:
 	scene.create_campaign()
 	var cid: String = save.campaign.get("campaign_id", "")
 	check(cid != "", "campanha não foi criada")
+	for id: String in scene.CAST:  # Nova aventura mostra todos, na ordem do roteiro
+		check(scene.root.has_node(NodePath(id)), "falta %s na escolha" % id)
+	scene.show_ritual()  # o ritual completo, de quem entra na sala de um amigo
 	var field: LineEdit = null
 	for child in scene.root.get_children():
 		if child is LineEdit:
@@ -96,6 +99,7 @@ func test_custom_character_from_look_to_build() -> void:
 	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(scene)
 	scene.create_campaign()
 	var cid: String = save.campaign.get("campaign_id", "")
+	scene.show_ritual()
 	scene._name = "Tonho"
 	scene.show_look()
 	for part: String in Ritual.LOOK:
