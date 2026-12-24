@@ -7,6 +7,7 @@ var _folder := "user://poderes"
 
 func _ready() -> void:
 	Roster.pretend([])
+	Unlocks.lending = false  # as fotos são das regras de verdade
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--pasta="):
 			_folder = arg.trim_prefix("--pasta=")

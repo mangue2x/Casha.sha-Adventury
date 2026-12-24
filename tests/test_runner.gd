@@ -32,6 +32,7 @@ func _ready() -> void:
 			continue
 		if not only.is_empty() and file.trim_prefix("test_").trim_suffix(".gd") not in only:
 			continue
+		Unlocks.lending = Unlocks.LENDING  # test_unlocks.gd desliga o empréstimo
 		# Script com erro de parse carrega como null: conta como falha em vez de travar.
 		var script: Variant = load("%s/%s" % [UNIT_DIR, file])
 		if script == null or not (script as GDScript).can_instantiate():

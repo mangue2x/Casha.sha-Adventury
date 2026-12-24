@@ -11,6 +11,27 @@ Pedido do Romulo em 24/12/2026. A cutscene de abertura e as missões narrativas 
 - Os personagens fixos usam só os próprios poderes. As recompensas ficam guardadas na ficha deles, sem efeito.
 - Compra de personagem com moedas não foi decidida e não existe.
 
+## Empréstimo temporário (v0.271.0)
+
+Pedido do usuário em 24/12/2026: devolver os poderes até ajustar todas as missões e depois retirar todos.
+
+A chave é `Unlocks.LENDING`, em `scripts/character/unlocks.gd`. Com ela ligada:
+
+- O Personalizável usa qualquer passiva e qualquer especial. O espaço vazio recebe o da linhagem dele, no ritual e ao abrir a ficha.
+- O domínio não é emprestado. A prova do Mestre das Expansões abre no nível 30 com o especial em uso, mesmo sem as duas primeiras recompensas.
+- Os personagens fixos continuam com cadeado.
+- `unlocks.rewards` não muda. As missões com `unlock` já funcionam e gravam a recompensa normalmente.
+
+Para retirar, troque a chave por `false` e suba `PROTOCOL_VERSION`. Ao abrir cada ficha:
+
+| O que estava em uso | O que acontece |
+|---|---|
+| Poder emprestado | Sai do espaço. Entra o primeiro que a pessoa ganhou de verdade, ou fica vazio. |
+| Poder ganho em missão, ou de ficha anterior à v0.269.0 | Fica. |
+| Domínio aprendido com especial emprestado | Fica guardado e volta quando a pessoa ganhar esse especial. A prova não se repete. |
+
+O resto deste documento descreve as regras com a chave desligada.
+
 ## Onde fica guardado
 
 | O quê | Onde | Alcance |

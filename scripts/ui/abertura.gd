@@ -623,6 +623,13 @@ func show_cast(selected := CUSTOM) -> void:
 	button("Voltar", Vector2(56, 304), Vector2(120, 36), show_title)
 
 
+## Com que poderes o Personalizável começa.
+static func powers_note() -> String:
+	if Unlocks.lending:
+		return "Começa com a passiva e o especial da linhagem. Na vila, a aba Poderes da bolsa troca por qualquer outro."
+	return "Começa com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
+
+
 static func cast_name(id: String) -> String:
 	return "Personalizável" if id == CUSTOM else str(DataRegistry.get_def("lineages", id).name)
 
@@ -636,7 +643,7 @@ func _cast_card(id: String) -> void:
 	root.add_child(card)
 	var open: bool = id == CUSTOM or Roster.has(id)
 	var text := "Do seu jeito: você monta o corpo, a roupa e o nome."
-	var small := "A linhagem e a família são sorteadas uma vez e ficam nesta campanha.\n\nComeça com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
+	var small := "A linhagem e a família são sorteadas uma vez e ficam nesta campanha.\n\n" + powers_note()
 	if id == CUSTOM:
 		if _look.is_empty():
 			_random_look()
@@ -831,7 +838,7 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 		(cards[other] as Button).add_theme_stylebox_override("normal", box("foco" if other == id else "normal"))
 	if id == CUSTOM:
 		details.text = "Personalizável: do seu jeito."
-		numbers.text = "Você monta a aparência. A casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.\nVocê começa com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
+		numbers.text = "Você monta a aparência. A casha sorteia a linhagem, que dá a vantagem, a fraqueza e o crescimento.\n" + powers_note()
 		return
 	var l := DataRegistry.get_def("lineages", id)
 	if not Roster.has(id):
