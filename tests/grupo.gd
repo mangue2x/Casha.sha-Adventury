@@ -48,9 +48,17 @@ func _until(done: Callable, what: String) -> void:
 	while not _failed and not done.call():
 		if Time.get_ticks_msec() > limit:
 			_check(false, "não aconteceu: %s (rede %s, aviso '%s')" % [what, _network.State.keys()[_network.state], _network.message])
+			_tell()
 		await get_tree().process_frame
 	if not _failed:
 		print("GRUPO %d %s" % [_who, what])
+
+
+## Como este jogo estava quando a espera acabou.
+func _tell() -> void:
+	print("ESTADO %d: área %s, no mundo %s, na sala %s, carregando %s, esperando %s, caídos %s" % [_who,
+		"nenhuma" if _world.map == null else _world.map.area, _world.player_ids(), _network.friends(), _world._loading.keys(), _world.waiting(),
+		_world.player_ids().filter(func(pid: String) -> bool: return _combat.player(pid).get("down", false))])
 
 
 func _wait(seconds: float) -> void:
@@ -127,6 +135,7 @@ func _host() -> void:
 	# Um amigo levanta o outro, com mais gente em volta.
 	_combat.enemies.clear()
 	var fallen := _pid_of(1)
+	var back := _pid_of(4)  # anotado já: ele sai assim que o amigo levanta
 	_world.place(_pid_of(2), _world.actor(fallen).position)
 	_combat.player(fallen).grace = 0.0
 	_combat._hurt_player(fallen, 1, 1.0e7, "")
@@ -136,7 +145,6 @@ func _host() -> void:
 		return not _combat.player(fallen).down, "o amigo foi levantado")
 
 	# O quarto amigo cai da sala e volta com o mesmo personagem.
-	var back := _pid_of(4)
 	await _until(func() -> bool: return back not in _network.friends(), "o quarto amigo saiu")
 	_check(_world.player_ids().size() == FRIENDS, "a saída de um derrubou outros")
 	await _until(func() -> bool: return back in _network.friends() and _all_here(), "o quarto amigo voltou")

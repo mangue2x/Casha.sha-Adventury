@@ -6,7 +6,9 @@ extends RefCounted
 ## Os fatos chegam em um dicionário montado pela cena:
 ##   place   id do ambiente, uma chave de EXITS
 ##   role    "solo", "anfitriao" ou "convidado"
-##   friend  nome do outro jogador, ou ""
+##   friend  nome do anfitrião para o convidado, ou os nomes dos amigos; "" sozinho
+##   group   nomes de todos os outros da sala (opcional: sem ele vale friend)
+##   many    true com mais de um outro jogador (opcional)
 ##   trip    resumo da expedição (WorldModule.trip()), ou vazio fora dela
 
 const LEAVE_DUNGEON := "masmorra"
@@ -37,15 +39,22 @@ const PERKS := "res://scripts/ui/perks_page.gd"
 static func facts(place: String, trip := {}) -> Dictionary:
 	var network := ModuleRegistry.get_module("network")
 	var role := "solo"
-	var other := ""
+	var others: Array = network.friends()
 	if GameSession.mode == GameSession.Mode.CLIENT:
 		role = "convidado"
-		other = network.host_id
+		others = [network.host_id] + others.filter(func(pid: String) -> bool: return pid != network.host_id)
 	elif GameSession.mode == GameSession.Mode.HOST:
 		role = "anfitriao"
-		other = network.friend()
-	var friend := "" if other == "" else str(ModuleRegistry.get_module("character").sheet(other).get("identity", {}).get("name", "seu amigo"))
-	return {"place": place, "role": role, "friend": friend, "trip": trip}
+	var names: Array = others.map(func(pid: String) -> String:
+		return str(ModuleRegistry.get_module("character").sheet(pid).get("identity", {}).get("name", "seu amigo")))
+	var group := listing(names)
+	return {"place": place, "role": role, "friend": names[0] if role == "convidado" else group, "group": group,
+		"many": names.size() > 1, "trip": trip}
+
+
+## "Bia", "Bia e Caco" ou "Bia, Caco e Dora".
+static func listing(names: Array) -> String:
+	return "" if names.is_empty() else str(names[0]) if names.size() == 1 else "%s e %s" % [", ".join(names.slice(0, -1)), names[-1]]
 
 
 static func pages(facts: Dictionary) -> Array[String]:
@@ -120,11 +129,13 @@ static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringA
 	var out := PackedStringArray()
 	var guest: bool = facts.role == "convidado"
 	var trip: Dictionary = facts.trip
+	var many: bool = facts.get("many", false)
+	var together: String = "O grupo sai junto: %s também %s para a vila." % [facts.get("group", facts.friend), "voltam" if many else "volta"]
 	if trip.get("training", false):
 		out.append("O treino termina, e o personagem volta como estava antes dele.")
 		if kind == LEAVE_DUNGEON:
 			if facts.friend != "":
-				out.append("O grupo sai junto: %s também volta para a vila." % facts.friend)
+				out.append(together)
 			return out
 		trip = {}
 	if not trip.is_empty():
@@ -135,16 +146,17 @@ static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringA
 			out.append("A expedição já foi concluída." if trip.done else "A expedição termina aqui, sem contar como concluída.")
 			out.append("As perks da expedição se perdem. Itens, moedas e experiência ficam com você.")
 			if facts.friend != "":
-				out.append("O grupo sai junto: %s também volta para a vila." % facts.friend)
+				out.append(together)
 			return out
 		if guest:
 			out.append("Você deixa a expedição, e %s continua nela." % facts.friend)
 		else:
 			out.append("A expedição termina e as perks se perdem. Itens, moedas e experiência ficam com você.")
 	if host and kind in [TO_TITLE, QUIT]:
-		out.append("%s será desconectado. O personagem dele fica guardado nesta campanha." % facts.friend)
+		out.append(("%s serão desconectados. Os personagens deles ficam guardados nesta campanha." if many \
+			else "%s será desconectado. O personagem dele fica guardado nesta campanha.") % facts.friend)
 	elif host:
-		out.append("%s volta ao salão com você, e a sala continua aberta." % facts.friend)
+		out.append("%s %s ao salão com você, e a sala continua aberta." % [facts.friend, "voltam" if many else "volta"])
 	elif guest and kind == LEAVE_WORLD:
 		out.append("A partida de %s continua, e você pode voltar pelo portal." % facts.friend)
 	elif guest:

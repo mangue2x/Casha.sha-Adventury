@@ -162,6 +162,27 @@ func _add_name(text: String) -> void:
 	add_child(l)
 
 
+## Com os amigos juntos, os nomes sobem um degrau em vez de se cobrir. Quem está mais
+## embaixo na tela fica com o nome no lugar de sempre.
+static func space_names(views: Array) -> void:
+	var shown := views.filter(func(v: PlayerView) -> bool: return v.visible and v._tag != null and v._tag.visible)
+	shown.sort_custom(func(a: PlayerView, b: PlayerView) -> bool: return a.position.y > b.position.y)
+	var taken: Array[Rect2] = []
+	for v: PlayerView in shown:
+		var wide := FONT.get_string_size(v._tag.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 4.0
+		var tall := 20.0 if v._title != null and v._title.visible else 10.0  # o título vai em cima do nome
+		var area := Rect2(v.position + Vector2(-wide / 2.0, -18.0 - tall), Vector2(wide, tall))
+		var lift := 0.0
+		while lift < 60.0 and taken.any(func(r: Rect2) -> bool: return r.intersects(area)):
+			lift += 10.0
+			area.position.y -= 10.0
+		taken.append(area)
+		v._tag.position.y = -28.0 - lift
+		v._tag.z_index = 5
+		if v._title != null:
+			v._title.position.y = -38.0 - lift
+
+
 func _style(l: Label, color: String) -> void:
 	l.add_theme_font_override("font", FONT)
 	l.add_theme_font_size_override("font_size", 8)

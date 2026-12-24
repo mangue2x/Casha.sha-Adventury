@@ -21,13 +21,13 @@ func _ready() -> void:
 	# A visita usa a própria ficha: aqui só importa o desenho.
 	hall.set_process(false)
 	hall._breathe()
-	hall.guest = {"pid": "visita", "art": CharacterComposer.base_sheet(sheet.identity), "name": "Zefa", "since": hall.elapsed - 0.35}
+	hall.guests = [{"pid": "visita", "spot": 0, "art": CharacterComposer.base_sheet(sheet.identity), "name": "Zefa", "since": hall.elapsed - 0.35}]
 	hall.queue_redraw()
 	await _shot("chegada")
-	hall.guest.since = hall.elapsed - 9.0
+	hall.guests[0].since = hall.elapsed - 9.0
 	hall.queue_redraw()
 	await _shot("salao")
-	hall.guest = {}
+	hall.guests = []
 	# Todos fazendo o gesto, com o nome em cima.
 	for f: Dictionary in hall.friends.all:
 		f.state = "gesto"

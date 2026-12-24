@@ -18,7 +18,10 @@ func test_all_thirteen_with_art_and_lines() -> void:
 ## Ninguém tapa estação, portal, porta nem o lugar onde se chega, nem no passeio.
 func test_friends_leave_the_way_free() -> void:
 	var hub: Dictionary = (load("res://scripts/ui/abertura.gd") as GDScript).get_script_constant_map()
-	var free: Array = [["portal", hub.PORTAL_POS + Vector2(0, 30)], ["chegada", Vector2(320, 280)], ["visita", hub.GUEST_POS]]
+	var free: Array = [["portal", hub.PORTAL_POS + Vector2(0, 30)], ["chegada", Vector2(320, 280)]]
+	for at: Vector2 in hub.GUEST_SPOTS:
+		free.append(["visita", at])
+	check_eq(hub.GUEST_SPOTS.size(), ModuleRegistry.get_module("network").MAX_PLAYERS - 1, "um lugar para cada amigo")
 	for s: Dictionary in hub.STATIONS:
 		free.append([s.id, s.pos])
 	for d in DataRegistry.list_defs("lobby_wings"):

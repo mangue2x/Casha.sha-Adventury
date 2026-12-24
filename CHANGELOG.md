@@ -7,11 +7,14 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - A sala aceita até quatro amigos, além de quem a abriu. A busca no Wi-Fi mostra vaga até ela encher, e o endereço continua na tela do salão enquanto couber mais alguém.
 - Todos sabem quem está na sala: o anfitrião manda `room` a cada entrada e saída. O texto do salão mostra os nomes e quantos já entraram.
 - Cada amigo continua com a própria lista de personagens liberados.
+- Salão: cada amigo chega pelo portal e tem o próprio lugar. O perfil passa por todos, um por toque.
+- No mapa, do terceiro em diante, cada um chega ao lado da entrada, e os nomes sobem um degrau em vez de se cobrir.
+- Os avisos de saída dizem o nome de todos os que saem ou voltam junto.
 - A conexão que o anfitrião vê é a pior entre os amigos. O tempo de jogo conta para todos.
 - Lutas muito cheias: perigos, tiros e outras peças do combate podem seguir em outro pacote. Com 5 jogadores e 52 criaturas, um pacote chegava a 1564 bytes; agora nenhum passa de 1300.
 - `PROTOCOL_VERSION` 110: todos os aparelhos precisam da mesma versão. O formato do save não muda.
-- Testes: `test_network.gd` e `tests/grupo.tscn`, que liga cinco jogos no mesmo computador.
-- Limitações: o salão ainda desenha só um amigo, e o perfil mostra só o primeiro. A troca é uma por vez na sala. A força dos inimigos com 5 é a de 4, e a de 3 e 4 ainda não foi jogada. Falta conferir com aparelhos reais.
+- Testes: `test_network.gd`, `test_group_screen.gd` e `tests/grupo.tscn`, que liga cinco jogos no mesmo computador. Fotos: `tests/captura_grupo.tscn`.
+- Limitações: a troca é uma por vez na sala, e quem cai não escolhe quem acompanhar. A força dos inimigos com 5 é a de 4, e a de 3 e 4 ainda não foi jogada. Falta conferir com aparelhos reais.
 
 ## v0.269.0 — Desbloqueio de personagens e poderes
 

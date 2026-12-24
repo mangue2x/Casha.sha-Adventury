@@ -2270,6 +2270,7 @@ func _draw_friends() -> void:
 			_friends[pid] = PlayerView.create(pid, _objects)
 		_friends[pid].refresh(_time)
 		_friends[pid].visible = not _scenery.inside.has(pid)  # está dentro de um cômodo
+	PlayerView.space_names(_friends.values())
 
 
 func _found_rooms() -> int:
