@@ -44,4 +44,7 @@ func _hit(cell: Vector2i) -> void:
 	if dungeon == null or not dungeon.crates.has(cell):
 		return
 	dungeon.hit_crate(cell)
+	var dice: RandomNumberGenerator = ModuleRegistry.get_module("forge").rng  # não mexe nos sorteios da luta
+	if not dungeon.crates.has(cell) and dice.randf() * 100.0 < float(Armor.rules().crate_scrap_pct):
+		_combat._world().scatter(cell, [{"kind": "item", "item": ArmorSmith.SCRAP, "amount": 1}])
 	_combat.events.append({"type": "spark", "pos": VillageMap.center_of(cell), "amount": 0, "crit": false, "element": ""})

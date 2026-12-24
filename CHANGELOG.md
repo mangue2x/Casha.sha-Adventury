@@ -2,6 +2,21 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.267.0 — Forja dos Reinos, etapa 2: a ferraria das armaduras
+
+- Botão Armaduras no balcão da ferraria, com Fabricar, Reforçar, Reparar, Desmontar e Aparência, e um filtro por conjunto.
+- Fabricar: as 50 receitas estão cadastradas. A peça sai do mesmo minigame de calor e martelo das armas, e a qualidade só muda a integridade: 95 no rank D, 105 no C, 110 no B, 115 no A e 125 no S. A opção Assistida entrega na hora com rank C. A forja paga espera por você se o jogo fechar.
+- Cada conjunto pede o molde e um ofício que já trabalhe com a raridade dele. O molde do Couro do Viajante é de todos. Em dupla, vale o molde e o ofício do ferreiro mais experiente, e quem pede paga.
+- Reforçar: até +3, com 50 moedas e 2 sucatas por vez, 1% de bloqueio cada, sem chance de falhar.
+- Desgaste: um golpe que tira vida gasta 1 de integridade de uma peça vestida, em rodízio. O jogo avisa em 20%. Em zero, a peça perde os atributos e mantém a aparência.
+- Reparar uma peça ou todas: no máximo 20% do preço de fabricação, conforme a parte perdida.
+- Desmontar devolve metade da sucata. Peça vestida ou favorita não pode ser desmontada.
+- Aparência: toda peça que você já teve pode emprestar o desenho a outra do mesmo espaço, sem mudar a defesa.
+- Sucata, material novo: 1 no primeiro baú de cada andar, 2 por elite e às vezes em caixas quebradas. O Retalho Curtido custa 5 moedas na ferraria. Os outros nove materiais têm desenho e ainda não têm de onde vir.
+- Valores em `armaduras`, em `data/balance.json`. `PROTOCOL_VERSION` 107: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_armor_smith.gd`. Desenhos dos materiais: `tools/sprites/gen_materiais_armadura.py`.
+- Limitações: por enquanto só o Couro do Viajante pode ser fabricado; os moldes e os materiais dos outros conjuntos chegam na etapa 3. Os bônus de 2 e 5 peças ainda não valem. Falta conferir em celular e com dois aparelhos.
+
 ## v0.266.0 — Forja dos Reinos, etapa 1: vestir armadura
 
 - Cinco espaços de armadura por personagem: capacete, peitoral, luvas, calça e sapatos. Os 10 conjuntos do pacote estão cadastrados em `data/armors.json`, com a arte em `res://armaduras`.

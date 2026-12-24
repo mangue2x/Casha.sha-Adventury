@@ -167,18 +167,18 @@ func test_chest_and_fountain_work_once() -> void:
 	_mod("alchemy").potions(pid)  # os dois de cada ingrediente do começo
 	var amount := int(DataRegistry.get_def("balance", "bencaos").chest_amount[r.changes.rarity])
 	var loot := _floor()
-	check_eq(loot.size(), 4, "três itens e uma arma")
+	check_eq(loot.size(), 5, "três itens, uma arma e a sucata do primeiro baú")
 	var guns := loot.filter(func(cell: Vector2i) -> bool: return _mod("world").map.features[cell].kind == "arma")
 	check_eq(guns.size(), 1, "uma arma por baú")
 	check_eq(_found(pid), 0, "a arma foi sozinha para a bolsa")
 	for cell: Vector2i in loot:
 		var f: Dictionary = _mod("world").map.features[cell]
 		if f.kind == "item":
-			check_eq(_mod("alchemy").count(pid, f.item), 2, "foi sozinho para a bolsa")
+			check_eq(_mod("alchemy").count(pid, f.item), 0 if f.item == "sucata" else 2, "foi sozinho para a bolsa")
 		_put(pid, cell)
 		check(_send(pid, "combat.use").ok, "não pegou " + str(f))
 		if f.kind == "item":
-			check_eq(_mod("alchemy").count(pid, f.item), 2 + amount, f.item)
+			check_eq(_mod("alchemy").count(pid, f.item), 1 if f.item == "sucata" else 2 + amount, f.item)
 	check_eq(_found(pid), 1, "não pegou a arma")
 	check_eq(_send(pid, "combat.use").get("error"), "too_far", "pegou ou abriu duas vezes")
 	_mod("world").map.features[VillageMap.cell_of(_mod("world").actor(pid).position)] = {"kind": "fonte", "used": false}
@@ -220,7 +220,7 @@ func test_floor_loot_vanishes_but_the_bag_stays() -> void:
 		_send(pid, "combat.use")
 		_put(pid, _floor()[0])
 		check(_send(pid, "combat.use").ok, "não pegou a arma")
-		check_eq(_floor().size(), 4)
+		check_eq(_floor().size(), 5)
 		_mod("world").travel_to(exit)
 		_run(0.05)
 		check_eq(_floor().size(), 0, "ficou no chão ao ir para " + exit)

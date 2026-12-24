@@ -81,6 +81,39 @@ func _screens() -> void:
 	village._open_page(ForgePanel.new())
 	village.inventory.select("couro_peitoral")
 	await _photo("loja")
+	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(pid)
+	ModuleRegistry.get_module("character").add_coins(pid, 900)
+	for item: String in ["sucata", "retalho_curtido"]:
+		ModuleRegistry.get_module("alchemy").add_item(pid, item, 12)
+	var pieces := Armor.owned(sheet)
+	pieces[0].integrity = 12
+	pieces[2].integrity = 0
+	pieces[2].refine = 2
+	pieces[1].favorite = true
+	village.inventory.open_armor()
+	var forge: ArmorForge = village.inventory.get_child(-1)
+	forge.select("couro_peitoral")
+	await _photo("forja_fabricar")
+	forge.select("ferro_luvas")
+	await _photo("forja_sem_molde")
+	for id: String in ["Reforçar", "Reparar", "Desmontar", "Aparência"]:
+		forge.show_tab(id)
+		await _photo("forja_" + id.to_lower().replace("ç", "c").replace("ê", "e"))
+	ModuleRegistry.get_module("world").actor(pid).position = VillageMap.center_of(ModuleRegistry.get_module("world").map.places.ferraria)
+	GameSession.request("armor.craft", {"id": "couro_calca"}, func(_r: Dictionary) -> void: pass)
+	forge.show_tab("Fabricar")
+	forge.play()
+	var game := forge.get_children().filter(func(n: Node) -> bool: return n is ArmorGamePanel)[0] as ArmorGamePanel
+	await get_tree().create_timer(3.0).timeout
+	await _photo("forja_minigame")
+	game.result = {"piece": Armor.create("couro_calca", pid, "fabrica").merged({"quality": "A", "max_integrity": 115, "maker": "Tonho", "maker_id": pid}, true), "score": 84, "levels": 0}
+	game._board.hide()
+	game.refresh()
+	await _photo("forja_resultado")
+	village.inventory.close()
+	village._open_page(ArmorPanel.new())
+	village.inventory.select_slot("peitoral")
+	await _photo("ficha_quebrada")
 
 
 func _photo(file: String) -> void:

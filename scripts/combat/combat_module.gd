@@ -1221,6 +1221,10 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	downed.interrupt(pid)
 	events.append({"type": "hurt", "player": pid, "shield": left - blocked <= 0.0, "pos": pos, "amount": amount, "crit": false, "element": element})
 	EventBus.entity_damaged.emit(pid, amount, element)
+	if left > blocked and not training.on():
+		var worn_out: String = ModuleRegistry.get_module("armor").smith.wear(pid)
+		if worn_out != "":
+			notice(pos + Vector2(0, -26), worn_out)
 	if p.hp <= 0.0 and not _powers.survives(pid) and not perks.survives(pid):
 		if p.power != "":
 			_powers.finish(pid)
@@ -2000,7 +2004,7 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			rarity = Blessings.roll_rarity(rng.randf(), party_luck())
 			for pid: String in _players:
 				specs.count(pid, "abrir")
-			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity))
+			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity) + finds.first_scrap())
 		"bau_trancado":
 			var err := finds.unlock(intent.player_id, feature)
 			if err != "":
@@ -2010,7 +2014,7 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			for pid: String in _players:
 				specs.count(pid, "abrir")
 			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity, "incomum") + [{"kind": "item",
-				"item": "ferro_bruto", "amount": perks.materials(int(DungeonFinds.rules().lock_ore))}])
+				"item": "ferro_bruto", "amount": perks.materials(int(DungeonFinds.rules().lock_ore))}] + finds.first_scrap())
 		"arma", "item":
 			return _pick_up(intent.player_id, feature)
 		"recurso":

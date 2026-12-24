@@ -1,8 +1,10 @@
 extends GameModule
 ## Módulo 11 — armaduras: vestir, tirar, comprar e esconder o capacete ou o traje. As regras
-## puras ficam em Armor. Tudo aqui é conferido e aplicado pelo host.
+## puras ficam em Armor, e o trabalho da ferraria em ArmorSmith. Tudo aqui é conferido e aplicado pelo host.
 
 const PLACE := "ferraria"
+
+var smith := ArmorSmith.new(self)
 
 
 func _init() -> void:
@@ -20,6 +22,7 @@ func setup() -> void:
 	GameSession.register_handler("armor.hide_helmet", _on_hide.bind("hide_helmet"))
 	GameSession.register_handler("armor.hide", _on_hide.bind("hide_armor"))
 	GameSession.register_handler("armor.buy", _on_buy)
+	smith.setup()
 
 
 ## Só o host chama. Entrega uma peça nova, sem vestir. {} se a bolsa está cheia.
@@ -28,11 +31,14 @@ func add_piece(player_id: String, piece_id: String, origin: String) -> Dictionar
 		return {}
 	var piece := Armor.create(piece_id, player_id, origin)
 	Armor.owned(_sheet(player_id)).append(piece)
+	Armor.discover(_sheet(player_id), piece_id)
 	return piece
 
 
+## A fabricação paga já conta: a peça dela tem lugar garantido.
 func has_room(player_id: String) -> bool:
-	return Armor.owned(_sheet(player_id)).size() < int(Armor.rules().max_pieces)
+	var sheet := _sheet(player_id)
+	return Armor.owned(sheet).size() + int(not ArmorSmith.pending(sheet).is_empty()) < int(Armor.rules().max_pieces)
 
 
 func _on_equip(intent: Dictionary) -> Dictionary:
@@ -60,9 +66,14 @@ func _on_remove(intent: Dictionary) -> Dictionary:
 func _wear(pid: String, slot: String, instance_id: String) -> Dictionary:
 	var worn: Dictionary = _sheet(pid).equipment.armor
 	worn[slot] = instance_id
-	_world().refresh_stats(pid)
-	ModuleRegistry.get_module("combat").refit(pid)
+	refit(pid)
 	return Intent.ok({"player_id": pid, "armor": worn.duplicate()})
+
+
+## Refaz os atributos do zero depois de vestir, tirar, reforçar, quebrar ou consertar.
+func refit(player_id: String) -> void:
+	_world().refresh_stats(player_id)
+	ModuleRegistry.get_module("combat").refit(player_id)
 
 
 ## Só muda o desenho: a defesa continua.
@@ -106,7 +117,7 @@ func _world() -> GameModule:
 
 
 func self_test() -> PackedStringArray:
-	var errs := PackedStringArray()
+	var errs := smith.self_test()
 	for kit in DataRegistry.list_defs("armors"):
 		for slot: String in Armor.SLOTS:
 			if Armor.def("%s_%s" % [kit.id, slot]).is_empty():

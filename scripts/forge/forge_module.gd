@@ -524,6 +524,10 @@ func _on_entity_defeated(target_id: String, _by: String) -> void:
 			var ore: int = _combat().perks.materials(2 if elite else 1)
 			if _alchemy().add_item(pid, m.id, ore) > 0:
 				_show_loot(pid, enemy.pos + Vector2(0, -8), m.id, ore)
+		if elite or not enemy.elite.is_empty():
+			var scrap: int = _alchemy().add_item(pid, ArmorSmith.SCRAP, int(Armor.rules().elite_scrap))
+			if scrap > 0:
+				_show_loot(pid, enemy.pos + Vector2(0, -20), ArmorSmith.SCRAP, scrap)
 	var drop := WeaponStock.rule(stop_here(), "criatura")
 	if _world().map.area == drop.get("area", "") and rng.randf() * 100.0 < float(drop.pct) * float(enemy.share):
 		var fitting: Array = drop.weapons.filter(func(id: String) -> bool: return _combat().fits_party(id))

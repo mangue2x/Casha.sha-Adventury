@@ -21,13 +21,30 @@ var _sound := AudioStreamPlayer.new()
 
 
 func _ready() -> void:
-	_job = _forge.fusion.pending(_pid).duplicate(true)
+	_job = _load_job()
 	game = ForgeGame.new(int(_job.seed))
 	_board.size = SCREEN
 	_board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_board.draw.connect(_draw_board)
 	add_child(_sound)
 	super()
+
+
+func _load_job() -> Dictionary:
+	return _forge.fusion.pending(_pid).duplicate(true)
+
+
+func _job_icon() -> Texture2D:
+	return ForgePanel.weapon_icon(_forge.stats(_forge.find(_pid, _job.weapon)))
+
+
+## Pedido que termina a forja: [intenção, dados].
+func _order() -> Array:
+	return ["forge.finish", {"trace": game.trace}]
+
+
+func _rank() -> String:
+	return result.weapon.rank
 
 
 func _center() -> void:
@@ -95,7 +112,8 @@ func _process(delta: float) -> void:
 ## A resposta pode demorar no cooperativo; se falhar, dá para mandar de novo.
 func send() -> void:
 	_sent = true
-	GameSession.request("forge.finish", {"trace": game.trace}, func(r: Dictionary) -> void:
+	var order := _order()
+	GameSession.request(order[0], order[1], func(r: Dictionary) -> void:
 		if not is_inside_tree():
 			return
 		if not r.ok:
@@ -105,7 +123,7 @@ func send() -> void:
 			return
 		result = r.changes
 		_board.hide()
-		_play("rank_" + str(result.weapon.rank).to_lower())
+		_play("rank_" + _rank().to_lower())
 		refresh())
 
 
@@ -129,7 +147,7 @@ func _draw_board() -> void:
 	_board.draw_rect(Rect2(bar.position.x + 8, level, bar.size.x - 16, bar.end.y - level), COLD.lerp(HOT, game.heat / 100.0))
 	_board.draw_rect(Rect2(bar.position.x - 6, level - 2, bar.size.x + 12, 4), Color.WHITE if game.in_zone() else HOT)
 	# Bigorna, peça e brilho do calor.
-	var icon: Texture2D = ForgePanel.weapon_icon(_forge.stats(_forge.find(_pid, _job.weapon)))
+	var icon := _job_icon()
 	var shake := Vector2(0, 4) if _flash > 0.0 else Vector2.ZERO
 	_board.draw_rect(Rect2(270, 168, 180, 16), Color("747f9f"))
 	_board.draw_rect(Rect2(310, 184, 100, 14), Color("41445f"))

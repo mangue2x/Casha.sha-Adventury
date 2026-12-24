@@ -72,6 +72,14 @@ func gather(pid: String, feature: Dictionary) -> Dictionary:
 	return Intent.ok({"kind": "recurso", "item": feature.item, "amount": got})
 
 
+## Sucata do primeiro baú aberto em cada andar de masmorra. Chamar antes de marcar o baú como usado.
+func first_scrap() -> Array:
+	var map := _world().map as DungeonMap
+	if map == null or map.features.values().any(func(f: Dictionary) -> bool: return f.kind in ["bau", "bau_trancado"] and f.used):
+		return []
+	return [{"kind": "item", "item": ArmorSmith.SCRAP, "amount": int(Armor.rules().chest_scrap)}]
+
+
 ## Derruba a parede rachada. Uma sala de luta precisa estar vencida.
 func break_wall(feature: Dictionary) -> Dictionary:
 	var map: DungeonMap = _world().map

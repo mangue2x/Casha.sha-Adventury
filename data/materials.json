@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "materials",
   "owner_agent": 5,
-  "note": "Materiais de fabricação. kind: regiao, refinado ou chefe. region vazia vale em qualquer região. price: venda; buy: compra (0 não se compra). available: false enquanto a região não existe no jogo. drop_pct: chance por criatura vencida. refine: de que material sai, quanto gasta e o nível de ferreiro. ranks: rank da expedição que entrega o material do chefe. Preços e chances pendentes de balanceamento. Arte em assets/materials.",
+  "note": "Materiais de fabricação. kind: regiao, refinado, chefe, especial ou armadura (só para as armaduras). region vazia vale em qualquer região. price: venda; buy: compra (0 não se compra). available: false enquanto a região não existe no jogo. drop_pct: chance por criatura vencida. refine: de que material sai, quanto gasta e o nível de ferreiro. ranks: rank da expedição que entrega o material do chefe. Preços e chances pendentes de balanceamento. Arte em assets/materials.",
   "entries": [
     {
       "id": "ferro_bruto",
@@ -504,6 +504,149 @@
         "caos"
       ],
       "price": 120,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "sucata",
+      "name": "Sucata",
+      "text": "Já foi porta, balde e panela.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 2,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "retalho_curtido",
+      "name": "Retalho Curtido",
+      "text": "Couro bom de costura, cheiro forte de estrada.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 1,
+      "buy": 5,
+      "available": true
+    },
+    {
+      "id": "ferro_antigo",
+      "name": "Ferro Antigo",
+      "text": "Brasão gasto de uma guarda que ninguém lembra.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 4,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "quitina_mare",
+      "name": "Quitina de Maré",
+      "text": "Dura como casco, e ainda belisca.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "agua"
+      ],
+      "price": 6,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "fibra_espinheiro",
+      "name": "Fibra de Espinheiro",
+      "text": "Trança bem, se você aguentar a ponta.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 6,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "fio_nevoa",
+      "name": "Fio de Névoa",
+      "text": "Só dá nó quando ninguém está olhando.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "sombra"
+      ],
+      "price": 10,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "fivela_rubra",
+      "name": "Fivela Rubra",
+      "text": "Fecha com um estalo de mau humor.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "fogo"
+      ],
+      "price": 10,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "folha_real",
+      "name": "Folha Real",
+      "text": "Caiu da coroa e não murcha.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 10,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "folha_trancada",
+      "name": "Folha Trançada",
+      "text": "A mata ensinou o ponto.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "natureza"
+      ],
+      "price": 6,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "bordado_sagrado",
+      "name": "Bordado Sagrado",
+      "text": "Cada ponto foi uma promessa.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "luz_primordial"
+      ],
+      "price": 10,
+      "buy": 0,
+      "available": true
+    },
+    {
+      "id": "fragmento_01",
+      "name": "Fragmento 01",
+      "text": "Zero de um lado, um do outro.",
+      "kind": "armadura",
+      "region": "",
+      "element": [
+        "eletricidade"
+      ],
+      "price": 16,
       "buy": 0,
       "available": true
     }

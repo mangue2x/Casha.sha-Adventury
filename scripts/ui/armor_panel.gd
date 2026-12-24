@@ -36,6 +36,22 @@ static func bonus_text(gain: Dictionary) -> String:
 	return "\n".join(parts)
 
 
+## Integridade e o que mais importa numa peça do jogador.
+static func state_text(sheet: Dictionary, piece: Dictionary) -> String:
+	var parts := PackedStringArray(["Integridade %d/%d" % [int(piece.integrity), int(piece.max_integrity)]])
+	if int(piece.integrity) <= 0:
+		parts.append("Quebrada: sem defesa até o conserto")
+	elif Armor.is_low(piece):
+		parts.append("Quase quebrando")
+	if str(piece.get("quality", "")) != "":
+		parts.append("Rank %s" % piece.quality)
+	if piece.instance_id in sheet.equipment.armor.values():
+		parts.append("Vestida")
+	if piece.get("favorite", false):
+		parts.append("Favorita")
+	return "   ".join(parts)
+
+
 func _sheet() -> Dictionary:
 	return ModuleRegistry.get_module("character").sheet(_pid)
 
@@ -66,7 +82,8 @@ func _draw_worn() -> void:
 		if worn.has(id):
 			_icon(Armor.icon(worn[id].def_id), Rect2(6, 8, 24, 24), b)
 		_text(Armor.SLOTS[id], Rect2(36, 8, 70, 10), b, 8, GOLD if id == slot else MenuKit.CREAM)
-		_text("vestido" if worn.has(id) else "vazio", Rect2(36, 22, 70, 10), b, 8, MenuKit.SOFT)
+		var state := "vazio" if not worn.has(id) else "quebrado" if int(worn[id].integrity) <= 0 else "gasto" if Armor.is_low(worn[id]) else "vestido"
+		_text(state, Rect2(36, 22, 70, 10), b, 8, MenuKit.SOFT)
 		y += 44
 	var hidden: bool = sheet.equipment.get("hide_helmet", false)
 	_pick("Mostrar elmo" if hidden else "Esconder elmo", Rect2(132, 214, 128, 30), hide_helmet.bind(not hidden))
@@ -104,12 +121,14 @@ func _draw_pieces(sheet: Dictionary, worn: Dictionary) -> void:
 	var d := Armor.def(piece.def_id)
 	var on: bool = worn.get(slot, {}).get("instance_id", "") == chosen
 	_text(DataRegistry.get_def("armors", d.set).name, Rect2(280, 178, 344, 20), _page, 16, GOLD)
-	_text("%s%s\n%s" % [InventoryPanel.RARITIES[d.rarity], "   Reforço +%d" % int(piece.refine) if int(piece.refine) > 0 else "",
-		bonus_text(Armor.piece_bonus(piece))], Rect2(280, 200, 344, 50), _page, 8)
+	_text("%s%s\n%s\n%s" % [InventoryPanel.RARITIES[d.rarity], "   Reforço +%d" % int(piece.refine) if int(piece.refine) > 0 else "",
+		state_text(sheet, piece), bonus_text(Armor.piece_bonus(piece))], Rect2(280, 200, 344, 50), _page, 8)
 	if not on:
-		_text(_compare(piece, worn.get(slot, {})), Rect2(280, 252, 344, 44), _page, 8, MenuKit.SOFT)
+		_text(_compare(piece, worn.get(slot, {})), Rect2(280, 256, 344, 44), _page, 8, MenuKit.SOFT)
 	_pick("Tirar" if on else "Vestir", Rect2(280, 304, 168, 40), remove if on else wear)
-	_text(message, Rect2(460, 314, 164, 24), _page, 8, GOLD)
+	var liked: bool = piece.get("favorite", false)
+	_pick("Desmarcar" if liked else "Favoritar", Rect2(456, 304, 168, 40), favorite.bind(not liked))
+	_text(message, Rect2(280, 346, 344, 12), _page, 8, GOLD)
 
 
 ## O que muda ao trocar. O sinal diz se sobe ou desce, sem depender da cor.
@@ -205,6 +224,11 @@ func wear() -> void:
 
 func remove() -> void:
 	_ask("armor.remove", {"slot": slot}, "Guardada.")
+
+
+## Favorita não pode ser desmontada por engano.
+func favorite(on: bool) -> void:
+	_ask("armor.favorite", {"armor": chosen, "on": on}, "Marcada como favorita." if on else "Não é mais favorita.")
 
 
 func hide_helmet(on: bool) -> void:

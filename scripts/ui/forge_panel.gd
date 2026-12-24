@@ -6,7 +6,6 @@ extends PagePanel
 ## payload, done}. Nenhuma regra fica aqui.
 
 const COLUMNS := 6
-const ROWS := 5
 const SOURCES := {"nivel": "nível %d de ferreiro", "pergaminho": "pergaminho de expedição", "missao": "missão na vila", "regiao": "missão de uma região que ainda não abriu"}
 const ERRORS := {
 	"not_enough_coins": "Moedas insuficientes.", "not_enough_items": "Faltam materiais.",
@@ -18,14 +17,17 @@ const ERRORS := {
 	"no_slots": "Essas habilidades não cabem juntas.", "two_actives": "Só cabe uma habilidade ativa por arma.",
 	"equipped": "Tire a arma da mão primeiro.", "in_forge": "Essa arma está na forja.",
 	"fists_in_hand": "Ponha na mão a arma que quer trocar.",
-	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Essa arma não está com você.",
+	"worthless": "Isso não rende nada.", "not_worn": "Essa arma já está inteira.", "not_owned": "Isso não está com você.", "worn": "Tire a peça antes de desmontar.",
+	"favorite": "Peça favorita: desmarque na Ficha, em Armaduras.", "no_mold": "Falta o molde deste conjunto.",
+	"rarity_locked": "Seu ofício ainda não trabalha com esta raridade.", "whole": "Já está inteira.",
 	"armor_full": "Não cabem mais armaduras com você.",
-	"permanent": "Essa arma é sua para sempre.", "max_boost": "Essa arma já está no reforço máximo.", "old_offer": "Esse reforço já foi feito.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
+	"permanent": "Essa arma é sua para sempre.", "max_boost": "O reforço já está no máximo.", "old_offer": "Esse reforço já foi feito.", "no_change": "Nada mudou.", "bad_look": "Essa peça não combina com a arma.",
 }
 
 var tabs := {"Comprar": _buy_pieces, "Vender": _sell_pieces, "Fabricar": _craft_pieces, "Fundir": _fuse_pieces,
 	"Reforçar": _boost_pieces, "Reparar": _repair_pieces, "Desmontar": _scrap_pieces, "Receitas": _recipe_pieces}
 var tab := "Comprar"
+var rows := 5  # linhas da vitrine
 var place := "ferraria"
 var keeper := "ferreiro"  # rosto no rodapé
 var page := 0
@@ -99,13 +101,29 @@ func refresh() -> void:
 		_draw_style()
 	elif plan.is_empty():
 		_draw_shelf(tabs[tab].call())
+		_draw_side_door()
 	else:
 		_draw_plan()
 	_draw_footer()
 
 
+## Entrada para o trabalho com armaduras, no mesmo balcão.
+func _draw_side_door() -> void:
+	if place == "ferraria":
+		_button("Armaduras", Rect2(198, 268, 92, 30), open_armor)
+
+
+func open_armor() -> void:
+	var panel := ArmorForge.new()
+	_page.hide()
+	panel.closed.connect(func() -> void:
+		_page.show()
+		refresh())
+	add_child(panel)
+
+
 func _draw_shelf(pieces: Array) -> void:
-	var per_page := COLUMNS * ROWS
+	var per_page := COLUMNS * rows
 	var pages := maxi(1, ceili(pieces.size() / float(per_page)))
 	page = clampi(page, 0, pages - 1)
 	var shown := pieces.slice(page * per_page, (page + 1) * per_page)
@@ -138,8 +156,11 @@ func _draw_piece(piece: Dictionary) -> void:
 	_text(piece.text, Rect2(300, 104, 324, 180), _page, 8)
 	if not piece.has("button"):
 		return
-	# Uma peça pode ter um segundo botão, como "Vender tudo".
-	var actions: Array = [piece] + ([piece.merged(piece.second, true)] if piece.has("second") else [])
+	# Uma peça pode ter mais botões, como "Vender tudo".
+	var actions: Array = [piece]
+	for more: String in ["second", "third"]:
+		if piece.has(more):
+			actions.append(piece.merged(piece[more], true))
 	var width := 324.0 / actions.size()
 	for i in actions.size():
 		var sure: bool = asking and _asked == actions[i].button
