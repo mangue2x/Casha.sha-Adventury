@@ -72,7 +72,7 @@ func _draw_sessao() -> void:
 		_button(name, Rect2(x, 128, 96, 40), command.bind("recharge", {"seconds": s}), _combat.dev.recharge == s)
 		x += 100
 	_button("Zerar agora", Rect2(x, 128, 108, 40), command.bind("rest", {}, "Recargas zeradas e barra de domínio cheia."))
-	_text("Com uma recarga de teste, a barra de domínio fica cheia sozinha. O domínio pede nível 10 e um mob por perto.", Rect2(16, 174, 600, 24), _page, 8)
+	_text("Com uma recarga de teste, a barra de domínio fica cheia sozinha. O domínio pede nível %d e um mob por perto." % Unlocks.domain_level(), Rect2(16, 174, 600, 24), _page, 8)
 	_button("Sair e voltar para a vila", Rect2(16, 280, 300, 48), command.bind("leave", {}, "", true))
 
 

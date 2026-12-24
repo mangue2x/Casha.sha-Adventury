@@ -48,7 +48,7 @@ const LOOK_NAMES := {"humano_claro": "Clara", "humano_medio": "Média", "humano_
 const USE_WAIT := 0.2
 const VERBS := {"portal": "Entrar", "ala": "Entrar", "saida": "Sair", "boneco": "Treinar", "banco": "Sentar", "mesa": "Olhar", "casinha": "Olhar"}
 const PORTAL_POS := Vector2(320, 75)
-const GUEST_POS := Vector2(320, 178)  # onde o outro jogador espera
+const GUEST_SPOTS := [Vector2(320, 178), Vector2(262, 172), Vector2(378, 172), Vector2(320, 222)]  # onde cada amigo da sala espera
 const FLASH_S := 0.5   # o clarão do portal
 const ARRIVE_S := 2.0  # do clarão até parar
 const PORTAL_BASE := Rect2(286, 48, 68, 56)  # o que o portal ocupa: só o botão atravessa
@@ -77,7 +77,7 @@ var room: Label  # aviso da sala no salão
 @onready var _network: GameModule = ModuleRegistry.get_module("network")
 var wing: LobbyWing = null  # ala do salão em que o jogador está; null é o salão
 var touch_sounds := TouchSounds.new()
-var guest := {}  # o outro jogador no salão: {pid, art, name, at, since}
+var guests: Array = []  # os outros jogadores no salão: {pid, spot, art, casual, name, since}
 var _note_left := 0.0
 var _quiet := 0.0  # o toque que fecha uma tela não abre outra
 var _found: Control = null  # lista de salas achadas, na tela de Wi-Fi
@@ -319,7 +319,7 @@ func _list_rooms() -> void:
 func show_dropped() -> void:
 	open_page("Wi-Fi Local")
 	center(caption("Conexão com a partida interrompida.", Vector2(0, 96)))
-	paragraph("Seu personagem está guardado com o anfitrião. Confira o Wi-Fi e o jogo aberto nos dois aparelhos."
+	paragraph("Seu personagem está guardado com o anfitrião. Confira o Wi-Fi e o jogo aberto em todos os aparelhos."
 		if _network.dropped else _network.message, Vector2(100, 128), Vector2(440, 60))
 	button("Tentar reconectar", Vector2(190, 200), Vector2(260, 36), func() -> void:
 		_again = true
@@ -397,14 +397,20 @@ func _show_network_news() -> void:
 func room_text() -> String:
 	match _network.state:
 		_network.State.HOSTING:
-			var friend: String = _network.friend()
-			if friend != "":
-				return "Sala com " + str(_character().sheet(friend).get("identity", {}).get("name", "um amigo")) + _link_text()
-			var found: PackedStringArray = _network.addresses()
-			return "Sala aberta em " + " ou ".join(found) if not found.is_empty() else "Ligue o Wi-Fi para o amigo entrar."
+			var found: PackedStringArray = _network.addresses_now()
+			var open := "Sala aberta em " + " ou ".join(found) if not found.is_empty() else "Ligue o Wi-Fi para o amigo entrar."
+			if _network.friends().is_empty():
+				return open
+			return "Sala com " + _crowd(_network.friends()) + _link_text() + ("\n" + open if _network.has_place() else "")
 		_network.State.ONLINE:
-			return "Na sala de " + str(_character().sheet(_network.host_id).get("identity", {}).get("name", "um amigo")) + _link_text()
+			return "Na sala de " + _crowd(_network.friends() if not _network.friends().is_empty() else [_network.host_id]) + _link_text()
 	return ""
+
+
+## Um amigo aparece só pelo nome; com mais gente, vai também a conta da sala.
+func _crowd(pids: Array) -> String:
+	var names := ", ".join(pids.map(func(pid: String) -> String: return str(_character().sheet(pid).get("identity", {}).get("name", "um amigo"))))
+	return names if pids.size() == 1 else "%s (%d de %d)" % [names, pids.size() + 1, _network.MAX_PLAYERS]
 
 
 func _link_text() -> String:
@@ -626,7 +632,7 @@ func show_cast(selected := CUSTOM) -> void:
 ## Com que poderes o Personalizável começa.
 static func powers_note() -> String:
 	if Unlocks.lending:
-		return "Começa com a passiva e o especial da linhagem. Na vila, a aba Poderes da bolsa troca por qualquer outro."
+		return "Começa com a passiva e o especial da linhagem. Na vila, a aba Poderes da bolsa troca por qualquer outro e libera as Expansões de Domínio."
 	return "Começa com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
 
 
@@ -1146,8 +1152,8 @@ func enter_lobby() -> void:
 	friends = LobbyFriends.new()
 	player_pos = Vector2(320, 280)
 	wing = null
-	guest = {}
-	_meet_guest(false)
+	guests.clear()
+	_meet_guests(false)
 	_dress_lobby()
 
 
@@ -1220,8 +1226,8 @@ func _process(delta: float) -> void:
 		wing.tick(delta)
 	else:
 		friends.tick(delta, player_pos)
-		_redress_guest()
-	_meet_guest(true)
+		_redress_guests()
+	_meet_guests(true)
 	queue_redraw()
 
 
@@ -1235,32 +1241,35 @@ func _is_blocked(point: Vector2) -> bool:
 
 
 ## Quem está na sala trocou de roupa no Ateliê.
-func _redress_guest() -> void:
-	var identity: Dictionary = _character().sheet(guest.get("pid", "")).get("identity", {})
-	if not identity.is_empty() and identity.get("casual") != guest.casual:
-		guest.casual = identity.get("casual")
-		guest.art = CharacterComposer.base_sheet(identity)
+func _redress_guests() -> void:
+	for guest: Dictionary in guests:
+		var identity: Dictionary = _character().sheet(guest.pid).get("identity", {})
+		if not identity.is_empty() and identity.get("casual") != guest.casual:
+			guest.casual = identity.get("casual")
+			guest.art = CharacterComposer.base_sheet(identity)
 
 
-## Quem está na sala com o jogador aparece no salão. `arrives`: sai do portal; sem
-## isso, já estava aqui. Quando o anfitrião atravessa para a vila, ele some.
-func _meet_guest(arrives: bool) -> void:
-	var other: String = _network.friend() if _network.state == _network.State.HOSTING else \
-		_network.host_id if _network.state == _network.State.ONLINE else ""
-	if other != "" and (not _character().has_character(other) or ModuleRegistry.get_module("world").map != null):
-		other = ""
-	if other == guest.get("pid", ""):
-		return
-	guest = {}
-	if other == "":
-		return
-	var identity: Dictionary = _character().sheet(other).identity
-	guest = {"pid": other, "art": CharacterComposer.base_sheet(identity), "casual": identity.get("casual"), "name": str(identity.name), "since": elapsed if arrives else elapsed - ARRIVE_S}
-	if arrives:
-		touch_sounds.touch("segredo")
-		if hint != null:
-			hint.text = "%s chegou pelo portal!" % guest.name
-			_note_left = 3.0
+## Quem está na sala com o jogador aparece no salão, cada um no seu lugar. `arrives`:
+## sai do portal; sem isso, já estava aqui. Quando o anfitrião atravessa para a vila,
+## todos somem.
+func _meet_guests(arrives: bool) -> void:
+	var here: Array = _network.friends().filter(func(pid: String) -> bool: return _character().has_character(pid)) \
+		if ModuleRegistry.get_module("world").map == null else []
+	guests = guests.filter(func(g: Dictionary) -> bool: return g.pid in here)
+	for pid: String in here:
+		if guests.any(func(g: Dictionary) -> bool: return g.pid == pid):
+			continue
+		var free := range(GUEST_SPOTS.size()).filter(func(n: int) -> bool: return not guests.any(func(g: Dictionary) -> bool: return g.spot == n))
+		if free.is_empty():
+			return
+		var identity: Dictionary = _character().sheet(pid).identity
+		guests.append({"pid": pid, "spot": free[0], "art": CharacterComposer.base_sheet(identity), "casual": identity.get("casual"),
+			"name": str(identity.name), "since": elapsed if arrives else elapsed - ARRIVE_S})
+		if arrives:
+			touch_sounds.touch("segredo")
+			if hint != null:
+				hint.text = "%s chegou pelo portal!" % identity.name
+				_note_left = 3.0
 
 
 func go_to_wing(id: String) -> void:
@@ -1350,7 +1359,7 @@ func _use_wing(target: Dictionary) -> bool:
 			else:
 				_stand()
 		"mesa":
-			hint.text = "%s já está no salão." % guest.name if not guest.is_empty() else "Cadeira guardada para o amigo que entrar pela sala."
+			hint.text = "%s no salão com você." % ExitRules.listing(guests.map(func(g: Dictionary) -> String: return g.name)) if not guests.is_empty() else "Cadeira guardada para o amigo que entrar pela sala."
 			_note_left = 3.0
 		"casinha":
 			hint.text = "%d no pátio. Os cuidados ficam na Casa dos Companheiros." % wing.pets.size() if not wing.pets.is_empty() \
@@ -1449,11 +1458,11 @@ func _draw() -> void:
 		Rect2(pf * 48, 0, 48, 48))
 	_draw_stations(false)
 	friends.draw(self, player_pos.y, false, FONT)
-	_draw_guest(false)
+	_draw_guests(false)
 	_draw_hero()
 	_draw_stations(true)
 	friends.draw(self, player_pos.y, true, FONT)
-	_draw_guest(true)
+	_draw_guests(true)
 
 
 ## Quem passa por trás de uma estação fica escondido por ela.
@@ -1469,13 +1478,16 @@ func _draw_hero() -> void:
 		Rect2(col * 16, facing * 16, 16, 16))
 
 
-## O outro jogador: o portal brilha, ele surge e anda até o lugar dele.
-func _draw_guest(in_front: bool) -> void:
-	if guest.is_empty():
-		return
+## Os outros jogadores: o portal brilha, cada um surge e anda até o lugar dele.
+func _draw_guests(in_front: bool) -> void:
+	for guest: Dictionary in guests:
+		_draw_guest(guest, in_front)
+
+
+func _draw_guest(guest: Dictionary, in_front: bool) -> void:
 	var time: float = elapsed - guest.since
 	var walked := clampf((time - FLASH_S) / (ARRIVE_S - FLASH_S), 0.0, 1.0)
-	var at := (PORTAL_POS + Vector2(0, 20)).lerp(GUEST_POS, walked)
+	var at := (PORTAL_POS + Vector2(0, 20)).lerp(GUEST_SPOTS[guest.spot], walked)
 	if (at.y > player_pos.y) != in_front:
 		return
 	if time < FLASH_S * 2.0:

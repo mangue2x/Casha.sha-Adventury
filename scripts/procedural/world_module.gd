@@ -273,6 +273,8 @@ func add_actor(player_id: String) -> void:
 			point += Vector2(IslandMap.CORE * VillageMap.TILE)
 		if point.is_finite() and _fits(point) and map.reachable_from(map.spawn).has(VillageMap.cell_of(point)):
 			pos = point
+	elif _actors.size() > 1:
+		pos = _beside(pos, _actors.keys().find(player_id) if _actors.has(player_id) else _actors.size())
 	var stats: Dictionary = _character().stats(player_id)
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
@@ -280,6 +282,15 @@ func add_actor(player_id: String) -> void:
 		"frozen": false, "crawl": 0.0, "carried": false, "boost": 1.0, "body": BODY,
 		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
+
+
+## Do terceiro em diante, cada um chega ao lado da entrada: cinco no mesmo ponto
+## escondem uns aos outros, e os nomes também.
+func _beside(pos: Vector2, turn: int) -> Vector2:
+	if turn < 2:
+		return pos
+	var step: Vector2 = [Vector2(-18, 0), Vector2(18, 0), Vector2(0, 18)][mini(turn - 2, 2)]
+	return pos + step if _fits(pos + step) else pos
 
 
 ## Tira um jogador do mundo sem mexer nos outros.

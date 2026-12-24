@@ -15,12 +15,12 @@
 RPG de ação em pixel art, visto de cima, com sotaque nordestino. Você sorteia uma origem no
 Ritual da Casha, desce em masmorras que mudam a cada entrada e volta para a vila para
 forjar armas, pescar e ouvir as mágoas do povo no Bora Bora. Dá para jogar sozinho ou em
-dupla no mesmo Wi-Fi.
+grupo de até 5 no mesmo Wi-Fi.
 
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.271.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.273.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -168,11 +168,11 @@ personagens, e você combina os que liberar.
 - **Mapas:** minimapa na tela, mapa do lugar, da ilha e do mundo.
 - **Campanhas:** salvas no aparelho, sozinhas a cada minuto ou pelo menu, com cópia de segurança.
 
-## Jogar com um amigo
+## Jogar com amigos
 
-Os dois aparelhos precisam estar no mesmo Wi-Fi e com a mesma versão do jogo. Um cria a
+Até cinco pessoas jogam juntas, contando quem abre a sala. Todos os aparelhos precisam estar no mesmo Wi-Fi e com a mesma versão do jogo. Um cria a
 sala em **Wi-Fi Local**, e o outro escreve o endereço que aparece no salão de quem criou.
-O personagem do amigo fica guardado na campanha do anfitrião.
+O personagem de cada amigo fica guardado na campanha do anfitrião.
 
 ## O que ainda falta
 
@@ -210,7 +210,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.271.0 são 1027 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.273.0 são 1046 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

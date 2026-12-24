@@ -44,7 +44,7 @@ func damage(pid: String, amount: float, gain_per_point: float) -> void:
 	if frozen() or pid == owner or not players.has(pid) or amount <= 0 or gain_per_point <= 0:
 		return
 	var p: Dictionary = players[pid]
-	if p.connected and pid != boss_id and p.unlocked and p.level >= 10:
+	if p.connected and pid != boss_id and p.unlocked and p.level >= Unlocks.domain_level():
 		p.charge = minf(100.0, p.charge + amount * gain_per_point)
 
 
@@ -52,7 +52,7 @@ func activate(pid: String, room_has_enemies: bool) -> bool:
 	if not room_has_enemies or frozen() or pid == owner or not players.has(pid):
 		return false
 	var p: Dictionary = players[pid]
-	if pid == boss_id or not p.connected or not p.unlocked or p.level < 10 or p.charge < 100 or p.cool > 0:
+	if pid == boss_id or not p.connected or not p.unlocked or p.level < Unlocks.domain_level() or p.charge < 100 or p.cool > 0:
 		return false
 	p.charge = 0.0
 	_start(pid)

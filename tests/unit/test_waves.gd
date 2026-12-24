@@ -98,20 +98,20 @@ func _play() -> Dictionary:
 
 
 func test_tables_follow_the_request() -> void:
-	var asked := {"room_area": [100, 145, 175, 210], "enemies": [100, 155, 195, 235], "enemy_hp": [100, 115, 125, 135],
-		"enemy_damage": [100, 105, 110, 115], "elite_hp": [100, 130, 155, 180], "subboss_hp": [100, 145, 180, 215],
-		"boss_hp": [100, 165, 220, 275], "boss_damage": [100, 105, 110, 115], "reward": [100, 110, 115, 120],
-		"active_enemies": [7, 11, 14, 17], "melee_attackers": [2, 3, 4, 5], "ranged_attackers": [2, 3, 4, 5],
-		"healers": [1, 1, 2, 2], "elites": [1, 1, 2, 2]}
+	var asked := {"room_area": [100, 145, 175, 210, 240], "enemies": [100, 155, 195, 235, 270], "enemy_hp": [100, 115, 125, 135, 145],
+		"enemy_damage": [100, 105, 110, 115, 120], "elite_hp": [100, 130, 155, 180, 205], "subboss_hp": [100, 145, 180, 215, 250],
+		"boss_hp": [100, 165, 220, 275, 330], "boss_damage": [100, 105, 110, 115, 120], "reward": [100, 110, 115, 120, 125],
+		"active_enemies": [7, 11, 14, 17, 18], "melee_attackers": [2, 3, 4, 5, 6], "ranged_attackers": [2, 3, 4, 5, 6],
+		"healers": [1, 1, 2, 2, 2], "elites": [1, 1, 2, 2, 3]}
 	for key: String in asked:
-		for party in [1, 2, 3, 4]:
+		for party in [1, 2, 3, 4, 5]:
 			check_eq(DungeonScaling.limit(key, party), asked[key][party - 1], "%s com %d" % [key, party])
 	check_eq(DungeonScaling.size_of(0), 1)
-	check_eq(DungeonScaling.size_of(9), 4)
-	# A sala comum fica em 8, 12, 16 e 19 criaturas, com folga de uma.
-	for party in [1, 2, 3, 4]:
+	check_eq(DungeonScaling.size_of(9), 5)
+	# A sala comum fica em 8, 12, 16, 19 e 22 criaturas, com folga de uma.
+	for party in [1, 2, 3, 4, 5]:
 		var total := DungeonScaling.solo("comum") * DungeonScaling.mult("enemies", party)
-		check(absf(total - [8, 12, 16, 19][party - 1]) <= 1.0, "%d jogadores: %.1f criaturas" % [party, total])
+		check(absf(total - [8, 12, 16, 19, 22][party - 1]) <= 1.0, "%d jogadores: %.1f criaturas" % [party, total])
 
 
 func test_split_keeps_the_budget() -> void:
@@ -126,7 +126,7 @@ func test_split_keeps_the_budget() -> void:
 ## Cada grupo encontra o total da conta, no número de ondas da tabela, sem passar
 ## do limite de vivos, e nenhuma onda repete a anterior.
 func test_rooms_play_to_the_end() -> void:
-	for party in [1, 2, 3, 4]:
+	for party in [1, 2, 3, 4, 5]:
 		for group: String in ["pequena", "comum", "grande"]:
 			_open("combate", party, "destilado", 5 + party, group)
 			if not _waves().now.get("waved", false):  # subchefe extra ou sobrevivência
@@ -261,10 +261,10 @@ func test_lost_enemy_returns() -> void:
 ## Com mais gente, cada um ganha um pouco mais na sala inteira, e não por monstro.
 func test_reward_follows_the_room() -> void:
 	for rank: String in ["enemy", "elite", "boss"]:
-		for party in [1, 2, 3, 4]:
+		for party in [1, 2, 3, 4, 5]:
 			var many := DungeonScaling.mult("enemies", party) if rank != "boss" else 1.0
 			var got := DungeonScaling.share(rank, party, false) * many
-			check(absf(got - [1.0, 1.1, 1.15, 1.2][party - 1]) < 0.001, "%s com %d: %.2f" % [rank, party, got])
+			check(absf(got - [1.0, 1.1, 1.15, 1.2, 1.25][party - 1]) < 0.001, "%s com %d: %.2f" % [rank, party, got])
 	_open("combate", 2, "chicletinho", 5, "comum")
 	var friend: String = _combat()._players.keys().filter(func(p: String) -> bool: return p != _pid)[0]
 	var before: int = _mod("character").sheet(friend).progression.xp
@@ -313,7 +313,7 @@ func test_hud_texts() -> void:
 ## As salas crescem com o grupo, continuam ligadas, com chão livre de sobra.
 func test_rooms_grow_with_the_party() -> void:
 	var area := {}
-	for party in [1, 2, 3, 4]:
+	for party in [1, 2, 3, 4, 5]:
 		var total := 0.0
 		for s in 40:
 			var m := DungeonMap.generate_floor("ardor", "templo_gosma", s % 3 + 1, s, party)

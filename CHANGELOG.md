@@ -33,6 +33,37 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
 - Limitações: falta conferir em celular e com dois aparelhos. Há pedidos novos (`quests.rescue`, `quests.curve`): subir o `PROTOCOL_VERSION` ao publicar.
 
+## v0.273.0 — Expansões de Domínio livres para o teste
+
+- O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.
+- Enquanto durar o empréstimo, o domínio funciona em qualquer nível, e não só a partir do 10. A barra carrega como antes.
+- É a mesma chave dos poderes emprestados, `Unlocks.LENDING`. Nada é gravado como recompensa, e tudo sai junto quando ela for desligada.
+- O Mestre das Expansões continua ensinando no nível 30 quem só tem o domínio emprestado.
+- `PROTOCOL_VERSION` 113: os aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_lending.gd`, com três jogadores.
+- Limitações: personagens fixos de aventuras antigas continuam precisando da prova. O domínio no nível 1 ainda não foi equilibrado.
+
+## v0.272.0 — Cooperativo para até 5 jogadores
+
+- A sala aceita até quatro amigos, além de quem a abriu. A busca no Wi-Fi mostra vaga até ela encher, e o endereço continua na tela do salão enquanto couber mais alguém.
+- Todos sabem quem está na sala: o anfitrião manda `room` a cada entrada e saída. O texto do salão mostra os nomes e quantos já entraram.
+- Cada amigo continua com a própria lista de personagens liberados.
+- Salão: cada amigo chega pelo portal e tem o próprio lugar. O perfil passa por todos, um por toque.
+- No mapa, do terceiro em diante, cada um chega ao lado da entrada, e os nomes sobem um degrau em vez de se cobrir.
+- Os avisos de saída dizem o nome de todos os que saem ou voltam junto.
+- A conexão que o anfitrião vê é a pior entre os amigos. O tempo de jogo conta para todos.
+- Lutas muito cheias: perigos, tiros e outras peças do combate podem seguir em outro pacote. Com 5 jogadores e 52 criaturas, um pacote chegava a 1564 bytes; agora nenhum passa de 1300.
+- Várias trocas ao mesmo tempo na vila, uma por pessoa. O botão chama quem está mais perto, ou quem já convidou, e o pedido leva `with`. Quem já está trocando não recebe convite.
+- O espectador escolhe quem acompanhar em "Ver outro" ou na tecla 5. Se essa pessoa cair, ele passa para outra.
+- Quem ajuda levanta o caído mais perto, e não o primeiro da lista.
+- Os golpes de área dos chefes passam por todo o grupo, e não só por dois.
+- Masmorras com a conta própria de 5 jogadores em `data/dungeon_scaling.json`. Os números de 1 a 4 não mudaram.
+- `PROTOCOL_VERSION` 112, a mesma em todos os aparelhos: `room`, `trade.open {with}`, `combat.watch` e `watch` no estado de quem caiu. O formato do save não muda.
+- Testes: `test_network.gd`, `test_group_screen.gd` e `tests/grupo.tscn`, que liga cinco jogos no mesmo computador. Fotos: `tests/captura_grupo.tscn`.
+- Testes: `test_group_rewards.gd` (convite, votação, prêmio e golpes com cinco), `test_player_trade.gd` e `test_downed.gd`. `tests/grupo.tscn -- --amigos=1` mede a dupla, para comparar.
+- Medida em um PC só, com todos os jogos ligados nele e 52 criaturas: o quadro do anfitrião fica perto de 20 ms com 2 jogadores e de 29 ms com 5, e o envio passa de 108 para 440 kB/s. Isso não substitui celulares.
+- Limitações: os números de 5 jogadores são provisórios, e os de 3 e 4 ainda não foram jogados. Falta conferir com aparelhos reais.
+
 ## v0.271.0 — Poderes de volta, por enquanto
 
 - O Personalizável volta a começar com a passiva e o especial da linhagem e troca por qualquer outro na aba Poderes, no salão ou na vila. Aventuras criadas sem poderes desde a v0.269.0 recebem os da linhagem ao abrir.

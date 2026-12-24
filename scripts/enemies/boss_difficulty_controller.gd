@@ -253,15 +253,14 @@ func advance(e: Dictionary, dt: float) -> void:
 			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "")
 
 
-## Em dupla, os golpes de área se alternam entre os dois.
+## Em grupo, os golpes de área passam de um jogador para outro, começando pelo alvo.
 func _share(target: Vector2, i: int) -> Vector2:
-	if i % 2 == 0:
-		return target
+	var spots: Array = [target]
 	for pid: String in standing():
 		var pos: Vector2 = _world().actor(pid).position
 		if pos.distance_to(target) > 40.0:
-			return pos
-	return target
+			spots.append(pos)
+	return spots[i % spots.size()]
 
 
 # --- Chefe aberto e escudo de runas

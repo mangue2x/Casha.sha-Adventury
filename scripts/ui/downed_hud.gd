@@ -27,6 +27,7 @@ var _watch := Panel.new()
 var _signals := Control.new()
 var _watched: Label
 var _trip: Label
+var _other: Button  # acompanhar outro aliado
 var _life: HeartsBar
 
 
@@ -79,6 +80,10 @@ func _build_watch() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		x += wide + 6.0
 	_signals.size = Vector2(x - 6.0, 30)
+	var other := "5 Ver outro" if Shortcuts.visible() else "Ver outro"
+	_other = MenuKit.button(other, Rect2(x, 0, other.length() * 6.0 + 18.0, 30), watch_other, _signals)
+	_other.add_theme_font_size_override("font_size", 8)
+	_other.focus_mode = Control.FOCUS_NONE
 	_signals.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
@@ -86,8 +91,14 @@ func send(kind: String) -> void:
 	GameSession.submit_intent("combat.signal", {"kind": kind})
 
 
+func watch_other() -> void:
+	GameSession.submit_intent("combat.watch", {})
+
+
 ## As teclas das poções estão livres para quem só assiste.
 func watch_keys() -> void:
+	if Input.is_action_just_pressed("potion_5"):
+		watch_other()
 	for i in SIGNALS.size():
 		if Input.is_action_just_pressed("potion_%d" % (i + 1)):
 			send(SIGNALS[i])
@@ -96,7 +107,9 @@ func watch_keys() -> void:
 func _refresh_watch() -> void:
 	var ally: String = _combat.downed.watched(_pid)
 	_watch.position = Vector2(roundf((size.x - WATCH.x) / 2.0), top)
-	_signals.position = Vector2(roundf((size.x - _signals.size.x) / 2.0), size.y - 44.0)
+	_other.visible = _combat.downed.standing_allies(_pid).size() > 1
+	var wide := _other.position.x + _other.size.x if _other.visible else _signals.size.x
+	_signals.position = Vector2(roundf((size.x - wide) / 2.0), size.y - 44.0)
 	if ally == "":
 		_watched.text = "Espectador: todos caíram."
 		return

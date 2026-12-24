@@ -77,13 +77,20 @@ func test_questions_tell_the_consequences() -> void:
 	check("Tonha será desconectado" in q.text, q.text)
 	q = ExitRules.question("titulo", _facts("vila", "convidado", "Zefa"))
 	check("A partida de Zefa continua" in q.text, q.text)
+	var crowd := _facts("vila", "anfitriao", ExitRules.listing(["Bia", "Caco", "Dora"])).merged({"many": true})
+	check("Bia, Caco e Dora serão desconectados" in ExitRules.question("titulo", crowd).text, "aviso com três amigos")
+	check("Bia, Caco e Dora voltam ao salão" in ExitRules.question("mundo", crowd).text, "volta com três amigos")
+	var visit := _facts("masmorra", "convidado", "Zefa").merged({"group": "Zefa e Bia", "many": true})
+	check("Zefa e Bia também voltam" in ExitRules.question("masmorra", visit).text, "o convidado não vê o grupo todo")
+	check("Zefa continua nela" in ExitRules.question("mundo", visit).text, "a expedição é do anfitrião")
 	check("perks se perdem" in ExitRules.question("mundo", _facts("masmorra")).text, "sem aviso da masmorra")
 	check("perks" not in ExitRules.question("mundo", _facts("vila")).text, "aviso de masmorra na vila")
 
 
 func test_every_question_fits_the_screen() -> void:
 	for place: String in ExitRules.EXITS:
-		for role: Array in [["solo", ""], ["anfitriao", "Nome Bem Comprido"], ["convidado", "Nome Bem Comprido"]]:
+		for role: Array in [["solo", ""], ["anfitriao", "Nome Bem Comprido"], ["convidado", "Nome Bem Comprido"],
+				["anfitriao", ExitRules.listing(["Nome Bem Comprido", "Nome Bem Comprido", "Nome Bem Comprido", "Nome Bem Comprido"])]]:
 			for kind: String in ExitRules.exits(_facts(place, role[0], role[1]), true):
 				var box := ConfirmBox.create(ExitRules.question(kind, _facts(place, role[0], role[1])))
 				_root().add_child(box)

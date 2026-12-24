@@ -9,7 +9,8 @@ extends RefCounted
 ## "feito" depois.
 
 ## Empréstimo: enquanto as missões não ficam prontas, o Personalizável usa qualquer
-## passiva e qualquer especial. Nada disso é gravado como recompensa. Para retirar,
+## passiva, qualquer especial e as Expansões de Domínio que já existem, em qualquer
+## nível. Nada disso é gravado como recompensa. Para retirar,
 ## troque por false: prepare() tira de cada ficha o que não foi ganho de verdade.
 const LENDING := true
 
@@ -87,14 +88,13 @@ static func can_use(sheet: Dictionary, key: String, id: String) -> bool:
 	return is_free(sheet, owner_of(key, id), "passiva" if key == "passive" else "especial")
 
 
-## O Personalizável pode usar isto agora: ganhou de verdade ou está emprestado. O
-## domínio nunca é emprestado, mas a prova feita durante o empréstimo vale.
+## O Personalizável pode usar isto agora: ganhou de verdade ou está emprestado.
 static func is_free(sheet: Dictionary, lineage: String, step: String) -> bool:
 	if has(sheet, lineage, step):
 		return true
 	if not lending or not DataRegistry.has_def("lineages", lineage):
 		return false
-	return step in ["passiva", "especial"] or (step == "dominio" and passed_trial(sheet, lineage))
+	return step in ["passiva", "especial"] or (step == "dominio" and domain_for(lineage) != "")
 
 
 ## Prova do Mestre das Expansões que ensina o domínio deste personagem, ou {}.
@@ -109,6 +109,11 @@ static func trial_of(lineage: String) -> Dictionary:
 static func passed_trial(sheet: Dictionary, lineage: String) -> bool:
 	var quests: Dictionary = (sheet.get("journal", {}) as Dictionary).get("quests", {})
 	return (quests.get(trial_of(lineage).get("id", ""), {}) as Dictionary).get("done", false)
+
+
+## Nível que o domínio pede. Durante o empréstimo, qualquer um serve.
+static func domain_level() -> int:
+	return 1 if lending else 10
 
 
 ## Expansão de Domínio deste personagem, ou "" se ela ainda não existe no jogo.

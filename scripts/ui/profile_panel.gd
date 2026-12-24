@@ -1,7 +1,7 @@
 class_name ProfilePanel
 extends PagePanel
 ## Módulo 09 — perfil do aventureiro: a carteira da guilda, os feitos e as últimas
-## expedições. Em dupla, mostra também o do amigo. Só lê a ficha; quem conta é
+## expedições. Em grupo, mostra também o dos amigos. Só lê a ficha; quem conta é
 ## AdventurerLog.
 
 const TABS := {"Carteira": 112, "Feitos": 88, "Insígnias": 124, "Viagens": 100}  # nome e largura
@@ -34,11 +34,10 @@ func _process(delta: float) -> void:
 		_pet.pose(0, _time)
 
 
-## O outro jogador da sala, se já tem personagem; senão, "".
-static func partner() -> String:
-	var network := ModuleRegistry.get_module("network")
-	var other: String = network.host_id if GameSession.mode == GameSession.Mode.CLIENT else network.friend()
-	return other if other != "" and ModuleRegistry.get_module("character").has_character(other) else ""
+## Os outros jogadores da sala que já têm personagem.
+static func partners() -> Array:
+	return ModuleRegistry.get_module("network").friends().filter(func(pid: String) -> bool:
+		return ModuleRegistry.get_module("character").has_character(pid))
 
 
 func show_tab(id: String) -> void:
@@ -47,13 +46,23 @@ func show_tab(id: String) -> void:
 	refresh()
 
 
-## Alterna entre o próprio perfil e o do amigo.
+## Passa do próprio perfil para o de cada amigo, um por toque, e volta.
 func turn_card() -> void:
-	_pid = partner() if _pid == _mine else _mine
-	if _pid == "":
-		_pid = _mine
+	_pid = _next_card()
 	message = ""
 	refresh()
+
+
+func _next_card() -> String:
+	var all: Array = [_mine] + partners()
+	return all[(all.find(_pid) + 1) % all.size()]  # quem saiu da sala volta para o próprio
+
+
+func _turn_label() -> String:
+	var next := _next_card()
+	if next == _mine:
+		return "Meu perfil"
+	return "Do amigo" if partners().size() == 1 else "Ver " + str(ModuleRegistry.get_module("character").sheet(next).identity.name).get_slice(" ", 0).left(9)
 
 
 func refresh() -> void:
@@ -65,8 +74,8 @@ func refresh() -> void:
 	for id: String in TABS:
 		_button(id, Rect2(x, 8, TABS[id], 32), show_tab.bind(id), tab == id)
 		x += TABS[id] + 4
-	if partner() != "":
-		_button("Meu perfil" if _pid != _mine else "Do amigo", Rect2(x, 8, 82, 32), turn_card, _pid != _mine).name = "Amigo"
+	if not partners().is_empty():
+		_button(_turn_label(), Rect2(x, 8, 82, 32), turn_card, _pid != _mine).name = "Amigo"
 	MenuKit.button("Voltar", Rect2(536, 8, 88, 32), close, _page).grab_focus()
 	match tab:
 		"Carteira":
@@ -239,7 +248,7 @@ func _insignias() -> void:
 		if grade > 0:
 			_text(Insignias.LEVELS[grade - 1], Rect2(at + Vector2(226, 6), Vector2(68, 10)), _page, 8).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		i += 1
-	_text(message if message != "" else "Toque em uma insígnia sua para mostrar na carteira." if _pid == _mine else "Insígnias do seu amigo.",
+	_text(message if message != "" else "Toque em uma insígnia sua para mostrar na carteira." if _pid == _mine else "Insígnias de %s." % ModuleRegistry.get_module("character").sheet(_pid).identity.name,
 		Rect2(16, 334, 608, 10), _page, 8, MenuKit.SOFT)
 
 
@@ -277,7 +286,8 @@ func _trip_row(list: Control, trip: Dictionary, y: float) -> void:
 	var notes := PackedStringArray()
 	if mode.id != "":
 		notes.append(mode.title)
-	notes.append("Em dupla" if int(trip.get("party", 1)) > 1 else "Sozinho")
+	var party := int(trip.get("party", 1))
+	notes.append("Sozinho" if party < 2 else "Em dupla" if party == 2 else "Grupo de %d" % party)
 	notes.append(MenuKit.clock(float(trip.get("time", 0))))
 	var day := Time.get_date_dict_from_unix_time(int(trip.get("at", 0)) + int(Time.get_time_zone_from_system().bias) * 60)
 	notes.append("%02d/%02d/%d" % [day.day, day.month, day.year])

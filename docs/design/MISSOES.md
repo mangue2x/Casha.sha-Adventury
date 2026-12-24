@@ -13,7 +13,7 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 | 4 | Feijão Pra Dois | conversar | Mendigo na seleção |
 
 - A grade aparece enquanto alguém do grupo não o encontrou. Quem joga com o próprio Mendigo não conta.
-- O domínio da missão 3 não exige o nível 30 do Mestre das Expansões. A prova do Mestre continua para os personagens fixos. Fora da missão, abrir um domínio ainda pede nível 10.
+- O domínio da missão 3 não exige o nível 30 do Mestre das Expansões. A prova do Mestre continua para os personagens fixos. Fora da missão, abrir um domínio pede nível 10 quando não há poderes emprestados.
 - A origem das três batidas fica em aberto de propósito.
 
 ## Criança
