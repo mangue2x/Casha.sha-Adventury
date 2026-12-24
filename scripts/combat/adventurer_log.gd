@@ -83,6 +83,8 @@ static func _first(sheet: Dictionary) -> Dictionary:
 
 
 func add(pid: String, feat: String, amount := 1.0) -> void:
+	if _combat.training.on() and feat != "play_s":
+		return  # o treino tem os números dele e não vira feito
 	if amount > 0.0 and _counts(pid):
 		var feats: Dictionary = _pending(pid).feats
 		feats[feat] = float(feats.get(feat, 0.0)) + amount
@@ -96,6 +98,9 @@ func peak(pid: String, feat: String, value: float) -> void:
 
 ## Um golpe entrou, com a vida da criatura já descontada.
 func hit(pid: String, e: Dictionary, blow: Dictionary, amount: int) -> void:
+	if _combat.training.on():
+		_combat.training.hit(pid, blow, amount)
+		return
 	if blow.has("arm"):  # golpe da mão do jogador; companheiros e explosões não contam
 		peak(pid, "max_hit", amount)
 		var combo: Array = _combos.get_or_add(pid, [0, -COMBO_S])
@@ -115,6 +120,7 @@ func hit(pid: String, e: Dictionary, blow: Dictionary, amount: int) -> void:
 
 func break_combo(pid: String) -> void:
 	_combos.erase(pid)
+	_combat.training.break_combo(pid)
 
 
 # --- Expedições
@@ -187,7 +193,7 @@ func _write_trip(pid: String, more: Dictionary) -> void:
 ## Passa para a ficha o que foi contado. Sem `pid`, vale para todos.
 func flush(pid := "") -> void:
 	for who: String in ([pid] if pid != "" else _new.keys()):
-		if not _new.has(who):
+		if not _new.has(who) or _combat.training.holds(who):  # a ficha do treino vai ser trocada
 			continue
 		var fresh: Dictionary = _new[who]
 		_new.erase(who)

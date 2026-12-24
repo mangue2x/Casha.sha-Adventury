@@ -203,7 +203,7 @@ static func region_rows(_panel: CounterPanel) -> Array:
 
 static func boss_rows(_panel: CounterPanel) -> Array:
 	var quests := ModuleRegistry.get_module("quests")
-	return DataRegistry.list_defs("expeditions").map(func(e: Dictionary) -> Dictionary:
+	return DataRegistry.list_defs("expeditions").filter(func(e: Dictionary) -> bool: return e.id != Training.FIELD).map(func(e: Dictionary) -> Dictionary:
 		var times: int = quests.expeditions_done(GameSession.local_player_id, e.id)
 		return {"title": e.name, "text": "Vencida %d vez%s." % [times, "" if times == 1 else "es"]} if times > 0 \
 			else {"title": "Ruína sem nome", "text": "O papel espera você voltar de lá."})

@@ -52,6 +52,8 @@ static func theme_for(region: String, area: String) -> String:
 
 static func title_for(region: String, area: String, map: VillageMap = null) -> String:
 	var dungeon := map as DungeonMap
+	if Training.is_field(map):
+		return dungeon.definition().name
 	if dungeon != null and dungeon.expedition != "":
 		return "%s, andar %d" % [dungeon.definition().name, dungeon.floor_number]
 	var name := str(DataRegistry.get_def("regions", region).get("name", region))

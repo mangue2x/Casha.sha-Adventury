@@ -109,6 +109,8 @@ static func question(kind: String, facts: Dictionary) -> Dictionary:
 	var title: String = LABELS[kind] + "?"
 	if ends_session:
 		title = "Encerrar sessão cooperativa?"
+	elif kind == LEAVE_DUNGEON and facts.trip.get("training", false):
+		title = "Encerrar o treino?"
 	elif kind == LEAVE_DUNGEON and not facts.trip.done:
 		title = "Abandonar a masmorra?"
 	return {"icon": icon(kind), "title": title, "text": "\n".join(_lines(kind, facts, host))}
@@ -118,6 +120,13 @@ static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringA
 	var out := PackedStringArray()
 	var guest: bool = facts.role == "convidado"
 	var trip: Dictionary = facts.trip
+	if trip.get("training", false):
+		out.append("O treino termina, e o personagem volta como estava antes dele.")
+		if kind == LEAVE_DUNGEON:
+			if facts.friend != "":
+				out.append("O grupo sai junto: %s também volta para a vila." % facts.friend)
+			return out
+		trip = {}
 	if not trip.is_empty():
 		out.append("%s, andar %d de %d" % [trip.name, trip.floor, trip.floors])
 		out.append("Tempo: %s     Salas concluídas: %d" % [MenuKit.clock(trip.time), trip.rooms])

@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.263.0" | Cada entrega |
+| `GAME_VERSION` | "0.264.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 3 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 103 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 104 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -139,6 +139,8 @@ Cada seção do save do jogador tem um módulo dono (comentado em `schema.gd`).
 `journal.records` (opcional) guarda os recordes por dificuldade, `{expedição: {dificuldade: {times, rank, time}}}`.
 `journal.stops` (opcional) guarda as paradas do ônibus já visitadas pelo personagem, `[id]` de `data/routes.json`. Elas não fecham mais. A primeira chegada também entra em `journal.memories`, com o id `descoberta_<parada>`.
 `journal.reputation` (opcional) guarda a reputação por região.
+Durante o treino (`combat.training`), a ficha de cada um fica copiada na memória: o save grava a cópia, e a saída do campo a devolve com `load_sheet`.
+
 `chronicle` (opcional) guarda os feitos do perfil, `{feats: {id de data/feats.json: valor}, arms: {arma: vitórias}, trips: [últimas 20 expedições]}`. Quem escreve é `AdventurerLog`, no anfitrião.
 `journal.honor.insignia` (opcional) guarda a insígnia escolhida, id de `data/insignias.json` ou "" para nenhuma. Muda pelo pedido `world.insignia {id}`.
 Na campanha, `regions` (opcional) guarda `{regiao: {explored: {area: bits}}}`, um bit por setor de 8 x 8 células já visto (`MapDiscovery`). A masmorra não é guardada.
@@ -176,6 +178,7 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - Roupa casual: `character.set_casual {look}` veste as nove camadas do Ateliê, conferidas pelo host contra `vestuario/catalogo.json`; `{}` volta à fantasia. `identity.casual`, opcional, guarda só os ids (docs/design/ATELIE.md). `character.dress_friend {friend, look}` veste um amigo do salão, só pelo anfitrião (`not_host`), em `sheet.friend_looks`, opcional.
 - Moedas: `forge.boost {weapon, plus}` reforça uma arma, `homes.deal {item, n}` compra uma oferta do mercado e `combat.swap_offer {price}` troca os elixires da votação. `plus`, `n` e `price` são o que o jogador viu na tela: se já mudou, o host recusa, e dois toques não pagam duas vezes. A arma ganha `plus` (opcional, 1 a 5) e a oferta de elixires, `swap`, o preço da próxima troca. O fato do resultado leva `earned`, tudo o que o jogador ganhou na expedição, além de `coins`, o prêmio da nota.
 - Ficha: `home` opcional `{notes, plants, chest, trophy, orders, room, deals}`. Ficha sem ele vale.
+- Treino: `combat.train {target}` abre a expedição `campo_treino`, perto de um `boneco_treino` da vila, ou troca o alvo lá dentro. `combat.train_reset` zera os números e `combat.train_leave` volta para a vila. Erros: `too_far`, `host_only`, `unknown_target`, `not_conquered`, `busy`, `not_training`. O estado do combate leva `training {target, rows: {player_id: números na ordem de Training.KEYS}}`, vazio fora do campo.
 - Tapa da Mulesta (`flash` nos nomes internos): só sai para quem terminou a missão `tapa_mulesta`, cuja etapa `treinar` se cumpre com `combat.charge` perto de um `boneco_treino` da vila. O acerto vira o fato `practice {pos, dir, player, good}`.
 - Golpes: `combat.attack {hold, tap}` (`tap` é um golpe só, que espera até 0,15 s a arma ficar pronta) e `combat.charge {hold, cancel, held}` (`held` é o tempo de carga que o cliente viu; o host só o aceita se diferir do seu em até `flash_lag_s`). O fato "hit" traz `flash` quando o golpe é um Flash Negro, e cada criatura leva `flash`, os segundos que faltam de defesa menor. O fato "finish" é o golpe final: {id, pos, player, dir, boss, time}, e a derrota já aconteceu quando ele chega. O host conta o tempo da carga e a janela da esquiva; o cliente só desenha.
 - Módulos com estado de mundo têm `net_state()` no host e `net_apply()` e `net_advance()` no cliente.

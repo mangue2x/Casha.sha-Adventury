@@ -229,6 +229,7 @@ func _bless(pid: String, p: Dictionary, mods: Dictionary, dt: float) -> void:
 			if other != pid:
 				given += o.hp - before
 	p.hp = minf(p.max_hp, p.hp + given * _character().trait_of(pid, "heal_echo_pct") / 100.0)
+	_combat.training.healed(pid, given * _character().trait_of(pid, "heal_echo_pct") / 100.0)
 
 
 static func _inside(p: Dictionary, point: Vector2) -> bool:

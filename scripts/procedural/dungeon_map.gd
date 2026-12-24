@@ -217,12 +217,16 @@ func _build_arena() -> void:
 			if not plaza.has(Vector2i(x, y)):
 				blocked[Vector2i(x, y)] = true
 	var center: Vector2i = rooms[0].rect.get_center()
+	spawn = center + Vector2i(0, 5)
+	if Training.is_field(self):  # sem prêmio nem caixas, e a saída já aberta
+		rooms[0].kind = "treino"
+		exits = {"retorno": rooms[0].rect.position + Vector2i(1, 1)}
+		return
 	for side: Vector2i in [Vector2i(-8, -4), Vector2i(8, -4), Vector2i(-8, 4), Vector2i(8, 4)]:
 		var cell := center + side
 		blocked[cell] = true
 		crates[cell] = CRATE_HITS
 	exits = {}
-	spawn = center + Vector2i(0, 5)
 
 
 func _plan(rng: RandomNumberGenerator) -> bool:

@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.264.0 — Treinamento avançado
+
+- O botão Usar em um boneco de treino da vila abre a escolha do alvo e leva o grupo ao Campo de treino, uma sala só. Atacar o boneco da vila continua mostrando o dano da arma, e a lição da Vó Mulesta continua igual.
+- Alvos: boneco comum, boneco blindado (tira 40% do dano), boneco móvel, inimigo corpo a corpo, inimigo à distância e os chefes que o personagem já venceu. Bonecos não caem; os outros voltam 2 segundos depois da derrota.
+- Painel em tempo real, com os números de cada jogador: dano por segundo, dano total, maior golpe, críticos, combo, golpes por segundo, tempo de combate, dano elemental, cura e precisão. Pausas de mais de 3 segundos não contam como combate, e a cura conta mesmo com a vida cheia.
+- No campo, Usar abre a mesma página, para trocar de alvo, reiniciar ou sair. Em dupla, o anfitrião começa, os dois treinam juntos e qualquer um troca o alvo.
+- Treinar não gasta durabilidade nem Alcoolismo e não dá experiência, moedas, itens, maestria nem feitos. Quem cai levanta na hora. Ao sair, por qualquer caminho, a ficha volta como estava na entrada, com as poções. O jogo salvo durante o treino guarda essa ficha.
+- `PROTOCOL_VERSION` 104: os números vão pela rede, então os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_training.gd`. Fotos: `tests/captura_treino.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos. Só a Vila Inicial e as vilas do mesmo desenho têm bonecos; as de ilha, não.
+
 ## v0.263.0 — Reanimar o aliado caído
 
 - Em grupo, quem perde toda a vida fica caído: rasteja devagar, pede ajuda e não é mais atacado. Para levantar, segure o botão Ajudar ao lado dele por 8 segundos, ou 4 se você for da Mariapolus ou de uma classe que cura. As duas coisas não somam.

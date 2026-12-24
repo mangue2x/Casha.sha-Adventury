@@ -9,7 +9,8 @@ cooperativo, sem mapas novos. Serve para parar e retomar em qualquer ponto.
 |---|---|---|
 | 1 | Auditoria e perfil do aventureiro | v0.261.0 |
 | 2 | Insígnias | v0.261.0 |
-| outra frente | Reanimação de 8 s e 4 s, com o Médico de Campo revisto | em andamento |
+| 4, parte | Treinamento avançado: alvos, números ao vivo e a ficha devolvida na saída | v0.264.0 |
+| outra frente | Reanimação de 8 s e 4 s, com o Médico de Campo revisto | v0.263.0 |
 | outra frente | Ritual e os vinte brasões | v0.259.0 |
 | outra frente | Busca de salas, demora da rede e interação através da parede | v0.260.0 |
 
@@ -76,7 +77,7 @@ Cada item é uma ou mais versões, testadas antes da próxima. "Outra frente" é
 2. **Identidade:** ritual e brasões (outra frente); perfil; insígnias.
 3. **Equipamentos:** armaduras na ficha e no personagem (parte do commit f1b0059); bônus de conjunto; ferraria com
    armaduras; favoritos, busca e comparação; anéis e colares; relíquias, seis de cada vez; configurações de equipamento.
-4. **Progressão:** painel de treinamento; mestre de habilidades; caminhos, três classes de cada vez; despertares, dois
+4. **Progressão:** painel de treinamento (pronto na v0.264.0); mestre de habilidades; caminhos, três classes de cada vez; despertares, dois
    ou três de cada vez.
 5. **Rejogabilidade:** contratos; modificadores, cinco de cada vez; chefes secretos, um por entrega; diário.
 6. **Cooperativo:** mensagens rápidas e marcações; emotes; vínculo; sincronia.

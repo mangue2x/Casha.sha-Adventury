@@ -70,6 +70,7 @@ func open_campaign(campaign_id: String) -> Dictionary:
 func close_campaign() -> void:
 	campaign = {}
 	ModuleRegistry.get_module("combat").chronicle.clear()
+	ModuleRegistry.get_module("combat").training.clear()
 	ModuleRegistry.get_module("world").load_discoveries({})
 	GameSession.campaign_id = ""
 	_character().unload_all()
@@ -86,7 +87,7 @@ func checkpoint() -> Error:
 	ModuleRegistry.get_module("world").store_discoveries(campaign.regions)
 	var players: Array = []
 	for pid: String in campaign.participants:
-		var s: Dictionary = _character().sheet(pid)
+		var s: Dictionary = ModuleRegistry.get_module("combat").training.saved(pid)
 		if not s.is_empty():
 			players.append(s)
 	return CampaignStore.save(campaign, players)
@@ -124,6 +125,7 @@ func _activate(result: Dictionary) -> Dictionary:
 		return result
 	_character().unload_all()
 	ModuleRegistry.get_module("combat").chronicle.clear()
+	ModuleRegistry.get_module("combat").training.clear()
 	campaign = result.campaign
 	ModuleRegistry.get_module("world").load_discoveries(campaign.get("regions"))
 	GameSession.campaign_id = campaign.campaign_id

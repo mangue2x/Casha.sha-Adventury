@@ -212,7 +212,7 @@ func test_gather_and_drops() -> void:
 		if _alchemy().drop_from(pid, "eletricidade") == "semente_faisca":
 			drops += 1
 	check(drops > 10 and drops < 38, "%d itens em 40" % drops)
-	for e in DataRegistry.list_defs("enemies"):
+	for e in DataRegistry.list_defs("enemies").filter(func(d: Dictionary) -> bool: return d.behavior != Training.DUMMY):
 		check(DataRegistry.list_defs("ingredients").any(func(i: Dictionary) -> bool: return i.element == e.element), e.id + " não deixa nada")
 	_leave()
 

@@ -128,6 +128,8 @@ func test_target_priority() -> void:
 
 func test_every_enemy_can_hurt() -> void:
 	for type in DataRegistry.list_ids("enemies"):
+		if DataRegistry.get_def("enemies", type).behavior == Training.DUMMY:
+			continue  # o boneco só apanha
 		var pid := _enter()
 		var eid: String = _combat().spawn_enemy(type, _pos(pid) + Vector2(-45, 0))
 		_combat().enemies[eid].hp = 100000

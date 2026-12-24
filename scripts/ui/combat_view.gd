@@ -301,6 +301,8 @@ func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 	var attacking: bool = e.state == _combat.State.ATTACK
 	var still: bool = e.state in [_combat.State.IDLE, _combat.State.STUNNED, _combat.State.RECOVERY]
 	var frame := 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
+	if e.def.behavior == Training.DUMMY and float(e.def.speed) <= 0.0:
+		frame = 1 if _time - _struck.get(e.id, -1.0) < 0.2 else 0  # o de pé verga com o golpe
 	if e.def.get("guardian", false):
 		GuardianArt.pose(body, e, _combat.State, _time, frame)
 	else:

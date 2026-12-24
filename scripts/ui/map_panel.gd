@@ -102,6 +102,8 @@ func refresh(delta: float) -> void:
 	_title.text = trail if trail != "" else "%s de %s" % [MapMarkers.TITLES.get(map.area, "Mapa"), DataRegistry.get_def("regions", map.region_id).name]
 	if _expedition(map) != null:
 		_title.text = "%s, andar %d" % [_expedition(map).definition().name, _expedition(map).floor_number]
+	if Training.is_field(map):
+		_title.text = _expedition(map).definition().name
 	mission.text = _mission_text()
 	var done := MapDiscovery.progress(map, _world.explored)
 	_progress.text = "%d de %d salas exploradas" % [done.x, done.y] if map is DungeonMap \

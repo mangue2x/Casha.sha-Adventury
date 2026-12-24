@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "expeditions",
   "owner_agent": 4,
-  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. humanoids: inimigos humanoides da masmorra. O primeiro andar usa só os dois primeiros de cada lista. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas. waves_max: teto de ondas por sala. arena: uma sala só com o chefe, fora da lista das ruínas, aberta por uma missão.",
+  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. humanoids: inimigos humanoides da masmorra. O primeiro andar usa só os dois primeiros de cada lista. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas. waves_max: teto de ondas por sala. arena: uma sala só com o chefe, fora da lista das ruínas, aberta por uma missão. campo_treino: a sala aberta pelos bonecos da vila (scripts/combat/training.gd), sem prêmio nem conclusão.",
   "entries": [
     {
       "id": "ruinas_antigas",
@@ -119,6 +119,18 @@
       ],
       "subboss": "",
       "boss": "guardiao",
+      "arena": true
+    },
+    {
+      "id": "campo_treino",
+      "name": "Campo de treino",
+      "text": "Aqui ninguém apanha de verdade, só o boneco.",
+      "stars": 1,
+      "floors": 1,
+      "art": "ruinas_fumaca",
+      "enemies": ["espadachim_da_bruma", "besteira_de_fuligem"],
+      "subboss": "",
+      "boss": "boneco_comum",
       "arena": true
     }
   ]

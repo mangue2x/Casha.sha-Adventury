@@ -181,7 +181,7 @@ func trip() -> Dictionary:
 	var def := dungeon.definition()
 	return {"name": def.get("name", "Ruínas de " + str(DataRegistry.get_def("regions", map.region_id).get("name", map.region_id))),
 		"floor": dungeon.floor_number, "floors": int(def.get("floors", 1)), "time": trip_time,
-		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe"), "difficulty": difficulty.current.id}
+		"rooms": rooms_before + won, "done": dungeon.is_cleared("chefe") or Training.is_field(map), "training": Training.is_field(map), "difficulty": difficulty.current.id}
 
 
 static func floor_seed(from_seed: int, number: int) -> int:
@@ -189,6 +189,7 @@ static func floor_seed(from_seed: int, number: int) -> int:
 
 
 func _arrive() -> void:
+	_training().end()  # quem vinha do treino recebe a ficha de volta
 	for pid: String in _actors.keys():
 		add_actor(pid)
 		EventBus.region_entered.emit(pid, map.region_id)
@@ -275,12 +276,14 @@ func add_actor(player_id: String) -> void:
 ## Tira um jogador do mundo sem mexer nos outros.
 func remove_actor(player_id: String) -> void:
 	store_locations()
+	_training().release(player_id)
 	_actors.erase(player_id)
 	_loading.erase(player_id)
 
 
 func leave() -> void:
 	store_locations()
+	_training().end()
 	_actors.clear()
 	_loading.clear()
 	map = null
@@ -501,6 +504,10 @@ func near_feature_cell(player_id: String) -> Vector2i:
 			best = cell
 			best_distance = distance
 	return best
+
+
+func _training() -> Training:
+	return ModuleRegistry.get_module("combat").training
 
 
 ## O que cai no chão é de cada um: `taken` guarda quem já pegou a sua parte, e

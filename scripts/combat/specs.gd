@@ -70,6 +70,8 @@ func trial(pid: String, id: String) -> Array:
 
 ## Conta um feito para os desafios que pedem por ele.
 func count(pid: String, kind: String, target := "") -> void:
+	if _combat.training.on():
+		return
 	for d in DataRegistry.list_defs("specs"):
 		if d.trial.kind != kind or (not d.trial.targets.is_empty() and target not in d.trial.targets) or level(pid, d.id) > 0:
 			continue

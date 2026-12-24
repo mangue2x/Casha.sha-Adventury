@@ -138,6 +138,7 @@ var _ground: Node2D       # chão da expedição, refeito quando uma sala secret
 var _found := 0           # salas abertas no chão desenhado
 var _boss_bar: BossBar
 var _goal_bar := RoomGoalBar.new()
+var _training_hud := TrainingHud.new()
 var _wave_hud := WaveHud.new()
 var _goal_view: RoomGoalView
 var _boss_speech := BossSpeech.new()
@@ -770,8 +771,11 @@ func interact() -> void:
 			_cuddle()
 		"cenario":
 			_use_spot(target.spot)
-		"treino":
-			_hit_dummy(target.dummy)
+		"treino", "alvo":
+			if WeaponMoves.in_lesson(_pid) and target.id == "treino":
+				_hit_dummy(target.dummy)  # a Vó Mulesta espera a Carga
+			else:
+				_open_page(TrainingPanel.open())
 		"trocar":
 			GameSession.request("trade.open", {}, func(r: Dictionary) -> void:
 				if r.ok and r.changes.state == "convite":
@@ -1463,7 +1467,7 @@ func _refresh_action(target: Dictionary, delta: float) -> void:
 		_calm = 0.0 if _action.action == "attack" else _calm
 		return  # trocar a ação com o dedo no botão deixaria a antiga apertada
 	var help: bool = target.get("id", "") == "ajudar"
-	var usable: bool = help or (target.get("id", "") not in ["", "treino"] and not _enemy_near())
+	var usable: bool = help or (target.get("id", "") not in ["", "treino", "alvo"] and not _enemy_near())
 	_calm = _calm + delta if usable else 0.0
 	_show_action("interact" if usable and (help or _calm >= CALM_TIME) else "attack")
 	var verb := verb_of(target)
@@ -1473,7 +1477,8 @@ func _refresh_action(target: Dictionary, delta: float) -> void:
 	_action.self_modulate.a = 0.4 if _world.map.area == "vila" and target.is_empty() else 1.0
 	# Na briga o Atacar não sai do lugar, e o item ganha um botão pequeno.
 	if not _quick.is_pressed():
-		_quick.visible = Shortcuts.touch and not help and target.get("id", "") not in ["", "treino"] and _enemy_near()
+		var train: bool = target.get("id", "") == "alvo" or (target.get("id", "") == "treino" and not WeaponMoves.in_lesson(_pid))
+		_quick.visible = Shortcuts.touch and not help and (train or (target.get("id", "") not in ["", "treino"] and _enemy_near()))
 		_name_button(_quick, verb)
 
 
@@ -2156,9 +2161,9 @@ func _target() -> Dictionary:
 	var spot_near: Dictionary = _scenery.near(_pid)
 	if not spot_near.is_empty():
 		return {"id": "cenario", "spot": spot_near, "label": _scenery.label(_pid, spot_near)}
-	if _pets.can_cuddle(_pid):
+	if _pets.can_cuddle(_pid) and not _combat.training.on():
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
-	return {}
+	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() else {}
 
 
 func _exit_label(exit: String) -> String:
@@ -2813,6 +2818,7 @@ func _build_hud() -> void:
 	_boss_bar = BossBar.new()
 	_hud.add_child(_boss_bar)
 	_hud.add_child(_goal_bar)
+	_hud.add_child(_training_hud)
 	_hud.add_child(_wave_hud)
 	_hud.add_child(_boss_speech)
 	_effects = _label("", _hud)
@@ -2977,11 +2983,16 @@ func _draw_hud() -> void:
 	_boss_bar.refresh(boss, get_process_delta_time())
 	_info.visible = boss.is_empty()  # a barra do chefe fica no lugar do nome
 	_goal_bar.refresh(_combat.goals.view)
+	_training_hud.refresh(_combat.training, _pid, _is_busy())
+	# No treino os números ocupam o lugar do objetivo, e os efeitos descem.
+	_effects.position.y = _objective.position.y + (TrainingHud.HEIGHT + 4.0 if _training_hud.visible else 22.0)
 	_draw_wave_hud()
 	var floor_map := _expedition()
 	if floor_map != null:
 		place = "%s: andar %d" % [floor_map.definition().name, floor_map.floor_number]
-	_objective.text = _quests.objective(_pid)
+	if _combat.training.on():
+		place = floor_map.definition().name
+	_objective.text = "" if _combat.training.on() else _quests.objective(_pid)
 	_watch_rumors()
 	var mode: String = _world.difficulty.current.title
 	_info.text = "%s  Nv %d%s\n%s" % [sheet.identity.name, level, "" if mode == "" else "  " + mode, place]
@@ -3153,6 +3164,7 @@ func _layout_touch() -> void:
 	minimap.position = Minimap.spot(view, margin)
 	_domain_hud.layout(view, margin)
 	_goal_bar.position = Vector2(roundf(minf((view.x - RoomGoalBar.WIDTH) / 2.0, view.x - margin.z - 280 - RoomGoalBar.WIDTH)), margin.y + 52)
+	_training_hud.position = Vector2(margin.x + 8, margin.y + 106)
 	_boss_speech.base = Vector2(roundf(maxf(margin.x + 8, minf((view.x - BossSpeech.WIDTH) / 2.0, view.x - margin.z - 244 - BossSpeech.WIDTH))), view.y - margin.w - 46)
 	if Settings.value("left_handed"):  # os botões estão do outro lado
 		_boss_speech.base.x = roundf(minf(maxf((view.x - BossSpeech.WIDTH) / 2.0, margin.x + 244), view.x - margin.z - BossSpeech.WIDTH - 8))
