@@ -150,6 +150,71 @@ func test_notes_pile_up() -> void:
 	_end(scene)
 
 
+## Os avisos ficam no pé da tela, sem encostar nos botões, no analógico, na ação nem
+## na fala do chefe. Vale para destro e canhoto, no teclado e no toque.
+func test_notes_stay_out_of_the_way() -> void:
+	var scene := _scene()
+	var was_touch := Shortcuts.touch
+	var was_left: bool = Settings.value("left_handed")
+	var view: Vector2 = scene.get_viewport_rect().size
+	for touch: bool in [false, true]:
+		for left: bool in [false, true]:
+			var mode := "toque %s, canhoto %s" % [touch, left]
+			Shortcuts.touch = touch
+			Settings._values["left_handed"] = left
+			scene._layout_touch()
+			scene._notes.clear()
+			scene._toast_left = 0.0
+			scene.toast("Segure a Carga e solte quando o anel ficar preto.")
+			scene._toast.show()
+			scene._hint.text = "Abrir baú"
+			scene._place_notices()
+			var note: Rect2 = scene._toast.get_rect()
+			check(note.position.y > view.y * 0.6 and note.end.y <= view.y, "%s: aviso fora do pé da tela: %s" % [mode, note])
+			check(not note.intersects(scene._hint.get_rect()), mode + ": aviso em cima da ação")
+			for pad: Array in scene._pads:
+				var b: TouchScreenButton = pad[0]
+				var face := Rect2(b.position, b.texture_normal.get_size() * b.scale)
+				for box: Rect2 in [note, scene._hint.get_rect()]:
+					check(not box.intersects(face), "%s: %s em cima de um botão %s" % [mode, box, face])
+			if touch:
+				var stick := Rect2(scene._stick.home(), Vector2.ZERO).grow(TouchStick.radius())
+				check(not note.intersects(stick), "%s: aviso no analógico" % mode)
+	Shortcuts.touch = was_touch
+	Settings._values["left_handed"] = was_left
+	scene._layout_touch()
+	scene._boss_speech.size = Vector2(300, 40)
+	scene._boss_speech.position = scene._boss_speech.base - Vector2(0, 40)
+	scene._boss_speech.show()
+	scene._place_notices()
+	check(not scene._toast.get_rect().intersects(scene._boss_speech.get_rect()), "aviso em cima da fala do chefe")
+	_end(scene)
+
+
+## O cartão da arma no chão: seta contra a da mão e qual fica no lugar.
+func test_weapon_card_is_short() -> void:
+	var scene := _scene()
+	var pid := GameSession.local_player_id
+	for id: String in ["manoplas_de_bronze", "espada"]:
+		_mod("forge").add_weapon(pid, id, "achada")
+	var hand: Dictionary = _mod("combat").weapon(pid).duplicate(true)
+	for step: Array in [[2.0, 1], [0.5, -1], [1.0, 0]]:
+		var w := hand.duplicate(true)
+		w.damage = float(hand.damage) * step[0]
+		scene._offered = w
+		scene._hint.text = "Pegar"
+		scene._place_notices()
+		var card: WeaponCard = scene._weapon_card
+		check(card.visible and not scene._hint.visible, "o cartão não tomou o lugar da ação")
+		check_eq(card.numbers[0][1], step[1], "seta com dano x%s" % step[0])
+		check(card.out_name != "", "não diz qual fica no chão")
+		check(card.size.y <= 40.0 and card.get_rect().end.x <= scene._note_to, "cartão grande: %s" % card.size)
+	scene._hint.text = ""
+	scene._place_notices()
+	check(not scene._weapon_card.visible, "o cartão não some")
+	_end(scene)
+
+
 ## Voltar fecha a conversa pela saída dela, sem abrir o menu por cima.
 func test_back_leaves_the_conversation() -> void:
 	var scene := _scene()
