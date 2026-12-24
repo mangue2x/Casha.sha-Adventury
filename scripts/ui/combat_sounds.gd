@@ -50,7 +50,7 @@ const SOUNDS := {
 	"eliminated": [260.0, 40.0, 0.8, 0.1, 0.32],
 }
 ## Som de cada forma de técnica dos caminhos; as outras soam como pancada no chão.
-const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
+const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "alvo": "slam", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
 const REST := 0.05  # o mesmo som não se repete antes disso
 
 static var _made: Dictionary = {}

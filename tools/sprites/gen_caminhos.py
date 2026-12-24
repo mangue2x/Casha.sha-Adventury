@@ -91,6 +91,70 @@ def arcanista(d):
     d.rectangle((9, 8, 10, 11), fill=WHITE)
 
 
+def pistoleiro(d):
+    d.rectangle((3, 5, 16, 8), fill=rgb("c9d2e6"))
+    d.rectangle((9, 9, 12, 10), fill=rgb("8d97a8"))
+    d.polygon(((3, 7), (7, 7), (6, 16), (2, 16)), fill=rgb("9a5a3a"))
+    d.rectangle((7, 4, 11, 9), fill=rgb("f2c14e"))
+
+
+def franco_atirador(d):
+    d.ellipse((4, 4, 15, 15), outline=rgb("7fd0a0"), width=2)
+    d.line((10, 1, 10, 18), fill=WHITE)
+    d.line((1, 10, 18, 10), fill=WHITE)
+    d.rectangle((9, 9, 11, 11), fill=rgb("e2505a"))
+
+
+def especialista(d):
+    d.rectangle((4, 7, 15, 16), fill=rgb("6fb7ee"))
+    d.rectangle((4, 10, 15, 11), fill=rgb("3f74b0"))
+    d.rectangle((8, 9, 11, 13), fill=rgb("ffcb54"))
+    d.line((10, 6, 10, 3), fill=WHITE)
+    d.rectangle((12, 2, 14, 4), fill=rgb("ff7a3c"))
+
+
+def barbaro(d):
+    d.rectangle((6, 6, 13, 15), fill=rgb("e8553c"))
+    d.polygon(((1, 2), (4, 2), (6, 7), (6, 9), (3, 8)), fill=WHITE)
+    d.polygon(((18, 2), (15, 2), (13, 7), (13, 9), (16, 8)), fill=WHITE)
+    d.rectangle((7, 10, 8, 11), fill=INK)
+    d.rectangle((11, 10, 12, 11), fill=INK)
+
+
+def demolidor(d):
+    d.ellipse((5, 7, 15, 17), fill=rgb("c98a4b"))
+    d.line((10, 1, 10, 7), fill=rgb("8d97a8"), width=2)
+    d.rectangle((7, 9, 8, 11), fill=rgb("ffdca8"))
+
+
+def carrasco(d):
+    d.line((4, 16, 13, 4), fill=rgb("9a5a3a"), width=2)
+    d.polygon(((8, 2), (17, 6), (17, 13), (13, 9)), fill=rgb("a34a78"))
+    d.line((17, 6, 17, 13), fill=WHITE)
+
+
+def sentinela(d):
+    d.rectangle((3, 3, 9, 13), fill=rgb("5f8fe0"))
+    d.polygon(((3, 14), (9, 14), (6, 17)), fill=rgb("5f8fe0"))
+    d.rectangle((5, 5, 7, 11), fill=WHITE)
+    d.line((14, 3, 14, 17), fill=rgb("9a5a3a"), width=2)
+    d.polygon(((12, 5), (17, 5), (14, 1)), fill=rgb("c9d2e6"))
+
+
+def bastiao(d):
+    d.rectangle((4, 7, 15, 17), fill=rgb("d9a441"))
+    for x in (3, 8, 13):
+        d.rectangle((x, 3, x + 3, 7), fill=rgb("d9a441"))
+    d.rectangle((8, 12, 11, 17), fill=INK)
+    d.line((4, 9, 15, 9), fill=rgb("ffdf82"))
+
+
+def sacerdote(d):
+    d.ellipse((3, 3, 16, 16), fill=rgb("ffcb54"))
+    d.rectangle((9, 5, 10, 14), fill=WHITE)
+    d.rectangle((6, 8, 13, 9), fill=WHITE)
+
+
 FRONT = [
     "......xxxx......",
     ".....xwwwwx.....",
@@ -140,6 +204,7 @@ def master():
 if __name__ == "__main__":
     folder = ROOT / "classes" / "caminhos"
     folder.mkdir(parents=True, exist_ok=True)
-    for shape in (boxeador, monge, brigao, samurai, duelista, cavaleiro, elementalista, conjurador, arcanista):
+    for shape in (boxeador, monge, brigao, samurai, duelista, cavaleiro, elementalista, conjurador, arcanista, pistoleiro,
+                  franco_atirador, especialista, barbaro, demolidor, carrasco, sentinela, bastiao, sacerdote):
         outlined(shape).save(folder / f"{shape.__name__}.png")
     master().save(ROOT / "characters" / "npcs" / "mestre_habilidades.png")

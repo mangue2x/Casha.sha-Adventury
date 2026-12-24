@@ -93,3 +93,18 @@ func test_the_walk_ends_at_the_cell() -> void:
 	check_eq(who.position, VillageMap.center_of(map.npcs.ferreiro))
 	check(not walk.walking("ferreiro") and who.animation == "idle_down", "não parou")
 	who.free()
+
+
+## Um quadro curto que quase chega ao destino não deixa o morador fora do lugar.
+func test_the_walk_ends_exactly_on_the_cell() -> void:
+	var goal := VillageMap.center_of(Vector2i(36, 22))
+	var who := AnimatedSprite2D.new()
+	who.sprite_frames = CharacterComposer.npc_frames("ferreiro")
+	who.position = goal - Vector2(0.004, 0.0)
+	var walk := ResidentWalk.new()
+	var left: Array[Vector2i] = [Vector2i(36, 22)]
+	walk._paths["ferreiro"] = left
+	walk._step("ferreiro", who, 0.001)
+	check(not walk.walking("ferreiro"), "chegou")
+	check_eq(who.position, goal)
+	who.free()

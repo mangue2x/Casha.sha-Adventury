@@ -30,7 +30,7 @@ func _play_banda() -> void:
 	await _look("sol", 19.0, "praca_chegando")
 	_check(_scene().residents.walking("ferreiro"), "o Ferreiro não saiu andando")
 	await _until(func() -> bool: return not VillageMap.NPC_CELLS.keys().any(_scene().residents.walking), "moradores na praça")
-	_check(_scene().people.ferreiro.position == VillageMap.center_of(_world.map.npcs.ferreiro), "o Ferreiro parou no lugar errado")
+	_check(_scene().people.ferreiro.position == VillageMap.center_of(_world.map.npcs.ferreiro), "o Ferreiro parou no lugar errado: %s, esperado %s" % [_scene().people.ferreiro.position, VillageMap.center_of(_world.map.npcs.ferreiro)])
 	await _photo("praca_19h")
 	await _look("chuva", 13.0, "banda_chuva")
 	await _wait(1.0)

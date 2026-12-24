@@ -86,6 +86,65 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, radius * (0.5 + 0.5 * t), 0.0, TAU, 32, color, 3.0)
 			for i in 6:  # escudos em roda
 				_shield(Vector2.from_angle(TAU * i / 6.0) * radius * (0.5 + 0.4 * t), color, white)
+		"pistoleiro":
+			for i in 3:  # clarões e cápsulas que saltam
+				var at := Vector2(((_seed + i * 11) % 15) - 7, -14 + (_seed + i * 7) % 11)
+				_star(at, 7.0 * (1.0 - t) + 2.0, color, white)
+			draw_rect(Rect2(Vector2(8.0 + 14.0 * t, -10.0 - 20.0 * sin(t * PI)).round(), Vector2(3, 2)), color)
+		"franco_atirador":
+			if _fact.shape == "linha":
+				draw_line(Vector2(0, -7), to + Vector2(0, -7), color, 3.0 * fade + 1.0)
+				draw_line(Vector2(0, -7), to + Vector2(0, -7), white, 1.0)
+				for i in range(1, 5):  # anéis de ar no rastro
+					draw_arc(to * i / 5.0 + Vector2(0, -7), 3.0 + 6.0 * t, 0.0, TAU, 12, Color(color, fade * 0.7), 1.0)
+			else:
+				_scope(Vector2(0, -24), 9.0 - 3.0 * t, color, white)
+		"especialista":
+			draw_circle(Vector2.ZERO, radius * minf(1.0, t * 2.5), Color(color, fade * 0.25))
+			for i in 8:  # placas que voam da explosão
+				var at := Vector2.from_angle(TAU * i / 8.0 + 0.2) * radius * minf(1.0, t * 2.0)
+				draw_rect(Rect2((at - Vector2(3, 3)).round(), Vector2(6, 6)), color)
+				draw_rect(Rect2((at - Vector2(1, 1)).round(), Vector2(2, 2)), white)
+		"barbaro":
+			if _fact.shape == "avanco":
+				var side := to.normalized().orthogonal()
+				for i in range(-2, 3):  # riscos paralelos, como garras
+					draw_line(side * i * 7.0 + to * t * 0.5 + Vector2(0, -5), side * i * 7.0 + to + Vector2(0, -5), color, 3.0 if i % 2 == 0 else 1.0)
+			else:
+				for i in 6:  # chamas de raiva
+					var foot := Vector2.from_angle(TAU * i / 6.0) * 12.0
+					draw_line(foot, foot + Vector2(0, -16.0 - 10.0 * sin(t * PI + i)), color, 3.0)
+		"demolidor":
+			for ring in 3:  # ondas quadradas de terra
+				var size := radius * clampf(t * 1.8 - ring * 0.25, 0.0, 1.0)
+				for i in 12:
+					var at := Vector2.from_angle(TAU * i / 12.0 + ring * 0.26) * size
+					draw_rect(Rect2((at - Vector2(3, 2)).round(), Vector2(6, 4)), Color(color, fade / (ring * 0.5 + 1.0)))
+		"carrasco":
+			var fall := minf(1.0, t * 2.5)
+			var blade := Vector2(0, -34.0 + 26.0 * fall)
+			draw_line(blade + Vector2(0, -16), blade + Vector2(0, 6), white, 2.0)
+			draw_arc(blade, 11.0, -0.5, PI + 0.5, 14, color, 5.0)
+			if fall >= 1.0:
+				draw_line(Vector2(-16, 0), Vector2(16, 0), color, 2.0)
+		"sentinela":
+			var way := to.normalized() if to != Vector2.ZERO else Vector2.UP
+			for i in range(-2, 3):  # fileira de escudos que avança
+				_shield(way * maxf(12.0, to.length() * minf(1.0, t * 1.5)) + way.orthogonal() * i * 12.0, color, white)
+		"bastiao":
+			var half := radius * (0.6 + 0.4 * minf(1.0, t * 2.0))
+			for i in 4:  # torres nos cantos e muro entre elas
+				var a := Vector2.from_angle(TAU * i / 4.0 + PI / 4.0) * half
+				var b := Vector2.from_angle(TAU * (i + 1) / 4.0 + PI / 4.0) * half
+				draw_line(a, b, color, 3.0)
+				draw_rect(Rect2((a - Vector2(5, 9)).round(), Vector2(10, 12)), color)
+				draw_rect(Rect2((a - Vector2(1, 6)).round(), Vector2(2, 4)), white)
+		"sacerdote":
+			for i in 12:  # raios de sol
+				var ray := Vector2.from_angle(TAU * i / 12.0)
+				draw_line(ray * radius * 0.4, ray * radius * (0.5 + 0.5 * minf(1.0, t * 2.0)), color, 2.0 if i % 2 == 0 else 1.0)
+			draw_rect(Rect2(-1, -34.0 - 6.0 * t, 3, 13), white)
+			draw_rect(Rect2(-5, -30.0 - 6.0 * t, 11, 3), white)
 		"elementalista":
 			_element(t, radius, color, white)
 		"conjurador":
@@ -131,6 +190,12 @@ func _star(at: Vector2, size: float, color: Color, core: Color) -> void:
 		var length := size if i % 2 == 0 else size * 0.6
 		draw_line(at + Vector2.from_angle(TAU * i / 8.0) * size * 0.3, at + Vector2.from_angle(TAU * i / 8.0) * length, color, 2.0)
 	draw_circle(at, size * 0.3, core)
+
+
+func _scope(at: Vector2, size: float, color: Color, core: Color) -> void:
+	draw_arc(at, size, 0.0, TAU, 20, color, 2.0)
+	for i in 4:
+		draw_line(at + Vector2.from_angle(TAU * i / 4.0) * size * 0.4, at + Vector2.from_angle(TAU * i / 4.0) * (size + 4.0), core, 1.0)
 
 
 func _petals(size: float, amount: int, color: Color) -> void:

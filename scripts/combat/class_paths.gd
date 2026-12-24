@@ -14,8 +14,9 @@ const TALENTS := {"t1": 0, "t2": 1, "t3": 2, "t4": 3}
 const BEAT := 0.14         # entre um golpe e outro da mesma técnica
 const REACH := 130.0
 ## Arma emprestada para experimentar um caminho sem ter uma do domínio.
-const LENT := {"lutador": "punhos", "espadachim": "espada", "mago": "cajado"}
-const SHAPES := ["rajada", "linha", "giro", "avanco", "chuva", "espirito", "nova"]
+const LENT := {"lutador": "punhos", "espadachim": "espada", "mago": "cajado", "atirador": "pistola", "berserker": "machado",
+	"guardiao": "tampa_de_panela"}
+const SHAPES := ["rajada", "linha", "giro", "avanco", "chuva", "espirito", "nova", "alvo"]
 const TRIGGERS := ["hits", "crits", "perfect", "defeat", "broken", "tech"]
 const MODS := ["haste_pct", "range_pct", "damage_pct", "defense", "crit_pct", "knockback_pct", "arc", "kill_heal", "slow", "chain",
 	"homing", "stun_chance", "bleed", "cost_pct", "hurt_pct", "last_pct", "shield", "taken_pct", "focus_pct", "tech_rest_pct"]
@@ -277,6 +278,7 @@ func trigger(pid: String, what: String, at := Vector2.INF) -> void:
 	if gives.get("crit", false):
 		p.sure_crit = true
 	_combat.gain_shield(pid, float(gives.get("shield", 0.0)))
+	_aid(pid, gives.get("aid", {}))
 	p.tech_rest = maxf(0.0, p.tech_rest - float(gives.get("recharge_s", 0.0)))
 	if gives.has("rage_pct"):
 		p.path_left = float(gives.rage_s)
@@ -319,6 +321,8 @@ func cast(pid: String, p: Dictionary, t: Dictionary) -> void:
 			a.position = _world().slide(from, dir * float(t.radius), _world().BODY, _world().obstacles())
 			p.grace = maxf(p.grace, 0.4)
 			_line(pid, from, dir, t.merged({"radius": from.distance_to(a.position) + 16.0}, true), element)
+		"alvo":
+			_ring(pid, _combat.specs._target_pos(pid), t, element)
 		"nova":
 			_combat.tricks.pull(from, float(t.radius))
 			_ring(pid, from, t, element)
@@ -329,7 +333,21 @@ func cast(pid: String, p: Dictionary, t: Dictionary) -> void:
 		_:
 			_ring(pid, from, t, element)
 	_combat.gain_shield(pid, float(t.get("shield", 0.0)))
+	_aid(pid, t.get("aid", {}))
 	trigger(pid, "tech")
+
+
+## Cura e escudo para o jogador e os aliados de pé por perto.
+func _aid(pid: String, aid: Dictionary) -> void:
+	if aid.is_empty():
+		return
+	for other: String in _world().player_ids():
+		if _combat.player(other).get("down", true) or _pos(pid).distance_to(_pos(other)) > float(aid.radius):
+			continue
+		_combat.gain_shield(other, float(aid.get("shield", 0.0)))
+		if aid.has("heal"):
+			_combat.heal(other, float(aid.heal), pid)
+			_combat.events.append({"type": "mend", "pos": _pos(other), "amount": int(aid.heal), "crit": false, "element": ""})
 
 
 func tick(dt: float) -> void:

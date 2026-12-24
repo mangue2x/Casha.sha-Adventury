@@ -31,7 +31,7 @@ A tabela é o retrato daquele momento; o que entrou depois está em [Situação]
 | 6 a 8. Armaduras | faltando | Nada na main. Uma primeira etapa está num commit local (f1b0059) em outro computador | Juntar essa etapa e fazer o resto |
 | 9. Ferraria | parcial | Comprar, vender, fabricar, fundir, reforçar, reparar, desmontar e receitas; notas D a S na fusão | Armaduras, prévia no personagem, favoritos, busca, ordem, comparação, reparar tudo e histórico |
 | 10 e 11. Acessórios e relíquias | faltando | Os acessórios de hoje são só aparência | Tudo |
-| 12. Talentos | parcial | Nove classes de combate, dez especializações, doze aprimoramentos, redistribuição grátis na cidade, Mestre de Habilidades na vila e três caminhos para Lutador, Espadachim e Mago ([CAMINHOS.md](CAMINHOS.md)) | Os caminhos das outras seis classes |
+| 12. Talentos | parcial | Nove classes de combate, dez especializações, doze aprimoramentos, redistribuição grátis na cidade, Mestre de Habilidades na vila e três caminhos para Lutador, Espadachim, Atirador, Mago, Berserker e Guardião ([CAMINHOS.md](CAMINHOS.md)) | Os caminhos de Arqueiro, Invocador e Engenheiro |
 | 13. Despertar racial | faltando | Aprimoramentos do poder e expansões de domínio, que são outra coisa | Tudo |
 | 14. Configurações de equipamento | faltando | Só os perfis de roupa do Ateliê | Tudo |
 | 15. Modificadores | faltando | Três dificuldades e elites com oito modificadores | Tudo |
@@ -77,7 +77,7 @@ Cada item é uma ou mais versões, testadas antes da próxima. "Outra frente" é
 2. **Identidade:** ritual e brasões (outra frente); perfil; insígnias.
 3. **Equipamentos:** armaduras na ficha e no personagem (parte do commit f1b0059); bônus de conjunto; ferraria com
    armaduras; favoritos, busca e comparação; anéis e colares; relíquias, seis de cada vez; configurações de equipamento.
-4. **Progressão:** painel de treinamento (pronto na v0.264.0); mestre de habilidades e caminhos de Lutador, Espadachim e Mago (prontos na v0.265.0); caminhos das outras seis, três de cada vez; despertares, dois
+4. **Progressão:** painel de treinamento (pronto na v0.264.0); mestre de habilidades e caminhos de Lutador, Espadachim e Mago (prontos na v0.265.0); de Atirador, Berserker e Guardião (prontos na v0.267.0); de Arqueiro, Invocador e Engenheiro; despertares, dois
    ou três de cada vez.
 5. **Rejogabilidade:** contratos; modificadores, cinco de cada vez; chefes secretos, um por entrega; diário.
 6. **Cooperativo:** mensagens rápidas e marcações; emotes; vínculo; sincronia.

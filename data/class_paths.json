@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "class_paths",
   "owner_agent": 6,
-  "note": "Caminhos das classes de combate (docs/design/CAMINHOS.md). Valores provisórios. A ordem dos nós está em ClassPaths.NODES. Mods de arma só valem com arma do domínio; shield, taken_pct, focus_pct e tech_rest_pct valem sempre. power multiplica o dano da arma na mão. Escudo e cura em meios corações. final.on: hits, crits, perfect, defeat, broken ou tech; every: quantas vezes; rest: descanso em segundos.",
+  "note": "Caminhos das classes de combate (docs/design/CAMINHOS.md). Valores provisórios. A ordem dos nós está em ClassPaths.NODES. Mods de arma só valem com arma do domínio; shield, taken_pct, focus_pct e tech_rest_pct valem sempre. power multiplica o dano da arma na mão. Escudo e cura em meios corações. aid vale para o jogador e os aliados no raio. final.on: hits, crits, perfect, defeat, broken ou tech; every: quantas vezes; rest: descanso em segundos.",
   "entries": [
     {
       "id": "boxeador",
@@ -550,6 +550,553 @@
         "gives": {
           "rage_pct": 25,
           "rage_s": 6
+        }
+      }
+    },
+    {
+      "id": "pistoleiro",
+      "class": "atirador",
+      "name": "Pistoleiro",
+      "text": "Saca primeiro e pergunta com o tambor vazio.",
+      "color": "#f2c14e",
+      "talents": [
+        {
+          "name": "Saque rápido",
+          "text": "Ataca 8% mais rápido.",
+          "mods": {
+            "haste_pct": 8
+          }
+        },
+        {
+          "name": "Munição contada",
+          "text": "As armas gastam 20% menos Alcoolismo.",
+          "mods": {
+            "cost_pct": -20
+          }
+        },
+        {
+          "name": "Rolar e atirar",
+          "text": "A esquiva perfeita dá mais 25% de dano ao próximo golpe.",
+          "mods": {
+            "focus_pct": 25
+          }
+        },
+        {
+          "name": "Mão firme",
+          "text": "+5% de crítico.",
+          "mods": {
+            "crit_pct": 5
+          }
+        }
+      ],
+      "technique": {
+        "name": "Tambor Vazio",
+        "text": "seis tiros seguidos no alvo",
+        "shape": "rajada",
+        "cost": 35,
+        "recharge": 9,
+        "radius": 18,
+        "power": 0.5,
+        "hits": 6,
+        "push": 3
+      },
+      "final": {
+        "name": "Recarga de mestre",
+        "text": "A cada 3 críticos, adianta 3 s da técnica e recupera meio de escudo.",
+        "on": "crits",
+        "every": 3,
+        "rest": 0,
+        "gives": {
+          "recharge_s": 3,
+          "shield": 1
+        }
+      }
+    },
+    {
+      "id": "franco_atirador",
+      "class": "atirador",
+      "name": "Franco-atirador",
+      "text": "Um tiro só, de bem longe.",
+      "color": "#7fd0a0",
+      "talents": [
+        {
+          "name": "Luneta",
+          "text": "Alcança 15% mais longe.",
+          "mods": {
+            "range_pct": 15
+          }
+        },
+        {
+          "name": "Respiração presa",
+          "text": "+6% de crítico.",
+          "mods": {
+            "crit_pct": 6
+          }
+        },
+        {
+          "name": "Calibre pesado",
+          "text": "8% mais dano.",
+          "mods": {
+            "damage_pct": 8
+          }
+        },
+        {
+          "name": "Coice",
+          "text": "Empurra 25% mais longe.",
+          "mods": {
+            "knockback_pct": 25
+          }
+        }
+      ],
+      "technique": {
+        "name": "Tiro Perfurante",
+        "text": "um tiro crítico que atravessa todos na linha",
+        "shape": "linha",
+        "cost": 40,
+        "recharge": 11,
+        "radius": 190,
+        "width": 22,
+        "power": 1.5,
+        "push": 10,
+        "crit": true
+      },
+      "final": {
+        "name": "Alvo marcado",
+        "text": "A cada 6 acertos, o próximo golpe é crítico.",
+        "on": "hits",
+        "every": 6,
+        "rest": 0,
+        "gives": {
+          "crit": true
+        }
+      }
+    },
+    {
+      "id": "especialista",
+      "class": "atirador",
+      "name": "Especialista",
+      "text": "Tem uma ferramenta para cada problema.",
+      "color": "#6fb7ee",
+      "talents": [
+        {
+          "name": "Munição de gelo",
+          "text": "Os acertos deixam lento por 1 s.",
+          "mods": {
+            "slow": 1
+          }
+        },
+        {
+          "name": "Colete reforçado",
+          "text": "Recebe 8% menos dano.",
+          "mods": {
+            "taken_pct": -8
+          }
+        },
+        {
+          "name": "Carga de choque",
+          "text": "+8% de chance de atordoar.",
+          "mods": {
+            "stun_chance": 8
+          }
+        },
+        {
+          "name": "Bolsos cheios",
+          "text": "Técnicas recarregam 15% mais rápido.",
+          "mods": {
+            "tech_rest_pct": -15
+          }
+        }
+      ],
+      "technique": {
+        "name": "Carga Explosiva",
+        "text": "uma carga explode no alvo e atordoa em volta",
+        "shape": "alvo",
+        "cost": 40,
+        "recharge": 11,
+        "radius": 50,
+        "power": 1.8,
+        "push": 20,
+        "stun": 0.6
+      },
+      "final": {
+        "name": "Plano B",
+        "text": "Depois da técnica, 20% mais dano por 6 s e 1 de escudo.",
+        "on": "tech",
+        "every": 1,
+        "rest": 0,
+        "gives": {
+          "rage_pct": 20,
+          "rage_s": 6,
+          "shield": 2
+        }
+      }
+    },
+    {
+      "id": "barbaro",
+      "class": "berserker",
+      "name": "Bárbaro",
+      "text": "Esqueceu o plano e foi mesmo assim.",
+      "color": "#e8553c",
+      "talents": [
+        {
+          "name": "Raiva guardada",
+          "text": "Até 25% mais dano com a vida baixa.",
+          "mods": {
+            "hurt_pct": 25
+          }
+        },
+        {
+          "name": "Sem parar",
+          "text": "Ataca 6% mais rápido.",
+          "mods": {
+            "haste_pct": 6
+          }
+        },
+        {
+          "name": "Sede de luta",
+          "text": "Vencer com a arma recupera meio coração.",
+          "mods": {
+            "kill_heal": 1
+          }
+        },
+        {
+          "name": "Braço forte",
+          "text": "8% mais dano.",
+          "mods": {
+            "damage_pct": 8
+          }
+        }
+      ],
+      "technique": {
+        "name": "Investida Brutal",
+        "text": "corre e atropela quem estiver no caminho",
+        "shape": "avanco",
+        "cost": 35,
+        "recharge": 10,
+        "radius": 84,
+        "width": 40,
+        "power": 1.7,
+        "push": 18
+      },
+      "final": {
+        "name": "Fúria sem freio",
+        "text": "Quando o escudo acaba, 30% mais dano por 8 s. Descansa 10 s.",
+        "on": "broken",
+        "every": 1,
+        "rest": 10,
+        "gives": {
+          "rage_pct": 30,
+          "rage_s": 8
+        }
+      }
+    },
+    {
+      "id": "demolidor",
+      "class": "berserker",
+      "name": "Demolidor",
+      "text": "Se está de pé, ainda dá para derrubar.",
+      "color": "#c98a4b",
+      "talents": [
+        {
+          "name": "Volta inteira",
+          "text": "O golpe cobre 25 graus a mais.",
+          "mods": {
+            "arc": 25
+          }
+        },
+        {
+          "name": "Derruba parede",
+          "text": "Empurra 30% mais longe.",
+          "mods": {
+            "knockback_pct": 30
+          }
+        },
+        {
+          "name": "Tontura",
+          "text": "+8% de chance de atordoar.",
+          "mods": {
+            "stun_chance": 8
+          }
+        },
+        {
+          "name": "Peso final",
+          "text": "O último golpe da sequência causa 25% mais dano.",
+          "mods": {
+            "last_pct": 25
+          }
+        }
+      ],
+      "technique": {
+        "name": "Terremoto",
+        "text": "o chão treme longe e atordoa em volta",
+        "shape": "giro",
+        "cost": 45,
+        "recharge": 13,
+        "radius": 76,
+        "power": 1.4,
+        "push": 12,
+        "stun": 1.0
+      },
+      "final": {
+        "name": "Réplica",
+        "text": "A cada 8 acertos, um tremor acerta todos em volta.",
+        "on": "hits",
+        "every": 8,
+        "rest": 1,
+        "gives": {
+          "wave": {
+            "radius": 54,
+            "power": 0.8,
+            "push": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "carrasco",
+      "class": "berserker",
+      "name": "Carrasco",
+      "text": "Termina o que os outros começaram.",
+      "color": "#a34a78",
+      "talents": [
+        {
+          "name": "Fio cruel",
+          "text": "Os golpes fazem sangrar.",
+          "mods": {
+            "bleed": true
+          }
+        },
+        {
+          "name": "Olhar frio",
+          "text": "+6% de crítico.",
+          "mods": {
+            "crit_pct": 6
+          }
+        },
+        {
+          "name": "Cabo longo",
+          "text": "Alcança 10% mais longe.",
+          "mods": {
+            "range_pct": 10
+          }
+        },
+        {
+          "name": "Última palavra",
+          "text": "O último golpe da sequência causa 20% mais dano.",
+          "mods": {
+            "last_pct": 20
+          }
+        }
+      ],
+      "technique": {
+        "name": "Sentença",
+        "text": "um golpe crítico e pesado no alvo",
+        "shape": "rajada",
+        "cost": 40,
+        "recharge": 11,
+        "radius": 18,
+        "power": 2.0,
+        "hits": 1,
+        "crit": true,
+        "push": 10
+      },
+      "final": {
+        "name": "Próximo da fila",
+        "text": "Cada vitória garante um crítico e adianta 1 s da técnica.",
+        "on": "defeat",
+        "every": 1,
+        "rest": 0,
+        "gives": {
+          "crit": true,
+          "recharge_s": 1
+        }
+      }
+    },
+    {
+      "id": "sentinela",
+      "class": "guardiao",
+      "name": "Sentinela",
+      "text": "Por aqui ninguém passa.",
+      "color": "#5f8fe0",
+      "talents": [
+        {
+          "name": "Vigília",
+          "text": "+6 de defesa.",
+          "mods": {
+            "defense": 6
+          }
+        },
+        {
+          "name": "Escudo largo",
+          "text": "+1 de escudo.",
+          "mods": {
+            "shield": 1
+          }
+        },
+        {
+          "name": "Pancada seca",
+          "text": "+8% de chance de atordoar.",
+          "mods": {
+            "stun_chance": 8
+          }
+        },
+        {
+          "name": "Pé atrás",
+          "text": "Empurra 25% mais longe.",
+          "mods": {
+            "knockback_pct": 25
+          }
+        }
+      ],
+      "technique": {
+        "name": "Linha de Defesa",
+        "text": "onda larga que empurra longe, atordoa e recupera 1 de escudo",
+        "shape": "linha",
+        "cost": 35,
+        "recharge": 11,
+        "radius": 90,
+        "width": 64,
+        "power": 1.1,
+        "push": 40,
+        "stun": 0.6,
+        "shield": 2
+      },
+      "final": {
+        "name": "Último posto",
+        "text": "Quando o escudo acaba, recupera 2. Descansa 15 s.",
+        "on": "broken",
+        "every": 1,
+        "rest": 15,
+        "gives": {
+          "shield": 4
+        }
+      }
+    },
+    {
+      "id": "bastiao",
+      "class": "guardiao",
+      "name": "Bastião",
+      "text": "Cabe todo mundo atrás dele.",
+      "color": "#d9a441",
+      "talents": [
+        {
+          "name": "Casca dura",
+          "text": "Recebe 10% menos dano.",
+          "mods": {
+            "taken_pct": -10
+          }
+        },
+        {
+          "name": "Muro extra",
+          "text": "+1 de escudo.",
+          "mods": {
+            "shield": 1
+          }
+        },
+        {
+          "name": "Giro aberto",
+          "text": "O golpe cobre 25 graus a mais.",
+          "mods": {
+            "arc": 25
+          }
+        },
+        {
+          "name": "Peso do escudo",
+          "text": "8% mais dano.",
+          "mods": {
+            "damage_pct": 8
+          }
+        }
+      ],
+      "technique": {
+        "name": "Fortaleza",
+        "text": "afasta quem está em volta e dá 1,5 de escudo a você e aos aliados por perto",
+        "shape": "giro",
+        "cost": 45,
+        "recharge": 13,
+        "radius": 54,
+        "power": 0.9,
+        "push": 26,
+        "aid": {
+          "radius": 90,
+          "shield": 3
+        }
+      },
+      "final": {
+        "name": "Ombro a ombro",
+        "text": "A cada 10 acertos, você e os aliados por perto recuperam 1 de escudo.",
+        "on": "hits",
+        "every": 10,
+        "rest": 2,
+        "gives": {
+          "aid": {
+            "radius": 90,
+            "shield": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "sacerdote",
+      "class": "guardiao",
+      "name": "Sacerdote",
+      "text": "Reza, cura e, se precisar, bate.",
+      "color": "#ffe9a8",
+      "talents": [
+        {
+          "name": "Fé em dia",
+          "text": "Técnicas recarregam 15% mais rápido.",
+          "mods": {
+            "tech_rest_pct": -15
+          }
+        },
+        {
+          "name": "Bênção",
+          "text": "+1 de escudo.",
+          "mods": {
+            "shield": 1
+          }
+        },
+        {
+          "name": "Graça alcançada",
+          "text": "Vencer com a arma recupera meio coração.",
+          "mods": {
+            "kill_heal": 1
+          }
+        },
+        {
+          "name": "Paciência",
+          "text": "A esquiva perfeita dá mais 25% de dano ao próximo golpe.",
+          "mods": {
+            "focus_pct": 25
+          }
+        }
+      ],
+      "technique": {
+        "name": "Luz Acolhedora",
+        "text": "a luz fere quem está em volta e cura 1 coração seu e dos aliados por perto",
+        "shape": "giro",
+        "cost": 45,
+        "recharge": 14,
+        "radius": 60,
+        "power": 0.8,
+        "push": 8,
+        "aid": {
+          "radius": 90,
+          "heal": 2
+        }
+      },
+      "final": {
+        "name": "Milagre pequeno",
+        "text": "A cada 3 vitórias, você e os aliados por perto recuperam meio coração.",
+        "on": "defeat",
+        "every": 3,
+        "rest": 0,
+        "gives": {
+          "aid": {
+            "radius": 90,
+            "heal": 1
+          }
         }
       }
     }

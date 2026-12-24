@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.267.0 — Caminhos de Atirador, Berserker e Guardião
+
+- Mais nove caminhos com o Mestre de Habilidades. Atirador: Pistoleiro, Franco-atirador e Especialista. Berserker: Bárbaro, Demolidor e Carrasco. Guardião: Sentinela, Bastião e Sacerdote. Faltam os de Arqueiro, Invocador e Engenheiro.
+- Bastião dá escudo e Sacerdote cura também os aliados por perto. Quem está caído não recebe: precisa ser reanimado.
+- Corrigido: um morador que mudava de lugar podia parar uma fração de pixel fora do destino.
+- As regras são as mesmas da v0.265.0: mesmos pontos, devolução sem custo e teste no Campo de treino.
+- `PROTOCOL_VERSION` 107: os dois aparelhos precisam da mesma versão. O formato do save não muda.
+- Testes: `test_class_paths.gd`. Fotos: `tests/captura_caminhos.tscn`.
+- Limitações: os valores são provisórios. Falta conferir em celular e com dois aparelhos.
+
 ## v0.266.0 — Forja dos Reinos, etapa 1: vestir armadura
 
 - Cinco espaços de armadura por personagem: capacete, peitoral, luvas, calça e sapatos. Os 10 conjuntos do pacote estão cadastrados em `data/armors.json`, com a arte em `res://armaduras`.

@@ -44,6 +44,7 @@ func _step(id: String, who: AnimatedSprite2D, length: float) -> void:
 		who.position = who.position.move_toward(goal, length)
 		length -= way.length()
 		if who.position.is_equal_approx(goal):
+			who.position = goal
 			left.pop_front()
 	if left.is_empty():
 		_paths.erase(id)

@@ -70,7 +70,7 @@ func _leave() -> void:
 	_combat.tick(0.0)
 
 
-func test_three_classes_with_three_paths_each() -> void:
+func test_ready_classes_have_three_paths_each() -> void:
 	check_eq(ClassPaths.problems(), PackedStringArray())
 	var names: Array = DataRegistry.list_defs("combat_classes").map(func(c: Dictionary) -> String: return c.name)
 	check_eq(names.size(), 9)
@@ -222,6 +222,27 @@ func test_real_events_feed_the_final_talents() -> void:
 	_leave()
 
 
+func test_priest_and_bastion_help_whoever_is_near() -> void:
+	for id: String in ["sacerdote", "bastiao"]:
+		var pid := _fighter(id)
+		var friend := Ids.new_id(Ids.PREFIX_PLAYER)
+		_character.load_sheet(Schema.new_player_save("cmp_0000000000000001", friend))
+		_send(friend, "character.perform_ritual", {"name": "Bento", "lineage": "crianca"})
+		_world.add_actor(friend)
+		_combat.tick(0.0)
+		_combat.enemies.clear()
+		var p: Dictionary = _combat.player(friend)
+		var aid: Dictionary = ClassPaths.def(id).technique.aid
+		for near: bool in [false, true]:
+			_world.actor(friend).position = _world.actor(pid).position + Vector2(20 if near else 400, 0)
+			p.hp = 1.0
+			p.shield = 0.0
+			_p()._aid(pid, aid)
+			check_eq(p.hp > 1.0, near and aid.has("heal"), id + " cura")
+			check_eq(p.shield > 0.0, near and aid.has("shield"), id + " escudo")
+		_leave()
+
+
 func test_technique_button_is_a_choice() -> void:
 	var pid := _student()
 	_progression(pid)["specs"] = {"wins": {"brasa": 99}, "trials": {}}
@@ -237,7 +258,7 @@ func test_technique_button_is_a_choice() -> void:
 
 func test_trying_a_path_changes_nothing() -> void:
 	var me := GameSession.local_player_id
-	for id: String in ["boxeador", "samurai", "arcanista"]:
+	for id: String in ["boxeador", "samurai", "arcanista", "pistoleiro", "carrasco", "bastiao"]:
 		var pid := _student("arqueiro", 1)
 		var before: Dictionary = _character.sheet(pid).duplicate(true)
 		GameSession.local_player_id = pid
