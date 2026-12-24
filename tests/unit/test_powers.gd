@@ -95,9 +95,10 @@ func test_robot_has_its_own_life() -> void:
 	var full: float = _p(pid).max_hp
 	_p(pid).hp = 3.0
 	_send(pid, "combat.power")
-	check_eq([_p(pid).hp, float(_p(pid).max_hp)], [full * 4.0, full * 4.0])
-	check(is_equal_approx(_mod("combat").damage_mult(pid, false), 2.5), "dano do robô")
-	_run(10.1)
+	check_eq([_p(pid).hp, float(_p(pid).max_hp)], [full * 1.75, full * 1.75])
+	check(is_equal_approx(_mod("combat").damage_mult(pid, false), 2.0), "dano do robô")
+	check_eq(_mod("combat").speed_pct(pid), -20.0, "o robô é pesado")
+	_run(7.1)
 	check_eq([_p(pid).hp, float(_p(pid).max_hp)], [3.0, full], "vida de antes")
 	_run(30.1)
 	_send(pid, "combat.power")

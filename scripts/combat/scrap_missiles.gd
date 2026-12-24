@@ -1,11 +1,11 @@
 extends RefCounted
 ## Módulo 06 — os mísseis do Robô de Lixo. Com Feijão com Farinha aberto, a
-## transformação dispara um aos 5 s e outro aos 10 s. Se um dos dois efeitos acaba
+## transformação dispara um na metade do tempo dela e outro no fim. Se um dos dois efeitos acaba
 ## antes, o disparo que faltava não sai; o que já saiu segue até explodir.
 ## A explosão empurra e deixa uma queimadura que tira, ao todo, BURN_PCT da vida
 ## máxima em BURN_S segundos. Só o host decide.
 const POWER := "robo_lixo"
-const MARKS := [5.0, 10.0]   # segundos de transformação
+const MARKS := [0.5, 1.0]   # partes da duração em data/powers.json
 const FLIGHT := 0.55
 const RADIUS := 44.0
 const PUSH := 40.0
@@ -34,7 +34,8 @@ func tick(dt: float) -> void:
 		if p.power != POWER or p.down or not _combat.domain.active(pid) or _combat.domain.kind(pid) != "mendigo":
 			continue
 		var before := RacePowers.time_of(p) - float(p.power_left)
-		for mark: float in MARKS:
+		for part: float in MARKS:
+			var mark := part * float(RacePowers.def(POWER).duration)
 			if before < mark - EPSILON and before + dt >= mark - EPSILON:
 				_fire(pid)
 	_fly(dt)

@@ -26,13 +26,15 @@
     {
       "id": "robo_lixo",
       "name": "Robô de Lixo",
-      "text": "Vira robô por 10 s: quatro vezes a vida e 150% mais dano.",
+      "text": "Vira robô por 7 s: mais vida e o dobro do dano, mas anda e bate mais devagar.",
       "shout": "Reciclando!",
-      "duration": 10,
+      "duration": 7,
       "recharge": 30,
       "mods": {
-        "hp_pct": 300,
-        "damage_pct": 150
+        "hp_pct": 75,
+        "damage_pct": 100,
+        "speed_pct": -20,
+        "haste_pct": -25
       },
       "after": {},
       "tint": "ffffff",

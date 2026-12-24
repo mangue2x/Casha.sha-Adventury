@@ -839,7 +839,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
-		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid)
+		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid) + _powers.mod(p, "haste_pct")
 	# Sem Alcoolismo, a coronhada não tem sequência nem carga.
 	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 else moves.next(pid, w, level)
 	p.cooldown = float(w.interval) * float(step.get("pace", 1.0)) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)

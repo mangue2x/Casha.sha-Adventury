@@ -8,7 +8,8 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Quatro missões: O Robô Que Só Dá Ré (passiva), Só Estacionar (especial), Mexeram na Minha Marmita (domínio) e Feijão Pra Dois (personagem jogável).
 - A primeira usa o minigame da forja com o alvo fora do meio, para entortar a espada velha do Ferreiro.
 - As duas lutas são palcos (`data/stages.json`): o grupo vai junto, a ficha fica guardada, ninguém cai, e o poder da missão é emprestado só ali.
-- Com Feijão com Farinha aberto, o Robô de Lixo dispara um míssil aos 5 s e outro aos 10 s. A explosão empurra e queima 2% da vida máxima, ao todo, em 3 s.
+- Com Feijão com Farinha aberto, o Robô de Lixo dispara um míssil na metade da transformação e outro no fim. A explosão empurra e queima 2% da vida máxima, ao todo, em 3 s.
+- Robô de Lixo mais fraco: 7 s em vez de 10 s, +75% de vida em vez de +300%, +100% de dano em vez de +150%, e agora anda 20% e bate 25% mais devagar.
 - Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
 - Limitações: falta conferir em celular e com dois aparelhos. Há pedidos novos (`quests.rescue`, `quests.curve`): subir o `PROTOCOL_VERSION` ao publicar.
 

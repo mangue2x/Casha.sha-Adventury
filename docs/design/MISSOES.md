@@ -22,4 +22,4 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 
 ## Mísseis
 
-Só com Feijão com Farinha e Robô de Lixo ativos ao mesmo tempo, aos 5 s e aos 10 s da transformação. Se um dos dois acaba, o disparo que faltava não sai. A queimadura não soma com outra: recomeça.
+Só com Feijão com Farinha e Robô de Lixo ativos ao mesmo tempo, na metade e no fim da transformação: 3,5 s e 7 s. A lore dizia 5 s e 10 s, quando o robô durava 10 s. Se um dos dois acaba, o disparo que faltava não sai. A queimadura não soma com outra: recomeça.

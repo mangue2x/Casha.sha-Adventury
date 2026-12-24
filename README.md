@@ -101,7 +101,7 @@ fraqueza e um Poder de Raça.
 | Personagem | Poder | O que faz |
 |---|---|---|
 | Criança | Choro | 40% mais crítico por 5 s e empurra quem estiver perto. |
-| Mendigo | Robô de Lixo | Vira robô por 10 s, com quatro vezes a vida e 150% mais dano. |
+| Mendigo | Robô de Lixo | Vira robô por 7 s, com mais vida e o dobro do dano, mas anda e bate mais devagar. |
 | CLT | Hora Extra | Atende a chefia e ataca em dobro por 5 s. Depois, cansa. |
 | Taroba | Hexu | 10 s sem levar dano e com 150% mais dano. Depois, ressaca. |
 | Cachorro Ouvido | Estouro da Horda | Por 10 s, corre mais, empurra todos e vira Lobisomem, Gorila ou Sapo. |

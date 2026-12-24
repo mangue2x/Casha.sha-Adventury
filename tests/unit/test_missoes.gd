@@ -198,11 +198,11 @@ func test_missiles_need_both_effects() -> void:
 				start[e.id] = e.max_hp
 			_combat.tick(0.05)
 			if _combat.missiles.flying.size() > before:
-				fired.append(roundf((i + 1) * 0.05))
+				fired.append(snappedf((i + 1) * 0.05, 0.1))
 			for id: String in _combat.missiles.burns:
 				burned[id] = _combat.missiles.burns[id].total
 		if both:
-			check_eq(fired, [5.0, 10.0], "disparos")
+			check_eq(fired, [3.5, 7.0], "disparos")
 			for id: String in burned:
 				check_eq(burned[id], maxi(1, roundi(start[id] * 0.02)), "queimadura")
 			check(not burned.is_empty(), "ninguém queimou")

@@ -101,7 +101,7 @@ Regras gerais:
 | Personagem | Poder | Duração | Efeito | Depois | Recarga |
 |---|---|---|---|---|---|
 | Criança | **Choro** | 5 s | +40 pontos percentuais de crítico (pode passar do limite de 50%); afasta inimigos ao ativar | — | 30 s |
-| Mendigo | **Robô de Lixo** | 10 s | vira robô com +300% de vida e +150% de dano | volta com a vida de antes; se o robô zerar a vida, volta com 1 coração | 30 s |
+| Mendigo | **Robô de Lixo** | 7 s | vira robô com +75% de vida, +100% de dano, −20% de movimento e −25% de velocidade de ataque (24/12) | volta com a vida de antes; se o robô zerar a vida, volta com 1 coração | 30 s |
 | CLT | **Hora Extra** | 5 s | recebe uma ligação, pega fogo e duplica visualmente o equipamento e os disparos | fadiga: −20% de movimento e −15% de dano até a recarga acabar | 30 s |
 | Taroba | **Hexu** | 10 s | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
 | Cachorro Ouvido | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
