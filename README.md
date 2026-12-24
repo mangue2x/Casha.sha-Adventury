@@ -51,6 +51,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
    sorteia família, terra natal, classe, talento e afinidade. O botão **Chances** mostra a
    porcentagem de cada família antes do sorteio, e no fim dá para guardar a ficha em imagem.
+   Um nome parecido com o de uma família já nasce nela: Júlio é Julius, Rômulo é Romulus.
    A família é permanente naquela campanha. Em **Configurações, Gráficos**, a animação do
    ritual pode ser Completa, Reduzida ou Instantânea.
 2. No salão, carregue os selos na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja

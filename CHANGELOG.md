@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## Próxima versão — O nome escolhe a família
+
+- Quem cria um personagem com um nome parecido com o de uma das 20 famílias já nasce nela, sem sorteio: Júlio e Juliana são Julius, Rômulo é Romulus, Tavares é Tavaroz. Vale também para as lendárias.
+- Acentos, maiúsculas, números e grafias do mesmo som não atrapalham: Matheus e Mateus, Souza e Sousa, Karla e Carla.
+- Em nome composto, vale a primeira palavra que lembra uma família.
+- Os outros nomes continuam no sorteio, com as mesmas chances. O resto da identidade não muda com a regra.
+- A cerimônia diz "veio do seu nome" no lugar da porcentagem, e a tela Chances explica a regra.
+- Quem decide é o anfitrião, então vale para todos os que entram na sala. Personagens que já existem não mudam.
+- A lista de nomes fica em `names`, em `data/families.json`. `Ritual.TABLE` passa a `v3`, e a `v2` foi guardada em `data/ritual_tables.json`.
+- Testes: `test_family_names.gd`.
+
 ## v0.273.0 — Expansões de Domínio livres para o teste
 
 - O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.

@@ -72,7 +72,7 @@ const REQUIRED_FIELDS := {
 	"quests": ["name", "type", "giver", "steps", "rewards", "memory"],
 	"npcs": ["name", "race", "appearance", "start", "return", "nodes"],
 	"places": ["name", "kind", "cell", "size", "solid", "door", "art", "text"],
-	"families": ["name", "rarity", "chance_bp", "text"],
+	"families": ["name", "rarity", "chance_bp", "text", "names"],
 	"ritual_tables": ["rarities"],
 	"family_rarities": ["name", "chance_bp", "resistance_pct", "learning_pct", "affinity_pct", "origin_difficulty", "color", "color2"],
 	"classes": ["name", "primary", "secondary"],
