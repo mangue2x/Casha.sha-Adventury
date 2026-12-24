@@ -2,6 +2,21 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.274.0 — Inimigos que machucam e chefes que dão medo
+
+- Todo golpe de criatura tira pelo menos um coração, até na Cerveja. Antes o comum era meio coração. Quem bate forte tira de um e meio a dois.
+- Nenhum golpe sozinho leva mais de 70% da vida e do escudo cheios: quem está inteiro sempre pode reagir. O dano por nível da criatura cresce 10%, e não mais 20%, porque a base subiu.
+- Bater sem parar não trava mais ninguém: depois de um atordoamento, a criatura aguenta firme por 2 s, e um chefe não perde o ataque que já armou.
+- Chefe que apanha demais de perto revida com a pancada ("Sai de perto!"), sem esperar a recarga, mas sempre com aviso. De longe, ele esquenta metade.
+- Cada chefe ganhou, em todas as dificuldades, um golpe pesado com aviso longo que passa metade do dano pelo escudo: baforada do Renato, marretada da Rita, cacho gigante da Malucaca e feixes cruzados do Mago.
+- Depois da pancada e dos golpes pesados o chefe fica aberto e leva 50% a mais: é a hora de bater. O Guardião fica tonto por mais tempo ao bater na parede.
+- Chefes com mais vida: 1,3 na Cerveja, 1,7 no Chicletinho e 2,3 no Destilado. A Cerveja deixa de enfraquecer as criaturas; o aviso continua mais longo que nas outras.
+- Armadilhas e perigos das salas machucam mais. Os bichinhos aguentam como antes.
+- A briga da abertura não mudou.
+- `PROTOCOL_VERSION` 114, a mesma em todos os aparelhos. O formato do save não muda.
+- Testes: `test_perigo.gd`. `tests/medir_perigo.tscn` joga a mesma luta com um herói que só avança e outro que desvia, sozinho ou com `--grupo=5`.
+- Medida com punhos, nível 5, sem elixir e sem perk, contra o Renato: quem só avança perdeu todas as lutas, com 1, 3 e 5 jogadores. Quem desvia venceu todas na Cerveja; no Destilado, 1 de 4 sozinho e 3 de 4 em grupo.
+- Limitações: os números vêm de simulação e ainda pedem jogo de verdade, principalmente em grupo.
 ## v0.273.0 — Expansões de Domínio livres para o teste
 
 - O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.
