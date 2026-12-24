@@ -1,5 +1,11 @@
 extends TestCase
 
+
+## Aqui vale o nível 10; o empréstimo tem a suíte dele, test_lending.gd.
+func _init() -> void:
+	Unlocks.lending = false
+
+
 const Territory := preload("res://scripts/combat/territory.gd")
 
 

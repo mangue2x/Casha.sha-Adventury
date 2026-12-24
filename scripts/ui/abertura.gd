@@ -632,7 +632,7 @@ func show_cast(selected := CUSTOM) -> void:
 ## Com que poderes o Personalizável começa.
 static func powers_note() -> String:
 	if Unlocks.lending:
-		return "Começa com a passiva e o especial da linhagem. Na vila, a aba Poderes da bolsa troca por qualquer outro."
+		return "Começa com a passiva e o especial da linhagem. Na vila, a aba Poderes da bolsa troca por qualquer outro e libera as Expansões de Domínio."
 	return "Começa com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
 
 

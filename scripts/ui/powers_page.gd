@@ -110,7 +110,7 @@ func _draw_page() -> void:
 		_draw_slot(SLOTS[i], 48 + i * 78)
 	var note := "Cada personagem tem quatro missões. A primeira libera a passiva; a segunda, o especial; a terceira, a Expansão de Domínio."
 	if Unlocks.lending:
-		note = "Por enquanto, todas as passivas e especiais estão livres. A Expansão de Domínio vem da prova do Mestre das Expansões, no nível 30."
+		note = "Por enquanto, está tudo livre: passivas, especiais e as Expansões que já existem. Escolher uma Expansão equipa também o especial dela."
 	_panel._text(note if custom else "%s usa os próprios poderes. Só o Personalizável pode trocar." % _character.lineage(_pid).get("name", ""),
 		Rect2(16, 286, 204, 64), self, 8)
 	if custom:
@@ -170,7 +170,7 @@ func _draw_options() -> void:
 		_panel._text(o.name, Rect2(36, 9, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
 		var state := "Em uso" if l.id == owner else ("Liberado" if free else "Missão %d de %s" % [Unlocks.STEPS.find(slot) + 1, l.name])
 		if Unlocks.lending and state.begins_with("Missão"):
-			state = "Prova do Mestre" if Unlocks.domain_for(l.id) != "" else "Ainda não existe"
+			state = "Ainda não existe"  # só falta o que o jogo não tem
 		_panel._text(state, Rect2(224, 9, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
 		y += 30
 	var chosen := option(picked, slot)

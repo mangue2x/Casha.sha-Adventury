@@ -213,6 +213,15 @@ func has_domain(pid: String) -> bool:
 	return domain_of(pid) != ""
 
 
+## Já passou pela prova do Mestre. Um domínio emprestado não conta: ele ainda ensina.
+func _learned_domain(pid: String) -> bool:
+	if not has_domain(pid):
+		return false
+	var sheet: Dictionary = _character().sheet(pid)
+	var owner := Unlocks.owner_of("power", _character().power(pid))
+	return not _character().by_unlocks(pid) or Unlocks.has(sheet, owner, "dominio") or Unlocks.passed_trial(sheet, owner)
+
+
 ## Arena que a etapa atual do jogador abre pelo pentagrama, ou "".
 func arena_of(pid: String) -> String:
 	for quest_id in DataRegistry.list_ids("quests"):
@@ -632,7 +641,7 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 	if kin.get("lineage", "") != _character().lineage(pid).get("id", ""):
 		kin = {}
 	_talks[pid] = {"npc": npc.id, "node": kin.get("start", npc.start)}
-	if npc.id == "mestre_expansoes" and has_domain(pid):
+	if npc.id == "mestre_expansoes" and _learned_domain(pid):
 		var own := "aprendeu_" + domain_of(pid)
 		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
 	elif _witness_node(pid, npc) != "":

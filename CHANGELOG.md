@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.273.0 — Expansões de Domínio livres para o teste
+
+- O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.
+- Enquanto durar o empréstimo, o domínio funciona em qualquer nível, e não só a partir do 10. A barra carrega como antes.
+- É a mesma chave dos poderes emprestados, `Unlocks.LENDING`. Nada é gravado como recompensa, e tudo sai junto quando ela for desligada.
+- O Mestre das Expansões continua ensinando no nível 30 quem só tem o domínio emprestado.
+- `PROTOCOL_VERSION` 113: os aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_lending.gd`, com três jogadores.
+- Limitações: personagens fixos de aventuras antigas continuam precisando da prova. O domínio no nível 1 ainda não foi equilibrado.
+
 ## v0.272.0 — Cooperativo para até 5 jogadores
 
 - A sala aceita até quatro amigos, além de quem a abriu. A busca no Wi-Fi mostra vaga até ela encher, e o endereço continua na tela do salão enquanto couber mais alguém.

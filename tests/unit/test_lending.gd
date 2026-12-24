@@ -57,7 +57,7 @@ func test_custom_starts_with_powers_and_swaps_to_any() -> void:
 	for l in DataRegistry.list_defs("lineages"):
 		check(_send(pid, "character.set_build", {"passive": l.passive, "power": l.power}).ok, l.id)
 		check_eq([_character().passive(pid).id, _character().power(pid)], [l.passive, l.power])
-		check_eq(_mod("quests").domain_of(pid), "", "emprestou o domínio de " + l.id)
+		check_eq(_mod("quests").domain_of(pid), Unlocks.domain_for(l.id), "domínio de " + l.id)
 	check_eq(_sheet(pid).unlocks, Unlocks.blank(), "gravou o empréstimo como recompensa")
 	check_eq(_send(pid, "character.set_build", {"power": "ninguem"}).get("error"), "unknown_build")
 
@@ -120,7 +120,55 @@ func test_trial_counts_during_and_after_the_loan() -> void:
 	Unlocks.lending = true
 
 
-func test_powers_tab_offers_everything_but_domains() -> void:
+## Com o domínio só emprestado, o Mestre ainda oferece a prova.
+func test_master_still_teaches_who_borrowed() -> void:
+	var pid := _custom()
+	check(_send(pid, "character.set_build", {"power": "robo_lixo"}).ok, "troca")
+	_sheet(pid).progression.level = 30
+	var world := _mod("world")
+	world.enter_village(pid, "ardor", 5)
+	world.actor(pid).position = VillageMap.center_of(world.map.npcs["mestre_expansoes"] + Vector2i.DOWN)
+	check(_send(pid, "quests.talk", {"npc": "mestre_expansoes"}).ok, "conversa")
+	check(_send(pid, "quests.choose", {"option": 0}).ok, "aceite")
+	check(not str(_mod("quests")._talks.get(pid, {}).get("node", "")).begins_with("aprendeu"), "deu a prova por feita")
+	world.leave()
+
+
+## Três na sala, todos no nível 1, cada um com a sua Expansão.
+func test_group_uses_borrowed_domains_at_level_one() -> void:
+	var world := _mod("world")
+	var combat := _mod("combat")
+	var builds := {"mendigo": "robo_lixo", "taroba": "hexu", "crianca": "choro"}
+	var group := {}
+	for kind: String in builds:
+		var pid := _custom()
+		group[kind] = pid
+		if group.size() == 1:
+			world.enter_village(pid, "ardor", 5)
+		else:
+			world.add_actor(pid)
+		check(_send(pid, "character.set_build", {"power": builds[kind]}).ok, "troca de " + kind)
+	world.start_expedition("ruinas_fumaca", 7)
+	combat.tick(0.01)
+	var fight: Dictionary = world.map.rooms.filter(func(r: Dictionary) -> bool: return r.kind in DungeonMap.FIGHTS)[0]
+	for kind: String in group:
+		check_eq(combat.domain.players.get(group[kind], {}).get("kind"), kind)
+		world.actor(group[kind]).position = VillageMap.center_of(fight.rect.get_center())
+	combat.tick(0.01)
+	var friend: String = group.taroba
+	check_eq(int(_sheet(friend).progression.level), 1)
+	check(not _send(friend, "combat.domain").ok, "abriu com a barra vazia")
+	combat.domain.damage(friend, 50.0, 1.0)
+	check_eq(combat.domain.players[friend].charge, 50.0, "a barra não encheu no nível 1")
+	combat.domain.damage(friend, 50.0, 1.0)
+	check(_send(friend, "combat.domain").ok, "não abriu no nível 1")
+	check_eq([combat.domain.owner, combat.domain.kind(friend)], [friend, "taroba"])
+	combat.domain.stop()
+	world.leave()
+	combat.tick(0.0)
+
+
+func test_powers_tab_offers_everything_that_exists() -> void:
 	GameSession.set_mode(GameSession.Mode.SOLO)
 	var pid := GameSession.local_player_id
 	_character().load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
@@ -134,6 +182,6 @@ func test_powers_tab_offers_everything_but_domains() -> void:
 		page.open(id)
 		for l in DataRegistry.list_ids("lineages"):
 			page.pick(l)
-			check_eq(ready.call(), id != "dominio" and l != PowersPage.owner_in(pid, id), "%s de %s" % [id, l])
+			check_eq(ready.call(), l != PowersPage.owner_in(pid, id) and (id != "dominio" or Unlocks.domain_for(l) != ""), "%s de %s" % [id, l])
 	bag.free()
 	_character().unload_all()

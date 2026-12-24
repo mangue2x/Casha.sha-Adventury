@@ -18,7 +18,8 @@ Pedido do usuário em 24/12/2026: devolver os poderes até ajustar todas as miss
 A chave é `Unlocks.LENDING`, em `scripts/character/unlocks.gd`. Com ela ligada:
 
 - O Personalizável usa qualquer passiva e qualquer especial. O espaço vazio recebe o da linhagem dele, no ritual e ao abrir a ficha.
-- O domínio não é emprestado. A prova do Mestre das Expansões abre no nível 30 com o especial em uso, mesmo sem as duas primeiras recompensas.
+- Desde a v0.273.0, as quatro Expansões que existem também são emprestadas, e o domínio funciona em qualquer nível (`Unlocks.domain_level`).
+- A prova do Mestre das Expansões abre no nível 30 com o especial em uso, mesmo sem as duas primeiras recompensas. O domínio emprestado não conta como aprendido.
 - Os personagens fixos continuam com cadeado.
 - `unlocks.rewards` não muda. As missões com `unlock` já funcionam e gravam a recompensa normalmente.
 
@@ -28,7 +29,8 @@ Para retirar, troque a chave por `false` e suba `PROTOCOL_VERSION`. Ao abrir cad
 |---|---|
 | Poder emprestado | Sai do espaço. Entra o primeiro que a pessoa ganhou de verdade, ou fica vazio. |
 | Poder ganho em missão, ou de ficha anterior à v0.269.0 | Fica. |
-| Domínio aprendido com especial emprestado | Fica guardado e volta quando a pessoa ganhar esse especial. A prova não se repete. |
+| Domínio emprestado | Sai, e o domínio volta a pedir nível 10. |
+| Domínio aprendido na prova com especial emprestado | Fica guardado e volta quando a pessoa ganhar esse especial. A prova não se repete. |
 
 O resto deste documento descreve as regras com a chave desligada.
 
