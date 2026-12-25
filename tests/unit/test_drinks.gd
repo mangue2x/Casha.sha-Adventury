@@ -134,7 +134,7 @@ func test_a_sip_heals_and_restores_shield() -> void:
 	p.alcoholism = 0.0
 	check(_send(pid, "alchemy.drink", {"slot": 0}).ok, "linha 135")
 	check(p.hp > 1.0, "a Pitú não curou nada")
-	check(p.hp < p.max_hp * 0.2, "o gole curou demais")
+	check(p.hp - 1.0 < p.max_hp * 0.2, "o gole curou demais")
 	check_eq(p.shield, 0.0, "Pitú não é de escudo")
 	var gained: float = p.alcoholism
 	check(_send(pid, "alchemy.drink", {"slot": 1}).ok, "linha 140")
