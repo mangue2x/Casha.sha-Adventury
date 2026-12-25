@@ -4,6 +4,7 @@ extends Node2D
 ## Nenhuma regra de jogo fica aqui.
 
 const HOME := "casa_zefinha"  # onde a abertura termina
+const STAGE_ERRORS := {"ally_down": "Levante seu amigo antes de começar.", "busy": "Resolva antes a expedição proposta."}
 const BRAWL_AREA := Rect2i(13, 11, 7, 4)  # a roda no campo de treino, em células
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const PORTAL := preload("res://assets/lobby/portal.png")
@@ -26,7 +27,7 @@ const WALL := preload("res://assets/lobby/parede.png")
 const PENTAGRAM := preload("res://assets/dominios/taroba/missao/pentagrama.png")
 const BADGE_READER := preload("res://assets/dominios/clt/leitor_cracha.png")
 const BADGE_DONE := preload("res://assets/dominios/clt/leitor_cracha_aceito.png")
-const DRINK_ERRORS := {"cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
+const DRINK_ERRORS := {"no_drink": "Espaço vazio. Procure bebida em barris, caixotes e isopores.", "cooldown": "Esse selo ainda está voltando.", "empty": "Selo sem carga. Carregue mais na bolsa.", "unknown_seal": "Selo desconhecido. Ele continua guardado.",
 	"too_many_effects": "Só dois selos por vez."}
 const OBJECTIVE_WIDTH := 250.0
 const CARD_WIDEST := 248.0
@@ -51,7 +52,6 @@ const EXPEDITION_ERRORS := {"host_only": "Quem escolhe a expedição é o anfitr
 	"too_far": "Chegue mais perto das ruínas.", "down": "Levante seu aliado antes de entrar."}
 const DRIVER_CALL := 7.0  # segundos entre um chamado e outro de Seu Silvestre
 const RARITY_NAMES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
-const WEAPON_RARITY_NAMES := {"comum": "Comum", "incomum": "Incomum", "rara": "Rara"}
 const VILLAGE_ART := "res://assets/vila/%s.png"
 const LAKE := preload("res://assets/vila/pesca/lago.png")
 ## Peças com mais de um quadro: [quadros, quadros por segundo]. Sem velocidade, o
@@ -91,7 +91,8 @@ const HOLD_CHARGE := 0.22             # no modo manual, segurar além disto carr
 const SLOW_SCALE := 0.35              # câmera lenta da esquiva perfeita
 const SLOW_TIME := 0.12
 const NOTES_MAX := 3
-const TOAST_WIDTH := 310.0  # cabe entre as barras e o botão do menu
+const NOTE_WIDTH := 310.0  # os avisos ficam embaixo, entre o canto e os botões
+const NOTE_SIZES := {8: MenuKit.SMALL, 16: MenuKit.MEDIUM, 24: 16}  # "toast_size" -> letra
 
 var dialogue: Control = null
 var defeat_panel: Control = null
@@ -109,6 +110,8 @@ var _world: GameModule = ModuleRegistry.get_module("world")
 var _pid: String = GameSession.local_player_id
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _scrap_view
+var _missile_view
+var _stage_view: StageView = null  # só na luta de uma missão pessoal
 var _inferno_view
 var _crayon_view
 var _office_view
@@ -228,6 +231,11 @@ var _sky_view: SkyView
 var _effects: Label
 var _toast: Label
 var _toast_left := 0.0
+var _weapon_card := WeaponCard.new()
+var _offered := {}          # a arma no chão que o cartão mostra
+var _warned_drop := false   # já disse que a arma largada se perde
+var _note_from := 0.0       # faixa livre dos avisos, no pé da tela
+var _note_to := NOTE_WIDTH
 var _notes: Array[Dictionary] = []  # avisos na caixa: {text, count, left}
 var _back := Callable()             # o que Voltar faz na conversa aberta
 var _known_weapons := {}  # instance_id -> true; vazio até a primeira conferência
@@ -362,6 +370,13 @@ func finish_stage() -> void:
 	_stage.add_child(_office_view)
 	_view.bodies = _objects
 	_stage.add_child(_view)
+	_missile_view = preload("res://scripts/ui/missile_view.gd").new()
+	_stage.add_child(_missile_view)
+	_stage_view = null
+	if _combat.training.stage.on():
+		_stage_view = StageView.new()
+		_stage.add_child(_stage_view)
+		_stage_view.install(ground, _objects)
 	_goal_view = RoomGoalView.new()
 	_goal_view.install(ground)
 	_stage.add_child(_goal_view)
@@ -583,9 +598,10 @@ func _exit_tree() -> void:
 		_world.leave()
 
 
+## O jogo parou para perguntar se fecha: o aviso não fica pela metade atrás da caixa.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:  # minimizar é com o AppLife
-		ModuleRegistry.get_module("save").checkpoint()
+	if what == NOTIFICATION_PAUSED and _toast != null:
+		_toast.hide()
 
 
 ## O jogo saiu da tela: nada continua apertado, nem aqui nem no anfitrião. A
@@ -668,8 +684,8 @@ func _process(delta: float) -> void:
 		_resumed = true
 		_resume_room()
 	_age_notes(delta)
-	_toast.visible = _toast_left > 0.0
-	_hint.visible = _hint.text != ""  # sem texto, a caixa some
+	_toast.visible = _toast_left > 0.0 and ExitGuard.box == null
+	_place_notices()
 	if menu == null or GameSession.mode != GameSession.Mode.SOLO:
 		ModuleRegistry.get_module("patrons").tick(delta)  # o salão vive com a página dele aberta
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
@@ -712,6 +728,7 @@ func _process(delta: float) -> void:
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
 	_scrap_view.refresh(delta, _world)
+	_missile_view.refresh(delta)
 	_downed_view.refresh(delta)
 	_downed_hud.refresh(delta)
 	_feel_hurt(delta)
@@ -726,6 +743,8 @@ func _process(delta: float) -> void:
 	_draw_hud()
 	if _brawl != null:
 		_run_brawl(delta)
+	if _stage_view != null:
+		_stage_view.refresh(delta, _is_busy())
 	_watch_deal()
 	if _tour_due != "":
 		_start_tour()
@@ -769,6 +788,7 @@ func _process(delta: float) -> void:
 	var target := _target()
 	_refresh_action(target, delta)
 	_hint.text = "" if target.is_empty() else _use_key() + str(target.label)
+	_offered = target.get("weapon", {})
 	_point_at(target)
 	_hold_help(target)
 	_quiet -= delta
@@ -840,6 +860,8 @@ func interact() -> void:
 			GameSession.request("quests.badge", {}, func(r: Dictionary) -> void:
 				if r.ok:
 					toast("Ponto de saída registrado. Volte ao Mestre das Expansões."))
+		"cativo":
+			_free_captive()
 		"uso":
 			GameSession.request("combat.use", {}, _on_used)
 		"porta":
@@ -885,6 +907,17 @@ func interact() -> void:
 					_travel(target.id)
 			else:
 				_talk_to(target.id)
+
+
+func _free_captive() -> void:
+	GameSession.request("quests.rescue", {}, func(r: Dictionary) -> void:
+		if not r.ok:
+			return
+		var npc := DataRegistry.get_def("npcs", r.changes.npc)
+		var face := StoryTalk.first_frame(CharacterComposer.npc_sheet(npc.id))
+		_open_page(StoryTalk.create(npc.captive.talk.map(func(line: String) -> Dictionary:
+			return {"name": npc.name, "face": face, "text": line}), [npc.captive.answer]))
+		ModuleRegistry.get_module("save").checkpoint())
 
 
 ## Um toque no botão Arma troca entre as duas equipadas; segurar mostra quais são.
@@ -941,7 +974,7 @@ func _cuddle() -> void:
 	GameSession.request("pets.cuddle", {}, func(r: Dictionary) -> void:
 		if r.ok:
 			touch_sounds.touch("carinho")
-			toast("%s gostou!\nAfinidade maior." % r.changes.name if r.changes.fresh else "%s adorou o carinho." % r.changes.name))
+			toast("%s gostou! Afinidade maior." % r.changes.name if r.changes.fresh else "%s adorou o carinho." % r.changes.name))
 
 
 func _pull_line() -> void:
@@ -966,7 +999,7 @@ func _watch_deal() -> void:
 	var was_open := _deal_seen.ends_with("aberta")
 	_deal_seen = now
 	if state == "convite" and d.to == _pid:
-		toast("%s quer trocar!\nChegue perto e aperte Usar." % ModuleRegistry.get_module("character").sheet(d.from).identity.name)
+		toast("%s quer trocar! Chegue perto e aperte Usar." % ModuleRegistry.get_module("character").sheet(d.from).identity.name)
 	elif state == "feita":
 		toast("Troca feita!")
 	elif state == "cancelada" and was_open:
@@ -1083,7 +1116,7 @@ func _watch_weapons() -> void:
 		how = "Já está na sua mão!"
 	elif forge.is_equipped(_pid, fresh.instance_id):
 		how = "Toque no botão Arma para usar."
-	toast("Arma nova!\n%s\n%s" % [forge.stats(fresh).name, how], 5.0)
+	toast("Arma nova: %s\n%s" % [forge.stats(fresh).name, how], 5.0)
 
 
 ## Avisos de quando a fase da minha linha muda.
@@ -1217,7 +1250,7 @@ func _use_spot(spot: Dictionary) -> void:
 			"pulsos":
 				_show_pulses()
 			"pista":
-				_open_panel("Pista", spot.text, [["Fechar", _close_dialogue]])
+				_open_panel(spot.get("title", "Pista"), spot.text, [["Fechar", _close_dialogue]])
 			"segredo":
 				_open_panel("Achou! +%d moedas" % r.changes.coins, spot.text, [["Fechar", _close_dialogue]])
 	)
@@ -1252,8 +1285,8 @@ func _find_spots() -> void:
 			continue
 		if spot.kind in ["segredo", "pista"]:
 			var shine := Sprite2D.new()
-			shine.texture = load(VILLAGE_ART % "brilho")
-			shine.hframes = 4
+			shine.texture = load(spot.get("sprite", VILLAGE_ART % "brilho"))
+			shine.hframes = 1 if spot.has("sprite") else 4
 			shine.position = base
 			shine.hide()
 			_objects.add_child(shine)
@@ -1281,8 +1314,8 @@ func _draw_scenery() -> void:
 			"fruta":
 				node.frame = 1 if _scenery.picked.has(id) else 0
 			"segredo", "pista":
-				node.visible = me.distance_to(node.position) < 56.0 and _scenery.is_ready(_pid, _scenery.def(id))
-				node.frame = int(_time * 5.0) % 4
+				node.visible = (node.hframes == 1 or me.distance_to(node.position) < 56.0) and _scenery.is_ready(_pid, _scenery.def(id))
+				node.frame = int(_time * 5.0) % node.hframes
 	for id: String in _people:  # vai embora quando a conversa termina
 		if _people[id].visible and dialogue == null and not _bell.shows(_pid, _scenery.def(id)):
 			_people[id].hide()
@@ -1370,10 +1403,10 @@ func _watch_paths() -> void:
 			_close_dialogue()
 			GameSession.request("world.path", {"id": number, "path": path}), "Tanto faz")
 	elif ballot.get("state", "") == "aberta":
-		toast("Esperando o voto\ndo grupo.")
+		toast("Esperando o voto do grupo.")
 	elif ballot.get("state", "") == "desfeita" and was_open:
 		_close_dialogue()
-		toast("A descida ficou\npara depois.")
+		toast("A descida ficou para depois.")
 
 
 ## Todo acesso temático passa por aqui, só com o id da expedição. O grupo vai até
@@ -1433,7 +1466,7 @@ func _show_difficulty(expedition: String) -> void:
 		_close_dialogue()
 		GameSession.request("world.expedition", {"id": expedition, "difficulty": mode}, func(r: Dictionary) -> void:
 			if r.ok and r.changes.waiting:
-				toast("Esperando todo mundo\nconfirmar...", 4.0)
+				toast("Esperando todo mundo confirmar...", 4.0)
 			elif EXPEDITION_ERRORS.has(r.get("error")):
 				toast(EXPEDITION_ERRORS[r.error])))
 	_hud.add_child(panel)
@@ -1464,7 +1497,7 @@ func _watch_proposal() -> void:
 		if dialogue != null and asked.by != _pid:
 			_close_dialogue()
 		var who: Dictionary = ModuleRegistry.get_module("character").sheet(asked.by) if asked.by != "" else {}
-		toast("A expedição ficou\npara depois." if who.is_empty() else "%s ainda\nnão está pronto." % who.identity.name)
+		toast("A expedição ficou para depois." if who.is_empty() else "%s ainda não está pronto." % who.identity.name)
 
 
 func _answer_proposal(yes: bool) -> void:
@@ -1589,7 +1622,7 @@ func _spot_of(target: Dictionary) -> Vector2:
 			return _world.actor(_combat.downed.ally_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
 		"trocar":
 			return _world.actor(_deals.partner_near(_pid)).get("position", Vector2.INF) + Vector2(0, -20)
-		"uso", "pentagrama", "leitor", "moto", "primordial":
+		"uso", "pentagrama", "leitor", "moto", "primordial", "cativo":
 			return VillageMap.center_of(_world.near_feature_cell(_pid)) + Vector2(0, -14)
 		"treino":
 			return target.dummy.position + Vector2(8, -30)
@@ -1686,7 +1719,7 @@ func _hold_help(target: Dictionary) -> void:
 	var holding: bool = target.get("id", "") == "ajudar" and Input.is_action_pressed("interact")
 	var p: Dictionary = _combat.player(_pid)
 	if p.get("helping", false):
-		_hint.text = "Mantenha pressionado\npara reviver"
+		_hint.text = "Segure para reviver"
 	elif not target.is_empty() and target.id == "ajudar":
 		_hint.text = "Segure " + _hint.text
 	var again: bool = holding and not p.get("helping", false) and _time - _help_at > HELP_AGAIN
@@ -1849,16 +1882,22 @@ func _on_used(r: Dictionary) -> void:
 			toast("Vida recuperada!")
 		"arma":
 			if r.changes.left != "":
-				toast("%s ficou no chão.\nSe sair daqui, ela se perde." % r.changes.left)
+				toast("No chão: %s" % r.changes.left)
+				if not _warned_drop:
+					_warned_drop = true
+					toast("Se sair daqui, ela se perde.", 3.0)
 		"altar":
 			toast("O altar trouxe seu aliado de volta!")
+		DrinkFinds.KIND:
+			var drink := Seals.def(r.changes.item)
+			toast("+%d %s\n%s" % [r.changes.amount, drink.name, BoraPanel.short_effect(drink)], 4.0)
 		"item", "recurso":
 			toast("+%d %s" % [r.changes.amount, _alchemy.item_def(r.changes.item).name])
 		"rachadura":
 			toast("Sala secreta!")
 		"bau", "bau_trancado":
 			var rarity: String = r.changes.rarity
-			toast("%sPegue o que quiser!" % ("" if rarity == "comum" else "Baú %s!\n" % RARITY_NAMES[rarity].to_lower()))
+			toast("%sPegue o que quiser!" % ("" if rarity == "comum" else "Baú %s! " % RARITY_NAMES[rarity].to_lower()))
 
 
 func open_inventory() -> void:
@@ -1886,7 +1925,7 @@ func _open_page(panel: PagePanel) -> void:
 ## Alguma janela já ocupa a tela.
 func _is_busy() -> bool:
 	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null \
-		or menu != null or results_panel != null or _tour != null
+		or menu != null or results_panel != null or _tour != null or ExitGuard.box != null
 
 
 ## O que cobre a tela, para o MusicManager abaixar ou calar a música.
@@ -1919,7 +1958,7 @@ func open_menu(paused := false) -> void:
 		return
 	_hint.text = ""
 	_hold_help({})  # quem levantava um aliado solta o botão
-	menu = GameMenu.create(_facts, paused)
+	menu = GameMenu.create(exit_facts, paused)
 	menu.closed.connect(func() -> void:
 		menu = null
 		_quiet = QUIET_TIME
@@ -1929,7 +1968,10 @@ func open_menu(paused := false) -> void:
 	_refresh_touch()
 
 
-func _facts() -> Dictionary:
+## Onde o jogador está, para o menu e para o ExitGuard.
+func exit_facts() -> Dictionary:
+	if _world.map == null:
+		return ExitRules.facts("vila")
 	return ExitRules.facts("roda") if _brawl != null else ExitRules.facts(_world.map.area, _world.trip())
 
 
@@ -1979,13 +2021,12 @@ func _close_map() -> void:
 func drink(slot: int) -> void:
 	GameSession.request("alchemy.drink", {"slot": slot}, func(r: Dictionary) -> void:
 		if r.ok:
-			var combo: String = r.changes.effect.id
-			toast(r.changes.effect.name + (": " + str(DataRegistry.get_def("combos", combo).name) if DataRegistry.has_def("combos", combo) else ""))
+			toast("%s\n%s" % [r.changes.effect.name, BoraPanel.short_effect(_alchemy.potions(_pid)[slot])], 3.0)
 		elif DRINK_ERRORS.has(r.error):
 			toast(DRINK_ERRORS[r.error]))
 
 
-## Aviso curto no alto da tela.
+## Aviso curto no pé da tela.
 ## Avisos seguidos se somam na mesma caixa, até três. O repetido não ocupa outra
 ## linha, e o ganho repetido vira "x2".
 func toast(text: String, seconds := 2.0) -> void:
@@ -2016,12 +2057,58 @@ func _age_notes(delta: float) -> void:
 func _write_notes() -> void:
 	var lines: Array = _notes.map(func(n: Dictionary) -> String:
 		return n.text + (" x%d" % n.count if n.count > 1 and n.text.begins_with("+") else ""))
-	_toast.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_toast.custom_minimum_size.x = 0.0
 	_toast.text = "\n".join(lines)
-	if _toast.get_minimum_size().x > TOAST_WIDTH:
-		_toast.custom_minimum_size.x = TOAST_WIDTH
-		_toast.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+## A ação fica no canto de baixo e o aviso, em cima dela. No celular o aviso fica
+## ao lado do analógico. Com uma conversa ou outra tela aberta, que ocupa o pé da
+## tela, ele vai para o alto.
+func _place_notices() -> void:
+	var view := get_viewport_rect().size
+	var margin := SafeArea.margins(view)
+	var bottom := view.y - margin.w - 8.0
+	_weapon_card.visible = _hint.text != "" and not _offered.is_empty()
+	_hint.visible = _hint.text != "" and not _weapon_card.visible
+	var busy: bool = _is_busy()
+	if _weapon_card.visible:
+		_offer_weapon(_offered)
+		_weapon_card.position = Vector2(_note_from, bottom - _weapon_card.size.y).round()
+		bottom = _weapon_card.position.y - 4.0
+	elif _hint.visible:
+		_fit_note(_hint, _note_to - _note_from)
+		_hint.position = Vector2(_note_from, bottom - _hint.size.y).round()
+		bottom = _hint.position.y - 4.0
+	if not _toast.visible:
+		return
+	if busy:
+		_fit_note(_toast, NOTE_WIDTH)
+		_toast.position = Vector2((view.x - _toast.size.x) / 2.0, _downed_hud.top + _downed_hud.depth()).round()
+		return
+	var from := _note_from
+	var to := _note_to
+	if not Shortcuts.visible():
+		var reach := TouchStick.radius() + 8.0
+		if Settings.value("left_handed"):
+			to = minf(to, _stick.home().x - reach)
+		else:
+			from = maxf(from, _stick.home().x + reach)
+	_fit_note(_toast, to - from)
+	if _downed_hud.watching():
+		bottom = minf(bottom, view.y - 50.0)
+	if _boss_speech.visible and bottom - _toast.size.y < _boss_speech.position.y + _boss_speech.size.y:
+		bottom = minf(bottom, _boss_speech.position.y - 20.0)  # acima do nome do chefe
+	_toast.position = Vector2(from, bottom - _toast.size.y).round()
+
+
+## A caixa do tamanho do texto, quebrando a linha só quando passa de `room`.
+func _fit_note(label: Label, room: float) -> void:
+	var edge := SpeechBox.note.get_minimum_size()
+	var letter := label.get_theme_font_size("font_size")
+	var wide := minf(room, NOTE_WIDTH) - edge.x
+	var used := FONT.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, wide, letter)
+	var lines := roundf(used.y / FONT.get_height(letter))
+	var tall := used.y + (lines - 1.0) * label.get_theme_constant("line_spacing")
+	label.size = Vector2(minf(wide, ceilf(used.x) + 2.0), tall) + edge
 
 
 func choose(option: int) -> void:
@@ -2030,6 +2117,10 @@ func choose(option: int) -> void:
 			_show_dialogue(r.changes)
 			return
 		_close_dialogue()
+		if not r.ok and STAGE_ERRORS.has(r.error):
+			toast(STAGE_ERRORS[r.error])
+		if r.ok and r.changes.get("open", "") == "curva":
+			_open_page(CurvePanel.new())
 		ModuleRegistry.get_module("save").checkpoint())
 
 
@@ -2226,7 +2317,8 @@ func _target() -> Dictionary:
 		"recurso":
 			return {"id": "uso", "label": "%s %s" % ["Minerar" if DataRegistry.has_def("materials", feature.item) else "Colher", _alchemy.item_def(feature.item).name]}
 		"arma":
-			return {"id": "uso", "label": _weapon_offer(_feature_weapon(feature))}
+			var found_weapon := _feature_weapon(feature)
+			return {"id": "uso", "label": "Pegar " + str(found_weapon.name), "weapon": found_weapon}
 	var spot_here: Dictionary = _scenery.near(_pid, 18.0)
 	if not spot_here.is_empty():
 		return {"id": "cenario", "spot": spot_here, "label": _scenery.label(_pid, spot_here)}
@@ -2238,6 +2330,8 @@ func _target() -> Dictionary:
 	if exit != "":
 		return {"id": exit, "label": "Abandonar expedição" if exit == "arredores" and _expedition() != null else _exit_label(exit)}
 	match feature.get("kind", ""):
+		"cativo":
+			return {"id": "cativo", "label": "Abrir a grade"}
 		"pentagrama":
 			return {"id": "pentagrama", "label": "Pisar no pentagrama"}
 		"leitor":
@@ -2250,6 +2344,8 @@ func _target() -> Dictionary:
 			return {"id": "uso", "label": "Abrir com a chave" if price == 0 else "Abrir por %d moedas" % price}
 		"rachadura":
 			return {"id": "uso", "label": "Empurrar a parede"}
+		DrinkFinds.KIND:
+			return {"id": "uso", "label": DrinkFinds.LOOKS[feature.look]}
 		"moto":
 			return {"id": "moto", "label": "Falar com José Delivery"}
 		"fonte":
@@ -2270,7 +2366,7 @@ func _target() -> Dictionary:
 		return {"id": "cenario", "spot": spot_near, "label": _scenery.label(_pid, spot_near)}
 	if _pets.can_cuddle(_pid) and not _combat.training.on():
 		return {"id": "carinho", "label": "Fazer carinho em " + str(_pets.entry(_pid, _pets.out[_pid].species).name)}
-	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() and _combat.training.target != Training.DEV else {}
+	return {"id": "alvo", "label": "Trocar o alvo ou reiniciar"} if _combat.training.on() and _combat.training.target != Training.DEV and not _combat.training.stage.on() else {}
 
 
 func _exit_label(exit: String) -> String:
@@ -2281,14 +2377,15 @@ func _feature_weapon(feature: Dictionary) -> Dictionary:
 	return ModuleRegistry.get_module("forge").stats(feature.instance) if feature.has("instance") else DataRegistry.get_def("weapons", feature.weapon)
 
 
-## Texto de uma arma no chão, com o dano dela e o da arma na mão. Quem já anda com
-## duas lê qual delas vai ficar no lugar.
-func _weapon_offer(w: Dictionary) -> String:
-	var now: Dictionary = _combat.weapon(_pid)
+## Cartão da arma no chão: o dano dela contra o da arma na mão e, para quem já anda
+## com duas, qual fica no lugar. Outro número entra como mais um item da lista.
+func _offer_weapon(w: Dictionary) -> void:
 	var forge := ModuleRegistry.get_module("forge")
-	var out: Dictionary = {} if forge.has_room(_pid) else forge.outgoing(_pid)
-	return "Pegar %s\n%s%s   Dano %s (na mão: %s)" % [w.name, "" if out.is_empty() else "e largar %s\n" % forge.stats(out).name, WEAPON_RARITY_NAMES[w.rarity],
-		ForgePanel.damage_text(float(w.damage) * int(w.pellets)), ForgePanel.damage_text(float(now.damage) * int(now.pellets))]
+	var out: Dictionary = {} if forge.has_room(_pid) else forge.stats(forge.outgoing(_pid))
+	var now: Dictionary = _combat.weapon(_pid)
+	var hit := float(w.damage) * int(w.pellets)
+	_weapon_card.offer(w, [["Dano " + ForgePanel.damage_text(hit), int(signf(snappedf(hit - float(now.damage) * int(now.pellets), 0.01)))]],
+		out, Shortcuts.label("interact") if Shortcuts.visible() else "", _note_to - _note_from)
 
 
 func _draw_player() -> void:
@@ -2383,6 +2480,10 @@ func _draw_features() -> void:
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
 		_crates[cell].texture = _office_view.crate_art(cell, _inferno_view.crate_art(cell, CRATE))
+	for cell: Vector2i in _features.keys():  # um achado que todos já abriram sai do mapa
+		if not _world.map.features.has(cell):
+			_features[cell].queue_free()
+			_features.erase(cell)
 	for cell: Vector2i in _world.map.features:
 		var feature: Dictionary = _world.map.features[cell]
 		if not _features.has(cell):
@@ -2394,10 +2495,20 @@ func _draw_features() -> void:
 					s.texture = PENTAGRAM
 				"leitor":
 					s.texture = BADGE_READER
+				"cativo":
+					s.texture = StoryTalk.first_frame(CharacterComposer.npc_sheet(feature.npc))
+					var bars := Sprite2D.new()
+					bars.texture = load("res://assets/masmorras/objetivos/grade.png")
+					bars.offset = Vector2(0, -10)
+					s.add_child(bars)
 				"arma":
 					s.texture = WeaponArt.texture("mao", DataRegistry.get_def("weapons", feature.weapon))
 				"item":
-					s.texture = _alchemy.item_icon(feature.item)
+					var is_drink := DataRegistry.has_def("seals", feature.item)
+					s.texture = Seals.icon(feature.item) if is_drink else _alchemy.item_icon(feature.item)
+					s.scale = Vector2.ONE * (0.5 if is_drink else 1.0)
+				DrinkFinds.KIND:
+					s.texture = load(DrinkFinds.ART[feature.look])
 				"recurso":
 					s.texture = _alchemy.item_icon(feature.item)
 				"rachadura":
@@ -2407,6 +2518,8 @@ func _draw_features() -> void:
 			s.hframes = {"primordial": 7, "pentagrama": 16, "altar": 4, "leitor": 8}.get(feature.kind, 1)
 			s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
+			if feature.kind == DrinkFinds.KIND:
+				s.offset = Vector2(0, 5 - s.texture.get_height() / 2.0)
 			if feature.kind == "rachadura":
 				s.offset = Vector2.ZERO
 				s.position = VillageMap.center_of(feature.wall)
@@ -2429,9 +2542,11 @@ func _draw_features() -> void:
 		elif feature.kind == "leitor":
 			node.texture = BADGE_DONE if _pid in feature.taken else BADGE_READER
 			node.frame = int(_time * 8) % 8
+		elif feature.kind == DrinkFinds.KIND:  # aberto, fica apagado até sair do mapa
+			node.modulate = Color.WHITE if _world.is_available(feature, _pid) else Color(0.45, 0.45, 0.5)
 		elif feature.has("taken"):
 			node.visible = _world.is_available(feature, _pid)
-		elif feature.kind == "rachadura":
+		elif feature.kind in ["rachadura", "cativo"]:
 			node.visible = not feature.used
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
@@ -2966,21 +3081,14 @@ func _build_hud() -> void:
 		_stick.enabled = _touch.visible  # uma tela por cima solta o analógico
 		_sync_minimap())
 	_toast = _label("", _hud)
-	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_downed_hud.top = margin.y + 60
 	_hud.add_child(_downed_hud)
-	_toast.offset_top = _downed_hud.top
-	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	SpeechBox.dress(_toast).hide()
-	_hint = SpeechBox.dress(_label("", _hud))
-	_hint.hide()
-	# À esquerda, para não ficar embaixo dos botões de toque.
-	_hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_hint.offset_left = margin.x + 16
-	_hint.offset_top = -28
-	_hint.offset_bottom = -8
-	_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN  # duas linhas sobem
+	_hint = _label("", _hud)
+	for note: Label in [_toast, _hint]:
+		SpeechBox.dress_note(note).hide()
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.clip_text = true  # a altura sai de _fit_note(), e não da largura do quadro anterior
+	_hud.add_child(_weapon_card)
 	_hud.add_child(_pointers)
 	_hud.add_child(_touch)
 	_action = _touch_button("toque_ataque", "attack", "Atacar")
@@ -3131,11 +3239,9 @@ func _draw_wave_hud() -> void:
 	_wave_hud.refresh({} if busy else _combat.waves.view, "" if busy else trip.get("name", ""),
 		"Andar %d/%d" % [trip.get("floor", 1), trip.get("floors", 1)], _goal_bar.visible, get_process_delta_time())
 	_wave_hud.position = _goal_bar.position + Vector2(0, RoomGoalBar.HEIGHT + 2.0 if _goal_bar.visible else 0.0)
-	# Os avisos de tela descem para não cobrir a contagem.
 	var below: float = _wave_hud.position.y + _wave_hud.size.y + 4.0 if _wave_hud.visible or _goal_bar.visible else 0.0
 	var free: float = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, below)
-	_downed_hud.top = free  # o cartão de quem caiu também desce, e os avisos ficam embaixo dele
-	_toast.offset_top = free + _downed_hud.depth()
+	_downed_hud.top = free  # o cartão de quem caiu desce para não cobrir a contagem
 
 
 func _draw_hud() -> void:
@@ -3195,7 +3301,7 @@ func _draw_hud() -> void:
 		var icon: Sprite2D = _potion_buttons[i].get_child(-1)
 		icon.texture = Seals.icon(Seals.of(potion))
 		icon.modulate = Color.WHITE if wait <= 0.0 and int(potion.doses) > 0 else Color(0.35, 0.35, 0.4)
-		(_potion_buttons[i].get_child(0) as Label).text = "%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses)
+		(_potion_buttons[i].get_child(0) as Label).text = "" if Seals.is_empty(potion) else ("%ds" % ceili(wait) if wait > 0.0 else "x%d" % int(potion.doses))
 	var lines := PackedStringArray()
 	for pid: String in _world.player_ids():
 		var ally: Dictionary = _combat.player(pid)
@@ -3346,6 +3452,9 @@ func _layout_touch() -> void:
 	for pad in _pads:
 		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale * (pad[2] if pad.size() > 2 else 1.0)
 		pad[0].position = WalkControls.place(pad[0], fit.corner - pad[1] * fit.scale - fit.shift)
+	var taken: float = reach.x * fit.scale + fit.shift.x + 12.0
+	_note_from = margin.x + (taken if Settings.value("left_handed") else 8.0)
+	_note_to = view.x - margin.z - (8.0 if Settings.value("left_handed") else taken)
 	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
 	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
 	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)
@@ -3370,7 +3479,7 @@ func _apply_settings() -> void:
 	for tag in _key_tags:
 		tag.text = Shortcuts.label(tag.get_meta("action"))
 	_sync_minimap()
-	_toast.add_theme_font_size_override("font_size", Settings.value("toast_size"))
+	_toast.add_theme_font_size_override("font_size", NOTE_SIZES[Settings.value("toast_size")])
 	for c: CanvasItem in [_alcoholism_bar, _alcoholism, _xp_bar, _objective, _effects]:
 		c.visible = not Settings.value("compact_hud")
 	get_tree().call_group(PARTICLES, "set_visible", Settings.value("particles"))
@@ -3383,7 +3492,8 @@ func _write_objective(text: String) -> void:
 		return
 	var used := FONT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, OBJECTIVE_WIDTH, MenuKit.MEDIUM)
 	_objective.text = ""
-	_objective.size = Vector2(minf(OBJECTIVE_WIDTH, used.x + 2.0), used.y)
+	var gaps := roundi(used.y / FONT.get_height(MenuKit.MEDIUM)) - 1  # sem o espaço entre as linhas, a última sumia
+	_objective.size = Vector2(minf(OBJECTIVE_WIDTH, used.x + 2.0), used.y + gaps * _objective.get_theme_constant("line_spacing"))
 	_objective.text = text
 	_objective.self_modulate.a = 0.0 if text == "" else 1.0
 

@@ -14,13 +14,17 @@ const SPAWN_CELL := Vector2i(30, 8)
 const GATE_CELL := Vector2i(5, 10)  # saída para os arredores
 const GATE_TOP := 9                 # acima disso a estrada some na mata
 const NPC_CELLS := {
+	"ze_latinha": Vector2i(41, 25), "damiao": Vector2i(37, 10),
 	"mestre_expansoes": Vector2i(26, 21), "vo_mulesta": Vector2i(27, 19),
 	"seu_tonho": Vector2i(22, 21), "dona_zefinha": Vector2i(45, 24), "ferreiro": Vector2i(14, 16),
 	"alquimista": Vector2i(43, 16), "mercador": Vector2i(12, 24), "pescador": Vector2i(46, 32),
 	"mestre_lutas": Vector2i(46, 8), "mestre_habilidades": Vector2i(43, 9), "silvestre": Vector2i(20, 25),
 	"nalva": Vector2i(32, 16), "lourdes": Vector2i(15, 25),
 	"ze_zabumba": Vector2i(33, 20), "mestre_sanfona": Vector2i(34, 20), "chico_triangulo": Vector2i(35, 20),
+	"crianca": Vector2i(34, 25), "clt": Vector2i(23, 25),
 }
+## Quem só aparece na vila depois que alguém do grupo o encontrou.
+const GUEST_CELLS := {"mendigo": Vector2i(11, 19)}
 ## Ruas de terra. A de pedra vai do portal à praça.
 const ROADS: Array[Rect2i] = [
 	Rect2i(5, 0, 2, 28), Rect2i(5, 17, 20, 2), Rect2i(36, 17, 19, 2), Rect2i(5, 26, 48, 2), Rect2i(29, 24, 3, 2),
@@ -56,6 +60,8 @@ var spawn := SPAWN_CELL
 var exits := {"salao": PORTAL_CELL, "arredores": GATE_CELL}
 var npcs := NPC_CELLS
 var enemy_cells: Array[Vector2i] = []
+## Lugares das missões que mudam com o mapa: id do ponto -> célula (WildMap).
+var marks := {}
 var features := {}  # Vector2i -> {kind, used, ...}: baú, fonte ou Primordial
 var resources := {}  # Vector2i -> id do ingrediente
 var landmarks := {}  # Vector2i -> nome do ponto de interesse, para o mapa
@@ -96,11 +102,27 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m._place_spots()
 	for cell: Vector2i in NPC_CELLS.values():
 		m.blocked[cell] = true
+	for cell: Vector2i in GUEST_CELLS.values():
+		for side: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			m.reserved[cell + side] = true
 	BarSite.place(m, world_seed)
 	m._plant_forest()
 	m._place_trees(rng, VILLAGE_TREES)
 	m._place_details(rng)
 	return m
+
+
+## Põe na vila quem o grupo já encontrou.
+func welcome(ids: Array) -> void:
+	for id: String in ids:
+		if GUEST_CELLS.has(id) and not npcs.has(id):
+			npcs = npcs.duplicate()
+			npcs[id] = GUEST_CELLS[id]
+			blocked[npcs[id]] = true
+
+
+func guests() -> Array:
+	return GUEST_CELLS.keys().filter(func(id: String) -> bool: return npcs.has(id))
 
 
 static func cell_of(point: Vector2) -> Vector2i:

@@ -58,6 +58,7 @@ const REQUIRED_FIELDS := {
 	"room_rules": ["spikes", "spike_rest", "runes_pct", "rune_every", "modifier_pct", "arena_pct", "survival_pct", "subboss_pct"],
 	"elites": ["name", "color", "text", "clash"],
 	"expeditions": ["name", "text", "stars", "floors", "art", "enemies", "subboss", "boss"],
+	"stages": ["name", "art", "beats"],
 	"ingredients": ["name", "element", "text", "mods"],
 	"fish": ["name", "rarity", "weight", "window_s", "price", "text"],
 	"foods": ["name", "text", "cost", "heal_pct", "duration_s", "mods"],

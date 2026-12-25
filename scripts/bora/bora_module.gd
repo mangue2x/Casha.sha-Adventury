@@ -295,8 +295,8 @@ func _on_buy(intent: Dictionary) -> Dictionary:
 	if not _character().spend_coins(pid, price):
 		return Intent.fail("not_enough_coins")
 	left[seal_id] = int(left[seal_id]) - p.amount
-	_alchemy().add_item(pid, seal_id, p.amount * CHARGES)
 	var fresh: bool = _alchemy().register(pid, seal_id)
+	_alchemy().receive(pid, seal_id, p.amount * CHARGES)
 	var seen: Array = _seen.get_or_add(pid, [])
 	seen.append(p.request)
 	if seen.size() > REQUESTS_KEPT:

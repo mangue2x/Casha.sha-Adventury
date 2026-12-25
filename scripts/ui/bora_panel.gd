@@ -211,6 +211,10 @@ func _draw_comparison(seal: Dictionary) -> void:
 	_text("Seus atalhos:", Rect2(320, 154, 308, 12), _page, 8, GOLD)
 	var y := 168
 	for potion: Dictionary in _alchemy.potions(_pid):
+		if Seals.is_empty(potion):
+			_text("Vazio", Rect2(342, y, 290, 12), _page, 8)
+			y += 18
+			continue
 		var mine := Seals.of(potion)
 		if mine != "":
 			_icon(Seals.icon(mine), Rect2(320, y - 3, 16, 16))
@@ -244,7 +248,7 @@ func buy() -> void:
 		if not is_inside_tree():
 			return
 		message = ERRORS.get(r.error, "Não deu certo. Nada foi cobrado.") if not r.ok \
-			else "%s: +%d cargas na bolsa.%s" % [Seals.def(r.changes.seal).name, r.changes.amount * _bora.CHARGES, " Rótulo novo!" if r.changes.fresh else ""]
+			else "%s: +%d cargas.%s" % [Seals.def(r.changes.seal).name, r.changes.amount * _bora.CHARGES, " Rótulo novo!" if r.changes.fresh else ""]
 		refresh())
 
 

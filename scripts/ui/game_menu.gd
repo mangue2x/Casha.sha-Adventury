@@ -205,12 +205,15 @@ func _on_progress(ok: bool, turn: int) -> void:
 	_note.add_theme_color_override("font_color", MenuKit.GOLD if ok else Color("ff6b5a"))
 
 
-## Pergunta antes de uma saída.
+## Pergunta antes de uma saída. Fechar o jogo sem nada a perder não pergunta.
 func ask(kind: String) -> void:
 	if busy or page != null:
 		return
 	var now: Dictionary = facts.call()
 	if kind not in ExitRules.exits(now, true):
+		return
+	if kind == ExitRules.QUIT and not ExitRules.at_risk(now):
+		_go(kind)
 		return
 	_show(ConfirmBox.create(ExitRules.question(kind, now)).on(_go.bind(kind), _back))
 

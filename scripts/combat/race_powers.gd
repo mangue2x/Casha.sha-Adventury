@@ -17,7 +17,8 @@ static func blank() -> Dictionary:
 	return {"power": "", "power_left": 0.0, "power_rest": 0.0, "power_scale": 1.0, "gift_scale": 1.0,
 		"power_time": 0.0, "zone_px": 0.0, "copied": false,
 		"after": "", "after_left": 0.0, "zone": Vector2.ZERO, "saved_hp": 0.0, "pulse": 0.0, "risen": false,
-		"shape": "", "copied_from": "", "after_ease": 0.0}
+		"shape": "", "copied_from": "", "after_ease": 0.0,
+		"cry": ""}  # crítico do Choro: "pronto" até acertar, "agora" no quadro do acerto
 
 
 static func def(id: String) -> Dictionary:
@@ -116,6 +117,7 @@ func use(pid: String) -> Dictionary:
 	p.power_left = p.power_time + (float(d.call.seconds) if d.has("call") else 0.0)
 	p.pulse = 0.0
 	p.zone = pos
+	p.cry = "pronto" if d.mods.has("sure_crit") else ""
 	if d.mods.has("hp_pct"):
 		p.saved_hp = p.hp
 		p.max_hp = _combat.full_hp(pid)
@@ -141,6 +143,8 @@ func _last_of_allies(pid: String) -> Array:
 
 func tick(pid: String, dt: float) -> void:
 	var p: Dictionary = _combat.player(pid)
+	if p.cry == "agora":
+		p.cry = ""
 	if p.power == "":
 		p.power_rest = maxf(0.0, p.power_rest - dt)
 		p.after_left -= dt
@@ -167,6 +171,7 @@ func finish(pid: String) -> void:
 	var p: Dictionary = _combat.player(pid)
 	var used := def(p.power)
 	p.power = ""
+	p.cry = ""
 	p.copied = false
 	p.power_rest = float(def(_character().power(pid)).get("recharge", used.recharge)) * _combat.perks.recharge_mult(pid)
 	p.power_time = 0.0

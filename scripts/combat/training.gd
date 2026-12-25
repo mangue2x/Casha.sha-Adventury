@@ -28,6 +28,9 @@ var swing := 0
 var story := false
 var beaten := false            # o oponente da abertura caiu
 
+## As lutas das missões pessoais usam o mesmo campo, com o roteiro delas.
+var stage: StoryStage
+
 var _combat: GameModule
 var _kept: Dictionary = {}     # player_id -> ficha como estava antes do treino
 var _open: Dictionary = {}     # golpes que ainda não acertaram ninguém -> player_id
@@ -39,12 +42,13 @@ var _wait := 0.0
 
 func _init(combat: GameModule) -> void:
 	_combat = combat
+	stage = StoryStage.new(combat)
 
 
 func setup() -> void:
 	GameSession.register_handler("combat.train", _on_train)
 	GameSession.register_handler("combat.train_reset", func(intent: Dictionary) -> Dictionary:
-		if not on() or _combat.player(intent.player_id).is_empty():
+		if not on() or stage.on() or _combat.player(intent.player_id).is_empty():
 			return Intent.fail("not_training")
 		restart()
 		return Intent.ok())
@@ -59,7 +63,7 @@ func setup() -> void:
 
 
 static func is_field(map: VillageMap) -> bool:
-	return map is DungeonMap and (map as DungeonMap).expedition == FIELD
+	return map is DungeonMap and ((map as DungeonMap).expedition == FIELD or StoryStage.is_one(map))
 
 
 ## true com o grupo no campo de treino. Vale também no aparelho do amigo.
@@ -110,7 +114,7 @@ func _on_train(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_target")
 	if not asked[0].open:
 		return Intent.fail("not_conquered")
-	if on() and target == DEV:
+	if on() and (target == DEV or stage.on()):
 		return Intent.fail("busy")
 	if on():
 		target = asked[0].id
@@ -161,7 +165,7 @@ func open_story(pid: String, foe: String, area: Rect2i) -> String:
 
 ## O combate abriu o campo.
 func enter() -> void:
-	if target == "":
+	if target == "" and not stage.on():
 		target = DUMMIES[0]
 	var room: Dictionary = (_combat._map as DungeonMap).rooms[0]
 	(_combat._map as DungeonMap).close_room(room)
@@ -185,7 +189,7 @@ func _place() -> void:
 		return  # o combate ainda não trocou de mapa: enter() cuida disso
 	_wait = 0.0
 	clear_field()
-	if target == DEV:
+	if target == DEV or stage.on():
 		return
 	var room: Dictionary = map.rooms[0]
 	var e: Dictionary = _combat.arrive(room, target, VillageMap.center_of(room.rect.get_center()), 1 + int(_combat._party_level() / 5.0))
@@ -233,6 +237,7 @@ func release(pid: String) -> void:
 
 
 func end() -> void:
+	stage.reset()
 	for pid: String in _kept.keys():
 		release(pid)
 	target = ""
@@ -257,6 +262,9 @@ func tick(dt: float) -> void:
 	if target == DEV:
 		if _combat.dev != null:
 			_combat.dev.tick(dt)
+		return
+	if stage.on():
+		stage.tick(dt)
 		return
 	for pid: String in _combat._players:
 		var p: Dictionary = _combat._players[pid]
@@ -368,7 +376,7 @@ func net_state() -> Dictionary:
 	var out := {}
 	for pid: String in rows:
 		out[pid] = KEYS.map(func(key: String) -> Variant: return view(pid)[key])
-	return {"target": target, "rows": out}
+	return {"target": target, "rows": out, "stage": stage.net_state()}
 
 
 ## Números de um jogador, com os tiros no ar fora da mira.
@@ -384,6 +392,7 @@ func view(pid: String) -> Dictionary:
 
 func net_apply(data: Dictionary) -> void:
 	target = data.get("target", "")
+	stage.net_apply(data.get("stage", {}))
 	rows.clear()
 	for pid: String in data.get("rows", {}):
 		var r := blank()

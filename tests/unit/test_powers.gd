@@ -70,20 +70,37 @@ func _hit(pid: String, damage: float) -> void:
 	_mod("combat")._hurt_player(pid, 1, damage, "")
 
 
-func test_cry_passes_the_crit_cap_then_recharges() -> void:
+func test_cry_gives_one_sure_crit_and_speed() -> void:
 	var pid := _enter("crianca")
 	_mod("character").sheet(pid).progression.attributes.des = 80
 	var eid: String = _mod("combat").spawn_enemy("slime", _pos(pid) + Vector2(-20, 0))
 	check(_send(pid, "combat.power").ok, "não usou")
 	check(_mod("combat").enemies[eid].pos.x < _pos(pid).x - 40.0, "não empurrou")
-	check_eq(_mod("combat")._stats(pid).crit_pct, 90.0)
+	check_eq(_mod("combat")._stats(pid).crit_pct, 50.0, "não mexe mais na chance")
+	check_eq(_mod("combat").speed_pct(pid), 20.0)
+	_mod("character").sheet(pid).progression.attributes.des = 0
+	var w: Dictionary = _mod("combat").weapon(pid).merged({"crit_pct": -500}, true)
+	check_eq(_p(pid).cry, "pronto")
+	_run(0.5)
+	check_eq(_p(pid).cry, "pronto", "gastou sem acertar")
+	var e: Dictionary = _mod("combat").enemies[eid]
+	e.hp = 1000
+	e.max_hp = 2000
+	_mod("combat").events.clear()
+	for i in 2:
+		_mod("combat")._hit_enemy(e, pid, w, Vector2.LEFT)
+	_run(0.05)
+	_mod("combat").events.clear()
+	_mod("combat")._hit_enemy(e, pid, w, Vector2.LEFT)
+	check(not _mod("combat").events.any(func(v: Dictionary) -> bool: return v.type == "hit" and v.crit), "crítico garantido duas vezes")
+	check_eq([_p(pid).cry, _mod("combat").speed_pct(pid)], ["", 20.0], "a velocidade continua depois do crítico")
 	_mod("combat").enemies.clear()
 	check_eq(_send(pid, "combat.power").get("error"), "active")
-	_run(4.8)
+	_run(4.2)
 	check_eq(_p(pid).power, "choro", "acabou cedo")
-	_run(0.3)
+	_run(0.4)
 	check_eq(_p(pid).power, "")
-	check_eq(_mod("combat")._stats(pid).crit_pct, 50.0)
+	check_eq(_mod("combat").speed_pct(pid), 0.0)
 	check_eq(_send(pid, "combat.power").get("error"), "cooldown")
 	_run(30.1)
 	check(_send(pid, "combat.power").ok, "não recarregou")
@@ -95,9 +112,10 @@ func test_robot_has_its_own_life() -> void:
 	var full: float = _p(pid).max_hp
 	_p(pid).hp = 3.0
 	_send(pid, "combat.power")
-	check_eq([_p(pid).hp, float(_p(pid).max_hp)], [full * 4.0, full * 4.0])
-	check(is_equal_approx(_mod("combat").damage_mult(pid, false), 2.5), "dano do robô")
-	_run(10.1)
+	check_eq([_p(pid).hp, float(_p(pid).max_hp)], [full * 1.75, full * 1.75])
+	check(is_equal_approx(_mod("combat").damage_mult(pid, false), 2.0), "dano do robô")
+	check_eq(_mod("combat").speed_pct(pid), -20.0, "o robô é pesado")
+	_run(7.1)
 	check_eq([_p(pid).hp, float(_p(pid).max_hp)], [3.0, full], "vida de antes")
 	_run(30.1)
 	_send(pid, "combat.power")

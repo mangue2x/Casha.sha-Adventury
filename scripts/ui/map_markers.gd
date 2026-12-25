@@ -14,7 +14,7 @@ const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", 
 	"atalho": ["atalho", "Atalho para fora"], "descer": ["escada", "Escada para baixo"],
 	"retorno": ["portal", "Portal para a vila"]}
 const ISLAND_EXITS := {"arredores": "Trilha da mata", "masmorra": "Entrada da masmorra"}
-const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso", "altar": "Altar da ressurreição", "moto": "José Delivery"}
+const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "fonte": "Sala de descanso", "altar": "Altar da ressurreição", "moto": "José Delivery", "cativo": "Alguém preso"}
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
@@ -84,6 +84,8 @@ static func people(player_id: String) -> Array[Dictionary]:
 
 
 static func npc_kind(npc: Dictionary) -> String:
+	if MapArt.ICONS.has(npc.get("person", "")):
+		return npc.person  # quem tem missões pessoais tem um ícone só dele
 	return "comerciante" if npc.get("role", "") == "comerciante" else "morador"
 
 
@@ -115,7 +117,7 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 	var map: VillageMap = world.map
 	var area := _quest_area(entry, player_id)
 	var home := str(quest.get("stop", HOME)) if entry.step.get("kind", "") == "viajar" else quest_stop(entry)
-	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar", "apurar", "sino"] or entry.step.has("where")
+	var local: bool = entry.state != "ativa" or entry.step.kind in ["falar", "visitar", "conversar", "apurar", "sino", "palco", "curva"] or entry.step.has("where")
 	var here := map.region_id if IslandMap.exists(map.region_id) else HOME
 	# Colher e derrotar bichos comuns também vale perto de casa; o resto é de ônibus.
 	if home != here and (local or here != HOME or area == "masmorra"):
@@ -142,6 +144,10 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 				if clue not in entry.seen:
 					out.append_array(_clue_cells(map, clue, step.get("at", {}).get(clue, "")))
 			return out
+		"palco":
+			return _person_cells(map, quest.giver)
+		"curva":
+			return _person_cells(map, step.at)
 		"pescar":
 			return _fishing_cells(map)
 		"viajar":
@@ -159,12 +165,22 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 				return [map.places[step.place]] if map.places.has(step.place) else []
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
 		"derrotar":
+			if map.marks.has(step.get("lair", "")):
+				return [map.marks[step.lair]]
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
+		"achar":
+			return _drink_cells(map, player_id)
 		"bater_ponto":
 			return map.features.keys().filter(func(cell: Vector2i) -> bool: return map.features[cell].kind == "leitor")
 		"vincular":
 			return _spirit_cells(map, step.species)
 	return []
+
+
+## Barris, caixotes e isopores que o jogador ainda não abriu.
+static func _drink_cells(map: VillageMap, player_id: String) -> Array:
+	return map.features.keys().filter(func(cell: Vector2i) -> bool:
+		return map.features[cell].kind == DrinkFinds.KIND and player_id not in map.features[cell].taken)
 
 
 ## Quem mora dentro de um lugar é apontado pela porta da rua.
@@ -207,6 +223,8 @@ static func _person_cells(map: VillageMap, npc: String) -> Array:
 
 ## Uma pista está num ponto do chão ou com `at`: uma pessoa ou um lugar.
 static func _clue_cells(map: VillageMap, clue: String, at: String) -> Array:
+	if map.marks.has(clue):
+		return [map.marks[clue]]
 	if at == "":
 		return [VillageMap.cell_of(Vector2(DataRegistry.get_def("spots", clue).base[0], DataRegistry.get_def("spots", clue).base[1]))]
 	return [map.places[at]] if map.places.has(at) else _person_cells(map, at)
@@ -223,7 +241,7 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 	var step: Dictionary = entry.step
 	if step.kind in ["visitar", "apurar"]:
 		return step.get("area", "vila")
-	if step.kind in ["conversar", "pescar"] or (step.kind == "entregar" and DataRegistry.has_def("fish", step.item)):
+	if step.kind in ["conversar", "pescar", "palco", "curva"] or (step.kind == "entregar" and DataRegistry.has_def("fish", step.item)):
 		return "vila"
 	if step.kind == "sino":
 		return step.get("area", "vila")
@@ -233,6 +251,10 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return "vila" if _mod("transport").missing(player_id, step.stop).is_empty() else "masmorra"
 	if step.kind in ["usar_poder", "bater_ponto"]:
 		return "masmorra"
+	if step.kind == "beber" or (step.kind == "achar" and not _drink_cells(_mod("world").map, player_id).is_empty()):
+		return _mod("world").map.area  # vale onde a pessoa estiver
+	if step.kind == "achar":
+		return "vila"
 	if step.has("arena"):
 		return "arredores"  # o pentagrama fica escondido por lá
 	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":

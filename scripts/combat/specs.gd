@@ -285,8 +285,8 @@ func _mangue(pid: String, p: Dictionary, t: Dictionary) -> void:
 
 ## O frasco leva o elemento do primeiro elixir equipado e não gasta dose.
 func _frascos(pid: String, _p: Dictionary, t: Dictionary) -> void:
-	var potion: Dictionary = ModuleRegistry.get_module("alchemy").potions(pid)[0]
-	_blast(pid, _target_pos(pid), t, DataRegistry.get_def("ingredients", potion.primary).element)
+	var drinks: Array = ModuleRegistry.get_module("alchemy").potions(pid).filter(func(p: Dictionary) -> bool: return not Seals.is_empty(p))
+	_blast(pid, _target_pos(pid), t, "" if drinks.is_empty() else str(DataRegistry.get_def("ingredients", drinks[0].primary).element))
 
 
 func _ferreiro(pid: String, _p: Dictionary, t: Dictionary) -> void:

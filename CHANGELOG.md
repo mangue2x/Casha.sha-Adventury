@@ -2,7 +2,7 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## v0.276.0 — Bonecos novos e inimigos que ficam no chão
+## v0.281.0 — Bonecos novos e inimigos que ficam no chão
 
 - Todos os personagens com o desenho do Modelo 02: heróis, amigos, moradores, fregueses do salão, humanoides das masmorras e os chefes que são gente. O dobro dos pixels no mesmo tamanho de antes.
 - Roupas do Ateliê, aparência do Personalizável, armaduras e o corpo de quem cai foram refeitos para o corpo novo. A escolha de cada um continua valendo.
@@ -12,9 +12,96 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - O corpo deles que leva golpe passou a 8. `strike`, novo em `data/enemies.json`, guarda a largura das investidas, que não mudou.
 - Continuam com o desenho de antes: Golem, Gorilson, Seu Bugio, Obelisco, Guardião das Rachaduras, bichos, bonecos de treino, transformações, a mãe da Criança e as ilustrações.
 - `data/armor_fit.json` saiu: as peças já nascem no lugar certo.
-- `PROTOCOL_VERSION` 116: o tamanho do corpo dos inimigos mudou, então os aparelhos precisam da mesma versão. O save não muda.
+- `PROTOCOL_VERSION` 121: o tamanho do corpo dos inimigos mudou, então os aparelhos precisam da mesma versão. O save não muda.
 - Testes: `test_corpses.gd` e `test_enemies.gd`. Fotos: `tests/captura_elenco.tscn`.
 - Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.278.0 — Caixa menor na fala dos chefes
+
+- A caixa roxa da fala dos chefes encolhe até o tamanho do texto: letra média, chifres e placa do nome menores e no máximo duas linhas, no lugar de três.
+- `PROTOCOL_VERSION` 118 acompanha a versão. O save e as mensagens da rede não mudam.
+- Teste: `test_boss_speech_stays_small`, em `test_expeditions.gd`.
+
+## v0.277.0 — Missões do Mendigo, da Criança e do CLT
+
+- As 12 missões pessoais do Personalizável: passiva, especial, Expansão de Domínio e personagem na seleção, nessa ordem, para cada um dos três.
+- Os poderes emprestados (`Unlocks.LENDING`) continuam ligados nesta versão, para o teste com os amigos.
+- `PROTOCOL_VERSION` 117, a mesma em todos os aparelhos: há pedidos novos, `quests.rescue` e `quests.curve`, e as lutas de missão no estado do combate. O formato do save não muda.
+
+### CLT
+
+- O CLT mora na vila inicial, ao lado do terminal, com ícone próprio no minimapa. A primeira conversa já é o encontro.
+- Quatro missões: Cobrir Cinco Minutinhos (passiva), Só Mais Uma Coisinha (especial), O Turno Que Não Acaba (domínio) e Meu Primeiro Dia de Folga (personagem jogável).
+- A primeira e a última são conversas. Na primeira, Seu Toin e Nalva fazem os pedidos no balcão.
+- Na segunda, a Hora Extra é usada nos três bonecos de treino, e depois dá para sentir a Fadiga.
+- Na terceira, o relógio fica parado em 17h59 até alguém ser demitido. Enquanto o jogo espera o carimbo, os inimigos ficam com 1 de vida em vez de cair.
+- Testes: `test_missoes.gd`. Fotos: `tests/captura_clt.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+### Criança
+
+- A Criança mora na vila inicial, abaixo da praça, com ícone próprio no minimapa. A primeira conversa já é o encontro.
+- Quatro missões: O Giz Que Ninguém Pegou (passiva), Devolve Meu Giz (especial), Mexeram no Meu Desenho (domínio) e Um Desenho Pra Levar (personagem jogável).
+- Na primeira, três rabiscos vermelhos aparecem ao longo da trilha dos arredores e levam até a gosma que engoliu o giz. O lugar muda com o mapa, mas fica sempre na trilha.
+- Choro novo: empurra quem está perto e, por 5 s, dá 20% de movimento e 15% de velocidade de ataque. O próximo ataque que acertar é crítico garantido. Errar não gasta, e a velocidade continua depois do crítico. Os 40% de chance de crítico saíram.
+- Os ratos do Mendigo ganharam som ao apanhar.
+- Testes: `test_missoes.gd` e `test_powers.gd`. Fotos: `tests/captura_crianca.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+### Mendigo
+
+- O Mendigo está preso na sala de descanso do último andar das Ruínas da Fumaça, antes do Renato. Solto, passa a morar ao lado da ferraria, com ícone próprio no minimapa.
+- Quatro missões: O Robô Que Só Dá Ré (passiva), Só Estacionar (especial), Mexeram na Minha Marmita (domínio) e Feijão Pra Dois (personagem jogável).
+- A primeira usa o minigame da forja com o alvo fora do meio, para entortar a espada velha do Ferreiro.
+- As duas lutas são palcos (`data/stages.json`): o grupo vai junto, a ficha fica guardada, ninguém cai, e o poder da missão é emprestado só ali.
+- Com Feijão com Farinha aberto, o Robô de Lixo dispara um míssil na metade da transformação e outro no fim. A explosão empurra e queima 2% da vida máxima, ao todo, em 3 s.
+- Robô de Lixo mais fraco: 7 s em vez de 10 s, +75% de vida em vez de +300%, +100% de dano em vez de +150%, e agora anda 20% e bate 25% mais devagar.
+- Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
+## v0.276.0 — Começar sem bebidas
+
+- Aventura nova começa com os cinco espaços vazios e sem ingredientes. As antigas não perdem nada.
+- Missão *A Primeira Latinha*: Zé Latinha, morador novo, dá uma Pitú e ensina a beber e a procurar mais.
+- Missão *A Caixa de Cachaça*: Damião, morador novo, pede a caixa esquecida no terminal, dá Jureminha e explica o que cada tipo de bebida faz.
+- Barris, caixotes e isopores com bebida surgem na vila e nas trilhas. Há também barris dentro de três casas, chance nas caixas das masmorras e uma bebida em cada baú. Pitú, Itaipava e Slova são as mais fáceis.
+- No cooperativo, cada jogador abre a própria parte.
+- Todo gole cura um pouco na hora; as bebidas de vida curam mais, e as de escudo e bloqueio repõem a barra de escudo. O ganho de Alcoolismo é o mesmo.
+- A bebida achada, comprada ou ganha vai direto para um espaço livre. Ao beber, o aviso mostra o efeito.
+- O objetivo na tela não perde mais a última linha.
+- `PROTOCOL_VERSION` 116, a mesma em todos os aparelhos: `alchemy.search` e o objeto `bebida` no mapa. O formato do save não muda.
+- Tabela e números em `docs/design/BEBIDAS.md`. Testes novos em `tests/unit/test_drinks.gd`. Falta testar no celular e em dois aparelhos.
+
+## v0.275.0 — Fechar sem perder nada e avisos pequenos
+
+- Fechar o jogo no X da janela, no Alt+F4 ou em Fechar jogo, no menu, pergunta antes só quando há algo a perder: progresso depois do último salvamento, ou uma expedição em curso. Com tudo salvo, fecha direto.
+- A caixa oferece Continuar, que volta ao jogo, e Salvar e sair. Se não der para salvar, dá para tentar de novo ou sair assim mesmo. Sozinho, o jogo para enquanto ela está aberta.
+- Andar e deixar o tempo passar não contam como progresso, mas continuam gravados ao sair. O treino também não conta.
+- Na sala de um amigo, quem grava é o anfitrião: a pergunta só aparece no meio de uma expedição ou se ele não responder.
+- No título, Esc fecha direto: ali não há campanha aberta.
+- O save e as mensagens da rede não mudam. `PROTOCOL_VERSION` 115 acompanha a versão.
+- Testes: `test_menu.gd` e `tests/saidas.tscn`, papéis `solo` e `fechar`.
+- Limitações: falta conferir com dois aparelhos.
+
+Avisos pequenos, embaixo:
+
+- Os avisos durante o jogo saem do meio da tela e ficam no canto de baixo, numa faixa escura e fina, com letra média. No celular, ao lado do analógico. Não encostam nos botões nem na fala do chefe. Com uma conversa ou outra tela aberta, vão para o alto.
+- Arma no chão: cartão de duas linhas com o nome na cor da raridade, o dano com seta de melhor ou pior que a da mão e o desenho da que fica no chão.
+- "Se sair daqui, ela se perde" aparece só na primeira arma largada de cada visita ao mapa. Outros avisos ficaram mais curtos.
+- O objetivo e o Alcoolismo, à esquerda, não ficam mais tampados pelos avisos.
+- "Tamanho dos alertas" continua com três tamanhos, todos menores que antes. As conversas seguem na caixa de cordel.
+- Testes: `test_notes_stay_out_of_the_way` e `test_weapon_card_is_short`, em `test_menu.gd`. Fotos: `tests/captura_avisos.tscn`.
+
+## v0.274.0 — Os apagões da abertura
+
+- Primeiro apagão: tocar na Slovan faz o bar inteiro erguer o copo, virar e sentir o efeito. Tavares e Rafael brindam com água.
+- Todo apagão: a vista embaça, a tela escurece devagar, fica um segundo no escuro e volta.
+- Os outros apagões só vêm depois de falar com duas pessoas diferentes. Repetir a pessoa não conta, a sinuca vale como falar com Nicolas, e a conversa que já está aberta quando se acorda também não conta.
+- No bar aparece o objetivo da vez.
+- `prologue.blackout` recebe `met`, com as duas pessoas, no lugar de `who`.
+- `PROTOCOL_VERSION` 114: os aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_prologue.gd` e os roteiros de `prologo.tscn`.
+- Limitações: falta conferir em celular de verdade.
 
 ## v0.273.0 — Expansões de Domínio livres para o teste
 

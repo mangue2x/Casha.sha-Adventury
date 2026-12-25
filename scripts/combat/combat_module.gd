@@ -73,6 +73,7 @@ var director := CombatDirector.new(self)
 var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
+var missiles := preload("res://scripts/combat/scrap_missiles.gd").new(self)
 var guardian := preload("res://scripts/combat/guardian.gd").new(self)
 
 
@@ -190,6 +191,8 @@ func tick(delta: float) -> void:
 			training.end()
 		_map = null
 		return
+	if training.stage.over:
+		training.stage.leave()
 	if world.map != _map:
 		_enter_map(world.map)
 	var dt := clampf(delta, 0.0, MAX_DT)
@@ -213,6 +216,7 @@ func tick(delta: float) -> void:
 		domain.simulate(dt)
 		if domain.frozen():
 			return
+		missiles.tick(dt)
 	for pid: String in world.player_ids():
 		_tick_player(pid, dt)
 	for impact: Dictionary in _impacts:
@@ -259,6 +263,7 @@ func _enter_map(map: VillageMap) -> void:
 	skills.reset()
 	tricks.reset()
 	guardian.reset()
+	missiles.reset()
 	if onward:
 		domain.stop()
 		_keep_players()
@@ -279,6 +284,7 @@ func _enter_map(map: VillageMap) -> void:
 	finds.enter(map)
 	if Training.is_field(map):
 		training.enter()
+	ModuleRegistry.get_module("quests").wake_foes()
 
 
 ## Todos os bônus temporários acabam aqui.
@@ -735,6 +741,7 @@ func potion_impact(pid: String, info: Dictionary) -> void:
 	if not _players.has(pid):
 		return
 	heal(pid, _players[pid].max_hp * float(info.heal_pct) / 100.0)
+	gain_shield(pid, _players[pid].max_shield * float(info.guard_pct) / 100.0)
 	gain_alcoholism(pid, float(_rules().drink_alcoholism) * (1.0 + specs.mod(pid, "drink_pct") / 100.0))
 	gain_shield(pid, _character().trait_of(pid, "drink_shield"))
 	_impacts.append({"player": pid, "info": info})
@@ -842,7 +849,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
-		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid)
+		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid) + _powers.mod(p, "haste_pct")
 	# Sem Alcoolismo, a coronhada não tem sequência nem carga.
 	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 else moves.next(pid, w, level)
 	p.cooldown = float(w.interval) * float(step.get("pace", 1.0)) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)
@@ -971,8 +978,10 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	raw *= specs.hit_mult(pid, p, e) * skills.hit_mult(w, e) * perks.weapon_mult(pid, w) * paths.hit_mult(pid, p, w)
 	if e.hp == e.max_hp:
 		raw *= 1.0 + _character().trait_of(pid, "first_hit_pct") / 100.0
-	var crit: bool = p.sure_crit or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.crit_pct)
+	var crit: bool = p.sure_crit or p.cry != "" or rng.randf() * 100.0 < float(stats.crit_pct) + float(w.crit_pct)
 	p.sure_crit = false
+	if p.cry != "":
+		p.cry = "agora"  # vale para todos que este mesmo golpe pegar
 	if crit:
 		raw *= perks.crit_mult(pid, float(rules.crit_mult))
 	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))
@@ -1066,7 +1075,7 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	var element: String = hit.element
 	domain.struck(pid, e, amount)
 	downed.tally.hit(pid, minf(e.hp, amount))
-	e.hp = maxi(1 if e.def.behavior == Training.DUMMY else 0, int(e.hp) - amount)
+	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
 	e.hitters[pid] = true
 	chronicle.hit(pid, e, hit, amount)
 	e.hurt_by = pid
@@ -1889,7 +1898,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"domain": domain.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(), "training": training.net_state(),
+		"domain": domain.snapshot(), "missiles": missiles.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(), "training": training.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1955,6 +1964,8 @@ func net_apply_loose(data: Dictionary) -> void:
 		skills.zones = data.zones.map(func(z: Array) -> Dictionary: return {"skill": z[0], "owner": z[1], "pos": z[2], "left": z[3]})
 	if data.has("allies"):
 		tricks.net_apply(data.allies)
+	if data.has("missiles"):
+		missiles.apply(data.missiles)
 	if data.has("turrets"):
 		specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})
 	if data.has("things"):
@@ -2066,6 +2077,8 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			return finds.gather(intent.player_id, feature)
 		"rachadura":
 			return finds.break_wall(feature)
+		DrinkFinds.KIND:
+			return _alchemy().finds.open(intent.player_id, feature)
 		"fonte":
 			for p: Dictionary in _players.values():
 				if not p.down:
@@ -2081,7 +2094,7 @@ func _on_use(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"kind": feature.kind, "rarity": rarity})
 
 
-## O que sai de um baú: três ingredientes e sempre uma arma, de raridade e tipo
+## O que sai de um baú: três ingredientes, uma bebida e sempre uma arma, de raridade e tipo
 ## sorteados. Fica tudo no chão, e cada jogador escolhe o que pegar da sua parte.
 func _chest_loot(rarity: String, least := "comum") -> Array:
 	var loot: Array = [{"kind": "arma", "weapon": roll_weapon(least)}]
@@ -2089,7 +2102,7 @@ func _chest_loot(rarity: String, least := "comum") -> Array:
 	for i in 3:
 		loot.append({"kind": "item", "item": kinds.pop_at(rng.randi_range(0, kinds.size() - 1)),
 			"amount": perks.materials(int(DataRegistry.get_def("balance", "bencaos").chest_amount[rarity]))})
-	return loot
+	return loot + _alchemy().finds.loot()
 
 
 ## A arma cabe no nível do grupo.
@@ -2131,8 +2144,7 @@ func _pick_up(pid: String, feature: Dictionary) -> Dictionary:
 			return Intent.fail(got.error)
 		picked["left"] = got.left
 		return Intent.ok(picked)
-	_alchemy().potions(pid)
-	picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
+	picked.amount = _alchemy().receive(pid, feature.item, int(feature.amount))
 	if picked.amount < 1:
 		return Intent.fail("full")
 	feature.taken.append(pid)

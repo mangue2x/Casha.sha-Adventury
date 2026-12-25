@@ -1,10 +1,12 @@
 class_name SpeechBox
 extends RefCounted
 ## Módulo 09 — a caixa das falas: fundo pixelado escuro, letra branca e moldura de
-## cordel com tampinhas nos cantos. Vale para toda fala de NPC e para os avisos
-## escritos por cima do jogo. A arte sai de tools/sprites/caixa_fala.gd.
+## cordel com tampinhas nos cantos. Vale para toda fala de NPC. A arte sai de
+## tools/sprites/caixa_fala.gd. Os avisos durante o jogo usam `note`, uma faixa
+## escura e fina, para não tampar o mundo.
 
 static var style := SpeechStyle.new()
+static var note := _note()
 const PLAQUE := preload("res://assets/ui/fala_placa.tres")
 const FLAGS := preload("res://assets/ui/fala_bandeirinhas.png")
 const CRAB := preload("res://assets/ui/fala_caranguejo.png")
@@ -16,6 +18,26 @@ static func dress(label: Label) -> Label:
 	label.add_theme_stylebox_override("normal", style)
 	white(label)
 	return label
+
+
+## Aviso por cima do jogo: letra média numa faixa escura, sem moldura.
+static func dress_note(label: Label) -> Label:
+	label.add_theme_stylebox_override("normal", note)
+	label.add_theme_font_size_override("font_size", MenuKit.MEDIUM)
+	return white(label)
+
+
+static func _note() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color("191326d9")
+	s.border_color = Color("6d5a86")
+	s.set_border_width_all(1)
+	s.set_corner_radius_all(3)
+	s.content_margin_left = 6
+	s.content_margin_right = 6
+	s.content_margin_top = 3
+	s.content_margin_bottom = 3
+	return s
 
 
 ## Só a letra branca, para o texto que já está dentro de uma caixa.

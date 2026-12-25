@@ -62,6 +62,7 @@
         {"kind": "fala", "label": "Mesa xadrez", "solid": [43, 14], "lines": ["A toalha xadrez já viu muita receita e pouca sobra.", "Tem lugar para quatro. Tia Branca conta cinco, por causa da fome."], "art": "res://assets/interiores/mesa_xadrez.png", "at": [106, 116]},
         {"kind": "nota", "label": "Caderno de receitas", "note": "ultimo_cuscuz", "solid": [11, 5], "lines": ["As outras páginas ensinam a mesma coisa: fogo baixo e paciência."], "art": "res://assets/interiores/caderno.png", "at": [206, 95]},
         {"kind": "fala", "label": "Pote de água", "solid": [41, 13], "lines": ["Água fresca do pote. A concha faz eco lá dentro."], "art": "res://assets/interiores/armario_pote.png", "at": [267, 85]},
+        {"kind": "bebida", "id": "cozinha_barril", "label": "Barril da cozinha", "solid": [15, 6], "lines": ["Vazio. A Tia Branca enche de novo daqui a pouco."], "art": "res://assets/interiores/barril.png", "at": [145, 72]},
         {"kind": "saida", "label": "Sair para a horta", "art": "res://assets/interiores/porta_horta.png", "at": [178, 64]},
         {"kind": "porta", "label": "Voltar para a sala", "to": "casa_zefinha", "arrive": [109, 76], "art": "res://assets/interiores/porta_interna.png", "at": [228, 60]}
       ]},
@@ -130,6 +131,7 @@
         {"kind": "servico", "label": "Banca de frutas", "service": "mercado:Comprar", "solid": [29, 12], "art": "res://assets/interiores/frutas_esq.png", "at": [26, 114]},
         {"kind": "servico", "label": "Banca da estação", "service": "mercado:Ofertas", "solid": [26, 14], "art": "res://assets/interiores/frutas_dir.png", "at": [277, 112]},
         {"kind": "fala", "label": "Balança", "solid": [28, 8], "lines": ["A balança voltou. Ela jura que nunca saiu.", "Feijão, farinha e um saco que ninguém quer abrir."], "art": "res://assets/interiores/sacos.png", "at": [236, 70]},
+        {"kind": "bebida", "id": "mercado_barril", "label": "Barril da mercearia", "solid": [15, 6], "lines": ["Só sobrou o cheiro. Mais tarde chega outro."], "art": "res://assets/interiores/barril.png", "at": [278, 72]},
         {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
       ]},
     {"id": "armazem", "name": "Depósito", "art": "res://assets/interiores/fundo_deposito.png", "start": [152, 130], "floor": [10, 66, 284, 66], "zones": [[64, 66, 230, 66], [10, 118, 70, 14]], "music": false,
@@ -138,8 +140,8 @@
       "items": [
         {"kind": "servico", "label": "Baú do depósito", "service": "bau", "solid": [20, 9], "art": "res://assets/interiores/bau_ferro.png", "at": [236, 122]},
         {"kind": "servico", "label": "Livro de registros", "service": "estoque", "solid": [41, 12], "art": "res://assets/interiores/mesa_registro.png", "at": [212, 80]},
-        {"kind": "fala", "label": "Caixotes", "solid": [27, 10], "lines": ["Uma palmeira, um barco e um sol. O remetente desenha melhor do que escreve.", "Frágil, diz a caixa. O barulho lá dentro discorda."], "art": "res://assets/interiores/caixotes.png", "at": [80, 76]},
-        {"kind": "fala", "label": "Barris", "solid": [15, 6], "lines": ["Cheira a melaço. A tampa está bem batida."], "art": "res://assets/interiores/barril.png", "at": [130, 70]},
+        {"kind": "bebida", "id": "armazem_caixotes", "label": "Caixotes", "solid": [27, 10], "lines": ["Uma palmeira, um barco e um sol. O remetente desenha melhor do que escreve.", "Frágil, diz a caixa. O barulho lá dentro discorda."], "art": "res://assets/interiores/caixotes.png", "at": [80, 76]},
+        {"kind": "bebida", "id": "armazem_barris", "label": "Barris", "solid": [15, 6], "lines": ["Cheira a melaço. A tampa está bem batida."], "art": "res://assets/interiores/barril.png", "at": [130, 70]},
         {"kind": "saida", "label": "Sair para a rua", "at": [152, 134]}
       ]},
     {"id": "cabana_pesca", "name": "Oficina do pescador", "art": "res://assets/interiores/fundo_pesca.png", "start": [152, 130], "floor": [10, 66, 284, 66], "music": false,

@@ -63,8 +63,7 @@ func _lay(eid: String, e: Dictionary, fresh: bool) -> void:
 	body.texture = Hd.sheet(path) if EnemyBase.is_one(e) or e.def.sprite in Hd.PEOPLE else Hd.creature(path)
 	body.offset = Vector2(0, 4.0 - body.texture.get_height() / 2.0)
 	body.flip_h = e.dir.x < 0.0
-	if e.get("mood", "") == "filhote":
-		body.scale = Vector2.ONE * 0.65
+	body.scale = Vector2.ONE * float(e.def.get("scale", 1.0)) * (0.65 if e.get("mood", "") == "filhote" else 1.0)
 	add_child(body)
 	_bodies[eid] = body
 	if fresh:

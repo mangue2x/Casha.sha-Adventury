@@ -20,7 +20,7 @@ grupo de até 5 no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.276.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.278.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -53,7 +53,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
    porcentagem de cada família antes do sorteio, e no fim dá para guardar a ficha em imagem.
    A família é permanente naquela campanha. Em **Configurações, Gráficos**, a animação do
    ritual pode ser Completa, Reduzida ou Instantânea.
-2. No salão, carregue os selos na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
+2. A aventura começa sem bebidas: na vila, **Zé Latinha** dá a primeira. No salão, carregue mais na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
    a ficha, o baú e as missões.
 3. Entre no portal para a vila, converse com os moradores e saia pelo portão a
    noroeste para os arredores.
@@ -100,8 +100,8 @@ fraqueza e um Poder de Raça.
 
 | Personagem | Poder | O que faz |
 |---|---|---|
-| Criança | Choro | 40% mais crítico por 5 s e empurra quem estiver perto. |
-| Mendigo | Robô de Lixo | Vira robô por 10 s, com quatro vezes a vida e 150% mais dano. |
+| Criança | Choro | Empurra quem estiver perto; por 5 s, corre e bate mais rápido, e o primeiro acerto é crítico. |
+| Mendigo | Robô de Lixo | Vira robô por 7 s, com mais vida e o dobro do dano, mas anda e bate mais devagar. |
 | CLT | Hora Extra | Atende a chefia e ataca em dobro por 5 s. Depois, cansa. |
 | Taroba | Hexu | 10 s sem levar dano e com 150% mais dano. Depois, ressaca. |
 | Cachorro Ouvido | Estouro da Horda | Por 10 s, corre mais, empurra todos e vira Lobisomem, Gorila ou Sapo. |
@@ -210,7 +210,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.276.0 são 1045 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.278.0 são 1061 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

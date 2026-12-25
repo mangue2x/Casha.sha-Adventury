@@ -266,7 +266,7 @@ func _draw_enemy(e: Dictionary) -> void:
 			body.modulate = Color(4, 4, 4)
 		return  # a pausa do golpe segura a criatura no quadro em que apanhou
 	var squash := 0.18 * maxf(0.0, 1.0 - struck / SQUASH_TIME) if Settings.value("impact") == 2 else 0.0
-	body.scale = Vector2(1.0 + squash, 1.0 - squash)
+	body.scale = Vector2(1.0 + squash, 1.0 - squash) * float(e.def.get("scale", 1.0))
 	if body is EnemyAnimationController:
 		var person: EnemyAnimationController = body
 		person.refresh(e, _combat.State, _time, _delta, _struck.get(e.id, -1.0))

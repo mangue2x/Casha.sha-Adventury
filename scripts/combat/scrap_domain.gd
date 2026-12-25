@@ -118,11 +118,14 @@ func bonus(pid: String) -> float:
 func bind_player(pid: String) -> void:
 	if not _combat._map is DungeonMap:
 		return
-	var own: String = ModuleRegistry.get_module("quests").domain_of(pid)
+	var lent: String = _combat.training.stage.domain_of(pid)
+	var own: String = lent if lent != "" else ModuleRegistry.get_module("quests").domain_of(pid)
 	if own == "":
 		players.erase(pid)
 		return
 	var level := int(_combat._character().sheet(pid).progression.level)
+	if lent != "":
+		level = maxi(level, StoryStage.DOMAIN_LEVEL)  # na missão ele já abre, em qualquer nível
 	register(pid, level, true)
 	players[pid].level = level
 	players[pid].kind = own

@@ -13,7 +13,7 @@ static func cell_for(npc_id: String, sky: GameModule) -> Vector2i:
 	for part: Dictionary in DataRegistry.get_def("npcs", npc_id).get("routine", []):
 		if sky.between(float(part.from), float(part.to)) and not (part.get("dry", false) and sky.weather() in RAIN):
 			return Vector2i(int(part.cell[0]), int(part.cell[1]))
-	return VillageMap.NPC_CELLS[npc_id]
+	return VillageMap.NPC_CELLS.get(npc_id, VillageMap.GUEST_CELLS.get(npc_id))
 
 
 ## Muda de célula quem já devia estar em outro lugar. Quem está no meio de uma

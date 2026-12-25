@@ -423,7 +423,7 @@ func test_locked_chest_takes_coins() -> void:
 	var r := _send(pid, "combat.use")
 	check(r.ok and r.changes.rarity != "comum", "baú trancado: %s" % r)
 	check_eq(int(purse.coins), 5)
-	check(_cells("arma").size() == 1 and _cells("item").size() == 4, "prêmio do baú")
+	check(_cells("arma").size() == 1 and _cells("item").size() == 5, "prêmio do baú")
 	_leave()
 
 
@@ -495,6 +495,19 @@ func test_boss_speaks_twice() -> void:
 	boss.hp = 100.0
 	speech.refresh(boss, 0.1)
 	check(speech.visible, "calado no mapa novo")
+	speech.free()
+
+
+## Uma faixa pequena: a tela da luta tem 640x360.
+func test_boss_speech_stays_small() -> void:
+	var speech := BossSpeech.new()
+	for lines: Dictionary in DataRegistry.list_defs("boss_lines"):
+		for stage: String in ["open", "low"]:
+			speech.say(lines.id, stage)
+			check(speech.size.x <= BossSpeech.WIDTH and speech.size.y <= 40.0, "%s: caixa de %s" % [lines.id, speech.size])
+			check(speech.get_line_count() * speech.get_line_height() <= speech.size.y - BossSpeech.style.get_minimum_size().y + 1.0,
+				"%s: a fala %s não cabe" % [lines.id, stage])
+			check(speech._name.size.x + 2.0 * BossSpeech.HORN.get_width() <= speech.size.x + 0.5, "%s: nome em cima do chifre" % lines.id)
 	speech.free()
 
 

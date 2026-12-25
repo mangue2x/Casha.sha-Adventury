@@ -102,7 +102,7 @@ func _build(rng: RandomNumberGenerator, plan: Callable) -> void:
 
 ## Definição da expedição, ou vazio na masmorra da campanha.
 func definition() -> Dictionary:
-	return {} if expedition == "" else DataRegistry.get_def("expeditions", expedition)
+	return {} if expedition == "" else DataRegistry.get_def("stages" if DataRegistry.has_def("stages", expedition) else "expeditions", expedition)
 
 
 ## true se este andar continua a expedição do mapa anterior.

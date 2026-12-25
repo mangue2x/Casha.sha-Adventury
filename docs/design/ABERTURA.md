@@ -16,7 +16,10 @@ O caminho de **Nova aventura** até a primeira saída da casa da Tia Branca.
 - Ficha sem `journal.prologue` é de antes da abertura, ou de quem entrou na sala de um amigo, e vale como `done`. Quem entra na sala de um amigo faz o ritual de sempre.
 - A abertura é de uma pessoa só. Uma campanha no meio dela não abre sala.
 - A briga usa o campo de treino (`Training.open_story`): a ficha é copiada na entrada e devolvida na saída, então nada dela vale fora.
-- Apagões: o primeiro é da Slovan. Os outros vêm ao sair da sinuca ou fechar uma conversa. O segundo e o terceiro sorteiam um amigo diferente do anterior.
+- Primeiro apagão: tocar na Slovan faz o bar inteiro brindar, virar e sentir o efeito (`bar_toast.gd`). Tavares e Rafael brindam com água.
+- Os outros apagões vêm depois de falar com duas pessoas diferentes. A sinuca vale como falar com Nicolas; a conversa que já está aberta quando se acorda não conta. Quem acorda o personagem é outra pessoa, sorteada.
+- Todo apagão: a vista roda (`tontura.gdshader`), escurece devagar, fica um segundo no escuro e volta (`_faint`).
+- Cada conversa no bar mostra uma fala. Falar de novo traz a seguinte, e depois da última volta a primeira.
 - Sem classe escolhida não se sai da casa: `combat.set_class` com `""` é recusado até `done`.
 - Ninguém sabe quem encontrou o protagonista. A Tia Branca diz isso, e fica em aberto.
 - O id da Tia Branca continua `dona_zefinha`, e o da casa, `casa_zefinha`. Só o nome que aparece mudou.

@@ -83,23 +83,24 @@ func test_steps_go_one_at_a_time() -> void:
 	_end()
 
 
-func test_four_blackouts_count_once_and_never_repeat_the_friend() -> void:
+func test_four_blackouts_count_once_and_ask_for_two_people() -> void:
 	for round in 20:
 		var pid := _begin()
 		check_eq(_send("prologue.blackout", {"n": 1}).error, "bad_step")
 		_story().state(pid).step = "bar"
 		check_eq(_send("prologue.blackout", {"n": 1}).changes.friend, PrologueModule.POOL_FRIEND)
-		check_eq(_send("prologue.blackout", {"n": 1, "who": "heitor"}).error, "already_counted")
-		check_eq(_send("prologue.blackout", {"n": 2, "who": "ninguem"}).error, "bad_friend")
-		var last := PrologueModule.POOL_FRIEND
+		check_eq(_send("prologue.blackout", {"n": 1}).error, "already_counted")
+		for wrong: Variant in [null, "heitor", [], ["heitor"], ["heitor", "heitor"], ["heitor", "ninguem"], ["heitor", 3], ["heitor", "ze", "diego"]]:
+			check_eq(_send("prologue.blackout", {"n": 2, "met": wrong}).get("error"), "bad_friend", str(wrong))
+		var met := [PrologueModule.POOL_FRIEND, "heitor"]
 		for n: int in [2, 3]:
-			var r := _send("prologue.blackout", {"n": n, "who": last})
-			check(r.ok and r.changes.friend != last, "repetiu " + last)
-			last = r.changes.friend
+			var r := _send("prologue.blackout", {"n": n, "met": met})
+			check(r.ok and r.changes.friend not in met, "repetiu %s" % [met])
+			met = [r.changes.friend, met[0]]
 			check_eq(_story().step(pid), "bar")
-		check(_send("prologue.blackout", {"n": 4, "who": last}).ok, "quarto apagão")
+		check(_send("prologue.blackout", {"n": 4, "met": met}).ok, "quarto apagão")
 		check_eq(_story().step(pid), "casa")
-		check_eq(_send("prologue.blackout", {"n": 5, "who": last}).error, "bad_step")
+		check_eq(_send("prologue.blackout", {"n": 5, "met": met}).error, "bad_step")
 		_end()
 
 

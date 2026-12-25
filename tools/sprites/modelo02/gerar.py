@@ -359,6 +359,11 @@ FREGUESES = {
         ('Barba', 'Cavanhaque', 'e9e6e0', ''), ('Chapéu', 'Aba larga', '6f9a45', '3f5f2c')],
     'wellington': [('Pele', '', 'c98a5c', ''), ('Pernas', 'Calça', '2f3554', ''), ('Pés', 'Tênis', 'f4ecdc', 'b9bccb'), ('Camisa', 'Camiseta', '2f3554', 'gola:f4ecdc'),
         ('Cabelo', 'Franja', '241c2c', ''), ('Óculos', 'Grau', '6fb7ee', ''), ('Acessório', 'Fone', '3fc0b0', '')],
+    # Moradores que chegaram depois do pacote.
+    'ze_latinha': [('Pele', '', '9a5a38', ''), ('Pernas', 'Bermuda', '6b4f3a', ''), ('Pés', 'Chinelo', 'd0453f', ''), ('Camisa', 'Camiseta', '3f8f4f', 'gola:ffcb54'),
+        ('Barba', 'Cheia', 'e9e6e0', ''), ('Cabelo', 'Curto', 'e9e6e0', '')],
+    'damiao': [('Pele', '', '8a4f33', ''), ('Pernas', 'Calça', '3a3348', ''), ('Pés', 'Bota', '3a2c2a', ''), ('Camisa', 'Camiseta', 'c23b3b', 'faixa:8a2c33'),
+        ('Barba', 'Bigode', '241c2c', ''), ('Cabelo', 'Curto', '241c2c', '')],
 }
 
 

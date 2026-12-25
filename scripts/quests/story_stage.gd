@@ -1,0 +1,294 @@
+class_name StoryStage
+extends RefCounted
+## Módulo 08 — as lutas das missões pessoais (data/stages.json), no campo de treino:
+## a ficha de cada um fica guardada, ninguém cai e nada do que acontece vale fora.
+## Um palco é uma lista de momentos (`beats`), um atrás do outro:
+##   who, text: a fala. hint: o que fazer. foes: {tipo: quantidade} que precisam
+##   estar de pé no começo. refill: quem cai volta enquanto o momento dura.
+##   power: poder emprestado daqui em diante. domain: Expansão de Domínio emprestada
+##   a quem abriu a missão. hold: o poder não acaba. until: o que encerra o momento:
+##   "fala" (o tempo de ler), "vencer", "vida" (o primeiro inimigo em `pct` %),
+##   "poder", "dominio", "vaga" (parar dentro de `zone`, já transformado), "critico"
+##   (acertar um), "cansaco" (o que vem depois do poder), "bolinhas" (inimigos
+##   gastaram `amount` da mãe) "carimbo" (alguém foi demitido)
+##   ou "golpes" (o grupo acertou `amount`).
+##   spare: ninguém cai a não ser demitido, para dar tempo de ver o carimbo.
+##   near: a que distância do centro chegam, em células.
+## O host conta tudo; o amigo recebe só o momento atual, por net_state().
+
+const READ := 0.055      # segundos por letra
+const PARK_S := 1.0
+const DOMAIN_LEVEL := 10
+const FAR := 6.0         # células entre o centro e quem chega
+
+var at := -1
+var time := 0.0
+var parked := 0.0
+var lead := ""
+var over := false
+
+var _combat: GameModule
+var _power := ""
+var _domain := ""
+var _hits := 0  # acertos do grupo quando o momento começou
+var _crits := 0  # críticos do grupo quando o momento começou
+
+
+func _init(combat: GameModule) -> void:
+	_combat = combat
+
+
+static func is_one(map: VillageMap) -> bool:
+	return map is DungeonMap and DataRegistry.has_def("stages", (map as DungeonMap).expedition)
+
+
+func on() -> bool:
+	return is_one(_world().map)
+
+
+func def() -> Dictionary:
+	return (_world().map as DungeonMap).definition() if on() else {}
+
+
+func beat() -> Dictionary:
+	var beats: Array = def().get("beats", [])
+	return beats[at] if at >= 0 and at < beats.size() else {}
+
+
+func reset() -> void:
+	at = -1
+	time = 0.0
+	parked = 0.0
+	lead = ""
+	over = false
+	_power = ""
+	_domain = ""
+
+
+# --- Só o host
+
+
+## Leva o grupo. Retorna "" ou um código de erro.
+func open(pid: String, id: String) -> String:
+	if not DataRegistry.has_def("stages", id):
+		return "unknown_stage"
+	if _world().difficulty.waiting():
+		return "busy"
+	if _world().player_ids().any(func(other: String) -> bool: return _world().actor(other).frozen):
+		return "ally_down"
+	_world().start_expedition(id)
+	reset()
+	lead = pid
+	for other: String in _world().player_ids():
+		_combat.training.keep(other)
+	return ""
+
+
+## Domínio emprestado a quem abriu a missão, ou "".
+func domain_of(pid: String) -> String:
+	return _domain if pid == lead else ""
+
+
+func tick(dt: float) -> void:
+	if over:
+		return
+	if at < 0:
+		_go(0)
+	_lend()
+	var now := beat()
+	time += dt
+	var live := _live()
+	if now.get("until", "fala") == "fala":
+		for e: Dictionary in live:
+			e.cooldown = maxf(e.cooldown, 0.8)  # ninguém bate no meio da fala
+	if now.get("refill", false) and live.is_empty():
+		_bring(now)
+	if _is_done(now, dt, live):
+		_go(at + 1)
+
+
+func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
+	match now.get("until", "fala"):
+		"vencer":
+			return live.is_empty()
+		"vida":
+			return live.is_empty() or int(live[0].hp) * 100 <= int(live[0].max_hp) * int(now.pct)
+		"poder":
+			return _world().player_ids().any(func(pid: String) -> bool: return _shaped(pid))
+		"critico":
+			return _count("crits") > _crits
+		"golpes":
+			return _count("hits") - _hits >= int(now.amount)
+		"cansaco":
+			return _world().player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("after", "") == _power)
+		"bolinhas":
+			return _balls() >= int(now.amount)
+		"carimbo":
+			return not _combat.domain.office.stamps.is_empty()
+		"dominio":
+			return _combat.domain.owner == lead and _combat.domain.left > 0.0
+		"vaga":
+			var zone := zone_of(now)
+			var inside: bool = _world().player_ids().any(func(pid: String) -> bool:
+				var a: Dictionary = _world().actor(pid)
+				return _shaped(pid) and a.dir == Vector2.ZERO and zone.has_point(a.position))
+			parked = parked + dt if inside else 0.0
+			return parked >= PARK_S
+	return time >= clampf(str(now.get("text", "")).length() * READ, 2.4, 8.0)
+
+
+## O poder emprestado já vale: com forma, só depois da montagem.
+func _shaped(pid: String) -> bool:
+	var p: Dictionary = _combat.player(pid)
+	return _power != "" and p.get("power", "") == _power and RacePowers.calling(p) <= 0.0 and (RacePowers.shape(p).is_empty() or not RacePowers.form(p).is_empty())
+
+
+func _count(what: String) -> int:
+	var out := 0
+	for pid: String in _world().player_ids():
+		out += int(_combat.training.row(pid)[what])
+	return out
+
+
+## Bolinhas da mãe que já bateram em alguém.
+func _balls() -> int:
+	var out := 0
+	for id in _combat.domain.mother.used.size() * 8:
+		out += int(_combat.domain.mother.is_spent(id))
+	return out
+
+
+## Neste momento, os inimigos ficam com 1 de vida em vez de cair por este golpe.
+func spares(category: String) -> bool:
+	return category != "demissao" and beat().get("spare", false)
+
+
+## Lugar marcado no chão, em pixels.
+func zone_of(now: Dictionary) -> Rect2:
+	var z: Array = now.zone
+	return Rect2(Vector2(_middle() + Vector2i(int(z[0]), int(z[1]))) * VillageMap.TILE, Vector2(z[2], z[3]) * VillageMap.TILE)
+
+
+func _middle() -> Vector2i:
+	return (_world().map as DungeonMap).rooms[0].rect.get_center()
+
+
+func _go(next: int) -> void:
+	at = next
+	time = 0.0
+	parked = 0.0
+	if at >= def().beats.size():
+		over = true
+		return
+	var now := beat()
+	_crits = _count("crits")
+	_hits = _count("hits")
+	if now.get("until", "") == "cansaco":
+		for pid: String in _world().player_ids():
+			_combat.player(pid).merge({"after": "", "after_left": 0.0}, true)
+	if now.has("power"):
+		_power = now.power
+	if now.has("domain"):
+		_domain = now.domain
+		_combat.domain.bind_player(lead)
+	_set_solids()
+	_bring(now)
+
+
+## Enquanto o empréstimo vale, nada precisa recarregar. Quem chega no meio também recebe.
+func _lend() -> void:
+	for pid: String in _world().player_ids():
+		var p: Dictionary = _combat.player(pid)
+		if p.is_empty():
+			continue
+		p.alcoholism = float(p.max_alcoholism)
+		if _power == "":
+			continue
+		var identity: Dictionary = _character().sheet(pid).get("identity", {})
+		if identity.get("power", "") != _power and _combat.training.holds(pid):
+			identity["power"] = _power
+			_character()._powers_changed(pid)
+		p.power_rest = 0.0
+		if beat().get("hold", false) and p.power == _power:
+			p.power_left = maxf(p.power_left, RacePowers.time_of(p) * 0.5)
+	if _domain != "" and _combat.domain.owner == "" and _combat.domain.players.has(lead):
+		_combat.domain.players[lead].merge({"charge": 100.0, "cool": 0.0, "fatigue": 0.0}, true)
+
+
+## Peças que se contornam: valem do momento `from` até antes de `to`.
+func _set_solids() -> void:
+	var map := _world().map as DungeonMap
+	var changed := false
+	for prop: Dictionary in def().get("props", []):
+		if not prop.get("solid", false):
+			continue
+		for y in int(prop.size[1]):
+			for x in int(prop.size[0]):
+				var cell := _middle() + Vector2i(int(prop.at[0]) + x, int(prop.at[1]) + y)
+				if shows(prop) == map.blocked.has(cell):
+					continue
+				changed = true
+				if shows(prop):
+					map.blocked[cell] = true
+				else:
+					map.blocked.erase(cell)
+	if changed:
+		_world().check_spawns()
+
+
+func shows(prop: Dictionary) -> bool:
+	return at >= int(prop.get("from", 0)) and at < int(prop.get("to", 999))
+
+
+## Completa os inimigos do momento, em volta do centro da sala.
+func _bring(now: Dictionary) -> void:
+	var room: Dictionary = (_combat._map as DungeonMap).rooms[0]
+	var level := 1 + int(_combat._party_level() / 5.0)
+	var i := 0
+	for type: String in now.get("foes", {}):
+		var here := _live().filter(func(e: Dictionary) -> bool: return e.type == type).size()
+		for n in int(now.foes[type]) - here:
+			var spot: Vector2 = VillageMap.center_of(_middle()) + Vector2.from_angle(-2.2 + i * 1.3) * float(now.get("near", FAR)) * VillageMap.TILE * Vector2(1.0, 0.6)
+			if not _combat._map.is_free(VillageMap.cell_of(spot)):
+				spot = _combat._spot_in(room)
+			var e: Dictionary = _combat.arrive(room, type, spot, level)
+			e.cooldown = maxf(e.cooldown, Training.START_GRACE)
+			i += 1
+
+
+func _live() -> Array:
+	return _combat.enemies.values().filter(func(e: Dictionary) -> bool: return e.hp > 0 and e.state != _combat.State.DEFEATED)
+
+
+## Acabou: o grupo volta para onde estava, com a ficha de antes, e a missão anda.
+## Chamado no começo de um quadro, porque troca o mapa.
+func leave() -> void:
+	var id: String = def().get("id", "")
+	over = false
+	if id == "":
+		return
+	var group: Array = Array(_world().player_ids())
+	_world().travel_to("vila")
+	for pid: String in group:
+		ModuleRegistry.get_module("quests").stage_done(pid, id)
+
+
+# --- Rede
+
+
+func net_state() -> Dictionary:
+	return {"at": at, "lead": lead, "parked": parked} if on() else {}
+
+
+func net_apply(data: Dictionary) -> void:
+	at = data.get("at", -1)
+	lead = data.get("lead", "")
+	parked = data.get("parked", 0.0)
+
+
+func _world() -> GameModule:
+	return ModuleRegistry.get_module("world")
+
+
+func _character() -> GameModule:
+	return ModuleRegistry.get_module("character")
