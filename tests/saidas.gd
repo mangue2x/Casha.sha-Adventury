@@ -3,6 +3,7 @@ extends "res://tests/transicoes.gd"
 ##   godot --headless --path . res://tests/saidas.tscn -- --papel=solo
 ##   ... --papel=anfitriao   e, em outro processo com outra pasta de saves,
 ##   ... --papel=amigo
+##   ... --papel=fechar   o X da janela com tudo salvo
 ## No fim, o papel solo fecha o jogo pelo próprio menu.
 
 @onready var _save: GameModule = ModuleRegistry.get_module("save")
@@ -171,11 +172,65 @@ func _play_solo() -> void:
 	_check(CampaignStore.list(_pid).size() == campaigns + 1, "campanha em dobro")
 	_go_through_portal()
 	await _settled("vila para encerrar")
+	await _close_window()
 	if _problems.is_empty():
+		_character.sheet(_pid).progression.coins = 11
 		print("SAIDAS solo: OK, %d trocas; encerrando pelo menu" % _count)
 		await _exit_by("jogo")
 		await _wait(5.0)
 		_check(false, "o jogo não encerrou")
+
+
+## O X da janela, como o sistema avisa.
+func _press_x() -> void:
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+func _close_window() -> void:
+	_save.checkpoint()
+	await _wait(3.0)  # ficar parado e andar não contam como progresso
+	_world.actor(_pid).position += Vector2(6, 0)
+	_check(not _save.unsaved(), "parado na vila, diz que falta salvar")
+	_character.sheet(_pid).progression.coins = 10
+	await _press_x()
+	_check(ExitGuard.box != null and get_tree().paused, "o X não perguntou")
+	_check(_coins_on_disk() == 9, "gravou antes da resposta")
+	await _snap("fechar_vila")
+	await _press("ui_cancel")
+	_check(ExitGuard.box == null and not get_tree().paused, "Esc não voltou ao jogo")
+	_check(_scene().menu == null and not Transitions.busy, "Esc passou para a cena")
+	_save.checkpoint()
+	await _leave_by("arredores")
+	await _leave_by("masmorra")
+	_save.checkpoint()
+	await _press_x()
+	_check(ExitGuard.box != null, "no meio da masmorra, o X não perguntou")
+	await _snap("fechar_masmorra")
+	ExitGuard.box.cancel()
+	_check(ExitGuard.box == null and _world.map is DungeonMap, "Continuar não continuou")
+
+
+func _coins_on_disk() -> int:
+	return int(CampaignStore.open(_save.campaign.campaign_id, _pid, false).player.progression.coins)
+
+
+## Sem nada a perder, o X fecha direto. Este papel termina com o jogo fechado.
+func _play_fechar() -> void:
+	_scene().create_campaign()
+	await _settled("nova aventura")
+	await _create("taroba", "Tonho")
+	_go_through_portal()
+	await _settled("vila")
+	await _wait(1.0)
+	_save.checkpoint()
+	await _press_x()
+	_check(ExitGuard.box == null and Transitions.busy, "com tudo salvo, o X não fechou direto")
+	if _problems.is_empty():
+		print("SAIDAS fechar: OK")
+	await _wait(5.0)
+	_check(false, "o jogo não encerrou")
 
 
 func _play_anfitriao() -> void:

@@ -130,6 +130,7 @@ func _host() -> void:
 		from[pid] = _world.actor(pid).position
 	await _until(func() -> bool: return _network.friends().all(func(pid: String) -> bool:
 		return not _world.actor(pid).is_empty() and _world.actor(pid).position.distance_to(from[pid]) > 12.0), "todos andaram")
+	await _ask_to_close()
 
 	_world.travel_to("arredores")
 	await _until(_all_here, "cinco nos arredores")
@@ -137,6 +138,32 @@ func _host() -> void:
 	if _friends == FULL:
 		await _help_and_return()
 	await _finish()
+
+
+## O ExitGuard pergunta à cena atual, que aqui é o roteiro.
+func exit_facts() -> Dictionary:
+	return _scene.exit_facts()
+
+
+## O X do anfitrião com a sala cheia: diz o nome de todos e não para o jogo deles.
+func _ask_to_close() -> void:
+	_character.sheet(_pid).progression.coins = 21
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(ExitGuard.box != null, "o X não perguntou com a sala cheia")
+	if ExitGuard.box == null:
+		return
+	_check(not get_tree().paused, "a pergunta parou o jogo dos amigos")
+	var text: String = (ExitGuard.box.find_child("Texto", true, false) as Label).text
+	for who in range(1, _friends + 1):
+		_check(_name_of(who) in text, "a pergunta não diz o nome de %s: %s" % [_name_of(who), text])
+	await _wait(2.0)
+	ExitGuard.box.cancel()
+	_check(ExitGuard.box == null and _network.friends().size() == _friends, "a pergunta derrubou alguém")
+	ModuleRegistry.get_module("save").checkpoint()
+	_check(not ExitRules.at_risk(exit_facts()), "com tudo salvo, ainda perguntaria")
+	print("GRUPO 0 pergunta ao fechar")
 
 
 func _help_and_return() -> void:

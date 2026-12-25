@@ -33,6 +33,26 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
 - Limitações: falta conferir em celular e com dois aparelhos. Há pedidos novos (`quests.rescue`, `quests.curve`): subir o `PROTOCOL_VERSION` ao publicar.
 
+## v0.275.0 — Fechar sem perder nada e avisos pequenos
+
+- Fechar o jogo no X da janela, no Alt+F4 ou em Fechar jogo, no menu, pergunta antes só quando há algo a perder: progresso depois do último salvamento, ou uma expedição em curso. Com tudo salvo, fecha direto.
+- A caixa oferece Continuar, que volta ao jogo, e Salvar e sair. Se não der para salvar, dá para tentar de novo ou sair assim mesmo. Sozinho, o jogo para enquanto ela está aberta.
+- Andar e deixar o tempo passar não contam como progresso, mas continuam gravados ao sair. O treino também não conta.
+- Na sala de um amigo, quem grava é o anfitrião: a pergunta só aparece no meio de uma expedição ou se ele não responder.
+- No título, Esc fecha direto: ali não há campanha aberta.
+- O save e as mensagens da rede não mudam. `PROTOCOL_VERSION` 115 acompanha a versão.
+- Testes: `test_menu.gd` e `tests/saidas.tscn`, papéis `solo` e `fechar`.
+- Limitações: falta conferir com dois aparelhos.
+
+Avisos pequenos, embaixo:
+
+- Os avisos durante o jogo saem do meio da tela e ficam no canto de baixo, numa faixa escura e fina, com letra média. No celular, ao lado do analógico. Não encostam nos botões nem na fala do chefe. Com uma conversa ou outra tela aberta, vão para o alto.
+- Arma no chão: cartão de duas linhas com o nome na cor da raridade, o dano com seta de melhor ou pior que a da mão e o desenho da que fica no chão.
+- "Se sair daqui, ela se perde" aparece só na primeira arma largada de cada visita ao mapa. Outros avisos ficaram mais curtos.
+- O objetivo e o Alcoolismo, à esquerda, não ficam mais tampados pelos avisos.
+- "Tamanho dos alertas" continua com três tamanhos, todos menores que antes. As conversas seguem na caixa de cordel.
+- Testes: `test_notes_stay_out_of_the_way` e `test_weapon_card_is_short`, em `test_menu.gd`. Fotos: `tests/captura_avisos.tscn`.
+
 ## v0.274.0 — Os apagões da abertura
 
 - Primeiro apagão: tocar na Slovan faz o bar inteiro erguer o copo, virar e sentir o efeito. Tavares e Rafael brindam com água.

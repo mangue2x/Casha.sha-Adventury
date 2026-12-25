@@ -11,6 +11,7 @@ var campaign: Dictionary = {}
 const AUTOSAVE := 60.0
 var _clock: Timer
 var _warned := false
+var _saved := ""  # resumo do que está no disco (ver unsaved)
 
 
 func _init() -> void:
@@ -82,6 +83,22 @@ func close_campaign() -> void:
 func checkpoint() -> Error:
 	if campaign.is_empty() or not GameSession.is_authority():
 		return ERR_UNCONFIGURED
+	var players := _gather()
+	var mark := _mark(players)
+	var err := CampaignStore.save(campaign, players)
+	if err == OK:
+		_saved = mark
+	return err
+
+
+## Houve progresso depois da última gravação. Andar e deixar o tempo passar não
+## contam, mas são gravados em toda saída. Na sala do amigo, quem sabe e quem grava é o anfitrião.
+func unsaved() -> bool:
+	return not campaign.is_empty() and GameSession.is_authority() and _mark(_gather()) != _saved
+
+
+## Passa para a campanha o que os módulos guardam e devolve as fichas a gravar.
+func _gather() -> Array:
 	ModuleRegistry.get_module("world").store_locations()
 	ModuleRegistry.get_module("combat").chronicle.flush()
 	if not campaign.get("regions") is Dictionary:
@@ -92,7 +109,27 @@ func checkpoint() -> Error:
 		var s: Dictionary = ModuleRegistry.get_module("combat").training.saved(pid)
 		if not s.is_empty():
 			players.append(s)
-	return CampaignStore.save(campaign, players)
+	return players
+
+
+## Resumo da campanha e das fichas, sem o que muda sozinho: a hora da gravação, o
+## relógio do céu, a posição e o tempo de jogo.
+func _mark(players: Array) -> String:
+	var shared := campaign.duplicate()
+	shared.erase("checkpoint")
+	if shared.get("world_changes") is Dictionary and shared.world_changes.get("sky") is Dictionary:
+		shared.world_changes = shared.world_changes.duplicate()
+		shared.world_changes.sky = shared.world_changes.sky.duplicate()
+		shared.world_changes.sky.erase("minutes")
+		if shared.world_changes.sky.is_empty():
+			shared.world_changes.erase("sky")
+	var sheets := players.map(func(s: Dictionary) -> Dictionary:
+		var sheet := s.duplicate()
+		sheet.erase("location")
+		sheet["chronicle"] = AdventurerLog.read(s)
+		sheet.chronicle.feats.erase("play_s")
+		return sheet)
+	return SaveManager.checksum({"campaign": shared, "players": sheets})
 
 
 ## Grava para quem vai sair e chama done(true ou false). O personagem do amigo
@@ -132,6 +169,7 @@ func _activate(result: Dictionary) -> Dictionary:
 	ModuleRegistry.get_module("world").load_discoveries(campaign.get("regions"))
 	GameSession.campaign_id = campaign.campaign_id
 	_character().load_sheet(result.player)
+	_saved = _mark(_gather())
 	return result
 
 
