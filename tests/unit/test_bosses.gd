@@ -155,6 +155,7 @@ func test_rita_changes_style_and_shape() -> void:
 	check_eq(f.boss.stance, "cabelo")
 	for i in 210:
 		f.boss.hp = f.boss.max_hp
+		_combat().player(f.pid).grace = 1.0  # a luta não pode acabar antes da hora
 		_step(f)
 	check_eq(f.boss.stance, "forca")
 	check(ResourceLoader.exists("res://assets/creatures/%s.png" % f.boss.def.rage_sprite), "sem a segunda forma")
