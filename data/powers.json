@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "powers",
   "owner_agent": 6,
-  "note": "docs/design/HABILIDADES.md §4. duration e recharge em segundos; a recarga começa quando o poder acaba. after: o que vem depois, junto com a recarga (duration 0 = até recarregar). mods crescem com a potência; distâncias em pixels e vida em meios corações. tint e scale: visual provisório.",
+  "note": "docs/design/HABILIDADES.md §4. duration e recharge em segundos; a recarga começa quando o poder acaba. after: o que vem depois, junto com a recarga (duration 0 = até recarregar). mods crescem com a potência; distâncias em pixels e vida em meios corações. tint e scale: visual provisório. upgrade: a melhoria do especial, liberada pela missão `quest`; os números dela são lidos por scripts/combat/power_upgrades.gd.",
   "entries": [
     {
       "id": "choro",
@@ -19,6 +19,12 @@
         "burst_push": 45
       },
       "after": {},
+      "upgrade": {
+        "name": "Birra",
+        "text": "Se o crítico do Choro derrubar alguém, a criança chora de novo, até 3 vezes. A onda do choro quebra os tiros dos inimigos.",
+        "quest": "choro_profissional",
+        "times": 3
+      },
       "tint": "ffffff",
       "scale": [
         1,
@@ -39,6 +45,14 @@
         "haste_pct": -25
       },
       "after": {},
+      "upgrade": {
+        "name": "Ferro-Velho",
+        "text": "Quem o robô derruba vira peça girando em volta dele: 10% mais dano por peça, até 5. No fim, as peças voam nos inimigos.",
+        "quest": "revisao_dez_mil",
+        "damage_pct": 10,
+        "max": 5,
+        "throw_px": 220
+      },
       "tint": "ffffff",
       "scale": [
         1,
@@ -116,9 +130,9 @@
     {
       "id": "hexu",
       "name": "Hexu",
-      "text": "10 s sem levar dano e com 150% mais dano. Depois, ressaca.",
+      "text": "5 s sem levar dano e com 150% mais dano. Depois, ressaca.",
       "shout": "Hexu!",
-      "duration": 10,
+      "duration": 5,
       "recharge": 30,
       "mods": {
         "damage_pct": 150,
@@ -131,6 +145,25 @@
           "defense_pct": -30,
           "speed_pct": -20
         }
+      },
+      "upgrade": {
+        "name": "Hexu na Linha",
+        "text": "O Hexu dura 10 s. Na ressaca, ele sai do corpo e luta sozinho com metade da força. Você fica lento, sem atacar nem esquivar.",
+        "quest": "caixa_postal",
+        "duration": 10,
+        "after": {
+          "name": "Ressaca",
+          "duration": 6,
+          "mods": {
+            "defense_pct": -30,
+            "speed_pct": -70
+          }
+        },
+        "echo_pct": 50,
+        "echo_speed": 85,
+        "echo_every_s": 0.6,
+        "echo_reach": 14,
+        "echo_sight": 220
       },
       "tint": "ffffff",
       "scale": [
@@ -181,6 +214,18 @@
         "trample_push": 220
       },
       "after": {},
+      "upgrade": {
+        "name": "Segunda Chance",
+        "text": "Aperte de novo nos primeiros 3 s para trocar de bicho, uma vez. O Lobisomem se cura ao derrubar, o Gorila bate no chão e o Sapo puxa com a língua.",
+        "quest": "sapo_respeito",
+        "window_s": 3,
+        "kill_heal": 1,
+        "slam_every_s": 3,
+        "slam_px": 64,
+        "slam_push": 60,
+        "tongue_every_s": 2,
+        "tongue_px": 130
+      },
       "tint": "ffffff",
       "scale": [
         1,
@@ -203,10 +248,10 @@
             4
           ],
           "hurtbox": [
-            -13,
-            -27,
-            26,
-            29
+            -14,
+            -35,
+            28,
+            37
           ]
         },
         "gorila": {
@@ -224,10 +269,10 @@
             4
           ],
           "hurtbox": [
-            -13,
-            -27,
-            26,
-            29
+            -16,
+            -35,
+            32,
+            37
           ]
         },
         "sapo": {
@@ -241,14 +286,14 @@
           "sheet": "res://assets/characters/formas/sapo.png",
           "assembly_s": 0.8,
           "body": [
-            5,
-            3
+            7,
+            4
           ],
           "hurtbox": [
-            -6,
-            -9,
-            12,
-            11
+            -11,
+            -18,
+            22,
+            20
           ]
         }
       }
@@ -267,6 +312,18 @@
         "rise_points": 4
       },
       "after": {},
+      "upgrade": {
+        "name": "Procissão",
+        "text": "As runas andam com a Mariapolus. Todo inimigo que pisa nelas leva um raio, e outro a cada 2 s.",
+        "quest": "visita_domicilio",
+        "bolt_every_s": 2,
+        "bolt_pct": {
+          "enemy": 4,
+          "elite": 2,
+          "subboss": 2,
+          "boss": 1
+        }
+      },
       "tint": "ffffff",
       "scale": [
         1,
@@ -280,7 +337,7 @@
     {
       "id": "mao_leve",
       "name": "Mão Leve",
-      "text": "Copia o último poder de um aliado, com 70% da força.",
+      "text": "Rouba um poder na sorte, com 70% da força. Se um aliado ativar o dele ao mesmo tempo, repete o dele.",
       "shout": "Peguei!",
       "duration": 0,
       "recharge": 30,
@@ -288,6 +345,14 @@
         "copy_pct": 70
       },
       "after": {},
+      "upgrade": {
+        "name": "Dois Bolsos",
+        "text": "A cópia vem com a força inteira, e você escolhe entre dois poderes.",
+        "quest": "bolso_furado",
+        "copy_pct": 100,
+        "choices": 2,
+        "seconds": 3
+      },
       "tint": "ffe08a",
       "scale": [
         1,

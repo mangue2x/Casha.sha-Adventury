@@ -102,6 +102,7 @@ var residents := ResidentWalk.new()
 var touch_sounds := TouchSounds.new()
 var people := {}  # id do morador -> sprite dele no mapa
 var offer_panel: Control = null
+var _pick: PowerPick = null  # as cartas dos Dois Bolsos
 var map_panel: MapPanel = null
 var minimap: Minimap
 var menu: GameMenu = null
@@ -698,6 +699,10 @@ func _process(delta: float) -> void:
 		return  # sozinho, o menu, o inventário e o mapa pausam o jogo
 	if (dialogue is ExpeditionPanel or dialogue is DifficultySelection) and GameSession.mode == GameSession.Mode.SOLO:
 		return  # sozinho, a escolha da expedição pausa
+	_draw_pick(delta)
+	if _pick != null and _pick.alone:
+		_draw_hud()
+		return  # sozinho, os Dois Bolsos também pausam
 	_draw_offer()
 	if offer_panel != null and GameSession.mode == GameSession.Mode.SOLO:
 		_draw_hud()
@@ -1737,6 +1742,27 @@ func _hold_help(target: Dictionary) -> void:
 		GameSession.request("combat.help", {"hold": holding})
 
 
+## Os dois poderes que o Ratão pode copiar. Em grupo a luta segue embaixo.
+func _draw_pick(delta: float) -> void:
+	var p: Dictionary = _combat.player(_pid)
+	var picks: Array = p.get("pick", [])
+	if _pick != null and _pick.picks != picks:
+		_pick.queue_free()
+		_pick = null
+		_refresh_touch()
+	if picks.is_empty():
+		return
+	if _pick == null:
+		_pick = PowerPick.create(picks, GameSession.mode == GameSession.Mode.SOLO)
+		_hud.add_child(_pick)
+		if _pick.alone:
+			_touch.hide()
+		_pick.chosen.connect(func(option: int) -> void:
+			_quiet = QUIET_TIME  # as teclas 1 e 2 também são as das bebidas
+			GameSession.request("combat.pick_power", {"option": option}))
+	_pick.refresh(delta, p.get("pick_left", 0.0))
+
+
 ## Escolha da perk: abre com a oferta e fecha quando o grupo decide.
 func _draw_offer() -> void:
 	var offer: Dictionary = _combat.blessings.offer
@@ -1933,7 +1959,7 @@ func _open_page(panel: PagePanel) -> void:
 ## Alguma janela já ocupa a tela.
 func _is_busy() -> bool:
 	return inventory != null or dialogue != null or defeat_panel != null or offer_panel != null or map_panel != null \
-		or menu != null or results_panel != null or _tour != null or ExitGuard.box != null
+		or menu != null or results_panel != null or _tour != null or ExitGuard.box != null or (_pick != null and _pick.alone)
 
 
 ## O que cobre a tela, para o MusicManager abaixar ou calar a música.
@@ -3372,6 +3398,8 @@ func _draw_hud() -> void:
 	if active:
 		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(minf(p.power_left, RacePowers.time_of(p)))])
 	if p.get("after", "") != "":
+		if p.get("echo", PowerUpgrades.NEVER) != PowerUpgrades.NEVER:
+			lines.append("Hexu fora do corpo")
 		lines.append("%s %ds" % [RacePowers.def(p.after).after.name, ceili(p.after_left)])
 	for pick: Array in _combat.blessings.picks:
 		var info := Blessings.info(pick)

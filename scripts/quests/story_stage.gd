@@ -11,7 +11,12 @@ extends RefCounted
 ##   "poder", "dominio", "vaga" (parar dentro de `zone`, já transformado), "critico"
 ##   (acertar um), "cansaco" (o que vem depois do poder), "bolinhas" (inimigos
 ##   gastaram `amount` da mãe) "carimbo" (alguém foi demitido)
-##   ou "golpes" (o grupo acertou `amount`).
+##   "golpes" (o grupo acertou `amount`) ou "prova" (alguém fez `amount` de `proof`,
+##   contadas em PowerUpgrades: pecas, birra, tiros, recados, raios ou copia_<poder>),
+##   "passar" (acabou o poder e o que vem depois dele) ou "visitas" (as runas
+##   passaram por todos os `patients`, em células).
+##   improved: o poder emprestado já vem melhorado. shape: a forma sai marcada.
+##   offer: os dois poderes que os Dois Bolsos mostram. hp: a vida de quem chega.
 ##   spare: ninguém cai a não ser demitido, para dar tempo de ver o carimbo.
 ##   near: a que distância do centro chegam, em células.
 ## O host conta tudo; o amigo recebe só o momento atual, por net_state().
@@ -26,10 +31,12 @@ var time := 0.0
 var parked := 0.0
 var lead := ""
 var over := false
+var visited: Array = []  # quais `patients` já receberam a visita
 
 var _combat: GameModule
 var _power := ""
 var _domain := ""
+var _improved := false
 var _hits := 0  # acertos do grupo quando o momento começou
 var _crits := 0  # críticos do grupo quando o momento começou
 
@@ -63,6 +70,12 @@ func reset() -> void:
 	over = false
 	_power = ""
 	_domain = ""
+	_improved = false
+
+
+## O poder emprestado aqui é o melhorado?
+func improves(power: String) -> bool:
+	return on() and _improved and power == _power
 
 
 # --- Só o host
@@ -121,6 +134,15 @@ func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
 			return _count("hits") - _hits >= int(now.amount)
 		"cansaco":
 			return _world().player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("after", "") == _power)
+		"prova":
+			return _world().player_ids().any(func(pid: String) -> bool:
+				return _combat._powers.upgrades.count(pid, now.proof) >= int(now.amount))
+		"visitas":
+			_visit(now)
+			return visited.size() >= now.patients.size()
+		"passar":
+			return time > 0.5 and _world().player_ids().all(func(pid: String) -> bool:
+				return _combat.player(pid).get("after", "") == "" and _combat.player(pid).get("power", "") == "")
 		"bolinhas":
 			return _balls() >= int(now.amount)
 		"carimbo":
@@ -148,6 +170,30 @@ func _count(what: String) -> int:
 	for pid: String in _world().player_ids():
 		out += int(_combat.training.row(pid)[what])
 	return out
+
+
+## Quem está nas runas de alguém conta como visitado.
+func _visit(now: Dictionary) -> void:
+	for pid: String in _world().player_ids():
+		var p: Dictionary = _combat.player(pid)
+		if p.get("power", "") != "invocacao":
+			continue
+		for i in now.patients.size():
+			var spot := spot_of(now.patients[i])
+			if i not in visited and RacePowers._inside(p, spot):
+				visited.append(i)
+				_combat.events.append({"type": "mend", "pos": spot, "amount": 2.0})
+				_combat.notice(spot, "Consulta %d de %d" % [visited.size(), now.patients.size()])
+
+
+## Meio de uma célula contada a partir do centro da sala.
+func spot_of(cell: Array) -> Vector2:
+	return VillageMap.center_of(_middle() + Vector2i(int(cell[0]), int(cell[1])))
+
+
+## Poderes que os Dois Bolsos mostram neste momento, ou vazio para sortear.
+func offer() -> Array:
+	return beat().get("offer", []) if on() else []
 
 
 ## Bolinhas da mãe que já bateram em alguém.
@@ -188,6 +234,9 @@ func _go(next: int) -> void:
 			_combat.player(pid).merge({"after": "", "after_left": 0.0}, true)
 	if now.has("power"):
 		_power = now.power
+	_improved = now.get("improved", _improved)
+	_combat._powers.upgrades.clear_proofs()
+	visited.clear()
 	if now.has("domain"):
 		_domain = now.domain
 		_combat.domain.bind_player(lead)
@@ -209,6 +258,8 @@ func _lend() -> void:
 			identity["power"] = _power
 			_character()._powers_changed(pid)
 		p.power_rest = 0.0
+		if beat().has("shape") and p.power == _power:
+			p.shape = beat().shape
 		if beat().get("hold", false) and p.power == _power:
 			p.power_left = maxf(p.power_left, RacePowers.time_of(p) * 0.5)
 	if _domain != "" and _combat.domain.owner == "" and _combat.domain.players.has(lead):
@@ -253,6 +304,9 @@ func _bring(now: Dictionary) -> void:
 				spot = _combat._spot_in(room)
 			var e: Dictionary = _combat.arrive(room, type, spot, level)
 			e.cooldown = maxf(e.cooldown, Training.START_GRACE)
+			if now.has("hp"):
+				e.max_hp = int(now.hp)
+				e.hp = e.max_hp
 			i += 1
 
 

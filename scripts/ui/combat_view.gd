@@ -120,6 +120,7 @@ func _draw() -> void:
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 		if p.get("lent", "") != "":
 			EnemyArt.lent(self, _world.actor(pid).position, p.lent, _time)
+	PowerArt.scrap(self, _combat._powers.upgrades.scrap)
 	for t: Dictionary in _combat.specs.turrets:
 		if t.kind == "conjurador":
 			PathArt.spirit(self, t.pos, _time)
@@ -469,6 +470,16 @@ func _show_fact(fact: Dictionary) -> void:
 			_streak(fact.points, 3.0, WeaponArt.palette(fact.skill)[0])
 		"arc":
 			_streak(fact.points, 3.0, WeaponArt.COLORS.get(fact.element, WeaponArt.COLORS[""]))
+		"bolt":
+			var way: Array = []
+			for i in 6:
+				way.append(fact.pos + Vector2(0.0 if i == 0 else randf_range(-7.0, 7.0), -26.0 * i))
+			_streak(way, 5.0, Color("ffd24a"))
+			_streak(way, 2.0, Color.WHITE)
+			_effect(effect_texture("luz"), fact.pos)
+		"tongue":
+			_streak([fact.pos + Vector2(0, 1), fact.to], 5.0, Color("8e1f3a"), Color("e0466a"))
+			_bits(fact.to + Vector2(0, -6), Color("9ad66a"), 4, 10.0)
 		"notice":
 			_text(fact.text, fact.pos + Vector2(0, -16), Color("ffcb54"))
 		"loot":
@@ -653,8 +664,8 @@ func _ring(pos: Vector2, radius: float, color := Color("ffcb54")) -> void:
 
 
 ## Raio de uma habilidade: uma faixa larga com o miolo claro, que some depressa.
-func _streak(points: Array, width: float, color: Color) -> void:
-	for layer: Array in [[width, color], [maxf(1.0, width * 0.4), Color.WHITE]]:
+func _streak(points: Array, width: float, color: Color, core := Color.WHITE) -> void:
+	for layer: Array in [[width, color], [maxf(1.0, width * 0.4), core]]:
 		var line := Line2D.new()
 		line.width = layer[0]
 		line.default_color = layer[1]

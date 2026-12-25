@@ -13,6 +13,7 @@ const TEACHERS := ["mestre_expansoes", "vo_mulesta", "ze_latinha", "damiao"]  # 
 const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
+var _aside: Dictionary = {}  # player_id -> missões de melhoria deixadas para depois, até sair do mapa
 
 
 func _init() -> void:
@@ -196,7 +197,7 @@ func _owns_power(pid: String, power: String) -> bool:
 ## vale para o personagem e para o Personalizável, sem campo novo na ficha.
 func improved(pid: String, power: String) -> bool:
 	var better: Dictionary = DataRegistry.get_def("powers", power).get("upgrade", {})
-	return not better.is_empty() and is_done(pid, better.quest)
+	return DataRegistry.has_def("quests", better.get("quest", "")) and is_done(pid, better.quest)
 
 
 ## Vitória com o poder ativo. Só o host chama, e o treino não conta.
@@ -414,12 +415,12 @@ func _quest_at(pid: String, kind: String) -> String:
 
 ## A luta da missão de quem está falando. Retorna "" ou um código de erro.
 func _open_stage(pid: String, npc_id: String) -> String:
-	for quest in DataRegistry.list_defs("quests"):
-		var step := current_step(pid, quest.id)
-		if quest.giver == npc_id and step.get("kind", "") == "palco":
-			_talks.clear()
-			return ModuleRegistry.get_module("combat").training.stage.open(pid, step.stage)
-	return "no_quest"
+	var quest := _quest_with(pid, npc_id)
+	var step := {} if quest.is_empty() else current_step(pid, quest.id)
+	if step.get("kind", "") != "palco":
+		return "no_quest"
+	_talks.clear()
+	return ModuleRegistry.get_module("combat").training.stage.open(pid, step.stage)
 
 
 ## O palco terminou: anda para cada um do grupo que estava nesta etapa.
@@ -604,6 +605,7 @@ func _add_count(player_id: String, quest_id: String, step: Dictionary) -> void:
 
 
 func _on_region_entered(player_id: String, _region_id: String) -> void:
+	_aside.erase(player_id)
 	_hide_pentagram()
 	_hide_captive()
 	for quest_id in DataRegistry.list_ids("quests"):
@@ -700,13 +702,13 @@ func _quest_node(player_id: String, npc_id: String) -> String:
 
 
 ## A missão que esta pessoa trata agora: a primeira em aberto. Uma missão de melhoria
-## ainda na contagem não segura as outras.
+## ainda na contagem, ou deixada para depois, não segura as outras.
 func _quest_with(player_id: String, npc_id: String) -> Dictionary:
 	var waiting := {}
 	for quest in DataRegistry.list_defs("quests"):
 		if quest.giver != npc_id or not is_open(player_id, quest):
 			continue
-		if current_step(player_id, quest.id).get("kind", "") != "vencer_com_poder":
+		if current_step(player_id, quest.id).get("kind", "") != "vencer_com_poder" and quest.id not in _aside.get(player_id, []):
 			return quest
 		if waiting.is_empty():
 			waiting = quest
@@ -764,6 +766,10 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 			continue
 		var step := current_step(player_id, quest.id)
 		match action:
+			"adiar":
+				if quest.has("improves") and quest.id not in _aside.get_or_add(player_id, []):
+					_aside[player_id].append(quest.id)
+				return ""
 			"aceitar":
 				if not step.is_empty():
 					return "already_started"

@@ -1,0 +1,627 @@
+{
+ "note": "Melhorias do Taroba, do Cachorro Ouvido, da Mariapolus e do Ratão, prontas e fora do jogo até as missões que dão o especial deles entrarem. tools/missoes/ligar_melhorias.py põe tudo em data/.",
+ "after": {
+  "caixa_postal": "hexu",
+  "sapo_respeito": "estouro",
+  "visita_domicilio": "invocacao",
+  "bolso_furado": "mao_leve"
+ },
+ "quests": [
+  {
+   "id": "caixa_postal",
+   "name": "Caixa Postal do Além",
+   "type": "secundaria",
+   "giver": "taroba",
+   "improves": "hexu",
+   "steps": [
+    {
+     "id": "postal_palco",
+     "kind": "palco",
+     "stage": "palco_postal",
+     "text": "Fale com o Taroba e atenda os recados do Hexu."
+    },
+    {
+     "id": "postal_fim",
+     "kind": "falar",
+     "text": "Fale com o Taroba sobre os recados."
+    }
+   ],
+   "rewards": {
+    "coins": 40,
+    "xp": 80,
+    "items": {},
+    "reputation": 2
+   },
+   "memory": "O dia em que o Hexu atendeu oito recados e não gostou de nenhum."
+  },
+  {
+   "id": "sapo_respeito",
+   "name": "O Sapo Pediu Respeito",
+   "type": "secundaria",
+   "giver": "peludinho",
+   "improves": "estouro",
+   "steps": [
+    {
+     "id": "respeito_palco",
+     "kind": "palco",
+     "stage": "palco_respeito",
+     "text": "Fale com o Cachorro Ouvido e lute uma vez com cada bicho."
+    },
+    {
+     "id": "respeito_fim",
+     "kind": "falar",
+     "text": "Fale com o Cachorro Ouvido sobre a votação."
+    }
+   ],
+   "rewards": {
+    "coins": 40,
+    "xp": 80,
+    "items": {},
+    "reputation": 2
+   },
+   "memory": "O dia em que o Sapo pediu respeito, e ganhou."
+  },
+  {
+   "id": "visita_domicilio",
+   "name": "Visita em Domicílio",
+   "type": "secundaria",
+   "giver": "mariapolus",
+   "improves": "invocacao",
+   "steps": [
+    {
+     "id": "visita_palco",
+     "kind": "palco",
+     "stage": "palco_visita",
+     "text": "Fale com a Mariapolus e leve a cura a quem não consegue vir."
+    },
+    {
+     "id": "visita_fim",
+     "kind": "falar",
+     "text": "Fale com a Mariapolus sobre as visitas."
+    }
+   ],
+   "rewards": {
+    "coins": 40,
+    "xp": 80,
+    "items": {},
+    "reputation": 2
+   },
+   "memory": "O dia em que o anjo aprendeu a andar."
+  },
+  {
+   "id": "bolso_furado",
+   "name": "Bolso Furado",
+   "type": "secundaria",
+   "giver": "ratao",
+   "improves": "mao_leve",
+   "steps": [
+    {
+     "id": "bolso_achar",
+     "kind": "apurar",
+     "targets": [
+      "poder_poco",
+      "poder_mercado"
+     ],
+     "text": "Ache os dois poderes que caíram do bolso do Ratão, na vila."
+    },
+    {
+     "id": "bolso_costura",
+     "kind": "palco",
+     "stage": "palco_bolso",
+     "text": "Leve os poderes ao Ratão e teste o bolso costurado."
+    },
+    {
+     "id": "bolso_fim",
+     "kind": "falar",
+     "text": "Fale com o Ratão sobre o bolso."
+    }
+   ],
+   "rewards": {
+    "coins": 40,
+    "xp": 80,
+    "items": {},
+    "reputation": 2
+   },
+   "memory": "O dia em que o Ratão costurou um bolso e ganhou dois."
+  }
+ ],
+ "stages": [
+  {
+   "id": "palco_postal",
+   "name": "Caixa Postal do Além",
+   "text": "Deixe o seu recado após o grito.",
+   "stars": 1,
+   "floors": 1,
+   "art": "ruinas_fumaca",
+   "enemies": [],
+   "subboss": "",
+   "boss": "",
+   "arena": true,
+   "cast": [
+    {
+     "npc": "taroba",
+     "at": [
+      -6,
+      1
+     ],
+     "facing": "right"
+    }
+   ],
+   "props": [],
+   "beats": [
+    {
+     "who": "taroba",
+     "text": "A linha abre quando ele entra. Cada um que cair é um recado ouvido."
+    },
+    {
+     "power": "hexu",
+     "improved": true,
+     "foes": {
+      "slime": 7
+     },
+     "hp": 1,
+     "near": 3,
+     "refill": true,
+     "hint": "Derrube 8 com o mesmo Hexu: {especial}",
+     "until": "prova",
+     "proof": "recados",
+     "amount": 8
+    },
+    {
+     "foes": {
+      "slime": 4
+     },
+     "near": 4,
+     "refill": true,
+     "hint": "O Hexu vai sair do corpo e lutar sozinho. Você fica lento e sem atacar: aguente até ele voltar",
+     "until": "passar"
+    },
+    {
+     "who": "taroba",
+     "text": "Desligou. Pode sentar. O corpo volta a obedecer daqui a pouco."
+    }
+   ]
+  },
+  {
+   "id": "palco_respeito",
+   "name": "O Sapo Pediu Respeito",
+   "text": "Três lutas, e a última é dele.",
+   "stars": 1,
+   "floors": 1,
+   "art": "ruinas_fumaca",
+   "enemies": [],
+   "subboss": "",
+   "boss": "",
+   "arena": true,
+   "cast": [
+    {
+     "npc": "peludinho",
+     "at": [
+      -6,
+      1
+     ],
+     "facing": "right"
+    }
+   ],
+   "props": [],
+   "beats": [
+    {
+     "who": "peludinho",
+     "text": "Primeiro o Lobisomem. Cada um que ele derruba, ele se cura um pouco. É guloso."
+    },
+    {
+     "power": "estouro",
+     "improved": true,
+     "shape": "lobisomem",
+     "foes": {
+      "slime": 2
+     },
+     "near": 4,
+     "hint": "Solte o Estouro: {especial}",
+     "until": "poder"
+    },
+    {
+     "shape": "lobisomem",
+     "hold": true,
+     "foes": {
+      "slime": 3,
+      "lobo": 1
+     },
+     "near": 4,
+     "hint": "Lute de Lobisomem: {atacar}",
+     "until": "vencer"
+    },
+    {
+     "shape": "gorila",
+     "hold": true,
+     "who": "peludinho",
+     "text": "Agora o Gorila. A cada 3 segundos ele bate no chão, e todo mundo sai de perto."
+    },
+    {
+     "shape": "gorila",
+     "hold": true,
+     "foes": {
+      "slime": 3,
+      "tapaldo": 1
+     },
+     "near": 4,
+     "hint": "Lute de Gorila: {atacar}",
+     "until": "vencer"
+    },
+    {
+     "shape": "sapo",
+     "hold": true,
+     "who": "peludinho",
+     "text": "E ele. Ninguém ri. A língua puxa um por vez, a cada 2 segundos."
+    },
+    {
+     "shape": "sapo",
+     "hold": true,
+     "foes": {
+      "slime": 2,
+      "morcego": 2
+     },
+     "near": 5,
+     "hint": "Lute de Sapo, com respeito: {atacar}",
+     "until": "vencer"
+    },
+    {
+     "who": "peludinho",
+     "text": "Se vier um que você não quer, aperte de novo nos primeiros 3 segundos, e ele troca. Uma vez só."
+    }
+   ]
+  },
+  {
+   "id": "palco_visita",
+   "name": "Visita em Domicílio",
+   "text": "Três consultas e nenhuma escada.",
+   "stars": 1,
+   "floors": 1,
+   "art": "ruinas_fumaca",
+   "enemies": [],
+   "subboss": "",
+   "boss": "",
+   "arena": true,
+   "cast": [
+    {
+     "npc": "mariapolus",
+     "at": [
+      -3,
+      1
+     ],
+     "facing": "right"
+    },
+    {
+     "npc": "seu_tonho",
+     "at": [
+      -7,
+      -3
+     ]
+    },
+    {
+     "npc": "lourdes",
+     "at": [
+      7,
+      -3
+     ]
+    },
+    {
+     "npc": "biu_canoeiro",
+     "at": [
+      0,
+      4
+     ]
+    }
+   ],
+   "props": [],
+   "beats": [
+    {
+     "who": "mariapolus",
+     "text": "As runas vão com você agora. Passe perto de cada um, devagar, que cura não corre."
+    },
+    {
+     "power": "invocacao",
+     "improved": true,
+     "foes": {
+      "slime": 3
+     },
+     "near": 4,
+     "refill": true,
+     "hint": "Abra as runas: {especial}",
+     "until": "poder"
+    },
+    {
+     "hold": true,
+     "foes": {
+      "slime": 3,
+      "lobo": 1
+     },
+     "near": 4,
+     "refill": true,
+     "patients": [
+      [
+       -7,
+       -3
+      ],
+      [
+       7,
+       -3
+      ],
+      [
+       0,
+       4
+      ]
+     ],
+     "hint": "Leve as runas até os três feridos. Quem pisar nelas leva raio",
+     "until": "visitas"
+    },
+    {
+     "hold": true,
+     "hint": "Acabe com os que sobraram",
+     "until": "vencer"
+    },
+    {
+     "who": "mariapolus",
+     "text": "Três consultas, e ninguém pagou. Está certo assim."
+    }
+   ]
+  },
+  {
+   "id": "palco_bolso",
+   "name": "Bolso Furado",
+   "text": "Agora são dois.",
+   "stars": 1,
+   "floors": 1,
+   "art": "ruinas_fumaca",
+   "enemies": [],
+   "subboss": "",
+   "boss": "",
+   "arena": true,
+   "cast": [
+    {
+     "npc": "ratao",
+     "at": [
+      -6,
+      1
+     ],
+     "facing": "right"
+    }
+   ],
+   "props": [],
+   "beats": [
+    {
+     "who": "ratao",
+     "text": "Um é a sucata do Mendigo. O outro é a reza da Mariapolus. Escolha com a cabeça, não com a mão."
+    },
+    {
+     "power": "mao_leve",
+     "improved": true,
+     "offer": [
+      "invocacao",
+      "robo_lixo"
+     ],
+     "foes": {
+      "tapaldo": 3
+     },
+     "near": 4,
+     "hint": "São três cascudos. Escolha o poder que bate mais forte: {especial}",
+     "until": "prova",
+     "proof": "copia_robo_lixo",
+     "amount": 1
+    },
+    {
+     "hint": "Boa escolha. Acabe com eles: {atacar}",
+     "until": "vencer"
+    },
+    {
+     "who": "ratao",
+     "text": "O bolso aguentou. O da esquerda está meio quente, mas aguentou."
+    }
+   ]
+  }
+ ],
+ "nodes": {
+  "taroba": {
+   "missao_nova_caixa_postal": {
+    "text": "O Hexu está com a caixa postal cheia. Oito recados. Ele só atende se alguém emprestar o corpo. O meu está de folga.",
+    "options": [
+     {
+      "text": "Eu empresto.",
+      "goto": "missao_postal_palco",
+      "quest": "aceitar"
+     },
+     {
+      "text": "Agora não.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_postal_palco": {
+    "text": "Quando ele sair do corpo, você fica mole. É normal. Não atende ninguém nessa hora.",
+    "options": [
+     {
+      "text": "Pode ligar.",
+      "goto": "",
+      "stage": true
+     },
+     {
+      "text": "Já volto.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_postal_fim": {
+    "text": "Oito recados. Sete eram cobrança e um era engano.",
+    "options": [
+     {
+      "text": "Hexu na Linha.",
+      "goto": "",
+      "quest": "concluir"
+     }
+    ]
+   }
+  },
+  "peludinho": {
+   "missao_nova_sapo_respeito": {
+    "text": "Deu confusão aqui dentro. O Sapo diz que só chamam ele por engano. Quer três lutas, uma para cada um, e a última é dele.",
+    "options": [
+     {
+      "text": "Vamos ouvir o Sapo.",
+      "goto": "missao_respeito_palco",
+      "quest": "aceitar"
+     },
+     {
+      "text": "Agora não.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_respeito_palco": {
+    "text": "O Lobisomem vai primeiro, que ele não sabe esperar.",
+    "options": [
+     {
+      "text": "Pode soltar.",
+      "goto": "",
+      "stage": true
+     },
+     {
+      "text": "Já volto.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_respeito_fim": {
+    "text": "Fizemos votação. Deu empate. O Sapo votou duas vezes.",
+    "options": [
+     {
+      "text": "Segunda Chance.",
+      "goto": "",
+      "quest": "concluir"
+     }
+    ]
+   }
+  },
+  "mariapolus": {
+   "missao_nova_visita_domicilio": {
+    "text": "Tem três moradores machucados que não chegam até aqui. O anjo só atende parado. Vamos ver se ele aceita andar.",
+    "options": [
+     {
+      "text": "Vamos buscar.",
+      "goto": "missao_visita_palco",
+      "quest": "aceitar"
+     },
+     {
+      "text": "Agora não.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_visita_palco": {
+    "text": "Eles estão espalhados, e tem bicho no caminho. Quem pisar na runa sem ser chamado leva raio.",
+    "options": [
+     {
+      "text": "Vamos.",
+      "goto": "",
+      "stage": true
+     },
+     {
+      "text": "Já volto.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_visita_fim": {
+    "text": "O anjo agora atende em casa. Só não sobe escada.",
+    "options": [
+     {
+      "text": "Procissão.",
+      "goto": "",
+      "quest": "concluir"
+     }
+    ]
+   }
+  },
+  "ratao": {
+   "missao_nova_bolso_furado": {
+    "text": "Meu bolso furou. Caíram dois poderes por aí, e nenhum era meu. Ache os dois, que eu costuro. Sem perguntar de onde vieram.",
+    "options": [
+     {
+      "text": "Eu acho.",
+      "goto": "missao_bolso_achar",
+      "quest": "aceitar"
+     },
+     {
+      "text": "Agora não.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_bolso_costura": {
+    "text": "Costurei. Ficaram dois bolsos no lugar de um. Vamos ver se aguenta.",
+    "options": [
+     {
+      "text": "Vamos testar.",
+      "goto": "",
+      "stage": true
+     },
+     {
+      "text": "Já volto.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   },
+   "missao_bolso_fim": {
+    "text": "Com um bolso eu pego. Com dois, eu escolho.",
+    "options": [
+     {
+      "text": "Dois Bolsos.",
+      "goto": "",
+      "quest": "concluir"
+     }
+    ]
+   },
+   "missao_bolso_achar": {
+    "text": "Um caiu perto do poço. O outro, perto do mercado. Poder caído brilha, não tem erro.",
+    "options": [
+     {
+      "text": "Vou procurar.",
+      "goto": "",
+      "quest": "adiar"
+     }
+    ]
+   }
+  }
+ },
+ "spots": [
+  {
+   "id": "poder_poco",
+   "kind": "pista",
+   "label": "Pegar o brilho",
+   "region": "",
+   "base": [
+    424,
+    266
+   ],
+   "text": "Uma faísca dourada entre as pedras do poço. Treme como quem quer ir embora."
+  },
+  {
+   "id": "poder_mercado",
+   "kind": "pista",
+   "label": "Pegar o brilho",
+   "region": "",
+   "base": [
+    232,
+    376
+   ],
+   "text": "Atrás de um caixote, um brilho roxo com cheiro de bolso de rato."
+  }
+ ]
+}

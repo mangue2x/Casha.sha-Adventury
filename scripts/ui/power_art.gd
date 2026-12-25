@@ -5,6 +5,8 @@ extends RefCounted
 const RUNES := preload("res://assets/effects/runas.png")
 const ANGEL := preload("res://assets/effects/anjo.png")
 const HAND := preload("res://assets/effects/mao_leve.png")
+const SCRAP := preload("res://assets/effects/sucata.png")
+const PIECES := 5
 const PASSIVES := preload("res://assets/ui/passivas.png")
 const RUNE_STEP := 0.14
 const HAND_TIME := 0.9
@@ -40,6 +42,10 @@ static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally 
 	match p.power:
 		"invocacao":
 			_angel(on, p, time)
+		"robo_lixo":
+			for i in int(p.get("scraps", 0)):
+				var turn := TAU * i / PIECES + time * 2.6
+				_piece(on, i, pos + Vector2(cos(turn) * 27.0, -14.0 + sin(turn) * 11.0))
 	if p.copied:
 		_hand(on, p, pos, ally if ally.is_finite() else pos + Vector2(30, 0))
 		for i in 3:
@@ -48,6 +54,25 @@ static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally 
 			var color := Color(GOLD, 1.0 - t)
 			on.draw_rect(Rect2(note, Vector2(3, 2)), color)
 			on.draw_rect(Rect2(note + Vector2(2, -5), Vector2(1, 6)), color)
+
+
+static func _piece(on: CanvasItem, index: int, at: Vector2) -> void:
+	on.draw_texture_rect_region(SCRAP, Rect2((at - Vector2(5, 5)).round(), Vector2(10, 10)), Rect2(10 * (index % PIECES), 0, 10, 10))
+
+
+## Peças do Ferro-Velho a caminho de alguém, com um rastro curto.
+static func scrap(on: CanvasItem, flying: Array) -> void:
+	for i in flying.size():
+		var s: Dictionary = flying[i]
+		if float(s.get("wait", 0.0)) > 0.0:
+			continue
+		var part := clampf(1.0 - float(s.left) / PowerUpgrades.SCRAP_S, 0.0, 1.0)
+		for back in 3:
+			var at: Vector2 = s.from.lerp(s.aim, maxf(0.0, part - back * 0.09)) + Vector2(0, -8.0 - 16.0 * sin(part * PI))
+			if back == 0:
+				_piece(on, i, at)
+			else:
+				on.draw_circle(at, 3.0 - back, Color("ffcb54", 0.6 - back * 0.2))
 
 
 ## A mão sai do Ratão, fecha na faísca do aliado e volta com ela.

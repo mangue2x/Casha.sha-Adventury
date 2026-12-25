@@ -278,7 +278,7 @@ func add_actor(player_id: String) -> void:
 	var stats: Dictionary = _character().stats(player_id)
 	_actors[player_id] = {
 		"position": pos, "dir": Vector2.ZERO, "run": false, "facing": "down",
-		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0,
+		"dodge_dir": Vector2.ZERO, "dodge_left": 0.0, "dodge_cooldown": 0.0, "stiff": false,
 		"frozen": false, "crawl": 0.0, "carried": false, "boost": 1.0, "body": BODY,
 		"speed_factor": stats.speed, "dodge_wait": stats.dodge_wait,
 	}
@@ -621,6 +621,8 @@ func _on_dodge(intent: Dictionary) -> Dictionary:
 	var a: Dictionary = _actors[intent.player_id]
 	if a.frozen:
 		return Intent.fail("down")
+	if a.stiff:
+		return Intent.fail("helpless")  # o Hexu saiu do corpo
 	if a.dodge_cooldown > 0.0:
 		return Intent.fail("cooldown")
 	var ahead: Vector2 = {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}[a.facing]

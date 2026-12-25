@@ -72,8 +72,8 @@ static func option(lineage: String, of_slot: String) -> Dictionary:
 static func upgrade_text(pid: String, lineage: String) -> String:
 	var power: String = DataRegistry.get_def("lineages", lineage).power
 	var better: Dictionary = DataRegistry.get_def("powers", power).get("upgrade", {})
-	if better.is_empty():
-		return ""
+	if not DataRegistry.has_def("quests", better.get("quest", "")):
+		return ""  # a missão que dá a melhoria ainda não entrou
 	if ModuleRegistry.get_module("quests").improved(pid, power):
 		return "\nMelhoria: %s. %s" % [better.name, better.text]
 	return "\nMelhoria: missão %s." % DataRegistry.get_def("quests", better.quest).name

@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.288.0 — Melhorias dos especiais
+
+- Depois de ganhar o especial, uma missão nova e opcional melhora ele. Já dá para fazer a do Mendigo, Revisão dos 10 Mil, e a da Criança, Choro Profissional.
+- Ferro-Velho (Mendigo): cada inimigo derrubado vira peça em volta do robô, com mais 10% de dano, até 5, e no fim as peças voam.
+- Birra (Criança): se o crítico derruba, ela chora de novo, até três vezes, e a onda do choro quebra os tiros dos inimigos.
+- As melhorias do Taroba, do Cachorro Ouvido, da Mariapolus e do Ratão estão prontas e testadas, e entram com as missões que dão o especial de cada um.
+- O Hexu passa de 10 para 5 s. A Mão Leve agora sorteia o poder e, se um aliado ativar o dele até 1 s antes ou depois, repete o do aliado.
+- Lobisomem, Gorila e Sapo ganharam desenhos novos, mais grotescos.
+- "Agora não" numa missão de melhoria deixa passar as outras missões da mesma pessoa.
+- O estado do jogador na rede leva a melhoria, as peças, a sombra do Hexu e a escolha do Ratão: `PROTOCOL_VERSION` 127. O formato do save não muda.
+- Testes: `test_melhorias.gd`, `test_powers.gd` e `test_missoes.gd`. Fotos: `tests/captura_melhorias.tscn`. Regras em `docs/design/HABILIDADES.md` §4.1.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.287.0 — O turno do CLT
 
 - Salário Mínimo, Esforço Máximo ganhou o cenário Call Center 17h59: carpete azul, corredor laranja, pôr do sol nas janelas e um placar grande que vira 18:00 no fim.

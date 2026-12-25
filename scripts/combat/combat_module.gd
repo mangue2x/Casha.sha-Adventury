@@ -116,15 +116,17 @@ func setup() -> void:
 		var used := _busy_hands(intent, _powers.use)
 		if (used.ok or used.get("error", "") in ["active", "cooldown"]) and domain.office.call_intern(intent.player_id) and not used.ok:
 			return Intent.ok({"player_id": intent.player_id})
-		if used.ok and not training.on():
+		if used.ok and used.changes.has("power") and not training.on():
 			ModuleRegistry.get_module("quests").power_used(intent.player_id)
 		return used)
+	GameSession.register_handler("combat.pick_power", func(intent: Dictionary) -> Dictionary:
+		return _powers.upgrades.choose(intent.player_id, intent.payload.get("option")))
 	GameSession.register_handler("combat.technique", func(intent: Dictionary) -> Dictionary:
-		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _busy_hands(intent, specs.use))
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _busy_hands(intent, specs.use, true))
 	GameSession.register_handler("combat.attack", _on_attack_input)
 	GameSession.register_handler("combat.charge", moves.on_charge)
 	GameSession.register_handler("combat.weapon_skill", func(intent: Dictionary) -> Dictionary:
-		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _busy_hands(intent, skills.use))
+		return Intent.fail("fatigue") if domain.locked(intent.player_id) else _busy_hands(intent, skills.use, true))
 	GameSession.register_handler("combat.learn_spec", func(intent: Dictionary) -> Dictionary:
 		return specs.learn(intent.player_id, str(intent.payload.get("id", ""))))
 	GameSession.register_handler("combat.equip_spec", func(intent: Dictionary) -> Dictionary:
@@ -225,8 +227,10 @@ func tick(delta: float) -> void:
 		if domain.frozen():
 			return
 		missiles.tick(dt)
+	_powers.advance(dt)
 	for pid: String in world.player_ids():
 		_tick_player(pid, dt)
+	_powers.upgrades.tick(dt)
 	for impact: Dictionary in _impacts:
 		_resolve_impact(impact)
 	_impacts.clear()
@@ -274,6 +278,7 @@ func _enter_map(map: VillageMap) -> void:
 	tricks.reset()
 	guardian.reset()
 	missiles.reset()
+	_powers.upgrades.reset()
 	if onward:
 		domain.stop()
 		_keep_players()
@@ -653,7 +658,7 @@ func damage_mult(pid: String, magic: bool) -> float:
 	var lost := 1.0 - clampf(p.hp / p.max_hp, 0.0, 1.0)
 	var out: float = 1.0 + (_character().trait_of(pid, "damage_pct") + _character().trait_of(pid, "fury_pct") * perks.fury_mult(pid) * lost) / 100.0
 	out *= 1.0 + (perks.damage_pct(pid) + domain.bonus(pid)) / 100.0
-	out *= (1.0 + _powers.mod(p, "damage_pct") / 100.0) * (1.0 + skills.ally_pct(pid) / 100.0)
+	out *= (1.0 + _powers.mod(p, "damage_pct") / 100.0) * _powers.upgrades.damage_mult(p) * (1.0 + skills.ally_pct(pid) / 100.0)
 	if magic:
 		out *= 1.0 + _character().trait_of(pid, "magic_pct") / 100.0
 	return out
@@ -809,6 +814,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	if p.instinct_left <= 0.0:
 		p.instinct = 0
 	perks.tick_player(pid, p, dt)
+	_world().actor(pid).stiff = _powers.upgrades.helpless(pid)
 	_powers.tick(pid, dt)
 	var form := RacePowers.form(p)
 	_world().set_body(pid, Vector2.ZERO if form.is_empty() else Vector2(form.body[0], form.body[1]))
@@ -828,7 +834,7 @@ func _tick_player(pid: String, dt: float) -> void:
 		p.shield = minf(p.max_shield, p.shield + 2.0 * float(_rules().shield_per_s) * dt * perks.regen_mult(pid) \
 			* (1.0 + _character().trait_of(pid, "shield_speed_pct") / 100.0))
 	_tick_aim(pid, p)
-	if p.cooldown > 0.0 or p.charge >= 0.0 or _world().is_dodging(pid):
+	if p.cooldown > 0.0 or p.charge >= 0.0 or _world().is_dodging(pid) or _powers.upgrades.helpless(pid):
 		return
 	if not p.attacking and p.tap_left <= 0.0:
 		return  # só ataca quando o jogador aperta
@@ -1184,6 +1190,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	profiles.fell(e)
 	if e.fades > 0.0:
 		return  # cópias não valem prêmio
+	_powers.upgrades.fell(pid, e)
 	quirks.fell(e)
 	heralds.fell(e)
 	if _map is DungeonMap and difficulty().id != "":
@@ -1379,7 +1386,9 @@ func touches(pid: String, point: Vector2, reach: float) -> bool:
 ## Quem a criatura persegue: o mais próximo ou, para chefes e elites, quem for
 ## "Procurado" e estiver à vista.
 func _foe_of(e: Dictionary) -> Dictionary:
-	var decoy := perks.decoy_for(e)
+	var decoy := _powers.upgrades.decoy_for(e)
+	if decoy.is_empty():
+		decoy = perks.decoy_for(e)
 	if not decoy.is_empty():
 		return decoy
 	var best := director.target(e) if director.active() else _nearest_player(e.pos)
@@ -1897,7 +1906,10 @@ func _on_attack_input(intent: Dictionary) -> Dictionary:
 
 
 ## Poder, técnica e habilidade de arma interrompem a reanimação de quem as usa.
-func _busy_hands(intent: Dictionary, action: Callable) -> Dictionary:
+## `strikes`: é golpe, e quem está sem o Hexu não consegue.
+func _busy_hands(intent: Dictionary, action: Callable, strikes := false) -> Dictionary:
+	if strikes and _powers.upgrades.helpless(intent.player_id):
+		return Intent.fail("helpless")
 	var before := events.size()
 	var result: Dictionary = action.call(intent.player_id)
 	moves.keep(before)
@@ -1987,7 +1999,7 @@ func net_state() -> Dictionary:
 	var out := {"players": {}, "enemies": [], "shots": [], "offer": blessings.offer, "picks": blessings.picks,
 		"turrets": specs.turrets.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left]),
 		"zones": skills.zones.map(func(z: Dictionary) -> Array: return [z.skill, z.owner, z.pos, z.left]),
-		"domain": domain.snapshot(), "missiles": missiles.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(), "training": training.net_state(),
+		"domain": domain.snapshot(), "missiles": missiles.snapshot(), "scrap": _powers.upgrades.snapshot(), "guardian": guardian.snapshot(), "goal": goals.snapshot(), "wave": waves.snapshot(), "allies": tricks.net_state(), "training": training.net_state(),
 		"things": perks.things.map(func(t: Dictionary) -> Array: return [t.kind, t.pos, t.left, t.owner])}
 	for pid: String in _players:
 		var p: Dictionary = _players[pid]
@@ -1995,7 +2007,8 @@ func net_state() -> Dictionary:
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px,
-			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim, p.lent]
+			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim, p.lent,
+			p.better, p.scraps, p.echo, p.echo_dir, p.echo_rest, p.pick, p.pick_left]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
@@ -2034,7 +2047,8 @@ func net_apply(data: Dictionary) -> void:
 			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
-			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33], "lent": p[34]}
+			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33], "lent": p[34],
+			"better": p[35], "scraps": p[36], "echo": p[37], "echo_dir": p[38], "echo_rest": p[39], "pick": p[40], "pick_left": p[41]}
 		DownedSystem.net_apply(_players[pid], p[31])
 	training.net_apply(data.training)
 	blessings.offer = data.offer
@@ -2055,6 +2069,8 @@ func net_apply_loose(data: Dictionary) -> void:
 		tricks.net_apply(data.allies)
 	if data.has("missiles"):
 		missiles.apply(data.missiles)
+	if data.has("scrap"):
+		_powers.upgrades.apply(data.scrap)
 	if data.has("turrets"):
 		specs.turrets = data.turrets.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2]})
 	if data.has("things"):
@@ -2089,10 +2105,13 @@ func _shot_weapon(owner: String, def_id: String) -> Dictionary:
 
 ## Entre dois estados do host, só continua os movimentos já conhecidos.
 func net_advance(delta: float) -> void:
-	for p: Dictionary in _players.values():
+	for pid: String in _players:
+		var p: Dictionary = _players[pid]
+		if p.power == "invocacao" and p.better:
+			p.zone = _world().actor(pid).get("position", p.zone)  # Procissão
 		p.attack_left = maxf(0.0, p.attack_left - delta)
 		p.since_attack += delta
-		for key: String in ["power_left", "power_rest", "after_left", "tech_rest", "mist_left", "skill_rest", "focus_left"]:
+		for key: String in ["power_left", "power_rest", "after_left", "tech_rest", "mist_left", "skill_rest", "focus_left", "pick_left"]:
 			p[key] = maxf(0.0, p[key] - delta)
 		if p.charge >= 0.0:
 			p.charge += delta

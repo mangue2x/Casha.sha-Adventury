@@ -138,7 +138,7 @@ func on_charge(intent: Dictionary) -> Dictionary:
 	if p.is_empty():
 		return Intent.fail("not_in_world")
 	if intent.payload.get("hold") == true:
-		if p.down or _combat.domain.locked(pid):
+		if p.down or _combat.domain.locked(pid) or _combat._powers.upgrades.helpless(pid):
 			return Intent.fail("down")
 		if _world().map.area == "vila" and (not in_lesson(pid) or dummy_near(_world().map, _pos(pid)) == Vector2.INF):
 			return Intent.fail("not_here")

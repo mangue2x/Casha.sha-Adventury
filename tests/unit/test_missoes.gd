@@ -72,6 +72,25 @@ func _beside(pos: Vector2) -> Vector2:
 	return pos
 
 
+## O que cada prova das missões de melhoria pede.
+func _prove(pid: String, proof: String) -> void:
+	var p: Dictionary = _combat.player(pid)
+	var pos: Vector2 = _world.actor(pid).position
+	if not p.pick.is_empty():
+		_send(pid, "combat.pick_power", {"option": p.pick.find(proof.trim_prefix("copia_"))})
+	elif proof == "tiros":
+		if _combat.shots.any(func(s: Dictionary) -> bool: return s.owner == "" and s.pos.distance_to(pos) < 40.0):
+			_send(pid, "combat.power")
+	else:
+		if p.power == "":
+			_send(pid, "combat.power")
+		for e: Dictionary in _combat.enemies.values():
+			if e.hp > 0:
+				_world.actor(pid).position = _beside(e.pos)
+				break
+		_send(pid, "combat.attack", {"hold": true})
+
+
 ## Corre o palco até o fim, fazendo o que cada momento pede.
 func _play(pid: String, seconds := 90.0) -> void:
 	var stage: StoryStage = _combat.training.stage
@@ -83,6 +102,13 @@ func _play(pid: String, seconds := 90.0) -> void:
 		var now := stage.beat()
 		var actor: Dictionary = _world.actor(pid)
 		match now.get("until", "fala"):
+			"prova":
+				_prove(pid, now.proof)
+			"visitas":
+				for n in now.patients.size():
+					if n not in stage.visited:
+						actor.position = stage.spot_of(now.patients[n])
+						break
 			"poder":
 				_send(pid, "combat.power")
 			"dominio":
@@ -148,6 +174,12 @@ func test_mendigo_from_first_talk_to_playable() -> void:
 	check_eq(_step(pid, "so_estacionar"), "robo_vaga")
 	_talk(pid, "mendigo")
 	check_eq(_character.sheet(pid).identity.power, "robo_lixo")
+	check(not _quests.improved(pid, "robo_lixo"), "melhorou sem a missão")
+	_refuse(pid, "mendigo", "minha_marmita")
+	_talk(pid, "mendigo")
+	_play(pid)
+	_talk(pid, "mendigo")
+	check(_quests.improved(pid, "robo_lixo"), "a Revisão dá o Ferro-Velho")
 
 	_talk(pid, "mendigo")
 	_play(pid)
@@ -198,6 +230,10 @@ func test_crianca_from_first_talk_to_playable() -> void:
 	_talk(pid, "crianca")
 	check_eq(_character.sheet(pid).identity.power, "choro")
 	_talk(pid, "crianca")
+	_play(pid)
+	_talk(pid, "crianca")
+	check(_quests.improved(pid, "choro"), "o treino dá a Birra")
+	_talk(pid, "crianca")
 	_play(pid, 150.0)
 	_talk(pid, "crianca")
 	check_eq(_quests.domain_of(pid), "crianca")
@@ -225,6 +261,46 @@ func test_clt_from_first_talk_to_playable() -> void:
 	check_eq(_quests.domain_of(pid), "clt")
 	_talk(pid, "clt")
 	check("clt" in Roster.list(), "não entrou na seleção")
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
+
+
+## "Agora não" na missão de melhoria deixa passar a seguinte, até sair do mapa.
+func _refuse(pid: String, npc: String, next: String) -> void:
+	_goto(pid, npc)
+	_send(pid, "quests.talk", {"npc": npc})
+	var better: Dictionary = _quests._quest_with(pid, npc)
+	check(better.has("improves"), "a melhoria vem primeiro")
+	check(_send(pid, "quests.choose", {"option": 1}).ok, "agora não")
+	check_eq(_quests._quest_with(pid, npc).get("id"), next, "a melhoria não segura as outras")
+	_world.travel_to("arredores")
+	_world.travel_to("vila")
+	_combat.tick(0.0)
+	check_eq(_quests._quest_with(pid, npc).get("id"), better.id, "volta a ser oferecida")
+
+
+## As quatro melhorias que esperam a missão do especial já se jogam até o fim.
+func test_waiting_upgrades_can_be_played() -> void:
+	Roster.pretend([])
+	var wait: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/missoes/melhorias_espera.json"))
+	for i in wait.stages.size():
+		var stage: Dictionary = wait.stages[i]
+		var quest: Dictionary = wait.quests[i]
+		if DataRegistry.has_def("quests", quest.id):
+			continue  # tools/missoes/ligar_melhorias.py já pôs em data/
+		check_eq(DataRegistry.get_def("powers", quest.improves).upgrade.quest, quest.id, "o poder aponta para a missão")
+		for beat: Dictionary in stage.beats:
+			for type: String in beat.get("foes", {}):
+				check(DataRegistry.has_def("enemies", type), type)
+		var nodes: Dictionary = wait.nodes[quest.giver]
+		check(nodes.has("missao_nova_" + quest.id), quest.id)
+		for step: Dictionary in quest.steps:
+			check(nodes.has("missao_" + step.id), step.id)
+		DataRegistry._defs["stages"][stage.id] = stage
+		var pid := _village()
+		check_eq(_combat.training.stage.open(pid, stage.id), "")
+		_play(pid, 120.0)
+		_world.leave()
+		DataRegistry._defs["stages"].erase(stage.id)
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 
 

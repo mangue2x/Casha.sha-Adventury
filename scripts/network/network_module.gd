@@ -30,7 +30,7 @@ const SAFE_PACKET := 1300   # bytes que cabem num pacote só do Wi-Fi, com folga
 ## Partes do estado que podem seguir à parte quando a luta está cheia demais.
 const LOOSE: Array[String] = ["patrons", "bora", "fishing", "scenery", "pets", "companions", "alchemy"]
 ## Partes do combate que também podem, se ainda não couber.
-const LOOSE_COMBAT: Array[String] = ["missiles", "hazards", "shots", "things", "zones", "turrets", "allies"]
+const LOOSE_COMBAT: Array[String] = ["missiles", "scrap", "hazards", "shots", "things", "zones", "turrets", "allies"]
 const SILENCE := 1.5        # segundos sem notícia do anfitrião para avisar
 const HERD := 12            # criaturas por pacote "herd"
 const MAX_STATE := 262144   # maior estado que o cliente aceita descomprimir

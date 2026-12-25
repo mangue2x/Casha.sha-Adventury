@@ -20,7 +20,7 @@ grupo de até 5 no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.287.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.288.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -104,10 +104,10 @@ fraqueza e um Poder de Raça.
 | Criança | Choro | Empurra quem estiver perto; por 5 s, corre e bate mais rápido, e o primeiro acerto é crítico. |
 | Mendigo | Robô de Lixo | Vira robô por 7 s, com mais vida e o dobro do dano, mas anda e bate mais devagar. |
 | CLT | Hora Extra | Atende a chefia e ataca em dobro por 5 s. Depois, cansa. |
-| Taroba | Hexu | 10 s sem levar dano e com 150% mais dano. Depois, ressaca. |
+| Taroba | Hexu | 5 s sem levar dano e com 150% mais dano. Depois, ressaca. |
 | Cachorro Ouvido | Estouro da Horda | Por 10 s, corre mais, empurra todos e vira Lobisomem, Gorila ou Sapo. |
 | Mariapolus | Invocação | Runas curam por 10 s e levantam aliados. |
-| Ratão | Mão Leve | Copia o último poder de um aliado, com 70% da força. |
+| Ratão | Mão Leve | Sorteia o poder de outro personagem, com 70% da força. Se um aliado ativar o dele ao mesmo tempo, repete o do aliado. |
 
 A oitava opção é o **Personalizável**: você monta a aparência e começa só
 com o combate básico. A passiva, o especial e a Expansão de Domínio vêm das missões dos outros
@@ -211,7 +211,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.287.0 são 1126 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.288.0 são 1134 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

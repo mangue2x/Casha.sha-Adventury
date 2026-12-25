@@ -41,6 +41,21 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 
 **Melhoria de habilidade: Horas no Banco.** Abre para quem já liberou a Hora Extra (emprestada não conta). Vença 10 inimigos com a Hora Extra ativa e volte ao CLT. Libera o Banco de Horas: cada inimigo vencido rende mais 1 s de Hora Extra, até 10 s no total. A contagem não segura as outras missões do CLT.
 
+## Melhorias dos outros especiais
+
+Cada uma abre logo depois da missão que dá o especial, é opcional e não conta para o domínio nem para jogar com o personagem. "Agora não" deixa passar a missão seguinte, e a melhoria volta a ser oferecida quando a pessoa sai do mapa e volta. O que cada melhoria faz está em HABILIDADES.md §4.1.
+
+| Quem dá | Missão | Prova | Libera | No jogo |
+|---|---|---|---|---|
+| Mendigo | Revisão dos 10 Mil | juntar 5 peças numa transformação só | Ferro-Velho | sim |
+| Criança | Choro Profissional | derrubar 3 no crítico no mesmo choro e quebrar 5 tiros | Birra | sim |
+| Taroba | Caixa Postal do Além | derrubar 8 num Hexu só e aguentar a ressaca | Hexu na Linha | espera |
+| Cachorro Ouvido | O Sapo Pediu Respeito | uma luta com cada bicho, o Sapo por último | Segunda Chance | espera |
+| Mariapolus | Visita em Domicílio | levar as runas a três feridos | Procissão | espera |
+| Ratão | Bolso Furado | achar dois poderes caídos e vencer com a cópia certa | Dois Bolsos | espera |
+
+As que esperam estão prontas em `tools/missoes/melhorias_espera.json`, com missão, palco e conversas, e `test_missoes.gd` joga os quatro palcos. Quando as missões que dão o especial desses quatro entrarem, `python tools/missoes/ligar_melhorias.py` põe tudo em `data/`, logo depois da missão do especial de cada um. Aí é só trocar "espera" por "sim" na tabela.
+
 Para dar uma melhoria a outro poder: `upgrade` no poder em `data/powers.json`, `improves` na missão em `data/quests.json` e a etapa `vencer_com_poder`. O efeito fica em `felled()`, em `race_powers.gd`.
 
 - `who` num nó de conversa (`data/npcs.json`) troca quem aparece falando, sem trocar com quem se conversa.

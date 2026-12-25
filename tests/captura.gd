@@ -168,7 +168,7 @@ func _ready() -> void:
 	combat.player(pid).power_left = 9.6
 	await _shot("mao_leve")
 	combat.player(pid).power = "hexu"
-	combat.player(pid).power_left = 5.0
+	combat.player(pid).power_left = 2.5
 	await _shot("hexu_copiado")
 	combat.player(pid).copied = false
 	combat.player(pid).power = "estouro"
@@ -180,9 +180,9 @@ func _ready() -> void:
 	await _shot("estouro")
 	combat.player(pid).shape = ""
 	combat.player(pid).power = "hexu"
-	combat.player(pid).power_left = 9.6
+	combat.player(pid).power_left = 4.6
 	await _shot("hexu_montagem")
-	combat.player(pid).power_left = 5.0
+	combat.player(pid).power_left = 2.5
 	await _shot("hexu")
 	combat.player(pid).power = ""
 	combat.player(pid).after = "hexu"

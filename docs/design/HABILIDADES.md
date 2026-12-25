@@ -103,10 +103,26 @@ Regras gerais:
 | Criança | **Choro** | 5 s | afasta inimigos ao ativar; +20% de movimento, +15% de velocidade de ataque e o próximo ataque que acertar é crítico garantido. Errar não gasta (24/12) | — | 30 s |
 | Mendigo | **Robô de Lixo** | 7 s | vira robô com +75% de vida, +100% de dano, −20% de movimento e −25% de velocidade de ataque (24/12) | volta com a vida de antes; se o robô zerar a vida, volta com 1 coração | 30 s |
 | CLT | **Hora Extra** | 5 s | recebe uma ligação, pega fogo e duplica visualmente o equipamento e os disparos | fadiga: −20% de movimento e −15% de dano até a recarga acabar | 30 s |
-| Taroba | **Hexu** | 10 s | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
+| Taroba | **Hexu** | 5 s (10 s com a melhoria; 25/12) | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
 | Cachorro Ouvido | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
 | Mariapolus | **Invocação** | 10 s | anjo acima do personagem; runas no chão com animação de vinho escorrendo; área de 5 quadrados de ponta a ponta (≈80 px com tile de 16 px), desenho rúnico não circular; cura 1 coração a cada 2 s e revive aliados caídos na área; no solo, autorressurreição 1x por expedição | — | 60 s |
-| Ratão | **Mão Leve** | a do poder copiado | copia o último poder usado por um aliado; no solo, ou se nenhum aliado usou poder, sorteia um; mantém a duração original com 70% da potência; brega funk toca para o grupo durante a habilidade. Sorteio sempre entre os **6 poderes dos outros personagens** (nunca o próprio). Visual: reaproveita as folhas/efeitos do poder copiado (Robô, Hexu, formas do Cachorro Ouvido, anjo e runas etc.) com um tom dourado para mostrar que é cópia. | ❓ (C4) | 30 s |
+| Ratão | **Mão Leve** | a do poder copiado | sorteia um dos **6 poderes dos outros personagens**, com 70% da potência (25/12: antes copiava o último do aliado); se um aliado ativar o dele com até 1 s de diferença, repete o do aliado; mantém a duração do poder; brega funk toca para o grupo durante a habilidade. Visual: reaproveita as folhas e os efeitos do poder copiado, com um tom dourado para mostrar que é cópia | ❓ (C4) | 30 s |
+
+### 4.1 Melhorias dos especiais (decisão de 25/12, 11:25)
+
+Depois da missão que dá o especial, uma missão nova e opcional melhora ele para sempre. Vale para o personagem e para o Personalizável que usa o poder. O Ratão copia sem a melhoria do dono. Regras em `scripts/combat/power_upgrades.gd`, números em `upgrade`, em `data/powers.json`; todos são provisórios.
+
+| Personagem | Melhoria | O que muda |
+|---|---|---|
+| CLT | **Banco de Horas** | cada inimigo vencido na Hora Extra rende mais 1 s, até 10 s |
+| Mendigo | **Ferro-Velho** | quem cai vira peça em volta do robô: +10% de dano cada, até 5; no fim, elas voam nos inimigos e cada uma dá um golpe da arma |
+| Criança | **Birra** | se o crítico garantido derruba, ela chora de novo, até 3 vezes nos mesmos 5 s; a onda quebra os tiros dos inimigos |
+| Taroba | **Hexu na Linha** | o Hexu volta a durar 10 s; na ressaca ele sai do corpo como sombra e luta com metade da força. Os inimigos vão nele, menos os chefes. O Taroba fica 70% mais lento, sem atacar nem esquivar |
+| Cachorro Ouvido | **Segunda Chance** e um golpe de cada bicho | nos primeiros 3 s, o botão troca de bicho uma vez, nunca pelo mesmo; o Lobisomem cura meio coração por queda, o Gorila bate no chão a cada 3 s e o Sapo puxa um inimigo com a língua a cada 2 s |
+| Mariapolus | **Procissão** | as runas andam com ela; quem pisa leva um raio, de novo a cada 2 s: 4% da vida de um comum, 2% de elite e subchefe, 1% de chefe |
+| Ratão | **Dois Bolsos** | copia com a força inteira e escolhe entre dois poderes, no toque ou nas teclas 1 e 2. Sozinho o jogo para; em grupo não, e depois de 3 s vai o primeiro |
+
+A evolução que encurta a ressaca do Hexu encurta também o tempo dele fora do corpo.
 
 ---
 
@@ -190,7 +206,7 @@ Regras gerais:
 |---|---|---|
 | C1 | Briefing: ritual sorteia raça, família, classe etc. Design aprovado: 7 personagens fixos + Personalizável que sorteia só a linhagem. | Famílias, classe de origem e região viram sorteio extra do Ritual para todos (sabor e bônus pequenos), e "linhagem" = um dos 7 personagens. Ou cortar famílias/classes. |
 | C2 | Regra do projeto e briefing: elixires "mágicos, fictícios e não alcoólicos". Design aprovado usa o recurso **Alcoolismo** e vinho na Invocação. | Decisão do Julio. Referência frequente a álcool sobe a classificação na App Store para 17+/18+. Alternativa: manter a piada com outro nome. |
-| C3 | Hexu: 10 s invulnerável com recarga de 30 s = invulnerável 25% do tempo. Robô de Lixo também é muito forte com 30 s. | Testar; se quebrar, subir a recarga para 60–90 s. |
+| C3 | Hexu: 5 s invulnerável com recarga de 30 s = invulnerável 14% do tempo (25% depois da melhoria, com 10 s). Robô de Lixo também é muito forte com 30 s. | Testar; se quebrar, subir a recarga para 60–90 s. |
 | C4 | Mão Leve copiando Invocação (recarga 60 s) ou Hexu: qual recarga e qual efeito "depois" valem? | Usar sempre a recarga do Ratão (30 s) e aplicar também o "depois" do poder copiado. |
 | C5 | Autorressurreição da Mariapolus no solo: como usar o poder estando morto? | Se morrer dentro da área ativa, revive; ou a revive fica "armada" por alguns segundos após o uso. |
 | C6 | CLT "baixa estamina", mas não há recurso de estamina. | Trocar por algo nos recursos existentes (ex.: escudo recarrega mais devagar). |

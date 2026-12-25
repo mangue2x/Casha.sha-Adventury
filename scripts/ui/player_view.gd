@@ -7,6 +7,7 @@ const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const HEXU_INFERNO := "hexu_inferno"  # a forma do Hexu dentro do Inferno Baiano
 const HEXU_UNARMED := "hexu_inferno_sem_espada"
+const ECHO := {"sheet": "res://assets/characters/formas/hexu_sombra.png"}  # o Hexu fora do corpo
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
@@ -32,6 +33,7 @@ var own_skins := true
 var head := Sprite2D.new()  # Cabeção: a parte de cima do quadro, ampliada
 var dancer := AnimatedSprite2D.new()  # cópia do Molejo
 var copies: Array[AnimatedSprite2D] = []
+var echo := AnimatedSprite2D.new()  # o Hexu que saiu do corpo na ressaca
 
 var _look := 0  # aparência com que este desenho foi montado
 var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
@@ -97,6 +99,11 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 		view.copies.append(copy)
 	view.dancer.sprite_frames = view.sprite_frames
 	parent.add_child(view.dancer)
+	CharacterSpriteBuilder.add_form(view.sprite_frames, "hexu_sombra", ECHO)
+	view.echo.sprite_frames = view.sprite_frames
+	view.echo.offset = _form_offset(ECHO)
+	view.echo.visible = false
+	parent.add_child(view.echo)
 	view.head.region_enabled = true
 	view.add_child(view.head)
 	view.cry.texture = load("res://assets/effects/choro.png")
@@ -196,6 +203,7 @@ func remove() -> void:
 	for copy in copies:
 		copy.queue_free()
 	dancer.queue_free()
+	echo.queue_free()
 	queue_free()
 
 
@@ -203,6 +211,7 @@ func refresh(time: float) -> void:
 	var a: Dictionary = _world.actor(pid)
 	if a.is_empty():
 		return
+	_draw_echo()
 	position = a.position
 	var dodging: bool = a.dodge_left > 0.0
 	var moving: bool = dodging or a.dir != Vector2.ZERO
@@ -344,6 +353,21 @@ func _draw_dancer(time: float) -> void:
 	dancer.offset = OFFSET + Vector2(0, -absf(sin(time * 9.0)) * 3.0)
 	dancer.modulate = Color(1.0, 0.8, 1.0, 0.75)
 	dancer.play("walk_" + ["down", "left", "up", "right"][int(time * 5.0) % 4])
+
+
+func _draw_echo() -> void:
+	var p: Dictionary = _combat.player(pid)
+	var at: Vector2 = p.get("echo", PowerUpgrades.NEVER)
+	var was := echo.visible
+	echo.visible = at != PowerUpgrades.NEVER
+	if not echo.visible:
+		return
+	var moved := was and echo.position.distance_to(at) > 0.2
+	# O amigo recebe 20 posições por segundo: o desenho desliza até a última.
+	echo.position = echo.position.lerp(at, 0.4) if was and not GameSession.is_authority() else at
+	var facing := CharacterSpriteBuilder.direction_from_vector(p.echo_dir)
+	var striking := not moved and float(p.get("echo_rest", 0.0)) > 0.35
+	echo.play("hexu_sombra_%s_%s" % ["atacar" if striking else ("walk" if moved else "idle"), facing])
 
 
 ## Mariapolus ergue o cálice durante a Invocação, enquanto está parada.

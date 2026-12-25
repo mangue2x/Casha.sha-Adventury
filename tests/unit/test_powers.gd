@@ -202,8 +202,9 @@ func test_hexu_is_immune_and_leaves_a_hangover() -> void:
 	check_eq(_p(pid).hp, float(_p(pid).max_hp), "levou dano")
 	_run(1.3)
 	check_eq(_mod("world").actor(pid).body, Vector2(12, 5), "corpo do Hexu")
-	_run(8.8)
-	check_eq(_mod("world").actor(pid).body, Vector2(5, 3), "corpo de antes")
+	_run(3.8)
+	check_eq(_mod("world").actor(pid).body, Vector2(5, 3), "corpo de antes: 5 s sem a melhoria")
+	check(not _mod("combat")._powers.upgrades.helpless(pid), "sem a melhoria, o Hexu não sai do corpo")
 	check_eq(_mod("combat")._powers.mod(_p(pid), "defense_pct"), -30.0)
 	check_eq(_mod("combat").speed_pct(pid), -20.0)
 	_run(6.1)
@@ -274,13 +275,13 @@ func test_summon_heals_raises_and_saves_once() -> void:
 	_leave()
 
 
-func test_light_hand_copies_an_ally() -> void:
+func test_light_hand_draws_or_echoes_an_ally() -> void:
 	var pid := _enter("ratao")
 	_send(pid, "combat.power")
 	check(_p(pid).power not in ["", "mao_leve"], "sozinho, sorteia um poder")
 	check(_p(pid).copied, "marca de copiado")
 	for i in 200:
-		check(_mod("combat")._powers._last_of_allies(pid)[1] != "mao_leve", "sorteou o próprio poder")
+		check("mao_leve" not in _mod("combat")._powers._draw_powers(2), "sorteou o próprio poder")
 	_leave()
 	pid = _enter("ratao")
 	var friend := _join("clt", pid)
@@ -292,6 +293,14 @@ func test_light_hand_copies_an_ally() -> void:
 	_run(5.1)
 	check_eq(_p(pid).after, "hora_extra", "leva o cansaço junto")
 	check(_p(pid).power_rest > 29.0 and _p(pid).power_rest <= 30.0, "recarga do Ratão")
+	_p(pid).power_rest = 0.0
+	_p(friend).merge({"power": "", "power_rest": 0.0}, true)
+	_send(pid, "combat.power")
+	check_eq([_p(pid).copied_from, _p(pid).copied], ["", true], "o aliado usou faz tempo: sorteia")
+	_run(0.5)
+	_send(friend, "combat.power")
+	check_eq([_p(pid).power, _p(pid).copied_from], ["hora_extra", friend], "o aliado usou logo depois: repete")
+	check(_p(pid).hp <= _p(pid).max_hp and _p(pid).max_hp == _mod("combat").full_hp(pid), "sobrou vida do sorteado")
 	_mod("world").remove_actor(friend)
 	_leave()
 
