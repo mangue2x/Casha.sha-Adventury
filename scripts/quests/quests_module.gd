@@ -150,6 +150,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 func is_open(player_id: String, quest: Dictionary) -> bool:
 	if not _unlock_open(player_id, quest):
 		return false
+	if quest.has("improves") and not _owns_power(player_id, quest.improves):
+		return false
 	if quest.has("required_power") and not can_learn(player_id, quest):
 		return false
 	if not quest.has("required_power") and not _old_enough(player_id, quest):
@@ -180,6 +182,29 @@ func _unlock_open(pid: String, quest: Dictionary) -> bool:
 	var sheet: Dictionary = _character().sheet(pid)
 	return Unlocks.met(sheet, quest.unlock.character) \
 		and Unlocks.count(sheet, quest.unlock.character) >= Unlocks.STEPS.find(quest.unlock.step)
+
+
+## Missão de melhoria, com `improves: poder`: só para quem já liberou o poder. Um
+## especial emprestado não conta.
+func _owns_power(pid: String, power: String) -> bool:
+	if _character().by_unlocks(pid):
+		return Unlocks.has(_character().sheet(pid), Unlocks.owner_of("power", power), "especial")
+	return _character().power(pid) == power
+
+
+## Este jogador tem a melhoria deste poder? A missão feita é o próprio registro, então
+## vale para o personagem e para o Personalizável, sem campo novo na ficha.
+func improved(pid: String, power: String) -> bool:
+	var better: Dictionary = DataRegistry.get_def("powers", power).get("upgrade", {})
+	return not better.is_empty() and is_done(pid, better.quest)
+
+
+## Vitória com o poder ativo. Só o host chama, e o treino não conta.
+func won_with_power(player_id: String, power: String) -> void:
+	for quest_id in DataRegistry.list_ids("quests"):
+		var step := current_step(player_id, quest_id)
+		if step.get("kind", "") == "vencer_com_poder" and step.power == power:
+			_add_count(player_id, quest_id, step)
 
 
 ## Missões com `min_level` só abrem nele. Quem já aceitou ou terminou não perde nada.
@@ -474,7 +499,7 @@ func step_text(player_id: String, quest: Dictionary) -> String:
 		"apurar":
 			total = step.targets.size()
 			made = step.targets.filter(func(c: String) -> bool: return c in clues(player_id, quest.id)).size()
-		"derrotar", "pescar", "forjar", "treinar", "beber", "achar", "brindar":
+		"derrotar", "pescar", "forjar", "treinar", "beber", "achar", "brindar", "vencer_com_poder":
 			made = int(progress.get("count", 0))
 		"viajar":
 			if _transport().missing(player_id, step.stop).is_empty():
@@ -664,15 +689,28 @@ func _unlock(player_id: String, quest: Dictionary) -> void:
 
 ## Conversa de missão do morador, ou "" quando ele não tem nada a tratar.
 func _quest_node(player_id: String, npc_id: String) -> String:
+	var quest := _quest_with(player_id, npc_id)
+	if quest.is_empty():
+		return ""
+	var step := current_step(player_id, quest.id)
+	if step.is_empty():
+		return _invite_node(quest)
+	var ready: bool = step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)
+	return _by_ending(player_id, quest.id, npc_id, "missao_%s%s" % [step.id, "_pronto" if ready else ""])
+
+
+## A missão que esta pessoa trata agora: a primeira em aberto. Uma missão de melhoria
+## ainda na contagem não segura as outras.
+func _quest_with(player_id: String, npc_id: String) -> Dictionary:
+	var waiting := {}
 	for quest in DataRegistry.list_defs("quests"):
 		if quest.giver != npc_id or not is_open(player_id, quest):
 			continue
-		var step := current_step(player_id, quest.id)
-		if step.is_empty():
-			return _invite_node(quest)
-		var ready: bool = step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)
-		return _by_ending(player_id, quest.id, npc_id, "missao_%s%s" % [step.id, "_pronto" if ready else ""])
-	return ""
+		if current_step(player_id, quest.id).get("kind", "") != "vencer_com_poder":
+			return quest
+		if waiting.is_empty():
+			waiting = quest
+	return waiting
 
 
 ## A fala própria do final escolhido, se houver uma.
@@ -720,8 +758,9 @@ func _invite_node(quest: Dictionary) -> String:
 
 ## Executa a ação de missão de uma opção. Retorna "" ou um código de erro.
 func _quest_action(player_id: String, npc_id: String, action: String) -> String:
+	var current := _quest_with(player_id, npc_id)
 	for quest in DataRegistry.list_defs("quests"):
-		if quest.giver != npc_id or not is_open(player_id, quest):
+		if quest != current:
 			continue
 		var step := current_step(player_id, quest.id)
 		match action:
@@ -965,6 +1004,8 @@ func self_test() -> PackedStringArray:
 			errs.append("missão %s libera algo que não existe" % quest.id)
 		if quest.has("requires") and not DataRegistry.has_def("quests", quest.requires):
 			errs.append("missão %s depende de uma que não existe" % quest.id)
+		if quest.has("improves") and DataRegistry.get_def("powers", quest.improves).get("upgrade", {}).get("quest", "") != quest.id:
+			errs.append("missão %s melhora um poder que não a conhece" % quest.id)
 		for recipe: String in quest.rewards.get("recipes", []):
 			if not DataRegistry.has_def("recipes", recipe):
 				errs.append("missão %s ensina %s, que não existe" % [quest.id, recipe])
@@ -997,6 +1038,8 @@ func self_test() -> PackedStringArray:
 				errs.append("missão %s com alvo inexistente" % quest.id)
 			if step.has("rarity") and not DataRegistry.has_def("forge_rarities", step.rarity):
 				errs.append("missão %s com raridade inexistente" % quest.id)
+			if step.kind in ["usar_poder", "vencer_com_poder"] and not DataRegistry.has_def("powers", step.power):
+				errs.append("missão %s com poder inexistente" % quest.id)
 			if step.kind == "palco" and not DataRegistry.has_def("stages", step.stage):
 				errs.append("missão %s sem palco" % quest.id)
 			if step.kind == "vincular" and not DataRegistry.has_def("companions", step.species):

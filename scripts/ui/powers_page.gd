@@ -68,6 +68,17 @@ static func option(lineage: String, of_slot: String) -> Dictionary:
 			if domain != "" else "A Expansão de Domínio de %s ainda não existe no jogo." % l.name}
 
 
+## A melhoria do especial deste jogador, ou o que falta para ela. "" sem melhoria.
+static func upgrade_text(pid: String, lineage: String) -> String:
+	var power: String = DataRegistry.get_def("lineages", lineage).power
+	var better: Dictionary = DataRegistry.get_def("powers", power).get("upgrade", {})
+	if better.is_empty():
+		return ""
+	if ModuleRegistry.get_module("quests").improved(pid, power):
+		return "\nMelhoria: %s. %s" % [better.name, better.text]
+	return "\nMelhoria: missão %s." % DataRegistry.get_def("quests", better.quest).name
+
+
 static func domain_name(domain: String) -> String:
 	var names: Dictionary = (load("res://scripts/combat/scrap_domain.gd") as GDScript).get_script_constant_map().NAMES
 	return str(names.get(domain, "Ainda não existe")).replace("\n", " ")
@@ -151,7 +162,7 @@ func _draw_own() -> void:
 		return
 	var o := option(owner, slot)
 	_panel._text(o.name, Rect2(236, 52, 388, 20), self, 16, PagePanel.GOLD)
-	_panel._text(o.text, Rect2(236, 80, 388, 90), self, 16)
+	_panel._text(o.text + (upgrade_text(_pid, owner) if slot == "especial" else ""), Rect2(236, 80, 388, 170), self, 16)
 
 
 func _draw_options() -> void:
@@ -174,7 +185,7 @@ func _draw_options() -> void:
 		_panel._text(state, Rect2(224, 9, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
 		y += 30
 	var chosen := option(picked, slot)
-	_panel._text(chosen.text, Rect2(228, 262, 396, 34), self, 8)
+	_panel._text(chosen.text + (upgrade_text(_pid, picked) if slot == "especial" else ""), Rect2(228, 262, 396, 34), self, 8)
 	var free := Unlocks.is_free(sheet, picked, slot)
 	var note := _panel.message
 	if note == "" and lesson:

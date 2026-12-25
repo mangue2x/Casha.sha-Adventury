@@ -187,6 +187,24 @@ func finish(pid: String) -> void:
 		p.after_ease = _character().trait_of(pid, "after_ease_pct") / 100.0
 
 
+## Vitória com o poder ativo: conta para a missão de melhoria dele e, depois da
+## missão, vale a melhoria (`upgrade` em data/powers.json). Um poder copiado não conta.
+func felled(pid: String) -> void:
+	var p: Dictionary = _combat.player(pid)
+	if p.is_empty() or p.power == "" or p.copied or p.down or calling(p) > 0.0:
+		return
+	var quests := ModuleRegistry.get_module("quests")
+	quests.won_with_power(pid, p.power)
+	var better: Dictionary = def(p.power).get("upgrade", {})
+	if not better.has("kill_s") or not quests.improved(pid, p.power):
+		return
+	var more := minf(float(better.kill_s), float(better.max_s) - time_of(p))
+	if more > 0.0:
+		p.power_time = time_of(p) + more
+		p.power_left += more
+		_combat.notice(_pos(pid), "Banco de Horas!" if time_of(p) >= float(better.max_s) else "+1 s")
+
+
 ## Encurta a recarga. O que dura "até recarregar", como a Fadiga, acaba junto.
 func shorten_rest(p: Dictionary, seconds: float) -> void:
 	p.power_rest = maxf(0.0, p.power_rest - seconds)

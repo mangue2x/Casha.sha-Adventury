@@ -218,6 +218,8 @@ func test_clt_from_first_talk_to_playable() -> void:
 	_talk(pid, "clt")
 	check_eq(_character.sheet(pid).identity.power, "hora_extra")
 	_talk(pid, "clt")
+	check_eq(_quests.current_step(pid, "horas_no_banco").get("kind"), "vencer_com_poder", "melhoria da Hora Extra")
+	_talk(pid, "clt")
 	_play(pid, 150.0)
 	_talk(pid, "clt")
 	check_eq(_quests.domain_of(pid), "clt")

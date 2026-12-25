@@ -39,6 +39,10 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 | 3 | O Turno Que Não Acaba | palco das levas e do carimbo, conversar | Salário Mínimo, Esforço Máximo |
 | 4 | Meu Primeiro Dia de Folga | conversar | CLT na seleção |
 
+**Melhoria de habilidade: Horas no Banco.** Abre para quem já liberou a Hora Extra (emprestada não conta). Vença 10 inimigos com a Hora Extra ativa e volte ao CLT. Libera o Banco de Horas: cada inimigo vencido rende mais 1 s de Hora Extra, até 10 s no total. A contagem não segura as outras missões do CLT.
+
+Para dar uma melhoria a outro poder: `upgrade` no poder em `data/powers.json`, `improves` na missão em `data/quests.json` e a etapa `vencer_com_poder`. O efeito fica em `felled()`, em `race_powers.gd`.
+
 - `who` num nó de conversa (`data/npcs.json`) troca quem aparece falando, sem trocar com quem se conversa.
 
 ## Palcos

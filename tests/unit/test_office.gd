@@ -232,10 +232,197 @@ func test_furniture_leaves_the_doors_free() -> void:
 	for room: Dictionary in world.map.rooms:
 		var used := {}
 		for piece: Dictionary in OfficeView.arrange(world.map, room.rect):
-			var half := 1 if piece.id != "vale_refeicao" else 2
-			var from := floori(piece.pos.x / 16.0 - (1.5 if half == 2 else 1.0))
-			for x in range(from, from + (3 if half == 2 else 2)):
+			var wide: int = OfficeView.WIDE[piece.id]
+			var from := roundi(piece.pos.x / 16.0 - wide / 2.0)
+			for x in range(from, from + wide):
 				check(not used.has(x), "peças sobrepostas")
 				used[x] = true
 				check(not world.map.plaza.has(Vector2i(x, room.rect.position.y - 1)), "peça na passagem")
+				check(world.map.features.values().all(func(f: Dictionary) -> bool: return f.get("wall") != Vector2i(x, room.rect.position.y - 1)), "peça na parede rachada")
+	leave()
+
+
+## Leva o relógio do domínio até perto de um horário sem passar pelos anteriores.
+func jump(clock: float) -> void:
+	combat.domain.left = combat.domain.DURATION - clock
+	combat.domain.office._last = clock
+	combat.domain.office._round = floori(clock / Office.PERIOD)
+
+
+func press() -> Dictionary:
+	return send("combat.power")
+
+
+func test_interns_stay_five_seconds_and_only_two_fit() -> void:
+	enter()
+	var foes := ignite([1000])
+	run(2.05)
+	var office = combat.domain.office
+	check(press().ok, "Hora Extra")
+	check_eq(office.interns.size(), 1)
+	check(press().ok, "o segundo vem mesmo com a Hora Extra em uso")
+	check_eq(office.interns.size(), 2)
+	check(office.interns[0].side != office.interns[1].side, "um de cada lado")
+	check(not press().ok, "dois é o limite")
+	check_eq(office.interns.size(), 2)
+	world.actor(pid).position = foes[0].pos + Vector2(-60, 0)
+	for intern: Dictionary in office.interns:
+		intern.pos = foes[0].pos + Vector2(-60, 0)
+	run(4.8)
+	check(foes[0].hp < 1000, "o papel não acertou")
+	check_eq(office.interns.size(), 2)
+	run(0.4)
+	check_eq(office.interns.size(), 0, "acabou o estágio")
+	leave()
+
+
+func test_interns_only_inside_the_domain() -> void:
+	enter()
+	var room := dungeon_room()
+	place(room, 1000)
+	check(press().ok, "Hora Extra")
+	check_eq(combat.domain.office.interns.size(), 0)
+	check(not press().ok, "fora do domínio a recarga vale")
+	leave()
+
+
+func test_bill_hits_neighbours_and_triples_when_alone() -> void:
+	for alone: bool in [true, false]:
+		enter()
+		var foes := ignite([1000] if alone else [1000, 1000])
+		run(2.05)
+		jump(13.9)
+		run(0.2)
+		var office = combat.domain.office
+		check_eq(office.bills.size(), foes.size())
+		check_eq(Office.value(3.9, foes.size()), 30 if alone else 10)
+		run(3.8)
+		check_eq(foes[0].hp, 1000, "ainda não venceu")
+		run(0.3)
+		check_eq(foes[0].hp, 700 if alone else 900, "10%, ou 30% para um só")
+		check_eq(office.blasts[0].value, 240 if alone else 80)
+		leave()
+
+
+func test_bill_is_smaller_for_elites_and_bosses() -> void:
+	enter()
+	var foes := ignite([1000, 1000, 1000])
+	foes[1].rank = "elite"
+	foes[2].def = DataRegistry.get_def("enemies", DataRegistry.list_defs("expeditions")[0].boss)
+	run(2.05)
+	jump(17.9)
+	combat.domain.office.bills = [{"foe": foes[0].id, "pos": foes[0].pos, "left": 0.05}]
+	for foe: Dictionary in foes:
+		foe.pos = foes[0].pos
+	run(0.1)
+	check_eq(foes.map(func(f: Dictionary) -> int: return f.hp), [900, 950, 970])
+	leave()
+
+
+func test_coffee_stacks_three_times_and_ends_with_the_domain() -> void:
+	enter()
+	ignite([1000])
+	run(2.05)
+	var office = combat.domain.office
+	var before: float = combat.speed_pct(pid)
+	for i in 4:
+		jump(12.0 * (i + 1) - 0.1)
+		run(0.2)
+		check_eq(office.cup.is_finite(), i < 3, "café %d" % i)
+		if office.cup.is_finite():
+			world.actor(pid).position = office.cup
+			run(0.1)
+		check_eq(office.coffees, mini(i + 1, 3))
+	check_eq(combat.speed_pct(pid), before + 30.0)
+	combat.domain.clear_room()
+	check_eq(combat.domain.haste(pid), 0.0)
+	leave()
+
+
+func test_the_shift_ends_with_the_final_stamp() -> void:
+	enter()
+	var foes := ignite([1000, 100, 1000])
+	foes[2].rank = "elite"
+	run(2.05)
+	jump(59.9)
+	run(0.2)
+	check_eq(combat.domain.owner, "", "o domínio acabou")
+	check_eq([foes[0].hp, foes[1].hp <= 0, foes[2].hp], [850, true, 920])
+	check(not combat.domain.office.final.is_empty(), "marca no chão")
+	run(1.7)
+	check(combat.domain.office.final.is_empty(), "marca sai")
+	leave()
+
+
+func test_full_office_fits_the_network() -> void:
+	enter()
+	var foes := ignite([1000, 1000, 1000])
+	run(2.05)
+	var office = combat.domain.office
+	press()
+	press()
+	office._send_bills()
+	office.cup = foes[0].pos
+	office.coffees = 2
+	run(0.5)
+	var copy = load("res://scripts/combat/scrap_domain.gd").new(combat)
+	copy.apply(bytes_to_var(var_to_bytes(combat.domain.snapshot())))
+	check_eq(copy.office.snapshot(), office.snapshot())
+	check_eq(copy.office.bills.size(), 3)
+	check_eq(copy.office.coffees, 2)
+	var net := ModuleRegistry.get_module("network")
+	for packet: Dictionary in net.split(net.snapshot()):
+		check(net.pack(packet, true).size() <= net.SAFE_PACKET, "pacote grande")
+	leave()
+
+
+## Missão de melhoria: conta vitórias com a Hora Extra e libera o Banco de Horas.
+func test_bank_of_hours_mission_and_upgrade() -> void:
+	enter("mendigo")
+	var quest := DataRegistry.get_def("quests", "horas_no_banco")
+	check(not quests.is_open(pid, quest), "sem a Hora Extra")
+	leave()
+	enter()
+	check(quests.is_open(pid, quest), "quem tem a Hora Extra")
+	world.actor(pid).position = VillageMap.center_of(world.map.npcs["clt"] + Vector2i.DOWN)
+	send("quests.talk", {"npc": "clt"})
+	send("quests.choose", {"option": 0})
+	check_eq(quests.current_step(pid, quest.id).get("kind"), "vencer_com_poder")
+	var room := dungeon_room()
+	for i in 10:
+		var foe := place(room, 5, "slime", i % 5)
+		var p: Dictionary = combat.player(pid)
+		if i == 0:
+			combat.domain_hit(foe, pid, 5, "teste")
+			check_eq(int(quests._quests_of(pid)[quest.id].get("count", 0)), 0, "sem o poder não conta")
+			foe = place(room, 5, "slime", 6)
+		p.power = "hora_extra"
+		p.power_time = 5.0
+		p.power_left = 3.0
+		combat.domain_hit(foe, pid, 5, "teste")
+		check_eq(p.power_left, 3.0, "ainda sem a melhoria")
+	check_eq(quests.current_step(pid, quest.id).get("kind"), "falar")
+	quests._quests_of(pid)[quest.id].done = true
+	var p: Dictionary = combat.player(pid)
+	for i in 7:
+		combat.domain_hit(place(room, 5, "slime", i % 5), pid, 5, "teste")
+	check_eq([p.power_time, p.power_left], [10.0, 8.0], "até 10 s no total")
+	leave()
+
+
+## O Personalizável só recebe o convite depois de liberar o especial de verdade.
+func test_upgrade_mission_waits_for_the_real_power() -> void:
+	enter()
+	var quest := DataRegistry.get_def("quests", "horas_no_banco")
+	var sheet: Dictionary = character.sheet(pid)
+	sheet.identity.custom = true
+	sheet.unlocks = {"rewards": {"clt": 1}, "met": ["clt"], "tutorial": "feito"}
+	check(not quests.is_open(pid, quest), "emprestado não vale")
+	sheet.unlocks.rewards.clt = 2
+	check(quests.is_open(pid, quest), "liberado")
+	quests._quests_of(pid)["cinco_minutinhos"] = {"step": 0, "done": true}
+	quests._quests_of(pid)["so_mais_uma"] = {"step": 1, "done": true}
+	check_eq(quests._quest_node(pid, "clt"), "missao_nova_horas_no_banco")
+	quests._quests_of(pid)[quest.id] = {"step": 0, "done": false}
+	check_eq(quests._quest_node(pid, "clt"), "missao_nova_turno_sem_fim", "a contagem não segura a história")
 	leave()

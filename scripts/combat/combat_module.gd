@@ -114,6 +114,8 @@ func setup() -> void:
 		if domain.locked(intent.player_id):
 			return Intent.fail("fatigue")
 		var used := _busy_hands(intent, _powers.use)
+		if (used.ok or used.get("error", "") in ["active", "cooldown"]) and domain.office.call_intern(intent.player_id) and not used.ok:
+			return Intent.ok({"player_id": intent.player_id})
 		if used.ok and not training.on():
 			ModuleRegistry.get_module("quests").power_used(intent.player_id)
 		return used)
@@ -640,7 +642,7 @@ func practice(pid: String) -> Dictionary:
 func speed_pct(pid: String) -> float:
 	if not _players.has(pid):
 		return 0.0
-	return domain.bonus(pid) + float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
+	return domain.bonus(pid) + domain.haste(pid) + float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
 		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid) + _pets().speed_pct(pid) \
 		+ moves.speed_pct(pid) + (SNARE_PCT if float(player(pid).get("snare", 0.0)) > 0.0 else 0.0) + ailments.speed_pct(pid)
 
@@ -895,7 +897,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	var pos: Vector2 = _world().actor(pid).position
 	var dir: Vector2 = Specs.FACING[_world().actor(pid).facing] if target.is_empty() else pos.direction_to(target.pos)
 	var haste: float = float(_alchemy().mods(pid).get("haste_pct", 0.0)) + mastery_pct(pid, w.category) \
-		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid) + _powers.mod(p, "haste_pct")
+		+ classes.mod(pid, "haste_pct", w) + paths.mod(pid, "haste_pct", w) + perks.haste_pct(pid) + _powers.mod(p, "haste_pct") + domain.haste(pid)
 	# Sem Alcoolismo, a coronhada não tem sequência nem carga.
 	var step := {} if w.cost == 0 and float(weapon(pid).cost) > 0.0 else moves.next(pid, w, level)
 	p.cooldown = float(w.interval) * float(step.get("pace", 1.0)) / maxf(0.25, 1.0 + (haste + domain.bonus(pid)) / 100.0)
@@ -1194,6 +1196,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 		_fell_in_training(e, pid)
 		return
 	domain.defeated(e, category)
+	_powers.felled(pid)
 	downed.tally.killed(pid)
 	_learn_weapon(pid, category, e)
 	specs.on_defeat(pid, e, category)

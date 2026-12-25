@@ -60,7 +60,13 @@ Os danos percentuais usam a vida máxima do alvo.
 - Fim normal: o relógio vira para as 18h00 e as baias apagam. Vitória na disputa: "PONTO REGISTRADO". Derrota: o leitor dá erro.
 - As caixas viram caixas de arquivo, com a mesma colisão.
 - A rede leva só os carimbos que estão na tela.
-- `tests/captura_clt.tscn` tira as fotos no jogo.
+- Cenário Call Center 17h59: carpete azul, corredor laranja, janelas com pôr do sol e placar grande, que vira 18:00 no fim. As pedras de dentro da sala viram arquivos de aço, e a parede rachada continua à vista.
+- **Estagiário.** Cada aperto do Poder dentro do domínio chama um estagiário para o lado do CLT, mesmo com a Hora Extra em uso ou recarregando. Fica 5 s, joga papel no inimigo mais perto (25% do dano da arma, a cada 0,6 s) e avisa que acabou o horário do estágio. No máximo dois juntos.
+- **Boleto Vencido.** Aos 14, 34 e 54 s, os três inimigos com mais vida recebem um boleto, que dobra de valor a cada segundo e vence em 4 s. Tira de quem está perto 10% da vida máxima (comum), 5% (elite e subchefe) ou 3% (chefe). Com um inimigo só na sala, o dano e o valor escrito são o triplo.
+- **Café da Firma.** Aos 12, 24, 36 e 48 s aparece um café no chão. Cada um dá 10% de velocidade de ataque e de movimento até o domínio acabar, no máximo três.
+- **Rescisão Geral.** Aos 60 s, tira 15% da vida máxima dos comuns, 8% de elites e subchefes e 4% de chefes.
+- Todos esses números são provisórios. No palco da missão do CLT, só a Demissão vale.
+- `tests/captura_clt.tscn` e `tests/captura_escritorio.tscn` tiram as fotos no jogo.
 
 ## Cena de entrada e de saída
 

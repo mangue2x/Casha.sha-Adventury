@@ -40,6 +40,7 @@ func clear_effects(keep_impacts := false) -> void:
 	rain.clear()
 	inferno.clear(keep_impacts)
 	mother.clear()
+	office.close()
 	room = Rect2i()
 
 
@@ -115,6 +116,11 @@ func bonus(pid: String) -> float:
 	return -30.0 if float(players.get(pid, {}).get("fatigue", 0)) > 0 else 0.0
 
 
+## Velocidade de ataque e de movimento a mais, em %: o Café da Firma.
+func haste(pid: String) -> float:
+	return office.haste() if active(pid) and kind(pid) == "clt" else 0.0
+
+
 func bind_player(pid: String) -> void:
 	if not _combat._map is DungeonMap:
 		return
@@ -177,6 +183,7 @@ func _deploy(pid: String) -> void:
 		return {"pos": a.pos, "kind": "cinzas_aliado", "left": inferno.IMPACT_TIME})
 	inferno.clear()
 	mother.clear()
+	office.close()
 	if kind(pid) == "taroba":
 		inferno.deploy(pid, targets(room))
 		inferno.impacts.assign(ashes)
@@ -221,6 +228,8 @@ func simulate(dt: float) -> void:
 				clear_room()
 				clear_effects(true)
 		return
+	if active(owner) and not frozen() and left <= dt and kind(owner) == "clt":
+		office.rescind(owner, targets(room))
 	tick(dt)
 	if owner.is_empty():
 		if room.has_area():

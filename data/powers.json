@@ -84,6 +84,13 @@
           "damage_pct": -15
         }
       },
+      "upgrade": {
+        "name": "Banco de Horas",
+        "text": "Cada inimigo vencido durante a Hora Extra rende mais 1 s, até 10 s.",
+        "quest": "horas_no_banco",
+        "kill_s": 1,
+        "max_s": 10
+      },
       "tint": "ffffff",
       "scale": [
         1,

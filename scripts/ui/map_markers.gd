@@ -249,7 +249,7 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return step.area
 	if step.kind == "viajar":  # primeiro as expedições, depois o ônibus
 		return "vila" if _mod("transport").missing(player_id, step.stop).is_empty() else "masmorra"
-	if step.kind in ["usar_poder", "bater_ponto"]:
+	if step.kind in ["usar_poder", "vencer_com_poder", "bater_ponto"]:
 		return "masmorra"
 	if step.kind == "beber" or (step.kind == "achar" and not _drink_cells(_mod("world").map, player_id).is_empty()):
 		return _mod("world").map.area  # vale onde a pessoa estiver

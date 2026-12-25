@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.287.0 — O turno do CLT
+
+- Salário Mínimo, Esforço Máximo ganhou o cenário Call Center 17h59: carpete azul, corredor laranja, pôr do sol nas janelas e um placar grande que vira 18:00 no fim.
+- Quatro habilidades novas no domínio: o Poder chama um estagiário por 5 s (até dois juntos), o Boleto Vencido (triplo quando sobra um inimigo só), o Café da Firma e a Rescisão Geral no fim. A Demissão em Massa continua igual.
+- Missão nova do CLT, Horas no Banco, para quem já tem a Hora Extra: libera o Banco de Horas, que dá mais 1 s por inimigo vencido, até 10 s.
+- As pedras de dentro da sala, que o carpete escondia, agora aparecem como arquivos de aço.
+- O estado do domínio leva estagiários, papéis, boletos e café: `PROTOCOL_VERSION` 126. O formato do save não muda.
+- Testes: `test_office.gd` e `test_missoes.gd`. Fotos: `tests/captura_escritorio.tscn`.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.286.0 — Mobs que anunciam os chefes
 
 - 26 criaturas novas. Cada masmorra ganhou as que fazem, em miniatura, um golpe que o chefe dela já tem: quem aprende a escapar delas chega pronto na sala dele.
