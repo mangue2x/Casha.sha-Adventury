@@ -113,7 +113,7 @@ func setup() -> void:
 	GameSession.register_handler("combat.power", func(intent: Dictionary) -> Dictionary:
 		if domain.locked(intent.player_id):
 			return Intent.fail("fatigue")
-		var used := _busy_hands(intent, _powers.use)
+		var used := _busy_hands(intent, domain.plague.press if domain.infested(intent.player_id) else _powers.use)
 		if (used.ok or used.get("error", "") in ["active", "cooldown"]) and domain.office.call_intern(intent.player_id) and not used.ok:
 			return Intent.ok({"player_id": intent.player_id})
 		if used.ok and used.changes.has("power") and not training.on():
@@ -1120,7 +1120,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
 	raw *= 1.0 - float(e.def.get("armor_pct", 0)) / 100.0
-	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e) * bosses.taken_mult(e) * domain.boss.taken_mult(e.id) * domain.taken_mult(e)
+	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e) * bosses.taken_mult(e) * domain.boss.taken_mult(e.id) * domain.taken_mult(e) * domain.borrowed(hit.category)
 	if e.flash > 0.0:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
@@ -1134,7 +1134,7 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 	if e.hp <= 0 or e.state == State.DEFEATED or amount <= 0:
 		return
 	_apply_enemy_hit(e, pid, {"category": category, "crit": false, "element": "",
-		"push": Vector2.ZERO, "stun": 0.0, "burn": category == "fogo_infernal"}, amount)
+		"push": Vector2.ZERO, "stun": 0.0, "burn": category in ["fogo_infernal", "peste"]}, amount)
 
 
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
@@ -1296,6 +1296,10 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		events.append({"type": "immune", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
 	if perks.intercepts(pid):
+		p.grace = safe
+		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
+		return
+	if domain.shielded(pid):
 		p.grace = safe
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
@@ -1512,7 +1516,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 
 ## Dano da criatura, menor enquanto ela está enfraquecida.
 func _enemy_damage(e: Dictionary) -> float:
-	return float(e.def.damage) * (1.0 - e.weak_pct / 100.0 if e.weak > 0.0 else 1.0)
+	return float(e.def.damage) * (1.0 - e.weak_pct / 100.0 if e.weak > 0.0 else 1.0) * domain.foe_damage(e)
 
 
 func _speed(e: Dictionary) -> float:

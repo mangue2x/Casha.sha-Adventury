@@ -34,6 +34,7 @@ var _delta := 0.0
 var sounds := CombatSounds.new()
 var corpses := CorpseView.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
+var _carted: Dictionary = {}  # criatura que a Carroça da Peste levou
 var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
 
@@ -59,7 +60,7 @@ func refresh(delta: float) -> void:
 		_nodes[eid].visible = false  # quem saiu do alcance da rede some até voltar
 	for e: Dictionary in _combat.enemies.values():
 		_draw_enemy(e)
-	corpses.refresh(_combat.enemies, _combat.State.DEFEATED, _time, _cut)
+	corpses.refresh(_combat.enemies, _combat.State.DEFEATED, _time, _cut.merged(_carted))
 	_draw_shots()
 	queue_redraw()
 	ground.queue_redraw()
@@ -325,6 +326,12 @@ func _draw_enemy(e: Dictionary) -> void:
 	if not e.elite.is_empty():
 		EliteArt.dress(body, bar, e, _time)
 		bar.visible = e.hp > 0
+	if _combat.domain.carted(e.id):
+		_carted[e.id] = true
+	elif state != _combat.State.DEFEATED:
+		_carted.erase(e.id)
+	if _carted.has(e.id):
+		body.visible = false  # foi embora na Carroça da Peste: não fica corpo
 
 
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:

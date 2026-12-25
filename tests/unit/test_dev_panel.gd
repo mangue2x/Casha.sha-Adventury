@@ -145,7 +145,7 @@ func test_level_and_character() -> void:
 		_tick(0.2)
 	check(_do("character", {"id": "personalizavel"}).ok, "Personalizável")
 	check_eq(_sheet().identity.appearance, LOOK, "perdeu a aparência")
-	check_eq(_do("domain", {"id": "ratao"}).get("error"), "no_domain")
+	check(_do("domain", {"id": "ratao"}).ok, "todo personagem já tem Expansão")
 	_finish(cid)
 
 

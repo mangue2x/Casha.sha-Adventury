@@ -14,7 +14,7 @@ extends RefCounted
 ## troque por false: prepare() tira de cada ficha o que não foi ganho de verdade.
 const LENDING := true
 ## Personagens com domínio pronto e prova ainda por vir.
-const WITHOUT_TRIAL := ["peludinho", "mariapolus"]
+const WITHOUT_TRIAL := ["peludinho", "mariapolus", "ratao"]
 
 const STEPS := ["passiva", "especial", "dominio", "personagem"]
 const PASSIVE := 1

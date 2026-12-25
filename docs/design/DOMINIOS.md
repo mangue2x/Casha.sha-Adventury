@@ -126,6 +126,18 @@ As tabelas de cada segundo estão em `DOMINIOS_PROPOSTA.md`. O que muda no jogo:
 - O desenho dos dois parte de `scripts/ui/domain_view.gd`.
 - Os dois ainda não têm missão. `Unlocks.WITHOUT_TRIAL` abre o domínio só enquanto as habilidades estão liberadas.
 
+## Peste Negra • v0.291.0
+
+Regras em `scripts/combat/plague.gd`, desenho em `scripts/ui/plague_view.gd`. A descrição está em `DOMINIOS_PROPOSTA.md`. Números provisórios:
+
+- **Ratos:** um golpe derruba um rato. A mordida vale metade da de um lobo e infecta.
+- **Rodízio:** 10 s contados do aperto. `press()` toma o lugar do uso normal do Poder. O que é de outro domínio roda no módulo dele, e `borrowed()` corta os golpes para 70%. Coluna de luz aos 4 s da vez, espadas aos 5 s, DEMITIDO aos 2 e 8 s.
+- **Ratoeira:** cada mordida tira 4% do queijo, e a de um chefe, 20%. Dura no máximo 10 s. Ao desarmar tira 10% de comum, 5% de elite e mini chefe e 3% de chefe.
+- **Enxurrada:** 2,2 s de uma parede à outra. Tira 6% e atordoa por 0,6 s; de chefe, só 2%.
+- **Carroça:** o domínio acaba aos 60 s, então ela entra aos 56 s, puxa a partir dos 57,2 s e termina aos 59,6 s.
+- **Peste:** menos 10%, 20% e 30% de defesa, velocidade e dano. Chefe para na amarela.
+- Como os outros dois, abre sem missão só enquanto as habilidades estão liberadas.
+
 ## Dados das missões
 
 `domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre. `usar_poder` conta quando o jogador usa o poder em uma sala em combate, e `bater_ponto`, quando ele passa o crachá.
@@ -171,18 +183,7 @@ Selva primordial, lua cheia vermelha, olhos, névoa, totens e espíritos. Cinco 
 Céu apocalíptico, anéis de olhos, asas, mármore rachado e luz dourada. Três serafins guerreiros. Sete trombetas aos 8, 16, 24, 32, 40, 48 e 56 s. A cada 10 s recuperar um coração e ressuscitar aliados caídos com um coração. É uma exceção de suporte, sem compartilhar o bônus geral.
 
 ### Ratão • Peste Negra
-Cidade medieval, esgoto transbordando, médicos da peste, corvos e névoa verde. Infecção por proximidade, dano de 1% da vida atual por segundo, enxame de ratos e perda progressiva de defesa, velocidade e dano.
-
-Uma relíquia cai do céu a cada 10 s, da mais fraca à mais forte. Não expira antes do fim da sala. Cada coleta cura 5% da vida máxima e substitui o poder anterior. Proposta de teste para ordem e efeitos, sujeita a ajuste:
-
-| Segundo | Relíquia | Poder |
-|---|---|---|
-| 0 | Queijo mofado e mordido | Robô de sucata |
-| 10 | Queijo peludo com marcas de garras | Dois lobos |
-| 20 | Queijo branco com aura | Serafim |
-| 30 | Queijo preto sombrio | Mãos do Abismo |
-| 40 | Queijo pequeno | Mãe gigante |
-| 50 | Maço de dinheiro | Execução do CLT |
+Dentro de um queijo gigante, com mofos no chão e na parede. Rodinha de quatro ratos, Rodízio dos seis poderes, Ratoeira, Enxurrada e Carroça da Peste. Substitui as relíquias que caíam do céu.
 
 ## Integração e validação
 

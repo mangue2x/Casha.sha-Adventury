@@ -2,6 +2,21 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.291.0 — Peste Negra
+
+- **Ratão, Peste Negra.** A luta passa para dentro de um queijo gigante, com mofos no chão e na parede.
+- **Rodinha de ratos:** quatro ratos giram em volta do dono desde o começo. Cada golpe que ele levaria derruba um rato no lugar dele. Quando ele ataca, os ratos avançam no mesmo inimigo e o deixam doente. Os que caem voltam um por vez, a cada 10 s.
+- **Rodízio:** dentro do domínio, o Poder traz a cada 10 s o do próximo personagem, na versão da Expansão dele e com 70% da força: Mendigo com os robôs, Lobisomem com a matilha, Mariapolus com serafins e a coluna de luz, Hexu como demônio e a chuva de espadas, Criança com a mãe gigante, e CLT com o DEMITIDO. Não deixa ressaca nem fadiga.
+- **Ratoeira**, aos 15 e 45 s: um queijo infectado com barra de vida. Todo inimigo larga o dono e vai morder de perto, até quem luta de longe. Quando o queijo acaba, ela desarma em quem estiver em volta.
+- **Enxurrada**, aos 30 s: a onda de ratos arrasta todos até a parede. Chefe não é arrastado.
+- **Carroça da Peste**, no fim: chega aos 56 s, e o coletor de máscara puxa com a corrente todo inimigo comum e elite doente. Chefe e mini chefe ficam.
+- A peste passa de perto, tira 1% da vida atual por segundo e piora a cada 10 s. Quem morre doente estoura e passa para até dois vizinhos.
+- Enquanto as habilidades estão liberadas, a Peste Negra abre sem missão.
+- `PROTOCOL_VERSION` 130: a rede leva os ratos, a peste, a vez do Rodízio, a Ratoeira, a Enxurrada e a Carroça. O formato do save não muda.
+- Os testes dos domínios novos não dependem mais das caixas e pedras sorteadas na sala.
+- Testes: `test_plague.gd`. Quadros: `tests/captura_cena.tscn` com `--luta` e `--poder`. Regras em `docs/design/DOMINIOS.md`.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.290.0 — O Bicho Vai Pegar e Juízo Final
 
 - **Cachorro Ouvido, O Bicho Vai Pegar.** Clareira de mata com a lua vermelha numa poça. Cinco lobos lutam junto. A cada 8 s o rugido faz os inimigos fugirem por 3 s e deixa todos marcados por 8 s: marcado recebe 20% mais dano. Chefe não foge, só anda mais devagar.

@@ -244,13 +244,13 @@ func refresh(time: float) -> void:
 		offset = _form_offset(RacePowers.def(p.after).form)
 	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
-		if wild == "" and RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.infernal(pid)):  # a forma infernal entra direto
+		if wild == "" and RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.demonic(pid)):  # a forma infernal entra direto
 			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
 		else:
 			offset = _form_offset(shape)
 			var prefix: String = wild if wild != "" else (p.shape if p.get("shape", "") != "" else p.power)
-			if prefix == "hexu" and _combat.domain.infernal(pid):
-				prefix = HEXU_INFERNO if _combat.domain.has_sword(pid) else HEXU_UNARMED
+			if prefix == "hexu" and _combat.domain.demonic(pid):
+				prefix = HEXU_INFERNO if _combat.domain.has_sword(pid) or not _combat.domain.infernal(pid) else HEXU_UNARMED
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif not body.is_empty():
 		offset = DownedFrames.OFFSET

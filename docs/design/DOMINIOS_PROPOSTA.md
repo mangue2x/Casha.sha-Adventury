@@ -1,6 +1,6 @@
 # Proposta: domínios que faltam
 
-Cachorro Ouvido e Mariapolus entraram no jogo na v0.287.0. O Ratão está sendo refeito, e a parte dele aqui não vale mais. Números provisórios. Complementa DOMINIOS.md, cujas regras gerais continuam.
+Cachorro Ouvido e Mariapolus entraram no jogo na v0.287.0. O Ratão entrou na v0.291.0. Números provisórios. Complementa DOMINIOS.md, cujas regras gerais continuam.
 
 Ordem: Cachorro Ouvido, Mariapolus, Ratão. O Ratão reaproveita os lobos e o serafim.
 
@@ -43,22 +43,35 @@ Já combinado: cenário, três serafins, os horários das trombetas e a cura a c
 
 ## Ratão: Peste Negra
 
-Cidade medieval de noite, com esgoto verde correndo no meio da rua, casas marcadas com X vermelho, corvos, médicos da peste com lampião e rato saindo dos barris.
+A luta é dentro de um queijo gigante: chão furado e mofos verdes, azuis e turquesa no chão e na parede. O cenário não tem faca, colunas, ratoeira nem ratos.
 
-**Passiva, Contágio.** Quem morre infectado estoura, passa a peste para até dois vizinhos e sempre deixa uma moeda, que corre para o Ratão.
+**Passiva, Rodinha de Ratos.** Quatro ratos giram em volta do Ratão desde o começo do domínio. Todo dano que ele levaria vai para um deles. Quando ele ataca, os que estiverem vivos avançam no mesmo alvo e o deixam doente. Os mortos voltam um por vez, a cada 10 s.
+
+**Poder, Rodízio.** Cada uso traz o poder do próximo personagem, na versão da expansão de domínio dele. Espera de 10 s.
+
+| Uso | O que o Ratão copia |
+|---|---|
+| 1 | Mendigo, Feijão com Farinha: robô, três sucatas vivas e chuva de entulho. |
+| 2 | Cachorro Ouvido, O Bicho Vai Pegar: lobisomem, matilha espectral e rugido. |
+| 3 | Mariapolus, Juízo Final: três serafins e colunas de luz. |
+| 4 | Taroba, Inferno Baiano: Hexu demônio e chuva de espadas. |
+| 5 | Criança, Vou Contar Pra Minha Mãe: mãe gigante e bolinhas coloridas. |
+| 6 | CLT, Salário Mínimo: Hora Extra e o DEMITIDO. |
 
 | Quando | O que acontece |
 |---|---|
-| Sempre | A peste passa de perto em perto e tira 1% da vida atual por segundo. A cada 10 s ela piora: caveira verde, amarela e vermelha tiram 10%, 20% e 30% de defesa, velocidade e dano. Chefe para na amarela. |
-| 0 s | Queijo mofado: robô de sucata do Mendigo. |
-| 10 s | Queijo peludo: dois lobos do Cachorro Ouvido. |
-| 20 s | Queijo de aura: serafim da Mariapolus. |
-| 30 s | Queijo sombrio: mãos do Taroba prendem no chão. |
-| 40 s | Queijo pequeno: a mãe gigante da Criança. |
-| 50 s | Maço de dinheiro: o DEMITIDO do CLT nos fracos. |
-| 60 s | Carroça da Peste: puxada por ratos, atravessa a sala e leva todo infectado comum com menos de 30% da vida. Os outros infectados perdem 8%, e chefe, 4%. |
+| 15 e 45 s | Ratoeira: um queijo infectado com barra de vida. Todo inimigo, até o de longo alcance, larga o Ratão e vai mordê-lo de perto. Quem morde fica doente. |
+| 30 s | Enxurrada de Ratos: atravessa a sala, arrasta, esmaga na parede e infecta. |
+| Fim | Carroça da Peste: o coletor de máscara puxa com correntes todo inimigo comum doente e o leva embora. Chefe e mini chefe ficam. |
 
-Já combinado: cenário, infecção, ratos e as seis relíquias que caem do céu. Novo: Contágio, as três caveiras e a Carroça da Peste.
+Números e detalhes provisórios:
+
+- Um rato morre com um golpe. Sem rato vivo, o dano vai para o Ratão.
+- Cada mordida tira 4% da vida do queijo. Ao acabar, a ratoeira desarma e tira 10% de comum, 5% de mini chefe e 3% de chefe.
+- A Enxurrada tira 6%. Chefe não é arrastado e perde 2%.
+- Os poderes copiados saem com 70% da força, como na Mão Leve.
+- A ressaca do Hexu e a fadiga da Hora Extra não valem dentro do domínio, para o Rodízio não travar.
+- A infecção continua como antes: verde, amarela e vermelha, piorando a cada 10 s. Chefe para na amarela.
 
 ## Arte
 

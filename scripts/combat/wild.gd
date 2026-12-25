@@ -183,13 +183,13 @@ func simulate(clock: float, dt: float, pid: String, live: Array) -> void:
 	var roars := floori((clock + CLOCK_EPSILON) / ROAR)
 	if roars > _roars:
 		_roars = roars
-		_roar(live)
+		roar(live)
 	wolves.simulate(dt, pid, live, marks)
 	_quake(pid, live)
 	_lick(dt, pid, pos, live, shape_at(clock) == "sapo_musculoso")
 
 
-func _roar(live: Array) -> void:
+func roar(live: Array) -> void:
 	for foe: Dictionary in live:
 		if not _alive(foe):
 			continue

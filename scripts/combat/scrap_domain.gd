@@ -3,11 +3,11 @@ extends "res://scripts/combat/territory.gd"
 ## com o personagem. Feijão com Farinha (Mendigo) fica aqui; Inferno Baiano
 ## (Taroba), em inferno.gd; Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd;
 ## Salário Mínimo, Esforço Máximo (CLT), em office.gd; O Bicho Vai Pegar (Cachorro
-## Ouvido), em wild.gd; e Juízo Final (Mariapolus), em judgment.gd. Os dos chefes
-## ficam em boss_domain.gd.
+## Ouvido), em wild.gd; Juízo Final (Mariapolus), em judgment.gd; e Peste Negra
+## (Ratão), em plague.gd. Os dos chefes ficam em boss_domain.gd.
 ## O anfitrião é o único que escolhe alvos e aplica dano.
 const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano", "crianca": "Eu Vou Contar\nPra Minha Mãe",
-	"clt": "Salário Mínimo,\nEsforço Máximo", "peludinho": "O Bicho\nVai Pegar", "mariapolus": "Juízo Final",
+	"clt": "Salário Mínimo,\nEsforço Máximo", "peludinho": "O Bicho\nVai Pegar", "mariapolus": "Juízo Final", "ratao": "Peste Negra",
 	"renato": "Reino da Fumaça", "mago": "Drop Infinito"}
 const Effects := preload("res://scripts/combat/territory_effects.gd")
 const ROBOT_PERIOD := 1.2
@@ -23,6 +23,7 @@ var office: RefCounted
 var boss: RefCounted
 var wild: RefCounted
 var judgment: RefCounted
+var plague: RefCounted
 var _combat: GameModule
 
 
@@ -34,6 +35,7 @@ func _init(combat: GameModule) -> void:
 	boss = preload("res://scripts/combat/boss_domain.gd").new(combat, self)
 	wild = preload("res://scripts/combat/wild.gd").new(combat)
 	judgment = preload("res://scripts/combat/judgment.gd").new(combat)
+	plague = preload("res://scripts/combat/plague.gd").new(combat)
 	penalty.connect(_penalty)
 	started.connect(_deploy)
 
@@ -55,6 +57,7 @@ func clear_effects(keep_impacts := false) -> void:
 	mother.clear()
 	office.close()
 	boss.clear()
+	plague.clear()  # antes dos outros: ele devolve o que copiou
 	wild.clear()
 	judgment.clear()
 	room = Rect2i()
@@ -98,6 +101,8 @@ func has_sword(pid: String) -> bool:
 func struck(pid: String, foe: Dictionary, amount: float, hit := {}) -> void:
 	if feral(pid) and not hit.get("wound", false) and hit.has("category"):
 		wild.landed(foe, pid, hit.category, clock())
+	elif copies(pid, "peludinho") and not hit.get("wound", false) and hit.get("category", "") not in plague.OWN and hit.has("category"):
+		wild.landed(foe, pid, hit.category, plague.age)
 	if float(foe.get("fades", 0.0)) > 0.0:
 		return  # cópias não valem carga
 	var rank := DungeonScaling.rank_of(foe.def, foe.get("rank", ""))
@@ -119,6 +124,8 @@ func _charge(pid: String, part: float, worth: String) -> void:
 func defeated(foe: Dictionary, category: String) -> void:
 	if infernal(owner) and room.has_point(VillageMap.cell_of(foe.pos)):
 		inferno.defeated(foe, category)
+	elif infested(owner):
+		plague.defeated(foe, targets(room))
 
 
 func enemy_bound(id: String) -> bool:
@@ -140,6 +147,41 @@ func shape_of(pid: String) -> String:
 	return wild.shape_at(clock()) if feral(pid) else ""
 
 
+## Peste Negra está valendo e é deste jogador: o Poder dele é o Rodízio.
+func infested(pid: String) -> bool:
+	return active(pid) and kind(pid) == "ratao"
+
+
+## O Rodízio deste jogador está na vez deste personagem.
+func copies(pid: String, lineage: String) -> bool:
+	return infested(pid) and plague.copying() == lineage
+
+
+## O Hexu deste jogador é o demônio.
+func demonic(pid: String) -> bool:
+	return infernal(pid) or copies(pid, "taroba")
+
+
+## Força dos golpes que o Rodízio copia.
+func borrowed(category: String) -> float:
+	return plague.BORROWED if infested(owner) and category in plague.BORROWED_HITS else 1.0
+
+
+## Os ratos levam o golpe no lugar do dono.
+func shielded(pid: String) -> bool:
+	return infested(pid) and plague.guard()
+
+
+## Esta criatura está voando para a Carroça da Peste, ou já foi.
+func carted(id: String) -> bool:
+	return infested(owner) and plague.flying(id, clock())
+
+
+## Dano das criaturas da sala.
+func foe_damage(foe: Dictionary) -> float:
+	return 1.0 - plague.weak(foe) if infested(owner) else 1.0
+
+
 ## Juízo Final valendo.
 func judging() -> bool:
 	return active(owner) and kind(owner) == "mariapolus"
@@ -147,6 +189,8 @@ func judging() -> bool:
 
 ## A criatura foge ou está presa na língua, e não age neste quadro.
 func holds(foe: Dictionary, dt: float) -> bool:
+	if infested(owner):
+		return plague.holds(foe, dt) or (copies(owner, "peludinho") and wild.holds(foe, dt))
 	return feral(owner) and wild.holds(foe, dt)
 
 
@@ -154,12 +198,16 @@ func holds(foe: Dictionary, dt: float) -> bool:
 func pace(foe: Dictionary) -> float:
 	if feral(owner):
 		return wild.pace(foe)
+	if infested(owner):
+		return wild.pace(foe) * (1.0 - plague.weak(foe))
 	return judgment.pace(clock()) if judging() and _inside(foe) else 1.0
 
 
 func taken_mult(foe: Dictionary) -> float:
 	if feral(owner):
 		return wild.taken_mult(foe)
+	if infested(owner):
+		return wild.taken_mult(foe) * (1.0 + plague.weak(foe))
 	return judgment.taken_mult(clock()) if judging() and _inside(foe) else 1.0
 
 
@@ -258,6 +306,7 @@ func _deploy(pid: String) -> void:
 	mother.clear()
 	office.close()
 	boss.clear()
+	plague.clear()
 	wild.clear()
 	judgment.clear()
 	if pid == boss_id:
@@ -281,6 +330,13 @@ func _deploy(pid: String) -> void:
 	if kind(pid) == "mariapolus":
 		judgment.deploy(pos)
 		return
+	if kind(pid) == "ratao":
+		plague.deploy(pid, pos)
+		return
+	call_bots(pos)
+
+
+func call_bots(pos: Vector2) -> void:
 	_next_rain = 2.0
 	for i in int(Effects.events("mendigo", 0).robots):
 		bots.append({"pos": pos + Vector2.RIGHT.rotated(i * TAU / 3) * 14, "delay": 0.35 * i, "beam": 0.0, "aim": pos})
@@ -297,6 +353,7 @@ func simulate(dt: float) -> void:
 		stop()
 	if not frozen():
 		office.age(dt)
+		plague.fade(dt)
 	if not frozen() and not infernal(owner):
 		inferno.age_impacts(dt)
 	if infernal(owner) and not frozen():
@@ -344,6 +401,14 @@ func simulate(dt: float) -> void:
 	if kind(owner) == "mariapolus":
 		judgment.simulate(clock(), dt, owner, live)
 		return
+	if kind(owner) == "ratao":
+		plague.simulate(clock(), dt, owner, live, room)
+		return
+	scrap(dt, live)
+
+
+## Os robôs atiram e o entulho cai.
+func scrap(dt: float, live: Array) -> void:
 	var level := int(players[owner].level)
 	for i in bots.size():
 		var robot: Dictionary = bots[i]
@@ -379,7 +444,8 @@ func snapshot() -> Dictionary:
 	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
 		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps,
 		"inferno": inferno.snapshot(), "mother": mother.snapshot(), "office": office.snapshot(),
-		"boss": boss.snapshot(), "wild": wild.snapshot(), "judgment": judgment.snapshot()}.duplicate(true)
+		"boss": boss.snapshot(), "wild": wild.snapshot(), "judgment": judgment.snapshot(),
+		"plague": plague.snapshot()}.duplicate(true)
 
 
 func apply(data: Dictionary) -> void:
@@ -400,3 +466,4 @@ func apply(data: Dictionary) -> void:
 	boss.apply(data.get("boss", {}))
 	wild.apply(data.get("wild", {}))
 	judgment.apply(data.get("judgment", {}))
+	plague.apply(data.get("plague", {}))

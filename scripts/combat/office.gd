@@ -118,6 +118,10 @@ func _fire(clock: float, pid: String, live: Array) -> void:
 	if rounds(clock) <= _round:
 		return
 	_round = rounds(clock)
+	sack(pid, live)
+
+
+func sack(pid: String, live: Array) -> void:
 	# A lista sai antes do primeiro carimbo, para todos caírem na mesma rodada.
 	for foe: Dictionary in live.filter(func(f: Dictionary) -> bool: return fires(f)):
 		stamps.append({"pos": foe.pos, "left": STAMP_TIME})

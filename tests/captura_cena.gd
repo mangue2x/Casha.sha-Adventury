@@ -2,12 +2,14 @@ extends Node
 ## Quadros da cena de entrada e de saída de um domínio dentro do jogo.
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 20 res://tests/captura_cena.tscn -- --dominio=taroba --pasta=/caminho
 ## Com --luta=0,8,20:2.5 ele mostra também estes momentos do domínio, em segundos;
-## o número depois dos dois-pontos é a duração de cada um (padrão 3).
+## o número depois dos dois-pontos é a duração de cada um (padrão 3). Com --poder ele
+## aperta o Poder no começo de cada momento.
 
 var _folder := "user://cena"
 var _kind := "taroba"
 var _count := 0
 var _moments: Array = []
+var _press := false
 
 
 func _ready() -> void:
@@ -17,6 +19,8 @@ func _ready() -> void:
 			_folder = arg.trim_prefix("--pasta=")
 		elif arg.begins_with("--dominio="):
 			_kind = arg.trim_prefix("--dominio=")
+		elif arg == "--poder":
+			_press = true
 		elif arg.begins_with("--luta="):
 			_moments = Array(arg.trim_prefix("--luta=").split(","))
 	DirAccess.make_dir_recursive_absolute(_folder)
@@ -50,6 +54,8 @@ func _ready() -> void:
 		var part := moment.split(":")
 		combat.domain.left = combat.domain.DURATION - float(part[0])
 		_gather(room)
+		if _press:
+			GameSession.request("combat.power", {}, func(r: Dictionary) -> void: print("PODER ", r))
 		await _run(float(part[1]) if part.size() > 1 else 3.0, true)
 	combat.domain.left = minf(combat.domain.left, 0.6)
 	await _run(3.2, true)

@@ -1,6 +1,6 @@
 class_name DomainView
 extends Node2D
-## Módulo 09 — o que os domínios do Cachorro Ouvido e da Mariapolus têm em comum:
+## Módulo 09 — o que os domínios do Cachorro Ouvido, da Mariapolus e do Ratão têm em comum:
 ## piso, paredes, caixas trocadas e o tempo de saída. Piso e chão ficam atrás dos
 ## atores; `bodies` entram na ordem de profundidade deles. Só lê o estado do domínio.
 
@@ -103,9 +103,9 @@ func _paint_floor() -> void:
 
 
 ## Leva os corpos até as posições que vieram do anfitrião, sem saltos.
-func _glide(spots: PackedVector2Array, dt: float, frame: Callable) -> void:
-	for i in _bodies.size():
-		var body := _bodies[i]
+func _glide(spots: PackedVector2Array, dt: float, frame: Callable, bodies := _bodies) -> void:
+	for i in bodies.size():
+		var body := bodies[i]
 		var there := i < spots.size() and fighting()
 		if not there:
 			body.visible = false

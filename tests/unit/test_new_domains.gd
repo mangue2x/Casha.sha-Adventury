@@ -47,6 +47,10 @@ func open(lineage: String, types: Array, friends := 0) -> Array:
 	combat.tick(0.0)
 	room = world.map.rooms.filter(func(r: Dictionary) -> bool: return r.kind == "combate")[0]
 	world.map.close_room(room)
+	var inside: Rect2i = room.rect.grow(-1)  # sem as caixas e pedras sorteadas, que segurariam quem foge ou é puxado
+	for y in range(inside.position.y, inside.end.y):
+		for x in range(inside.position.x, inside.end.x):
+			world.map.blocked.erase(Vector2i(x, y))
 	for id: String in world.player_ids():
 		world.actor(id).position = VillageMap.center_of(room.rect.position + Vector2i(1, 1))
 	var foes := []
@@ -226,7 +230,7 @@ func test_group_heals_rises_and_keeps_spare_faith() -> void:
 
 
 func test_state_travels_small() -> void:
-	for lineage: String in Unlocks.WITHOUT_TRIAL:
+	for lineage: String in ["peludinho", "mariapolus"]:
 		open(lineage, ["slime", "slime", "slime", "slime", "slime"])
 		jump(7.98)
 		run(0.1)

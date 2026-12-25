@@ -199,6 +199,15 @@ func _draw_allies(dt: float) -> void:
 
 
 func _new_ally(type: String) -> Node2D:
+	var body := make_body(type)
+	body.set_meta("type", type)
+	body.modulate = Color(0.75, 1.05, 0.95)
+	_actors.add_child(body)
+	return body
+
+
+## Um corpo solto desta criatura, sem barra de vida.
+static func make_body(type: String) -> Node2D:
 	var def := DataRegistry.get_def("enemies", type)
 	var body: Node2D
 	if def.behavior == EnemyBase.BEHAVIOR:
@@ -209,9 +218,6 @@ func _new_ally(type: String) -> Node2D:
 		s.hframes = 7
 		s.offset = Vector2(0, 3 - s.texture.get_height() / 2.0)
 		body = s
-	body.set_meta("type", type)
-	body.modulate = Color(0.75, 1.05, 0.95)
-	_actors.add_child(body)
 	return body
 
 
