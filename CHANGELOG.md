@@ -2,7 +2,13 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
-## Sem versão — Missões do CLT
+## v0.277.0 — Missões do Mendigo, da Criança e do CLT
+
+- As 12 missões pessoais do Personalizável: passiva, especial, Expansão de Domínio e personagem na seleção, nessa ordem, para cada um dos três.
+- Os poderes emprestados (`Unlocks.LENDING`) continuam ligados nesta versão, para o teste com os amigos.
+- `PROTOCOL_VERSION` 117, a mesma em todos os aparelhos: há pedidos novos, `quests.rescue` e `quests.curve`, e as lutas de missão no estado do combate. O formato do save não muda.
+
+### CLT
 
 - O CLT mora na vila inicial, ao lado do terminal, com ícone próprio no minimapa. A primeira conversa já é o encontro.
 - Quatro missões: Cobrir Cinco Minutinhos (passiva), Só Mais Uma Coisinha (especial), O Turno Que Não Acaba (domínio) e Meu Primeiro Dia de Folga (personagem jogável).
@@ -12,7 +18,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_missoes.gd`. Fotos: `tests/captura_clt.tscn`.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
-## Sem versão — Missões da Criança
+### Criança
 
 - A Criança mora na vila inicial, abaixo da praça, com ícone próprio no minimapa. A primeira conversa já é o encontro.
 - Quatro missões: O Giz Que Ninguém Pegou (passiva), Devolve Meu Giz (especial), Mexeram no Meu Desenho (domínio) e Um Desenho Pra Levar (personagem jogável).
@@ -22,7 +28,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_missoes.gd` e `test_powers.gd`. Fotos: `tests/captura_crianca.tscn`.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
-## Sem versão — Missões do Mendigo
+### Mendigo
 
 - O Mendigo está preso na sala de descanso do último andar das Ruínas da Fumaça, antes do Renato. Solto, passa a morar ao lado da ferraria, com ícone próprio no minimapa.
 - Quatro missões: O Robô Que Só Dá Ré (passiva), Só Estacionar (especial), Mexeram na Minha Marmita (domínio) e Feijão Pra Dois (personagem jogável).
@@ -31,7 +37,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Com Feijão com Farinha aberto, o Robô de Lixo dispara um míssil na metade da transformação e outro no fim. A explosão empurra e queima 2% da vida máxima, ao todo, em 3 s.
 - Robô de Lixo mais fraco: 7 s em vez de 10 s, +75% de vida em vez de +300%, +100% de dano em vez de +150%, e agora anda 20% e bate 25% mais devagar.
 - Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
-- Limitações: falta conferir em celular e com dois aparelhos. Há pedidos novos (`quests.rescue`, `quests.curve`): subir o `PROTOCOL_VERSION` ao publicar.
+- Limitações: falta conferir em celular e com dois aparelhos.
 
 ## v0.276.0 — Começar sem bebidas
 
@@ -45,6 +51,7 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - O objetivo na tela não perde mais a última linha.
 - `PROTOCOL_VERSION` 116, a mesma em todos os aparelhos: `alchemy.search` e o objeto `bebida` no mapa. O formato do save não muda.
 - Tabela e números em `docs/design/BEBIDAS.md`. Testes novos em `tests/unit/test_drinks.gd`. Falta testar no celular e em dois aparelhos.
+
 ## v0.275.0 — Fechar sem perder nada e avisos pequenos
 
 - Fechar o jogo no X da janela, no Alt+F4 ou em Fechar jogo, no menu, pergunta antes só quando há algo a perder: progresso depois do último salvamento, ou uma expedição em curso. Com tudo salvo, fecha direto.
