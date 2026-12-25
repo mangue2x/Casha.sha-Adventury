@@ -401,7 +401,7 @@ func _recipe_pieces() -> Array:
 			source += ", em " + str(DataRegistry.get_def("routes", from.stop).name)
 		out.append({"id": r.id, "icon": weapon_icon(w), "title": w.name, "dim": not known,
 			"tint": GOLD if known else Color("aebed5"),
-			"text": "%s\n\n%s\n\nGasta %s e %d moedas.\nNível de ferreiro: %d." % [w.description,
+			"text": "%s\n\n%s\n\nGasta %s e %d moedas.\nNível de ferreiro: %d." % ["%s\n%s" % [w.description, drink_text(w)] if w.has("drink") else w.description,
 				"Receita conhecida." if known else "Falta aprender: %s." % (source % int(r.smith_level) if "%d" in source else source),
 				", ".join(parts), int(r.coins), int(r.smith_level)]})
 	return out
@@ -639,6 +639,8 @@ static func fused_text(w: Dictionary) -> String:
 	lines.append("Maestria da arma %d (%d vitórias)" % [ModuleRegistry.get_module("combat")._mastery_for(int(w.mastery)), int(w.mastery)])
 	if w.element != "":
 		lines.append("Elemento %s" % DataRegistry.get_def("elements", w.element).name)
+	if look.has("drink"):
+		lines.append(drink_text(look))
 	for id: String in w.skills:
 		lines.append("%s: %s" % [Fusion.skill(id).name, skill_text(Fusion.skill(id))])
 	var day := Time.get_date_dict_from_unix_time(int(w.made_at))
@@ -654,6 +656,11 @@ static func weapon_icon(w: Dictionary) -> Texture2D:
 	return WeaponArt.texture("mao", w)
 
 
+## O que muda na arma de uma bebida enquanto ela faz efeito, ou "".
+static func drink_text(w: Dictionary) -> String:
+	return "" if not w.has("drink") else "Bebendo %s: %s." % [Seals.def(w.drink).name, w.drink_text]
+
+
 ## Atributos da arma, com a diferença para `other`, se houver.
 static func weapon_text(w: Dictionary, other := {}) -> String:
 	var category: String = DataRegistry.get_def("balance", "maestria").names[w.category]
@@ -662,7 +669,10 @@ static func weapon_text(w: Dictionary, other := {}) -> String:
 		element = "   Elemento da sua afinidade"
 	elif w.element != "":
 		element = "   Elemento %s" % DataRegistry.get_def("elements", w.element).name
-	var lines := PackedStringArray([w.description, "%s%s" % [category, element]])
+	var lines := PackedStringArray([w.description])
+	if w.has("drink"):
+		lines.append(drink_text(w))
+	lines.append("%s%s" % [category, element])
 	var damage := float(w.damage) * int(w.pellets)
 	var versus := " (na mão: %s)"
 	lines.append("Dano %s%s" % [damage_text(damage),
@@ -678,7 +688,9 @@ func _cost_text(materials: Dictionary, price: int, coins: int) -> String:
 	var parts := PackedStringArray()
 	for item: String in materials:
 		parts.append("%s %d/%d" % [_alchemy.item_def(item).name, _alchemy.count(_pid, item), int(materials[item])])
-	return "Gasta %s\nCusto: %d moedas%s" % [", ".join(parts), price, _short(coins, price)]
+	var bottles := materials.keys().any(func(item: String) -> bool: return _alchemy.item_kind(item) == "seals")
+	return "Gasta %s%s\nCusto: %d moedas%s" % [", ".join(parts), "\nSó contam as garrafas da bolsa, não as dos atalhos." if bottles else "",
+		price, _short(coins, price)]
 
 
 static func _short(coins: int, price: int) -> String:

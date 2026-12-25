@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.284.0 — Katanas das bebidas
+
+- 11 katanas, uma para cada bebida: Pitú, Itaipava, Jureminha, Famosinha, Matuta e as seis Slovas. Cada uma tem desenho, elemento e efeito próprios.
+- Com a bebida dela fazendo efeito, a katana desperta: o efeito cresce e a lâmina brilha.
+- Fabricadas na ferraria da vila inicial, do nível 2 ao 7 de ferreiro, com minério, moedas e garrafas da própria bebida. Não se compram nem saem de baú.
+- Traços novos de golpe corpo a corpo: chance de queimar, faísca em cadeia, espuma no fim da sequência, vida ou escudo a cada tantos acertos, escudo por vitória e inimigo mais fraco.
+- `PROTOCOL_VERSION` sobe com a versão: os efeitos ativos levam o rótulo da bebida (`seal`). O formato do save não muda.
+- Testes: `test_katanas.gd`. Fotos: `tests/captura_katanas.tscn`. Tabela em `docs/design/BEBIDAS.md`.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.278.0 — Caixa menor na fala dos chefes
 
 - A caixa roxa da fala dos chefes encolhe até o tamanho do texto: letra média, chifres e placa do nome menores e no máximo duas linhas, no lugar de três.

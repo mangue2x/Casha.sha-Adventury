@@ -110,6 +110,11 @@ func is_drunk(player_id: String) -> bool:
 	return effects(player_id).any(func(e: Dictionary) -> bool: return int(e.slot) != FOOD_SLOT)
 
 
+## Esta bebida, pelo rótulo, está fazendo efeito?
+func is_under(player_id: String, seal_id: String) -> bool:
+	return effects(player_id).any(func(e: Dictionary) -> bool: return e.get("seal", "") == seal_id)
+
+
 ## Põe o rótulo e a receita dele num atalho. O apelido volta a ser o do rótulo.
 func _load_seal(potion: Dictionary, seal_id: String) -> void:
 	var seal := Seals.def(seal_id)
@@ -645,11 +650,11 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 	_cooldowns[pid][slot] = info.cooldown
 	_families[pid][Seals.def(Seals.of(potion)).family] = info.cooldown
 	var shield: float = _combat().max_hp(pid) * float(info.mods.get("shield_pct", 0.0)) / 100.0
-	var effect := {"id": info.combo if info.combo != "" else info.element, "slot": slot, "name": potion.name,
+	var effect := {"id": info.combo if info.combo != "" else info.element, "slot": slot, "seal": Seals.of(potion), "name": potion.name,
 		"element": info.element, "mods": info.mods, "visual": info.visual, "shield": shield, "left": info.duration}
 	effects(pid).append(effect)
 	_apply_speed(pid)
-	_combat().potion_impact(pid, info)
+	_combat().potion_impact(pid, info.merged({"seal": effect.seal}))
 	EventBus.effect_started.emit(pid, effect.id, info.duration)
 	EventBus.inventory_changed.emit(pid)
 	ModuleRegistry.get_module("quests").tally(pid, "beber")

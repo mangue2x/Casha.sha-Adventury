@@ -642,7 +642,7 @@ func self_test() -> PackedStringArray:
 		if r.has("quest") and not DataRegistry.has_def("quests", r.quest):
 			errs.append("receita %s de uma missão que não existe" % r.id)
 		for item: String in r.materials:
-			if not DataRegistry.has_def("materials", item):
+			if _alchemy().item_kind(item) not in ["materials", "seals"]:
 				errs.append("receita %s pede %s, que não existe" % [r.id, item])
 	errs.append_array(fusion.self_test())
 	errs.append_array(WeaponStock.self_test())

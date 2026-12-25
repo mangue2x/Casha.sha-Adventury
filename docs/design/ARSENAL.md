@@ -75,6 +75,7 @@ menos os que vieram no pedido (dano e preço das 12 primeiras de iniciante e o c
 | improvisada | 16 | loja, receita e baús |
 | especial | 16 | baús e receita: metade pelo nível de ferreiro 10, metade por pergaminho de expedição |
 | regional | 18 | baús e receita com material da região; as de regiões fechadas esperam ela abrir |
+| bebida | 11 | só receita, com garrafas da bebida (ver [BEBIDAS.md](BEBIDAS.md)) |
 
 - Pexera de Seu Toin: missão "Pé na estrada". Colher da Tia Branca: missão da horta. Quem já terminou recebe a receita.
 - Lâmina da Guilda e Martelo do Mestre Ferreiro são de Woodlist Old Town, que ainda não existe no jogo ❓. Por enquanto, vêm por pergaminho.

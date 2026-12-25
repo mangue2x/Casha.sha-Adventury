@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "weapon_stock",
   "owner_agent": 11,
-  "note": "Armas liberadas em cada parada de routes.json. how: loja (vendida em place e fabricada pelo nível de ferreiro), criatura (cai em area, pct por criatura), bau, missao (receita da missão) ou chefe (uma por vitória na expedição, sem repetir). A receita das que caem vem em pergaminho. Fora daqui, a arma está reservada. Divisão provisória.",
+  "note": "Armas liberadas em cada parada de routes.json. how: loja (vendida em place e fabricada pelo nível de ferreiro), criatura (cai em area, pct por criatura), bau, missao (receita da missão), forja (só fabricada em place, pelo nível de ferreiro) ou chefe (uma por vitória na expedição, sem repetir). A receita das que caem vem em pergaminho. Fora daqui, a arma está reservada. Divisão provisória.",
   "entries": [
     {"id": "vila_inicial", "origins": [
         {"name": "Início", "how": "inicio", "weapons": ["punhos"]},
@@ -10,7 +10,8 @@
         {"name": "Ferraria", "how": "loja", "place": "ferraria", "weapons": ["espada_curta", "adaga_do_aprendiz", "machado_do_campones", "martelo_de_carpinteiro", "pistola_do_recruta", "rifle_do_recruta", "cristal_rachado", "chave_inglesa_do_mecanico"]},
         {"name": "Arredores", "how": "criatura", "area": "arredores", "pct": 4, "weapons": ["estilingue", "bumerangue_de_madeira", "cajado_de_bambu", "varinha_de_madeira", "graveto_encantado"]},
         {"name": "Missões", "how": "missao", "weapons": ["pexera_de_seu_toin", "colher_de_dona_zefinha", "frigideira_da_vovo", "rolo_de_massa", "foice_do_agricultor"]},
-        {"name": "Masmorras", "how": "bau", "weapons": ["espada_de_bronze", "manoplas_de_bronze", "livro_de_feiticos_velho", "arco_composto_ficticio", "carabina_da_vila", "escopeta_do_fazendeiro"]}
+        {"name": "Masmorras", "how": "bau", "weapons": ["espada_de_bronze", "manoplas_de_bronze", "livro_de_feiticos_velho", "arco_composto_ficticio", "carabina_da_vila", "escopeta_do_fazendeiro"]},
+        {"name": "Katanas das bebidas", "how": "forja", "place": "ferraria", "weapons": ["katana_pitu", "katana_itaipava", "katana_slova_kiwi", "katana_slova_tradicional", "katana_jureminha", "katana_famosinha", "katana_slova_maracuja", "katana_matuta", "katana_slova_limao", "katana_slova_blueberry", "katana_slova_frutas"]}
     ]},
     {"id": "igarasselva", "origins": [
         {"name": "Feira", "how": "loja", "place": "feira_igarasselva", "weapons": ["rapieira", "manoplas_de_pedra", "revolver_antigo", "rifle_enferrujado", "cetro_de_madeira"]},

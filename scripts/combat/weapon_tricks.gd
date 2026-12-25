@@ -9,6 +9,11 @@ const CHAIN_REACH := 70.0
 const CHAIN_STRENGTH := 0.6
 const BURST_GAP := 0.07
 const HAND_GAP := 4.0
+const WEAK_TIME := 2.0
+## Brilho da arma acordada pela bebida, conforme o elemento dela.
+const AWAKE_GLOW := {"fogo": "efeito_calor", "terra": "efeito_calor", "agua": "efeito_geada", "gelo": "efeito_geada",
+	"natureza": "efeito_brisa", "vento": "efeito_brisa", "sombra": "efeito_penumbra", "luz": "efeito_halo",
+	"eletricidade": "efeito_estatica", "metal": "efeito_estatica"}
 const CATCH := 10.0          # distância em que o dono pega a arma de volta
 const FOLLOW := Vector2(-20, -10)
 
@@ -138,10 +143,55 @@ func _another(pos: Vector2, reach: float, struck: Dictionary) -> Dictionary:
 # --- Efeitos no alvo
 
 
+## Arma de uma bebida: com ela fazendo efeito, os traços melhoram e a lâmina brilha.
+func wake(pid: String, w: Dictionary) -> Dictionary:
+	if not w.has("drink") or not _combat._alchemy().is_under(pid, w.drink):
+		return w
+	var out: Dictionary = w.merged(w.drink_mods, true)
+	out["awake"] = true
+	out["look"] = w.get("look", {}).merged({"efeito": AWAKE_GLOW.get(w.element, "efeito_halo")}, true)
+	return out
+
+
+## Um golpe corpo a corpo pegou em alguém: faísca, espuma e os goles da arma.
+func landed(pid: String, w: Dictionary, struck: Array, strength: float) -> void:
+	var element: String = _combat._weapon_element(pid, w)
+	if int(w.get("chain", 0)) > 0:
+		var seen := {}
+		for e: Dictionary in struck:
+			seen[e.id] = true
+		_chain({"struck": seen, "owner": pid, "weapon": w, "strength": strength, "element": element}, struck[0])
+	var foam: Dictionary = w.get("splash", {})
+	if not foam.is_empty():
+		var center: Vector2 = struck[0].pos
+		var raw: float = _combat.raw_damage(pid, w) * float(foam.power) * strength
+		_combat.events.append({"type": "slam", "pos": center, "amount": 0, "crit": false, "element": element, "radius": float(foam.radius)})
+		for e: Dictionary in _combat.enemies.values():
+			if e.state != _combat.State.DEFEATED and center.distance_to(e.pos) <= float(foam.radius) and _combat._map.has_sight(center, e.pos):
+				_combat.strike(e, pid, {"raw": raw, "crit": false, "element": element, "push": center.direction_to(e.pos) * 6.0,
+					"stun": 0.0, "category": w.category, "instance": w.get("instance_id", "")})
+	var every := int(w.get("heal_every", 0)) + int(w.get("shield_every", 0))  # uma arma só tem um dos dois
+	if every < 1:
+		return
+	var p: Dictionary = _combat.player(pid)
+	p.sips += 1
+	if p.sips < every:
+		return
+	p.sips = 0
+	if int(w.get("heal_every", 0)) > 0:
+		_combat.heal(pid, 1.0)
+	else:
+		_combat.gain_shield(pid, 1.0)
+
+
 func on_hit(w: Dictionary, e: Dictionary) -> void:
 	var weight := float(e.def.get("stun_pct", 100)) / 100.0  # chefes resistem
 	e.slow = maxf(e.slow, float(w.get("slow", 0.0)))
 	e.held = maxf(e.held, float(w.get("hold", 0.0)) * weight)
+	var weaker := float(w.get("weak_pct", 0))
+	if weaker > 0.0:
+		e.weak_pct = maxf(weaker, e.weak_pct if e.weak > 0.0 else 0.0)
+		e.weak = maxf(e.weak, WEAK_TIME)
 
 
 ## Puxa para um ponto quem está em volta dele.

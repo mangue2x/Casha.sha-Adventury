@@ -2196,6 +2196,143 @@
       },
       "xp": 40,
       "source": "regiao"
+    },
+    {
+      "id": "receita_katana_pitu",
+      "weapon": "katana_pitu",
+      "smith_level": 2,
+      "coins": 90,
+      "materials": {
+        "ferro_bruto": 2,
+        "selo_01": 5
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_itaipava",
+      "weapon": "katana_itaipava",
+      "smith_level": 2,
+      "coins": 120,
+      "materials": {
+        "ferro_bruto": 2,
+        "selo_70": 3
+      },
+      "xp": 10,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_slova_kiwi",
+      "weapon": "katana_slova_kiwi",
+      "smith_level": 3,
+      "coins": 130,
+      "materials": {
+        "ferro_bruto": 2,
+        "selo_83": 4
+      },
+      "xp": 12,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_slova_tradicional",
+      "weapon": "katana_slova_tradicional",
+      "smith_level": 3,
+      "coins": 150,
+      "materials": {
+        "ferro_bruto": 2,
+        "selo_79": 4
+      },
+      "xp": 12,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_jureminha",
+      "weapon": "katana_jureminha",
+      "smith_level": 4,
+      "coins": 170,
+      "materials": {
+        "ferro_bruto": 3,
+        "selo_17": 5
+      },
+      "xp": 14,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_famosinha",
+      "weapon": "katana_famosinha",
+      "smith_level": 4,
+      "coins": 180,
+      "materials": {
+        "ferro_bruto": 3,
+        "selo_07": 5
+      },
+      "xp": 14,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_slova_maracuja",
+      "weapon": "katana_slova_maracuja",
+      "smith_level": 5,
+      "coins": 200,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 1,
+        "selo_81": 4
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_matuta",
+      "weapon": "katana_matuta",
+      "smith_level": 5,
+      "coins": 220,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 1,
+        "selo_11": 5
+      },
+      "xp": 16,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_slova_limao",
+      "weapon": "katana_slova_limao",
+      "smith_level": 6,
+      "coins": 250,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 1,
+        "selo_80": 3
+      },
+      "xp": 20,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_slova_blueberry",
+      "weapon": "katana_slova_blueberry",
+      "smith_level": 6,
+      "coins": 260,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 1,
+        "selo_82": 3
+      },
+      "xp": 20,
+      "source": "nivel"
+    },
+    {
+      "id": "receita_katana_slova_frutas",
+      "weapon": "katana_slova_frutas",
+      "smith_level": 7,
+      "coins": 300,
+      "materials": {
+        "ferro_bruto": 3,
+        "aco_da_vila": 1,
+        "selo_84": 3
+      },
+      "xp": 24,
+      "source": "nivel"
     }
   ]
 }

@@ -43,7 +43,7 @@ func test_catalogue_is_complete() -> void:
 		groups[w.group] = groups.get(w.group, 0) + 1
 		check(w.get("permanent", false) or DataRegistry.has_def("recipes", "receita_" + w.id), w.id + " sem receita")
 	check_eq(groups, {"vila": 27, "medieval": 6, "magica": 6, "tecnologica": 6, "comica": 12, "chefe": 4, "inicial": 1,
-		"iniciante": 51, "base": 16, "disparador": 12, "improvisada": 16, "especial": 16, "regional": 18})
+		"iniciante": 51, "base": 16, "disparador": 12, "improvisada": 16, "especial": 16, "regional": 18, "bebida": 11})
 	var slots := DataRegistry.list_defs("forge_rarities").map(func(r: Dictionary) -> Array: return [int(r.slots), int(r.coins)])
 	check_eq(slots, [[0, 200], [1, 500], [2, 1000], [3, 3000]], "espaços e preços aprovados")
 	for price: Array in [["espada", 50], ["adaga", 80], ["machado", 180], ["arco", 120], ["besta", 200], ["cajado", 250]]:

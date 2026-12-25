@@ -29,13 +29,13 @@ func _recipe(weapon: String) -> Dictionary:
 	return DataRegistry.get_def("recipes", "receita_" + weapon)
 
 
-func test_thirty_then_twenty() -> void:
+func test_thirty_then_twenty_and_the_katanas() -> void:
 	check(WeaponStock.self_test().is_empty(), str(WeaponStock.self_test()))
 	var count := {}
 	for w in DataRegistry.list_ids("weapons"):
 		var stop: String = WeaponStock.origin(w).get("stop", "reservada")
 		count[stop] = count.get(stop, 0) + 1
-	check_eq(count, {"vila_inicial": 30, "igarasselva": 20, "reservada": DataRegistry.list_ids("weapons").size() - 50})
+	check_eq(count, {"vila_inicial": 41, "igarasselva": 20, "reservada": DataRegistry.list_ids("weapons").size() - 61})
 
 
 ## Toda classe acha arma do próprio domínio já na região inicial.

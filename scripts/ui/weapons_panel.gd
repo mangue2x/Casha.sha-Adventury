@@ -63,7 +63,7 @@ func refresh() -> void:
 
 
 func _details(look: Dictionary) -> String:
-	return "%s\n\nDano %s%s   Velocidade %s   Crítico %d%%\nAlcoolismo gasto %d   Alcance %d" % [look.description,
+	return "%s\n\nDano %s%s   Velocidade %s   Crítico %d%%\nAlcoolismo gasto %d   Alcance %d" % ["%s\n%s" % [look.description, ForgePanel.drink_text(look)] if look.has("drink") else look.description,
 		ForgePanel.damage_text(float(look.damage)), " x%d" % int(look.pellets) if int(look.pellets) > 1 else "",
 		ForgePanel.pace_text(look), int(look.crit_pct), int(look.cost), int(look.range)]
 

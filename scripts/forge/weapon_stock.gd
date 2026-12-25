@@ -18,7 +18,7 @@ static func origin(def_id: String) -> Dictionary:
 	return _index.get(def_id, {})
 
 
-## Lugar que vende a arma, ou "".
+## Lugar que vende a arma, ou "". As de "forja" não têm preço: lá só se fabricam.
 static func shop(def_id: String) -> String:
 	return origin(def_id).get("place", "")
 
@@ -32,7 +32,7 @@ static func shops() -> Array:
 	return out
 
 
-## Armas de uma parada que chegam de um jeito: loja, criatura, bau, missao ou chefe.
+## Armas de uma parada que chegam de um jeito: loja, criatura, bau, missao, forja ou chefe.
 static func from(stop: String, how: String) -> Array:
 	var out := []
 	for o: Dictionary in DataRegistry.get_def("weapon_stock", stop).get("origins", []):
@@ -56,7 +56,7 @@ static func self_test() -> PackedStringArray:
 		if not DataRegistry.has_def("routes", entry.id):
 			errs.append("armas de uma parada que não existe: %s" % entry.id)
 		for o: Dictionary in entry.origins:
-			if o.how not in ["inicio", "loja", "criatura", "bau", "missao", "chefe"]:
+			if o.how not in ["inicio", "loja", "criatura", "bau", "missao", "forja", "chefe"]:
 				errs.append("origem de arma desconhecida: %s" % o.how)
 			if o.has("place") and not DataRegistry.has_def("places", o.place):
 				errs.append("loja de armas que não existe: %s" % o.place)
@@ -66,6 +66,8 @@ static func self_test() -> PackedStringArray:
 					errs.append("arma repetida ou que não existe: %s" % id)
 				if o.how == "loja" and int(DataRegistry.get_def("weapons", id).get("price", 0)) < 1:
 					errs.append("arma à venda sem preço: %s" % id)
+				if o.how == "forja" and recipe.is_empty():
+					errs.append("arma de forja sem receita: %s" % id)
 				if o.how == "missao" and not recipe.has("quest"):
 					errs.append("arma de missão sem missão: %s" % id)
 				seen[id] = true

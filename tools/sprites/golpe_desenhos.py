@@ -407,6 +407,51 @@ add("triangulo_do_forro", line(ACO[1], 1.9, (3, 0), (13, -6.5), (13, 6.5), (4.4,
 add("zabumba_de_guerra", rect(VERMELHO[1], 1, -7, 9, 7) + rect(VERMELHO[0], 1, -7, 9, -4.6) + rect(VERMELHO[2], 1, 4.4, 9, 7) + line("fff0a0", 1.2, (2, -7), (8, -3), (2, 1), (8, 5)) + rect(MADEIRA[1], 0, -7.6, 1.8, 7.6) + rect(MADEIRA[1], 8, -7.6, 9.8, 7.6) + ell(OSSO[1], 10, 0, 1.8, 6.6) + ell(OSSO[0], 10, -2, 1.2, 3.6))
 add("trombone_encantado", bar(OURO, -5, 13, 2, 0) + line(OURO[2], 1.6, (-5, 0), (-7, 2), (-5, 4), (9, 4), (10, 2)) + poly(OURO[1], (11, -1), (16, -2.4), (20, -6), (21, -6), (21, 6), (20, 6), (16, 2.4), (11, 1)) + poly(OURO[0], (11, -1), (16, -2.4), (20, -6), (21, -6), (20, -2), (14, -.4)) + ell("8c4f2c", 21, 0, 1.4, 5) + ell("ff9ad0", 3, -2.4, 1.3))
 
+# --- Katanas das bebidas: a lâmina tem a cor do rótulo, e a guarda, o desenho dele.
+TAMPA = ("ff6a5e", "d8202c", "8c1024")  # a tampinha vermelha das Slovas
+
+
+def katana(t, grip, tie, guard, L=21, w=3.6, back=6):
+    """Lâmina curva de um fio só, cabo comprido trançado. A guarda é desenhada por cima."""
+    return blade(t, 3, 3 + L, w, 5, -4, -w / 2) + bar(grip, -back, 2, 2.4) + wrap(tie, -back + 1, 1.5, 2.4) + guard
+
+
+def slova(t, guard, label="ffffff"):
+    """Cabo de tampa vermelha e a faixa do rótulo no pé da lâmina."""
+    band = poly(TAMPA[1], (6, -2), (10, -2.2), (10, 1.7), (6, 1.9)) + rect(label, 7, -.6, 9, .5)
+    return katana(t, TAMPA, TAMPA[2], band + rect(TAMPA[0], -7.4, -1.8, -5.4, 0) + rect(TAMPA[2], -7.4, 0, -5.4, 1.8) + guard)
+
+
+def fruit(skin, rim, flesh, seed=None, x=3, r=3.4):
+    """Rodela de fruta como guarda."""
+    out = ell(skin, x, 0, r * .78, r) + ell(rim, x, 0, r * .62, r * .8) + ell(flesh, x - .1, -.2, r * .46, r * .6)
+    return out + (sum((rect(seed, x + a - .5, b - .5, x + a + .5, b + .5) for a, b in ((-1, -1), (.7, 1), (.6, -1.1), (-.9, 1.1))), []) if seed else [])
+
+
+add("katana_pitu", katana(("ff6a52", "3a3444", "1f1a2a"), PRETO, "f5bd42", rect("f5bd42", 2, -3.4, 4, 3.4) + rect("fff0a0", 2, -3.4, 4, -1.8)
+    + poly("d8202c", (4, -3.6), (7.5, -5), (9.5, -3.6), (8, -2.2), (5, -1.6)) + rect("ff8a7a", 6, -4.4, 8, -3.4) + line("ff6a52", 1.1, (8.6, -4), (12, -6.4))))
+add("katana_itaipava", katana(("ffffff", "dfe3ec", "9aa2b8"), VERMELHO, "ffffff", poly(OURO[1], (2, -4.6), (4.6, -3.2), (3.6, -1.8), (5.6, 0), (3.6, 1.8), (4.6, 3.2), (2, 4.6))
+    + rect(OURO[2], 1.4, -3.4, 2.8, 3.4) + rect(OURO[0], 2.8, -.8, 4, .8) + line("d8403f", 1.2, (8, .8), (14, -.2))))
+add("katana_jureminha", katana(("ffd08a", "f58a1e", "b8500f"), PALHA, "8c4f2c", poly("62a850", (3, -2), (7, -5.4), (6.6, -1.8)) + ell("b8500f", 2.6, -2.2, 2.4) + ell("ffb04a", 2.3, -2.6, 1.7)
+    + ell("b8500f", 2.6, 2.2, 2.4) + ell("ff9a2e", 2.3, 1.8, 1.7)))
+add("katana_famosinha", katana(("ffe2ee", "f57aa8", "b03a72"), ROSA, "ffffff", sum((ell("d8407f", 3 + math.cos(a) * 2.5, math.sin(a) * 2.7, 1.8) for a in (0, 1.257, 2.513, 3.77, 5.027)), [])
+    + sum((ell("ff9ac4", 3 + math.cos(a) * 2.3, math.sin(a) * 2.5, 1.1) for a in (0, 1.257, 2.513, 3.77, 5.027)), []) + ell("fff0a0", 3, 0, 1.3)))
+add("katana_matuta", poly("8a2336", (-6, -1), (-11, 1), (-9.6, 2.6), (-12, 5.4), (-7.4, 3.6), (-5, 1.4)) + poly("d8403f", (-6, -1), (-10.4, .6), (-8.6, 2), (-9.8, 4), (-6, 2))
+    + katana(("ffffff", "d4d0dc", "8c86a0"), MADEIRA, "6b3f28", rect("8a2336", 2, -3.8, 4.4, 3.8) + rect("d8403f", 2, -3.8, 4.4, 2) + rect("ffffff", 2.8, -2.6, 3.8, -1.6) + rect("ffffff", 2.8, .2, 3.8, 1.2)
+    + rect("d8403f", 8, -1.8, 9.2, 1.7) + rect("d8403f", 11, -2, 12.2, 1.4), w=4.2))
+add("katana_slova_tradicional", slova(("ffffff", "cfd8ea", "8494b8"), rect(ACO[2], 2, -3.8, 4, 3.8) + rect(ACO[0], 2, -3.8, 4, -1)))
+add("katana_slova_kiwi", slova(("d8f58a", "7cc62e", "3f7a22"), fruit("7a4a28", "8fd63a", "f4ffd0", "2c3a1c")))
+add("katana_slova_maracuja", slova(("fff2a0", "f8c81e", "b8780f"), fruit("5a2a68", "fff0c8", "f8b41e", "3a2430")))
+add("katana_slova_frutas", slova(("ff9a92", "e02c3c", "8a1230"), ell("8a1230", 3, -2, 2.6) + ell("ff5a5a", 2.8, -2.3, 1.9) + rect("fff0a0", 2.2, -3, 3.2, -2) + ell("2b3a80", 3.2, 2.2, 2.2) + ell("5a78d8", 2.9, 1.9, 1.3)
+    + poly("62a850", (3, -4), (6.4, -5.6), (5.4, -3))))
+add("katana_slova_limao", slova(("f8ffd0", "cfe86a", "7ea02c"), fruit("4a9a2c", "f4ffd8", "a4dc3c") + line("f4ffd8", .9, (1.6, -1.6), (4.4, 1.6)) + line("f4ffd8", .9, (1.6, 1.6), (4.4, -1.6))))
+add("katana_slova_blueberry", slova(("a8d4ff", "2e7ee8", "1c3f9a"), sum((ell("1c2a6a", x, y, 2) + ell("4a68d0", x - .3, y - .4, 1.3) for x, y in ((3, -2.6), (3, 2.6), (4.6, 0))), []) + poly("62a850", (2, -4), (5, -6.4), (5.2, -3.8))))
+
 # As foices aparecem inteiras no ícone, mesmo menores.
 for _name in ("foice_do_agricultor", "foice_de_ferro", "foice_sombria"):
     W[_name]["zoom"] = .5
+
+# As katanas das bebidas mostram o cabo e a guarda no ícone: é por eles que se conhece a bebida.
+for _name in W:
+    if _name.startswith("katana_") and _name != "katana_vento":
+        W[_name]["zoom"] = .56

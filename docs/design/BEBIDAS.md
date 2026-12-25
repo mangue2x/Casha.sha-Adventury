@@ -53,3 +53,33 @@ tira nada dos outros. O aberto fica apagado e some quando todos já abriram.
 - **A Caixa de Cachaça** (Damião, ao lado do Bora Bora): buscar a caixa perto do
   terminal, ganhar duas Jureminhas, aprender para que serve cada tipo e vencer uma
   criatura com a bebida fazendo efeito. Prêmio: 2 Famosinhas e 2 Matutas.
+
+## Katanas
+
+Uma katana para cada bebida que se acha no jogo. Só se fabricam, na ferraria da vila
+inicial, com minério, moedas e garrafas da própria bebida; não se compram nem saem de
+baú. A receita chega com o nível de ferreiro. Só contam as garrafas da bolsa.
+
+Com a bebida dela fazendo efeito, a katana desperta: os traços melhoram, a lâmina brilha
+e aparece o aviso "A katana despertou!". Outra bebida não a desperta. Sem Alcoolismo para
+o golpe, ela vira porrete, como toda arma que gasta.
+
+Dano em corações. Todos os números são provisórios ❓.
+
+| Bebida | Elemento | Nível / ofício | Dano | Velocidade | Crítico | Alcoolismo | Sempre | Bebendo | Receita |
+|---|---|---|---|---|---|---|---|---|---|
+| Pitú | Fogo | 3 / 2 | 1,0 | 2,0/s | 6% | 1 | O camarão da lata esquenta a lâmina. 20% de chance de queimar. | todo golpe queima | 5 garrafas, 90 moedas |
+| Itaipava | Fogo | 4 / 2 | 1,5 | 1,4/s | 5% | 1 | O último golpe da sequência estoura em espuma e pega quem está em volta. | a espuma cresce e bate em dobro | 3 garrafas, 120 moedas |
+| Slova Kiwi | Natureza | 4 / 3 | 1,0 | 2,1/s | 6% | 1 | Cada vitória devolve meio escudo. | a vitória devolve um escudo e meio | 4 garrafas, 130 moedas |
+| Slova Tradicional | Metal | 5 / 3 | 1,5 | 1,4/s | 5% | 1 | Pura e sem gelo. Na mão, dá 5% de bloqueio. | 12% de bloqueio e o golpe empurra mais | 4 garrafas, 150 moedas |
+| Jureminha | Eletricidade | 5 / 4 | 1,0 | 2,4/s | 7% | 2 | Dá choque de tão doce. A faísca pula para mais um inimigo. | a faísca pula para três | 5 garrafas, 170 moedas |
+| Famosinha | Água | 6 / 4 | 1,5 | 1,5/s | 5% | 2 | Um gole a cada corte: oito acertos curam meio coração. | bastam quatro acertos | 5 garrafas, 180 moedas |
+| Slova Maracujá | Vento | 6 / 5 | 1,5 | 1,4/s | 5% | 1 | Calmante. 8% de chance de o inimigo cochilar. | a chance sobe para 20% | 4 garrafas, 200 moedas |
+| Matuta | Terra | 7 / 5 | 2,0 | 1,1/s | 6% | 2 | Firme feito gente do interior: seis acertos devolvem meio escudo. | bastam três acertos | 5 garrafas, 220 moedas |
+| Slova Limão | Luz | 8 / 6 | 1,5 | 1,7/s | 5% | 2 | Azeda o inimigo, que bate 15% mais fraco por 2 s. | ele bate 30% mais fraco | 3 garrafas, 250 moedas |
+| Slova Blueberry | Gelo | 8 / 6 | 1,0 | 2,4/s | 10% | 2 | Gelada. Cada corte deixa o inimigo lento por 1 s. | 2 s de lentidão e 24% de crítico | 3 garrafas, 260 moedas |
+| Slova Frutas Vermelhas | Sombra | 9 / 7 | 1,5 | 1,8/s | 7% | 2 | O vermelho não é só da fruta: deixa sangrando. | cada vitória cura um coração | 3 garrafas, 300 moedas |
+
+Os traços ficam em `data/weapons.json` (`drink`, `drink_mods` e `drink_text`) e em
+`scripts/combat/weapon_tricks.gd` (`wake` e `landed`). Os desenhos são feitos por
+`tools/sprites/gen_golpe.py`. Fotos: `tests/captura_katanas.tscn`.

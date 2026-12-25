@@ -120,7 +120,7 @@ personagens, e você combina os que liberar.
   assim. Na vila você escolhe uma de nove classes de combate, com bônus nas armas do domínio.
 - **Caminhos:** o Mestre de Habilidades, no campo de treino da vila, ensina três caminhos para Lutador,
   Espadachim, Atirador, Mago, Berserker e Guardião, com talentos, uma técnica e um talento definitivo. Dá para experimentar antes.
-- **Armas:** 191 no projeto. Por enquanto, 50 podem ser encontradas nas duas regiões abertas, e
+- **Armas:** 202 no projeto. Por enquanto, 61 podem ser encontradas nas duas regiões abertas, e
   as outras esperam as próximas. Cada personagem anda com duas, fora os punhos.
 - **Ferraria:** comprar, vender, fabricar, reparar e desmontar. Na **Fusão Alcoólica**, um
   minigame de forja cria uma arma com nome, elemento e habilidade próprios.

@@ -34,7 +34,8 @@ const SPREAD_SPEED := 40.0       # criaturas encostadas se afastam nesta velocid
 const MAX_COST := 10             # Alcoolismo que uma arma pode gastar por ataque
 ## Sem Alcoolismo para atacar, a arma vira porrete: fraca, mas ninguém trava.
 const BUTT := {"kind": "corpo", "damage": 1, "cost": 0, "strength": 0, "range": 26, "interval": 0.8,
-	"arc": 90, "knockback": 6, "crit_stun": 0, "element": "", "ring": false, "slow": 0, "hold": 0, "pull": 0}
+	"arc": 90, "knockback": 6, "crit_stun": 0, "element": "", "ring": false, "slow": 0, "hold": 0, "pull": 0,
+	"burn_pct": 0, "chain": 0, "splash": {}, "heal_every": 0, "shield_every": 0, "kill_shield": 0, "weak_pct": 0}
 
 var enemies: Dictionary = {}  # entity_id -> estado
 var shots: Array = []
@@ -166,6 +167,7 @@ func weapon(player_id: String) -> Dictionary:
 		w = domain.inferno.sword(w)
 	if w.id == "punhos":
 		w = w.merged(fists.traits(player_id), true)
+	w = tricks.wake(player_id, w)
 	return paths.shape(player_id, classes.shape(player_id, w))
 
 
@@ -594,7 +596,7 @@ func _new_player(pid: String) -> Dictionary:
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
 		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
-		"combo": 0, "parry_left": 0.0, "hand": 1.0, "snare": 0.0, "robbed": 0,
+		"combo": 0, "parry_left": 0.0, "hand": 1.0, "sips": 0, "snare": 0.0, "robbed": 0,
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank()) \
 		.merged(ClassPaths.blank())
 
@@ -752,6 +754,8 @@ func _resolve_impact(impact: Dictionary) -> void:
 	var burst: Dictionary = info.burst
 	events.append({"type": "drink", "pos": pos, "amount": 0, "crit": false, "element": info.element,
 		"radius": float(burst.get("radius", 0))})
+	if info.get("seal", "") != "" and weapon(pid).get("drink", "") == info.seal:
+		notice(pos + Vector2(0, -14), "A katana despertou!")
 	if burst.is_empty():
 		return
 	crates.blast(pos, float(burst.radius))
@@ -851,6 +855,8 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	p.combo = 0 if not w.has("combo") else (p.combo + 1 if p.since_attack < COMBO_TIME else 1)
 	var closing := paths.step_mult(pid, w, step)
 	w = moves.shape(w, step)
+	if w.has("splash") and level == 0 and not step.get("last", false):
+		w = w.merged({"splash": {}}, true)  # só no fim da sequência ou no golpe carregado
 	var focus := moves.spend_focus(p, w)
 	w = focus[0]
 	var luck: float = float(step.get("damage", 1.0)) * float(focus[1]) * closing
@@ -919,6 +925,8 @@ func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, 
 		_hit_enemy(e, pid, w, dir if not w.get("ring", false) else pos.direction_to(e.pos), strength)
 	if float(w.get("pull", 0)) > 0.0:
 		tricks.pull(pos, float(w.pull))
+	if not struck.is_empty():
+		tricks.landed(pid, w, struck, strength)
 
 
 ## Põe um tiro no ar. `bounces` é da arma, que também salta entre criaturas;
@@ -980,6 +988,8 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 		raw *= perks.crit_mult(pid, float(rules.crit_mult))
 	e.slow = maxf(e.slow, float(mods.get("slow_s", 0.0)))
 	tricks.on_hit(w, e)
+	if rng.randf() * 100.0 < float(w.get("burn_pct", 0)):
+		wound(e, pid, "queimadura", "fogo")
 	if crit and (blessings.mods().has("burn") or specs.mod(pid, "burn") > 0.0):
 		wound(e, pid, "queimadura", "fogo")
 	perks.burn(pid, e, crit)
@@ -1008,6 +1018,7 @@ func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strengt
 	if e.state == State.DEFEATED and not p.down:
 		p.hp = minf(p.max_hp, p.hp + float(w.get("kill_heal", 0)))
 		training.healed(pid, float(w.get("kill_heal", 0)))
+		gain_shield(pid, float(w.get("kill_shield", 0)))
 
 
 ## Queimadura ou sangramento: o dano sai aos poucos, em nome de quem feriu.
