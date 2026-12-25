@@ -201,12 +201,14 @@ func test_weapon_card_is_short() -> void:
 	for step: Array in [[2.0, 1], [0.5, -1], [1.0, 0]]:
 		var w := hand.duplicate(true)
 		w.damage = float(hand.damage) * step[0]
+		w.cost = float(hand.cost) + step[1]  # bate mais e gasta mais
 		scene._offered = w
 		scene._hint.text = "Pegar"
 		scene._place_notices()
 		var card: WeaponCard = scene._weapon_card
 		check(card.visible and not scene._hint.visible, "o cartão não tomou o lugar da ação")
 		check_eq(card.numbers[0][1], step[1], "seta com dano x%s" % step[0])
+		check_eq(card.numbers[1], ["Gasta " + ForgePanel.drain_text(w.cost), -step[1]], "gastar menos é melhor")
 		check(card.out_name != "", "não diz qual fica no chão")
 		check(card.size.y <= 40.0 and card.get_rect().end.x <= scene._note_to, "cartão grande: %s" % card.size)
 	scene._hint.text = ""

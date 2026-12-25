@@ -38,13 +38,25 @@ O prêmio em moedas é de 40 por andar, vezes a dificuldade e a nota (`prize`): 
 
 `data/boss_moves.json` lista os golpes extras de cada chefe por dificuldade, e `scripts/enemies/boss_difficulty_controller.gd` os executa. `phase` 2 espera a fúria e 3 a fase final, que só existe no Destilado. O que fica no chão usa os `hazards` de `EnemyCombat`; fumaça, gosma, bananas e mechas saem de `tools/sprites/gerar_perigos.py`.
 
+Os números gerais ficam em `balance.json`, `chefes`. Apanhar de perto esquenta o chefe (`heat`); passando do limite, ele revida com a pancada, com aviso. Golpe com `pierce` passa parte do dano pelo escudo, e `open_s` deixa o chefe aberto depois. Todo chefe tem um golpe assim em cada dificuldade. `tests/medir_perigo.tscn` compara quem só avança com quem desvia, sozinho ou em grupo.
+
 O Mago usa os mesmos golpes e mais dois dados: `beams` abre o Zero Um em cruz, e `pulse` diz quantos macacos saem dos portais e quantos são elite. Na fase final, `falha` acende o chão em xadrez, metade por vez, e sempre sobra a outra metade para pisar.
 
 | Dificuldade | O Mago |
 |---|---|
-| Cerveja | Rajada de Zero Um e 2 macacos |
-| Chicletinho | Mais 4 feixes cruzados, 4 macacos e troca de portal |
+| Cerveja | Rajada de Zero Um, feixes cruzados e 2 macacos |
+| Chicletinho | Os mesmos golpes, 4 macacos e troca de portal |
 | Destilado | 6 feixes, tempestade binária, clones, 2 macacos de elite e a fase ERRO 404 |
+
+## Efeitos ruins
+
+`data/ailments.json` tem os números e `scripts/combat/ailments.gd` as regras. O campo `ailment` de `enemies.json` diz o que cada criatura deixa. Golpe comum deixa às vezes, conforme a dificuldade; golpe pesado de chefe deixa sempre. Nenhum efeito derruba sozinho: sempre sobra meio coração.
+
+| Efeito | De quem | O que faz | Como sair |
+|---|---|---|---|
+| Queimadura | Fogo, granada e eletricidade | Meio coração por segundo, primeiro no escudo | Esquivar |
+| Veneno | Gosma, picada, cipó e a Malucaca | Meio coração a cada 2 s, direto na vida | Beber um elixir ou a fonte |
+| Asfixia | Fumaça, neblina e cabelo | Meio coração a cada 2 s, 20% mais lento e o escudo não volta | Ficar longe das criaturas |
 
 ## Ondas e grupo
 

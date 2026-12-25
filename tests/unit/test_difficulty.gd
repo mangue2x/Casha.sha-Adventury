@@ -63,8 +63,8 @@ func _spawn(type: String) -> Dictionary:
 
 
 func test_modes_follow_the_request() -> void:
-	var asked := {"cerveja": [0.8, 0.75, 0.9, 0.85, 1.25, 5.0, 1.0, 1.0, 1.0, 0.85], "chicletinho": [1.25, 1.15, 1.05, 1.15, 1.0, 15.0, 1.4, 1.4, 1.3, 1.3],
-		"destilado": [1.8, 1.5, 1.15, 1.4, 0.85, 30.0, 2.0, 2.0, 1.75, 2.0]}
+	var asked := {"cerveja": [1.0, 1.0, 1.0, 0.85, 1.15, 5.0, 1.0, 1.0, 1.0, 1.3], "chicletinho": [1.3, 1.1, 1.05, 1.15, 1.0, 15.0, 1.4, 1.4, 1.3, 1.7],
+		"destilado": [1.8, 1.3, 1.15, 1.4, 0.85, 30.0, 2.0, 2.0, 1.75, 2.3]}
 	for id: String in DungeonDifficulty.ORDER:
 		var m := DungeonDifficulty.of(id)
 		check_eq([m.enemy_hp, m.enemy_damage, m.enemy_speed, m.enemy_count, m.windup, m.elite_pct, m.xp, m.coins, m.materials, m.boss_hp], asked[id], id)

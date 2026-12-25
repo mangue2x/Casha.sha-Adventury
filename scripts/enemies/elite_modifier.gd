@@ -94,6 +94,7 @@ func _act(e: Dictionary, mod: Dictionary, dt: float) -> void:
 				var damage: float = float(mod.pulse_damage) * _module.difficulty().enemy_damage
 				var h: Dictionary = _module.brain.combat._hazard("impacto", e.pos, float(mod.radius), float(mod.warn), 0.25, damage, e)
 				h.element = "eletricidade"
+				h.ailment = "queimadura"
 				_module.brain.combat.hazards.append(h)
 		"congelante":
 			for pid: String in _world().player_ids():

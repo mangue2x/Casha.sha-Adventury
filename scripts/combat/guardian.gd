@@ -6,7 +6,7 @@ const MOVES := ["chifrada", "bracos", "anel"]
 const CHARGE_SPEED := 240.0
 const CHARGE_TIME := 0.9
 const CAST_TIME := 0.8
-const WALL_STUN := 1.2       # bater na parede deixa o chefe tonto
+const WALL_STUN := 2.4       # bater na parede deixa o chefe tonto e aberto
 const CRACK_WARNING := 1.0
 const CRACK_LINGER := 0.6
 const CRACK_REACH := 13.0
@@ -70,10 +70,11 @@ func charge(e: Dictionary, dt: float) -> void:
 	for pid: String in _standing():
 		if pid not in e.struck and _combat.touches(pid, e.pos, _combat._radius(e)):
 			e.struck.append(pid)
-			_combat._hurt_player(pid, e.level, _combat._enemy_damage(e), "")
+			_combat._hurt_player(pid, e.level, _combat._enemy_damage(e), "", Ailments.blow(e))
 	if stopped:
 		_combat.events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": "terra", "radius": 24.0})
 		_combat._set_state(e, _combat.State.STUNNED, WALL_STUN)
+		_combat.bosses.tire(e, WALL_STUN)
 
 
 ## Fim do corredor da chifrada. As caixas não o encurtam, porque ela as quebra.
@@ -113,7 +114,7 @@ func tick(dt: float) -> void:
 				continue
 			if rad_to_deg(absf(angle_difference(away.angle(), ring.gap))) > ring.wide / 2.0:
 				ring.struck.append(pid)
-				_combat._hurt_player(pid, ring.level, ring.damage, "fogo")
+				_combat._hurt_player(pid, ring.level, ring.damage, "fogo", {"ailment": "queimadura"})
 	rings = rings.filter(func(r: Dictionary) -> bool: return r.radius < RING_END)
 
 

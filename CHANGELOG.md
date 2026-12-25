@@ -16,6 +16,36 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_corpses.gd` e `test_enemies.gd`. Fotos: `tests/captura_elenco.tscn`.
 - Limitações: falta conferir em celular e com dois aparelhos.
 
+## v0.280.0 — Queimadura, veneno, asfixia e o gasto de cada arma
+
+- Os golpes das criaturas podem deixar um efeito, conforme quem bate: fogo e eletricidade queimam, gosma e picada envenenam, fumaça e cabelo tiram o ar. Golpe pesado de chefe deixa sempre.
+- Cada efeito tem um jeito de sair: esquivar apaga o fogo, beber um elixir cura o veneno e se afastar devolve o ar. A dica aparece ao lado dos corações, que ficam verdes com veneno.
+- O dano contínuo não é golpe: cada mordida tira meio coração.
+- O veneno e a falta de ar passam pelo escudo. Nenhum efeito derruba sozinho: sempre sobra meio coração.
+- A chance é de 25% na Cerveja, 35% no Chicletinho e 45% no Destilado, em `data/ailments.json`.
+- A tela mostra quanto a arma da mão gasta de Alcoolismo por ataque, em vermelho quando já não dá para atacar. O cartão da arma no chão ou do baú mostra o gasto dela, com seta verde quando gasta menos que a da mão e vermelha quando gasta mais. A caixinha de troca e a loja também mostram.
+- `PROTOCOL_VERSION` 120: os efeitos de cada jogador vão no estado do combate, em um número só. O formato do save não muda.
+- Testes: `test_ailments.gd`. Fotos: `tests/captura_efeitos.tscn`.
+- Limitações: os números vêm de simulação. A briga da abertura, a sala de treino e os palcos das missões não deixam efeitos.
+
+## v0.279.0 — Inimigos que machucam e chefes que dão medo
+
+- Todo golpe de criatura tira pelo menos um coração, até na Cerveja. Antes o comum era meio coração. Quem bate forte tira de um e meio a dois.
+- Nenhum golpe sozinho leva mais de 70% da vida e do escudo cheios: quem está inteiro sempre pode reagir. O dano por nível da criatura cresce 10%, e não mais 20%, porque a base subiu.
+- Bater sem parar não trava mais ninguém: depois de um atordoamento, a criatura aguenta firme por 2 s, e um chefe não perde o ataque que já armou.
+- Chefe que apanha demais de perto revida com a pancada ("Sai de perto!"), sem esperar a recarga, mas sempre com aviso. De longe, ele esquenta metade.
+- Cada chefe ganhou, em todas as dificuldades, um golpe pesado com aviso longo que passa metade do dano pelo escudo: baforada do Renato, marretada da Rita, cacho gigante da Malucaca e feixes cruzados do Mago.
+- Depois da pancada e dos golpes pesados o chefe fica aberto e leva 50% a mais: é a hora de bater. O Guardião fica tonto por mais tempo ao bater na parede.
+- Chefes com mais vida: 1,3 na Cerveja, 1,7 no Chicletinho e 2,3 no Destilado. A Cerveja deixa de enfraquecer as criaturas; o aviso continua mais longo que nas outras.
+- Armadilhas e perigos das salas machucam mais. Os bichinhos aguentam como antes.
+- Nenhuma redução deixa um golpe tirar menos de 1 escudo (`hit_min` em `balance.json`): vale para criaturas, chefes, tiros e perigos das salas, em todas as dificuldades. Bloquear, esquivar e os poderes que anulam o golpe continuam valendo.
+- Na briga da abertura cada golpe também tira 1 escudo; o resto dela não mudou.
+- A Gosma do Giz, da missão da Criança, bate como as outras gosmas. Nos palcos das missões ninguém cai: quem zera a vida levanta na hora.
+- `PROTOCOL_VERSION` 119, a mesma em todos os aparelhos. O formato do save não muda.
+- Testes: `test_perigo.gd`. `tests/medir_perigo.tscn` joga a mesma luta com um herói que só avança e outro que desvia, sozinho ou com `--grupo=5`.
+- Medida com punhos, nível 5, sem elixir e sem perk, contra o Renato: quem só avança perdeu todas as lutas, com 1, 3 e 5 jogadores. Quem desvia venceu todas na Cerveja; no Destilado, 1 de 4 sozinho e 3 de 4 em grupo.
+- Limitações: os números vêm de simulação e ainda pedem jogo de verdade, principalmente em grupo.
+
 ## v0.278.0 — Caixa menor na fala dos chefes
 
 - A caixa roxa da fala dos chefes encolhe até o tamanho do texto: letra média, chifres e placa do nome menores e no máximo duas linhas, no lugar de três.

@@ -346,7 +346,7 @@ func _weapons(keep: bool) -> Array:
 		var err: String = _forge.trade.release_error(_pid, w) if keep else ""
 		var state := SmithTrade.condition(w)
 		return {"id": w.instance_id, "kind": "weapons", "icon": ForgePanel.weapon_icon(look), "title": look.name,
-			"text": "Dano %s%s" % [ForgePanel.damage_text(float(look.damage) * int(look.pellets)), "" if state == "" else "   " + state],
+			"text": "Dano %s   Gasta %s%s" % [ForgePanel.damage_text(float(look.damage) * int(look.pellets)), ForgePanel.drain_text(look.cost), "" if state == "" else "   " + state],
 			"max": 1 if err == "" and target < cap else 0, "why": ERRORS.get(err, "Não cabem mais armas."),
 			"verb": "Guardar" if keep else "Retirar", "space": "%s: %d de %d armas." % ["No baú" if keep else "Com você", target, cap],
 			"order": func(_n: int) -> Array: return ["forge.store", {"weapon": w.instance_id, "keep": keep}],

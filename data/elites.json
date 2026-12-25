@@ -39,7 +39,7 @@
       "every": 4.0,
       "radius": 44,
       "warn": 0.9,
-      "pulse_damage": 1.0
+      "pulse_damage": 2.0
     },
     {
       "id": "congelante",
