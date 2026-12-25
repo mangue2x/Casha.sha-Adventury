@@ -372,7 +372,7 @@ func _fight(pid: String, f: Dictionary, s: Dictionary, target: String, dt: float
 	if enemy.state in [_combat().State.DEFEATED, _combat().State.STUNNED] or f.since_hurt < float(rules().hurt_every_s):
 		return
 	f.since_hurt = 0.0
-	f.hp = maxf(0.0, f.hp - maxf(0.5, _combat()._enemy_damage(enemy) * 10.0 / (10.0 + float(s.defense))))
+	f.hp = maxf(0.0, f.hp - maxf(0.5, _combat()._enemy_damage(enemy) * 6.0 / (10.0 + float(s.defense))))
 	if f.hp <= 0.0:
 		f.tired = float(rules().tired_s)
 		f.fx_left = 0.0

@@ -153,8 +153,8 @@ func _can_hit(pid: String) -> bool:
 	return not p.down and p.mist_left <= 0.0
 
 
-func _hurt(pid: String, level: int, damage: float, element: String) -> void:
-	_module._hurt_player(pid, level, damage, element)
+func _hurt(pid: String, level: int, damage: float, element: String, by := {}) -> void:
+	_module._hurt_player(pid, level, damage, element, by)
 
 
 ## O que não é golpe de contato sai todo no quadro 6.
@@ -193,7 +193,7 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 
 func _hazard(kind: String, pos: Vector2, radius: float, delay: float, left: float, damage: float, e: Dictionary) -> Dictionary:
 	return {"kind": kind, "pos": pos, "radius": radius, "delay": delay, "warn": maxf(0.01, delay), "left": left, "span": left,
-		"damage": damage, "element": e.def.element, "level": e.level, "struck": {}}
+		"damage": damage, "element": e.def.element, "level": e.level, "struck": {}, "by": {}}
 
 
 ## Ponto livre e à vista a até `jump` de distância, o mais longe do alvo.
@@ -240,7 +240,7 @@ func tick(dt: float) -> void:
 						h.struck[pid] = true
 						if h.kind in ["raiz", "fio"] and not _world().is_dodging(pid):
 							_module.player(pid).snare = SNARE_TIME
-						_hurt(pid, h.level, h.damage, h.element)
+						_hurt(pid, h.level, h.damage, h.element, h.by)
 			alive.append(h)
 			continue
 		h.left -= dt
@@ -281,7 +281,7 @@ func _linger(h: Dictionary, dt: float) -> void:
 			_module.player(pid).snare = maxf(_module.player(pid).snare, 0.15)
 		elif not h.struck.has(pid):
 			h.struck[pid] = LINGER_EVERY
-			_hurt(pid, h.level, h.damage, h.element)
+			_hurt(pid, h.level, h.damage, h.element, h.by)
 
 
 ## A onda só pega quem está na crista dela; esquivar na hora certa atravessa.
@@ -293,7 +293,7 @@ func _spread(h: Dictionary) -> void:
 		var gap: float = h.pos.distance_to(_world().actor(pid).position)
 		if absf(gap - crest) <= WAVE_WIDTH and _world().map.has_sight(h.pos, _world().actor(pid).position):
 			h.struck[pid] = true
-			_hurt(pid, h.level, h.damage, h.element)
+			_hurt(pid, h.level, h.damage, h.element, h.by)
 
 
 static func wave_radius(h: Dictionary) -> float:

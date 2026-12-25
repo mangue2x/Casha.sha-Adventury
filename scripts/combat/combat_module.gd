@@ -25,6 +25,7 @@ const BITE_ARC := 140.0          # abertura do golpe das criaturas de perto
 const BITE_ROOM := 6.0           # folga além do alcance
 const SHOT_HOLD := 0.3           # um tiro que nasce em cima de alguém espera antes de sair
 const RECOVERY_TIME := 0.3      # depois do golpe, a criatura fica aberta
+const CERTAIN := 1000.0  # dano acima disso é queda certa, sem o limite por golpe
 const SNARE_PCT := -45.0        # lentidão de quem foi preso por raízes
 const ELITE_LEVELS := 3         # níveis a mais do elite de uma expedição
 const INSTINCT_TIME := 4.0
@@ -348,7 +349,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1, rank := "") -> String:
 		"hp": hp, "max_hp": hp, "state": State.IDLE, "timer": rng.randf_range(0.5, 2.0),
 		"dir": Vector2.RIGHT, "cooldown": 0.0, "target": "", "landed": false, "hitters": {}, "slow": 0.0,
 		"attack": "", "raged": false, "wounds": {}, "rank": "", "hen": 0.0,
-		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "flash": 0.0, "marks": {},
+		"held": 0.0, "blind": 0.0, "weak": 0.0, "weak_pct": 0.0, "flash": 0.0, "poise": 0.0, "marks": {},
 		"share": waves.share(rank) if mode.id != "" else 1.0,  # parte do prêmio: mais criaturas, menos de cada uma
 		"casts": 0, "pulses": 0, "struck": [],  # só para chefes com feixe e pulso
 	}
@@ -1068,6 +1069,7 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
 	var element: String = hit.element
 	domain.struck(pid, e, amount)
+	bosses.struck(e, pid, amount)
 	downed.tally.hit(pid, minf(e.hp, amount))
 	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
 	e.hitters[pid] = true
@@ -1084,10 +1086,17 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)
 		skills.on_defeat(pid, hit.get("instance", ""))
-	elif hit.stun > 0.0:
+	elif hit.stun > 0.0 and not firm(e):
 		_set_state(e, State.STUNNED, hit.stun * float(e.def.get("stun_pct", 100)) / 100.0)
+		e.poise = e.timer + float(_rules().stun_rest_s)
 	elif e.state in [State.IDLE, State.PATROL, State.INVESTIGATE] or (e.state == State.RETREAT and not EnemyBase.is_one(e)):
 		_set_state(e, State.CHASE)
+
+
+## Quem acabou de ser atordoado por um golpe aguenta firme por um tempo, e um chefe
+## não perde o ataque que já armou: bater sem parar não trava ninguém.
+func firm(e: Dictionary) -> bool:
+	return e.poise > 0.0 or (e.def.behavior == "chefe" and e.state in [State.PREPARE, State.ATTACK])
 
 
 ## Quem já armou o golpe não é empurrado; só o atordoamento interrompe.
@@ -1185,9 +1194,11 @@ func _reward_kill(pid: String, pos: Vector2) -> void:
 		notice(pos, "+%d moeda%s" % [coins, "s" if coins > 1 else ""])
 
 
-func _hurt_player(pid: String, e_level: int, base_damage: float, element: String) -> void:
+## `by` descreve golpes especiais: `pierce` é a parte que passa pelo escudo e tira
+## vida direto.
+func _hurt_player(pid: String, e_level: int, base_damage: float, element: String, by := {}) -> void:
 	var p: Dictionary = _players.get(pid, {})
-	if p.is_empty() or p.down or p.grace > 0.0 or _indoors(pid):
+	if p.is_empty() or p.down or p.grace > 0.0 or base_damage <= 0.0 or _indoors(pid):
 		return
 	var safe: float = float(_rules().hurt_grace_s) + _character().trait_of(pid, "hurt_grace_s")
 	var pos: Vector2 = _world().actor(pid).position
@@ -1226,15 +1237,14 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	if element == "agua":
 		raw *= 1.0 + _character().trait_of(pid, "water_taken_pct") / 100.0
 	raw *= perks.form_taken(p, _powers.mod(p, "taken_pct")) * perks.taken_mult(pid) * (1.0 + paths.sum(pid, "taken_pct") / 100.0)
-	# Uma redução pode zerar um golpe de meio coração.
-	var amount := CharacterRules.round_damage(raw, rng.randf(), 0)
-	if amount == 0:
-		p.grace = safe
-		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
-		return
+	# Nenhum golpe leva sozinho quem está inteiro: há sempre a chance de reagir.
+	if base_damage < CERTAIN:
+		raw = minf(raw, (float(p.max_hp) + float(p.max_shield)) * float(_rules().hit_max_pct) / 100.0)
+	# Nenhuma redução deixa um golpe tirar menos de um escudo inteiro.
+	var amount := maxi(int(_rules().hit_min), CharacterRules.round_damage(raw, rng.randf(), 0))
 	var left: float = _alchemy().absorb(pid, amount)
 	var shield_before: float = p.shield
-	var blocked := minf(p.shield, left)
+	var blocked := minf(p.shield, left - floorf(left * float(by.get("pierce", 0.0))))
 	p.shield -= blocked
 	chronicle.add(pid, "blocked", amount - left + blocked)
 	chronicle.break_combo(pid)
@@ -1320,7 +1330,7 @@ func _foe_of(e: Dictionary) -> Dictionary:
 func _tick_enemy(e: Dictionary, dt: float) -> void:
 	e.timer -= dt
 	e.cooldown = maxf(0.0, e.cooldown - dt)
-	for key: String in ["slow", "held", "blind", "weak", "flash", "pick_left", "hurt_left"]:
+	for key: String in ["slow", "held", "blind", "weak", "flash", "pick_left", "hurt_left", "poise"]:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
 	if domain.enemy_bound(e.id):
@@ -1433,9 +1443,16 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 	e.target = foe.id
 	var to: Vector2 = e.pos.direction_to(foe.pos)
 	e.dir = to
+	if e.open_left > 0.0:
+		return  # cansado do golpe forte: é a hora de bater
 	var sight := _map.has_sight(e.pos, foe.pos)
 	if e.def.behavior == "chefe" and not e.raged and e.fades <= 0.0 and e.hp <= e.max_hp / 2.0:
 		_enrage(e)
+	if sight and e.blind <= 0.0 and not foe.has("decoy") and bosses.provoked(e, foe):
+		e.attack = bosses.answer(e)
+		notice(e.pos + Vector2(0, -12), "Sai de perto!")
+		_set_state(e, State.PREPARE, maxf(DungeonDifficulty.MIN_WINDUP, float(e.def.windup) * float(BossDifficultyController.rules().heat_windup)))
+		return
 	if e.def.behavior == "chefe" and e.cooldown <= 0.0 and sight and e.blind <= 0.0 and not foe.has("decoy"):
 		var special := bosses.choose(e, foe)
 		if special != "" and director.allows_special():
@@ -1561,7 +1578,8 @@ func _burn(e: Dictionary) -> void:
 			var at: Vector2 = _world().actor(pid).position
 			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[1])) <= float(e.def.beam.width) / 2.0 + 3.0:
 				e.struck.append(pid)
-				_hurt_player(pid, e.level, _enemy_damage(e), e.def.element)
+				var s := bosses.skill(e, e.attack)
+				_hurt_player(pid, e.level, _enemy_damage(e) * float(s.get("mult", 1.0)), e.def.element, s)
 
 
 func _rage(e: Dictionary) -> float:
@@ -1594,6 +1612,7 @@ func _boss_attack(e: Dictionary) -> void:
 		for pid: String in _players:
 			if e.pos.distance_to(_world().actor(pid).position) <= float(e.def.slam_radius) and _map.has_sight(e.pos, _world().actor(pid).position):
 				_hurt_player(pid, e.level, _enemy_damage(e), "")
+		bosses.tire(e, float(BossDifficultyController.rules().slam_open_s))
 		return
 	var amount := int(e.def.ring_shots if e.raged else e.def.fan_shots)
 	for i in amount:

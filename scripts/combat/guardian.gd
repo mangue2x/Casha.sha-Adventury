@@ -6,7 +6,7 @@ const MOVES := ["chifrada", "bracos", "anel"]
 const CHARGE_SPEED := 240.0
 const CHARGE_TIME := 0.9
 const CAST_TIME := 0.8
-const WALL_STUN := 1.2       # bater na parede deixa o chefe tonto
+const WALL_STUN := 2.4       # bater na parede deixa o chefe tonto e aberto
 const CRACK_WARNING := 1.0
 const CRACK_LINGER := 0.6
 const CRACK_REACH := 13.0
@@ -74,6 +74,7 @@ func charge(e: Dictionary, dt: float) -> void:
 	if stopped:
 		_combat.events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": "terra", "radius": 24.0})
 		_combat._set_state(e, _combat.State.STUNNED, WALL_STUN)
+		_combat.bosses.tire(e, WALL_STUN)
 
 
 ## Fim do corredor da chifrada. As caixas não o encurtam, porque ela as quebra.

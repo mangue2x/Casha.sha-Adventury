@@ -67,7 +67,7 @@ func test_plans_are_valid_and_grow() -> void:
 		var plan := DataRegistry.get_def("boss_moves", type)
 		check(plan.cerveja.size() < plan.chicletinho.size() and plan.chicletinho.size() < plan.destilado.size(), type)
 		check(plan.has("final"), type + " sem fase final")
-	check_eq(DataRegistry.get_def("boss_moves", "renato").cerveja.map(func(s: Dictionary) -> String: return s.id), ["nuvens"])
+	check_eq(DataRegistry.get_def("boss_moves", "renato").cerveja.map(func(s: Dictionary) -> String: return s.id), ["nuvens", "baforada"])
 
 
 ## Cada golpe extra aparece mesmo numa luta longa, nunca antes do aviso mínimo.
@@ -82,6 +82,7 @@ func test_every_move_shows_up_in_a_fight() -> void:
 			for i in 3600:
 				f.boss.hp = f.boss.max_hp
 				_mod("world").actor(f.pid).position = f.mid + Vector2(50, 0)
+				_combat().player(f.pid).grace = 9.0  # a luta não pode acabar antes da hora
 				_step(f)
 				if f.boss.state == _combat().State.PREPARE:
 					if not seen.has(f.boss.attack):

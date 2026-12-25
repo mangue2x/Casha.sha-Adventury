@@ -38,12 +38,14 @@ O prêmio em moedas é de 40 por andar, vezes a dificuldade e a nota (`prize`): 
 
 `data/boss_moves.json` lista os golpes extras de cada chefe por dificuldade, e `scripts/enemies/boss_difficulty_controller.gd` os executa. `phase` 2 espera a fúria e 3 a fase final, que só existe no Destilado. O que fica no chão usa os `hazards` de `EnemyCombat`; fumaça, gosma, bananas e mechas saem de `tools/sprites/gerar_perigos.py`.
 
+Os números gerais ficam em `balance.json`, `chefes`. Apanhar de perto esquenta o chefe (`heat`); passando do limite, ele revida com a pancada, com aviso. Golpe com `pierce` passa parte do dano pelo escudo, e `open_s` deixa o chefe aberto depois. Todo chefe tem um golpe assim em cada dificuldade. `tests/medir_perigo.tscn` compara quem só avança com quem desvia, sozinho ou em grupo.
+
 O Mago usa os mesmos golpes e mais dois dados: `beams` abre o Zero Um em cruz, e `pulse` diz quantos macacos saem dos portais e quantos são elite. Na fase final, `falha` acende o chão em xadrez, metade por vez, e sempre sobra a outra metade para pisar.
 
 | Dificuldade | O Mago |
 |---|---|
-| Cerveja | Rajada de Zero Um e 2 macacos |
-| Chicletinho | Mais 4 feixes cruzados, 4 macacos e troca de portal |
+| Cerveja | Rajada de Zero Um, feixes cruzados e 2 macacos |
+| Chicletinho | Os mesmos golpes, 4 macacos e troca de portal |
 | Destilado | 6 feixes, tempestade binária, clones, 2 macacos de elite e a fase ERRO 404 |
 
 ## Ondas e grupo
