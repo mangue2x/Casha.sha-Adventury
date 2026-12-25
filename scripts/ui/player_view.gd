@@ -7,6 +7,10 @@ const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const FACING := {"down": Vector2.DOWN, "up": Vector2.UP, "left": Vector2.LEFT, "right": Vector2.RIGHT}
 const HEXU_INFERNO := "hexu_inferno"  # a forma do Hexu dentro do Inferno Baiano
 const HEXU_UNARMED := "hexu_inferno_sem_espada"
+## Formas de O Bicho Vai Pegar: duas são as do Estouro da Horda.
+const WILD_FORMS := {"lobisomem": {"sheet": "res://assets/characters/formas/lobisomem.png"},
+	"gorila": {"sheet": "res://assets/characters/formas/gorila.png"},
+	"sapo_musculoso": {"sheet": "res://assets/characters/formas/sapo_musculoso.png"}}
 const WEAPON_FRAMES := 12
 const WEAPON_FPS := 16.0
 const COPIES := 3
@@ -69,6 +73,8 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 					CharacterSpriteBuilder.add_form(view.sprite_frames, variant, {"sheet": "res://assets/characters/formas/%s.png" % variant})
 		for shape: String in d.get("forms", {}):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, shape, d.forms[shape])
+		if d.id == "estouro":
+			CharacterSpriteBuilder.add_form(view.sprite_frames, "sapo_musculoso", WILD_FORMS.sapo_musculoso)
 		if d.has("run"):
 			CharacterSpriteBuilder.add_run(view.sprite_frames, d.id, load(d.run))
 		for after: bool in [false, true]:
@@ -214,7 +220,8 @@ func refresh(time: float) -> void:
 		facing = CharacterSpriteBuilder.direction_from_vector(sight, facing)
 	elif attacking:
 		facing = CharacterSpriteBuilder.direction_from_vector(p.attack_dir, facing)
-	var shape := RacePowers.shape(p)
+	var wild: String = _combat.domain.shape_of(pid)
+	var shape := WILD_FORMS[wild] as Dictionary if wild != "" else RacePowers.shape(p)
 	var formed := not shape.is_empty()
 	var calling: float = RacePowers.calling(p) if formed or p.get("power", "") != "" else 0.0
 	if _tag != null:
@@ -228,11 +235,11 @@ func refresh(time: float) -> void:
 		offset = _form_offset(RacePowers.def(p.after).form)
 	_draw_call(p, calling, skin, on_phone, time)
 	if formed:
-		if RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.infernal(pid)):  # a forma infernal entra direto
+		if wild == "" and RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.infernal(pid)):  # a forma infernal entra direto
 			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
 		else:
 			offset = _form_offset(shape)
-			var prefix: String = p.shape if p.get("shape", "") != "" else p.power
+			var prefix: String = wild if wild != "" else (p.shape if p.get("shape", "") != "" else p.power)
 			if prefix == "hexu" and _combat.domain.infernal(pid):
 				prefix = HEXU_INFERNO if _combat.domain.has_sword(pid) else HEXU_UNARMED
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
@@ -421,7 +428,7 @@ func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, tim
 ## porque o dano já foi aplicado pelo host.
 func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) -> void:
 	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
-		and RacePowers.shape(p).is_empty() and not String(animation).begins_with(DownedFrames.PREFIX)
+		and RacePowers.shape(p).is_empty() and _combat.domain.shape_of(pid) == "" and not String(animation).begins_with(DownedFrames.PREFIX)
 	held.visible = held.visible and animation != "pose"
 	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
 	melee.visible = held.visible

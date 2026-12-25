@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.287.0 — O Bicho Vai Pegar e Juízo Final
+
+- **Cachorro Ouvido, O Bicho Vai Pegar.** Clareira de mata com a lua vermelha numa poça. Cinco lobos lutam junto. A cada 8 s o rugido faz os inimigos fugirem por 3 s e deixa todos marcados por 8 s: marcado recebe 20% mais dano. Chefe não foge, só anda mais devagar.
+- O dono vira Lobisomem (a garra faz sangrar), Gorila (a pancada treme o chão) e Sapo Musculoso (a língua puxa e ele soca), 10 s cada, duas voltas. No fim, o Lobo da Lua morde a sala inteira.
+- **Mariapolus, Juízo Final.** Templo de mármore rachado, com três serafins. A cada 8 s toca uma trombeta: granizo, fogo do céu, água amarga, escuridão, gafanhotos, trovão e o Juízo.
+- A cada 10 s o grupo recupera um coração e quem caiu volta com um. A cura que sobra vira escudo dourado, até 2 pontos por pessoa.
+- Os dois usam a mesma cena de entrada e de saída dos outros domínios.
+- Enquanto as habilidades estão liberadas, os dois abrem sem missão.
+- `PROTOCOL_VERSION` 126: a rede leva os lobos, os serafins, a forma e as trombetas. O formato do save não muda.
+- Testes: `test_new_domains.gd`. Quadros: `tests/captura_cena.tscn` com `--luta`. Regras em `docs/design/DOMINIOS.md`.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.286.0 — Mobs que anunciam os chefes
 
 - 26 criaturas novas. Cada masmorra ganhou as que fazem, em miniatura, um golpe que o chefe dela já tem: quem aprende a escapar delas chega pronto na sala dele.

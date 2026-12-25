@@ -13,6 +13,7 @@ const GROW := 2.0
 const GROW_POWER := 1.3    # as formas dos poderes já são grandes
 const EVERYTHING := 100000.0
 const FOLLOW := 0.1        # quanto o amigo continua sem estado novo do anfitrião
+const TONES := {"peludinho": Color("f04a42")}  # onde a cor da barra não combina com o cenário
 const DEPTH := 60          # por cima dos corpos e dos avisos da sala
 
 var mask := ShaderMaterial.new()  # vai no piso de cada domínio
@@ -55,7 +56,7 @@ func install(combat: GameModule, views: Array) -> void:
 
 
 static func colors(kind: String) -> Dictionary:
-	var main: Color = DomainMeter.COLORS.get(kind, PixelBar.GOLD)
+	var main: Color = TONES.get(kind, DomainMeter.COLORS.get(kind, PixelBar.GOLD))
 	return {"dark": Color.from_hsv(main.h, minf(main.s, 0.75), 0.2), "main": main, "light": main.lerp(Color("fff4d8"), 0.6)}
 
 

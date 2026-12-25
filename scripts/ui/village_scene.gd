@@ -116,6 +116,8 @@ var _stage_view: StageView = null  # só na luta de uma missão pessoal
 var _inferno_view
 var _crayon_view
 var _office_view
+var _wild_view
+var _judgment_view
 var _domain_scene: DomainScene
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -371,8 +373,14 @@ func finish_stage() -> void:
 	_office_view = preload("res://scripts/ui/office_view.gd").new()
 	_office_view.install(ground, _combat)
 	_stage.add_child(_office_view)
+	_wild_view = preload("res://scripts/ui/wild_view.gd").new()
+	_wild_view.install(ground, _objects, _combat)
+	_stage.add_child(_wild_view)
+	_judgment_view = preload("res://scripts/ui/judgment_view.gd").new()
+	_judgment_view.install(ground, _objects, _combat)
+	_stage.add_child(_judgment_view)
 	_domain_scene = DomainScene.new()
-	_domain_scene.install(_combat, [_scrap_view, _inferno_view, _crayon_view, _office_view])
+	_domain_scene.install(_combat, [_scrap_view, _inferno_view, _crayon_view, _office_view, _wild_view, _judgment_view])
 	_stage.add_child(_domain_scene)
 	_view.bodies = _objects
 	_stage.add_child(_view)
@@ -747,6 +755,8 @@ func _process(delta: float) -> void:
 	_crayon_view.refresh(delta, _world)
 	_office_view.refresh(delta, _world)
 	_office_view.pose(_player, _friends)
+	_wild_view.refresh(delta, _world)
+	_judgment_view.refresh(delta, _world)
 	_domain_scene.pose(_player, _friends)
 	_draw_hud()
 	if _brawl != null:
@@ -2511,7 +2521,9 @@ func _draw_features() -> void:
 		_crates[cell].visible = hits > 0
 		_crates[cell].frame = int(hits < DungeonMap.CRATE_HITS)
 		_crates[cell].modulate.a = 0.55 if hits > 0 and _someone_behind(_crates[cell].position) else 1.0
-		_crates[cell].texture = _office_view.crate_art(cell, _inferno_view.crate_art(cell, CRATE))
+		var art: Texture2D = _office_view.crate_art(cell, _inferno_view.crate_art(cell, CRATE))
+		_crates[cell].texture = _judgment_view.crate_art(cell, _wild_view.crate_art(cell, art))
+		_crates[cell].offset.y = 8.0 - _crates[cell].texture.get_height() / 2.0  # a base fica no mesmo lugar
 	for cell: Vector2i in _features.keys():  # um achado que todos já abriram sai do mapa
 		if not _world.map.features.has(cell):
 			_features[cell].queue_free()

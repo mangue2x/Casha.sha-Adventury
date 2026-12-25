@@ -180,7 +180,8 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 					maxf(MIN_WARNING, float(m.delay)) + i * 0.12, 0.3, damage, e))
 		"cura":
 			for ally: Dictionary in _module.enemies.values():
-				if ally.id != e.id and ally.state != _module.State.DEFEATED and ally.pos.distance_to(e.pos) <= float(m.reach) and ally.hp < ally.max_hp:
+				if ally.id != e.id and ally.state != _module.State.DEFEATED and ally.pos.distance_to(e.pos) <= float(m.reach) and ally.hp < ally.max_hp \
+						and not _module.domain.dry(ally):
 					var points := maxi(1, roundi(ally.max_hp * float(m.pct) / 100.0))
 					ally.hp = mini(ally.max_hp, int(ally.hp) + points)
 					_module.events.append({"type": "mend", "pos": ally.pos, "amount": points})
