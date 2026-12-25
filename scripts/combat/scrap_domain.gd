@@ -1,12 +1,14 @@
 extends "res://scripts/combat/territory.gd"
 ## Domínios em jogo: sala, ativação e disputa valem para todos; os efeitos mudam
 ## com o personagem. Feijão com Farinha (Mendigo) fica aqui; Inferno Baiano
-## (Taroba), em inferno.gd; Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd; e
-## Salário Mínimo, Esforço Máximo (CLT), em office.gd. Os dos chefes ficam em
-## boss_domain.gd.
+## (Taroba), em inferno.gd; Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd;
+## Salário Mínimo, Esforço Máximo (CLT), em office.gd; O Bicho Vai Pegar (Cachorro
+## Ouvido), em wild.gd; e Juízo Final (Mariapolus), em judgment.gd. Os dos chefes
+## ficam em boss_domain.gd.
 ## O anfitrião é o único que escolhe alvos e aplica dano.
 const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano", "crianca": "Eu Vou Contar\nPra Minha Mãe",
-	"clt": "Salário Mínimo,\nEsforço Máximo", "renato": "Reino da Fumaça", "mago": "Drop Infinito"}
+	"clt": "Salário Mínimo,\nEsforço Máximo", "peludinho": "O Bicho\nVai Pegar", "mariapolus": "Juízo Final",
+	"renato": "Reino da Fumaça", "mago": "Drop Infinito"}
 const Effects := preload("res://scripts/combat/territory_effects.gd")
 const ROBOT_PERIOD := 1.2
 const RAIN_PERIOD := 4.0
@@ -19,6 +21,8 @@ var inferno: RefCounted
 var mother: RefCounted
 var office: RefCounted
 var boss: RefCounted
+var wild: RefCounted
+var judgment: RefCounted
 var _combat: GameModule
 
 
@@ -28,6 +32,8 @@ func _init(combat: GameModule) -> void:
 	mother = preload("res://scripts/combat/mother.gd").new(combat)
 	office = preload("res://scripts/combat/office.gd").new(combat)
 	boss = preload("res://scripts/combat/boss_domain.gd").new(combat, self)
+	wild = preload("res://scripts/combat/wild.gd").new(combat)
+	judgment = preload("res://scripts/combat/judgment.gd").new(combat)
 	penalty.connect(_penalty)
 	started.connect(_deploy)
 
@@ -49,6 +55,8 @@ func clear_effects(keep_impacts := false) -> void:
 	mother.clear()
 	office.close()
 	boss.clear()
+	wild.clear()
+	judgment.clear()
 	room = Rect2i()
 
 
@@ -87,7 +95,9 @@ func has_sword(pid: String) -> bool:
 ## Carga por ferir uma criatura: a parte da vida dela que o golpe tirou, vezes o
 ## que uma igual vale inteira (balance.json, "territorio"). Assim, arma forte,
 ## nível e dificuldade não enchem a barra mais depressa por criatura.
-func struck(pid: String, foe: Dictionary, amount: float) -> void:
+func struck(pid: String, foe: Dictionary, amount: float, hit := {}) -> void:
+	if feral(pid) and not hit.get("wound", false) and hit.has("category"):
+		wild.landed(foe, pid, hit.category, clock())
 	if float(foe.get("fades", 0.0)) > 0.0:
 		return  # cópias não valem carga
 	var rank := DungeonScaling.rank_of(foe.def, foe.get("rank", ""))
@@ -113,6 +123,53 @@ func defeated(foe: Dictionary, category: String) -> void:
 
 func enemy_bound(id: String) -> bool:
 	return (infernal(owner) and inferno.bound(id)) or boss.holds(id)
+
+
+## Segundos que o domínio já durou.
+func clock() -> float:
+	return DURATION - left
+
+
+## O Bicho Vai Pegar está valendo e é deste jogador: ele está numa das três formas.
+func feral(pid: String) -> bool:
+	return active(pid) and kind(pid) == "peludinho"
+
+
+## Forma que o domínio dá a este jogador, ou "".
+func shape_of(pid: String) -> String:
+	return wild.shape_at(clock()) if feral(pid) else ""
+
+
+## Juízo Final valendo.
+func judging() -> bool:
+	return active(owner) and kind(owner) == "mariapolus"
+
+
+## A criatura foge ou está presa na língua, e não age neste quadro.
+func holds(foe: Dictionary, dt: float) -> bool:
+	return feral(owner) and wild.holds(foe, dt)
+
+
+## Velocidade das criaturas da sala.
+func pace(foe: Dictionary) -> float:
+	if feral(owner):
+		return wild.pace(foe)
+	return judgment.pace(clock()) if judging() and _inside(foe) else 1.0
+
+
+func taken_mult(foe: Dictionary) -> float:
+	if feral(owner):
+		return wild.taken_mult(foe)
+	return judgment.taken_mult(clock()) if judging() and _inside(foe) else 1.0
+
+
+## A criatura não pode se curar agora.
+func dry(foe: Dictionary) -> bool:
+	return judging() and judgment.dry(clock()) and _inside(foe)
+
+
+func _inside(foe: Dictionary) -> bool:
+	return room.has_point(VillageMap.cell_of(foe.pos))
 
 
 func locked(pid: String) -> bool:
@@ -201,6 +258,8 @@ func _deploy(pid: String) -> void:
 	mother.clear()
 	office.close()
 	boss.clear()
+	wild.clear()
+	judgment.clear()
 	if pid == boss_id:
 		boss.deploy()
 		return
@@ -215,8 +274,14 @@ func _deploy(pid: String) -> void:
 	if kind(pid) == "clt":
 		office.deploy()
 		return
-	_next_rain = 2.0
 	var pos: Vector2 = _combat._world().actor(pid).position
+	if kind(pid) == "peludinho":
+		wild.deploy(pos)
+		return
+	if kind(pid) == "mariapolus":
+		judgment.deploy(pos)
+		return
+	_next_rain = 2.0
 	for i in int(Effects.events("mendigo", 0).robots):
 		bots.append({"pos": pos + Vector2.RIGHT.rotated(i * TAU / 3) * 14, "delay": 0.35 * i, "beam": 0.0, "aim": pos})
 
@@ -273,6 +338,12 @@ func simulate(dt: float) -> void:
 	if kind(owner) == "clt":
 		office.simulate(DURATION - left, owner, live)
 		return
+	if kind(owner) == "peludinho":
+		wild.simulate(clock(), dt, owner, live)
+		return
+	if kind(owner) == "mariapolus":
+		judgment.simulate(clock(), dt, owner, live)
+		return
 	var level := int(players[owner].level)
 	for i in bots.size():
 		var robot: Dictionary = bots[i]
@@ -307,7 +378,8 @@ func simulate(dt: float) -> void:
 func snapshot() -> Dictionary:
 	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
 		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps,
-		"inferno": inferno.snapshot(), "mother": mother.snapshot(), "office": office.snapshot(), "boss": boss.snapshot()}.duplicate(true)
+		"inferno": inferno.snapshot(), "mother": mother.snapshot(), "office": office.snapshot(),
+		"boss": boss.snapshot(), "wild": wild.snapshot(), "judgment": judgment.snapshot()}.duplicate(true)
 
 
 func apply(data: Dictionary) -> void:
@@ -326,3 +398,5 @@ func apply(data: Dictionary) -> void:
 	mother.apply(data.get("mother", {}))
 	office.apply(data.get("office", {}))
 	boss.apply(data.get("boss", {}))
+	wild.apply(data.get("wild", {}))
+	judgment.apply(data.get("judgment", {}))

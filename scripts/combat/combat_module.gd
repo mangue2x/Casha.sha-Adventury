@@ -744,6 +744,8 @@ func heal(pid: String, amount: float, by := "") -> void:
 		return
 	var before: float = p.hp
 	p.hp = minf(p.max_hp, p.hp + amount * _stats(pid).heal_mult)
+	if domain.judging():
+		domain.judgment.spill(pid, before + amount * _stats(pid).heal_mult - p.hp)
 	training.healed(by if by != "" else pid, amount * _stats(pid).heal_mult)
 	var healer := by if by != "" else pid
 	chronicle.add(healer, "healed", p.hp - before)
@@ -1118,7 +1120,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
 	raw *= 1.0 - float(e.def.get("armor_pct", 0)) / 100.0
-	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e) * bosses.taken_mult(e) * domain.boss.taken_mult(e.id)
+	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e) * bosses.taken_mult(e) * domain.boss.taken_mult(e.id) * domain.taken_mult(e)
 	if e.flash > 0.0:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
@@ -1137,7 +1139,7 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
 	var element: String = hit.element
-	domain.struck(pid, e, amount)
+	domain.struck(pid, e, amount, hit)
 	bosses.struck(e, pid, amount)
 	downed.tally.hit(pid, minf(e.hp, amount))
 	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
@@ -1280,6 +1282,10 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		if not moves.dodged(pid):
 			events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
+	if domain.judging() and domain.judgment.misses(domain.clock()):
+		p.grace = safe
+		events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
+		return
 	var luck: float = _pets().dodge_pct(pid)
 	if luck > 0.0 and rng.randf() * 100.0 < luck:
 		p.grace = safe
@@ -1315,6 +1321,8 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 	# Nenhuma redução deixa um golpe tirar menos de um escudo inteiro.
 	var amount := maxi(int(_rules().hit_min), CharacterRules.round_damage(raw, rng.randf(), 0))
 	var left: float = _alchemy().absorb(pid, amount)
+	if domain.judging():
+		left = domain.judgment.absorb(pid, left)
 	var shield_before: float = p.shield
 	var blocked := minf(p.shield, left - floorf(left * float(by.get("pierce", 0.0))))
 	p.shield -= blocked
@@ -1409,7 +1417,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	for key: String in ["slow", "held", "blind", "weak", "flash", "pick_left", "hurt_left", "poise"]:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
-	if domain.enemy_bound(e.id):
+	if domain.enemy_bound(e.id) or (e.state != State.DEFEATED and domain.holds(e, dt)):
 		return
 	if e.def.behavior == Training.DUMMY:
 		training.tick_dummy(e, dt)
@@ -1510,7 +1518,7 @@ func _enemy_damage(e: Dictionary) -> float:
 func _speed(e: Dictionary) -> float:
 	if e.held > 0.0:
 		return 0.0
-	return float(e.def.speed) * (float(_alchemy_rules().slow_factor) if e.slow > 0.0 else 1.0) * perks.enemy_speed(e.pos) * profiles.speed_mult(e)
+	return float(e.def.speed) * (float(_alchemy_rules().slow_factor) if e.slow > 0.0 else 1.0) * perks.enemy_speed(e.pos) * profiles.speed_mult(e) * domain.pace(e)
 
 
 ## Distância em que a criatura enxerga este jogador.

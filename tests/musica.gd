@@ -70,7 +70,7 @@ func _play_musica() -> void:
 	_world._open_floor("ruinas_fumaca", 3)
 	await _settled("terceiro andar")
 	_check(MusicManager.track == "rock", "o rock parou entre os andares")
-	combat.player(_pid).hp = 1.0e6
+	combat.player(_pid).grace = 60.0  # vida a mais não adianta: a regeneração corta no máximo
 	var rooms: Array = (_world.map as DungeonMap).rooms
 	var fight: Dictionary = rooms.filter(func(r: Dictionary) -> bool: return r.kind == "combate")[0]
 	fight.goal = ""  # um objetivo sorteado pediria mais do que vencer, ou começaria sem criaturas
@@ -85,7 +85,7 @@ func _play_musica() -> void:
 	_world.actor(_pid).position = VillageMap.center_of(boss.rect.get_center() + Vector2i(2, 1))
 	await _heard("baque", "chefe")
 	_mark("chefe")
-	combat.player(_pid).hp = 1.0e6
+	combat.player(_pid).grace = 60.0  # vida a mais não adianta: a regeneração corta no máximo
 	await _wait(5.0)
 	_win(combat, boss)
 	await _heard("", "resultado")

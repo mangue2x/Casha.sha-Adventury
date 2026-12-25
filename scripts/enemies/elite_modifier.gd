@@ -102,7 +102,7 @@ func _act(e: Dictionary, mod: Dictionary, dt: float) -> void:
 				if not p.is_empty() and _world().actor(pid).position.distance_to(e.pos) <= float(mod.radius) and _world().map.has_sight(e.pos, _world().actor(pid).position):
 					p.snare = maxf(p.snare, 0.2)
 		"regenerador":
-			if e.unhurt >= float(mod.calm) and e.hp < e.max_hp:
+			if e.unhurt >= float(mod.calm) and e.hp < e.max_hp and not _module.domain.dry(e):
 				# Vida é inteira: junta a fração em `heal_left`.
 				e["heal_left"] = e.get("heal_left", 0.0) + e.max_hp * float(mod.pct) / 100.0 * dt
 				var points := int(e.heal_left)

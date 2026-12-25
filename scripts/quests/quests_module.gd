@@ -234,7 +234,9 @@ func domain_of(pid: String) -> String:
 	for quest in DataRegistry.list_defs("quests"):
 		if quest.has("domain") and is_done(pid, quest.id) and can_learn(pid, quest):
 			return quest.domain
-	return ""
+	# Domínio que ainda não tem prova: aberto durante o empréstimo.
+	var lineage := Unlocks.owner_of("power", _character().power(pid))
+	return Unlocks.domain_for(lineage) if Unlocks.lending and Unlocks.trial_of(lineage).is_empty() else ""
 
 
 func has_domain(pid: String) -> bool:

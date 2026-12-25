@@ -116,6 +116,16 @@ No fim, o círculo fecha em 0,6 s. Se outro domínio toma a sala na disputa, nã
 
 Um domínio novo entra em `install()` com um desenho que tenha `floor_layer`, `scene` e `closing()`, os segundos que faltam para o cenário sumir. `entrance()` é opcional e devolve uma folha própria de entrada. `tests/captura_cena.tscn` grava os quadros.
 
+## O Bicho Vai Pegar e Juízo Final • v0.287.0
+
+As tabelas de cada segundo estão em `DOMINIOS_PROPOSTA.md`. O que muda no jogo:
+
+- **Cachorro Ouvido** (`scripts/combat/wild.gd`): a forma sai do relógio do domínio e troca a do poder de linhagem, com os bônus do Lobisomem. O Lobo da Lua aparece aos 57 s e morde aos 59,4 s: 15% da vida de comum, 8% de elite e subchefe e 4% de chefe.
+- **Mariapolus** (`scripts/combat/judgment.gd`): as trombetas saem do relógio, aos 8, 16, 24, 32, 40, 48 e 56 s. Gafanhotos somam 25% ao dano recebido, porque muita criatura não tem armadura para tirar.
+- Lobos e serafins usam o mesmo grupo, `scripts/combat/spirits.gd`: um golpe a cada 1,2 s, de 1 + 0,12 por nível.
+- O desenho dos dois parte de `scripts/ui/domain_view.gd`.
+- Os dois ainda não têm missão. `Unlocks.WITHOUT_TRIAL` abre o domínio só enquanto as habilidades estão liberadas.
+
 ## Dados das missões
 
 `domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre. `usar_poder` conta quando o jogador usa o poder em uma sala em combate, e `bater_ponto`, quando ele passa o crachá.

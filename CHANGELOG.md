@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.290.0 — O Bicho Vai Pegar e Juízo Final
+
+- **Cachorro Ouvido, O Bicho Vai Pegar.** Clareira de mata com a lua vermelha numa poça. Cinco lobos lutam junto. A cada 8 s o rugido faz os inimigos fugirem por 3 s e deixa todos marcados por 8 s: marcado recebe 20% mais dano. Chefe não foge, só anda mais devagar.
+- O dono vira Lobisomem (a garra faz sangrar), Gorila (a pancada treme o chão) e Sapo Musculoso (a língua puxa e ele soca), 10 s cada, duas voltas. No fim, o Lobo da Lua morde a sala inteira.
+- **Mariapolus, Juízo Final.** Templo de mármore rachado, com três serafins. A cada 8 s toca uma trombeta: granizo, fogo do céu, água amarga, escuridão, gafanhotos, trovão e o Juízo.
+- A cada 10 s o grupo recupera um coração e quem caiu volta com um. A cura que sobra vira escudo dourado, até 2 pontos por pessoa.
+- Os dois usam a mesma cena de entrada e de saída dos outros domínios.
+- Enquanto as habilidades estão liberadas, os dois abrem sem missão.
+- `PROTOCOL_VERSION` 129: a rede leva os lobos, os serafins, a forma e as trombetas. O formato do save não muda.
+- O roteiro de teste da música não depende mais da sorte: o herói parado não cai no chefe.
+- Testes: `test_new_domains.gd`. Quadros: `tests/captura_cena.tscn` com `--luta`. Regras em `docs/design/DOMINIOS.md`.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.289.0 — Os domínios do Renato e do Mago
 
 - Os dois chefes abrem o próprio domínio, uma vez por luta: com 25% da vida ou em resposta ao domínio de um jogador. O jogador pode disputar, e o chefe que perde fica 5 segundos tonto.

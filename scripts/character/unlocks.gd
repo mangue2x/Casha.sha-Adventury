@@ -13,6 +13,8 @@ extends RefCounted
 ## nível. Nada disso é gravado como recompensa. Para retirar,
 ## troque por false: prepare() tira de cada ficha o que não foi ganho de verdade.
 const LENDING := true
+## Personagens com domínio pronto e prova ainda por vir.
+const WITHOUT_TRIAL := ["peludinho", "mariapolus"]
 
 const STEPS := ["passiva", "especial", "dominio", "personagem"]
 const PASSIVE := 1
@@ -116,9 +118,10 @@ static func domain_level() -> int:
 	return 1 if lending else 10
 
 
-## Expansão de Domínio deste personagem, ou "" se ela ainda não existe no jogo.
+## Expansão de Domínio deste personagem, ou "" se ela ainda não existe no jogo. As
+## que ainda não têm prova só abrem durante o empréstimo.
 static func domain_for(lineage: String) -> String:
-	return trial_of(lineage).get("domain", "")
+	return trial_of(lineage).get("domain", lineage if lending and lineage in WITHOUT_TRIAL else "")
 
 
 ## Põe a ficha em ordem ao carregar: o Personalizável não fica com um poder que

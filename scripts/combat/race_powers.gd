@@ -92,8 +92,11 @@ func advance(dt: float) -> void:
 ## Soma do modificador no poder ativo, com a potência dele, e no que vem depois.
 func mod(p: Dictionary, key: String) -> float:
 	var out := 0.0
+	var wild: bool = _combat.domain.owner != "" and is_same(p, _combat.player(_combat.domain.owner)) and _combat.domain.feral(_combat.domain.owner)
+	if wild:  # a forma do domínio toma o lugar da forma do poder
+		out += float(_combat.domain.wild.form_mods().get(key, 0.0))
 	if p.power != "" and calling(p) <= 0.0:
-		for value: float in [float(def(p.power).mods.get(key, 0.0)), float(form(p).get("mods", {}).get(key, 0.0))]:
+		for value: float in [float(def(p.power).mods.get(key, 0.0)), 0.0 if wild else float(form(p).get("mods", {}).get(key, 0.0))]:
 			# A potência extra das perks não piora o que já é ruim, como o Sapo.
 			var harmful := value > 0.0 if key == "taken_pct" else value < 0.0
 			out += value * p.power_scale / (p.gift_scale if harmful else 1.0)
