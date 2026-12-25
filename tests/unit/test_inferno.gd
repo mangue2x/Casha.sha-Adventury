@@ -43,6 +43,14 @@ func learn(id := "") -> void:
 
 
 ## Entra na masmorra, fecha uma sala com as criaturas pedidas e ativa o domínio.
+## O dono da casa só entra depois da onda que o anuncia.
+func guardian_after_the_wave() -> Dictionary:
+	for e: Dictionary in combat.enemies.values():
+		combat._defeat_enemy(e, pid, "x")
+	combat.tick(0.0)
+	return combat.enemies.values()[-1]
+
+
 func ignite(types: Array) -> Array:
 	learn()
 	world.travel_to("masmorra")
@@ -90,7 +98,7 @@ func test_mission_from_square_to_domain() -> void:
 	check(map.is_free(map.spawn), "nascimento livre")
 	combat.tick(0.05)
 	check(map.rooms[0].closed, "a luta começa ao entrar")
-	var boss: Dictionary = combat.enemies.values()[0]
+	var boss := guardian_after_the_wave()
 	check_eq(boss.type, "guardiao")
 	combat.strike(boss, pid, {"raw": 9999.0, "crit": false, "element": "", "push": Vector2.ZERO, "stun": 0.0, "category": "x"})
 	combat.tick(0.05)
@@ -269,7 +277,7 @@ func test_guardian_moves() -> void:
 	enter()
 	world.start_expedition("cofre_rachado", 7)
 	combat.tick(0.05)
-	var boss: Dictionary = combat.enemies.values()[0]
+	var boss := guardian_after_the_wave()
 	var g = combat.guardian
 	var me: Dictionary = world.actor(pid)
 	check_eq([0, 1, 2, 3].map(func(i: int) -> String: return g.choice({"casts": i})), ["chifrada", "bracos", "anel", "chifrada"])
@@ -314,7 +322,7 @@ func test_arena_fight_runs() -> void:
 	enter()
 	world.start_expedition("cofre_rachado", 3)
 	combat.tick(0.05)
-	var boss: Dictionary = combat.enemies.values()[0]
+	var boss := guardian_after_the_wave()
 	var seen := {}
 	for i in 900:
 		combat.player(pid).grace = 9.0

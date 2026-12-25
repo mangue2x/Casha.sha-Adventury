@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.286.0 — Mobs que anunciam os chefes
+
+- 26 criaturas novas. Cada masmorra ganhou as que fazem, em miniatura, um golpe que o chefe dela já tem: quem aprende a escapar delas chega pronto na sala dele.
+- A última de cada grupo entrega a fraqueza do chefe: quando cai, deixa o elemento no chão, e quem pisa bate com ele por 15 segundos. Vale para o grupo todo.
+- Na Masmorra do Mago, os números da marca 01: Zero, Um e Zero Um, mais o Moletom de Barro. Zero e Um entram no lugar de Zerildo e Umbelino.
+- Aparecem junto com as criaturas de antes. O primeiro andar mostra só duas delas, e a da fraqueza fica perto do fim.
+- No Cofre Rachado, uma onda com as cinco chega primeiro, e o Guardião só entra depois dela.
+- Uma formação nova em cada masmorra, na última onda: Roda do Renato, Penteadeira da Rita, Encomenda da Malucaca, Coleção 01 e Som na Calçada.
+- `PROTOCOL_VERSION` 125: o estado do jogador na rede leva `lent`, o elemento que ele pegou do chão. O save não muda.
+- Testes: `test_mobs_chefes.gd`. Fotos: `tests/captura_mobs_chefes.tscn`. Tabela em `docs/design/INIMIGOS.md`.
+- Limitações: vida, dano e intervalos provisórios; subchefes e regiões fechadas ainda sem os deles; falta conferir em celular e com dois aparelhos.
+
 ## v0.285.0 — A cena dos domínios
 
 - Os quatro domínios (Mendigo, Taroba, Criança e CLT) entram com a mesma cena: a sala escurece na cor do domínio, uma faixa atravessa a tela com o nome do personagem e o do domínio, o personagem cresce e o cenário novo abre em círculo a partir dele. No fim, o círculo fecha.

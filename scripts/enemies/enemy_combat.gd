@@ -220,6 +220,12 @@ func tick(dt: float) -> void:
 			_spikes(h, dt)
 			alive.append(h)  # sai junto com a sala
 			continue
+		if h.kind == BossHeralds.LEAVES_KIND:
+			h.left -= dt
+			_module.heralds.lend(h)
+			if h.left > 0.0:
+				alive.append(h)
+			continue
 		if h.kind in LASTING:
 			if h.delay > 0.0:
 				h.delay -= dt

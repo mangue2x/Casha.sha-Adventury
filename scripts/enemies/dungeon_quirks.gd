@@ -180,6 +180,8 @@ static func problems() -> PackedStringArray:
 			continue
 		var trip := DataRegistry.get_def("expeditions", def.id)
 		var known: Array = trip.enemies + trip.get("humanoids", [])
+		if not known.is_empty():
+			known += trip.get("heralds", [])
 		if def.arena != "" and not RoomChallenge.MODIFIERS.has(def.arena):
 			errs.append("%s com ambiente inexistente %s" % [def.id, def.arena])
 		for f: Dictionary in def.formations:

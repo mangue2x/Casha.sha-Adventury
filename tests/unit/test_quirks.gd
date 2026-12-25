@@ -137,7 +137,7 @@ func test_slime_splits_once() -> void:
 
 func test_wizard_creatures_change_places() -> void:
 	_enter("masmorra_mago")
-	var e := _duel("zerildo", 60)
+	var e := _duel("zero", 60)
 	e.max_hp = 1000
 	e.hp = 500
 	var from: Vector2 = e.pos

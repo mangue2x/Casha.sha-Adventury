@@ -66,6 +66,7 @@ var training := Training.new(self)
 var dev: RefCounted = null  # comandos do painel de teste; null na versão pública
 var profiles := EnemyProfiles.new(self)
 var quirks := DungeonQuirks.new(self)
+var heralds := BossHeralds.new(self)
 var downed := DownedSystem.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
@@ -245,6 +246,7 @@ func tick(delta: float) -> void:
 	goals.tick(dt)
 	if training.on():
 		training.tick(dt)
+	heralds.tick()
 	_tick_rooms()
 	blessings.tick(dt)
 	downed.tick(dt)
@@ -261,6 +263,7 @@ func _enter_map(map: VillageMap) -> void:
 	challenge.reset()
 	goals.reset()
 	waves.reset()
+	heralds.reset()
 	director.reset()
 	_impacts.clear()
 	specs.reset()
@@ -440,7 +443,7 @@ func _tick_rooms() -> void:
 				if not _players[pid].down and room.rect.grow(-1).has_point(cell):
 					_start_room(dungeon, room, pid)
 					break
-		elif not challenge.holds(room) and not goals.holds(room) and not waves.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
+		elif not heralds.holds(room) and not challenge.holds(room) and not goals.holds(room) and not waves.holds(room) and room.enemies.all(func(eid: String) -> bool: return enemies[eid].state == State.DEFEATED):
 			challenge.ended(room)
 			goals.ended(room)
 			if domain.room == room.rect:
@@ -479,21 +482,20 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	waves.enter(room)
 	var level := 1 + int(room.depth / 2.0)
 	var center := VillageMap.center_of(room.rect.get_center())
-	var types := _types_for("masmorra")
+	var types := _types_for("masmorra") + BossHeralds.types(dungeon, room)
 	var elite := "golem"
 	var elite_level := level
 	var def := dungeon.definition()
 	if not def.is_empty():
-		types = _room_types(def, dungeon.floor_number)
+		types = _room_types(def, dungeon.floor_number) + BossHeralds.types(dungeon, room)
 		level = int(def.get("level", 0)) + dungeon.floor_number + int(room.depth / 3.0) + PathChoice.levels(dungeon.path)
 		elite = types[rng.randi_range(0, types.size() - 1)]
 		elite_level = level + ELITE_LEVELS
 	match room.kind:
+		"chefe" when heralds.open_escort(room, def, level):
+			pass  # o dono da casa só vem depois da onda
 		"chefe", "subchefe":
-			var boss: String = def.get("boss" if room.kind == "chefe" else "subboss", "obelisco")
-			room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
-			enemies[room.enemies[-1]].rank = room.kind
-			notice(center, DataRegistry.get_def("enemies", boss).name)
+			call_boss(room, def)
 		"elite" when waves.fits(room):
 			waves.start(level, types, {"type": elite, "level": elite_level})
 		"elite":
@@ -519,6 +521,15 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 	if challenge.holds(room):
 		waves.stop()
 	goals.start(room, level, types, entry)
+
+
+## O chefe ou o subchefe entra no meio da sala.
+func call_boss(room: Dictionary, def: Dictionary) -> void:
+	var center := VillageMap.center_of(room.rect.get_center())
+	var boss: String = def.get("boss" if room.kind == "chefe" else "subboss", "obelisco")
+	room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
+	enemies[room.enemies[-1]].rank = room.kind
+	notice(center, DataRegistry.get_def("enemies", boss).name)
 
 
 ## Uma criatura entra na conta da sala.
@@ -607,7 +618,7 @@ func _new_player(pid: String) -> Dictionary:
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0, "sips": 0, "snare": 0.0, "robbed": 0, "ails": {},
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank()) \
-		.merged(ClassPaths.blank())
+		.merged(ClassPaths.blank()).merged(BossHeralds.blank_player())
 
 
 ## O que a arma da mão faz num boneco de treino. No salão ainda não há ninguém em
@@ -787,6 +798,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.grace = maxf(0.0, p.grace - dt)
 	if p.snare > 0.0:
 		p.snare = maxf(0.0, p.snare - dt / (1.0 + Armor.bonus(_character().sheet(pid)).debuff_pct / 100.0))
+	BossHeralds.tick_player(p, dt)
 	p.attack_left = maxf(0.0, p.attack_left - dt)
 	p.calm += dt
 	p.since_attack += dt
@@ -988,6 +1000,8 @@ func mastery_pct(pid: String, category: String) -> float:
 
 
 func _weapon_element(pid: String, w: Dictionary) -> String:
+	if player(pid).get("lent", "") != "":  # pisou no que um mob deixou no chão
+		return player(pid).lent
 	var infused: String = _alchemy().infusion(pid)
 	if infused != "":
 		return infused
@@ -1169,6 +1183,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	if e.fades > 0.0:
 		return  # cópias não valem prêmio
 	quirks.fell(e)
+	heralds.fell(e)
 	if _map is DungeonMap and difficulty().id != "":
 		for ally: String in _players:  # quem cura ou defende também luta
 			e.hitters[ally] = true
@@ -1388,6 +1403,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		return
 	if e.state != State.DEFEATED:
 		bosses.tick(e, dt)
+		heralds.settle(e)
 	var foe := _foe_of(e)
 	var distance: float = foe.get("distance", INF)
 	if e.state == State.DEFEATED:
@@ -1452,10 +1468,13 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 			elif e.attack == "chifrada":
 				guardian.charge(e, dt)
 			if e.def.behavior == "investida":
-				e.pos = _world().slide(e.pos, e.dir * (0.0 if e.held > 0.0 else float(e.def.dash_speed)) * dt)
+				var step: Vector2 = e.dir * (0.0 if e.held > 0.0 else float(e.def.dash_speed)) * dt
+				var from: Vector2 = e.pos
+				e.pos = _world().slide(e.pos, step)
 				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, strike_radius(e)):
 					e.landed = true
 					_bite(e, foe.id, "")
+				heralds.hit_wall(e, from.distance_to(e.pos), step.length())
 			elif e.def.behavior == "chefe":
 				bosses.advance(e, dt)
 			if e.timer <= 0.0:
@@ -1514,6 +1533,8 @@ func _chase(e: Dictionary, foe: Dictionary, dt: float) -> void:
 		elif not brain.coordinator.claim(e, foe.id):
 			_wait_turn(e, foe, dt)
 			return
+		else:
+			heralds.prepare(e)  # escolhe entre o golpe próprio e o comum
 		_set_state(e, State.PREPARE, maxf(DungeonDifficulty.MIN_WINDUP, float(e.def.windup) * _rage(e)))
 		return
 	if e.def.behavior == "atirador" and sight:
@@ -1599,9 +1620,11 @@ func beam_lines(e: Dictionary) -> Array:
 	var amount := cross if cross > 0 else (int(beam.rage_beams) if e.raged else 1)
 	var out: Array = []
 	for i in amount:
-		var angle := 0.0 if amount == 1 else deg_to_rad(float(beam.rage_deg)) * (float(i) / (amount - 1) - 0.5)
+		var angle := 0.0
 		if cross > 0:
 			angle = TAU * i / amount
+		elif amount > 1:
+			angle = deg_to_rad(float(beam.rage_deg)) * (float(i) / (amount - 1) - 0.5)
 		var dir: Vector2 = e.dir.rotated(angle)
 		var length := 0.0
 		while length < float(beam.length) and _map.is_free(VillageMap.cell_of(e.pos + dir * (length + 4.0))):
@@ -1724,6 +1747,8 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 	e.landed = false
 	_set_state(e, State.ATTACK, float(e.def.get("dash_time", ATTACK_ANIM)))
 	if foe.is_empty():
+		return
+	if heralds.perform(e, foe):
 		return
 	match e.def.behavior:
 		"perseguidor":
@@ -1967,7 +1992,7 @@ func net_state() -> Dictionary:
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px,
-			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim]
+			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim, p.lent]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
@@ -2006,7 +2031,7 @@ func net_apply(data: Dictionary) -> void:
 			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
-			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33]}
+			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33], "lent": p[34]}
 		DownedSystem.net_apply(_players[pid], p[31])
 	training.net_apply(data.training)
 	blessings.offer = data.offer
@@ -2093,6 +2118,7 @@ func net_clear() -> void:
 	guardian.reset()
 	goals.reset()
 	waves.reset()
+	heralds.reset()
 	training.net_apply({})
 	enemies.clear()
 	shots.clear()
@@ -2283,6 +2309,7 @@ func self_test() -> PackedStringArray:
 	errs.append_array(EnemyProfiles.problems())
 	errs.append_array(Ailments.problems())
 	errs.append_array(DungeonQuirks.problems())
+	errs.append_array(BossHeralds.problems())
 	errs.append_array(WeaponMoves.problems())
 	errs.append_array(ClassPaths.problems())
 	for s: String in Ritual.CLASS_WEAPON.values():

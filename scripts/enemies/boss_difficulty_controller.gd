@@ -213,6 +213,8 @@ func perform(e: Dictionary, foe: Dictionary) -> void:
 
 ## Quantos feixes o golpe abre em volta do chefe, ou 0 se não for uma cruz.
 func cross(e: Dictionary) -> int:
+	if e.def.has("herald"):
+		return int(e.def.herald.get("beams", 0))
 	return int(skill(e, e.attack).get("beams", 0)) if e.def.has("beam") else 0
 
 

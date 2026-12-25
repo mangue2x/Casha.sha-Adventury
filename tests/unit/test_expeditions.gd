@@ -172,8 +172,9 @@ func test_whole_expeditions() -> void:
 					for type: String in _win(pid, room):
 						met[type] = true
 			for type: String in met:
-				check(type in def.enemies + def.get("humanoids", []), "%s não é desta masmorra" % type)
+				check(type in def.enemies + def.get("humanoids", []) + def.heralds + [def.omen], "%s não é desta masmorra" % type)
 			if number == 1:
+				check(def.omen not in met, "a fraqueza do chefe já no primeiro andar")
 				check(def.enemies[2] not in met and def.get("humanoids", ["", "", "-"])[2] not in met, "variedade completa já no primeiro andar")
 			var last := _last()
 			check_eq(_map().exits.size(), 1, "saída aberta antes da hora")
@@ -307,7 +308,7 @@ func test_scene_shows_the_expedition() -> void:
 
 func test_data_is_consistent() -> void:
 	for def in DataRegistry.list_defs("expeditions"):
-		for enemy: String in def.enemies + [def.boss] + ([def.subboss] if def.subboss != "" else []):
+		for enemy: String in def.enemies + def.get("heralds", []) + [def.boss] + ([def.subboss] if def.subboss != "" else []):
 			check(DataRegistry.has_def("enemies", enemy), "%s: criatura %s" % [def.id, enemy])
 			var summon: String = DataRegistry.get_def("enemies", enemy).get("summon", "")
 			check(summon == "" or DataRegistry.has_def("enemies", summon), "%s chama %s" % [enemy, summon])

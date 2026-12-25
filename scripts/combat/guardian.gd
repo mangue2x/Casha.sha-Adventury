@@ -54,6 +54,13 @@ func attack(e: Dictionary) -> void:
 				"wide": GAP_RAGED if e.raged else GAP, "level": e.level, "damage": damage, "struck": []})
 
 
+## Anel pequeno do Cadeado Zangado, com a mesma abertura de lado.
+func ring(e: Dictionary, wide: float, end: float, damage: float) -> void:
+	var side: float = _combat.rng.randf_range(0.8, 2.0) * (1.0 if _combat.rng.randf() < 0.5 else -1.0)
+	rings.append({"pos": e.pos, "radius": 12.0, "gap": e.dir.angle() + side, "wide": wide, "end": end,
+		"level": e.level, "damage": damage, "struck": []})
+
+
 func _crack(e: Dictionary, pos: Vector2, damage: float) -> Dictionary:
 	return {"pos": pos, "left": CRACK_WARNING, "level": e.level, "damage": damage}
 
@@ -94,7 +101,7 @@ func tick(dt: float) -> void:
 	if cracks.is_empty() and rings.is_empty():
 		return
 	if not _combat.enemies.values().any(func(e: Dictionary) -> bool:
-			return e.def.get("guardian", false) and e.state != _combat.State.DEFEATED):
+			return (e.def.get("guardian", false) or e.def.get("herald", {}).get("kind", "") == "anel") and e.state != _combat.State.DEFEATED):
 		reset()  # o chefe caiu: nada dele fere mais
 		return
 	for crack: Dictionary in cracks:
@@ -115,7 +122,7 @@ func tick(dt: float) -> void:
 			if rad_to_deg(absf(angle_difference(away.angle(), ring.gap))) > ring.wide / 2.0:
 				ring.struck.append(pid)
 				_combat._hurt_player(pid, ring.level, ring.damage, "fogo", {"ailment": "queimadura"})
-	rings = rings.filter(func(r: Dictionary) -> bool: return r.radius < RING_END)
+	rings = rings.filter(func(r: Dictionary) -> bool: return r.radius < r.get("end", RING_END))
 
 
 func _standing() -> Array:

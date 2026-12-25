@@ -12,6 +12,10 @@ const GHOST := Color("b98cff")
 const NOW := 0.75              # parte do aviso em que a borda engrossa e clareia
 const BITE_ARC := 140.0        # iguais aos de CombatModule
 const BITE_ROOM := 6.0
+const OUTLINE_TONE := Color("1b1424")
+## Claro e escuro do que os mobs da fraqueza deixam no chão.
+const LEFT := {"fogo": [Color("ffcb54"), Color("ff6e3a")], "vento": [Color("f1fff8"), Color("9ce6d1")], "gelo": [Color("ffffff"), Color("8fd8ff")],
+	"terra": [Color("d9a066"), Color("8a5a34")], "agua": [Color("b8e6ff"), Color("3f8fe0")]}
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")
 
 const FOE := Color("ff2e3e")   # a aura de todo inimigo
@@ -45,6 +49,9 @@ static func aura(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 ## tracejado, tiro; vulto roxo, onde ele vai aparecer.
 static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
+	if e.def.has("herald") and e.attack in [BossHeralds.CAST, "zero_um"]:
+		_warn_herald(canvas, e, part)
+		return
 	if not EnemyBase.is_one(e):
 		_warn_common(canvas, e, part)
 		return
@@ -85,6 +92,28 @@ static func _warn_common(canvas: CanvasItem, e: Dictionary, part: float) -> void
 			if e.attack == "tiros" and not e.def.get("guardian", false):
 				var amount := int(e.def.ring_shots if e.raged else e.def.fan_shots)
 				_aims(canvas, e.pos, e.dir, amount, TAU * (amount - 1) / maxf(1.0, amount) if e.raged else deg_to_rad(float(e.def.fan_deg)), part, not e.raged)
+
+
+## Golpe próprio dos mobs que anunciam os chefes. O que cai no chão avisa sozinho
+## depois; antes disso, um aro se fecha em volta de quem prepara.
+static func _warn_herald(canvas: CanvasItem, e: Dictionary, part: float) -> void:
+	var s: Dictionary = e.def.herald
+	match s.kind:
+		"feixe":
+			pass  # a linha dourada de CombatView já avisa
+		"rajada":
+			_aims(canvas, e.pos, e.dir, int(s.shots), deg_to_rad(float(s.fan)), part)
+		"chicote":
+			_lane(canvas, e.pos, e.dir, float(s.reach), float(s.radius) * 1.4, part)
+		"quebra":
+			_lane(canvas, e.pos, e.dir, float(s.step) * (int(s.count) + 0.5), float(s.radius) * 1.4, part)
+		"onda":
+			_disc(canvas, e.pos, float(s.radius), part, WARN)
+		"anel":
+			canvas.draw_arc(e.pos, float(s.radius), 0.0, TAU, 48, Color(WARN, 0.35), 1.0)
+			canvas.draw_arc(e.pos, 12.0, 0.0, TAU * part, 24, _edge(WARN, part), 2.0)
+		_:
+			canvas.draw_arc(e.pos, 22.0 - 12.0 * part, 0.0, TAU, 24, _edge(GHOST if s.kind in ["salto", "clones"] else WARN, part), _thick(part))
 
 
 ## Golpe da dificuldade em preparo. O que cai no chão avisa sozinho, pelo próprio
@@ -181,6 +210,12 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 		if rising:
 			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / RoomChallenge.SPIKE_WARN, WARN)
 		_stamp(canvas, "espinhos", 32, 2 if h.delay <= 0.0 else int(rising), h.pos, 32.0, Color.WHITE)
+	elif h.kind == BossHeralds.LEAVES_KIND:
+		_leftover(canvas, h, now)
+	elif h.kind == "vulto" and h.delay > 0.0:
+		var near: float = 1.0 - h.delay / h.warn
+		_disc(canvas, h.pos, h.radius, near, GHOST)
+		_ghost(canvas, h.pos, near)
 	elif h.kind in EnemyCombat.LASTING:
 		if h.delay > 0.0:
 			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN if h.kind == "nuvem" else ROOT)
@@ -220,6 +255,29 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 			var tall := 9.0 * clampf(h.left / h.span * 2.0, 0.0, 1.0)
 			canvas.draw_line(at, at + Vector2(2 if i % 2 == 0 else -2, -tall), Color("1b1424"), 4.0)
 			canvas.draw_line(at, at + Vector2(2 if i % 2 == 0 else -2, -tall), Color("7a5230"), 2.0)
+
+
+## Elemento que um mob deixou no chão: brasas da cor dele subindo de um aro que
+## pisca, para ler como coisa boa de pisar.
+static func _leftover(canvas: CanvasItem, h: Dictionary, now: float) -> void:
+	var colors: Array = LEFT.get(h.element, LEFT.fogo)
+	var seen: float = 1.0 if h.left > 3.0 or fmod(now * 4.0, 1.0) < 0.6 else 0.35  # pisca antes de sumir
+	canvas.draw_circle(h.pos, h.radius, Color(colors[1], 0.25 * seen))
+	canvas.draw_arc(h.pos, h.radius + 2.0 * sin(now * 5.0), 0.0, TAU, 28, Color(colors[0], 0.9 * seen), 1.0)
+	for i in 5:
+		var rise := fmod(now * 1.3 + i * 0.37, 1.0)
+		var at: Vector2 = (h.pos + Vector2(-8 + i * 4, 2.0 - 13.0 * rise)).floor()
+		canvas.draw_rect(Rect2(at - Vector2.ONE, Vector2(4, 4)), Color(OUTLINE_TONE, (1.0 - rise) * seen))
+		canvas.draw_rect(Rect2(at, Vector2(2, 2)), Color(colors[i % 2], (1.0 - rise * 0.6) * seen))
+
+
+## Quem pisou no elemento: duas brasas rodando em volta enquanto durar.
+static func lent(canvas: CanvasItem, pos: Vector2, element: String, now: float) -> void:
+	var colors: Array = LEFT.get(element, LEFT.fogo)
+	for i in 3:
+		var at := (pos + Vector2(0, -7) + Vector2.from_angle(TAU * i / 3.0 + now * 4.0) * Vector2(12, 6)).floor()
+		canvas.draw_rect(Rect2(at - Vector2.ONE, Vector2(4, 4)), OUTLINE_TONE)
+		canvas.draw_rect(Rect2(at, Vector2(2, 2)), colors[i % 2])
 
 
 static func _stamp(canvas: CanvasItem, id: String, cell: int, frame: int, pos: Vector2, size: float, tint: Color) -> void:

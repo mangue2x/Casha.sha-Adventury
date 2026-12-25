@@ -49,6 +49,49 @@ região inicial foram distribuídos pela arma de cada um.
 | Mago | Sentinela 01 | pesado | Machadada que empurra e carga |
 
 
+## Mobs que anunciam os chefes
+
+Aprovados pela pessoa em 25/12. Cada masmorra tem criaturas que fazem, em miniatura, um golpe que o chefe dela já
+tem. A última de cada grupo entrega a fraqueza dele: quando cai, deixa o elemento no chão por 12 s, e quem pisa
+bate com ele por 15 s. O código fica em `scripts/enemies/boss_heralds.gd`; as fichas, em `data/enemies.json`
+(`herald`, `leaves` e `wall_stun`); os lugares, em `data/expeditions.json` (`heralds` e `omen`).
+
+| Chefe | Criatura | O que faz |
+|---|---|---|
+| Renato | Cigarrito | Solta uma nuvem que sufoca embaixo do alvo |
+| Renato | Beque Lerdo | Faz dois clones de fumaça, que caem num golpe só e somem com ele |
+| Renato | Fumacinha | Some e reaparece na marca roxa, ao lado do alvo |
+| Renato | Narguilson | Enche a sala de fumaça e deixa um canto limpo |
+| Renato | Isqueirinho | Deixa **fogo** no chão |
+| Rita | Pente Fino | Chicote de cabelo em linha reta |
+| Rita | Bobe Doido | Atravessa a sala rolando e fica tonto na parede |
+| Rita | Chapinha Quente | Fila de rachaduras, uma depois da outra |
+| Rita | Secadorzinho | Deixa **vento** no chão |
+| Malucaca | Casca Grossa | Poça que prende o pé, com um tiro junto |
+| Malucaca | Cacho Doido | Três bananas caem nos círculos marcados |
+| Malucaca | Caixote Suspeito | Solta até dois macacos pequenos, sem prêmio |
+| Malucaca | Picolé de Banana | Deixa **gelo** no chão |
+| Mago | Zero | Três zeros em leque; machucado, troca de lugar |
+| Mago | Um | Feixe reto |
+| Mago | Zero Um | Feixes em cruz |
+| Mago | Moletom de Barro | Deixa **terra** no chão |
+| Obelisco | Despertaldo | Onda de som em volta dele |
+| Obelisco | Cotoco de Obelisco | Fila de pedras que saem do chão |
+| Obelisco | Paredãozinho | Três notas em leque |
+| Obelisco | Gelo Baiano | Deixa **gelo** no chão |
+| Guardião | Chifrinho | Corre em linha e fica tonto na parede |
+| Guardião | Mão Boba | Mergulha e sai embaixo do alvo |
+| Guardião | Cadeado Zangado | Anel de fogo com uma abertura |
+| Guardião | Porquinho Rachado | Fica mais rápido na metade da vida |
+| Guardião | Extintor Vencido | Deixa **água** no chão |
+
+- Zero e Um entram no lugar de Umbelino e Zerildo, porque o Mago é dono da marca 01. As fichas antigas ficam.
+- Nas masmorras de três andares, o primeiro mostra só dois deles, e o da fraqueza só aparece no terceiro. Nas
+  Ruínas Antigas, ele aparece da metade para o fim.
+- No Cofre Rachado, um de cada chega numa onda, e o Guardião só entra depois.
+- Cópias e clones só dão o tiro comum. Quem está atordoado no meio de um sumiço perde o golpe.
+- Arte: `tools/sprites/gen_mobs_chefes.py`. Fotos: `tests/captura_mobs_chefes.tscn`.
+
 ## Um golpe
 
 1. **Aviso** (`PREPARE`): nunca menos de 0,4 s. A área aparece no chão e enche. Na

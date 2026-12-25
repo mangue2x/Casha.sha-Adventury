@@ -118,6 +118,8 @@ func _draw() -> void:
 		var p: Dictionary = _combat.player(pid)
 		if p.get("power", "") != "":
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
+		if p.get("lent", "") != "":
+			EnemyArt.lent(self, _world.actor(pid).position, p.lent, _time)
 	for t: Dictionary in _combat.specs.turrets:
 		if t.kind == "conjurador":
 			PathArt.spirit(self, t.pos, _time)
@@ -218,18 +220,19 @@ func _draw_binary(e: Dictionary) -> void:
 			_stamp(_fx(e, "portal"), frame, point)
 	else:
 		var width := float(e.def.beam.width)
+		var tall := 64.0 * width / 22.0  # a folha foi feita para o feixe do Mago
 		for line: Array in _combat.beam_lines(e):
 			var length: float = line[0].distance_to(line[1])
 			draw_set_transform(line[0], (line[1] - line[0]).angle())
 			var lane := Rect2(0, -width / 2.0, length, width)
 			draw_rect(lane, Color(0.44, 0.97, 0.84, 0.45) if lit else Color(1.0, 0.8, 0.33, 0.16))
 			if lit:
-				draw_rect(Rect2(0, -3, length, 6), Color(0.85, 1.0, 0.95, 0.7))
+				draw_rect(Rect2(0, -width / 7.0, length, width / 3.5), Color(0.85, 1.0, 0.95, 0.7))
 			var sheet := _fx(e, "zero_um" if lit else "aviso")
 			var at := 0.0
 			while at < length:
 				var part := minf(64.0, length - at)
-				draw_texture_rect_region(sheet, Rect2(at, -32, part, 64), Rect2(frame * 64, 0, part, 64))
+				draw_texture_rect_region(sheet, Rect2(at, -tall / 2.0, part, tall), Rect2(frame * 64, 0, part, 64))
 				at += part
 			if not lit:
 				for y: float in [-width / 2.0, width / 2.0]:

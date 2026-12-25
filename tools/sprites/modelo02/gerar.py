@@ -230,7 +230,17 @@ BICHOS = {'bananildo': ([(6, 5), (9, 5)], 0), 'cabeludo': ([(5, 7), (10, 7)], 0)
     'mutucao': ([(5, 6), (10, 6)], 1), 'rato': ([(11, 7)], 1), 'seboso': ([(5, 10), (10, 10)], 0), 'slime': ([(8, 9)], 1),
     'tapaldo': ([(5, 6), (10, 6)], 0), 'umbelino': ([(5, 6), (8, 6)], 0), 'zerildo': ([(6, 7), (9, 7)], 0),
     'macaco_binario': ([(9, 11), (14, 11)], 0), 'chefe_obelisco': ([(16, 12), (20, 12)], 0), 'golem_pedra': ([(16, 12), (20, 12)], 0),
-    'gorilson': ([(12, 10), (19, 10)], 0), 'seu_bugio': ([(12, 9), (18, 9)], 0), 'guardiao': ([(20, 17), (28, 17)], 0)}
+    'gorilson': ([(12, 10), (19, 10)], 0), 'seu_bugio': ([(12, 9), (18, 9)], 0), 'guardiao': ([(20, 17), (28, 17)], 0),
+    # Os que anunciam os chefes (gen_mobs_chefes.py).
+    'cigarrito': ([(7, 6), (10, 6)], 0), 'beque_lerdo': ([(6, 7), (10, 7)], 0), 'fumacinha': ([(7, 7), (10, 7)], 0),
+    'isqueirinho': ([(6, 8), (10, 8)], 0), 'pente_fino': ([(6, 6), (10, 6)], 0), 'bobe_doido': ([(6, 6), (10, 6)], 0),
+    'secadorzinho': ([(5, 7), (8, 7)], 0), 'casca_grossa': ([(7, 7), (10, 7)], 0), 'cacho_doido': ([(6, 7), (10, 7)], 0),
+    'picolezinho': ([(6, 6), (9, 6)], 0), 'despertaldo': ([(6, 7), (10, 7)], 0), 'cotoco': ([(6, 5), (10, 5)], 0),
+    'gelo_baiano': ([(6, 6), (9, 6)], 0), 'chifrinho': ([(5, 7), (10, 7)], 0), 'mao_boba': ([(6, 7), (10, 7)], 0),
+    'cadeado_zangado': ([(5, 7), (10, 7)], 0), 'extintor_vencido': ([(6, 6), (9, 6)], 0), 'zero': ([(5, 4), (11, 4)], 0), 'um': ([(6, 5), (9, 5)], 0),
+    'zero_um': ([(4, 6), (10, 5)], 0), 'moletom_de_barro': ([(6, 3), (10, 3)], 0), 'narguilson': ([(6, 9), (9, 9)], 0),
+    'chapinha_quente': ([(4, 4), (6, 8)], 0), 'caixote_suspeito': ([(5, 5), (11, 5)], 0), 'paredaozinho': ([(6, 3), (10, 3)], 0),
+    'porquinho_rachado': ([(5, 8), (12, 5)], 0)}
 MORTOS = 'assets/creatures/mortos/'
 
 
@@ -240,11 +250,13 @@ def cinza(q):
     return {p: v if v == K else tuple(int(i * (.3 + .7 * luz[p])) for i in (124, 124, 134)) + (255,) for p, v in q.items()}
 
 
-def mortos(e):
+def baixar(q, lado):
+    xs, fundo = [p[0] for p in q], max(p[1] for p in q)
+    return mover(q, (lado - min(xs) - max(xs)) // 2, lado - 1 - fundo)
+
+
+def bichos_mortos():
     """Um quadro caído por criatura: cinza, com X nos olhos e encostado no pé do quadro."""
-    def baixar(q, lado):
-        xs, fundo = [p[0] for p in q], max(p[1] for p in q)
-        return mover(q, (lado - min(xs) - max(xs)) // 2, lado - 1 - fundo)
     for id, (olhos, virado) in BICHOS.items():
         larg, _, tudo = ler(f'assets/creatures/{id}.png')
         lado = larg // 7
@@ -255,6 +267,10 @@ def mortos(e):
                 q[x + i, y + j] = K
         q = {(x, lado - 1 - y): v for (x, y), v in q.items()} if virado else {(y, lado - 1 - x): v for (x, y), v in q.items()}
         gravar(f'{MORTOS}{id}.png', lado, lado, baixar(q, lado))
+
+
+def mortos(e):
+    bichos_mortos()
     for id in ('renato', 'rita', 'mago', 'malucaca', 'seu_neblino', 'dona_trancuda', 'mendigo') + tuple(i for g in GRUPOS.values() for i in g):
         gravar(f'{MORTOS}{id}.png', 32, 32, baixar(cinza(e.q(id, 'cine', 22, 0)), 32))
     gravar(f'{MORTOS}rita_fase_2.png', 32, 32, ler(f'{MORTOS}rita.png')[2])

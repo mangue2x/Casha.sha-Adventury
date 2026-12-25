@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "expeditions",
   "owner_agent": 4,
-  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. humanoids: inimigos humanoides da masmorra. O primeiro andar usa só os dois primeiros de cada lista. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas. waves_max: teto de ondas por sala. arena: uma sala só com o chefe, fora da lista das ruínas, aberta por uma missão. campo_treino: a sala aberta pelos bonecos da vila (scripts/combat/training.gd), sem prêmio nem conclusão.",
+  "note": "Expedições da entrada das ruínas. art: pasta em assets/masmorras. classic: a masmorra de um andar da campanha, com as criaturas de areas em enemies.json. humanoids: inimigos humanoides da masmorra. O primeiro andar usa só os dois primeiros de cada lista. region: só aparece na entrada daquela região (sem o campo, na Vila Inicial). level: soma ao nível das criaturas. waves_max: teto de ondas por sala. arena: uma sala só com o chefe, fora da lista das ruínas, aberta por uma missão. heralds: mobs que anunciam o chefe, misturados aos outros (dois no primeiro andar; na arena, uma onda antes do chefe). omen: o que entrega a fraqueza dele, só perto do fim. campo_treino: a sala aberta pelos bonecos da vila (scripts/combat/training.gd), sem prêmio nem conclusão.",
   "entries": [
     {
       "id": "ruinas_antigas",
@@ -13,6 +13,8 @@
       "art": "",
       "enemies": [],
       "subboss": "",
+      "heralds": ["despertaldo", "cotoco", "paredaozinho"],
+      "omen": "gelo_baiano",
       "boss": "obelisco",
       "classic": true,
       "waves_max": 2
@@ -37,6 +39,8 @@
         "carrasco_do_breu"
       ],
       "subboss": "seu_neblino",
+      "heralds": ["cigarrito", "beque_lerdo", "fumacinha", "narguilson"],
+      "omen": "isqueirinho",
       "boss": "renato"
     },
     {
@@ -59,6 +63,8 @@
         "quebra_lajes"
       ],
       "subboss": "dona_trancuda",
+      "heralds": ["pente_fino", "bobe_doido", "chapinha_quente"],
+      "omen": "secadorzinho",
       "boss": "rita"
     },
     {
@@ -81,6 +87,8 @@
         "xama_do_sebo"
       ],
       "subboss": "gorilson",
+      "heralds": ["casca_grossa", "cacho_doido", "caixote_suspeito"],
+      "omen": "picolezinho",
       "boss": "malucaca"
     },
     {
@@ -91,11 +99,13 @@
       "floors": 3,
       "art": "masmorra_mago",
       "enemies": [
-        "umbelino",
-        "zerildo",
+        "zero",
+        "um",
         "macaco_binario"
       ],
       "subboss": "seu_bugio",
+      "heralds": ["zero_um"],
+      "omen": "moletom_de_barro",
       "boss": "mago",
       "region": "igarasselva",
       "level": 2,
@@ -118,6 +128,8 @@
         "carvoaldo"
       ],
       "subboss": "",
+      "heralds": ["chifrinho", "mao_boba", "cadeado_zangado", "porquinho_rachado"],
+      "omen": "extintor_vencido",
       "boss": "guardiao",
       "arena": true
     },

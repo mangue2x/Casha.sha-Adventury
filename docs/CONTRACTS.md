@@ -65,7 +65,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | balance.json | 03 | Fórmulas de atributos, experiência e origem |
 | classes.json | 03 | 9 classes por par de atributos (§4) |
 | regions.json | 04 | 10 regiões, elemento, desafio, origem, chefe (§7, §16) |
-| expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, pasta da arte e região da entrada |
+| expeditions.json | 04 | Expedições: andares, criaturas, subchefe, chefe, criaturas que o anunciam, pasta da arte e região da entrada |
 | npcs.json | 08 | Moradores, aparência e diálogos |
 | weapons.json | 06 | Armas, números e requisitos |
 | dungeon_scaling.json | 04 | Tabelas por tamanho do grupo (1 a 5): área, quantidade, vida, dano, prêmio, limites e número de ondas. Lidas por `DungeonScaling` |
