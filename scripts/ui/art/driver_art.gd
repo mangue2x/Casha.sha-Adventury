@@ -1,7 +1,7 @@
 class_name DriverArt
 extends RefCounted
 ## Módulo 09 — animações da folha própria de Seu Silvestre (8 quadros de 32x32
-## por linha). idle_down e walk_right seguem os nomes dos outros bonecos.
+## por linha, no mundo). idle_down e walk_right seguem os nomes dos outros bonecos.
 
 const SHEET := "res://assets/viagem/silvestre.png"
 const CELL := 32
@@ -22,7 +22,7 @@ static func frames() -> SpriteFrames:
 			_frames.set_animation_loop(name, ROWS[name][2])
 			for i in COLUMNS:
 				var cell := AtlasTexture.new()
-				cell.atlas = load(SHEET)
+				cell.atlas = Hd.sheet(SHEET)
 				cell.region = Rect2(i * CELL, ROWS[name][0] * CELL, CELL, CELL)
 				_frames.add_frame(name, cell)
 	return _frames

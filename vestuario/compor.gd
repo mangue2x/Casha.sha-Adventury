@@ -17,9 +17,9 @@ static func pecas() -> Dictionary:
 	return _pecas
 
 
-## Folha de 96x64 (movimento) ou 160x64 (ações). Nulo indica perfil inválido.
+## Folha de 96x64 (movimento) ou 160x64 (ações) no mundo, com o dobro dos pixels. Nulo indica perfil inválido.
 static func montar(perfil: Dictionary, acao := false) -> ImageTexture:
-	var tam := Vector2i(160 if acao else 96, 64)
+	var tam := Vector2i(320 if acao else 192, 128)
 	var img := Image.create(tam.x, tam.y, false, Image.FORMAT_RGBA8)
 	for cat: String in ORDEM:
 		var id: Variant = perfil.get("camadas", {}).get(cat, "")
@@ -29,7 +29,7 @@ static func montar(perfil: Dictionary, acao := false) -> ImageTexture:
 		if parte == null or parte.get_size() != tam:
 			return null
 		img.blend_rect(parte, Rect2i(Vector2i.ZERO, tam), Vector2i.ZERO)
-	return ImageTexture.create_from_image(img)
+	return Hd.half(img)
 
 
 static func _camada(caminho: String) -> Image:
@@ -37,9 +37,5 @@ static func _camada(caminho: String) -> Image:
 		var tex := load(caminho) as Texture2D
 		if tex == null:
 			return null
-		var parte: Image = tex.get_image().duplicate()
-		if parte.is_compressed():
-			parte.decompress()
-		parte.convert(Image.FORMAT_RGBA8)
-		_camadas[caminho] = parte
+		_camadas[caminho] = Hd.image(tex)
 	return _camadas[caminho]

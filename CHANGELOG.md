@@ -2,6 +2,20 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.276.0 — Bonecos novos e inimigos que ficam no chão
+
+- Todos os personagens com o desenho do Modelo 02: heróis, amigos, moradores, fregueses do salão, humanoides das masmorras e os chefes que são gente. O dobro dos pixels no mesmo tamanho de antes.
+- Roupas do Ateliê, aparência do Personalizável, armaduras e o corpo de quem cai foram refeitos para o corpo novo. A escolha de cada um continua valendo.
+- Júlio tem o visual que a pessoa escolheu, em todo lugar em que aparece. Fica em `AMIGOS_FIXOS`, no gerador, para nenhuma troca passar por cima.
+- Inimigo derrotado fica caído no chão, cinza escuro e com X nos olhos, até sair do andar ou renascer. Não bloqueia o caminho nem os golpes, e fica embaixo dos vivos. No máximo 40 corpos por vez.
+- Minichefes do tamanho dos outros, com contorno dourado: Golem de Calçada, Seu Neblino, Dona Trançuda, Gorilson e Seu Bugio. Os 20 humanoides também diminuíram.
+- O corpo deles que leva golpe passou a 8. `strike`, novo em `data/enemies.json`, guarda a largura das investidas, que não mudou.
+- Continuam com o desenho de antes: Golem, Gorilson, Seu Bugio, Obelisco, Guardião das Rachaduras, bichos, bonecos de treino, transformações, a mãe da Criança e as ilustrações.
+- `data/armor_fit.json` saiu: as peças já nascem no lugar certo.
+- `PROTOCOL_VERSION` 116: o tamanho do corpo dos inimigos mudou, então os aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_corpses.gd` e `test_enemies.gd`. Fotos: `tests/captura_elenco.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.273.0 — Expansões de Domínio livres para o teste
 
 - O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.

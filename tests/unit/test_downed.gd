@@ -362,8 +362,8 @@ func test_every_look_has_the_seven_body_animations() -> void:
 		for anim: String in {"queda": 10, "respira": 8, "rasteja": 8, "ajuda": 6, "ajoelha": 6, "reanima": 12, "levanta": 8}:
 			var name := DownedFrames.PREFIX + anim
 			check_eq(frames.get_frame_count(name), {"queda": 10, "respira": 8, "rasteja": 8, "ajuda": 6, "ajoelha": 6, "reanima": 12, "levanta": 8}[anim], name)
-			var img: Image = (frames.get_frame_texture(name, 0) as AtlasTexture).get_image()
-			check(img.get_used_rect().end.y == DownedFrames.SIDE, "%s de %s não toca o chão" % [anim, lineage])
+			var img: Image = Hd.cell(frames.get_frame_texture(name, 0))
+			check(img.get_used_rect().end.y == DownedFrames.PX, "%s de %s não toca o chão" % [anim, lineage])
 	_mod("character").unload_all()
 
 

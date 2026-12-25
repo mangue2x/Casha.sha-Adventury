@@ -93,6 +93,22 @@ func test_definitions() -> void:
 				check_eq(DataRegistry.get_def("enemies", id).get("behavior", ""), EnemyBase.BEHAVIOR, id)
 
 
+## Minichefes e humanoides têm o corpo dos outros; os golpes deles não encolheram.
+func test_strong_ones_have_the_common_size() -> void:
+	for def in DataRegistry.list_defs("enemies"):
+		var small: bool = def.sprite in Hd.PEOPLE
+		if def.behavior != EnemyBase.BEHAVIOR and not small:
+			continue
+		check_eq(float(def.get("radius", _combat().ENEMY_RADIUS)), _combat().ENEMY_RADIUS, def.id)
+		if small:
+			check_eq(Hd.creature("res://assets/creatures/%s.png" % def.sprite).get_height(), 16, def.id)
+		else:
+			check_eq(Hd.frames(EnemyAnimationController.SHEETS % def.sprite).get_frame_texture("repouso_baixo", 0).get_size(), Vector2(24, 24), def.id)
+	var pid := _enter()
+	var e: Dictionary = _combat().enemies[_combat().spawn_enemy("golem", _pos(pid), 1)]
+	check(_combat().strike_radius(e) > _combat()._radius(e), "o golpe encolheu junto")
+
+
 ## Aviso, execução e recuperação, nessa ordem, em todos os inimigos.
 func test_every_attack_has_three_steps() -> void:
 	var S: Dictionary = _combat().State

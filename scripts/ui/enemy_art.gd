@@ -15,6 +15,7 @@ const BITE_ROOM := 6.0
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")
 
 const FOE := Color("ff2e3e")   # a aura de todo inimigo
+const STRONG := Color("ffcb54")  # e a dos minichefes, que têm o tamanho dos outros
 const OUTLINE := preload("res://assets/shaders/contorno.gdshader")
 
 static var _stamps := {}
@@ -57,7 +58,7 @@ static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 		"estocada":
 			_lane(canvas, e.pos, e.dir, reach + EnemyCombat.BLADE, EnemyCombat.BLADE * 2.0, part)
 		"investida":
-			_lane(canvas, e.pos, e.dir, float(m.speed) * float(m.time) * 0.5, float(e.def.get("radius", 8)) * 2.0, part)
+			_lane(canvas, e.pos, e.dir, float(m.speed) * float(m.time) * 0.5, _wide(e), part)
 		"tiro":
 			_aims(canvas, e.pos, e.dir, int(m.get("shots", 1)), deg_to_rad(float(m.get("fan", 0))), part)
 		"onda":
@@ -72,7 +73,7 @@ static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 
 ## Criaturas comuns e os golpes de sempre dos chefes.
 static func _warn_common(canvas: CanvasItem, e: Dictionary, part: float) -> void:
-	var body := float(e.def.get("radius", 8)) * 2.0
+	var body := _wide(e)
 	match e.def.behavior:
 		"perseguidor":
 			_slice(canvas, e.pos, e.dir.angle(), deg_to_rad(BITE_ARC), float(e.def.reach) + BITE_ROOM, part)
@@ -92,7 +93,7 @@ static func warn_skill(canvas: CanvasItem, e: Dictionary, s: Dictionary) -> void
 	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
 	match s.get("kind", ""):
 		"investida":
-			_lane(canvas, e.pos, e.dir, float(s.speed) * float(s.time), float(e.def.get("radius", 8)) * 2.0, part)
+			_lane(canvas, e.pos, e.dir, float(s.speed) * float(s.time), _wide(e), part)
 		"onda":
 			_disc(canvas, e.pos, float(s.radius), part, WARN)
 		"rajada":
@@ -107,11 +108,16 @@ static func _aims(canvas: CanvasItem, pos: Vector2, dir: Vector2, amount: int, f
 		canvas.draw_dashed_line(pos + way * 14.0, pos + way * (24.0 + 50.0 * part), _edge(WARN, part), _thick(part), 4.0)
 
 
+## Largura do golpe dado com o corpo.
+static func _wide(e: Dictionary) -> float:
+	return float(e.def.get("strike", e.def.get("radius", 8))) * 2.0
+
+
 ## Vulto de quem vai aparecer ali.
 static func _ghost(canvas: CanvasItem, pos: Vector2, part: float) -> void:
 	var tone := Color(GHOST, 0.25 + 0.4 * part)
-	canvas.draw_circle(pos + Vector2(0, -21), 4.0, tone)
-	canvas.draw_colored_polygon(PackedVector2Array([pos + Vector2(-5, -16), pos + Vector2(5, -16), pos + Vector2(7, 0), pos + Vector2(-7, 0)]), tone)
+	canvas.draw_circle(pos + Vector2(0, -14), 3.0, tone)
+	canvas.draw_colored_polygon(PackedVector2Array([pos + Vector2(-3, -11), pos + Vector2(3, -11), pos + Vector2(5, 0), pos + Vector2(-5, 0)]), tone)
 	canvas.draw_arc(pos, 4.0 + 10.0 * part, 0.0, TAU, 24, Color(GHOST, 0.9), 1.0)
 
 
@@ -243,7 +249,7 @@ static func over(canvas: CanvasItem, e: Dictionary, states: Dictionary, now: flo
 		canvas.draw_arc(e.pos + Vector2(0, -9), 15.0, e.dir.angle() - 0.9, e.dir.angle() + 0.9, 12, Color("6fb7ee"), 2.0)
 	elif e.state == states.STUNNED:
 		for i in 3:
-			var at: Vector2 = e.pos + Vector2(0, -31) + Vector2.from_angle(TAU * i / 3.0 + now * 6.0) * Vector2(9, 3)
+			var at: Vector2 = e.pos + Vector2(0, -19) + Vector2.from_angle(TAU * i / 3.0 + now * 6.0) * Vector2(9, 3)
 			canvas.draw_rect(Rect2(at.floor(), Vector2(2, 2)), Color("ffcb54"))
 
 

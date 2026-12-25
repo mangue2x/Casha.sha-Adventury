@@ -386,6 +386,12 @@ func _radius(e: Dictionary) -> float:
 	return float(e.def.get("radius", ENEMY_RADIUS))
 
 
+## Meia largura do golpe dado com o corpo: vale `strike` em quem tem o corpo menor
+## que o golpe.
+func strike_radius(e: Dictionary) -> float:
+	return float(e.def.get("strike", _radius(e)))
+
+
 ## Criatura viva mais próxima e à vista de um ponto, ou "".
 func nearest_enemy(pos: Vector2, reach: float) -> String:
 	var best := ""
@@ -1386,7 +1392,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 				guardian.charge(e, dt)
 			if e.def.behavior == "investida":
 				e.pos = _world().slide(e.pos, e.dir * (0.0 if e.held > 0.0 else float(e.def.dash_speed)) * dt)
-				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, _radius(e)):
+				if not e.landed and not foe.is_empty() and touches(foe.id, e.pos, strike_radius(e)):
 					e.landed = true
 					_bite(e, foe.id, "")
 			elif e.def.behavior == "chefe":

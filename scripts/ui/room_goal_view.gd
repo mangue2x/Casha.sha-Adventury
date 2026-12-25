@@ -77,7 +77,7 @@ func _draw_marks() -> void:
 				_piece("cristal", m.pos, int(_time * 6.0) % FRAMES, Color(1.0, 0.55 + 0.45 * m.part, 0.55 + 0.45 * m.part))
 			"jaula":
 				if not m.on:
-					var folk := _texture("res://assets/characters/aprendiz_ardor.png")
+					var folk := Hd.sheet("res://assets/characters/aprendiz_ardor.png")
 					_ground.draw_texture_rect_region(folk, Rect2(m.pos - Vector2(8, 11), Vector2(16, 16)), Rect2(int(_time * 2.0) % 2 * 16, 0, 16, 16))
 					_piece("grade", m.pos, -1)
 

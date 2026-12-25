@@ -181,14 +181,13 @@ func test_armor_is_drawn_on_everyone() -> void:
 		look[slot] = "ferro"
 	for l in DataRegistry.list_defs("lineages"):
 		var who := {"race": l.body, "lineage": l.id, "appearance": l.appearance}
-		check(DataRegistry.has_def("armor_fit", l.id) == (CharacterComposer.own_sheet(who) != null), "encaixe de " + l.id)
 		for make: Callable in [CharacterComposer.base_sheet, CharacterComposer.action_sheet]:
 			var bare: Image = make.call(who).get_image()
 			var clad: Image = make.call(who, look).get_image()
 			check_eq(clad.get_size(), bare.get_size(), l.id)
 			for row in 4:
-				for col in int(bare.get_width() / 16.0):
-					var cell := Rect2i(col * 16, row * 16, 16, 16)
+				for col in int(bare.get_width() / 32.0):
+					var cell := Rect2i(col * 32, row * 32, 32, 32)
 					check(bare.get_region(cell).get_data() != clad.get_region(cell).get_data(), "%s sem armadura em %d,%d" % [l.id, col, row])
 
 

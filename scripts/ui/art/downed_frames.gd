@@ -4,10 +4,12 @@ extends RefCounted
 ## saem da folha do próprio jogador (ver CharacterComposer.base_sheet), então o
 ## rosto, a roupa, a cor e os acessórios são sempre os dele.
 ##
-## Quadros de 24x24, com o chão na última linha. O caído fica com a cabeça para a
+## Quadros de 24x24 no mundo (48x48 pixels, ver Hd), com o chão na última linha. O caído fica com a cabeça para a
 ## esquerda; quem rasteja e quem reanima olha para a direita. A cena espelha.
 
 const SIDE := 24
+const PX := SIDE * Hd.SCALE  # lado do quadro em pixels
+const BODY := 16 * Hd.SCALE  # lado do quadro do personagem
 const OFFSET := Vector2(0, -10)  # os pés caem no mesmo ponto dos quadros de 16
 const PREFIX := "corpo_"
 ## Animação -> [quadros, quadros por segundo, repete].
@@ -30,9 +32,9 @@ static func seconds(anim: String) -> float:
 
 ## Acrescenta as sete animações às do personagem.
 static func add(frames: SpriteFrames, sheet: Texture2D) -> void:
-	var img := sheet.get_image()
-	var front := img.get_region(Rect2i(0, 0, 16, 16))
-	var side := img.get_region(Rect2i(0, 32, 16, 16))
+	var img := Hd.image(sheet)
+	var front := _grounded(img.get_region(Rect2i(0, 0, BODY, BODY)))
+	var side := _grounded(img.get_region(Rect2i(0, BODY * 2, BODY, BODY)))
 	var strips := {"queda": [], "respira": [], "rasteja": [], "ajuda": [], "ajoelha": [], "reanima": [], "levanta": []}
 	for pose: Array in FALL:
 		strips.queda.append(_turned(front, pose[0], pose[1]))
@@ -57,11 +59,19 @@ static func add(frames: SpriteFrames, sheet: Texture2D) -> void:
 		_add(frames, anim, strips[anim])
 
 
+## O corpo encostado na última linha do quadro.
+static func _grounded(body: Image) -> Image:
+	var used := body.get_used_rect()
+	var out := Image.create(BODY, BODY, false, Image.FORMAT_RGBA8)
+	out.blit_rect(body, used, Vector2i(used.position.x, BODY - used.size.y))
+	return out
+
+
 static func _add(frames: SpriteFrames, anim: String, images: Array) -> void:
-	var strip := Image.create(SIDE * images.size(), SIDE, false, Image.FORMAT_RGBA8)
+	var strip := Image.create(PX * images.size(), PX, false, Image.FORMAT_RGBA8)
 	for i in images.size():
-		strip.blit_rect(images[i], Rect2i(0, 0, SIDE, SIDE), Vector2i(i * SIDE, 0))
-	var texture := ImageTexture.create_from_image(strip)
+		strip.blit_rect(images[i], Rect2i(0, 0, PX, PX), Vector2i(i * PX, 0))
+	var texture := Hd.half(strip)
 	var name := PREFIX + anim
 	frames.add_animation(name)
 	frames.set_animation_speed(name, ANIMATIONS[anim][1])
@@ -74,22 +84,22 @@ static func _add(frames: SpriteFrames, anim: String, images: Array) -> void:
 
 
 static func _blank() -> Image:
-	return Image.create(SIDE, SIDE, false, Image.FORMAT_RGBA8)
+	return Image.create(PX, PX, false, Image.FORMAT_RGBA8)
 
 
 ## Gira o corpo, centraliza e apoia no chão, com `lift` pixels de altura.
 static func _turned(body: Image, degrees: int, lift: int) -> Image:
 	var turned := _blank()
 	var turn := deg_to_rad(-degrees)
-	for y in SIDE:
-		for x in SIDE:
-			var from := (Vector2(x, y) - Vector2(11.5, 11.5)).rotated(turn) + Vector2(7.5, 7.5)
+	for y in PX:
+		for x in PX:
+			var from := (Vector2(x, y) - Vector2.ONE * (PX - 1) / 2.0).rotated(turn) + Vector2.ONE * (BODY - 1) / 2.0
 			var at := Vector2i(from.round())
-			if at.x >= 0 and at.y >= 0 and at.x < 16 and at.y < 16:
+			if at.x >= 0 and at.y >= 0 and at.x < BODY and at.y < BODY:
 				turned.set_pixel(x, y, body.get_pixelv(at))
 	var used := turned.get_used_rect()
 	var out := _blank()
-	out.blit_rect(turned, used, Vector2i((SIDE - used.size.x) / 2, SIDE - used.size.y - lift))
+	out.blit_rect(turned, used, Vector2i((PX - used.size.x) / 2, PX - used.size.y - lift * Hd.SCALE))
 	return out
 
 
@@ -99,27 +109,29 @@ static func _breathing(lying: Image, chest: int, head: int) -> Image:
 	var out := lying.duplicate() as Image
 	var middle := used.position.y + used.size.y / 2
 	var neck := used.position.x + int(used.size.x * 0.55)
-	for part: Array in [[used.position.x, neck, head], [neck, used.end.x - 3, chest]]:
+	for part: Array in [[used.position.x, neck, head], [neck, used.end.x - 6, chest]]:
 		if part[2] > 0:
-			out.blit_rect(lying, Rect2i(part[0], used.position.y, part[1] - part[0], middle - used.position.y), Vector2i(part[0], used.position.y - 1))
+			out.blit_rect(lying, Rect2i(part[0], used.position.y, part[1] - part[0], middle - used.position.y), Vector2i(part[0], used.position.y - Hd.SCALE))
 	return out
 
 
 ## De bruços: a frente se estica, e as pernas vêm atrás.
 static func _crawling(prone: Image, front: int, back: int) -> Image:
 	var out := _blank()
-	var half := SIDE / 2
-	out.blend_rect(prone, Rect2i(0, 0, half, SIDE), Vector2i(back - 2, 0))
+	front *= Hd.SCALE
+	back *= Hd.SCALE
+	var half := PX / 2
+	out.blend_rect(prone, Rect2i(0, 0, half, PX), Vector2i(back - 4, 0))
 	for gap in range(back, front):  # o corpo esticado não abre buraco
-		out.blend_rect(prone, Rect2i(half - 1, 0, 1, SIDE), Vector2i(half - 2 + gap, 0))
-	out.blend_rect(prone, Rect2i(half, 0, half, SIDE), Vector2i(half + front - 2, 0 if front == back else -1))
+		out.blend_rect(prone, Rect2i(half - 1, 0, 1, PX), Vector2i(half - 4 + gap, 0))
+	out.blend_rect(prone, Rect2i(half, 0, half, PX), Vector2i(half + front - 4, 0 if front == back else -Hd.SCALE))
 	return out
 
 
 ## Meio sentado, com um braço para o alto.
 static func _calling(body: Image, skin: Color, sway: int) -> Image:
-	var used := body.get_used_rect()
-	var shoulder := Vector2i(used.position.x + int(used.size.x * 0.62), used.position.y + int(used.size.y * 0.45))
+	var used := Rect2(Rect2(body.get_used_rect()).position / Hd.SCALE, Rect2(body.get_used_rect()).size / Hd.SCALE)
+	var shoulder := Vector2i(int(used.position.x + used.size.x * 0.62), int(used.position.y + used.size.y * 0.45))
 	var hand := shoulder + Vector2i(1 + sway, -6)
 	for i in 6:
 		var at := Vector2i(Vector2(shoulder).lerp(Vector2(hand), i / 5.0).round())
@@ -137,9 +149,9 @@ static func _calling(body: Image, skin: Color, sway: int) -> Image:
 static func _kneeling(body: Image, drop: int) -> Image:
 	var out := _blank()
 	if drop > 0:
-		var foot := body.get_region(Rect2i(0, 14, 16, 2))
-		out.blend_rect(foot, Rect2i(0, 0, 16, 2), Vector2i(4 - mini(drop, 3), SIDE - 2))
-	out.blend_rect(body, Rect2i(0, 0, 16, 16 - drop), Vector2i(4, SIDE - 16 + drop))
+		var foot := body.get_region(Rect2i(0, BODY - 4, BODY, 4))
+		out.blend_rect(foot, Rect2i(0, 0, BODY, 4), Vector2i(8 - mini(drop, 3) * 2, PX - 4))
+	out.blend_rect(body, Rect2i(0, 0, BODY, BODY - drop * 2), Vector2i(8, PX - BODY + drop * 2))
 	return out
 
 
@@ -159,8 +171,8 @@ static func _pressing(body: Image, skin: Color, press: int) -> Image:
 static func _skin(front: Image) -> Color:
 	var count := {}
 	var best := Color("e0a878")
-	for y in range(5, 10):
-		for x in range(5, 11):
+	for y in range(12, 20):
+		for x in range(10, 22):
 			var c := front.get_pixel(x, y)
 			if c.a > 0.9 and c.get_luminance() > 0.25:
 				count[c] = int(count.get(c, 0)) + 1
@@ -169,6 +181,6 @@ static func _skin(front: Image) -> Color:
 	return best
 
 
+## Um ponto do mundo: um quadradinho de pixels.
 static func _dot(img: Image, at: Vector2i, color: Color) -> void:
-	if at.x >= 0 and at.y >= 0 and at.x < SIDE and at.y < SIDE:
-		img.set_pixelv(at, color)
+	img.fill_rect(Rect2i(at * Hd.SCALE, Vector2i.ONE * Hd.SCALE), color)

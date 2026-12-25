@@ -1,8 +1,8 @@
 class_name LobbyFriends
 extends RefCounted
 ## Módulo 09 — os amigos do Salão da Casha (data/friends.json): respiram, passeiam
-## perto do lugar deles, viram para quem chega e têm um gesto só deles. As folhas
-## saem de tools/sprites/amigos.gd.
+## perto do lugar deles, viram para quem chega e acenam. As folhas saem de
+## tools/sprites/modelo02/gerar.py.
 
 const ART := "res://assets/lobby/amigos/%s.png"
 const SPEED := 22.0
@@ -26,7 +26,7 @@ func _init() -> void:
 	for d in DataRegistry.list_defs("friends"):
 		var home := Vector2(d.at[0], d.at[1])
 		all.append({"def": d, "at": home, "goal": home, "state": "parado", "left": randf_range(1.0, 6.0), "time": randf() * 3.0, "facing": 0,
-			"walk": load(ART % d.id), "gesture": load(ART % (d.id + "_gesto")), "line": 0, "look": {}, "moves": null})
+			"walk": Hd.sheet(ART % d.id), "gesture": Hd.sheet(ART % (d.id + "_gesto")), "line": 0, "look": {}, "moves": null})
 	dress()
 
 
@@ -37,7 +37,7 @@ func dress() -> void:
 		if look == f.look:
 			continue
 		f.look = look
-		f.walk = load(ART % f.def.id) if look.is_empty() else Casual.sheet(look)
+		f.walk = Hd.sheet(ART % f.def.id) if look.is_empty() else Casual.sheet(look)
 		f.moves = null if look.is_empty() else Casual.sheet(look, true)
 
 

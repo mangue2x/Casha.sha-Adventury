@@ -98,7 +98,7 @@ func advance(e: Dictionary, dt: float) -> bool:
 	if m.kind == "investida":
 		if now >= 3.0 / FRAMES and now <= 9.0 / FRAMES and e.held <= 0.0:
 			e.pos = _world().slide(e.pos, e.dir * float(m.speed) * dt)
-			_touch(e, e.pos, _module._radius(e), m)
+			_touch(e, e.pos, _module.strike_radius(e), m)
 	elif m.kind in BODY_KINDS:
 		if m.has("step") and now >= 3.0 / FRAMES and now <= HIT_TO and e.held <= 0.0:
 			e.pos = _world().slide(e.pos, e.dir * float(m.step) * dt / (span * (HIT_TO - 3.0 / FRAMES)))

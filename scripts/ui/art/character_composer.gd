@@ -15,10 +15,11 @@ const STOLE: Array[Color] = [Color("f6f1e4"), Color("4f86f2"), Color("4f86f2"), 
 static var _manifest: Dictionary = {}
 
 
-## Folha própria de um personagem fixo: 13 colunas x 4 linhas de 16x16, em
+## Folha própria de um personagem fixo: 13 colunas x 4 linhas, em
 ## assets/characters/<linhagem>.png. Enquanto ela não existe, valem as camadas.
 const OWN_DIR := "res://assets/characters/"
-const OWN_SIZE := Vector2i(208, 64)
+const OWN_SIZE := Vector2i(208, 64)  # no mundo; os pixels são o dobro (ver Hd)
+const PX := 32  # lado do quadro em pixels
 const OWN_DODGE := [9, 10]
 ## Coluna da folha própria usada em cada coluna das folhas do jogo.
 const OWN_COLUMNS := {
@@ -31,7 +32,7 @@ const OWN_COLUMNS := {
 ## montada pelas camadas enquanto ela não existe.
 static func npc_sheet(npc_id: String) -> Texture2D:
 	var path := OWN_DIR + "npcs/%s.png" % npc_id
-	return load(path) if ResourceLoader.exists(path) else base_sheet(DataRegistry.get_def("npcs", npc_id))
+	return Hd.sheet(path) if ResourceLoader.exists(path) else base_sheet(DataRegistry.get_def("npcs", npc_id))
 
 
 ## Retrato próprio de um morador, ou null.
@@ -45,7 +46,7 @@ static func npc_frames(npc_id: String) -> SpriteFrames:
 	var frames := CharacterSpriteBuilder.build(npc_sheet(npc_id))
 	var path := OWN_DIR + "npcs/%s_gesto.png" % npc_id
 	if ResourceLoader.exists(path):
-		var sheet: Texture2D = load(path)
+		var sheet := Hd.sheet(path)
 		for row in CharacterSpriteBuilder.DIRECTIONS.size():
 			var name := "gesto_" + CharacterSpriteBuilder.DIRECTIONS[row]
 			frames.add_animation(name)
@@ -68,7 +69,7 @@ static func own_sheet(identity: Dictionary) -> Texture2D:
 	var original: Dictionary = DataRegistry.get_def("lineages", id).appearance
 	if (identity.appearance as Dictionary).merged({"cloth": original.cloth}, true) != original:
 		return null
-	var sheet: Texture2D = load(path)
+	var sheet := Hd.sheet(path)
 	if Vector2i(sheet.get_size()) != OWN_SIZE:
 		push_error("%s: tamanho %s, esperado %s" % [path, sheet.get_size(), OWN_SIZE])
 		return null
@@ -81,12 +82,12 @@ static func power_sheet(identity: Dictionary, power: String, after := false) -> 
 	var path := OWN_DIR + "formas/%s_%s%s.png" % [identity.get("lineage", ""), power, "_depois" if after else ""]
 	if own_sheet(identity) == null or not ResourceLoader.exists(path):
 		return null
-	return _dyed(load(path), identity.lineage, identity.appearance.cloth)
+	return _dyed(Hd.sheet(path), identity.lineage, identity.appearance.cloth)
 
 
 ## Quadros da ligação e da invocação, com a cor da roupa.
 static func call_sheet(identity: Dictionary, path: String) -> Texture2D:
-	return _dyed(load(path), identity.lineage, identity.appearance.cloth)
+	return _dyed(Hd.sheet(path), identity.lineage, identity.appearance.cloth)
 
 
 ## Troca a cor da roupa numa arte própria. As cores de roupa da folha, da base
@@ -96,25 +97,23 @@ static func _dyed(art: Texture2D, id: String, to: String) -> Texture2D:
 	var from: String = lineage.appearance.cloth
 	if from == to:
 		return art
-	# Uma cópia: a imagem devolvida pode ser a do cache da textura.
-	var img: Image = art.get_image().duplicate()
-	if img.is_compressed():
-		img.decompress()
-	img.convert(Image.FORMAT_RGBA8)
+	var img := Hd.image(art)
 	var swap := _swap("cloth", from, to)
 	if lineage.has("own_cloth"):
 		swap = {}
 		for i in lineage.own_cloth.size():
 			swap[Color(str(lineage.own_cloth[i])).to_rgba32()] = Color(str(_manifest.palettes.cloth[to][i]))
 	_recolor(img, swap)
-	return ImageTexture.create_from_image(img)
+	var out := ImageTexture.create_from_image(img)
+	out.set_size_override(Vector2i(art.get_size()))
+	return out
 
 
 ## Rosto para telas e cartões: o retrato próprio ou o primeiro quadro da folha.
 static func portrait(identity: Dictionary) -> Texture2D:
 	var path := OWN_DIR + str(identity.get("lineage", "")) + "_retrato.png"
 	if own_sheet(identity) != null and ResourceLoader.exists(path):
-		return _dyed_portrait(load(path), identity)
+		return _dyed(load(path), identity.lineage, identity.appearance.cloth)
 	var frame := AtlasTexture.new()
 	frame.atlas = base_sheet(identity)
 	frame.region = Rect2(0, 0, 16, 16)
@@ -129,68 +128,54 @@ static func detail(identity: Dictionary) -> Texture2D:
 	return portrait(identity)
 
 
-## A boca do Peludinho tem a cor do colete: portrait_keep guarda essa parte.
-static func _dyed_portrait(art: Texture2D, identity: Dictionary) -> Texture2D:
-	var keep: Array = DataRegistry.get_def("lineages", identity.lineage).get("portrait_keep", [])
-	var dyed := _dyed(art, identity.lineage, identity.appearance.cloth)
-	if keep.is_empty() or dyed == art:
-		return dyed
-	var original: Image = art.get_image().duplicate()
-	if original.is_compressed():
-		original.decompress()
-	original.convert(Image.FORMAT_RGBA8)
-	var img := dyed.get_image()
-	img.blit_rect(original, Rect2i(keep[0], keep[1], keep[2], keep[3]), Vector2i(keep[0], keep[1]))
-	return ImageTexture.create_from_image(img)
-
-
 ## Recorta da folha própria as colunas pedidas, na ordem.
 static func pick_columns(sheet: Texture2D, columns: Array) -> ImageTexture:
-	var source := sheet.get_image()
-	if source.is_compressed():
-		source.decompress()
-	source.convert(Image.FORMAT_RGBA8)
-	var out := Image.create(columns.size() * 16, 64, false, Image.FORMAT_RGBA8)
+	return Hd.half(_picked(sheet, columns))
+
+
+static func _picked(sheet: Texture2D, columns: Array) -> Image:
+	var source := Hd.image(sheet)
+	var out := Image.create(columns.size() * PX, PX * 4, false, Image.FORMAT_RGBA8)
 	for i in columns.size():
-		out.blit_rect(source, Rect2i(int(columns[i]) * 16, 0, 16, 64), Vector2i(i * 16, 0))
-	return ImageTexture.create_from_image(out)
+		out.blit_rect(source, Rect2i(int(columns[i]) * PX, 0, PX, PX * 4), Vector2i(i * PX, 0))
+	return out
 
 
-## Folha de 96x64 (parado e andar), para CharacterSpriteBuilder.build().
+## Folha de 96x64 no mundo (parado e andar), para CharacterSpriteBuilder.build().
 static func base_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
-	return _compose(identity, "base", Vector2i(96, 64), armor)
+	return _compose(identity, "base", Vector2i(6, 4) * PX, armor)
 
 
-## Folha de 160x64 (ações), para CharacterSpriteBuilder.build_actions().
+## Folha de 160x64 no mundo (ações), para CharacterSpriteBuilder.build_actions().
 static func action_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
-	return _compose(identity, "actions", Vector2i(160, 64), armor)
+	return _compose(identity, "actions", Vector2i(10, 4) * PX, armor)
 
 
 ## Esquiva da folha própria, com a armadura.
 static func dodge_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
-	var img := pick_columns(own_sheet(identity), OWN_DODGE).get_image()
-	ArmorArt.dress(img, identity.lineage, OWN_DODGE, armor)
-	return ImageTexture.create_from_image(img)
+	var img := _picked(own_sheet(identity), OWN_DODGE)
+	ArmorArt.dress(img, OWN_DODGE, armor)
+	return Hd.half(img)
 
 
 static func _compose(identity: Dictionary, sheet: String, size: Vector2i, armor := {}) -> ImageTexture:
 	var own := own_sheet(identity)
 	if own != null:
-		var picked := pick_columns(own, OWN_COLUMNS[sheet]).get_image()
-		ArmorArt.dress(picked, identity.lineage, OWN_COLUMNS[sheet], armor)
-		return _with_stole(picked) if identity.get("stole", false) else ImageTexture.create_from_image(picked)
+		var picked := _picked(own, OWN_COLUMNS[sheet])
+		ArmorArt.dress(picked, OWN_COLUMNS[sheet], armor)
+		return _with_stole(picked) if identity.get("stole", false) else Hd.half(picked)
 	var casual := Casual.worn(identity)
 	if not casual.is_empty():
-		# A roupa casual usa o mesmo corpo de 16x16 das camadas; o capacete cobre cabelo e chapéu.
+		# A roupa casual usa o mesmo corpo das camadas; o capacete cobre cabelo e chapéu.
 		var bald: Dictionary = casual.merged(Casual.NO_HAIR, true) if armor.has("capacete") else casual
 		var dressed := Casual.sheet(bald, sheet == "actions")
 		if armor.is_empty() and not identity.get("stole", false):
 			return dressed
-		var clad: Image = dressed.get_image().duplicate()
+		var clad := Hd.image(dressed)
 		for slot: String in ArmorArt.ORDER:
 			if armor.has(slot):
 				clad.blend_rect(ArmorArt.layer(armor[slot], slot, sheet), Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
-		return _with_stole(clad) if identity.get("stole", false) else ImageTexture.create_from_image(clad)
+		return _with_stole(clad) if identity.get("stole", false) else Hd.half(clad)
 	_load_manifest()
 	var look: Dictionary = identity.appearance
 	var options: Dictionary = _manifest.options
@@ -225,44 +210,42 @@ static func _compose(identity: Dictionary, sheet: String, size: Vector2i, armor 
 			continue
 		if not (layer[0] as Dictionary).has(sheet):
 			continue
-		var img := (load("res://" + str(layer[0][sheet])) as Texture2D).get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
+		var img := Hd.image(load("res://" + str(layer[0][sheet])))
 		_recolor(img, layer[1])
 		out.blend_rect(img, Rect2i(Vector2i.ZERO, size), Vector2i.ZERO)
-	return _with_stole(out) if identity.get("stole", false) else ImageTexture.create_from_image(out)
+	return _with_stole(out) if identity.get("stole", false) else Hd.half(out)
 
 
 ## Estola do Guardião do Sino: duas faixas azuis com ponta dourada na frente, uma
 ## de lado e a gola atrás. Acompanha o corpo em cada quadro e nunca sai dele.
 static func _with_stole(img: Image) -> ImageTexture:
 	for row in 4:
-		for col in img.get_width() / 16:
-			var used := img.get_region(Rect2i(col * 16, row * 16, 16, 16)).get_used_rect()
-			if used.size.y < 8:
+		for col in img.get_width() / PX:
+			var used := img.get_region(Rect2i(col * PX, row * PX, PX, PX)).get_used_rect()
+			if used.size.y < 26:  # caído
 				continue
-			var corner := Vector2i(col, row) * 16
-			var face := img.get_region(Rect2i(corner + Vector2i(0, used.position.y), Vector2i(16, 5))).get_used_rect()
-			var middle := face.position.x + face.size.x / 2
+			var corner := Vector2i(col, row) * PX
+			var middle := PX / 2
 			var foot := used.end.y - 1
 			var dots: Array = []
 			match row:
 				0:
-					for y in 4:
-						for x: int in [middle - 2, middle + 1]:
-							dots.append([x, foot - 5 + y, STOLE[y]])
+					for y in 8:
+						for x: int in [middle - 4, middle - 3, middle + 2, middle + 3]:
+							dots.append([x, foot - 10 + y, STOLE[y / 2]])
 				1:
-					for x in range(middle - 2, middle + 2):
-						dots.append([x, foot - 5, STOLE[1]])
+					for x in range(middle - 4, middle + 4):
+						dots.append([x, foot - 10, STOLE[1]])
+						dots.append([x, foot - 9, STOLE[1]])
 				_:
-					for y in 4:
-						dots.append([middle, foot - 5 + y, STOLE[y]])
+					for y in 8:
+						for x in 2:
+							dots.append([middle + x, foot - 10 + y, STOLE[y / 2]])
 			for dot: Array in dots:
 				var at := corner + Vector2i(dot[0], dot[1])
 				if img.get_pixelv(at).a > 0.9:
 					img.set_pixelv(at, dot[2])
-	return ImageTexture.create_from_image(img)
+	return Hd.half(img)
 
 
 static func _load_manifest() -> void:

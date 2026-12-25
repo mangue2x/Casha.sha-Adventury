@@ -50,7 +50,7 @@ func _face(id: String, look: Dictionary) -> AtlasTexture:
 	if not look.is_empty():
 		return Casual.thumbnail(look)
 	var face := AtlasTexture.new()
-	face.atlas = load(LobbyFriends.ART % id)
+	face.atlas = Hd.sheet(LobbyFriends.ART % id)
 	face.region = Rect2(0, 0, 16, 16)
 	return face
 

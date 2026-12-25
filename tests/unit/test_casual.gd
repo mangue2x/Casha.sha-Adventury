@@ -38,9 +38,9 @@ func test_every_piece_has_both_sheets() -> void:
 	for cat in Casual.CATEGORIES:
 		for piece: Dictionary in Casual.pieces(cat):
 			total += 1
-			for kind: Array in [["mov", 96], ["acao", 160]]:
+			for kind: Array in [["mov", 192], ["acao", 320]]:
 				var art := load("res://vestuario/%s_%s.png" % [piece.id, kind[0]]) as Texture2D
-				check(art != null and Vector2i(art.get_size()) == Vector2i(kind[1], 64), "%s %s" % [piece.id, kind[0]])
+				check(art != null and Vector2i(art.get_size()) == Vector2i(kind[1], 128), "%s %s" % [piece.id, kind[0]])
 	check_eq(total, 319)
 	check(Casual.is_look(Casual.FIRST), "a roupa inicial não vale")
 	check_eq(CasualShelf.samples().map(func(p: Dictionary) -> String: return p.get("nome", "")), ["Pedro", "Nicolas Sousa"])

@@ -16,7 +16,7 @@ var fallen := false
 static func sheet(friend: String) -> Texture2D:
 	var look: Dictionary = ModuleRegistry.get_module("character").friend_look(friend)
 	var worn := Casual.sheet(look) if not look.is_empty() else null
-	return worn if worn != null else load(ART % friend)
+	return worn if worn != null else Hd.sheet(ART % friend)
 
 
 static func create(friend: String, at: Vector2, parent: Node) -> FriendBody:

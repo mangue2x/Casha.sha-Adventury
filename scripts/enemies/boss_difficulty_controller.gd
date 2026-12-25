@@ -248,7 +248,7 @@ func advance(e: Dictionary, dt: float) -> void:
 		return
 	e.pos = _world().slide(e.pos, e.dir * float(s.speed) * dt)
 	for pid: String in _module._players:
-		if not e.struck.has(pid) and _module.brain.combat._can_hit(pid) and _module.touches(pid, e.pos, _module._radius(e)):
+		if not e.struck.has(pid) and _module.brain.combat._can_hit(pid) and _module.touches(pid, e.pos, _module.strike_radius(e)):
 			e.struck[pid] = true
 			_module._hurt_player(pid, e.level, _module._enemy_damage(e) * float(s.mult), "")
 

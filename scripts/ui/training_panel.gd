@@ -69,7 +69,7 @@ static func _face(id: String) -> Texture2D:
 	if def.behavior == EnemyBase.BEHAVIOR:
 		return load("res://assets/enemies/weapons/%s.png" % id)
 	var face := AtlasTexture.new()
-	face.atlas = load("res://assets/creatures/%s.png" % def.sprite)
+	face.atlas = Hd.creature("res://assets/creatures/%s.png" % def.sprite)
 	var side := face.atlas.get_height()
 	var wide := face.atlas.get_width() / 7.0
 	face.region = Rect2(0, 0, wide, side)
