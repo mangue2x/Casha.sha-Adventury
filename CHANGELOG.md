@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.278.0 — Caixa menor na fala dos chefes
+
+- A caixa roxa da fala dos chefes encolhe até o tamanho do texto: letra média, chifres e placa do nome menores e no máximo duas linhas, no lugar de três.
+- `PROTOCOL_VERSION` 118 acompanha a versão. O save e as mensagens da rede não mudam.
+- Teste: `test_boss_speech_stays_small`, em `test_expeditions.gd`.
+
 ## v0.277.0 — Missões do Mendigo, da Criança e do CLT
 
 - As 12 missões pessoais do Personalizável: passiva, especial, Expansão de Domínio e personagem na seleção, nessa ordem, para cada um dos três.

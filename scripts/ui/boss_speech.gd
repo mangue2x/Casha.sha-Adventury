@@ -3,10 +3,10 @@ extends Label
 ## Módulo 09 — a caixa em que os chefes falam: roxa, com dois chifres e o nome
 ## deles. O chefe fala quando aparece e quando a vida está no fim
 ## (data/boss_lines.json). Fica embaixo, para não cobrir o chefe, e não para a
-## luta nem segura toques.
+## luta nem segura toques. É só do tamanho do texto, para tampar pouco a tela.
 
-const WIDTH := 300.0
-const NAME_WIDTH := 240.0  # nome maior que isto usa a letra pequena
+const WIDTH := 252.0  # o máximo; a caixa encolhe até caber só o texto
+const HORN_OUT := 4.0  # quanto o chifre passa da borda
 const SPEAK_S := 4.5
 const LOW_LIFE := 0.35
 const HORN := preload("res://assets/ui/fala_chifre.png")
@@ -15,8 +15,10 @@ const PLAQUE := preload("res://assets/ui/fala_placa_chefe.tres")
 static var style := SpeechStyle.new(preload("res://assets/ui/fala_chefe.tres"),
 	[Color("1c1130"), Color("2f1a50"), Color("431f6e"), Color("5b2a94"), Color("8a45c9")] as Array[Color])
 
-var base := Vector2.ZERO  # canto de baixo, à esquerda
+var base := Vector2.ZERO  # canto de baixo, à esquerda, da caixa mais larga
 var _name := Label.new()
+var _right_horn: Sprite2D
+var _box := Vector2.ZERO
 var _left := 0.0
 var _said := {}  # id do chefe -> falas já ditas
 
@@ -25,19 +27,18 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	custom_minimum_size.x = WIDTH
-	size.x = WIDTH
-	_letter(self, 16)
+	_letter(self, MenuKit.MEDIUM)
+	add_theme_constant_override("line_spacing", 1)
 	add_theme_stylebox_override("normal", style)
 	for right in [false, true]:
 		var horn := Sprite2D.new()
 		horn.texture = HORN
 		horn.centered = false
 		horn.flip_h = right
-		horn.scale = Vector2(2, 2)
-		horn.position = Vector2(WIDTH - 2.0 * HORN.get_width() + 6.0 if right else -6.0, 8.0 - 2.0 * HORN.get_height())
+		horn.position = Vector2(-HORN_OUT, 4.0 - HORN.get_height())
 		add_child(horn)
-	_letter(_name, 16)
+		_right_horn = horn
+	_letter(_name, MenuKit.SMALL)
 	_name.add_theme_stylebox_override("normal", PLAQUE)
 	_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_name)
@@ -68,8 +69,8 @@ func refresh(e: Dictionary, delta: float) -> void:
 			say(e.type, stage)
 	visible = _left > 0.0 and not e.is_empty()
 	if visible:
-		size = Vector2(WIDTH, 0)  # a altura sai do texto, e a caixa cresce para cima
-		position = base - Vector2(0, size.y)
+		size = _box  # a quebra da fala anterior pode ter segurado a altura
+		position = (base + Vector2((WIDTH - size.x) / 2.0, -size.y)).round()
 
 
 func say(boss: String, stage: String) -> void:
@@ -78,9 +79,25 @@ func say(boss: String, stage: String) -> void:
 		return
 	text = lines[stage]
 	_name.text = DataRegistry.get_def("enemies", boss).name
-	_name.add_theme_font_size_override("font_size", 16)
-	if _name.get_minimum_size().x > NAME_WIDTH:
-		_name.add_theme_font_size_override("font_size", 8)
 	_name.size = _name.get_minimum_size()
-	_name.position = Vector2((WIDTH - _name.size.x) / 2.0, 9.0 - _name.size.y).floor()
+	_fit()
+	_name.position = Vector2((size.x - _name.size.x) / 2.0, 6.0 - _name.size.y).floor()
+	_right_horn.position.x = size.x - HORN.get_width() + HORN_OUT
 	_left = SPEAK_S
+
+
+## A caixa mais estreita que não ganha outra linha, sem o nome encostar nos chifres.
+func _fit() -> void:
+	var edge := style.get_minimum_size()
+	var least := _name.size.x + 2.0 * HORN.get_width() - edge.x
+	var room := WIDTH - edge.x
+	var tall := _measure(room).y
+	while room - 4.0 >= least and _measure(room - 4.0).y <= tall and _measure(room - 4.0).x <= room - 4.0:
+		room -= 4.0
+	var lines := roundf(tall / MenuKit.FONT.get_height(MenuKit.MEDIUM))
+	_box = Vector2(room, tall + (lines - 1.0) * get_theme_constant("line_spacing")) + edge
+	size = _box
+
+
+func _measure(room: float) -> Vector2:
+	return MenuKit.FONT.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, room, MenuKit.MEDIUM)

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "boss_lines",
   "owner_agent": 8,
-  "note": "Falas dos chefes e subchefes. open: quando ele aparece; low: quando a vida está no fim. Até 46 letras, para caber em até três linhas.",
+  "note": "Falas dos chefes e subchefes. open: quando ele aparece; low: quando a vida está no fim. Até 46 letras, para caber em duas linhas.",
   "entries": [
     {"id": "obelisco", "open": "Barulho de novo? Eu tava dormindo desde 1532!", "low": "Rachou! Agora tu vai pagar o reboco!"},
     {"id": "seu_neblino", "open": "Quem abriu a janela da minha fumaça?", "low": "Tô sumindo, visse? Mas levo tu comigo!"},
