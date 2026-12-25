@@ -209,7 +209,10 @@ func refresh(time: float) -> void:
 	var p: Dictionary = _combat.player(pid)
 	var attacking: bool = p.get("attack_left", 0.0) > 0.0
 	var facing: String = a.facing
-	if attacking:
+	var sight: Vector2 = Vector2.ZERO if dodging else _combat.aim_dir(pid)
+	if sight != Vector2.ZERO:
+		facing = CharacterSpriteBuilder.direction_from_vector(sight, facing)
+	elif attacking:
 		facing = CharacterSpriteBuilder.direction_from_vector(p.attack_dir, facing)
 	var shape := RacePowers.shape(p)
 	var formed := not shape.is_empty()
@@ -437,6 +440,10 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) ->
 		dir = p.attack_dir
 	else:
 		pose = 0
+	# Com alguém na mira, a arma o acompanha entre um tiro e outro.
+	var sight: Vector2 = _combat.aim_dir(pid)
+	if sight != Vector2.ZERO:
+		dir = sight
 	var around := WeaponArt.around_body(weapon)
 	held.frame = 0  # antes de mudar a grade, para o quadro nunca passar do fim
 	held.texture = WeaponArt.texture("corpo" if around else "ataque", weapon)

@@ -8,9 +8,20 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Com a bebida dela fazendo efeito, a katana desperta: o efeito cresce e a lâmina brilha.
 - Fabricadas na ferraria da vila inicial, do nível 2 ao 7 de ferreiro, com minério, moedas e garrafas da própria bebida. Não se compram nem saem de baú.
 - Traços novos de golpe corpo a corpo: chance de queimar, faísca em cadeia, espuma no fim da sequência, vida ou escudo a cada tantos acertos, escudo por vitória e inimigo mais fraco.
-- `PROTOCOL_VERSION` sobe com a versão: os efeitos ativos levam o rótulo da bebida (`seal`). O formato do save não muda.
+- `PROTOCOL_VERSION` 124: os efeitos ativos levam o rótulo da bebida (`seal`). O formato do save não muda.
 - Testes: `test_katanas.gd`. Fotos: `tests/captura_katanas.tscn`. Tabela em `docs/design/BEBIDAS.md`.
 - Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
+## v0.283.0 — A mira segue o inimigo
+
+- Com arma de tiro, apertar o ataque prende a mira num inimigo. A arma e o corpo apontam para ele, e quatro cantos vermelhos o cercam. A mira o acompanha enquanto ele anda.
+- Só a mira segue: o tiro sai na direção dela naquele instante e voa reto. As armas que já perseguiam por efeito próprio continuam iguais.
+- Os tiros seguintes vão no mesmo inimigo, mesmo com outro mais perto. A mira solta quando ele cai, sai do alcance ou some atrás de uma parede, ou 1,5 segundo depois do último tiro.
+- Tocar num inimigo passa a mira para ele. Carregar o tiro também prende a mira. O ataque continua manual, e as armas de perto não mudam.
+- A habilidade da arma usa quem está na mira quando ninguém foi escolhido.
+- O estado do jogador na rede leva `aim`, o inimigo na mira. `PROTOCOL_VERSION` 123. O save não muda.
+- Testes: `test_aim.gd`. Fotos: `tests/captura_mira.tscn`.
+- Limitações: falta conferir no celular e com dois aparelhos.
 
 ## v0.282.0 — O nome escolhe a família
 

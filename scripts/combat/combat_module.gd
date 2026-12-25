@@ -10,6 +10,7 @@ enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEF
 const NET_DISTANCE := 320.0
 const MAX_DT := 0.1
 const COMBO_TIME := 1.2
+const AIM_HOLD := 1.5  # a mira fica no alvo este tempo depois do último tiro
 const TAP_TIME := 0.15          # um toque rápido espera este tempo pela arma
 const SHOT_STEP := 6.0          # avanço máximo do projétil por checagem
 const PLAYER_RADIUS := 7.0
@@ -304,7 +305,7 @@ func _end_expedition() -> void:
 func _keep_players() -> void:
 	perks.leave_floor()
 	for pid: String in _players:
-		_players[pid].merge({"target": "", "attack_left": 0.0, "combo": 0, "step": 0, "charge": -1.0, "helping": false, "help_time": 0.0, "helped": "", "robbed": 0,
+		_players[pid].merge({"target": "", "aim": "", "attack_left": 0.0, "combo": 0, "step": 0, "charge": -1.0, "helping": false, "help_time": 0.0, "helped": "", "robbed": 0,
 			"zone": _world().actor(pid).get("position", Vector2.ZERO)}, true)
 
 
@@ -602,7 +603,7 @@ func _new_player(pid: String) -> Dictionary:
 		"hp": float(s.max_hp), "max_hp": int(s.max_hp),
 		"shield": float(s.max_shield), "max_shield": int(s.max_shield),
 		"alcoholism": float(s.max_alcoholism), "max_alcoholism": int(s.max_alcoholism), "down": false, "cooldown": 0.0,
-		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "",
+		"grace": 0.0, "calm": 0.0, "attack_left": 0.0, "since_attack": 10.0, "attack_dir": Vector2.DOWN, "target": "", "aim": "",
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0, "sips": 0, "snare": 0.0, "robbed": 0, "ails": {},
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank()) \
@@ -803,6 +804,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	moves.tick(pid, p, dt)
 	ailments.tick(pid, p, dt)
 	if p.down:
+		p.aim = ""
 		p.down_time += dt
 		return
 	p.max_hp = full_hp(pid)
@@ -811,6 +813,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	if p.calm >= float(_rules().shield_delay_s) + _character().trait_of(pid, "shield_delay_s"):
 		p.shield = minf(p.max_shield, p.shield + 2.0 * float(_rules().shield_per_s) * dt * perks.regen_mult(pid) \
 			* (1.0 + _character().trait_of(pid, "shield_speed_pct") / 100.0))
+	_tick_aim(pid, p)
 	if p.cooldown > 0.0 or p.charge >= 0.0 or _world().is_dodging(pid):
 		return
 	if not p.attacking and p.tap_left <= 0.0:
@@ -822,7 +825,28 @@ func _tick_player(pid: String, dt: float) -> void:
 	_attack(pid, target)
 
 
-## Prioridade: alvo escolhido, ameaça imediata, mais próximo.
+## Com arma de tiro, apertar o ataque prende a mira numa criatura, e a mira a
+## segue até ela cair, sair do alcance ou o jogador parar de atirar. Só a mira: o
+## tiro sai na direção dela naquele instante e voa por conta própria.
+func _tick_aim(pid: String, p: Dictionary) -> void:
+	var firing: bool = p.attacking or p.tap_left > 0.0 or p.charge >= 0.0
+	if not firing and p.aim == "" and p.target == "":
+		return
+	var w := _striking_weapon(pid)
+	var id: String = "" if w.kind != "projetil" or w.has("summon") else _pick_target(pid).get("id", "")
+	var recent: bool = p.cooldown > 0.0 or p.since_attack < AIM_HOLD
+	p.aim = id if firing or id == p.target or (id == p.aim and recent) else ""
+
+
+## Para onde a mira do jogador aponta agora, ou ZERO sem ninguém na mira.
+func aim_dir(pid: String) -> Vector2:
+	var e: Dictionary = enemies.get(player(pid).get("aim", ""), {})
+	if e.is_empty() or e.state == State.DEFEATED:
+		return Vector2.ZERO
+	return (_world().actor(pid).get("position", e.pos) as Vector2).direction_to(e.pos)
+
+
+## Prioridade: alvo escolhido, quem já está na mira, ameaça imediata, mais próximo.
 func _pick_target(pid: String) -> Dictionary:
 	var pos: Vector2 = _world().actor(pid).position
 	var reach := float(_striking_weapon(pid).range)
@@ -837,6 +861,8 @@ func _pick_target(pid: String) -> Dictionary:
 		var score := distance
 		if e.id == _players[pid].target:
 			score -= 20000.0
+		elif e.id == _players[pid].aim:
+			score -= 15000.0
 		elif e.target == pid and e.state in [State.PREPARE, State.ATTACK]:
 			score -= 10000.0
 		if score < best_score:
@@ -1941,7 +1967,7 @@ func net_state() -> Dictionary:
 			p.shield, p.max_shield, p.alcoholism, p.max_alcoholism,
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px,
-			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p)]
+			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
@@ -1980,7 +2006,7 @@ func net_apply(data: Dictionary) -> void:
 			"alcoholism": p[10], "max_alcoholism": p[11], "power": p[12], "power_left": p[13], "power_rest": p[14],
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
-			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32])}
+			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33]}
 		DownedSystem.net_apply(_players[pid], p[31])
 	training.net_apply(data.training)
 	blessings.offer = data.offer
