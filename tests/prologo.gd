@@ -13,6 +13,7 @@ extends Node
 const LIMIT_MS := 420000
 const TOUCH := 0.12
 const PATIENCE_MS := 30000
+const BAR_FOLK := ["heitor", "anthony", "ze", "henryco", "diego"]
 
 var _role := "ajuda"
 var _photos := ""
@@ -433,6 +434,11 @@ func _bar(drink := true) -> void:
 		await _talk_to(f[0])
 		await _end_talk()
 		_check(s._blackouts() == 0 and not s.cutting, "conversa antes da Slovan não conta")
+	var lines: Array = PrologueModule.def("amigos").lines.heitor
+	for i: int in range(1, lines.size() + 1):
+		await _talk_to("heitor")
+		_check(s.child._pages.size() == 1 and s.child._pages[0].text == lines[i % lines.size()], "uma fala por vez: a %d de Heitor" % (i % lines.size() + 1))
+		await _end_talk()
 	await _use("sinuca")
 	_check(s.pool == null, "sinuca fechada antes da Slovan")
 	await _slovan()
@@ -443,6 +449,13 @@ func _slovan() -> void:
 	await _walk_to(Vector2(160, 101))
 	await _photo("slovan")
 	await _use("slovan")
+	await _until(func() -> bool: return s.toast != null, "o brinde")
+	_check(s.toast._drinkers.size() == s.friends.size() + 1, "todo mundo com copo")
+	for moment: Array in [["ergue", 1.0], ["vira", 2.0], ["efeito", 3.6]]:
+		await _until(func() -> bool: return s.toast.time >= moment[1], "brinde: " + moment[0])
+		await _photo("brinde_" + moment[0])
+	_check(s._veil.modulate.a == 0.0, "ainda não escureceu")
+	await _darkens()
 	await _until(func() -> bool: return s._blackouts() == 1 and s.child is StoryTalk, "primeiro apagão")
 	await _until(func() -> bool: return not s.cutting, "acordou")
 	_check(s.child._pages[0].text == "Tu tá bem? Bora jogar uma?" and s.child._pages[0].name == "Nicolas Sousa", "Nicolas pergunta")
@@ -452,6 +465,28 @@ func _slovan() -> void:
 	await _end_talk()
 	await get_tree().create_timer(0.6).timeout
 	_check(s._blackouts() == 1 and s.pool == null, "a partida espera a mesa")
+
+
+## Escurece devagar, fica um segundo no escuro e volta.
+func _darkens() -> void:
+	var s: PrologueScene = _scene()
+	await _until(func() -> bool: return s._veil.modulate.a > 0.05, "começa a escurecer")
+	var from := Time.get_ticks_msec()
+	await _until(func() -> bool: return s._veil.modulate.a > 0.4, "escurecendo")
+	await _photo("escurecendo")
+	await _until(func() -> bool: return s._veil.modulate.a >= 1.0, "tudo escuro")
+	var dark := Time.get_ticks_msec()
+	_check(dark - from > 900, "escurece devagar (%d ms)" % (dark - from))
+	await _until(func() -> bool: return s._veil.modulate.a < 1.0, "a vista volta")
+	_check(Time.get_ticks_msec() - dark > 850, "um segundo no escuro (%d ms)" % (Time.get_ticks_msec() - dark))
+
+
+## Fala com alguém que ainda não está na conta.
+func _meet_one() -> void:
+	var s: PrologueScene = _scene()
+	var who: String = BAR_FOLK.filter(func(f: String) -> bool: return f not in s._met)[0]
+	await _talk_to(who)
+	await _end_talk()
 
 
 ## Sai da mesa no meio, ou joga até o fim.
@@ -489,7 +524,10 @@ func _pool(whole: bool) -> void:
 		await _photo("sinuca_fim")
 	table.leave()
 	table.leave()
-	await _next(PrologueModule.POOL_FRIEND)
+	await _until(func() -> bool: return s.is_free(), "de volta ao bar")
+	_check(s._blackouts() == 1 and s._met == [PrologueModule.POOL_FRIEND], "a sinuca vale uma pessoa")
+	await _meet_one()
+	await _next()
 
 
 ## A bola mais perto de uma caçapa, para a partida terminar.
@@ -510,16 +548,30 @@ func _shoot(table: PoolTable) -> void:
 	table.strike(best.rotated(randf_range(-0.02, 0.02)), 210.0)
 
 
-## O apagão que vem depois de `who`: outro amigo, já conversando.
-func _next(who: String) -> void:
+## Duas conversas, com gente diferente. Repetir a pessoa não conta.
+func _two_talks() -> void:
 	var s: PrologueScene = _scene()
 	var n := s._blackouts()
-	_check(s.cutting, "apagão %d começou" % n)
-	s.black_out(who)
+	await _end_talk()
+	_check(s._blackouts() == n and s._met.is_empty(), "a conversa de quem acorda não conta")
+	for i in 2:
+		await _talk_to("heitor")
+		await _end_talk()
+		_check(s._blackouts() == n and s._met == ["heitor"] and s.is_free(), "só uma pessoa até aqui")
+	await _meet_one()
+
+
+## O apagão que vem depois da segunda pessoa: outro amigo, já conversando.
+func _next() -> void:
+	var s: PrologueScene = _scene()
+	var n := s._blackouts()
+	var met := s._met.duplicate()
+	_check(met.size() == 2 and s.cutting, "apagão %d começou depois de %s" % [n, met])
+	s.black_out(met)
 	_check(s._blackouts() == n, "um toque a mais não conta")
 	await _until(func() -> bool: return s.child is StoryTalk and not s.cutting, "apagão %d" % n)
 	var last: String = _story.state(_pid).last
-	_check(last != who, "outra pessoa: %s depois de %s" % [last, who])
+	_check(last not in met, "outra pessoa: %s depois de %s" % [last, met])
 	_check(s.child._pages[0].name == DataRegistry.get_def("friends", last).name, "conversa já aberta com " + last)
 	_check(s.me.distance_to(s.body_of(last).position) < 24.0 and s.is_open(s.me), "ao lado de " + last)
 	_check(s._blackouts() == n, "voltar conversando não conta")
@@ -528,9 +580,8 @@ func _next(who: String) -> void:
 
 func _wake() -> void:
 	DarkCover.heard.clear()
-	var last: String = _story.state(_pid).last
-	await _end_talk()
-	_check(_story.step(_pid) == "casa", "quarto apagão depois de " + last)
+	await _two_talks()
+	_check(_story.step(_pid) == "casa", "quarto apagão depois de duas pessoas")
 	await _until(func() -> bool: return _is_scene(LoadingJobs.VILLAGE), "vila carregada")
 	await _awake(true)
 
@@ -666,18 +717,14 @@ func _play_ajuda() -> void:
 	await _fight(true)
 	await _bar()
 	await _pool(false)
-	_was = _story.state(_pid).last
-	await _end_talk()
-	await _next(_was)
+	await _two_talks()
+	await _next()
 	await _wake()
 	await _leave_home("lutador")
 	await _roam()
 	await _reopen("vila")
 	_check(_combat.classes.current(_pid) == "lutador" and _story.step(_pid) == "done", "classe continua salva")
 	_check(_character.ritual_pending(_pid) or _scene().record != null, "a ficha do ritual espera no salão")
-
-
-var _was := ""  # quem estava na conversa que acabou de fechar
 
 
 func _play_pular() -> void:
@@ -688,9 +735,8 @@ func _play_pular() -> void:
 	await _fight(false)
 	await _bar()
 	await _pool(true)
-	_was = _story.state(_pid).last
-	await _end_talk()
-	await _next(_was)
+	await _two_talks()
+	await _next()
 	await _wake()
 	await _leave_home("mago")
 	await _roam()
@@ -702,12 +748,10 @@ func _play_resgate() -> void:
 	await _uber()
 	await _circle(false)
 	await _bar()
-	await _talk_to("heitor")
-	await _end_talk()
-	await _next("heitor")
-	_was = _story.state(_pid).last
-	await _end_talk()
-	await _next(_was)
+	await _two_talks()
+	await _next()
+	await _two_talks()
+	await _next()
 	await _wake()
 	await _leave_home("engenheiro")
 	await _roam()
@@ -739,8 +783,8 @@ func _play_retomar() -> void:
 	var last: String = _story.state(_pid).last
 	await _reopen("apagão 2")
 	_check(_scene()._blackouts() == 2 and _story.state(_pid).last == last and _scene().child is StoryTalk, "mesma conversa, sem contar")
-	await _end_talk()
-	await _next(last)
+	await _two_talks()
+	await _next()
 	last = _story.state(_pid).last
 	await _reopen("apagão 3")
 	_check(_scene()._blackouts() == 3 and _story.state(_pid).last == last, "terceiro guardado")

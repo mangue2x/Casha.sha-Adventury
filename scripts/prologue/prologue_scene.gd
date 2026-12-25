@@ -21,8 +21,12 @@ const PARKED := Vector2(52, 158)     # no meio-fio: a vaga é menor que o carro
 const CIRCLE := Vector2(236, 116)     # meio da roda, vista do estacionamento
 const CIRCLE_REACH := 62.0
 const BAR_DOOR := Vector2(160, 94)
-const DARK_S := 0.9
+const DIZZY_S := 0.8      # a vista roda antes de escurecer
+const FAINT_S := 1.6      # escurecendo devagar
+const DARK_S := 1.0
 const LAST_DARK_S := 2.2
+const WAKE_S := 0.9
+const PEOPLE := 2         # pessoas diferentes com quem falar até o próximo apagão
 const BESIDE_POOL := Vector2(226, 112)
 const MUSIC := "coracao_parcelado"
 const SPOTS: Array[Vector2] = [Vector2(0, 13), Vector2(-15, 2), Vector2(15, 2), Vector2(0, -11), Vector2(-14, 9), Vector2(14, 9)]
@@ -33,6 +37,7 @@ var child: PagePanel = null     # conversa, celular, quadro ou roupas por cima
 var ride: UberRide = null
 var circle: BrawlCircle = null
 var pool: PoolTable = null
+var toast: BarToast = null
 var menu: GameMenu = null
 var pieces: Array[Dictionary] = []  # {item, node}
 var friends: Array[FriendBody] = []
@@ -52,6 +57,7 @@ var _hint: Label
 var _speech: Label
 var _goal_label: Label
 var _veil := ColorRect.new()
+var _sway := ColorRect.new()    # a vista de quem bebeu
 var _duck := AudioStreamPlayer.new()
 var _buzz := AudioStreamPlayer.new()
 var _night := AudioStreamPlayer.new()
@@ -66,6 +72,7 @@ var _car_time := -1.0
 var _walkers: Array[FriendBody] = []   # quem veio no carro
 var _entering := false
 var _leaving := false
+var _met: Array[String] = []    # com quem já falou desde o último apagão
 
 
 func _ready() -> void:
@@ -95,6 +102,13 @@ func _ready() -> void:
 	pause.name = "Menu"
 	for l: Label in [_hint, _speech, _goal_label]:
 		l.hide()
+	_sway.material = ShaderMaterial.new()
+	_sway.material.shader = load("res://assets/shaders/tontura.gdshader")
+	_sway.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sway.z_index = 19
+	_sway.hide()
+	add_child(_sway)
+	_sway.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_veil.color = Color("0b0812")
 	_veil.modulate.a = 0.0
 	_veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -153,6 +167,8 @@ func go(id: String, arrive: Array = []) -> void:
 	pieces.clear()
 	friends.clear()
 	_walkers.clear()
+	_met.clear()
+	toast = null
 	var ground := Sprite2D.new()
 	ground.texture = load(_area.art)
 	ground.centered = false
@@ -257,11 +273,15 @@ func _process(delta: float) -> void:
 	_controls.show_controls(free)
 	($Menu as Button).visible = _can_pause()
 	_draw_goal()
+	if _sway.visible:
+		_sway.material.set_shader_parameter("turn", _time)
+		_sway.material.set_shader_parameter("extent", size)
 	_speech.visible = free and _told > 0.0
 	if menu != null:
 		return
 	_drive(delta)
-	_live(delta)
+	if toast == null:
+		_live(delta)
 	if _entering:
 		_walk_in(delta)
 	if not free:
@@ -358,9 +378,15 @@ func _live(delta: float) -> void:
 
 func _draw_goal() -> void:
 	var talk := PrologueModule.def("celular")
-	_goal_label.visible = _story.state(_pid).has("reply") and place != "bar" and ride == null and circle == null and child == null and not cutting
-	if _goal_label.visible and _goal_label.text == "":
-		_goal_label.text = "%s\n%s" % [talk.chapter, talk.objective]
+	_goal_label.visible = _story.state(_pid).has("reply") and ride == null and circle == null and pool == null and child == null and not cutting
+	if not _goal_label.visible:
+		return
+	var objective: String = talk.objective
+	if place == "bar":
+		objective = PrologueModule.def("amigos").objectives[mini(_blackouts(), 1)]
+	var text := "%s\n%s" % [talk.chapter, objective]
+	if _goal_label.text != text:
+		_goal_label.text = text
 		_goal_label.size = Vector2.ZERO
 
 
@@ -426,7 +452,7 @@ func use(target: Dictionary) -> void:
 			_says[target.item.id] = n + 1
 			say(target.item.lines[n % target.item.lines.size()])
 		"slovan":
-			black_out(PrologueModule.POOL_FRIEND)
+			_make_toast()
 		"sinuca":
 			_open_pool()
 		"amigo":
@@ -632,7 +658,8 @@ func body_of(friend: String) -> FriendBody:
 	return null
 
 
-## Conversa que a pessoa abriu. Fechar conta, se a Slovan já foi.
+## Conversa que a pessoa abriu: uma fala, e da próxima vez vem a seguinte. Fechar
+## conta, se a Slovan já foi.
 func talk_to(friend: String) -> void:
 	var lines: Array = PrologueModule.def("amigos").lines[friend]
 	var n: int = _says.get(friend, 0)
@@ -646,8 +673,18 @@ func _talk(pages: Array, friend: String, counts := true) -> void:
 		body.look(me)
 		_facing = CharacterSpriteBuilder.direction_from_vector(body.position - me, _facing)
 	_open(StoryTalk.create(pages), func() -> void:
-		if counts and _blackouts() > 0:
-			black_out(friend))
+		if counts:
+			_meet(friend))
+
+
+## Uma pessoa a mais na noite. A segunda diferente traz o próximo apagão.
+func _meet(friend: String) -> void:
+	if _blackouts() == 0:
+		return
+	if friend not in _met:
+		_met.append(friend)
+	if _met.size() >= PEOPLE:
+		black_out(_met)
 
 
 func _open_pool() -> void:
@@ -664,29 +701,77 @@ func _open_pool() -> void:
 
 ## Partida completa ou não, sair da mesa é encerrar a conversa com Nicolas.
 func _on_pool_left(_mine: int, _his: int, _completed: bool) -> void:
-	black_out(PrologueModule.POOL_FRIEND)
+	_meet(PrologueModule.POOL_FRIEND)
+	if not cutting and not _leaving:
+		_cut(_drop_pool)
 
 
-## O próximo apagão, depois da conversa com `who`. Conta um só: a passagem barra o
-## resto, e o módulo confere o número.
-func black_out(who: String) -> void:
+## A Slovan é de todo mundo: o bar inteiro brinda, vira e sente. O apagão já fica
+## guardado aqui, então um toque repetido não serve outra.
+func _make_toast() -> void:
+	GameSession.request("prologue.blackout", {"n": 1}, func(r: Dictionary) -> void:
+		if not r.ok:
+			return
+		cutting = true
+		_aim.hide()
+		_facing = "down"
+		for f in friends:
+			f.facing = "down"
+			f.pose("idle_down")
+		for p in pieces:
+			if p.item.kind == "slovan":
+				p.node.hide()
+		if _alert != null:
+			_alert.queue_free()
+			_alert = null
+		toast = BarToast.create(_player, friends, _stage)
+		toast.finished.connect(_faint.bind(_resume_bar.bind(false), DARK_S, _greet)))
+
+
+## O próximo apagão, depois de falar com as pessoas de `met`. Conta um só: a
+## passagem barra o resto, e o módulo confere o número.
+func black_out(met: Array) -> void:
 	if cutting or _leaving or Transitions.busy:
 		return
-	GameSession.request("prologue.blackout", {"n": _blackouts() + 1, "who": who}, func(r: Dictionary) -> void:
+	GameSession.request("prologue.blackout", {"n": _blackouts() + 1, "met": met.duplicate()}, func(r: Dictionary) -> void:
 		if not r.ok:
 			return
 		if int(r.changes.blackouts) >= PrologueModule.LAST_BLACKOUT:
 			_leaving = true
 			MusicManager.claim(self)
-			var t := create_tween()
-			t.tween_property(_veil, "modulate:a", 1.0, FADE_S * 2.0)
-			t.tween_callback(_drop_pool)
-			t.tween_interval(LAST_DARK_S)
-			t.tween_callback(func() -> void: Transitions.run(LoadingJobs.to_waking(self)))
+			_faint(_drop_pool, LAST_DARK_S)
 			return
-		_cut(func() -> void:
+		_faint(func() -> void:
 			_drop_pool()
 			_resume_bar(false), DARK_S, _greet))
+
+
+## A vista roda, escurece devagar e fica um tempo no escuro. Com `after`, a pessoa
+## acorda ainda tonta; sem ele, a noite acabou e vem a casa da Tia Branca.
+func _faint(change: Callable, dark: float, after := Callable()) -> void:
+	cutting = true
+	_aim.hide()
+	_sway.show()
+	var t := create_tween()
+	t.tween_method(_set_sway, 0.0, 0.6, DIZZY_S)
+	t.tween_property(_veil, "modulate:a", 1.0, FAINT_S).set_trans(Tween.TRANS_SINE)
+	t.parallel().tween_method(_set_sway, 0.6, 1.0, FAINT_S)
+	t.tween_callback(change)
+	t.tween_interval(dark)
+	if not after.is_valid():
+		t.tween_callback(func() -> void: Transitions.run(LoadingJobs.to_waking(self)))
+		return
+	t.tween_property(_veil, "modulate:a", 0.0, WAKE_S)
+	t.parallel().tween_method(_set_sway, 0.7, 0.0, WAKE_S)
+	t.tween_callback(func() -> void:
+		_sway.hide()
+		cutting = false
+		_quiet = 0.2
+		after.call())
+
+
+func _set_sway(strength: float) -> void:
+	_sway.material.set_shader_parameter("strength", strength)
 
 
 func _drop_pool() -> void:
@@ -718,8 +803,8 @@ func free_spot(near: Vector2) -> Vector2:
 	return Vector2(_area.start[0], _area.start[1])
 
 
-## A conversa que já estava aberta quando a tela voltou. O convite de Nicolas não
-## conta apagão ao fechar: ele espera, e a partida só começa na mesa.
+## A conversa que já estava aberta quando a tela voltou. Não foi a pessoa que
+## abriu, então não entra na conta das duas.
 func _greet() -> void:
 	var texts := PrologueModule.def("amigos")
 	if _blackouts() == 1:
@@ -728,7 +813,7 @@ func _greet() -> void:
 	var who: String = _story.state(_pid).last
 	var n: int = _says.get(who, 0)
 	_says[who] = n + 1
-	_talk([StoryTalk.said(who, texts.again), StoryTalk.said(who, texts.lines[who][n % texts.lines[who].size()])], who)
+	_talk([StoryTalk.said(who, texts.again), StoryTalk.said(who, texts.lines[who][n % texts.lines[who].size()])], who, false)
 
 
 # --- Menu e saída

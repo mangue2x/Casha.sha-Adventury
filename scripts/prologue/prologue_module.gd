@@ -107,8 +107,9 @@ func _on_advance(intent: Dictionary) -> Dictionary:
 	return _saved()
 
 
-## Começa o apagão `n`. O número impede que um toque repetido conte dois. `who` é
-## a pessoa da conversa que acabou; o segundo e o terceiro sorteiam outra.
+## Começa o apagão `n`. O número impede que um toque repetido conte dois. O primeiro
+## é do brinde; os outros pedem `met`, duas pessoas diferentes com quem se falou, e
+## quem acorda o personagem é sorteado entre as demais.
 func _on_blackout(intent: Dictionary) -> Dictionary:
 	var pid: String = intent.player_id
 	var now := state(pid)
@@ -117,11 +118,11 @@ func _on_blackout(intent: Dictionary) -> Dictionary:
 	var n := int(now.get("blackouts", 0)) + 1
 	if int(intent.payload.get("n", 0)) != n:
 		return Intent.fail("already_counted")
-	var who := str(intent.payload.get("who", ""))
-	if n > 1 and not DataRegistry.has_def("friends", who):
+	var met: Variant = intent.payload.get("met", [])
+	if n > 1 and not _two_friends(met):
 		return Intent.fail("bad_friend")
 	now["blackouts"] = n
-	now["last"] = POOL_FRIEND if n == 1 else draw(who)
+	now["last"] = POOL_FRIEND if n == 1 else draw(met)
 	if n >= LAST_BLACKOUT:
 		now["step"] = "casa"
 	var done := _saved()
@@ -129,9 +130,14 @@ func _on_blackout(intent: Dictionary) -> Dictionary:
 	return done
 
 
+static func _two_friends(met: Variant) -> bool:
+	return met is Array and met.size() == 2 \
+		and met.all(func(f: Variant) -> bool: return f is String and DataRegistry.has_def("friends", f)) and met[0] != met[1]
+
+
 ## Um amigo qualquer do bar, menos quem acabou de falar.
-static func draw(but: String) -> String:
-	var others: Array = def("lugar_bar").friends.map(func(f: Array) -> String: return f[0]).filter(func(f: String) -> bool: return f != but)
+static func draw(but: Array) -> String:
+	var others: Array = def("lugar_bar").friends.map(func(f: Array) -> String: return f[0]).filter(func(f: String) -> bool: return f not in but)
 	return others.pick_random()
 
 
