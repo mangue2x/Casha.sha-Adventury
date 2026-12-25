@@ -168,11 +168,19 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 			if map.marks.has(step.get("lair", "")):
 				return [map.marks[step.lair]]
 			return _boss_cells(map as DungeonMap, step.target) if map is DungeonMap else []
+		"achar":
+			return _drink_cells(map, player_id)
 		"bater_ponto":
 			return map.features.keys().filter(func(cell: Vector2i) -> bool: return map.features[cell].kind == "leitor")
 		"vincular":
 			return _spirit_cells(map, step.species)
 	return []
+
+
+## Barris, caixotes e isopores que o jogador ainda não abriu.
+static func _drink_cells(map: VillageMap, player_id: String) -> Array:
+	return map.features.keys().filter(func(cell: Vector2i) -> bool:
+		return map.features[cell].kind == DrinkFinds.KIND and player_id not in map.features[cell].taken)
 
 
 ## Quem mora dentro de um lugar é apontado pela porta da rua.
@@ -243,6 +251,10 @@ static func _quest_area(entry: Dictionary, player_id: String) -> String:
 		return "vila" if _mod("transport").missing(player_id, step.stop).is_empty() else "masmorra"
 	if step.kind in ["usar_poder", "bater_ponto"]:
 		return "masmorra"
+	if step.kind == "beber" or (step.kind == "achar" and not _drink_cells(_mod("world").map, player_id).is_empty()):
+		return _mod("world").map.area  # vale onde a pessoa estiver
+	if step.kind == "achar":
+		return "vila"
 	if step.has("arena"):
 		return "arredores"  # o pentagrama fica escondido por lá
 	if step.kind == "derrotar" and DataRegistry.get_def("enemies", step.target).behavior == "chefe":

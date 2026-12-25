@@ -735,6 +735,7 @@ func potion_impact(pid: String, info: Dictionary) -> void:
 	if not _players.has(pid):
 		return
 	heal(pid, _players[pid].max_hp * float(info.heal_pct) / 100.0)
+	gain_shield(pid, _players[pid].max_shield * float(info.guard_pct) / 100.0)
 	gain_alcoholism(pid, float(_rules().drink_alcoholism) * (1.0 + specs.mod(pid, "drink_pct") / 100.0))
 	gain_shield(pid, _character().trait_of(pid, "drink_shield"))
 	_impacts.append({"player": pid, "info": info})
@@ -2070,6 +2071,8 @@ func _on_use(intent: Dictionary) -> Dictionary:
 			return finds.gather(intent.player_id, feature)
 		"rachadura":
 			return finds.break_wall(feature)
+		DrinkFinds.KIND:
+			return _alchemy().finds.open(intent.player_id, feature)
 		"fonte":
 			for p: Dictionary in _players.values():
 				if not p.down:
@@ -2085,7 +2088,7 @@ func _on_use(intent: Dictionary) -> Dictionary:
 	return Intent.ok({"kind": feature.kind, "rarity": rarity})
 
 
-## O que sai de um baú: três ingredientes e sempre uma arma, de raridade e tipo
+## O que sai de um baú: três ingredientes, uma bebida e sempre uma arma, de raridade e tipo
 ## sorteados. Fica tudo no chão, e cada jogador escolhe o que pegar da sua parte.
 func _chest_loot(rarity: String, least := "comum") -> Array:
 	var loot: Array = [{"kind": "arma", "weapon": roll_weapon(least)}]
@@ -2093,7 +2096,7 @@ func _chest_loot(rarity: String, least := "comum") -> Array:
 	for i in 3:
 		loot.append({"kind": "item", "item": kinds.pop_at(rng.randi_range(0, kinds.size() - 1)),
 			"amount": perks.materials(int(DataRegistry.get_def("balance", "bencaos").chest_amount[rarity]))})
-	return loot
+	return loot + _alchemy().finds.loot()
 
 
 ## A arma cabe no nível do grupo.
@@ -2135,8 +2138,7 @@ func _pick_up(pid: String, feature: Dictionary) -> Dictionary:
 			return Intent.fail(got.error)
 		picked["left"] = got.left
 		return Intent.ok(picked)
-	_alchemy().potions(pid)
-	picked.amount = _alchemy().add_item(pid, feature.item, int(feature.amount))
+	picked.amount = _alchemy().receive(pid, feature.item, int(feature.amount))
 	if picked.amount < 1:
 		return Intent.fail("full")
 	feature.taken.append(pid)

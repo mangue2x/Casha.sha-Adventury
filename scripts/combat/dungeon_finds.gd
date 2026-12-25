@@ -64,7 +64,7 @@ func _roll_resource() -> String:
 
 func gather(pid: String, feature: Dictionary) -> Dictionary:
 	var alchemy := ModuleRegistry.get_module("alchemy")
-	alchemy.potions(pid)  # garante o kit inicial antes de mexer na bolsa
+	alchemy.potions(pid)  # garante os atalhos antes de mexer na bolsa
 	var got: int = alchemy.add_item(pid, feature.item, _combat.perks.materials(int(feature.amount)))
 	if got < 1:
 		return Intent.fail("full")

@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.275.0" | Cada entrega |
+| `GAME_VERSION` | "0.276.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 115 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 116 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -181,6 +181,7 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - Sala interna (`place` diferente do próprio id): o host só aceita quem já está na sala do outro lado da porta, ou quem salvou ali dentro (`closed_door`). A cama é de quem deitou primeiro.
 - Casas: `homes.note {id}`, `homes.study {id}`, `homes.store {item, amount, keep}`, `homes.buy {item, amount}`, `homes.order {n}`, `homes.trophy {id}` e `character.set_look {look}`. O host confere a porta, o espaço e o preço; ou tudo muda, ou nada muda. Selo comprado em loja vem com `bora.CHARGES` cargas e entra no álbum. `alchemy.expand {level}` amplia a bolsa (`inventory.bag`, opcional) e `sheet.wardrobe`, também opcional, guarda as peças pagas no provador.
 - Roupa casual: `character.set_casual {look}` veste as nove camadas do Ateliê, conferidas pelo host contra `vestuario/catalogo.json`; `{}` volta à fantasia. `identity.casual`, opcional, guarda só os ids (docs/design/ATELIE.md). `character.dress_friend {friend, look}` veste um amigo do salão, só pelo anfitrião (`not_host`), em `sheet.friend_looks`, opcional.
+- Bebidas: `alchemy.search {id}` abre uma peça `bebida` de `rooms.json`; no mapa, a célula `{kind: "bebida", look, taken}` abre com `combat.use`, e cada jogador entra em `taken`. A ficha guarda em `inventory.searched` a hora da última vez em cada peça (docs/design/BEBIDAS.md).
 - Moedas: `forge.boost {weapon, plus}` reforça uma arma, `homes.deal {item, n}` compra uma oferta do mercado e `combat.swap_offer {price}` troca os elixires da votação. `plus`, `n` e `price` são o que o jogador viu na tela: se já mudou, o host recusa, e dois toques não pagam duas vezes. A arma ganha `plus` (opcional, 1 a 5) e a oferta de elixires, `swap`, o preço da próxima troca. O fato do resultado leva `earned`, tudo o que o jogador ganhou na expedição, além de `coins`, o prêmio da nota.
 - Ficha: `home` opcional `{notes, plants, chest, trophy, orders, room, deals}`. Ficha sem ele vale.
 - Treino: `combat.train {target}` abre a expedição `campo_treino`, perto de um `boneco_treino` da vila, ou troca o alvo lá dentro. `combat.train_reset` zera os números e `combat.train_leave` volta para a vila. Erros: `too_far`, `host_only`, `unknown_target`, `not_conquered`, `busy`, `not_training`. O estado do combate leva `training {target, rows: {player_id: números na ordem de Training.KEYS}}`, vazio fora do campo.

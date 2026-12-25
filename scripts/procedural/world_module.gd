@@ -16,7 +16,7 @@ const TALK_RANGE := 30.0
 ## quem anda. Só vale para jogadores.
 const PORTAL_BASE := Vector2(21, 7)
 const SOLID_FEATURES := {"bau": Vector2(12, 7), "bau_trancado": Vector2(12, 7), "fonte": Vector2(15, 8),
-	"moto": Vector2(15, 7)}
+	"moto": Vector2(15, 7), DrinkFinds.KIND: Vector2(8, 5)}
 const DOOR_RANGE := 20.0
 const NOWHERE := Vector2i(-1, -1)
 const SAFE_CHECKPOINT := "vila"

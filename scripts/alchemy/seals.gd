@@ -33,6 +33,11 @@ static func of(potion: Dictionary) -> String:
 		else for_recipe(str(potion.primary), str(potion.secondary), str(potion.catalyst))
 
 
+## Atalho sem bebida nenhuma, como todos os de uma aventura nova.
+static func is_empty(potion: Dictionary) -> bool:
+	return str(potion.get("primary", "")) == ""
+
+
 ## true se o atalho guarda a mesma receita que o selo da bolsa.
 static func is_pure(potion: Dictionary) -> bool:
 	var seal := def(of(potion))

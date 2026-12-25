@@ -12,10 +12,14 @@ const NAME_MAX := 18
 const GATHER_RANGE := 26.0
 ## Modificadores que não crescem com a potência.
 const FLAT_MODS := ["infuse", "slow_s"]
-## Selos de partida, nos cinco atalhos.
+## Os cinco selos do kit antigo. Uma aventura nova começa sem nenhum.
 const STARTERS := ["selo_01", "selo_07", "selo_09", "selo_11", "selo_17"]
 
 var rng := RandomNumberGenerator.new()
+## Bebidas em barris, caixotes, isopores e caixas.
+var finds := DrinkFinds.new(self)
+## Dá o kit antigo a quem ainda não tem atalhos. Só os testes ligam.
+var with_kit := false
 
 var _cooldowns: Dictionary = {}  # player_id -> segundos restantes por atalho
 var _families: Dictionary = {}   # player_id -> {família de efeito: segundos restantes}
@@ -42,13 +46,14 @@ func setup() -> void:
 	GameSession.register_handler("alchemy.eat", _on_eat)
 	GameSession.register_handler("alchemy.favorite", _on_favorite)
 	GameSession.register_handler("alchemy.expand", _on_expand)
+	GameSession.register_handler("alchemy.search", finds.search)
 	EventBus.player_defeated.connect(clear_effects)
 
 
 # --- Inventário
 
 
-## Os cinco selos nos atalhos do jogador. Na primeira vez entrega o kit inicial.
+## Os cinco atalhos do jogador. Numa aventura nova, todos vazios.
 func potions(player_id: String) -> Array:
 	var sheet: Dictionary = _character().sheet(player_id)
 	if sheet.is_empty():
@@ -56,15 +61,53 @@ func potions(player_id: String) -> Array:
 	var inventory: Dictionary = sheet.inventory
 	if inventory.shortcuts.is_empty():
 		inventory["seals_version"] = Seals.MIGRATION_VERSION
-		for seal_id: String in STARTERS:
-			var potion := {}
-			_load_seal(potion, seal_id)
-			potion["doses"] = int(_rules().doses)
-			inventory.shortcuts.append(potion)
-			register(player_id, seal_id)
-		for ingredient in DataRegistry.list_ids("ingredients"):
-			add_item(player_id, ingredient, int(_rules().start_items))
+		for i in SLOTS:
+			inventory.shortcuts.append({"seal": "", "name": "", "primary": "", "secondary": "", "catalyst": "", "doses": 0})
+		if with_kit:
+			_give_kit(player_id, inventory.shortcuts)
 	return inventory.shortcuts
+
+
+func _give_kit(player_id: String, slots: Array) -> void:
+	for i in SLOTS:
+		_load_seal(slots[i], STARTERS[i])
+		slots[i].doses = int(_rules().doses)
+		register(player_id, STARTERS[i])
+	for ingredient in DataRegistry.list_ids("ingredients"):
+		add_item(player_id, ingredient, 2)
+
+
+## Entrega um item. Só o host chama. Uma bebida entra no álbum e vai direto para um
+## atalho livre, pronta para beber; o resto fica na bolsa. Retorna quanto coube.
+func receive(player_id: String, def_id: String, amount: int) -> int:
+	var slots := potions(player_id)
+	var got := add_item(player_id, def_id, amount)
+	if got < 1 or item_kind(def_id) != "seals":
+		return got
+	register(player_id, def_id)
+	var home := slots.filter(func(p: Dictionary) -> bool: return Seals.of(p) == def_id and Seals.is_pure(p))
+	if home.is_empty():
+		home = slots.filter(Seals.is_empty)
+		if home.is_empty():
+			home = slots.filter(func(p: Dictionary) -> bool: return _is_spent(player_id, p))
+		if home.is_empty():
+			return got
+		_load_seal(home[0], def_id)
+	_refill(player_id, home[0])
+	EventBus.inventory_changed.emit(player_id)
+	return got
+
+
+## Atalho que acabou de vez: sem carga nele nem na bolsa. Receita própria e
+## apelido dado pelo jogador continuam no lugar.
+func _is_spent(player_id: String, potion: Dictionary) -> bool:
+	return int(potion.doses) == 0 and Seals.is_pure(potion) and count(player_id, Seals.of(potion)) == 0 \
+		and potion.name == str(Seals.def(Seals.of(potion)).name).left(NAME_MAX)
+
+
+## Há uma bebida fazendo efeito? Comida não conta.
+func is_drunk(player_id: String) -> bool:
+	return effects(player_id).any(func(e: Dictionary) -> bool: return int(e.slot) != FOOD_SLOT)
 
 
 ## Põe o rótulo e a receita dele num atalho. O apelido volta a ser o do rótulo.
@@ -263,12 +306,17 @@ func recipe_info(player_id: String, potion: Dictionary) -> Dictionary:
 	var healing: float = 1.0 + _character().trait_of(player_id, "heal_given_pct") / 100.0
 	if total.has("regen_pct"):
 		total.regen_pct *= healing
+	# O gole: um pouco de vida em qualquer bebida, mais nas de vida, e o escudo da
+	# própria pessoa de volta nas de escudo e de bloqueio.
+	var gulp := float(rules.gulp_heal_pct) * healing + float(total.get("regen_pct", 0.0)) * float(rules.gulp_regen_s)
+	var guard := (float(total.get("shield_pct", 0.0)) + float(total.get("defense", 0.0))) * float(rules.gulp_shield)
 	var rarity := "comum"
 	if combo_id != "":
 		rarity = "incomum" if combo.elements.is_empty() else ("epica" if affinity else "rara")
 	return {
 		"element": base.element, "combo": combo_id, "power": power, "rarity": rarity, "mods": total,
-		"burst": combo.get("burst", {}), "heal_pct": float(combo.get("heal_pct", 0)) * power * healing,
+		"burst": combo.get("burst", {}), "heal_pct": float(combo.get("heal_pct", 0)) * power * healing + gulp,
+		"guard_pct": clampf(guard, 0.0, 100.0),
 		"visual": combo.get("visual", ""),
 		"duration": float(rules.duration_s) * float(catalyst.duration) * stats.elixir_duration,
 		"cooldown": float(rules.cooldown_s) * float(catalyst.cooldown),
@@ -368,6 +416,7 @@ func net_apply(state: Dictionary) -> void:
 func tick(delta: float) -> void:
 	if not GameSession.is_authority():
 		return
+	finds.tick(maxf(delta, 0.0))
 	if _world().map != _map:
 		_map = _world().map
 		_gathered.clear()
@@ -420,7 +469,7 @@ func drop_from(player_id: String, element: String, share := 1.0) -> String:
 	if rng.randf() * 100.0 >= share * (float(_rules().drop_chance_pct) + _character().stats(player_id).luck_pct \
 			+ _character().trait_of(player_id, "drop_pct")):
 		return ""
-	potions(player_id)  # garante o kit inicial antes do primeiro item
+	potions(player_id)  # garante os atalhos antes do primeiro item
 	for ingredient in DataRegistry.list_defs("ingredients"):
 		if ingredient.element == element and add_item(player_id, ingredient.id, 1) > 0:
 			return ingredient.id
@@ -445,6 +494,8 @@ func _on_edit(intent: Dictionary) -> Dictionary:
 	if slot < 0:
 		return Intent.fail("bad_slot")
 	var potion: Dictionary = potions(intent.player_id)[slot]
+	if Seals.is_empty(potion):
+		return Intent.fail("no_drink")
 	var name := clean_name(str(intent.payload.get("name", potion.name)))
 	if name == "":
 		return Intent.fail("bad_name")
@@ -470,7 +521,7 @@ func _on_brew(intent: Dictionary) -> Dictionary:
 	if slot < 0:
 		return Intent.fail("bad_slot")
 	var potion: Dictionary = potions(pid)[slot]
-	if Seals.of(potion) == "":
+	if Seals.of(potion) == "" and not Seals.is_empty(potion):
 		return Intent.fail("unknown_seal")  # o original fica guardado
 	var primary := str(intent.payload.get("primary", potion.primary))
 	var secondary := str(intent.payload.get("secondary", potion.secondary))
@@ -528,7 +579,7 @@ func _on_equip(intent: Dictionary) -> Dictionary:
 	if count(pid, seal_id) < 1:
 		return Intent.fail("not_enough_items")
 	var potion: Dictionary = potions(pid)[slot]
-	if Seals.of(potion) == "":
+	if Seals.of(potion) == "" and not Seals.is_empty(potion):
 		return Intent.fail("unknown_seal")
 	if Seals.of(potion) != seal_id or not Seals.is_pure(potion):
 		if int(potion.doses) > 0:
@@ -567,6 +618,8 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 	if slot < 0:
 		return Intent.fail("bad_slot")
 	var potion: Dictionary = potions(pid)[slot]
+	if Seals.is_empty(potion):
+		return Intent.fail("no_drink")
 	if Seals.of(potion) == "":
 		return Intent.fail("unknown_seal")
 	if cooldown_left(pid, slot) > 0.0:
@@ -599,6 +652,7 @@ func _on_drink(intent: Dictionary) -> Dictionary:
 	_combat().potion_impact(pid, info)
 	EventBus.effect_started.emit(pid, effect.id, info.duration)
 	EventBus.inventory_changed.emit(pid)
+	ModuleRegistry.get_module("quests").tally(pid, "beber")
 	return Intent.ok({"player_id": pid, "slot": slot, "effect": effect.duplicate(true)})
 
 
@@ -695,4 +749,4 @@ func self_test() -> PackedStringArray:
 	for seal_id: String in STARTERS:
 		if not DataRegistry.has_def("seals", seal_id):
 			errs.append("selo inicial inválido: %s" % seal_id)
-	return errs
+	return errs + finds.self_test()
