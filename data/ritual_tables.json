@@ -12,6 +12,15 @@
         "rara": 2000,
         "comum": 7000
       }
+    },
+    {
+      "id": "v2",
+      "rarities": {
+        "lendaria": 700,
+        "epica": 1800,
+        "rara": 3000,
+        "comum": 4500
+      }
     }
   ]
 }

@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.282.0 — O nome escolhe a família
+
+- Quem cria um personagem com um nome parecido com o de uma das 20 famílias já nasce nela, sem sorteio: Júlio e Juliana são Julius, Rômulo é Romulus, Tavares é Tavaroz. Vale também para as lendárias.
+- Acentos, maiúsculas, números e grafias do mesmo som não atrapalham: Matheus e Mateus, Souza e Sousa, Karla e Carla.
+- Em nome composto, vale a primeira palavra que lembra uma família.
+- Os outros nomes continuam no sorteio, com as mesmas chances. O resto da identidade não muda com a regra.
+- A cerimônia diz "veio do seu nome" no lugar da porcentagem, e a tela Chances explica a regra.
+- Quem decide é o anfitrião, então vale para todos os que entram na sala. Personagens que já existem não mudam.
+- A lista de nomes fica em `names`, em `data/families.json`. `Ritual.TABLE` passa a `v3`, e a `v2` foi guardada em `data/ritual_tables.json`.
+- `PROTOCOL_VERSION` 122: os aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_family_names.gd`.
+
 ## v0.281.0 — Bonecos novos e inimigos que ficam no chão
 
 - Todos os personagens com o desenho do Modelo 02: heróis, amigos, moradores, fregueses do salão, humanoides das masmorras e os chefes que são gente. O dobro dos pixels no mesmo tamanho de antes.

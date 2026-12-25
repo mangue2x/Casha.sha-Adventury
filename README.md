@@ -20,7 +20,7 @@ grupo de até 5 no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.281.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.282.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -51,6 +51,7 @@ O passo a passo do iPhone e do Android está em [docs/CELULAR.md](docs/CELULAR.m
 1. Em **Nova Aventura**, escolha um personagem e passe pelo **Ritual da Casha**, que
    sorteia família, terra natal, classe, talento e afinidade. O botão **Chances** mostra a
    porcentagem de cada família antes do sorteio, e no fim dá para guardar a ficha em imagem.
+   Um nome parecido com o de uma família já nasce nela: Júlio é Julius, Rômulo é Romulus.
    A família é permanente naquela campanha. Em **Configurações, Gráficos**, a animação do
    ritual pode ser Completa, Reduzida ou Instantânea.
 2. A aventura começa sem bebidas: na vila, **Zé Latinha** dá a primeira. No salão, carregue mais na **Alquimia**, escolha as armas que tiver na **Forja** (ou em **Armas**, no menu) e veja
@@ -210,7 +211,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.281.0 são 1084 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.282.0 são 1092 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

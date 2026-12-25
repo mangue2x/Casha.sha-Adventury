@@ -5,8 +5,15 @@ extends RefCounted
 
 ## Tabela de probabilidades em uso. As anteriores ficam em data/ritual_tables.json:
 ## um personagem antigo, sem ritual_table na identidade, nasceu com a FIRST_TABLE.
-const TABLE := "v2"
+const TABLE := "v3"
 const FIRST_TABLE := "v1"
+## Tabelas de antes de o nome escolher a família.
+const NAMELESS_TABLES: Array[String] = ["v1", "v2"]
+## Grafias do mesmo som. A ordem importa: "ph" e "qu" vêm antes das letras soltas.
+const SOUNDS := [["ph", "f"], ["qu", "c"], ["h", ""], ["y", "i"], ["z", "s"], ["k", "c"], ["w", "v"]]
+const ACCENTS := {"á": "a", "à": "a", "â": "a", "ã": "a", "ä": "a", "é": "e", "è": "e", "ê": "e", "ë": "e",
+	"í": "i", "ì": "i", "î": "i", "ï": "i", "ó": "o", "ò": "o", "ô": "o", "õ": "o", "ö": "o",
+	"ú": "u", "ù": "u", "û": "u", "ü": "u", "ç": "c", "ñ": "n"}
 const NAME_MIN := 2
 const NAME_MAX := 16
 const HAIRS: Array[String] = ["curto", "longo", "espetado", "careca", "ondulado", "tranca", "coque", "moicano",
@@ -73,7 +80,10 @@ static func is_look(look: Variant) -> bool:
 static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}, table := TABLE) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%d|%s" % [ritual_seed, name])
-	var family := _draw_family(rng, table)
+	var family := _draw_family(rng, table)  # sorteia sempre: o resto da identidade não muda com o nome
+	var named := named_family(name, table)
+	if named != "":
+		family = DataRegistry.get_def("families", named)
 	var rarity := DataRegistry.get_def("family_rarities", family.rarity)
 	var drawn := _pick(rng, DataRegistry.list_defs("lineages"))
 	var lineage := drawn if lineage_id == "" else DataRegistry.get_def("lineages", lineage_id)
@@ -117,6 +127,49 @@ static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}
 		ENDINGS[rng.randi_range(0, ENDINGS.size() - 1)],
 	]))
 	return {"identity": identity, "attributes": attributes, "biography": biography}
+
+
+## Família que o nome deu nesta tabela, ou "" se ela foi sorteada.
+static func named_family(name: String, table: String) -> String:
+	return "" if table in NAMELESS_TABLES else family_for_name(name)
+
+
+## Família com que o nome se parece, ou "". Em nome composto, vale a primeira
+## palavra que lembra alguma.
+static func family_for_name(name: String) -> String:
+	for word in _words(name):
+		for f in DataRegistry.list_defs("families"):
+			for known: String in f.names:
+				var start := _sound(known.trim_suffix("*"))
+				if word == start or (known.ends_with("*") and word.begins_with(start)):
+					return f.id
+	return ""
+
+
+## Palavras do nome, só com letras e já na grafia de _sound().
+static func _words(name: String) -> PackedStringArray:
+	var letters := ""
+	for c in name.to_lower():
+		var code := c.unicode_at(0)
+		if code >= 0x300 and code <= 0x36F:
+			continue  # acento solto, como alguns teclados mandam
+		c = ACCENTS.get(c, c)
+		letters += c if c >= "a" and c <= "z" else " "
+	var out := PackedStringArray()
+	for word in letters.split(" ", false):
+		out.append(_sound(word))
+	return out
+
+
+## Uma grafia só para nomes que soam igual: Matheus e Mateus, Souza e Sousa.
+static func _sound(word: String) -> String:
+	for pair: Array in SOUNDS:
+		word = word.replace(pair[0], pair[1])
+	var out := ""
+	for c in word:
+		if not out.ends_with(c):
+			out += c
+	return out
 
 
 ## Raridade primeiro, família depois: sempre dois números do gerador, para que

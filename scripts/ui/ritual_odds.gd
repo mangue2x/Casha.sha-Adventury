@@ -2,7 +2,7 @@ class_name RitualOdds
 extends PagePanel
 ## Módulo 09 — as chances do Ritual da Casha, lidas da própria tabela do sorteio.
 
-const NOTE := "O ritual não custa nada e acontece uma vez. A família sorteada é permanente nesta campanha.\nO nome, a aparência e o tempo de espera não mudam as chances."
+const NOTE := "O ritual não custa nada e acontece uma vez. A família é permanente nesta campanha.\nUm nome parecido com o de uma família já nasce nela. A aparência e o tempo de espera não mudam nada."
 
 
 func refresh() -> void:

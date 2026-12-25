@@ -7,10 +7,10 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.281.0" | Cada entrega |
+| `GAME_VERSION` | "0.282.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 121 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 122 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -59,7 +59,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | blessings.json | 06 | Bênçãos da masmorra |
 | perks.json | 06 | Perks temporárias das expedições (docs/design/PERKS.md) |
 | family_rarities.json | 03 | 4 raridades, chances, bônus e cores (§15) |
-| families.json | 03 | 20 famílias, com chance e texto (§15). A soma das chances é 10000 |
+| families.json | 03 | 20 famílias, com chance e texto (§15). A soma das chances é 10000. `names` lista os nomes que dão a família sem sorteio; com `*`, vale o começo do nome |
 | ritual_tables.json | 03 | Tabelas antigas de chances. Refazem personagens de versões anteriores; não mude as que já existem |
 | talents.json, quirks.json | 03 | Talentos e peculiaridades do ritual |
 | balance.json | 03 | Fórmulas de atributos, experiência e origem |
