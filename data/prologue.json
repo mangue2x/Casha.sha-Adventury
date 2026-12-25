@@ -31,7 +31,7 @@
       "crowd": [["pedro", 107, 78], ["nicolau", 94, 95], ["tavares", 91, 127], ["nicolas_sousa", 105, 160], ["romulo", 139, 164], ["diego", 173, 165], ["rafael", 208, 161], ["ze", 227, 143], ["henryco", 229, 111], ["heitor", 226, 94], ["anthony", 197, 76], ["augusto", 125, 76]],
       "strangers": [[92, 111], [95, 144], [122, 163], [156, 166], [191, 164], [230, 127], [214, 78]],
       "won": [{"who": "nicolas_sousa", "text": "Já deu, já deu! Larga o cara."}, {"who": "romulo", "text": "Acabou, bora pra dentro."}]},
-    {"id": "amigos", "kind": "conversa", "asleep": "Tu tá bem? Bora jogar uma?", "again": "Tu apagou aí de novo. Tá me ouvindo?",
+    {"id": "amigos", "kind": "conversa", "asleep": "Tu tá bem? Bora jogar uma?", "again": "Tu apagou aí de novo. Tá me ouvindo?", "objectives": ["Vire uma com a galera.", "Converse com a galera."],
       "lines": {
         "pedro": ["Aumenta o som que essa é boa.", "Quem escolheu essa música merece respeito."],
         "nicolau": ["Cheguei limpo e pretendo sair limpo.", "Senta aí, a noite tá só começando."],

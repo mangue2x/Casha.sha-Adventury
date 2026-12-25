@@ -33,6 +33,17 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 - Testes: `test_missoes.gd`. Fotos: `tests/captura_mendigo.tscn`. Regras: `docs/design/MISSOES.md`.
 - Limitações: falta conferir em celular e com dois aparelhos. Há pedidos novos (`quests.rescue`, `quests.curve`): subir o `PROTOCOL_VERSION` ao publicar.
 
+## v0.274.0 — Os apagões da abertura
+
+- Primeiro apagão: tocar na Slovan faz o bar inteiro erguer o copo, virar e sentir o efeito. Tavares e Rafael brindam com água.
+- Todo apagão: a vista embaça, a tela escurece devagar, fica um segundo no escuro e volta.
+- Os outros apagões só vêm depois de falar com duas pessoas diferentes. Repetir a pessoa não conta, a sinuca vale como falar com Nicolas, e a conversa que já está aberta quando se acorda também não conta.
+- No bar aparece o objetivo da vez.
+- `prologue.blackout` recebe `met`, com as duas pessoas, no lugar de `who`.
+- `PROTOCOL_VERSION` 114: os aparelhos precisam da mesma versão. O save não muda.
+- Testes: `test_prologue.gd` e os roteiros de `prologo.tscn`.
+- Limitações: falta conferir em celular de verdade.
+
 ## v0.273.0 — Expansões de Domínio livres para o teste
 
 - O Personalizável escolhe na aba Poderes as Expansões de Domínio que já existem: Mendigo, Taroba, Criança e CLT. Vale para o anfitrião e para os amigos.
