@@ -52,6 +52,7 @@ const REQUIRED_FIELDS := {
 	"room_shapes": ["name", "group", "size", "cut"],
 	"room_goals": ["name", "text", "floor", "weight", "crowd", "coins", "params"],
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],
+	"boss_domains": ["name", "who", "colors", "titles", "closed_mult", "open_s", "taps", "plan"],
 	"dungeon_scaling": ["name"],
 	"wave_templates": ["name"],
 	"floor_paths": ["name", "text", "drop", "add", "levels"],

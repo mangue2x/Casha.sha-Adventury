@@ -79,7 +79,7 @@ func _draw_ground() -> void:
 		if t.kind == "sabao":
 			PerkArt.draw(ground, t, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e) or e.get("mood", "") == "some":
+		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e) or e.get("mood", "") in ["some", "cena"]:
 			continue
 		EnemyArt.aura(ground, e, _time)
 		if not e.elite.is_empty():
@@ -90,7 +90,7 @@ func _draw_ground() -> void:
 	for i in wave.get("spots", []).size():
 		SpawnArt.draw(ground, wave.spots[i], wave.warns[i], (_world.map as DungeonMap).expedition, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if EnemyProfiles.is_hidden(e):
+		if e.get("mood", "") == "caixa":
 			EnemyArt.disguise(ground, e, _time)
 		elif e.state == _combat.State.PREPARE and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
@@ -138,7 +138,7 @@ func _draw() -> void:
 			PerkArt.hen(self, e.pos, e.dir.x < 0.0, _time)
 		elif EnemyBase.is_one(e):
 			EnemyArt.over(self, e, _combat.State, _time)
-		if e.flash > 0.0 and e.state != _combat.State.DEFEATED:
+		if e.flash > 0.0 and e.state != _combat.State.DEFEATED and e.get("mood", "") != "cena":
 			BlackFlash.cling(self, e.pos + Vector2(0, -8), _time)
 		if e.state != _combat.State.DEFEATED and e.hen <= 0.0:
 			EnemyArt.mood(self, e, _time)
@@ -318,7 +318,7 @@ func _draw_enemy(e: Dictionary) -> void:
 	(bar.get_child(0) as ColorRect).size.x = (bar.size.x - 2.0) * e.hp / e.max_hp
 	if e.fades > 0.0 and state != _combat.State.DEFEATED:
 		body.modulate.a = 0.55 + 0.1 * sin(_time * 9.0)  # cópia de um Duplicador
-	if e.get("mood", "") == "some":
+	if e.get("mood", "") in ["some", "cena"]:  # "cena": quem desenha é o domínio do chefe
 		body.visible = false  # só a fumaça de EnemyArt.mood mostra onde está
 	elif e.get("mood", "") == "filhote":
 		body.scale *= 0.65

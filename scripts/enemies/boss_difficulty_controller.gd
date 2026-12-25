@@ -84,7 +84,7 @@ func tick(e: Dictionary, dt: float) -> void:
 
 ## Escolhe um golpe extra que caiba agora, ou "".
 func choose(e: Dictionary, foe: Dictionary) -> String:
-	if e.fades > 0.0 or _module.pulse_ready(e) or foe.distance > REACH or _module.rng.randf() > SPECIAL_CHANCE:
+	if e.fades > 0.0 or _module.domain.boss.rules_over(e.id) or _module.pulse_ready(e) or foe.distance > REACH or _module.rng.randf() > SPECIAL_CHANCE:
 		return ""
 	var phase := 3 if e.last_phase else (2 if e.raged else 1)
 	var fits := skills(e).filter(func(s: Dictionary) -> bool:

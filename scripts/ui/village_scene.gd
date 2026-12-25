@@ -117,6 +117,8 @@ var _stage_view: StageView = null  # só na luta de uma missão pessoal
 var _inferno_view
 var _crayon_view
 var _office_view
+var _smoke_view: RealmView
+var _drop_view: RealmView
 var _domain_scene: DomainScene
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
@@ -372,8 +374,13 @@ func finish_stage() -> void:
 	_office_view = preload("res://scripts/ui/office_view.gd").new()
 	_office_view.install(ground, _combat)
 	_stage.add_child(_office_view)
+	_smoke_view = preload("res://scripts/ui/smoke_view.gd").new()
+	_drop_view = preload("res://scripts/ui/drop_view.gd").new()
+	for view: RealmView in [_smoke_view, _drop_view]:
+		view.install(ground, _objects, _combat)
+		_stage.add_child(view)
 	_domain_scene = DomainScene.new()
-	_domain_scene.install(_combat, [_scrap_view, _inferno_view, _crayon_view, _office_view])
+	_domain_scene.install(_combat, [_scrap_view, _inferno_view, _crayon_view, _office_view, _smoke_view, _drop_view])
 	_stage.add_child(_domain_scene)
 	_view.bodies = _objects
 	_stage.add_child(_view)
@@ -751,6 +758,8 @@ func _process(delta: float) -> void:
 	_inferno_view.pose(_player, _friends)
 	_crayon_view.refresh(delta, _world)
 	_office_view.refresh(delta, _world)
+	_smoke_view.refresh(delta, _world)
+	_drop_view.refresh(delta, _world)
 	_office_view.pose(_player, _friends)
 	_domain_scene.pose(_player, _friends)
 	_draw_hud()

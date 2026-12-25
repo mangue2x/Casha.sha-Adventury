@@ -28,7 +28,7 @@ static func of(e: Dictionary) -> Dictionary:
 
 
 static func is_hidden(e: Dictionary) -> bool:
-	return e.get("mood", "") == "caixa"
+	return e.get("mood", "") in ["caixa", "fora"]  # "fora": escondido no domínio do chefe
 
 
 ## Um mímico pode começar a sala fingindo que é uma caixa.

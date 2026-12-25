@@ -9,7 +9,8 @@ const CENTER := Vector2(19, 19)
 const FRAME := Rect2(35, 18, 70, 14)
 const BLOCKS := 10
 const COLORS := {"mendigo": Color("7ddc4a"), "taroba": Color("ee3a2c"), "crianca": Color("ff7fb0"), "clt": Color("3fc3ee"),
-	"peludinho": Color("f08a32"), "mariapolus": Color("ffd86a"), "ratao": Color("b48cf0")}
+	"peludinho": Color("f08a32"), "mariapolus": Color("ffd86a"), "ratao": Color("b48cf0"),
+	"renato": Color("7fd65a"), "mago": Color("3dffa0")}
 const WAIT := Color("a08fb4")
 
 var key := ""        # tecla no computador; vazia no toque

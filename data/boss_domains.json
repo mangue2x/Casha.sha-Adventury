@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "category": "boss_domains",
+  "owner_agent": 6,
+  "note": "Domínios dos chefes (scripts/combat/boss_domain.gd). plan: [segundo, poder], na ordem. hearts: corações que o golpe tira na força normal do chefe (o dano dele em enemies.json vale 2 corações). warn: segundos de aviso, que a dificuldade encurta ou alonga. closed_mult: dano que passa com o domínio aberto; open_s: segundos de dano cheio quando o grupo acha a brecha. titles: o aviso de cada poder. taps: toques por segundo do chefe na disputa, por dificuldade. Distâncias em pixels. Números provisórios.",
+  "entries": [
+    {
+      "id": "renato", "name": "Reino da Fumaça", "who": "Renato", "colors": ["12291f", "7fd65a", "e6ffc0"],
+      "titles": {"finados": "Os Finados!", "bitucas": "Chuva de Bitucas!", "foice": "Foice do Compadre!", "brisa": "Brisa Pesada!", "roda": "Roda do Beque!", "tragada": "Última Tragada!"},
+      "closed_mult": 0.5, "open_s": 4, "taps": {"": 5, "cerveja": 5, "chicletinho": 6.5, "destilado": 8},
+      "plan": [[2, "finados"], [5, "bitucas"], [13, "foice"], [22, "brisa"], [33, "roda"], [46, "bitucas"], [55, "tragada"]],
+      "finados": {"count": 3, "speed": 34, "reach": 12, "back_s": 8, "bite_s": 1},
+      "bitucas": {"count": 4, "per_player": 1, "warn": 1.3, "gap": 0.45, "radius": 20, "ember": 22, "hearts": 1},
+      "foice": {"warn": 3, "again": 1.7, "sweeps": {"": 1, "cerveja": 1, "chicletinho": 2, "destilado": 3}, "radius": 150, "arc": 100, "hearts": 2},
+      "roda": {"warn": 1.5, "seconds": 10, "speed": 0.75, "width": 11, "trail": 0.8, "hearts": 1},
+      "brisa": {"seconds": 9, "slow_pct": 25, "hearts": 1},
+      "tragada": {"warn": 3, "pull": 34, "shade": 66, "hearts": 3}
+    },
+    {
+      "id": "mago", "name": "Drop Infinito", "who": "Mago", "colors": ["08241c", "3dffa0", "e8fff2"],
+      "titles": {"zero_um": "Zero ou Um!", "desfile": "Desfile dos Manequins!", "provador": "Provador!", "cascata": "Cascata de Código!", "buraco": "Buraco do Zero!"},
+      "closed_mult": 0.5, "open_s": 4, "taps": {"": 5, "cerveja": 5, "chicletinho": 6.5, "destilado": 8},
+      "plan": [[2, "zero_um"], [11, "desfile"], [21, "provador"], [36, "cascata"], [46, "zero_um"], [55, "buraco"]],
+      "zero_um": {"rounds": 2, "show": 0.8, "warn": 2, "cell": 48, "hearts": 1},
+      "desfile": {"warn": 1.4, "speed": 95, "step": 30, "count": 9, "row": 38, "push": 24, "hearts": 1},
+      "provador": {"show": 2, "swaps": {"": 4, "cerveja": 4, "chicletinho": 6, "destilado": 8}, "swap_s": 0.6, "limit": 7, "apart": 88, "hearts": 1},
+      "cascata": {"falls": 3, "first": 1.6, "warn": 1, "gap": 2.1, "lane": 48, "hearts": 1},
+      "buraco": {"warn": 3, "hole": [27, 17], "hearts": 3}
+    }
+  ]
+}

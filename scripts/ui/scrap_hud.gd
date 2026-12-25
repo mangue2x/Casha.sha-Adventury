@@ -76,7 +76,7 @@ func refresh(shown: bool, dungeon: bool, camera: Camera2D, zoom: float, world: G
 	if _banner.visible:
 		var view := _banner.get_viewport_rect().size
 		if _banner.part < 0.5 and d.intro > 1.0:
-			var foot: Vector2 = world.actor(d.owner).get("position", camera.position)
+			var foot: Vector2 = d.spot_of(d.owner, camera.position)
 			_low = view.y / 2.0 + (foot.y - camera.get_screen_center_position().y) * camera.zoom.y < view.y * 0.17 + HERO
 		_banner.size.x = view.x
 		_banner.position.y = roundf(view.y * (0.8 if _low else 0.17))

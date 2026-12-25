@@ -55,6 +55,9 @@ func install(combat: GameModule, views: Array) -> void:
 
 
 static func colors(kind: String) -> Dictionary:
+	var own: Array = DataRegistry.get_def("boss_domains", kind).get("colors", [])
+	if not own.is_empty():
+		return {"dark": Color(own[0]), "main": Color(own[1]), "light": Color(own[2])}
 	var main: Color = DomainMeter.COLORS.get(kind, PixelBar.GOLD)
 	return {"dark": Color.from_hsv(main.h, minf(main.s, 0.75), 0.2), "main": main, "light": main.lerp(Color("fff4d8"), 0.6)}
 
@@ -93,7 +96,7 @@ func refresh(dt: float, world: GameModule) -> void:
 	var closing := 0.0
 	if _domain.owner != "":
 		_kind = _domain.kind(_domain.owner)
-		origin = world.actor(_domain.owner).get("position", origin)
+		origin = _domain.spot_of(_domain.owner, origin)
 		if opening():
 			_reach = _far(_domain.room)
 			radius = _reach * opened(_left)
@@ -126,6 +129,10 @@ func pose(player: PlayerView, friends: Dictionary) -> void:
 	for view: PlayerView in [player] + friends.values():
 		view.z_index = 0
 	var owner_view: PlayerView = player if player.pid == _domain.owner else friends.get(_domain.owner)
+	if opening() and owner_view == null:  # um chefe: a folha dele cresce por cima da sala
+		for view: Node2D in _views:
+			if view is RealmView and _art.is_empty():
+				_art = view.entrance()
 	if opening() and owner_view != null:
 		for view: Node2D in _views:
 			if view.has_method("entrance") and _art.is_empty():

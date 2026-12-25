@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.289.0 — Os domínios do Renato e do Mago
+
+- Os dois chefes abrem o próprio domínio, uma vez por luta: com 25% da vida ou em resposta ao domínio de um jogador. O jogador pode disputar, e o chefe que perde fica 5 segundos tonto.
+- Renato, Reino da Fumaça: Os Finados, Foice do Compadre, Roda do Beque, Chuva de Bitucas, Brisa Pesada e Última Tragada.
+- Mago, Drop Infinito: Zero ou Um, Desfile dos Manequins, Provador, Cascata de Código e Buraco do Zero.
+- Todo golpe avisa antes e tem um jeito de escapar. Com o domínio aberto o chefe recebe metade do dano, e usar a fraqueza dele libera o dano cheio por 4 segundos.
+- Correção: o jogo do amigo não acusa mais erro quando o anfitrião sai no meio do feixe do Mago.
+- `PROTOCOL_VERSION` 128: o estado do domínio na rede leva o do chefe. O save não muda.
+- Testes: `test_boss_domain.gd` e `tests/dominio_chefe_rede.tscn`, com dois jogos ligados. Fotos: `tests/captura_dominio_chefe.tscn`. Tabela em `docs/design/DOMINIOS.md`.
+- Limitações: números provisórios; falta conferir em celular e com dois aparelhos.
+
 ## v0.288.0 — Melhorias dos especiais
 
 - Depois de ganhar o especial, uma missão nova e opcional melhora ele. Já dá para fazer a do Mendigo, Revisão dos 10 Mil, e a da Criança, Choro Profissional.

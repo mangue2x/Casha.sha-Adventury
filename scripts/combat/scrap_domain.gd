@@ -2,10 +2,11 @@ extends "res://scripts/combat/territory.gd"
 ## Domínios em jogo: sala, ativação e disputa valem para todos; os efeitos mudam
 ## com o personagem. Feijão com Farinha (Mendigo) fica aqui; Inferno Baiano
 ## (Taroba), em inferno.gd; Eu Vou Contar Pra Minha Mãe (Criança), em mother.gd; e
-## Salário Mínimo, Esforço Máximo (CLT), em office.gd.
+## Salário Mínimo, Esforço Máximo (CLT), em office.gd. Os dos chefes ficam em
+## boss_domain.gd.
 ## O anfitrião é o único que escolhe alvos e aplica dano.
 const NAMES := {"mendigo": "Feijão com Farinha", "taroba": "Inferno Baiano", "crianca": "Eu Vou Contar\nPra Minha Mãe",
-	"clt": "Salário Mínimo,\nEsforço Máximo"}
+	"clt": "Salário Mínimo,\nEsforço Máximo", "renato": "Reino da Fumaça", "mago": "Drop Infinito"}
 const Effects := preload("res://scripts/combat/territory_effects.gd")
 const ROBOT_PERIOD := 1.2
 const RAIN_PERIOD := 4.0
@@ -17,6 +18,7 @@ var _next_rain := 0.0
 var inferno: RefCounted
 var mother: RefCounted
 var office: RefCounted
+var boss: RefCounted
 var _combat: GameModule
 
 
@@ -25,11 +27,16 @@ func _init(combat: GameModule) -> void:
 	inferno = preload("res://scripts/combat/inferno.gd").new(combat)
 	mother = preload("res://scripts/combat/mother.gd").new(combat)
 	office = preload("res://scripts/combat/office.gd").new(combat)
+	boss = preload("res://scripts/combat/boss_domain.gd").new(combat, self)
 	penalty.connect(_penalty)
 	started.connect(_deploy)
 
 
 func _penalty(pid: String, lost: bool) -> void:
+	if pid == boss_id:
+		if lost:
+			boss.lost_clash()
+		return
 	var p: Dictionary = _combat.player(pid)
 	if not p.is_empty():
 		p.alcoholism = alcohol_after(p.alcoholism, lost)
@@ -41,6 +48,7 @@ func clear_effects(keep_impacts := false) -> void:
 	inferno.clear(keep_impacts)
 	mother.clear()
 	office.close()
+	boss.clear()
 	room = Rect2i()
 
 
@@ -51,6 +59,7 @@ func stop() -> void:
 
 func reset_trip() -> void:
 	stop()
+	boss.forget()
 	office.clear()
 	players.clear()
 
@@ -103,7 +112,7 @@ func defeated(foe: Dictionary, category: String) -> void:
 
 
 func enemy_bound(id: String) -> bool:
-	return infernal(owner) and inferno.bound(id)
+	return (infernal(owner) and inferno.bound(id)) or boss.holds(id)
 
 
 func locked(pid: String) -> bool:
@@ -137,7 +146,14 @@ func bind_player(pid: String) -> void:
 	players[pid].kind = own
 
 
+## Onde está quem abriu o domínio, jogador ou chefe.
+func spot_of(pid: String, other := Vector2.ZERO) -> Vector2:
+	return _combat.enemies.get(pid, {}).get("pos", _combat._world().actor(pid).get("position", other))
+
+
 func _standing(pid: String) -> bool:
+	if pid == boss_id:
+		return boss.standing()
 	var actor: Dictionary = _combat._world().actor(pid)
 	return not actor.is_empty() and not _combat.player(pid).get("down", true)
 
@@ -184,6 +200,10 @@ func _deploy(pid: String) -> void:
 	inferno.clear()
 	mother.clear()
 	office.close()
+	boss.clear()
+	if pid == boss_id:
+		boss.deploy()
+		return
 	if kind(pid) == "taroba":
 		inferno.deploy(pid, targets(room))
 		inferno.impacts.assign(ashes)
@@ -207,6 +227,7 @@ func _hit(foe: Dictionary, amount: float) -> void:
 
 
 func simulate(dt: float) -> void:
+	boss.watch(dt)
 	if not owner.is_empty() and (not _standing(owner) or (challenger != "" and not _standing(challenger))):
 		stop()
 	if not frozen():
@@ -240,6 +261,9 @@ func simulate(dt: float) -> void:
 		stop()
 		return
 	if frozen():
+		return
+	if owner == boss_id:
+		boss.simulate(DURATION - left, dt)
 		return
 	if kind(owner) == "taroba":
 		return
@@ -283,7 +307,7 @@ func simulate(dt: float) -> void:
 func snapshot() -> Dictionary:
 	return {"players": players, "owner": owner, "left": left, "intro": intro, "bots": bots,
 		"rain": rain, "room": room, "clash": clash, "challenger": challenger, "round_id": round_id, "taps": taps,
-		"inferno": inferno.snapshot(), "mother": mother.snapshot(), "office": office.snapshot()}.duplicate(true)
+		"inferno": inferno.snapshot(), "mother": mother.snapshot(), "office": office.snapshot(), "boss": boss.snapshot()}.duplicate(true)
 
 
 func apply(data: Dictionary) -> void:
@@ -301,3 +325,4 @@ func apply(data: Dictionary) -> void:
 	inferno.apply(data.get("inferno", {}))
 	mother.apply(data.get("mother", {}))
 	office.apply(data.get("office", {}))
+	boss.apply(data.get("boss", {}))

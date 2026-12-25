@@ -7,7 +7,7 @@ Especificação de jogo • base 0.98.1 • protótipo isolado
 - Se a sala acaba no meio de um Clash, o dono termina normalmente e o desafiante recupera 100 de carga. A disputa é cancelada, sem penalidade para o desafiante. O fim da expedição continua zerando as cargas.
 - **Desconexão (provisório).** Chame `player_left(id)` uma vez ao perder a conexão. A saída do dono durante a entrada ou o domínio sem disputa encerra o efeito. Durante o Clash, se o dono sai, o desafiante inicia 60 s. Se o desafiante sai, o dono retoma o tempo restante. O participante que sai perde a carga e recebe fadiga e recarga. O relógio de simulação continua descontando essas penalidades enquanto ele está fora. A saída de um espectador não interfere.
 - **Toques (provisório).** Cada participante pode registrar até 15 toques em qualquer janela móvel de um segundo do relógio do Clash. O excesso é descartado. Uma nova rodada começa sem toques da anterior.
-- **Chefe.** O anfitrião futuro indicará um chefe elegível com `register_boss(id, nível)` antes da luta. Atualize a vida com `boss_health(vida, máxima)`. O primeiro gatilho consome a única tentativa da batalha. O chefe abre domínio com vida positiva de até 25% ou desafia o jogador ao terminar a entrada de 2 s. A derrota em disputa aplica 5 s de atordoamento (`boss_stun`) e 20 s de fadiga. Use `end_battle()` para liberar uma nova batalha. A escolha dos chefes e o ritmo de toques ficam para a integração.
+- **Chefe.** O anfitrião futuro indicará um chefe elegível com `register_boss(id, nível)` antes da luta. Atualize a vida com `boss_health(vida, máxima)`. O primeiro gatilho consome a única tentativa da batalha. O chefe abre domínio com vida positiva de até 25% ou desafia o jogador ao terminar a entrada de 2 s. A derrota em disputa aplica 5 s de atordoamento (`boss_stun`) e 20 s de fadiga. Use `end_battle()` para liberar uma nova batalha. Renato e Mago já usam isto: ver "Domínios dos chefes".
 
 ## Mestre e Feijão com Farinha • v0.151.0
 
@@ -67,6 +67,39 @@ Os danos percentuais usam a vida máxima do alvo.
 - **Rescisão Geral.** Aos 60 s, tira 15% da vida máxima dos comuns, 8% de elites e subchefes e 4% de chefes.
 - Todos esses números são provisórios. No palco da missão do CLT, só a Demissão vale.
 - `tests/captura_clt.tscn` e `tests/captura_escritorio.tscn` tiram as fotos no jogo.
+
+## Domínios dos chefes
+
+Regras comuns, em `scripts/combat/boss_domain.gd` (abertura e disputa) e `boss_realm.gd` (o que todos fazem igual). Números em `data/boss_domains.json`, todos provisórios. Um chefe novo entra em `REALMS` com um arquivo de poderes e um desenho que herde de `RealmView`.
+
+- Abre uma vez por luta, com até 25% de vida, ou em resposta ao domínio de um jogador. Dura 60 s ou até ele cair.
+- Disputa de 5 s. Ritmo do chefe por segundo: 5 na Cerveja, 6,5 no Chicletinho e 8 no Destilado. Se perder, fica 5 s tonto.
+- Com o domínio aberto ele recebe metade do dano. Usar a fraqueza dá 4 s de dano cheio.
+- Nenhum golpe tem acerto garantido, e todos avisam antes. Os corações da tabela mudam só com a dificuldade e o tamanho do grupo.
+- Os poderes entram na ordem de `plan`: segundo e poder.
+
+### Renato • Reino da Fumaça
+
+| Poder | O que faz | Como escapar |
+|---|---|---|
+| Os Finados | Três almas seguem o grupo e sufocam: meio coração por segundo. | Um golpe desfaz a alma por 8 s. |
+| Chuva de Bitucas | Bitucas caem nas marcas, 1 coração, e ficam em pé. | Sair da marca. Renato em cima da brasa se queima e abre a guarda. |
+| Foice do Compadre | Corte marcado por 3 s no chão, 2 corações. | Sair do leque. |
+| Brisa Pesada | Deixa o grupo lento e mostra três Renatos. Bater no falso custa 1 coração. | Só o verdadeiro tem sombra. |
+| Roda do Beque | O beque gira como ponteiro, 1 coração. | Andar na frente dele. |
+| Última Tragada | Aos 55 s puxa por 3 s e solta a caveira, 3 corações. | Ficar atrás de uma bituca em pé. |
+
+### Mago • Drop Infinito
+
+| Poder | O que faz | Como escapar |
+|---|---|---|
+| Zero ou Um | O chão vira 0 e 1, e um lado apaga, 1 coração. | 2 s para pisar no número pedido. |
+| Desfile dos Manequins | Três filas cruzam a sala, 1 coração e empurrão. | Passar pelo vão. |
+| Provador | Três cabines trocam de lugar. A errada custa 1 coração. | O tênis dele aparece embaixo da cortina. Acertar abre a guarda. |
+| Cascata de Código | Três quedas de números, 1 coração. | A faixa livre fica verde 1 s antes. |
+| Buraco do Zero | Aos 55 s um zero gigante cai, 3 corações. | Ficar no buraco do zero. |
+
+Fotos: `tests/captura_dominio_chefe.tscn`. Dois jogos ligados: `tests/dominio_chefe_rede.tscn`.
 
 ## Cena de entrada e de saída
 

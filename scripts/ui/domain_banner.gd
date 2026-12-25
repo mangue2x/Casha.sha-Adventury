@@ -42,7 +42,7 @@ func _draw() -> void:
 		draw_rect(Rect2(0, y, size.x, 2), tones.main)
 	if part < 0.85:
 		return
-	var who: String = DataRegistry.get_def("lineages", kind).get("name", "")
+	var who: String = DataRegistry.get_def("boss_domains", kind).get("who", DataRegistry.get_def("lineages", kind).get("name", ""))
 	var big := letter(title, size.x - 24.0)
 	PixelBar.write(self, who, Vector2(roundf((size.x - PixelBar.wide(who, 16)) / 2.0), -14), tones.light, 16)
 	PixelBar.write(self, title, Vector2(roundf((size.x - PixelBar.wide(title, big)) / 2.0), 22), tones.main, big)

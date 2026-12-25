@@ -40,7 +40,8 @@ func test_domain_states() -> void:
 func test_every_domain_has_color_and_icon() -> void:
 	for kind: String in preload("res://scripts/combat/scrap_domain.gd").NAMES:
 		check(DomainMeter.COLORS.has(kind), "sem cor: " + kind)
-		check(ResourceLoader.exists("res://assets/ui/poder_%s.png" % kind), "sem desenho: " + kind)
+		if DataRegistry.get_def("boss_domains", kind).is_empty():  # o chefe não tem botão
+			check(ResourceLoader.exists("res://assets/ui/poder_%s.png" % kind), "sem desenho: " + kind)
 
 
 func test_xp_bar_follows_and_flashes() -> void:

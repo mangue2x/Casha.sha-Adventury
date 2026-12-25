@@ -11,6 +11,8 @@ class FakeDomain extends RefCounted:
 	var room := Rect2i(10, 10, 12, 9)
 	func kind(_pid: String) -> String:
 		return "taroba"
+	func spot_of(_pid: String, _last: Vector2) -> Vector2:
+		return Vector2(250, 220)
 
 
 class FakeWorld extends GameModule:
@@ -86,6 +88,6 @@ func test_friend_never_sees_it_go_back() -> void:
 func test_every_domain_has_a_band() -> void:
 	for kind: String in Domain.NAMES:
 		var title: String = Domain.NAMES[kind].replace("\n", " ")
-		check(not DataRegistry.get_def("lineages", kind).is_empty(), "sem personagem: " + kind)
+		check(not DataRegistry.get_def("lineages", kind).is_empty() or not DataRegistry.get_def("boss_domains", kind).is_empty(), "sem dono: " + kind)
 		check(PixelBar.wide(title, DomainBanner.letter(title, 616.0)) <= 616.0, "não cabe: " + title)
 	check(DomainScene.band(2.0) == 0.0 and DomainScene.band(1.0) == 1.0 and DomainScene.band(0.0) == 0.0, "a faixa entra e sai")

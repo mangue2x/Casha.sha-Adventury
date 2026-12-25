@@ -537,6 +537,7 @@ func call_boss(room: Dictionary, def: Dictionary) -> void:
 	room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
 	enemies[room.enemies[-1]].rank = room.kind
 	notice(center, DataRegistry.get_def("enemies", boss).name)
+	domain.boss.enroll(enemies[room.enemies[-1]])
 
 
 ## Uma criatura entra na conta da sala.
@@ -647,7 +648,7 @@ func practice(pid: String) -> Dictionary:
 func speed_pct(pid: String) -> float:
 	if not _players.has(pid):
 		return 0.0
-	return domain.bonus(pid) + domain.haste(pid) + float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
+	return domain.bonus(pid) + domain.haste(pid) - domain.boss.slow_pct() + float(_alchemy().mods(pid).get("speed_pct", 0.0)) + _powers.mod(_players[pid], "speed_pct") \
 		+ int(player(pid).get("instinct", 0)) * _character().trait_of(pid, "instinct_pct") + specs.speed_pct(pid) + perks.speed_pct(pid) + _pets().speed_pct(pid) \
 		+ moves.speed_pct(pid) + (SNARE_PCT if float(player(pid).get("snare", 0.0)) > 0.0 else 0.0) + ailments.speed_pct(pid)
 
@@ -1106,8 +1107,8 @@ func _tick_wounds(e: Dictionary, dt: float) -> void:
 ## Aplica um golpe já calculado: {raw, crit, element, push, stun, category} e,
 ## se veio de uma arma fundida, `instance`.
 func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
-	if e.state == State.DEFEATED:
-		return  # outra explosão do mesmo golpe chegou antes
+	if e.state == State.DEFEATED or domain.boss.away(e.id):
+		return  # outra explosão do mesmo golpe chegou antes, ou ele está escondido
 	var rules := _rules()
 	var raw: float = hit.raw * perks.foe_mult(pid, e)
 	var element: String = hit.element
@@ -1117,7 +1118,7 @@ func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	elif element != "" and element == e.def.element:
 		raw *= float(rules.resist_mult)
 	raw *= 1.0 - float(e.def.get("armor_pct", 0)) / 100.0
-	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e) * bosses.taken_mult(e)
+	raw *= brain.combat.guard_mult(e, pid, hit) * elites.taken_mult(e) * bosses.taken_mult(e) * domain.boss.taken_mult(e.id)
 	if e.flash > 0.0:
 		raw *= 1.0 + float(WeaponMoves.rules().flash_weak_pct) / 100.0
 	var amount := CharacterRules.round_damage(raw, rng.randf())
@@ -1627,6 +1628,8 @@ func pulse_ready(e: Dictionary) -> bool:
 ## Trechos [de, até] do feixe Zero Um, até a parede. A direção trava no começo do
 ## aviso, e a tela usa a mesma conta para desenhar a linha dourada.
 func beam_lines(e: Dictionary) -> Array:
+	if _map == null:
+		return []  # o anfitrião saiu no meio do feixe
 	var beam: Dictionary = e.def.beam
 	var cross := bosses.cross(e)
 	var amount := cross if cross > 0 else (int(beam.rage_beams) if e.raged else 1)
@@ -2332,6 +2335,7 @@ func self_test() -> PackedStringArray:
 	errs.append_array(Ailments.problems())
 	errs.append_array(DungeonQuirks.problems())
 	errs.append_array(BossHeralds.problems())
+	errs.append_array(domain.boss.problems())
 	errs.append_array(WeaponMoves.problems())
 	errs.append_array(ClassPaths.problems())
 	for s: String in Ritual.CLASS_WEAPON.values():
