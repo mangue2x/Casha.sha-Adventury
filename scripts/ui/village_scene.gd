@@ -116,6 +116,7 @@ var _stage_view: StageView = null  # só na luta de uma missão pessoal
 var _inferno_view
 var _crayon_view
 var _office_view
+var _domain_scene: DomainScene
 var _domain_hud := preload("res://scripts/ui/scrap_hud.gd").new()
 var _alchemy: GameModule = ModuleRegistry.get_module("alchemy")
 var _fishing: GameModule = ModuleRegistry.get_module("fishing")
@@ -370,6 +371,9 @@ func finish_stage() -> void:
 	_office_view = preload("res://scripts/ui/office_view.gd").new()
 	_office_view.install(ground, _combat)
 	_stage.add_child(_office_view)
+	_domain_scene = DomainScene.new()
+	_domain_scene.install(_combat, [_scrap_view, _inferno_view, _crayon_view, _office_view])
+	_stage.add_child(_domain_scene)
 	_view.bodies = _objects
 	_stage.add_child(_view)
 	_missile_view = preload("res://scripts/ui/missile_view.gd").new()
@@ -729,6 +733,7 @@ func _process(delta: float) -> void:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
+	_domain_scene.refresh(delta, _world)
 	_scrap_view.refresh(delta, _world)
 	_missile_view.refresh(delta)
 	_downed_view.refresh(delta)
@@ -742,6 +747,7 @@ func _process(delta: float) -> void:
 	_crayon_view.refresh(delta, _world)
 	_office_view.refresh(delta, _world)
 	_office_view.pose(_player, _friends)
+	_domain_scene.pose(_player, _friends)
 	_draw_hud()
 	if _brawl != null:
 		_run_brawl(delta)
@@ -3277,7 +3283,7 @@ func _draw_wave_hud() -> void:
 
 
 func _draw_hud() -> void:
-	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom)
+	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom, _world)
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name

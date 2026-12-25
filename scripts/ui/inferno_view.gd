@@ -3,7 +3,7 @@ extends Node2D
 ## atores; braços, brasas e demônios, na frente. Só lê o estado do domínio.
 const ROOT := "res://assets/dominios/taroba/"
 const SIDES := {"fogo_negro": 32, "correntes": 32, "correntes_rompem": 32, "cofre": 48, "cofre_fecha": 48, "jarro_quebra": 32,
-	"pose_entrada": 32, "bracos_surgir": 32, "bracos_segurar": 32, "bracos_soltar": 32, "espada_apaga": 32,
+	"bracos_surgir": 32, "bracos_segurar": 32, "bracos_soltar": 32, "espada_apaga": 32,
 	"corte": 32, "conversao": 32, "cinzas": 32}
 ## Julgamento Infernal: tamanho do quadro e o ponto dele que toca o chão.
 const JUDGMENT := {"chuva_espada": [Vector2(24, 48), Vector2(12, 46)], "chuva_espada_some": [Vector2(24, 48), Vector2(12, 46)],
@@ -18,12 +18,11 @@ const FINAL_HEIGHT := 260.0
 const FOLLOW := 0.1             # quanto o amigo continua a queda sem estado novo do anfitrião
 const END_TIME := 1.0      # a porta do cofre fecha e a sala volta ao normal
 const PUFF_TIME := 0.8
-const WAVE_START := 1.1    # segundos que faltam de entrada quando a espada bate no chão
-const WAVE_SPEED := 230.0
 
 var floor_layer := Node2D.new()
 var clock := 0.0
 var origin := Vector2.ZERO
+var scene: DomainScene
 var _room := Rect2i()
 var _closing := 0.0
 var _shown := false
@@ -64,6 +63,15 @@ func pose(player: PlayerView, friends: Dictionary) -> void:
 		player.visible = true
 	if view != null and _posing():
 		view.visible = false
+
+
+## A folha que a cena de entrada desenha, ou vazio.
+func entrance() -> Dictionary:
+	return {"tex": _tex("pose_entrada"), "frame": DomainScene.pose_frame(_domain.intro)} if _posing() else {}
+
+
+func closing() -> float:
+	return _closing
 
 
 func _posing() -> bool:
@@ -109,7 +117,6 @@ func refresh(dt: float, world: GameModule) -> void:
 	_draw_allies(dt)
 	visible = on or _closing > 0.0 or not _puffs.is_empty() or not _domain.inferno.impacts.is_empty()
 	floor_layer.visible = on or _closing > 0.0
-	floor_layer.modulate.a = 1.0 if on else _closing / END_TIME
 	floor_layer.queue_redraw()
 	queue_redraw()
 
@@ -295,7 +302,7 @@ func _draw_impacts() -> void:
 
 ## A onda da entrada já passou por este ponto.
 func _reached(point: Vector2) -> bool:
-	return not _shown or _domain.intro <= 0.0 or point.distance_to(origin) <= (WAVE_START - _domain.intro) * WAVE_SPEED
+	return not _shown or scene == null or scene.reached(point)
 
 
 func _wall(map: VillageMap, cell: Vector2i) -> bool:
@@ -366,8 +373,6 @@ func _paint() -> void:
 		for x in range(ring.position.x, ring.end.x):
 			var cell := Vector2i(x, y)
 			var at := VillageMap.center_of(cell)
-			if not _reached(at):
-				continue
 			var pick := posmod(hash(cell), 56)
 			if _room.has_point(cell):
 				_stamp(floor_layer, "piso", at, pick)
@@ -381,27 +386,26 @@ func _paint() -> void:
 					_stamp(floor_layer, "parede_olhos", at, (int(clock * 5.0) + pick) % 8)
 				else:
 					_stamp(floor_layer, "parede_frente" + twin, at, 0)
-	if not _shown or _domain.intro <= 0.0:
-		_ambience(map, frame)
-	if _vault.is_finite() and _reached(_vault):
+	_ambience(map, frame)
+	if _vault.is_finite():
 		if _shown:
 			_stamp(floor_layer, "cofre", _vault, frame)
 		else:
 			_stamp(floor_layer, "cofre_fecha", _vault, clampi(int((1.0 - _closing / END_TIME) * 14.0), 0, 7))
 	for at: Vector2 in _chains():
-		if _wall(map, VillageMap.cell_of(at)) and _reached(at) and not _puffs.any(func(p: Dictionary) -> bool: return p.id == "correntes_rompem"):
+		if _wall(map, VillageMap.cell_of(at)) and not _puffs.any(func(p: Dictionary) -> bool: return p.id == "correntes_rompem"):
 			_stamp(floor_layer, "correntes", at, frame)
 	if _shown and not RacePowers.shape(_combat.player(_domain.owner)).is_empty():
 		# Claridade atrás da forma infernal, que é tão escura quanto o piso.
 		floor_layer.draw_circle(origin + Vector2(0, -12), 26.0, Color(0.98, 0.38, 0.3, 0.16))
 		floor_layer.draw_circle(origin + Vector2(0, -12), 18.0, Color(0.98, 0.38, 0.3, 0.12))
-	if _shown and _domain.intro > 0.0 and _domain.intro < WAVE_START:
-		var radius: float = (WAVE_START - _domain.intro) * WAVE_SPEED
+	if _shown and scene != null and scene.opening() and scene.radius > 6.0:
+		var radius := scene.radius - 6.0
 		var amount := maxi(8, int(radius / 3.0))
 		for i in amount:
-			var spot := origin + Vector2.from_angle(TAU * i / amount) * radius
+			var spot := origin + Vector2.from_angle(TAU * i / amount) * radius * Vector2(1, DomainScene.FLAT)
 			if _room.has_point(VillageMap.cell_of(spot)):
-				_stamp(floor_layer, "onda", spot, clampi(int((WAVE_START - _domain.intro) / WAVE_START * 8.0), 0, 7))
+				_stamp(floor_layer, "onda", spot, clampi(int((1.0 - _domain.intro / DomainScene.OPEN) * 8.0), 0, 7))
 	if _shown:
 		_paint_warnings()
 
@@ -414,9 +418,6 @@ func _draw() -> void:
 		return
 	var frame := int(clock * 10.0) % 8
 	if _domain.intro > 0.0:
-		var step := clampi(int((2.0 - _domain.intro) / 1.2 * 8.0), 0, 7)
-		if _posing():
-			_stamp(self, "pose_entrada", origin + Vector2(0, -10), step)
 		return
 	var state = _domain.inferno
 	_stamp(self, "aura", origin + Vector2(0, -6), frame)

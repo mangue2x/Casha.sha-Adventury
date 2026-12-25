@@ -7,7 +7,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 
 | Constante | Valor | Muda quando |
 |---|---|---|
-| `GAME_VERSION` | "0.284.0" | Cada entrega |
+| `GAME_VERSION` | "0.285.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
 | `PROTOCOL_VERSION` | 124 | Formato de mensagem de rede muda (host recusa versão diferente) |

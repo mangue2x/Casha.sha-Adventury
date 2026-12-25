@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.285.0 — A cena dos domínios
+
+- Os quatro domínios (Mendigo, Taroba, Criança e CLT) entram com a mesma cena: a sala escurece na cor do domínio, uma faixa atravessa a tela com o nome do personagem e o do domínio, o personagem cresce e o cenário novo abre em círculo a partir dele. No fim, o círculo fecha.
+- A entrada continua com 2 segundos. A fala do Taroba e a espada dele ficam.
+- A faixa vai para baixo quando o personagem está no alto da tela.
+- O CLT cresce com a aparência do jogador. A folha antiga, da gravata, e o carpete que desenrolava saíram.
+- A cena fica em `scripts/ui/domain_scene.gd` e serve para os próximos domínios. Só o desenho mudou: a rede e o save são os mesmos.
+- Testes: `test_domain_scene.gd`. Quadros: `tests/captura_cena.tscn`.
+- Limitações: falta conferir em celular e com dois aparelhos.
+
 ## v0.284.0 — Katanas das bebidas
 
 - 11 katanas, uma para cada bebida: Pitú, Itaipava, Jureminha, Famosinha, Matuta e as seis Slovas. Cada uma tem desenho, elemento e efeito próprios.

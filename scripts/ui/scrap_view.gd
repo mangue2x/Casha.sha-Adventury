@@ -7,6 +7,9 @@ var domain
 var clock := 0.0
 var painted := Rect2i()
 var origin := Vector2.ZERO
+var scene: DomainScene
+var _closing := 0.0
+var _shown := false
 
 
 func install(ground: Node2D, state) -> void:
@@ -30,9 +33,19 @@ func _stamp(layer: Node2D, id: String, pos: Vector2, index: int, side := 16) -> 
 
 
 func refresh(dt: float, world: GameModule) -> void:
-	visible = domain.kind(domain.owner) == "mendigo" and domain.room.has_area()
+	var on: bool = domain.kind(domain.owner) == "mendigo" and domain.room.has_area()
+	_closing = maxf(0.0, _closing - dt)
+	if _shown and not on and domain.owner == "":
+		_closing = DomainScene.CLOSE
+	elif domain.owner != "":
+		_closing = 0.0
+	_shown = on
+	visible = on or _closing > 0.0
 	floor_layer.visible = visible
 	if not visible:
+		return
+	if not on:
+		queue_redraw()
 		return
 	if domain.clash <= 0:
 		clock += dt
@@ -40,8 +53,12 @@ func refresh(dt: float, world: GameModule) -> void:
 	if painted != domain.room:
 		painted = domain.room
 		floor_layer.queue_redraw()
-	floor_layer.modulate.a = 1.0 - float(domain.intro) * 0.5
 	queue_redraw()
+
+
+## Segundos que faltam para o cenário sumir, depois do fim.
+func closing() -> float:
+	return _closing
 
 
 func _paint() -> void:
@@ -60,11 +77,9 @@ func _paint() -> void:
 
 
 func _draw() -> void:
-	if not visible or domain == null:
+	if not visible or not _shown or domain == null or domain.intro > 0.0:
 		return
 	var frame := int(clock * 8) % 8
-	if domain.intro > 0:
-		draw_arc(origin, 6 + 110 * (2.0 - domain.intro), 0, TAU, 48, Color("bfff7e"), 2)
 	var corner := Vector2(domain.room.position) * 16
 	var extent := Vector2(domain.room.size) * 16
 	_stamp(self, "tv", corner + Vector2(extent.x - 32, -12), frame, 32)

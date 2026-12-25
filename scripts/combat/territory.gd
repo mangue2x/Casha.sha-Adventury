@@ -5,6 +5,7 @@ signal started(pid: String)
 signal pulse(pid: String, second: int)
 
 const DURATION := 60.0
+const INTRO := 2.0
 const TAP_LIMIT := 15
 const BOSS_THRESHOLD := 0.25
 const BOSS_STUN := 5.0
@@ -68,7 +69,7 @@ func end_rest(pid: String) -> void:
 func _start(pid: String) -> void:
 	if owner.is_empty():
 		owner = pid
-		intro = 2.0
+		intro = INTRO
 	else:
 		challenger = pid
 		round_id += 1

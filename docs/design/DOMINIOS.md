@@ -62,6 +62,21 @@ Os danos percentuais usam a vida máxima do alvo.
 - A rede leva só os carimbos que estão na tela.
 - `tests/captura_clt.tscn` tira as fotos no jogo.
 
+## Cena de entrada e de saída
+
+Igual em todos os domínios, em `scripts/ui/domain_scene.gd`. São os 2 s de `INTRO`, com o combate parado:
+
+| Segundo | O que aparece |
+|---|---|
+| 0 | A sala escurece na cor do domínio (`DomainMeter.COLORS`). |
+| 0,25 | A faixa abre com o nome do personagem e o do domínio, e o dono cresce. |
+| 1,1 | O cenário abre em círculo a partir dele. |
+| 2 | A sala inteira mudou e a luta volta. |
+
+No fim, o círculo fecha em 0,6 s. Se outro domínio toma a sala na disputa, não há cena.
+
+Um domínio novo entra em `install()` com um desenho que tenha `floor_layer`, `scene` e `closing()`, os segundos que faltam para o cenário sumir. `entrance()` é opcional e devolve uma folha própria de entrada. `tests/captura_cena.tscn` grava os quadros.
+
 ## Dados das missões
 
 `domain` na missão diz qual domínio ela libera. Na etapa, `where` diz em que área as vitórias contam, e `arena`, qual expedição o pentagrama abre. `usar_poder` conta quando o jogador usa o poder em uma sala em combate, e `bater_ponto`, quando ele passa o crachá.

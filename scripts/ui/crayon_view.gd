@@ -5,7 +5,6 @@ extends Node2D
 const ROOT := "res://assets/dominios/crianca/"
 const SKY := Vector2(320, 52)
 const SKY_DOWN := 14.0     # quanto o céu desce sobre a primeira fila do piso
-const PAINT_SPEED := 190.0 # o papel cobre a sala a partir da Criança
 const FALL_TIME := 0.5     # a mãe cai do céu no fim da entrada
 const FALL := 130.0
 const FADE_TIME := 0.6
@@ -18,6 +17,7 @@ var floor_layer := Node2D.new()
 var body := Sprite2D.new()
 var clock := 0.0
 var origin := Vector2.ZERO
+var scene: DomainScene
 var _room := Rect2i()
 var _shown := false
 var _fade := 0.0
@@ -61,7 +61,8 @@ func refresh(dt: float, world: GameModule) -> void:
 		origin = world.actor(_domain.owner).get("position", origin)
 		_burst()
 		_jump(world)
-	modulate.a = _fade / FADE_TIME
+	# No fim, o círculo fecha. Se outro domínio toma a sala, o papel só clareia.
+	modulate.a = 1.0 if _domain.owner == "" else _fade / FADE_TIME
 	floor_layer.modulate.a = modulate.a
 	floor_layer.queue_redraw()
 	queue_redraw()
@@ -107,8 +108,8 @@ func _stamp(on: Node2D, id: String, at: Vector2, frame: int, side := 16, tint :=
 		Rect2(Vector2(frame % columns, floori(float(frame) / columns)) * side, size), tint)
 
 
-func _reached(point: Vector2) -> bool:
-	return not _shown or _domain.intro <= 0.0 or point.distance_to(origin) <= (2.0 - _domain.intro) * PAINT_SPEED
+func closing() -> float:
+	return 0.0 if _shown else _fade
 
 
 func _paint() -> void:
@@ -118,16 +119,13 @@ func _paint() -> void:
 	for y in range(_room.position.y, ring.end.y):
 		for x in range(ring.position.x, ring.end.x):
 			var cell := Vector2i(x, y)
-			if not _reached(VillageMap.center_of(cell)):
-				continue
 			if _room.has_point(cell):
 				_stamp(floor_layer, "piso", Vector2(cell * 16), posmod(hash(cell), 56), 16, PAPER)
 			elif not map.plaza.has(cell):
 				_stamp(floor_layer, "giz", Vector2(cell * 16), posmod(x + y * 3, 8))
 	var area := Rect2(_room.position * 16, _room.size * 16)
-	if _reached(area.position + Vector2(area.size.x / 2.0, 0)):
-		_paint_sky(area, frame)
-	if _room.size.x >= 8 and _room.size.y >= 7 and _reached(area.get_center() + area.size / 2.0):
+	_paint_sky(area, frame)
+	if _room.size.x >= 8 and _room.size.y >= 7:
 		_stamp(floor_layer, "casa", Vector2(area.position.x + 2, area.end.y - 34), 0, 32)
 		_stamp(floor_layer, "flor", Vector2(area.position.x + 32, area.end.y - 33), frame, 32)
 		_stamp(floor_layer, "bicho", area.end - Vector2(34, 33), frame, 32)
@@ -160,11 +158,11 @@ func _paint_sky(area: Rect2, frame: int) -> void:
 func _draw() -> void:
 	for pop: Dictionary in _pops:
 		_stamp(self, "impacto", pop.pos - Vector2(16, 16), clampi(int((1.0 - pop.left / POP_TIME) * 8.0), 0, 7), 32)
-	if not _shown:
+	if not _shown or _domain.intro > 0.0:
 		return
 	var frame := int(clock * 8.0) % 8
 	_stamp(self, "aura", origin - Vector2(16, 22), frame, 32)
 	var since := fposmod(_domain.mother.time, _domain.mother.JUMP)
-	if _domain.intro <= 0.0 and since < 0.5:
+	if since < 0.5:
 		for side: float in [-28.0, 28.0]:
 			_stamp(self, "impacto", _domain.mother.center(_room) + Vector2(side - 16, -18), clampi(int(since * 16.0), 0, 7), 32)
