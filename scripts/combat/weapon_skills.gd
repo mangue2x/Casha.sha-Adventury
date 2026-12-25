@@ -128,7 +128,7 @@ func _cast(pid: String, s: Dictionary) -> void:
 
 ## Alvo escolhido, se estiver perto, ou a criatura mais próxima.
 func _aim(pid: String, pos: Vector2) -> Dictionary:
-	var chosen: Dictionary = _combat.enemies.get(_combat.player(pid).target, {})
+	var chosen: Dictionary = _combat.enemies.get(_combat.player(pid).target, _combat.enemies.get(_combat.player(pid).aim, {}))
 	if not chosen.is_empty() and chosen.state != _combat.State.DEFEATED and pos.distance_to(chosen.pos) <= AIM \
 			and _combat._map.has_sight(pos, chosen.pos):
 		return chosen

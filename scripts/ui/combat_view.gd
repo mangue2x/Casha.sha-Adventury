@@ -3,6 +3,7 @@ extends Node2D
 ## Módulo 09 — desenha criaturas, projéteis, números de dano e efeitos.
 ## Só lê o módulo de combate; não decide nada.
 
+const SIGHT_TIME := 0.15  # a mira se fecha neste tempo
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const GuardianArt := preload("res://scripts/ui/guardian_art.gd")
 const EFFECTS := "res://assets/effects/%s.png"
@@ -11,6 +12,8 @@ const RARITY_COLORS := {"comum": Color("f4e7c9"), "incomum": Color("8fd66a"), "r
 const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impacto", "luz_primordial": "luz"}
 
 ## Nó com ordenação por profundidade onde ficam os corpos das criaturas.
+var _sighted := ""  # quem está na mira, e desde quando
+var _sight_since := 0.0
 var _fx_art: Dictionary = {}  # caminho -> textura dos golpes de chefe
 var bodies: Node2D
 ## Nó entre o chão e os corpos, onde ficam as runas.
@@ -148,8 +151,31 @@ func _draw() -> void:
 			_draw_binary(e)
 	GuardianArt.draw(self, _combat, _time)
 	_draw_charges()
+	_draw_sight()
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
+
+
+## Mira do jogador deste aparelho: quatro cantos em volta de quem ela segue, que
+## se fecham ao prender. Os tiros não a acompanham.
+func _draw_sight() -> void:
+	var id: String = _combat.player(GameSession.local_player_id).get("aim", "")
+	var e: Dictionary = _combat.enemies.get(id, {})
+	if e.is_empty() or e.state == _combat.State.DEFEATED or not _nodes.has(id) or not _nodes[id].visible:
+		_sighted = ""
+		return
+	if _sighted != id:
+		_sighted = id
+		_sight_since = _time
+	var tall: float = -(_nodes[id].get_child(0) as Control).position.y - 2.0
+	var center: Vector2 = (_nodes[id].position + Vector2(0, 3.0 - tall / 2.0)).round()
+	var half := roundf(clampf(tall * 0.42, 9.0, 28.0) + 8.0 * maxf(0.0, 1.0 - (_time - _sight_since) / SIGHT_TIME))
+	for layer: Array in [[Color("1b1424"), 1.0], [Color("ff5a4a"), 0.0]]:
+		for x: float in [-1.0, 1.0]:
+			for y: float in [-1.0, 1.0]:
+				var corner := center + Vector2(x, y) * half
+				for arm: Vector2 in [Vector2(-x * 5.0, y), Vector2(x, -y * 5.0)]:
+					draw_rect(Rect2(corner, arm).abs().grow(layer[1]), layer[0])
 
 
 ## Carga do golpe: um arco que se fecha em volta de quem segura, com um risco em
