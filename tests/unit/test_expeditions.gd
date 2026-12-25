@@ -58,6 +58,7 @@ func _win(pid: String, room: Dictionary) -> Array:
 	for turn in 400:  # todas as ondas, com a pausa entre elas
 		if room.cleared:
 			break
+		_mod("combat").player(pid).hp = 1000.0  # ele não se mexe: um golpe entre as ondas o derrubaria
 		for eid: String in room.enemies.duplicate():
 			if _mod("combat").enemies[eid].state != _mod("combat").State.DEFEATED:
 				_mod("combat").companion_hit(pid, eid, 1.0e6, "")
