@@ -63,6 +63,15 @@ func _step(pid: String, quest: String) -> String:
 	return _quests.current_step(pid, quest).get("id", "")
 
 
+## Um lado do inimigo em que o jogador cabe e de onde o alcança: ninguém entra na sucata.
+func _beside(pos: Vector2) -> Vector2:
+	for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
+		var spot := pos + way * 14.0
+		if _world._fits(spot) and _world.map.has_sight(spot, pos):
+			return spot
+	return pos
+
+
 ## Corre o palco até o fim, fazendo o que cada momento pede.
 func _play(pid: String, seconds := 90.0) -> void:
 	var stage: StoryStage = _combat.training.stage
@@ -85,7 +94,7 @@ func _play(pid: String, seconds := 90.0) -> void:
 					_send(pid, "combat.power")
 				for e: Dictionary in _combat.enemies.values():
 					if e.hp > 0:
-						actor.position = e.pos + Vector2(0, 14)
+						actor.position = _beside(e.pos)
 						break
 				_send(pid, "combat.attack", {"hold": true})
 		_combat.tick(0.05)
