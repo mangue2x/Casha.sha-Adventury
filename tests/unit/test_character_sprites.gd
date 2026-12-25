@@ -20,7 +20,7 @@ func test_sheets_exist_and_ids_are_valid() -> void:
 func test_builder_creates_all_animations() -> void:
 	for f in _sheet_files():
 		var img := Image.load_from_file("%s/%s" % [SHEET_DIR, f])
-		var frames := CharacterSpriteBuilder.build(ImageTexture.create_from_image(img))
+		var frames := CharacterSpriteBuilder.build(Hd.half(img) if img.get_width() > 96 else ImageTexture.create_from_image(img))
 		check(frames != null, "folha rejeitada: " + f)
 		if frames == null:
 			continue
@@ -30,14 +30,13 @@ func test_builder_creates_all_animations() -> void:
 			check_eq(frames.get_frame_count("walk_" + d), 4, "%s walk_%s" % [f, d])
 			for a in ["idle_" + d, "walk_" + d]:
 				for i in frames.get_frame_count(a):
-					var r: Rect2 = (frames.get_frame_texture(a, i) as AtlasTexture).region
-					check(not img.get_region(Rect2i(r)).is_invisible(), "quadro vazio %s %s %d" % [f, a, i])
+					check(not Hd.cell(frames.get_frame_texture(a, i)).is_invisible(), "quadro vazio %s %s %d" % [f, a, i])
 
 
 ## As folhas próprias chegam aos poucos: confere o tamanho das que existirem.
 func test_own_sheets_have_the_right_size() -> void:
 	for l in DataRegistry.list_defs("lineages"):
-		for pair in [[l.id, Vector2i(208, 64)], [l.id + "_retrato", Vector2i(32, 32)]]:
+		for pair in [[l.id, Vector2i(416, 128)], [l.id + "_retrato", Vector2i(32, 32)]]:
 			var path: String = CharacterComposer.OWN_DIR + str(pair[0]) + ".png"
 			if ResourceLoader.exists(path):
 				check_eq(Vector2i((load(path) as Texture2D).get_size()), pair[1], path)
@@ -91,7 +90,7 @@ func test_forms_have_all_animations() -> void:
 		time += hexu.get_frame_duration("hexu_montagem", i) / hexu.get_animation_speed("hexu_montagem")
 	check(is_equal_approx(time, 1.2), "tempo da transformação")
 	var tired := SpriteFrames.new()
-	CharacterSpriteBuilder.add_skin(tired, "x_", load("res://assets/characters/formas/taroba_hexu_depois.png"))
+	CharacterSpriteBuilder.add_skin(tired, "x_", Hd.sheet("res://assets/characters/formas/taroba_hexu_depois.png"))
 	check_eq(tired.get_frame_count("x_walk_left"), 2, "ressaca andando")
 
 
@@ -123,16 +122,16 @@ func _check_own_art(id: String) -> void:
 
 
 func test_own_sheet_columns() -> void:
-	var img := Image.create(208, 64, false, Image.FORMAT_RGBA8)
+	var img := Image.create(416, 128, false, Image.FORMAT_RGBA8)
 	for column in 13:
-		img.fill_rect(Rect2i(column * 16, 0, 16, 64), Color8(column + 1, 0, 0))
-	var sheet := ImageTexture.create_from_image(img)
+		img.fill_rect(Rect2i(column * 32, 0, 32, 128), Color8(column + 1, 0, 0))
+	var sheet := Hd.half(img)
 	var actions := CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_COLUMNS.actions)
 	check(CharacterSpriteBuilder.build(CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_COLUMNS.base)) != null, "base")
 	var frames := CharacterSpriteBuilder.build_actions(actions)
 	check(frames != null, "ações")
-	check_eq(actions.get_image().get_pixel(3 * 16, 20).r8, 12, "dano")
-	check_eq(actions.get_image().get_pixel(4 * 16, 20).r8, 13, "caído")
+	check_eq(actions.get_image().get_pixel(3 * 32, 20).r8, 12, "dano")
+	check_eq(actions.get_image().get_pixel(4 * 32, 20).r8, 13, "caído")
 	CharacterSpriteBuilder.add_dodge(frames, CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_DODGE))
 	check_eq(frames.get_frame_count("esquiva_left"), 2)
 
@@ -167,6 +166,7 @@ func test_every_look_option_changes_the_sprite() -> void:
 	look.outfit = "armadura"
 	for part: String in Ritual.LOOK:
 		var seen := {}
+		look.hat = "nenhum" if part == "hair" else "chapeu"  # o chapéu cobre o coque
 		for option: String in Ritual.LOOK[part]:
 			var identity := {"race": "humano", "appearance": look.merged({part: option}, true)}
 			if part == "skin" and not option.begins_with("humano"):

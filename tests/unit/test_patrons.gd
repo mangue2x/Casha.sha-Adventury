@@ -217,16 +217,14 @@ func test_every_dialogue_is_reachable() -> void:
 ## Cada animação tem de 6 a 16 quadros desenhados, e eles se mexem.
 func test_every_animation_is_drawn() -> void:
 	for def in DataRegistry.list_defs("patrons"):
-		var sheet := (load(Patrons.ART + def.id + ".png") as Texture2D).get_image()
-		if sheet.is_compressed():
-			sheet.decompress()
+		var sheet := Hd.image(load(Patrons.ART + def.id + ".png"))
 		var row := 0
 		for anim: String in Patrons.ANIMS:
 			var count: int = Patrons.ANIMS[anim][0]
 			check(count >= 6 and count <= 16, "%s com %d quadros" % [anim, count])
 			var different := {}
 			for i in count:
-				var frame := sheet.get_region(Rect2i(i * 32, row * 32, 32, 32))
+				var frame := sheet.get_region(Rect2i(i * 64, row * 64, 64, 64))
 				check(not frame.is_invisible(), "%s/%s sem o quadro %d" % [def.id, anim, i])
 				different[hash(frame.get_data())] = true
 			check(different.size() >= 2, "%s/%s parado" % [def.id, anim])

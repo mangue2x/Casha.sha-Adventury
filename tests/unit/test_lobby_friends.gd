@@ -8,10 +8,7 @@ func test_all_thirteen_with_art_and_lines() -> void:
 	check_eq(Array(LobbyFriends.self_test()), [])
 	for id: String in NAMES:
 		check(DataRegistry.has_def("friends", id), "falta " + id)
-		var image: Image = (load(LobbyFriends.ART % id) as Texture2D).get_image()
-		if image.is_compressed():
-			image.decompress()
-		var size := image.get_region(Rect2i(0, 0, 16, 16)).get_used_rect().size
+		var size := Hd.image(load(LobbyFriends.ART % id)).get_region(Rect2i(0, 0, 32, 32)).get_used_rect().size / Hd.SCALE
 		check(size.x >= 10 and size.y >= 13, "%s mede %s" % [id, size])
 
 

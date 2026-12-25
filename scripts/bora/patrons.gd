@@ -1,7 +1,7 @@
 class_name Patrons
 extends RefCounted
 ## Módulo 05 — desenho dos frequentadores do salão: a ordem das linhas da folha
-## (tools/sprites/salao_bora.gd) e os quadros de cada animação.
+## (tools/sprites/modelo02/gerar.py) e os quadros de cada animação.
 
 const ART := "res://assets/bora_bora/salao/"
 const SIDE := 32  # o boneco tem o tamanho do jogador; o resto é espaço para os braços
@@ -35,7 +35,7 @@ static var _frames := {}
 static func frames(npc: String) -> SpriteFrames:
 	if _frames.has(npc):
 		return _frames[npc]
-	var sheet: Texture2D = load(ART + npc + ".png")
+	var sheet := Hd.sheet(ART + npc + ".png")
 	var out := SpriteFrames.new()
 	out.remove_animation(&"default")
 	var row := 0
@@ -52,7 +52,7 @@ static func frames(npc: String) -> SpriteFrames:
 
 ## Rosto para a caixa de conversa.
 static func portrait(npc: String) -> Texture2D:
-	return _cell(load(ART + npc + ".png"), Rect2(8, 15, 16, 16))
+	return _cell(Hd.sheet(ART + npc + ".png"), Rect2(8, 14, 16, 16))
 
 
 static func _cell(sheet: Texture2D, region: Rect2) -> AtlasTexture:

@@ -5,10 +5,7 @@ const CELL := 16  # quadro do personagem
 
 
 func _pixels(texture: Texture2D) -> Image:
-	var image := texture.get_image()
-	if image.is_compressed():
-		image.decompress()
-	return image
+	return Hd.cell(texture)
 
 
 func _first(sheet: Texture2D) -> Texture2D:
@@ -20,7 +17,7 @@ func _first(sheet: Texture2D) -> Texture2D:
 
 ## Parado, ele cabe no quadro do personagem e não é menor que a Criança.
 func _check_size(id: String, frame: Texture2D) -> void:
-	var size := _pixels(frame).get_used_rect().size
+	var size := _pixels(frame).get_used_rect().size / Hd.SCALE
 	check(size.x >= 10 and size.x <= CELL and size.y >= 13 and size.y <= CELL, "%s mede %s" % [id, size])
 
 
@@ -28,7 +25,7 @@ func test_players_set_the_standard() -> void:
 	for def in DataRegistry.list_defs("lineages"):
 		var path := CharacterComposer.OWN_DIR + str(def.id) + ".png"
 		if ResourceLoader.exists(path):
-			_check_size(def.id, _first(load(path)))
+			_check_size(def.id, _first(Hd.sheet(path)))
 
 
 func test_every_npc_has_the_size_of_the_player() -> void:

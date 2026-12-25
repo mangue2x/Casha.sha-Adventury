@@ -5,7 +5,8 @@ extends AnimatedSprite2D
 ## também no aparelho do amigo.
 
 const SHEETS := "res://assets/enemies/humanoids/%s.tres"
-const FEET := 36.0            # linha dos pés na célula de 48
+const FEET := 18.0            # linha dos pés na célula, que ocupa 24 no mundo
+const TALL := 18              # altura do corpo
 const HURT_TIME := 0.2
 const FREEZE := 0.06          # pausa de impacto: o quadro congela
 const FALL_TIME := 0.9
@@ -19,8 +20,8 @@ var _was := -1
 
 
 func setup(sprite: String) -> EnemyAnimationController:
-	sprite_frames = load(SHEETS % sprite)
-	offset = Vector2(0, 3.0 - (FEET - 24.0))
+	sprite_frames = Hd.frames(SHEETS % sprite)
+	offset = Vector2(0, 3.0 - (FEET - 12.0))
 	return self
 
 

@@ -198,7 +198,7 @@ func _new_ally(type: String) -> Node2D:
 		body = EnemyAnimationController.new().setup(def.sprite)
 	else:
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/creatures/%s.png" % def.sprite)
+		s.texture = Hd.creature("res://assets/creatures/%s.png" % def.sprite)
 		s.hframes = 7
 		s.offset = Vector2(0, 3 - s.texture.get_height() / 2.0)
 		body = s
@@ -210,8 +210,8 @@ func _new_ally(type: String) -> Node2D:
 
 static func _tall(def: Dictionary) -> int:
 	if def.behavior == EnemyBase.BEHAVIOR:
-		return 30
-	return (load("res://assets/creatures/%s.png" % def.sprite) as Texture2D).get_height()
+		return EnemyAnimationController.TALL
+	return Hd.creature("res://assets/creatures/%s.png" % def.sprite).get_height()
 
 
 func _tex(id: String) -> Texture2D:

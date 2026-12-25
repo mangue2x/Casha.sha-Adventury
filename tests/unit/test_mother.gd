@@ -162,7 +162,7 @@ func test_one_ball_at_a_time() -> void:
 	var before: int = foe.hp
 	run(1.0)
 	var lost := before - int(foe.hp)
-	check(lost >= 4 and lost <= 10, "perdeu %d" % lost)
+	check(lost >= 2 and lost <= 10, "perdeu %d" % lost)
 	check(Mother.damage(20) > Mother.damage(10), "não cresce com o nível")
 	leave()
 

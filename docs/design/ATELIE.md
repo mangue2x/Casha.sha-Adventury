@@ -13,7 +13,7 @@ cobre a fantasia sem mudar linhagem, atributos, poderes, equipamento ou falas.
 | Tela Casual | `scripts/ui/atelier_panel.gd` |
 | Tela de perfis | `scripts/ui/atelier_shelf.gd` |
 
-As folhas têm 96x64 (movimento) e 160x64 (ações), em quadros de 16x16, com as linhas baixo, cima,
+As folhas têm 192x128 (movimento) e 320x128 (ações), em quadros de 32x32 que ocupam 16x16 no mundo, com as linhas baixo, cima,
 direita e esquerda. É o mesmo formato das camadas de `assets/characters/modular`.
 
 ## Por onde se chega

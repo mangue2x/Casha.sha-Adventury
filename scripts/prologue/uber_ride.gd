@@ -48,12 +48,9 @@ func _ready() -> void:
 ## O primeiro quadro, de frente, dobrado sem borrar e com o cinto por cima.
 ## `side` é o ombro de onde o cinto desce: 1, o da esquerda da tela.
 static func _sat(sheet: Texture2D, side: int) -> Texture2D:
-	var art := sheet.get_image()
-	if art.is_compressed():
-		art.decompress()
-	art.convert(Image.FORMAT_RGBA8)
-	art = art.get_region(Rect2i(0, 0, 16, 16))
-	for i in SMOOTH:
+	var art := Hd.image(sheet)
+	art = art.get_region(Rect2i(0, 0, 32, 32))
+	for i in SMOOTH - 1:
 		art = doubled(art)
 	for y in range(40, 60):  # do ombro à cintura
 		var middle := 32 + side * (y - 50)

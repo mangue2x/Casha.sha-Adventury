@@ -41,6 +41,7 @@ var mode := FULL
 var names: Array[String] = []
 
 var _family: Dictionary
+var _origin: String
 var _rarity: Dictionary
 var _hero: Texture2D
 var _back := Control.new()
@@ -61,6 +62,7 @@ static func create(identity: Dictionary, wanted := -1) -> RitualCeremony:
 	c.mode = int(Settings.value("ritual_anim")) if wanted < 0 else wanted
 	c._family = DataRegistry.get_def("families", identity.family)
 	c._rarity = DataRegistry.get_def("family_rarities", identity.rarity)
+	c._origin = origin_text(identity)
 	c._hero = CharacterComposer.base_sheet(identity)
 	# Gerador só desta tela: não toca no sorteio, nem sabe o resultado.
 	var rng := RandomNumberGenerator.new()
@@ -465,9 +467,18 @@ func _result(c: Control) -> void:
 	c.modulate.a = 1.0
 	_plate(c, Rect2(84, 243, 472, 75), Color(tint, on), 0.88 * on)
 	_line(c, "Família " + str(_family.name), 247, 24 if str(_family.name).length() < 12 else 16, Color(tint, on))
-	_line(c, "%s, %s de chance" % [_rarity.name, chance_text(int(_family.chance_bp))], 278, 8, Color(Color(_rarity.color2), on))
+	_line(c, _origin, 278, 8, Color(Color(_rarity.color2), on))
 	_line(c, _family.text, 291, 8, Color(MenuKit.CREAM, on))
 	_line(c, bonus_text(_rarity), 304, 8, Color(MenuKit.SOFT, on))
+
+
+## A raridade e de onde a família veio: do nome escolhido ou da sorte.
+static func origin_text(identity: Dictionary) -> String:
+	var family := DataRegistry.get_def("families", identity.family)
+	var rarity: String = DataRegistry.get_def("family_rarities", identity.rarity).name
+	if Ritual.named_family(str(identity.name), str(identity.get("ritual_table", Ritual.FIRST_TABLE))) == family.id:
+		return "%s, veio do seu nome" % rarity
+	return "%s, %s de chance" % [rarity, chance_text(int(family.chance_bp))]
 
 
 static func chance_text(bp: int) -> String:

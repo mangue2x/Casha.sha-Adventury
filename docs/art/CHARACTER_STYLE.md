@@ -3,6 +3,15 @@ Casha.sha Adventury · Manguex Development · Módulo 09 (Arte)
 
 Referência de estilo: chibi 8-bit, cabeça grande, contorno escuro, olhos de 2 pixels e bochecha rosada. Todos os sprites são originais e gerados pelo script deste pacote; as imagens enviadas servem só como inspiração.
 
+## Bonecos atuais (Modelo 02, desde a v0.281.0)
+- Quadro de **32x32 px** que ocupa 16x16 no mundo: `Hd` (`scripts/ui/art/hd.gd`) desenha a folha na metade do tamanho. Recortes e posições continuam na medida do mundo.
+- As linhas e colunas são as mesmas das tabelas abaixo, com o dobro dos pixels.
+- Tudo sai de `tools/sprites/modelo02/gerar.py`, a partir da pasta do pacote: heróis, amigos, moradores, fregueses, humanoides, chefes, mortos, camadas do Personalizável, Ateliê e armaduras.
+- Chefes das masmorras usam 32x32 no mundo. Humanoides, minichefes e moradores têm o tamanho do jogador (`Hd.PEOPLE`).
+- `assets/creatures/mortos/` tem um corpo por criatura: deitado, cinza escuro e com X nos olhos.
+
+O texto abaixo descreve os bonecos de 16x16, de antes, e ainda vale para bichos e formas.
+
 ## Regras de desenho
 - Quadro de **16x16 px**, personagem com 14 px de altura (2 px livres no topo para chapéus, orelhas e chifres).
 - Proporção: cabeça 9 linhas, tronco 3, pernas e pés 2. A cabeça ocupa ~60% do corpo.

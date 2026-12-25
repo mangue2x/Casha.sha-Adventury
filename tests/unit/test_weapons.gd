@@ -191,6 +191,7 @@ func test_slipper_stuns_and_intern_staff_surprises() -> void:
 	for i in 400:
 		e.hp = 1000
 		e.state = _combat().State.CHASE
+		e.poise = 0.0  # cada chinelada vale por si, sem o fôlego de quem já foi atordoado
 		e.pos = _mod("world").actor(pid).position + Vector2(-14, 0)
 		_combat()._attack(pid, e)
 		stunned += int(e.state == _combat().State.STUNNED)

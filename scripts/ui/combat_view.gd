@@ -18,6 +18,7 @@ var ground: Node2D:
 	set(value):
 		ground = value
 		ground.draw.connect(_draw_ground)
+		ground.add_child(corpses)
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -28,6 +29,7 @@ var _time := 0.0
 var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
 var sounds := CombatSounds.new()
+var corpses := CorpseView.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
 var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
 var _numbers: Dictionary = {}  # criatura -> {label, sum, at}: golpes seguidos somam num número só
@@ -54,6 +56,7 @@ func refresh(delta: float) -> void:
 		_nodes[eid].visible = false  # quem saiu do alcance da rede some até voltar
 	for e: Dictionary in _combat.enemies.values():
 		_draw_enemy(e)
+	corpses.refresh(_combat.enemies, _combat.State.DEFEATED, _time, _cut)
 	_draw_shots()
 	queue_redraw()
 	ground.queue_redraw()
@@ -297,7 +300,7 @@ func _draw_enemy(e: Dictionary) -> void:
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 	if e.raged and e.def.has("rage_sprite") and not body.has_meta("raged"):
 		body.set_meta("raged", true)
-		body.texture = load("res://assets/creatures/%s.png" % e.def.rage_sprite)
+		body.texture = Hd.creature("res://assets/creatures/%s.png" % e.def.rage_sprite)
 	body.position = e.pos
 	if absf(e.dir.x) > 0.1:
 		body.flip_h = e.dir.x < 0.0
@@ -317,9 +320,10 @@ func _new_enemy(e: Dictionary) -> Node2D:
 	var tall := 30
 	if EnemyBase.is_one(e):
 		body = EnemyAnimationController.new().setup(e.def.sprite)
+		tall = EnemyAnimationController.TALL
 	else:
 		var creature := Sprite2D.new()
-		creature.texture = load("res://assets/creatures/%s.png" % e.def.sprite)
+		creature.texture = Hd.creature("res://assets/creatures/%s.png" % e.def.sprite)
 		creature.hframes = 7
 		tall = creature.texture.get_height()
 		creature.offset = Vector2(0, 3 - tall / 2.0)
@@ -335,7 +339,8 @@ func _new_enemy(e: Dictionary) -> Node2D:
 	back.add_child(fill)
 	body.add_child(back)
 	bodies.add_child(body)
-	body.material = EnemyArt.outline(EnemyArt.FOE)
+	var strong: bool = e.def.sprite in Hd.PEOPLE and e.def.get("elite", false)
+	body.material = EnemyArt.outline(EnemyArt.STRONG if strong else EnemyArt.FOE)
 	return body
 
 
@@ -396,6 +401,13 @@ func _show_fact(fact: Dictionary) -> void:
 			if Settings.value("damage_numbers"):
 				_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos,
 					Color("6fb7ee") if fact.get("shield", false) else Color("ff6b6b"), 16 if mine else 8)
+		"ail":
+			var def := DataRegistry.get_def("ailments", fact.ailment)
+			if fact.amount <= 0.0:
+				_text(def.name + "!", fact.pos + Vector2(0, -14), Color(def.color))
+			elif Settings.value("damage_numbers"):
+				_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos, Color(def.color), 16 if fact.player == GameSession.local_player_id else 8)
+			_bits(fact.pos + Vector2(0, -8), Color(def.color), 5, 14.0)
 		"move":
 			_show_move(fact)
 		"charge":

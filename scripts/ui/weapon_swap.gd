@@ -32,9 +32,14 @@ func refresh() -> void:
 	var held: Dictionary = _combat.held(_pid)
 	var cells := maxf(all.size(), 3)  # o nome da arma precisa caber
 	# No canto do botão Arma, perto do dedo.
-	var corner := _box(_forge.stats(held).name, cells, SCREEN - box_size(cells) - Vector2(8, 8))
+	var corner := _box(title(_forge.stats(held)), cells, SCREEN - box_size(cells) - Vector2(8, 8))
 	for i in all.size():
 		_cell(ForgePanel.weapon_icon(_forge.stats(all[i])), corner, i, pick.bind(all[i].instance_id), all[i].instance_id == held.instance_id)
+
+
+## Nome da arma e quanto ela gasta de Alcoolismo por ataque.
+static func title(look: Dictionary) -> String:
+	return look.name if float(look.cost) <= 0.0 else "%s  gasta %s" % [look.name, ForgePanel.drain_text(look.cost)]
 
 
 ## Por que não há o que escolher.
@@ -56,7 +61,7 @@ func pick(weapon: String) -> void:
 			GameSession.submit_intent("combat.swap")
 		else:
 			GameSession.submit_intent("combat.equip", {"weapon": weapon, "slot": int(loadout.active)})
-		said.emit(_forge.stats(_forge.find(_pid, weapon)).name)
+		said.emit(title(_forge.stats(_forge.find(_pid, weapon))))
 	close()
 
 
