@@ -5,7 +5,7 @@
   "note": "behavior: perseguidor, atirador, investida, chefe, humanoide ou boneco (só apanha, no campo de treino; armor_pct é a parte do dano que a armadura tira). profile: jeito em data/enemy_profiles.json. Humanoides usam role, ai, guard e moves (docs/design/INIMIGOS.md). areas: onde aparece por sorteio (vazio = só em sala própria). Distâncias em pixels, tempos em segundos. hp e damage em meios corações (2 = 1 coração). beam: o golpe em linha reta do Mago (na fúria, rage_beams feixes abertos em rage_deg graus). pulse: a cada every golpes chama summon_count criaturas por portais a side_px dos lados, no máximo max vezes por luta. fx: pasta dos efeitos em assets/masmorras. guardian: usa os três golpes de scripts/combat/guardian.gd.",
   "entries": [
     {
-      "id": "slime", "surface": "mole",
+      "id": "slime", "ailment": "veneno", "surface": "mole",
       "name": "Gosma Teimosa",
       "sprite": "slime",
       "behavior": "perseguidor",
@@ -26,6 +26,7 @@
     },
     {
       "id": "morcego",
+      "ailment": "veneno",
       "name": "Morcego Fofoqueiro",
       "sprite": "morcego",
       "behavior": "atirador", "profile": "covarde",
@@ -120,6 +121,7 @@
     },
     {
       "id": "espadachim_da_bruma",
+      "ailment": "asfixia",
       "name": "Espadachim da Bruma",
       "sprite": "renato/espadachim_da_bruma",
       "behavior": "humanoide", "profile": "estrategista",
@@ -194,6 +196,7 @@
     },
     {
       "id": "vigia_da_chamine",
+      "ailment": "asfixia",
       "name": "Vigia da Chaminé",
       "sprite": "renato/vigia_da_chamine",
       "behavior": "humanoide", "profile": "protetor",
@@ -252,6 +255,7 @@
     },
     {
       "id": "besteira_de_fuligem",
+      "ailment": "queimadura",
       "name": "Besteira de Fuligem",
       "sprite": "renato/besteira_de_fuligem",
       "behavior": "humanoide", "profile": "cacador",
@@ -309,6 +313,7 @@
     },
     {
       "id": "incensario_errante",
+      "ailment": "asfixia",
       "name": "Incensário Errante",
       "sprite": "renato/incensario_errante",
       "behavior": "humanoide", "profile": "controlador",
@@ -480,6 +485,7 @@
     },
     {
       "id": "punho_de_granada",
+      "ailment": "queimadura",
       "name": "Punho de Granada",
       "sprite": "rita/punho_de_granada",
       "behavior": "humanoide", "profile": "berserker",
@@ -549,6 +555,7 @@
     },
     {
       "id": "trancista_rubra",
+      "ailment": "asfixia",
       "name": "Trancista Rubra",
       "sprite": "rita/trancista_rubra",
       "behavior": "humanoide", "profile": "estrategista",
@@ -706,6 +713,7 @@
     },
     {
       "id": "batedor_da_casca",
+      "ailment": "veneno",
       "name": "Batedor da Casca",
       "sprite": "malucaca/batedor_da_casca",
       "behavior": "humanoide", "profile": "emboscador",
@@ -820,6 +828,7 @@
     },
     {
       "id": "lanceira_do_cacho",
+      "ailment": "veneno",
       "name": "Lanceira do Cacho",
       "sprite": "malucaca/lanceira_do_cacho",
       "behavior": "humanoide", "profile": "estrategista",
@@ -922,6 +931,7 @@
     },
     {
       "id": "xama_do_sebo",
+      "ailment": "veneno",
       "name": "Xamã do Sebo",
       "sprite": "malucaca/xama_do_sebo",
       "behavior": "humanoide", "profile": "curandeiro",
@@ -979,6 +989,7 @@
     },
     {
       "id": "discipulo_zero",
+      "ailment": "queimadura",
       "name": "Discípulo Zero",
       "sprite": "mago/discipulo_zero",
       "behavior": "humanoide", "profile": "controlador",
@@ -1092,6 +1103,7 @@
     },
     {
       "id": "escriba_binaria",
+      "ailment": "queimadura",
       "name": "Escriba Binária",
       "sprite": "mago/escriba_binaria",
       "behavior": "humanoide", "profile": "curandeiro",
@@ -1274,6 +1286,7 @@
     },
     {
       "id": "fumacito",
+      "ailment": "asfixia",
       "name": "Fumacito",
       "sprite": "fumacito",
       "behavior": "atirador", "profile": "covarde",
@@ -1293,6 +1306,7 @@
     },
     {
       "id": "carvoaldo",
+      "ailment": "queimadura",
       "name": "Carvoaldo",
       "sprite": "carvoaldo",
       "behavior": "perseguidor", "profile": "mimico",
@@ -1310,6 +1324,7 @@
     },
     {
       "id": "corvo_nebuloso",
+      "ailment": "asfixia",
       "name": "Corvo Nebuloso",
       "sprite": "corvo_nebuloso",
       "behavior": "investida", "profile": "ladrao",
@@ -1329,6 +1344,7 @@
     },
     {
       "id": "seu_neblino",
+      "ailment": "asfixia",
       "name": "Seu Neblino",
       "sprite": "seu_neblino",
       "behavior": "chefe",
@@ -1358,6 +1374,7 @@
     },
     {
       "id": "renato",
+      "ailment": "asfixia",
       "name": "Renato — The Father",
       "sprite": "renato",
       "behavior": "chefe",
@@ -1387,6 +1404,7 @@
     },
     {
       "id": "cabeludo",
+      "ailment": "asfixia",
       "name": "Cabeludo",
       "sprite": "cabeludo",
       "behavior": "perseguidor", "profile": "controlador",
@@ -1441,6 +1459,7 @@
     },
     {
       "id": "dona_trancuda",
+      "ailment": "asfixia",
       "name": "Dona Trançuda",
       "sprite": "dona_trancuda",
       "behavior": "chefe",
@@ -1470,6 +1489,7 @@
     },
     {
       "id": "rita",
+      "ailment": "asfixia",
       "name": "Rita the Black",
       "sprite": "rita",
       "rage_sprite": "rita_fase_2",
@@ -1518,7 +1538,7 @@
       "xp": 28
     },
     {
-      "id": "seboso", "surface": "mole",
+      "id": "seboso", "ailment": "veneno", "surface": "mole",
       "name": "Seboso",
       "sprite": "seboso",
       "behavior": "perseguidor", "profile": "mimico",
@@ -1584,6 +1604,7 @@
     },
     {
       "id": "malucaca",
+      "ailment": "veneno",
       "name": "Malucaca, a Rainha Macaca",
       "sprite": "malucaca",
       "behavior": "chefe",
@@ -1613,6 +1634,7 @@
     },
     {
       "id": "cipoaldo",
+      "ailment": "veneno",
       "name": "Cipoaldo",
       "sprite": "cipoaldo",
       "behavior": "perseguidor", "profile": "emboscador",
@@ -1630,6 +1652,7 @@
     },
     {
       "id": "mutucao",
+      "ailment": "veneno",
       "name": "Mutucão",
       "sprite": "mutucao",
       "behavior": "investida", "profile": "ladrao",
@@ -1686,6 +1709,7 @@
     },
     {
       "id": "zerildo",
+      "ailment": "queimadura",
       "name": "Zerildo",
       "sprite": "zerildo",
       "behavior": "atirador", "profile": "controlador",
@@ -1722,6 +1746,7 @@
     },
     {
       "id": "seu_bugio",
+      "ailment": "veneno",
       "name": "Seu Bugio",
       "sprite": "seu_bugio",
       "behavior": "chefe",
@@ -1751,6 +1776,7 @@
     },
     {
       "id": "mago",
+      "ailment": "queimadura",
       "name": "Mago",
       "sprite": "mago",
       "behavior": "chefe",
@@ -1791,13 +1817,13 @@
       },
       "fx": "masmorra_mago"
     },
-    {"id": "guardiao", "surface": "pedra", "name": "Guardião das Rachaduras", "sprite": "guardiao", "behavior": "chefe", "guardian": true, "areas": [], "hp": 160, "damage": 4, "speed": 28, "sight": 300, "reach": 200, "slam_radius": 0, "shot_speed": 0, "fan_shots": 0, "fan_deg": 0, "ring_shots": 0, "windup": 0.9, "cooldown": 1.6, "summon": "", "summon_count": 0, "rage_mult": 0.75, "xp": 320, "element": "fogo", "weakness": "agua", "radius": 15, "push_pct": 0, "stun_pct": 30, "elite": true},
+    {"id": "guardiao", "ailment": "queimadura", "surface": "pedra", "name": "Guardião das Rachaduras", "sprite": "guardiao", "behavior": "chefe", "guardian": true, "areas": [], "hp": 160, "damage": 4, "speed": 28, "sight": 300, "reach": 200, "slam_radius": 0, "shot_speed": 0, "fan_shots": 0, "fan_deg": 0, "ring_shots": 0, "windup": 0.9, "cooldown": 1.6, "summon": "", "summon_count": 0, "rage_mult": 0.75, "xp": 320, "element": "fogo", "weakness": "agua", "radius": 15, "push_pct": 0, "stun_pct": 30, "elite": true},
     {"id": "boneco_comum", "surface": "madeira", "name": "Boneco comum", "sprite": "boneco_comum", "behavior": "boneco", "areas": [], "hp": 400, "damage": 0, "speed": 0, "sight": 0, "reach": 0, "windup": 1.0, "cooldown": 1.0, "xp": 0, "element": "", "weakness": "", "radius": 8, "push_pct": 0},
     {"id": "boneco_blindado", "surface": "metal", "name": "Boneco blindado", "sprite": "boneco_blindado", "behavior": "boneco", "areas": [], "hp": 400, "damage": 0, "speed": 0, "sight": 0, "reach": 0, "windup": 1.0, "cooldown": 1.0, "xp": 0, "element": "", "weakness": "", "radius": 8, "push_pct": 0, "armor_pct": 40},
     {"id": "boneco_movel", "surface": "madeira", "name": "Boneco móvel", "sprite": "boneco_movel", "behavior": "boneco", "areas": [], "hp": 400, "damage": 0, "speed": 42, "sight": 0, "reach": 0, "windup": 1.0, "cooldown": 1.0, "xp": 0, "element": "", "weakness": "", "radius": 8, "push_pct": 0},
     {"id": "mendigo_da_roda", "name": "Mendigo da roda", "sprite": "mendigo", "behavior": "perseguidor", "areas": [], "hp": 90, "damage": 1, "speed": 40, "sight": 260, "reach": 16, "windup": 0.6, "cooldown": 1.3, "xp": 0, "element": "", "weakness": ""},
     {"id": "ratao_bueiro", "name": "Ratão do Bueiro", "surface": "mole", "sprite": "rato", "behavior": "perseguidor", "areas": [], "sight": 400, "windup": 0.6, "xp": 0, "element": "agua", "weakness": "eletricidade", "hp": 150, "damage": 6, "speed": 34, "reach": 26, "cooldown": 1.8, "radius": 14, "scale": 2.5, "push_pct": 40},
     {"id": "ratinho_bueiro", "name": "Rato de Esgoto", "surface": "mole", "sprite": "rato", "behavior": "perseguidor", "areas": [], "sight": 400, "windup": 0.6, "xp": 0, "element": "agua", "weakness": "eletricidade", "hp": 28, "damage": 3, "speed": 46, "reach": 14, "cooldown": 1.6, "radius": 6},
-    {"id": "gosma_giz", "name": "Gosma do Giz", "surface": "mole", "sprite": "slime", "behavior": "perseguidor", "areas": [], "hp": 45, "damage": 2, "speed": 38, "sight": 110, "reach": 20, "windup": 0.6, "cooldown": 1.3, "xp": 40, "element": "agua", "weakness": "eletricidade", "scale": 1.6, "radius": 10}
+    {"id": "gosma_giz", "ailment": "veneno", "name": "Gosma do Giz", "surface": "mole", "sprite": "slime", "behavior": "perseguidor", "areas": [], "hp": 45, "damage": 2, "speed": 38, "sight": 110, "reach": 20, "windup": 0.6, "cooldown": 1.3, "xp": 40, "element": "agua", "weakness": "eletricidade", "scale": 1.6, "radius": 10}
   ]
 }

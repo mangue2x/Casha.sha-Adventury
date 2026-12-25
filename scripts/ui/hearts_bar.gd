@@ -27,6 +27,18 @@ func setup(new_shape: Array, color: Color) -> HeartsBar:
 	return self
 
 
+## Cor do que está cheio: o veneno deixa os corações verdes.
+func paint(color: Color) -> void:
+	if fill != color:
+		fill = color
+		queue_redraw()
+
+
+## Onde a fileira acaba.
+func width() -> float:
+	return minf(PITCH * ceilf(maximum / 2.0), MAX_WIDTH + PITCH)
+
+
 ## `points` pode ser quebrado; qualquer resto de vida aparece como meio coração.
 func show_points(points: float, limit: int) -> void:
 	var rounded := ceili(points - 0.001)

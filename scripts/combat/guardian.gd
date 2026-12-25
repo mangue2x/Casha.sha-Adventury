@@ -70,7 +70,7 @@ func charge(e: Dictionary, dt: float) -> void:
 	for pid: String in _standing():
 		if pid not in e.struck and _combat.touches(pid, e.pos, _combat._radius(e)):
 			e.struck.append(pid)
-			_combat._hurt_player(pid, e.level, _combat._enemy_damage(e), "")
+			_combat._hurt_player(pid, e.level, _combat._enemy_damage(e), "", Ailments.blow(e))
 	if stopped:
 		_combat.events.append({"type": "slam", "pos": e.pos, "amount": 0, "crit": false, "element": "terra", "radius": 24.0})
 		_combat._set_state(e, _combat.State.STUNNED, WALL_STUN)
@@ -114,7 +114,7 @@ func tick(dt: float) -> void:
 				continue
 			if rad_to_deg(absf(angle_difference(away.angle(), ring.gap))) > ring.wide / 2.0:
 				ring.struck.append(pid)
-				_combat._hurt_player(pid, ring.level, ring.damage, "fogo")
+				_combat._hurt_player(pid, ring.level, ring.damage, "fogo", {"ailment": "queimadura"})
 	rings = rings.filter(func(r: Dictionary) -> bool: return r.radius < RING_END)
 
 

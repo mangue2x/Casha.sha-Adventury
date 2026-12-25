@@ -612,6 +612,11 @@ func play() -> void:
 
 
 ## Dano em corações, com até duas casas.
+## Alcoolismo gasto por ataque: "2" ou "1,5".
+static func drain_text(cost: float) -> String:
+	return ("%.1f" % cost).trim_suffix(".0").replace(".", ",")
+
+
 static func damage_text(points: float) -> String:
 	return String.num(points / 2.0, 2).replace(".", ",")
 

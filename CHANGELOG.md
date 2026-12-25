@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.280.0 — Queimadura, veneno, asfixia e o gasto de cada arma
+
+- Os golpes das criaturas podem deixar um efeito, conforme quem bate: fogo e eletricidade queimam, gosma e picada envenenam, fumaça e cabelo tiram o ar. Golpe pesado de chefe deixa sempre.
+- Cada efeito tem um jeito de sair: esquivar apaga o fogo, beber um elixir cura o veneno e se afastar devolve o ar. A dica aparece ao lado dos corações, que ficam verdes com veneno.
+- O dano contínuo não é golpe: cada mordida tira meio coração.
+- O veneno e a falta de ar passam pelo escudo. Nenhum efeito derruba sozinho: sempre sobra meio coração.
+- A chance é de 25% na Cerveja, 35% no Chicletinho e 45% no Destilado, em `data/ailments.json`.
+- A tela mostra quanto a arma da mão gasta de Alcoolismo por ataque, em vermelho quando já não dá para atacar. O cartão da arma no chão ou do baú mostra o gasto dela, com seta verde quando gasta menos que a da mão e vermelha quando gasta mais. A caixinha de troca e a loja também mostram.
+- `PROTOCOL_VERSION` 120: os efeitos de cada jogador vão no estado do combate, em um número só. O formato do save não muda.
+- Testes: `test_ailments.gd`. Fotos: `tests/captura_efeitos.tscn`.
+- Limitações: os números vêm de simulação. A briga da abertura, a sala de treino e os palcos das missões não deixam efeitos.
+
 ## v0.279.0 — Inimigos que machucam e chefes que dão medo
 
 - Todo golpe de criatura tira pelo menos um coração, até na Cerveja. Antes o comum era meio coração. Quem bate forte tira de um e meio a dois.

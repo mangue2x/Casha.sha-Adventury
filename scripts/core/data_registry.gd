@@ -49,6 +49,7 @@ const REQUIRED_FIELDS := {
 	"weapon_skills": ["name", "text", "group", "active", "slots", "elements", "rarity", "params", "recharge"],
 	"enemies": ["name", "sprite", "behavior", "areas", "hp", "damage", "speed", "sight", "reach", "windup", "cooldown", "xp", "element", "weakness"],
 	"enemy_profiles": ["name", "text"],
+	"ailments": ["name", "tip", "seconds", "every", "points", "shield", "stop_shield", "slow_pct", "cure", "color", "chance_pct"],
 	"room_shapes": ["name", "group", "size", "cut"],
 	"room_goals": ["name", "text", "floor", "weight", "crowd", "coins", "params"],
 	"boss_moves": ["cerveja", "chicletinho", "destilado"],

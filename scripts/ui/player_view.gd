@@ -263,6 +263,8 @@ func refresh(time: float) -> void:
 		modulate.a = 0.0  # o espectador só acompanha
 		return
 	modulate.a = 0.6 if dodging else (0.35 if _alchemy.has_visual(pid, "fantasma") or p.get("mist_left", 0.0) > 0.0 else 1.0)
+	for id: String in Ailments.active(p):
+		modulate = modulate.lerp(Color(Color(DataRegistry.get_def("ailments", id).color), modulate.a), 0.35 + 0.2 * sin(time * 9.0))
 	# Clarão branco no golpe e, em seguida, um piscar vermelho.
 	var since := time - hurt_at
 	if since < 0.1 and Settings.value("flashes"):

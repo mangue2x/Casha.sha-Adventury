@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "category": "ailments",
+  "owner_agent": 6,
+  "note": "Efeitos ruins que os golpes das criaturas deixam no jogador, usados por Ailments. O campo ailment de enemies.json diz qual cada criatura deixa. chance_pct: por dificuldade, e '' vale fora das masmorras; golpe pesado de chefe (pierce) deixa sempre. points: meios corações a cada every segundos. shield: o escudo segura. stop_shield: o escudo não volta enquanto dura. cure: esquiva, elixir ou distancia (sem criatura a menos de away_px, o tempo corre away_mult vezes mais rápido). Nenhum efeito tira a última metade de coração.",
+  "entries": [
+    {"id": "queimadura", "name": "Queimando", "tip": "esquive para apagar", "seconds": 3.2, "every": 1.0, "points": 1, "shield": true, "stop_shield": false, "slow_pct": 0, "cure": "esquiva", "color": "ff7a3a", "chance_pct": {"": 20, "cerveja": 25, "chicletinho": 35, "destilado": 45}},
+    {"id": "veneno", "name": "Veneno", "tip": "beba um elixir", "seconds": 4.2, "every": 2.0, "points": 1, "shield": false, "stop_shield": false, "slow_pct": 0, "cure": "elixir", "color": "6fcf5a", "chance_pct": {"": 20, "cerveja": 25, "chicletinho": 35, "destilado": 45}},
+    {"id": "asfixia", "name": "Sem ar", "tip": "saia de perto", "seconds": 4.5, "every": 2.0, "points": 1, "shield": false, "stop_shield": true, "slow_pct": 20, "cure": "distancia", "away_px": 70, "away_mult": 3, "color": "b9a6d8", "chance_pct": {"": 20, "cerveja": 25, "chicletinho": 35, "destilado": 45}}
+  ]
+}

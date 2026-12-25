@@ -396,6 +396,13 @@ func _show_fact(fact: Dictionary) -> void:
 			if Settings.value("damage_numbers"):
 				_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos,
 					Color("6fb7ee") if fact.get("shield", false) else Color("ff6b6b"), 16 if mine else 8)
+		"ail":
+			var def := DataRegistry.get_def("ailments", fact.ailment)
+			if fact.amount <= 0.0:
+				_text(def.name + "!", fact.pos + Vector2(0, -14), Color(def.color))
+			elif Settings.value("damage_numbers"):
+				_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos, Color(def.color), 16 if fact.player == GameSession.local_player_id else 8)
+			_bits(fact.pos + Vector2(0, -8), Color(def.color), 5, 14.0)
 		"move":
 			_show_move(fact)
 		"charge":
