@@ -5,7 +5,8 @@
 As folhas têm o dobro dos pixels das antigas e ocupam o mesmo espaço (ver
 scripts/ui/art/hd.gd). O que só existe no desenho antigo, como estampas, armas e
 instrumentos, é lido da versão ANTES, no git: dá para rodar de novo quando quiser.
-Só usa a biblioteca padrão do Python. Rode na raiz do projeto.
+Os sete personagens fixos têm visual próprio e saem de herois.py. Só usa a biblioteca
+padrão do Python. Rode na raiz do projeto.
 """
 import json
 import subprocess
@@ -19,7 +20,6 @@ from roupas import Roupas
 
 ANTES = '11c81b8'
 PERSONAGENS = 'assets/characters/'
-HEROIS = ['crianca', 'mendigo', 'clt', 'taroba', 'peludinho', 'mariapolus', 'ratao']
 OURO, AZUL, BRANCO = cor('ffcb54'), cor('6fb7ee'), cor('fff5df')
 
 
@@ -45,7 +45,6 @@ class Elenco:
 
 
 MOV = [('mov', n) for n in range(6)]
-PROPRIA = MOV + [('acao', 0), ('acao', 1), ('acao', 2), ('extra', 1), ('extra', 2), ('acao', 3), ('acao', 5)]
 
 
 def centrar(q, lado):
@@ -54,13 +53,11 @@ def centrar(q, lado):
 
 
 def elenco(e):
-    for id in HEROIS:
-        gravar(PERSONAGENS + id + '.png', 416, 128, e.linhas(id, PROPRIA))
-        gravar(PERSONAGENS + id + '_retrato.png', 32, 32, e.q(id, 'mov', 0, 0))
-    gravar('assets/ui/ratao_detalhe.png', 48, 48, centrar(mover(e.q('ratao', 'mov', 0, 0), 0, -8), 48))
     gravar(PERSONAGENS + 'aprendiz_ardor.png', 192, 128, e.linhas('aprendiz_ardor', MOV))
     gente = Fregueses(e.p)
     for z in json.load(open('data/npcs.json', encoding='utf8'))['entries']:
+        if z['id'] in ('clt', 'crianca', 'mendigo'):
+            continue  # têm visual próprio: herois.py
         gravar(f"{PERSONAGENS}npcs/{z['id']}.png", 192, 128, (gente if z['id'] in FREGUESES else e).linhas(z['id'], MOV))
     for id in ('ronaldo', 'cleitinho', 'jose_delivery'):
         if id != 'jose_delivery':
@@ -78,7 +75,6 @@ def elenco(e):
         gravar(f"assets/lobby/amigos/{z['id']}_gesto.png", 192, 40,
             folha({(c, 0): mover(quem.q(z['id'], 'extra', 4 + c, 0), 8, 8) for c in range(4)}, 48, 40))
     gestos(e)
-    poderes(e)
 
 
 def desenho(texto, cores):
@@ -122,59 +118,6 @@ def gestos(e):
                 pronto = juntar(coisa, corpo_) if l == 1 else juntar(corpo_, coisa)
                 q[c, l] = espelhar(pronto, 32) if l == 3 else pronto
         gravar(f'{PERSONAGENS}npcs/{id}_gesto.png', 64, 128, folha(q))
-
-
-def poderes(e):
-    """Hora Extra, ressaca do Hexu, ligação e Invocação: o brilho é o de antes, em
-    volta do corpo novo."""
-    def azulado(v):
-        return v[2] > v[0] + 40 and v[2] > 90
-    for depois in (False, True):
-        nome = f"{PERSONAGENS}formas/clt_hora_extra{'_depois' if depois else ''}.png"
-        velha, q = antigo(nome)[2], {}
-        for l in range(4):
-            for c, (a, n) in enumerate(PROPRIA):
-                efeito = quadro(velha, c, l, 24)
-                efeito = {p: v for p, v in efeito.items() if (p[1] < 6 if depois else azulado(v))}
-                boneco = mover(e.q('clt', a, n, l), 8, 14)
-                if depois:  # cansado: a cor cai
-                    boneco = {p: v if v == K else tuple(int(i * .82) for i in v[:2]) + (int(v[2] * .95), 255) for p, v in boneco.items()}
-                q[c, l] = juntar(dobrar(efeito), boneco)
-        gravar(nome, 624, 192, folha(q, 48))
-    velha, q = antigo(PERSONAGENS + 'formas/taroba_hexu_depois.png')[2], {}
-    for l in range(4):
-        for c in range(2):
-            aureola = {p: v for p, v in quadro(velha, c, l, 16).items() if v[0] > 180 and v[1] > 140 and v[2] < 130 and p[1] < 5}
-            cinza = {p: v if v == K else (int(sum(v[:3]) / 3.4),) * 2 + (int(sum(v[:3]) / 2.9), 255)
-                for p, v in e.q('taroba', 'mov', c, l).items()}
-            q[c, l] = juntar(cinza, dobrar(aureola))
-    gravar(PERSONAGENS + 'formas/taroba_hexu_depois.png', 64, 128, folha(q))
-    larg, alt, velha = antigo('assets/effects/ligacao.png')
-    poses = [('acao', 6), ('acao', 6), ('acao', 7), ('acao', 7), ('acao', 7), ('acao', 7), ('acao', 1), ('acao', 1)]
-    q = {}
-    for c, (a, n) in enumerate(poses):
-        efeito = {p: v for p, v in quadro(velha, c, 0, 24).items() if p[1] < 6 or (c > 5 and azulado(v))}
-        boneco = mover(e.q('clt', a, n, 0), 8, 14)
-        if 0 < c < 6:  # o celular na orelha
-            ret(boneco, 30, 30, 33, 37, K)
-            ret(boneco, 31, 31, 32, 35, AZUL)
-        q[c, 0] = juntar(dobrar(efeito), boneco)
-    gravar('assets/effects/ligacao.png', larg * 2, alt * 2, folha(q, 48))
-    larg, alt, _ = antigo('assets/effects/invocacao.png')
-    q = {}
-    for c in range(4):
-        boneco = e.q('mariapolus', 'acao', 7 if c else 6, 0)
-        x, y = (23, 13) if c else (24, 17)
-        ret(boneco, x - 3, y - 6, x + 3, y - 2, K)
-        ret(boneco, x - 2, y - 6, x + 2, y - 3, OURO)
-        ret(boneco, x - 1, y - 6, x + 1, y - 6, cor('8f2f4c'))
-        ret(boneco, x - 1, y - 2, x + 1, y, K)
-        boneco[x, y - 1] = OURO
-        if c > 1:
-            for i, j in ((-5, -8), (5, -7), (0, -10)) if c == 2 else ((-6, -5), (6, -9), (1, -11), (-3, -9)):
-                boneco[x + i, y + j] = BRANCO
-        q[c, 0] = boneco
-    gravar('assets/effects/invocacao.png', larg * 2, alt * 2, folha(q))
 
 
 def chefes(e):
@@ -537,4 +480,5 @@ def main():
         r.casual({z['id']: antigo(f"vestuario/{z['id']}_mov.png")[2] for z in catalogo if z['cat'] == 'Camisa'})
 
 
-main()
+if __name__ == '__main__':
+    main()

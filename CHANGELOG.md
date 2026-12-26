@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.293.0 — A cara de cada um
+
+- **Os sete personagens têm o visual próprio de volta**, agora em 32x32. CLT loiro de óculos escuros, com suspensório e café; Mendigo de gorro furado, barba, saco e garrafinha; Criança de boné para trás e estilingue; Ratão com focinho, rabo, gorro e corrente; Taroba de capuz, chifres e cajado; Cachorro Ouvido de juba, focinho e rabo; Mariapolus de véu, barbatanas e cálice. O Modelo 02 tinha deixado os sete genéricos.
+- Os retratos e o desenho grande do Ratão são os de antes.
+- Hora Extra, a ligação, o cansaço, a ressaca do Hexu, a Invocação e os três que aparecem como moradores usam o mesmo desenho.
+- A cor da roupa troca de novo as peças certas de cada um (`own_cloth` e `portrait_keep`, em `data/lineages.json`).
+- `tools/sprites/modelo02/herois.py` desenha os sete; `gerar.py` não mexe mais neles.
+
 ## v0.292.0 — Começo com luta e Guia
 
 - **Bom Dia, Vila.** Quem sai da casa da Tia Branca pela primeira vez já cai numa luta contra gosmas na praça, desenhada na cor da região. No meio dela, Seu Toin manda abrir a bolsa e equipar um especial, que vale também fora da luta, e depois usar. Saiu a caminhada pelas três passagens e pelos quatro vizinhos.

@@ -113,7 +113,7 @@ static func _dyed(art: Texture2D, id: String, to: String) -> Texture2D:
 static func portrait(identity: Dictionary) -> Texture2D:
 	var path := OWN_DIR + str(identity.get("lineage", "")) + "_retrato.png"
 	if own_sheet(identity) != null and ResourceLoader.exists(path):
-		return _dyed(load(path), identity.lineage, identity.appearance.cloth)
+		return _dyed_portrait(load(path), identity)
 	var frame := AtlasTexture.new()
 	frame.atlas = base_sheet(identity)
 	frame.region = Rect2(0, 0, 16, 16)
@@ -126,6 +126,17 @@ static func detail(identity: Dictionary) -> Texture2D:
 	if own_sheet(identity) != null and ResourceLoader.exists(path):
 		return _dyed(load(path), identity.lineage, identity.appearance.cloth)
 	return portrait(identity)
+
+
+## A boca do Cachorro Ouvido tem a cor do colete: portrait_keep guarda essa parte.
+static func _dyed_portrait(art: Texture2D, identity: Dictionary) -> Texture2D:
+	var keep: Array = DataRegistry.get_def("lineages", identity.lineage).get("portrait_keep", [])
+	var dyed := _dyed(art, identity.lineage, identity.appearance.cloth)
+	if keep.is_empty() or dyed == art:
+		return dyed
+	var img := Hd.image(dyed)
+	img.blit_rect(Hd.image(art), Rect2i(keep[0], keep[1], keep[2], keep[3]), Vector2i(keep[0], keep[1]))
+	return ImageTexture.create_from_image(img)
 
 
 ## Recorta da folha própria as colunas pedidas, na ordem.
