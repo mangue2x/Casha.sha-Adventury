@@ -70,6 +70,16 @@ func install(ground: Node2D, bodies: Node2D) -> void:
 	_tip.custom_minimum_size.x = TIP_WIDE
 
 
+## Palco ao ar livre: a pintura do lugar, na cor da região (tests/captura_praca.gd).
+static func paint_ground(map: DungeonMap, parent: Node) -> void:
+	var file := "res://assets/missoes/%s_%s.png"
+	var ground: String = map.definition().ground
+	var art := Sprite2D.new()
+	art.texture = load(file % [ground, map.region_id if ResourceLoader.exists(file % [ground, map.region_id]) else "ardor"])
+	art.centered = false
+	parent.add_child(art)
+
+
 ## Canto de uma célula contada a partir do centro da sala.
 func _at(cell: Array) -> Vector2:
 	var room: Rect2i = (ModuleRegistry.get_module("world").map as DungeonMap).rooms[0].rect
@@ -104,6 +114,15 @@ func refresh(delta: float, busy: bool) -> void:
 	_tip.position = Vector2(floorf((view.x - _tip.size.x) / 2.0), (_box.position.y - 4.0 if _box.visible else view.y - LOW) - _tip.size.y)
 
 
+## Onde começa a fala ou a dica, para os avisos ficarem acima dela.
+func top() -> float:
+	if _hud.visible:
+		for box: Control in [_tip, _box]:
+			if box.visible:
+				return box.position.y
+	return INF
+
+
 ## A peça vai na boca de quem a roubou.
 func _carry(prop: Dictionary, node: Sprite2D) -> void:
 	var thief := {}
@@ -131,12 +150,14 @@ func _foe_face(type: String) -> Texture2D:
 	return StoryTalk.first_frame(load("res://assets/creatures/%s.png" % DataRegistry.get_def("enemies", type).sprite))
 
 
-## {especial}, {dominio} e {atacar} viram a tecla da pessoa ou o nome do botão.
+## {especial}, {dominio}, {atacar}, {bolsa} e {bebida} viram a tecla da pessoa ou o nome do botão.
 static func keys(text: String) -> String:
 	var shown := Shortcuts.visible()
 	return text.format({"especial": Shortcuts.label("special") if shown else "botão Poder",
 		"dominio": Shortcuts.label("domain") if shown else "botão Domínio",
-		"atacar": Shortcuts.label("attack") if shown else "botão Atacar"})
+		"atacar": Shortcuts.label("attack") if shown else "botão Atacar",
+		"bolsa": "Aperte " + Shortcuts.label("inventory") if shown else "Toque na Bolsa",
+		"bebida": "aperte " + Shortcuts.label("potion_1") if shown else "toque nela, no alto da tela"})
 
 
 ## A vaga: faixa branca tracejada, que fica verde enquanto o robô está parado nela.

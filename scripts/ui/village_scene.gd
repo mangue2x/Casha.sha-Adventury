@@ -134,6 +134,7 @@ var _stage: Node2D
 var _drawn_map: VillageMap
 var _view: CombatView
 var _marker: Sprite2D
+var _quest_marks: QuestMarks   # sinais de missão e a seta até a atual
 var _aim: TargetMark           # desenho sobre o que o botão de usar vai pegar
 var _peace := false            # na vila, longe do boneco de treino: some o que só serve para lutar
 var _aimed := ""               # porta ou morador escolhido no quadro anterior
@@ -442,10 +443,14 @@ func _ask_class() -> void:
 		return
 	var panel := StoryClassPanel.new()
 	_open_page(panel)
-	panel.chosen.connect(func(id: String) -> void: toast("Agora você é %s. A vila é toda sua." % CombatClasses.def(id).name))
+	panel.chosen.connect(func(id: String) -> void: toast("Agora você é %s." % CombatClasses.def(id).name))
 	panel.closed.connect(func() -> void:
-		if _story.step(_pid) == "casa" and not _leaving:
-			_enter_home())
+		if _leaving:
+			return
+		if _story.step(_pid) == "casa":
+			_enter_home()
+		else:  # a primeira coisa que se vê ao sair: gosmas na praça
+			GameSession.request("quests.alarm"))
 
 
 ## A briga acabou ou foi pulada: o grupo entra no bar andando.
@@ -2156,6 +2161,8 @@ func _place_notices() -> void:
 		bottom = minf(bottom, view.y - 50.0)
 	if _boss_speech.visible and bottom - _toast.size.y < _boss_speech.position.y + _boss_speech.size.y:
 		bottom = minf(bottom, _boss_speech.position.y - 20.0)  # acima do nome do chefe
+	if _stage_view != null:
+		bottom = minf(bottom, _stage_view.top() - 4.0)
 	_toast.position = Vector2(from, bottom - _toast.size.y).round()
 
 
@@ -2488,6 +2495,7 @@ func _draw_player() -> void:
 	_marker.visible = not target.is_empty() and target.state != _combat.State.DEFEATED
 	if _marker.visible:
 		_marker.position = target.pos + Vector2(0, -24)
+	_quest_marks.refresh(get_process_delta_time(), _pid, people, _aim, _tour == null, _time)
 	_draw_features()
 	_draw_followers()
 	_draw_pets()
@@ -2723,6 +2731,9 @@ func _build_ground() -> void:
 			_brawl.ended.connect(_end_brawl)
 			_ground.add_child(_brawl)
 			return
+		if _expedition().definition().has("ground"):
+			StageView.paint_ground(_expedition(), _ground)
+			return
 		ExpeditionArt.build_ground(_expedition(), _ground)
 		return
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
@@ -2897,6 +2908,8 @@ func _build_objects() -> void:
 	_aim.z_index = 50
 	_aim.hide()
 	_stage.add_child(_aim)
+	_quest_marks = QuestMarks.new()
+	_stage.add_child(_quest_marks)
 
 
 ## Arco da masmorra no fim da trilha, com os números passando.
@@ -3270,7 +3283,9 @@ func _draw_power_face() -> void:
 
 ## Depois do primeiro poder, a bolsa pulsa e diz onde tocar até ser aberta.
 func _pulse_bag() -> void:
-	var waiting: bool = Unlocks.of(ModuleRegistry.get_module("character").sheet(_pid)).get("tutorial", "") == Unlocks.WAITING
+	var waiting: bool = Unlocks.of(ModuleRegistry.get_module("character").sheet(_pid)).get("tutorial", "") == Unlocks.WAITING \
+		or ModuleRegistry.get_module("character").must_swap(_pid)
+	_glow_pads()
 	if _bag_tip == null:
 		if not waiting:
 			return
@@ -3283,6 +3298,16 @@ func _pulse_bag() -> void:
 	_bag_tip.size = Vector2.ZERO
 	var at := _bag.position + Vector2(36 - _bag_tip.get_minimum_size().x, 58 + 3.0 * sin(_time * 6.0))
 	_bag_tip.position = at.round()
+
+
+## No palco, o botão que a dica pede também pulsa.
+func _glow_pads() -> void:
+	var want: String = _combat.training.stage.beat().get("until", "") if _stage_view != null else ""
+	var glow := Color.WHITE.lerp(Color(1.7, 1.5, 0.8), 0.5 + 0.5 * sin(_time * 6.0))
+	for pad: Array in [[_power, ["especial", "poder"]], [_drinks_pad, ["bebeu"]]]:
+		pad[0].self_modulate = glow if want in pad[1] else Color.WHITE
+	for i in _potion_buttons.size():
+		_potion_buttons[i].self_modulate = glow if want == "bebeu" and int(_alchemy.potions(_pid)[i].doses) > 0 else Color.WHITE
 
 
 ## Avisa cada recompensa nova. A ficha chega pronta também no aparelho do amigo.

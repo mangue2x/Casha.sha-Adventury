@@ -215,6 +215,14 @@ func keep(pid: String) -> void:
 		_kept[pid] = sheet.duplicate(true)
 
 
+## O poder escolhido no palco vale de verdade: entra também na ficha guardada.
+func keep_build(pid: String, build: Dictionary) -> void:
+	if _kept.has(pid):
+		_kept[pid].identity.merge(build, true)
+	if build.has("power"):
+		stage.equipped()
+
+
 func holds(pid: String) -> bool:
 	return _kept.has(pid)
 

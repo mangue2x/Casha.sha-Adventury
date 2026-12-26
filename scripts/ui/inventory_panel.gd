@@ -108,6 +108,10 @@ func _ready() -> void:
 		tab = "poderes"
 		power_slot = PowersPage.filled_slot(_pid)
 		GameSession.request("character.powers_seen", {})
+	elif ModuleRegistry.get_module("character").must_swap(_pid):  # a aula da praça
+		lesson = true
+		tab = "poderes"
+		power_slot = "especial"
 	super()
 
 

@@ -205,6 +205,9 @@ func _layout(rng: RandomNumberGenerator, amount: int) -> int:
 ## Uma sala só, com o chefe no meio e o grupo entrando por baixo. A saída aparece
 ## com a vitória; antes dela, dá para abandonar pelo menu.
 func _build_arena() -> void:
+	if definition().has("plan"):
+		_build_plan(definition())
+		return
 	var extent := DungeonScaling.extent(VillageMap.to_cell(DataRegistry.get_def("room_shapes", ARENA).size), party)
 	size = extent + ARENA_EDGE * 2
 	_add_room({}, Vector2i.ZERO)
@@ -227,6 +230,26 @@ func _build_arena() -> void:
 		blocked[cell] = true
 		crates[cell] = CRATE_HITS
 	exits = {}
+
+
+## Palco ao ar livre, com o chão já pintado: `plan` diz, linha por linha, onde se
+## pisa (".") e `spawn`, contado do centro, onde o grupo começa.
+func _build_plan(def: Dictionary) -> void:
+	size = Vector2i(str(def.plan[0]).length(), def.plan.size())
+	_add_room({}, Vector2i.ZERO)
+	rooms[0].kind = "treino"
+	rooms[0].last = true
+	rooms[0].rect = Rect2i(Vector2i.ONE, size - Vector2i(2, 2))
+	for y in size.y:
+		for x in size.x:
+			(plaza if def.plan[y][x] == "." else blocked)[Vector2i(x, y)] = true
+	spawn = rooms[0].rect.get_center() + to_cell(def.spawn)
+	var open := reachable_from(spawn)
+	for cell: Vector2i in plaza.keys():
+		if not open.has(cell):  # canto fechado: ninguém nasce lá
+			plaza.erase(cell)
+			blocked[cell] = true
+	exits = {"retorno": rooms[0].rect.get_center() + to_cell(def.exit)}
 
 
 func _plan(rng: RandomNumberGenerator) -> bool:

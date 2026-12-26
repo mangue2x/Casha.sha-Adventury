@@ -116,6 +116,8 @@ func setup() -> void:
 		var used := _busy_hands(intent, domain.plague.press if domain.infested(intent.player_id) else _powers.use)
 		if (used.ok or used.get("error", "") in ["active", "cooldown"]) and domain.office.call_intern(intent.player_id) and not used.ok:
 			return Intent.ok({"player_id": intent.player_id})
+		if used.ok and used.changes.has("power") and training.on():
+			training.stage.special_used()
 		if used.ok and used.changes.has("power") and not training.on():
 			ModuleRegistry.get_module("quests").power_used(intent.player_id)
 		return used)
@@ -317,6 +319,16 @@ func _keep_players() -> void:
 	for pid: String in _players:
 		_players[pid].merge({"target": "", "aim": "", "attack_left": 0.0, "combo": 0, "step": 0, "charge": -1.0, "helping": false, "help_time": 0.0, "helped": "", "robbed": 0,
 			"zone": _world().actor(pid).get("position", Vector2.ZERO)}, true)
+
+
+## Criatura com `bursts`, {tipo: quantidade}: ao cair, solta estas em volta.
+func _burst(e: Dictionary) -> void:
+	var i := 0
+	for type: String in e.def.get("bursts", {}):
+		for n in int(e.def.bursts[type]):
+			var spot: Vector2 = e.pos + Vector2.from_angle(i * TAU / 3.0) * 20.0
+			i += 1
+			spawn_enemy(type, spot if _map.is_free(VillageMap.cell_of(spot)) else e.pos, int(e.level))
 
 
 ## Quem volta para a mesma expedição volta como saiu, sem vida nem escudo novos, e
@@ -1227,6 +1239,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 			perks.won(pid, e)
 	if e.rank != "":
 		perks.rank_won(e.rank)
+	_burst(e)
 	EventBus.entity_defeated.emit(e.id, pid)
 
 

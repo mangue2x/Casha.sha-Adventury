@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "category": "guide",
+  "owner_agent": 9,
+  "note": "Guia do menu (scripts/ui/guide_panel.gd): um assunto por página, um parágrafo por linha. lending aparece enquanto os poderes estão emprestados; earned, quando voltam a ser ganhos em missão.",
+  "entries": [
+    {"id": "poderes", "name": "Poderes", "text": "Poder só funciona equipado. Na vila ou no salão, abra a Bolsa, vá em Poderes, toque num espaço, escolha um da lista e aperte Equipar.\nA passiva funciona sozinha. O especial sai no botão Poder. A Expansão acompanha o especial.", "lending": "Por enquanto está tudo livre. Escolha e teste à vontade.", "earned": "Cada personagem ensina os dele em missões: primeiro a passiva, depois o especial e a Expansão. O primeiro já entra no espaço vazio."},
+    {"id": "luta", "name": "Luta", "text": "Atacar bate em quem está perto. Segure a Carga e solte para um golpe mais forte.\nQuando a criatura se armar para bater, use Esquiva: ela vai para o lado em que você anda.\nToque numa criatura para mirar nela. Armas com magia gastam Alcoolismo, a barra que enche com bebida e luta."},
+    {"id": "dominio", "name": "Domínio", "text": "A Expansão de Domínio muda a sala inteira por um tempo, a seu favor.\nA barra do domínio enche lutando. Cheia, aperte o botão Domínio. Depois de usar, ela precisa encher outra vez.\nO domínio é sempre o do especial que você equipou."},
+    {"id": "armas", "name": "Armas", "text": "Você leva duas armas, e o botão Arma troca de uma para a outra no meio da luta.\nAo pegar uma terceira, ela entra no lugar da que está na sua mão, e a antiga fica no chão.\nVeja dano, velocidade e crítico no menu, em Armas."},
+    {"id": "bebidas", "name": "Bebidas", "text": "Beber cura um pouco e dá um efeito por um tempo: ataque, cadência, vida, escudo ou bloqueio. Só duas fazem efeito ao mesmo tempo.\nElas ficam nos espaços do alto da tela. O botão de três pontos ao lado escolhe quais.\nProcure em barris, caixotes e isopores, ou compre no Bora Bora."},
+    {"id": "forja", "name": "Forja", "text": "Na ferraria, a oeste da praça, o Ferreiro faz armas com Ferro Bruto e outros materiais. Criaturas deixam material ao cair.\nO mesmo balcão reforça a sua arma até +5 com moedas.\nQuanto mais você forja, mais sobe o seu nível de ferreiro, que abre as missões do Ferreiro."},
+    {"id": "missoes", "name": "Missões", "text": "A exclamação amarela marca a missão atual, no mundo e no minimapa. A seta em volta de você aponta o caminho.\nA interrogação marca quem tem outra missão. A verde é só entregar.\nTodas as missões abertas ficam no menu, em Missões."},
+    {"id": "masmorras", "name": "Masmorras", "text": "As três passagens antigas da vila levam às masmorras. A sala fecha quando a luta começa e abre quando a última criatura cai.\nA cada dois andares, o grupo escolhe um elixir com uma perk, que vale até o fim.\nSe um amigo cair, segure Usar perto dele para levantar."}
+  ]
+}

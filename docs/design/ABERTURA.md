@@ -9,7 +9,7 @@ O caminho de **Nova aventura** até a primeira saída da casa da Tia Branca.
 | `roda` | Estacionamento, a roda, o golpe em Júlio e a escolha. Quem ajuda luta no tutorial | `brawl_circle.gd`, `brawl_view.gd` |
 | `bar` | Conversas, Slovan, sinuca e os três primeiros apagões | `prologue_scene.gd`, `pool_table.gd` |
 | `casa` | Três batidas, Tia Branca e a casa. A classe abre na porta | `village_scene.gd`, `room_panel.gd` |
-| `done` | A vila | |
+| `done` | Gosmas na praça (`quests.alarm`, palco `palco_praca`), depois a vila | `quests_module.gd`, `story_stage.gd` |
 
 - Regras e save em `scripts/prologue/prologue_module.gd`; lugares, falas e a roda em `data/prologue.json`; arte em `assets/abertura/`.
 - Cada passo grava. Fechar o jogo volta ao começo do passo; no bar, ao último apagão.

@@ -19,6 +19,7 @@ var _drawn: Array = []
 var _wait := 0.0
 var _places_layer := Control.new()
 var _people_layer := Control.new()
+var _beat := 0  # a moldura da missão atual pulsa
 
 
 func setup(area: Vector2, icons := 1.0) -> MapView:
@@ -116,8 +117,10 @@ func _refresh_people() -> void:
 		if p.kind == "caido":
 			ring = 1 + int(Time.get_ticks_msec() / (150.0 if p.urgent else 400.0)) % 2
 		now.append({"kind": p.kind, "facing": p.facing, "point": _projection.from_world(p.position).round(), "ring": ring})
-	if now != people:
+	var beat := int(Time.get_ticks_msec() / 400.0) % 2 if places.any(func(m: Dictionary) -> bool: return m.get("now", false)) else 0
+	if now != people or beat != _beat:
 		people = now
+		_beat = beat
 		_people_layer.queue_redraw()
 	var room := -1
 	var me: Dictionary = _world.actor(player_id)
@@ -144,11 +147,19 @@ func _draw() -> void:
 
 
 func _draw_places() -> void:
-	for m in places:
-		_icon(_places_layer, MapArt.icon(m.kind), _projection.from_cell(m.cell).get_center())
+	for current: bool in [false, true]:  # a missão atual fica por cima de tudo
+		for m in places:
+			if m.get("now", false) == current:
+				_icon(_places_layer, MapArt.icon(m.get("icon", m.kind)), _projection.from_cell(m.cell).get_center())
 
 
 func _draw_people() -> void:
+	var goals := places.filter(func(m: Dictionary) -> bool: return m.get("now", false))
+	if goals.size() <= MapMarkers.CALLS_MAX:
+		for m: Dictionary in goals:
+			var frame := Vector2.ONE * (11.0 + 4.0 * _beat) * icon_scale
+			var corner := (_projection.from_cell(m.cell).get_center() - frame / 2.0).round().clamp(Vector2.ZERO, size - frame)
+			MapArt.outline(_people_layer, Rect2(corner, frame), MapArt.GOLD, icon_scale)
 	for p in people:
 		_icon(_people_layer, MapArt.icon(p.kind, p.facing), p.point)
 		if p.ring > 0:

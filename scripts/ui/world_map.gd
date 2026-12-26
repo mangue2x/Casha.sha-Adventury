@@ -198,7 +198,7 @@ func _marks(stop: Dictionary) -> Array:
 	var out: Array = []
 	for entry: Dictionary in _quests.tracked(_pid):
 		if MapMarkers.quest_stop(entry) == stop.id:
-			var kind := MapMarkers.quest_kind(entry)
+			var kind := MapMarkers.quest_icon(entry)
 			if kind not in out:
 				out.append(kind)
 	if stop.get("areas", []).any(func(a: Dictionary) -> bool: return a.kind == "masmorra"):
@@ -285,7 +285,7 @@ func _plate(content: String) -> float:
 func _place_marks(area: Dictionary) -> Array:
 	var out: Array = []
 	for entry: Dictionary in _quests.tracked(_pid):
-		var kind := MapMarkers.quest_kind(entry)
+		var kind := MapMarkers.quest_icon(entry)
 		if MapMarkers.quest_stop(entry) == selected and MapMarkers.quest_place(entry) == area.id and kind not in out:
 			out.append(kind)
 	if area.kind == "masmorra" and not area.get("closed", false) and _quests.expeditions_done(_pid, area.expedition) == 0:

@@ -155,6 +155,8 @@ func open(id: String) -> void:
 			panel = (load(ExitRules.SKILLS) as GDScript).new()
 		"missoes":
 			panel = QuestsPanel.new()
+		"guia":
+			panel = GuidePanel.new()
 		"perks":
 			panel = ActivePerksPanel.new()
 		"mapa":

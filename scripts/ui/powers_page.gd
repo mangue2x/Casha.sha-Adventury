@@ -10,6 +10,8 @@ const KEYS := {"passiva": "passive", "especial": "power"}
 const EQUIPPED := "Poder equipado! Você pode trocá-lo aqui."
 const ERRORS := {"not_in_city": "Só dá para trocar na vila ou no salão.", "locked": "Você ainda não liberou esse poder.",
 	"not_custom": "Só o Personalizável troca de poderes."}
+const CHOOSE := "Escolha um e toque em Equipar."
+const GO := "Equipado! Feche a bolsa e use na luta."
 const DIM := Color(0.35, 0.35, 0.4)
 
 ## Espaço aberto e personagem marcado na lista.
@@ -94,7 +96,7 @@ func _process(delta: float) -> void:
 
 func _state() -> String:
 	var s: Dictionary = _character.sheet(_pid)
-	return str([s.get("identity", {}).get("passive"), s.get("identity", {}).get("power"), Unlocks.of(s).get("rewards"), _character.in_city(_pid)])
+	return str([s.get("identity", {}).get("passive"), s.get("identity", {}).get("power"), Unlocks.of(s).get("rewards"), _character.can_swap(_pid)])
 
 
 func open(id: String) -> void:
@@ -188,22 +190,25 @@ func _draw_options() -> void:
 	_panel._text(chosen.text + (upgrade_text(_pid, picked) if slot == "especial" else ""), Rect2(228, 262, 396, 34), self, 8)
 	var free := Unlocks.is_free(sheet, picked, slot)
 	var note := _panel.message
+	var must: bool = _character.must_swap(_pid)
 	if note == "" and lesson:
-		note = EQUIPPED
-	_panel._text(note, Rect2(228, 300, 270, 50), self, 16 if note == EQUIPPED else 8, PagePanel.GOLD)
-	var there: bool = _character.in_city(_pid)
-	var b := _panel._button("Equipar" if there else "Só na vila", Rect2(504, 304, 120, 40), equip, false, self)
+		note = CHOOSE if must else EQUIPPED
+	_panel._text(note, Rect2(228, 300, 270, 50), self, 16 if note in [EQUIPPED, CHOOSE, GO] else 8, PagePanel.GOLD)
+	var there: bool = _character.can_swap(_pid)
+	var b := _panel._button("Equipar" if there or note == GO else "Só na vila", Rect2(504, 304, 120, 40), equip, false, self)
 	b.name = "Equipar"
-	b.disabled = not free or picked == owner or not there or (slot == "dominio" and Unlocks.domain_for(picked) == "")
+	# Na aula, ficar com o que já está em uso também é uma escolha.
+	b.disabled = not free or (picked == owner and not (must and slot == "especial")) or not there or (slot == "dominio" and Unlocks.domain_for(picked) == "")
 
 
 func equip() -> void:
 	var key: String = KEYS.get(slot, "power")
+	var taught: bool = _character.must_swap(_pid) and slot == "especial"
 	GameSession.request("character.set_build", {key: DataRegistry.get_def("lineages", picked)[key]}, func(r: Dictionary) -> void:
 		if not is_instance_valid(_panel) or not is_inside_tree():
 			return
 		lesson = false
-		_panel.message = "Pronto!" if r.ok else ERRORS.get(r.error, "Não deu certo.")
+		_panel.message = (GO if taught else "Pronto!") if r.ok else ERRORS.get(r.error, "Não deu certo.")
 		if r.ok:
 			_panel._checkpoint()
 		_draw_page())

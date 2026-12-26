@@ -2,6 +2,22 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.292.0 — Começo com luta e Guia
+
+- **Bom Dia, Vila.** Quem sai da casa da Tia Branca pela primeira vez já cai numa luta contra gosmas na praça, desenhada na cor da região. No meio dela, Seu Toin manda abrir a bolsa e equipar um especial, que vale também fora da luta, e depois usar. Saiu a caminhada pelas três passagens e pelos quatro vizinhos.
+- Sem nenhum poder liberado, ou com um personagem fixo, a luta pula a parte da bolsa. A aula do primeiro poder ganho em missão continua como era.
+- **A Primeira Latinha.** Zé Latinha pede ajuda, e a Pitú é bebida no meio da briga. Ela volta para a bolsa no fim. Basta achar mais uma bebida depois, em vez de duas.
+- **Pé na Estrada.** Depois das três gosmas, a Gosmona espera no meio da trilha. Ela cai e vira três.
+- O botão que a dica pede pulsa: Bolsa, Poder e bebida.
+- **Quem tem missão aparece de longe.** Exclamação dourada sobre a missão atual e interrogação azul em quem tem outra, verde quando é só entregar. Vale na vila, nos arredores, na porta de quem está dentro de casa e dentro do bar. `quest_sign.gd`, `quest_marks.gd`.
+- Uma seta dourada em volta do jogador aponta para a missão atual enquanto ela está longe.
+- No minimapa e no mapa, os mesmos sinais, com uma moldura que pulsa na missão atual.
+- **Guia**, no menu: oito páginas curtas sobre poderes, luta, domínio, armas, bebidas, forja, missões e masmorras. Textos em `data/guide.json`.
+- Fichas no meio dessas missões seguem da etapa equivalente. O formato do save não muda.
+- `PROTOCOL_VERSION` 131: missões, palcos e a troca de poder dentro do palco.
+- Testes: `test_missoes.gd`, `test_village.gd`, `test_drinks.gd`, `test_minimap.gd`. Fotos: `tests/captura_comeco.tscn`; chão da praça: `tests/captura_praca.tscn`.
+- Limitações: falta conferir em celular de verdade.
+
 ## v0.291.0 — Peste Negra
 
 - **Ratão, Peste Negra.** A luta passa para dentro de um queijo gigante, com mofos no chão e na parede.

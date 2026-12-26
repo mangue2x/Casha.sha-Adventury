@@ -18,6 +18,12 @@ extends RefCounted
 ##   improved: o poder emprestado já vem melhorado. shape: a forma sai marcada.
 ##   offer: os dois poderes que os Dois Bolsos mostram. hp: a vida de quem chega.
 ##   spare: ninguém cai a não ser demitido, para dar tempo de ver o carimbo.
+##   if: o momento só acontece para quem pode: "troca" (alguém tem um especial para
+##   equipar na bolsa) ou "especial" (alguém tem um especial em uso).
+##   until "equipar" (escolheu o especial na bolsa, e a escolha vale fora do palco),
+##   "especial" (usou o próprio) ou "bebeu" (uma bebida fazendo efeito).
+##   drink: selo dado a quem chega sem nenhuma bebida. plan, ground, spawn e exit, no
+##   palco: um lugar da vila já pintado (DungeonMap._build_plan, StageView.paint_ground).
 ##   near: a que distância do centro chegam, em células.
 ## O host conta tudo; o amigo recebe só o momento atual, por net_state().
 
@@ -38,6 +44,8 @@ var _power := ""
 var _domain := ""
 var _improved := false
 var _hits := 0  # acertos do grupo quando o momento começou
+var _equipped := false
+var _used := false  # alguém usou o próprio especial neste momento
 var _crits := 0  # críticos do grupo quando o momento começou
 
 
@@ -73,12 +81,25 @@ func reset() -> void:
 	_improved = false
 
 
+## Este é o momento de escolher o especial na bolsa: a troca vale aqui também.
+func swaps() -> bool:
+	return on() and beat().get("until", "") == "equipar"
+
+
 ## O poder emprestado aqui é o melhorado?
 func improves(power: String) -> bool:
 	return on() and _improved and power == _power
 
 
 # --- Só o host
+
+
+func equipped() -> void:
+	_equipped = true
+
+
+func special_used() -> void:
+	_used = true
 
 
 ## Leva o grupo. Retorna "" ou um código de erro.
@@ -132,6 +153,12 @@ func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
 			return _count("crits") > _crits
 		"golpes":
 			return _count("hits") - _hits >= int(now.amount)
+		"equipar":
+			return _equipped
+		"especial":
+			return _used
+		"bebeu":
+			return _world().player_ids().any(func(pid: String) -> bool: return _alchemy().is_drunk(pid))
 		"cansaco":
 			return _world().player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("after", "") == _power)
 		"prova":
@@ -220,7 +247,11 @@ func _middle() -> Vector2i:
 
 
 func _go(next: int) -> void:
+	while next < def().beats.size() and not _fits(def().beats[next]):
+		next += 1
 	at = next
+	_equipped = false
+	_used = false
 	time = 0.0
 	parked = 0.0
 	if at >= def().beats.size():
@@ -240,8 +271,28 @@ func _go(next: int) -> void:
 	if now.has("domain"):
 		_domain = now.domain
 		_combat.domain.bind_player(lead)
+	if now.has("drink"):
+		_pour(now.drink)
 	_set_solids()
 	_bring(now)
+
+
+func _fits(b: Dictionary) -> bool:
+	match b.get("if", ""):
+		"troca":
+			return _world().player_ids().any(func(pid: String) -> bool: return _character().can_choose_power(pid))
+		"especial":
+			return _world().player_ids().any(func(pid: String) -> bool: return _character().power(pid) != "")
+	return true
+
+
+## Quem já bebeu tudo recebe outra, porque a ficha daqui é uma cópia, e ninguém
+## espera a recarga de uma bebida tomada antes.
+func _pour(seal: String) -> void:
+	for pid: String in _world().player_ids():
+		_alchemy().ready_drinks(pid)
+		if not _alchemy().potions(pid).any(func(p: Dictionary) -> bool: return int(p.doses) > 0):
+			_alchemy().receive(pid, seal, 1)
 
 
 ## Enquanto o empréstimo vale, nada precisa recarregar. Quem chega no meio também recebe.
@@ -251,6 +302,8 @@ func _lend() -> void:
 		if p.is_empty():
 			continue
 		p.alcoholism = float(p.max_alcoholism)
+		if beat().get("until", "") == "especial":
+			p.power_rest = 0.0
 		if _power == "":
 			continue
 		var identity: Dictionary = _character().sheet(pid).get("identity", {})
@@ -342,6 +395,10 @@ func net_apply(data: Dictionary) -> void:
 
 func _world() -> GameModule:
 	return ModuleRegistry.get_module("world")
+
+
+func _alchemy() -> GameModule:
+	return ModuleRegistry.get_module("alchemy")
 
 
 func _character() -> GameModule:

@@ -8,9 +8,9 @@ signal closed
 
 const SCREEN := Vector2(640, 360)
 const LEGEND_OPEN := ["jogador", "aliado", "caido", "morador", "saida", "portal", "masmorra",
-	"disponivel", "objetivo", "entrega", "secundaria"]
+	"atual", "disponivel", "entrega", "secundaria"]
 const LEGEND_DUNGEON := ["jogador", "aliado", "caido", "entrada", "atalho", "bau", "fonte", "moto", "elite", "chefe",
-	"disponivel", "objetivo", "entrega", "secundaria"]
+	"atual", "disponivel", "entrega", "secundaria"]
 const LEGEND_FUTURE := ["comerciante", "ponto", "altar"]  # só aparecem onde existem
 const ROOMS := [["Descoberta", MapArt.ROOM_KNOWN, MapArt.OUTLINE], ["Visitada", MapArt.ROOM_VISITED, MapArt.OUTLINE],
 	["Concluída", MapArt.ROOM_CLEARED, MapArt.OUTLINE], ["Sala atual", MapArt.ROOM_VISITED, MapArt.GOLD],

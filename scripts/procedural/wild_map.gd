@@ -12,6 +12,8 @@ const RESOURCES := 16
 const RESOURCE_SPACING := 4.0
 const LAIR := "giz_toca"  # onde a gosma que roubou o giz espera, no fim da trilha
 const LAIR_AT := 0.85
+const BIG_LAIR := "gosmona"  # e a gosma gigante de Pé na Estrada, no meio dela
+const BIG_AT := 0.5
 
 
 static func generate(region: String, world_seed: int) -> VillageMap:
@@ -40,6 +42,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 		if spot.has("trail"):
 			m.marks[spot.id] = trail[int(float(spot.trail) * (trail.size() - 1))]
 	m.marks[LAIR] = trail[int(LAIR_AT * (trail.size() - 1))]
+	m.marks[BIG_LAIR] = trail[int(BIG_AT * (trail.size() - 1))]
 	BarSite.place(m, world_seed)
 	m._place_trees(rng, WILD_TREES)
 	m._place_enemies(rng)

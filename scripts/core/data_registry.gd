@@ -28,6 +28,7 @@ const REQUIRED_FIELDS := {
 	"powers": ["name", "text", "shout", "duration", "recharge", "mods", "after", "tint", "scale"],
 	"passives": ["name", "text", "mods"],
 	"upgrades": ["name", "category"],
+	"guide": ["name", "text"],
 	"talents": ["name", "attribute", "text"],
 	"quirks": ["name", "text"],
 	"balance": [],

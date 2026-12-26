@@ -368,14 +368,17 @@ func _on_set_build(intent: Dictionary) -> Dictionary:
 	var identity: Dictionary = sheet(pid).identity
 	if not identity.get("custom", false):
 		return Intent.fail("not_custom")
-	if not in_city(pid):
+	if not can_swap(pid):
 		return Intent.fail("not_in_city")
 	var wanted := {}
+	var chosen := {}
 	for key: String in ["passive", "power"]:
 		if not intent.payload.has(key):
 			continue
 		var id: Variant = intent.payload[key]
 		if id is String and id == identity.get(key, ""):
+			if id != "":
+				chosen[key] = id
 			continue
 		if not (id is String and DataRegistry.has_def(key + "s", id)):
 			return Intent.fail("unknown_build")
@@ -384,6 +387,8 @@ func _on_set_build(intent: Dictionary) -> Dictionary:
 		wanted[key] = id
 	identity.merge(wanted, true)
 	_powers_changed(pid)
+	if _stage().swaps():
+		ModuleRegistry.get_module("combat").training.keep_build(pid, chosen.merged(wanted))
 	return Intent.ok({"player_id": pid, "identity": identity.duplicate(true)})
 
 
@@ -477,6 +482,27 @@ func friend_look(friend: String) -> Dictionary:
 	var host: String = ModuleRegistry.get_module("network").host_id
 	var looks: Variant = sheet(host if host != "" else GameSession.local_player_id).get("friend_looks")
 	return Casual.worn({"casual": looks.get(friend)}) if looks is Dictionary else {}
+
+
+func _stage() -> StoryStage:
+	return ModuleRegistry.get_module("combat").training.stage
+
+
+## Passiva e especial trocam na cidade ou quando a aula da praça pede.
+func can_swap(player_id: String) -> bool:
+	return in_city(player_id) or _stage().swaps()
+
+
+## Tem ao menos um especial para pôr no espaço: só o Personalizável escolhe.
+func can_choose_power(player_id: String) -> bool:
+	var s := sheet(player_id)
+	return s.get("identity", {}).get("custom", false) \
+		and Array(DataRegistry.list_ids("lineages")).any(func(l: String) -> bool: return Unlocks.is_free(s, l, "especial"))
+
+
+## A aula espera esta pessoa abrir a bolsa e equipar.
+func must_swap(player_id: String) -> bool:
+	return _stage().swaps() and can_choose_power(player_id)
 
 
 ## Só quem criou a sala. {} devolve o desenho original.

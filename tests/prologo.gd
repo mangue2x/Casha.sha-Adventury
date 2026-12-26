@@ -665,14 +665,22 @@ func _leave_home(pick: String) -> void:
 	_check(_combat.classes.current(_pid) == pick, "classe " + pick)
 	_step("done")
 	_check(s.inventory == null, "vila livre")
+	await _until(func() -> bool: return _combat.training.stage.on() and not Transitions.busy, "gosmas na praça")
+	await _photo("praca")
+	GameSession.request("combat.train_leave")
+	await _until(func() -> bool: return _world.map.area == "vila" and not Transitions.busy, "de volta à vila")
 
 
 func _roam() -> void:
 	var s := _scene()
 	var from: Vector2 = _world.actor(_pid).position
-	_steer(Vector2.DOWN)
-	await get_tree().create_timer(0.7).timeout
-	_steer(Vector2.ZERO)
+	# A saída da casa tem parede de um lado ou de outro, conforme a região.
+	for way: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN]:
+		_steer(way)
+		await get_tree().create_timer(0.7).timeout
+		_steer(Vector2.ZERO)
+		if _world.actor(_pid).position.distance_to(from) > 10.0:
+			break
 	_check(_world.actor(_pid).position.distance_to(from) > 10.0, "anda pela vila")
 	await _photo("vila")
 	for npc: String in ["dona_zefinha", "seu_tonho", "ferreiro"]:

@@ -44,7 +44,8 @@ const ICONS := {
 	"altar": ["ffe082", ["0010100", "0101010", "0011100", "0001000", "0011100", "0111110", "1111111"]],
 	"elite": ["ff9a3c", ["1000001", "1100011", "0110110", "0011100", "0110110", "1101011", "1000001"]],
 	"chefe": ["ff5a6e", ["0111110", "1111111", "1001001", "1111111", "0110110", "0111110", "0101010"]],
-	"disponivel": ["ffcb54", ["0011100", "0011100", "0011100", "0011100", "0001000", "0000000", "0011100"]],
+	"atual": ["ffcb54", ["0011100", "0011100", "0011100", "0011100", "0001000", "0000000", "0011100"]],
+	"disponivel": ["7fd0ff", ["0111110", "1100011", "0000011", "0001110", "0001100", "0000000", "0001100"]],
 	"objetivo": ["ffcb54", ["0001000", "0011100", "0111110", "1111111", "0111110", "0011100", "0001000"]],
 	"entrega": ["63e06b", ["0111110", "1100011", "0000011", "0001110", "0001100", "0000000", "0001100"]],
 	"secundaria": ["5cb3ff", ["0001000", "0011100", "0111110", "1111111", "0111110", "0011100", "0001000"]],
@@ -53,8 +54,8 @@ const NAMES := {
 	"jogador": "Você", "aliado": "Aliado", "caido": "Aliado caído", "morador": "Morador",
 	"mendigo": "Mendigo", "crianca": "Criança", "clt": "CLT", "cativo": "Alguém preso", "comerciante": "Comerciante", "ponto": "Ponto de interesse", "bar": "Bora Bora", "moto": "José Delivery", "portal": "Portal", "saida": "Saída",
 	"masmorra": "Masmorra", "entrada": "Entrada", "atalho": "Atalho", "escada": "Escada", "bau": "Baú",
-	"fonte": "Descanso", "altar": "Altar", "elite": "Elite", "chefe": "Chefe", "disponivel": "Missão nova",
-	"objetivo": "Objetivo", "entrega": "Entregar missão", "secundaria": "Secundária",
+	"fonte": "Descanso", "altar": "Altar", "elite": "Elite", "chefe": "Chefe", "atual": "Missão atual", "disponivel": "Tem missão",
+	"objetivo": "Objetivo", "entrega": "Entregar missão", "secundaria": "Outra missão",
 }
 
 static var _cache := {}

@@ -402,6 +402,12 @@ func cooldown_left(player_id: String, slot: int) -> float:
 	return maxf(_cooldowns[player_id][slot], _families[player_id].get(family, 0.0))
 
 
+## Todas as bebidas deste jogador ficam prontas. Só o host chama.
+func ready_drinks(player_id: String) -> void:
+	_cooldowns.erase(player_id)
+	_families.erase(player_id)
+
+
 ## Só quem está no mundo: a recarga de quem saiu fica guardada, mas não vai pela rede.
 func net_state() -> Dictionary:
 	var out := {"cooldowns": {}, "families": {}, "gathered": _gathered}

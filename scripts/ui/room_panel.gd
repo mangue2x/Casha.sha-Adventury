@@ -60,6 +60,9 @@ var _balloon: Label  # a fala que está no ar no salão
 var _stuck := 0.0
 var _patrons: GameModule = ModuleRegistry.get_module("patrons")
 var _controls := WalkControls.new()
+var _signs: Array[Dictionary] = []  # {sign, item, over}: quem tem missão e a porta até a pessoa
+var _faces := {}  # pessoa -> ícone da missão, de MapMarkers.faces()
+var _faces_wait := 0.0
 var _aim: TargetMark  # desenho sobre a peça que o botão vai usar
 
 
@@ -131,6 +134,8 @@ func refresh() -> void:
 	_prizes.clear()
 	_lights.clear()
 	_arrows.clear()
+	_signs.clear()
+	_faces_wait = 0.0
 	_known = _progress()
 	_text(room.name, Rect2(16, 12, 460, 20), _page, 16, GOLD)
 	_button("Sair", Rect2(530, 6, 94, 28), leave)
@@ -147,6 +152,7 @@ func refresh() -> void:
 	for item: Dictionary in _scenery.pieces(place_id, _pid):
 		_pieces.append({"item": item, "sprite": _piece(item), "says": 0})
 		_add_arrow(item, _pieces[-1].sprite)
+		_add_sign(item, _pieces[-1].sprite)
 	if room.music or room.has("decor_at"):
 		_show_decor()
 	for l: Array in room.get("lights", []):
@@ -235,6 +241,48 @@ func _draw_arrows() -> void:
 		if a.over is Sprite2D:
 			high = minf(a.over.texture.get_height() / float(a.over.vframes) + 5.0, a.over.position.y - 6.0)
 		a.node.position = a.over.position + Vector2(0, -high + sin(_time * 4.0) * 1.5)
+
+
+static func _talks(item: Dictionary) -> bool:
+	return item.kind in ["fregues", "conversa"] or (item.kind == "pessoa" and item.has("talk"))
+
+
+func _add_sign(item: Dictionary, sprite: Node2D) -> void:
+	if not _talks(item) and item.kind != "porta":
+		return
+	var sign := QuestSign.new()
+	_stage.add_child(sign)
+	_signs.append({"sign": sign, "item": item, "over": sprite})
+
+
+## Exclamação ou interrogação em quem tem missão, e na porta do cômodo da pessoa.
+func _draw_signs() -> void:
+	_faces_wait -= get_process_delta_time()
+	if _faces_wait <= 0.0:
+		_faces_wait = 0.25
+		_faces = MapMarkers.faces(_pid)
+	for s: Dictionary in _signs:
+		var kind: String = behind(s.item.to, _faces) if s.item.kind == "porta" else _faces.get(s.item.npc, "")
+		var pointed: bool = _arrows.any(func(a: Dictionary) -> bool: return a.over == s.over and a.node.visible)
+		if kind == "" or child != null or pointed or _is_gone(s):
+			s.sign.hide()
+			continue
+		var high := 27.0
+		if s.over is Sprite2D:
+			high = minf(s.over.texture.get_height() / float(s.over.vframes) + 3.0, s.over.position.y - 12.0)
+		s.sign.point(kind, s.over.position - Vector2(0, high), _time)
+
+
+## O sinal de quem está atrás desta porta, ou "". A missão atual vem primeiro.
+static func behind(to: String, faces: Dictionary) -> String:
+	var found := ""
+	for item: Dictionary in DataRegistry.get_def("rooms", to).items:
+		var kind: String = faces.get(item.npc, "") if _talks(item) else ""
+		if kind == MapMarkers.CURRENT:
+			return kind
+		if found == "":
+			found = kind
+	return found
 
 
 func _body(pid: String) -> AnimatedSprite2D:
@@ -527,6 +575,7 @@ func _process(delta: float) -> void:
 	_animate()
 	_glow_plates()
 	_draw_arrows()
+	_draw_signs()
 	_draw_balloon()
 	_share(delta)
 	_draw_guests(delta)

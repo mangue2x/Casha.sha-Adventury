@@ -3,7 +3,7 @@ extends RefCounted
 ## Módulo 09 — decide o que aparece por cima do mapa. Só lê o mundo, o combate e
 ## as missões; nunca muda nada.
 ##
-## Lugares: {kind, cell, label}. Pessoas: {kind, position, facing}.
+## Lugares: {kind, cell, label}, e {now, icon} nos de missão. Pessoas: {kind, position, facing}.
 
 ## Áreas ligadas entre si. Região nova: acrescente aqui as áreas dela.
 const LINKS := {"vila": ["arredores"], "arredores": ["vila", "masmorra"], "masmorra": ["arredores"]}
@@ -18,6 +18,8 @@ const FEATURES := {"bau": "Baú fechado", "bau_trancado": "Baú trancado", "font
 ## Sala de luta -> [ícone, nome].
 const FIGHTS := {"elite": ["elite", "Inimigo de elite"], "subchefe": ["chefe", "Sala do subchefe"], "chefe": ["chefe", "Sala do chefe"]}
 const QUEST_KINDS := ["disponivel", "objetivo", "entrega", "secundaria"]
+const CURRENT := "atual"  # ícone da missão atual, qualquer que seja o tipo dela
+const CALLS_MAX := 3  # com mais lugares que isso, só o mais perto ganha o sinal
 const GIVER_AREA := "vila"
 const HOME := "vila_inicial"  # parada das missões sem o campo stop
 
@@ -57,7 +59,63 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 	for entry: Dictionary in _mod("quests").tracked(player_id):
 		var quest := DataRegistry.get_def("quests", entry.quest)
 		for cell: Vector2i in _quest_cells(entry, quest, player_id):
-			out.append(_marker(quest_kind(entry), cell, quest.name))
+			out.append(_marker(quest_kind(entry), cell, quest.name).merged({"now": entry.now, "icon": quest_icon(entry)}))
+	return out
+
+
+## Sinais sobre o mundo: {kind, cell, npc}. A missão atual é marcada onde estiver;
+## as outras, só em quem espera uma conversa. Um sinal por célula, e a atual vence.
+static func calls(player_id: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var map: VillageMap = _mod("world").map
+	var taken := {}
+	for entry: Dictionary in _mod("quests").tracked(player_id):
+		var cells := _quest_cells(entry, DataRegistry.get_def("quests", entry.quest), player_id)
+		if entry.now:
+			if cells.size() > CALLS_MAX:
+				var me: Vector2 = _mod("world").actor(player_id).get("position", Vector2.ZERO)
+				cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+					return me.distance_squared_to(VillageMap.center_of(a)) < me.distance_squared_to(VillageMap.center_of(b)))
+				cells = cells.slice(0, 1)
+		elif waiting(entry).all(_is_away):
+			continue
+		for cell: Vector2i in cells:
+			if taken.has(cell) or (not entry.now and (cell in map.exits.values() or cell in _terminal_cells(map))):
+				continue
+			taken[cell] = true
+			var who: Variant = map.npcs.find_key(cell)
+			out.append({"kind": quest_icon(entry), "cell": cell, "npc": who if who != null else ""})
+	return out
+
+
+## Pessoas com quem esta missão pede uma conversa agora.
+static func waiting(entry: Dictionary) -> Array:
+	var step: Dictionary = entry.step
+	if entry.state != "ativa" or step.kind == "palco":
+		return [DataRegistry.get_def("quests", entry.quest).giver]
+	match step.kind:
+		"conversar":
+			return step.targets.filter(func(id: String) -> bool: return id not in entry.seen)
+		"apurar":
+			return step.targets.filter(func(c: String) -> bool: return c not in entry.seen and DataRegistry.has_def("npcs", step.get("at", {}).get(c, ""))) \
+				.map(func(c: String) -> String: return step.at[c])
+		"curva":
+			return [step.at]
+	return []
+
+
+## De madrugada, parte dos fregueses do bar vai para casa.
+static func _is_away(npc: String) -> bool:
+	return _mod("patrons").who.get(npc, {}).get("gone", false)
+
+
+## Pessoa -> ícone da missão que a espera, para os cômodos.
+static func faces(player_id: String) -> Dictionary:
+	var out := {}
+	for entry: Dictionary in _mod("quests").tracked(player_id):
+		for npc: String in waiting(entry):
+			if not out.has(npc):
+				out[npc] = quest_icon(entry)
 	return out
 
 
@@ -96,6 +154,13 @@ static func quest_kind(entry: Dictionary) -> String:
 		"pronta":
 			return "entrega"
 	return "objetivo" if entry.main else "secundaria"
+
+
+## O ícone que aparece: a missão atual tem um só dela.
+static func quest_icon(entry: Dictionary) -> String:
+	if entry.get("now", false):
+		return CURRENT
+	return "disponivel" if entry.state == "ativa" and not waiting(entry).is_empty() else quest_kind(entry)
 
 
 ## Próxima área no caminho entre duas, ou "" se não houver caminho.

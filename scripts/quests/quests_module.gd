@@ -10,6 +10,7 @@ extends GameModule
 
 const MAX_REPUTATION := 100
 const TEACHERS := ["mestre_expansoes", "vo_mulesta", "ze_latinha", "damiao"]  # chamam para a lição já na primeira conversa
+const ALARM := "boas_vindas"
 const PENTAGRAM_ROOM: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var _talks: Dictionary = {}  # player_id -> {npc, node}
@@ -31,6 +32,7 @@ func setup() -> void:
 	GameSession.register_handler("quests.leave", func(intent: Dictionary) -> Dictionary:
 		_talks.erase(intent.player_id)
 		return Intent.ok())
+	GameSession.register_handler("quests.alarm", _on_alarm)
 	GameSession.register_handler("quests.visit", _on_visit)
 	GameSession.register_handler("quests.portal", _on_portal)
 	GameSession.register_handler("quests.badge", _on_badge)
@@ -143,7 +145,8 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 	var progress: Dictionary = _quests_of(player_id).get(quest_id, {})
 	if progress.is_empty() or progress.done:
 		return {}
-	return DataRegistry.get_def("quests", quest_id).steps[int(progress.step)]
+	var steps: Array = DataRegistry.get_def("quests", quest_id).steps
+	return steps[mini(int(progress.step), steps.size() - 1)]  # uma ficha antiga pode vir de quando a missão era maior
 
 
 ## Ainda não terminou, a missão anterior, se houver, já terminou, e o ofício de
@@ -425,6 +428,23 @@ func _open_stage(pid: String, npc_id: String) -> String:
 	return ModuleRegistry.get_module("combat").training.stage.open(pid, step.stage)
 
 
+## Saiu da casa da Tia Branca pela primeira vez: a missão das gosmas começa sozinha,
+## já na luta. Quem não passou pela abertura fala com Seu Toin.
+func _on_alarm(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	if not _character().has_character(pid) or _world().actor(pid).is_empty() or _world().map.area != "vila":
+		return Intent.fail("not_in_world")
+	var quest := DataRegistry.get_def("quests", ALARM)
+	if has_started(pid, ALARM) or ModuleRegistry.get_module("prologue").state(pid).is_empty():
+		return Intent.fail("not_new")
+	_quests_of(pid)[ALARM] = {"step": 0, "done": false}  # antes do palco, que guarda uma cópia da ficha
+	var err: String = ModuleRegistry.get_module("combat").training.stage.open(pid, quest.steps[0].stage)
+	if err != "":
+		_quests_of(pid).erase(ALARM)
+		return Intent.fail(err)
+	return Intent.ok()
+
+
 ## O palco terminou: anda para cada um do grupo que estava nesta etapa.
 func stage_done(pid: String, stage_id: String) -> void:
 	for quest_id in DataRegistry.list_ids("quests"):
@@ -516,7 +536,8 @@ func objective(player_id: String) -> String:
 	return "" if open.is_empty() else step_text(player_id, open[0])
 
 
-## Missões em aberto do jogador, na ordem de objective(): {quest, state, step, seen, main}.
+## Missões em aberto do jogador, na ordem de objective(): {quest, state, step, seen, main, now}.
+## now: a missão atual, a de objective().
 ## state: "disponivel", "ativa" ou "pronta" (só falta falar com quem pediu).
 func tracked(player_id: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -528,7 +549,8 @@ func tracked(player_id: String) -> Array[Dictionary]:
 		elif step.kind == "falar" or (step.kind == "entregar" and _alchemy().count(player_id, step.item) >= int(step.amount)):
 			state = "pronta"
 		out.append({"quest": quest.id, "state": state, "step": step,
-			"seen": _quests_of(player_id).get(quest.id, {}).get("seen", []) + clues(player_id, quest.id), "main": out.is_empty() and quest.type != "secundaria"})
+			"seen": _quests_of(player_id).get(quest.id, {}).get("seen", []) + clues(player_id, quest.id), "main": out.is_empty() and quest.type != "secundaria",
+			"now": out.is_empty()})
 	return out
 
 
@@ -703,6 +725,12 @@ func _quest_node(player_id: String, npc_id: String) -> String:
 	return _by_ending(player_id, quest.id, npc_id, "missao_%s%s" % [step.id, "_pronto" if ready else ""])
 
 
+## Já faz algo para esta pessoa, mesmo sem nunca ter falado com ela.
+func _helping(player_id: String, npc_id: String) -> bool:
+	var quest := _quest_with(player_id, npc_id)
+	return not quest.is_empty() and not current_step(player_id, quest.id).is_empty()
+
+
 ## A missão que esta pessoa trata agora: a primeira em aberto. Uma missão de melhoria
 ## ainda na contagem, ou deixada para depois, não segura as outras.
 func _quest_with(player_id: String, npc_id: String) -> Dictionary:
@@ -832,7 +860,7 @@ func _on_talk(intent: Dictionary) -> Dictionary:
 		_talks[pid].node = own if npc.nodes.has(own) else "aprendeu"
 	elif _witness_node(pid, npc) != "":
 		_talks[pid].node = _witness_node(pid, npc)
-	elif not _stranger(pid, npc) and (known or npc.has("person") or npc.id in TEACHERS):
+	elif not _stranger(pid, npc) and (known or npc.has("person") or npc.id in TEACHERS or _helping(pid, npc.id)):
 		var quest_node := _quest_node(pid, npc.id)
 		_talks[pid].node = quest_node if quest_node != "" else kin.get("return", _return_node(pid, npc))
 		for own: Dictionary in npc.get("openings", []):  # assunto do momento

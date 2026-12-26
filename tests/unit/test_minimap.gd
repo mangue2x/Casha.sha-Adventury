@@ -418,13 +418,8 @@ func test_quest_markers_follow_every_step() -> void:
 func test_village_quests_point_to_doors_people_and_lake() -> void:
 	var pid := _enter()
 	var map: VillageMap = _world().map
-	var steps: Array = DataRegistry.get_def("quests", "boas_vindas").steps
 	_begin(pid, "boas_vindas", 0)
-	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), steps[0].targets.map(func(id: String) -> Vector2i: return map.places[id]))
-	_mod("character").sheet(pid).journal.quests.boas_vindas["seen"] = [steps[0].targets[0]]
-	check_eq(_cells(MapMarkers.fixed(pid), "objetivo").size(), steps[0].targets.size() - 1, "torre já visitada")
-	_begin(pid, "boas_vindas", 1)
-	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), steps[1].targets.map(func(id: String) -> Vector2i: return map.npcs[id]))
+	check_eq(_cells(MapMarkers.fixed(pid), "objetivo"), [map.npcs.seu_tonho], "a luta da praça abre com Seu Toin")
 	_only_cuscuz(pid)
 	_mod("character").sheet(pid).journal.quests[QUEST] = {"step": 0, "done": true}
 	_begin(pid, "linha_e_anzol", 1)
@@ -594,3 +589,59 @@ func test_big_map_pauses_only_when_alone() -> void:
 	GameSession.mode = mode
 	scene.free()
 	_mod("character").unload_all()
+
+
+# --- Sinais de missão
+
+
+func test_signs_show_the_current_mission_and_the_others() -> void:
+	var pid := _enter()
+	var book: Dictionary = _mod("quests")._quests_of(pid)
+	for id: String in DataRegistry.list_ids("quests"):
+		book[id] = {"step": 0, "done": true}
+	book["linha_e_anzol"] = {"step": 2, "done": false}  # falar com o pescador
+	book.erase("primeira_forja")                        # o Ferreiro tem uma nova
+	_run()
+	var calls := MapMarkers.calls(pid)
+	check_eq(calls.map(func(c: Dictionary) -> Array: return [c.npc, c.kind]), [["pescador", "atual"], ["ferreiro", "disponivel"]])
+	check_eq(MapMarkers.faces(pid), {"pescador": "atual", "ferreiro": "disponivel"})
+	check_eq(MapMarkers.fixed(pid).filter(func(m: Dictionary) -> bool: return m.get("now", false)).map(func(m: Dictionary) -> Vector2i: return m.cell),
+		[_world().map.npcs.pescador], "o minimapa aponta outro lugar")
+	book["linha_e_anzol"].done = true
+	check_eq(MapMarkers.calls(pid).map(func(c: Dictionary) -> Array: return [c.npc, c.kind]), [["ferreiro", "atual"]], "a próxima vira a atual")
+	_leave()
+
+
+func test_signs_lead_to_the_door_and_the_way_out() -> void:
+	var pid := _enter()
+	var book: Dictionary = _mod("quests")._quests_of(pid)
+	for id: String in DataRegistry.list_ids("quests"):
+		book[id] = {"step": 0, "done": true}
+	book["ultimo_romantico"] = {"step": 1, "done": false}  # Valdir fica no salão do bar
+	_run()
+	check_eq(MapMarkers.calls(pid).map(func(c: Dictionary) -> Vector2i: return c.cell), [_world().map.places[BarSite.PLACE]], "porta do bar")
+	check_eq(RoomPanel.behind("salao_bora", MapMarkers.faces(pid)), "atual", "porta do salão")
+	check_eq(RoomPanel.behind("salao_mata", MapMarkers.faces(pid)), "")
+	book["ultimo_romantico"].done = true
+	book["pe_na_estrada"] = {"step": 1, "done": false}
+	check_eq(MapMarkers.calls(pid).map(func(c: Dictionary) -> Vector2i: return c.cell), [VillageMap.GATE_CELL], "saída da vila")
+	_leave()
+
+
+func test_arrow_points_only_while_far() -> void:
+	var pid := _enter()
+	_step(pid, 2 if DataRegistry.get_def("quests", QUEST).steps.size() < 4 else 3)
+	_run()
+	var marks := QuestMarks.new()
+	var aim := Node2D.new()
+	aim.hide()
+	var home := VillageMap.center_of(_world().map.npcs.dona_zefinha)
+	_world().actor(pid).position = home + Vector2(200, 0)
+	marks.refresh(0.0, pid, {}, aim, true, 0.0)
+	check(marks.way.is_equal_approx(Vector2.LEFT), "seta para %s" % marks.way)
+	_world().actor(pid).position = home + Vector2(40, 0)
+	marks.refresh(0.0, pid, {}, aim, true, 0.0)
+	check_eq(marks.way, Vector2.ZERO, "perto, basta a exclamação")
+	marks.free()
+	aim.free()
+	_leave()

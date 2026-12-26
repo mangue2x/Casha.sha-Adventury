@@ -6,6 +6,7 @@ const LOOK := {"skin": "feral", "hair": "tranca", "hair_color": "rosa", "eye": "
 	"cloth": "teal", "accessory": "capa", "gear": "palha"}
 
 var _seq := 5000
+var _equip := "choro"  # o especial que a aula da praça põe na bolsa
 var _world := ModuleRegistry.get_module("world")
 var _combat := ModuleRegistry.get_module("combat")
 var _character := ModuleRegistry.get_module("character")
@@ -109,8 +110,13 @@ func _play(pid: String, seconds := 90.0) -> void:
 					if n not in stage.visited:
 						actor.position = stage.spot_of(now.patients[n])
 						break
-			"poder":
+			"poder", "especial":
 				_send(pid, "combat.power")
+			"equipar":
+				check(_character.must_swap(pid), "a aula não esperou a escolha")
+				check(_send(pid, "character.set_build", {"power": _equip}).ok, "não equipou no palco")
+			"bebeu":
+				check(_send(pid, "alchemy.drink", {"slot": 0}).ok, "não bebeu no palco")
 			"dominio":
 				_send(pid, "combat.domain")
 			"vaga":
@@ -125,6 +131,47 @@ func _play(pid: String, seconds := 90.0) -> void:
 				_send(pid, "combat.attack", {"hold": true})
 		_combat.tick(0.05)
 	check(not stage.on(), "parou no momento %d" % stage.at)
+
+
+## Do jeito de uma aventura nova: a saída da casa já cai na luta.
+func test_square_fight_teaches_the_bag() -> void:
+	for lent: bool in [true, false]:
+		Unlocks.lending = lent
+		var pid := _village()
+		var alchemy := ModuleRegistry.get_module("alchemy")
+		check_eq(_send(pid, "quests.alarm").get("error"), "not_new", "só quem passou pela abertura")
+		_character.sheet(pid).journal["prologue"] = {"step": "done"}
+		check(_send(pid, "quests.alarm").ok, "não começou")
+		check(_world.map.is_free(_world.map.spawn) and _world.map.is_free(_world.map.exits.retorno), "entrada ou saída tapada")
+		var before := str(_character.sheet(pid).identity.get("power", ""))
+		_play(pid)
+		check_eq(_world.map.area, "vila")
+		check_eq(_character.power(pid), "choro" if lent else before, "a escolha da aula fica")
+		check_eq(_step(pid, "boas_vindas"), "relato")
+		check_eq(_send(pid, "quests.alarm").get("error"), "not_new", "começou duas vezes")
+		check(not _character.can_swap(pid) or _character.in_city(pid), "troca fora da cidade")
+		_talk(pid, "seu_tonho")
+		check(_quests.is_done(pid, "boas_vindas"), "não terminou")
+
+		_goto(pid, "ze_latinha")
+		_send(pid, "quests.talk", {"npc": "ze_latinha"})
+		_send(pid, "quests.choose", {"option": 0})
+		var had: int = alchemy.potions(pid)[0].doses
+		_send(pid, "quests.choose", {"option": 0})
+		_play(pid)
+		check_eq(_step(pid, "primeira_latinha"), "latinha_achar")
+		check_eq(int(alchemy.potions(pid)[0].doses), had, "a latinha bebida na luta volta")
+		_world.leave()
+	Unlocks.lending = false
+
+
+## A missão ficou mais curta: quem parou na última etapa antiga continua dela.
+func test_older_progress_lands_on_the_last_step() -> void:
+	var pid := _village()
+	_quests._quests_of(pid)["boas_vindas"] = {"step": 2, "done": false}
+	check_eq(_step(pid, "boas_vindas"), "relato")
+	_talk(pid, "seu_tonho")
+	check(_quests.is_done(pid, "boas_vindas"), "ficou presa")
 
 
 func test_captive_waits_before_the_boss() -> void:
