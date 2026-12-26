@@ -86,6 +86,10 @@ func prepare(sheet: Dictionary) -> void:
 		if not owned.any(func(w: Dictionary) -> bool: return w.instance_id == equipment.weapons[slot]):
 			equipment.weapons[slot] = fists
 	_arm(sheet, fists)
+	if Jokenpo.owns(sheet):  # um espaço para a arma comum, o outro é da postura
+		if equipment.weapons[Jokenpo.SLOT] != fists and equipment.weapons[1 - Jokenpo.SLOT] == fists:
+			equipment.weapons[1 - Jokenpo.SLOT] = equipment.weapons[Jokenpo.SLOT]
+		equipment.weapons[Jokenpo.SLOT] = fists
 
 
 ## Cada personagem anda com duas armas, fora os punhos. O que passar disso, como nas
@@ -94,7 +98,7 @@ func prepare(sheet: Dictionary) -> void:
 ## que a pessoa já consegue usar antes das outras.
 func _trim(sheet: Dictionary) -> void:
 	var owned: Array = sheet.inventory.weapons
-	var limit := int(rules().max_weapons)
+	var limit := Jokenpo.max_weapons(sheet, int(rules().max_weapons))
 	if owned.size() <= limit + 1:
 		return
 	var real := owned.filter(func(w: Dictionary) -> bool: return w.def_id != FISTS)
@@ -183,8 +187,12 @@ func take(player_id: String, w: Dictionary) -> Dictionary:
 	return out
 
 
+func most_weapons(player_id: String) -> int:
+	return Jokenpo.max_weapons(_character().sheet(player_id), int(rules().max_weapons))
+
+
 func has_room(player_id: String) -> bool:
-	return weapons(player_id).size() - 1 < int(rules().max_weapons)  # os punhos não ocupam lugar
+	return weapons(player_id).size() - 1 < most_weapons(player_id)  # os punhos não ocupam lugar
 
 
 ## Cabe mais uma arma, com o jogador ou no baú?
@@ -203,6 +211,9 @@ func settle(player_id: String, w: Dictionary) -> void:
 		return
 	var fists: String = find(player_id, FISTS).instance_id
 	var active := int(sheet.equipment.active)
+	if Jokenpo.owns(sheet):
+		slots[1 - Jokenpo.SLOT] = w.instance_id
+		return
 	if slots[1 - active] == fists or slots[0] == slots[1]:
 		slots[1 - active] = w.instance_id
 	elif slots[active] == fists and not CombatClasses.in_domain(
@@ -248,7 +259,10 @@ func outgoing(player_id: String) -> Dictionary:
 		if not _can_use(sheet, w):
 			return w
 	# Sem nenhuma solta (dois pares de punhos na bolsa), sai a última que chegou.
-	return loose[0] if not loose.is_empty() else weapons(player_id)[-1]
+	if not loose.is_empty():
+		return loose[0]
+	var real := weapons(player_id).filter(func(w: Dictionary) -> bool: return w.def_id != FISTS)
+	return weapons(player_id)[-1] if real.is_empty() else real[-1]
 
 
 ## Só o host chama, depois de swap_error(). Põe `w` no lugar da arma que sai e

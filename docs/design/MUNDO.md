@@ -180,6 +180,8 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Vieram do pacote: a trilha, o Mago, o macaco, o cenário e os efeitos. Foram desenhados para esta versão: Cipoaldo, Mutucão, Jacarelho, Umbelino, Zerildo, Seu Bugio, as peças da masmorra e os três materiais (`tools/sprites/gen_igarasselva.py`).
 - Provisórios: duas estrelas, vida, dano, quantidades, nomes novos e recompensas.
 
+- **Corte do Jokenpô**: segunda masmorra da região, na mesma entrada, com o Rei do Jokenpô. Ele fica aqui por enquanto (26/12); a região dele vem depois.
+
 ## 12. Armas por região
 
 - `data/weapon_stock.json` diz a parada e o jeito de conseguir cada arma. Fora da lista, a arma está reservada. Para abrir uma região nova, basta acrescentar uma entrada.

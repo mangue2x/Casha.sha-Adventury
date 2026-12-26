@@ -55,7 +55,7 @@ static func charge_level(seconds: float) -> int:
 ## true se este é o momento e a arma do Tapa da Mulesta. Quem ainda não aprendeu não o solta.
 static func in_flash(w: Dictionary, seconds: float) -> bool:
 	var window: Array = rules().flash_s
-	return seconds >= float(window[0]) and seconds <= float(window[1]) and w.get("kind", "") == "corpo" and can_charge(w)
+	return seconds >= float(window[0]) and seconds <= float(window[1]) and w.get("kind", "") == "corpo" and not w.get("jo", false) and can_charge(w)
 
 
 static func knows(pid: String) -> bool:
@@ -205,6 +205,10 @@ func shape(w: Dictionary, step: Dictionary) -> Dictionary:
 		if step.has("shots"):
 			out["pellets"] = int(w.pellets) * (1 + int(step.shots))
 			out["spread"] = maxf(FAN, float(w.spread))
+	if step.has("dash"):
+		out["dash"] = float(step.dash)
+	if step.has("throw"):  # golpe de perto que vira projétil: o pedregulho e as folhas do Jô
+		out.merge(step.throw, true)
 	if step.has("stun"):
 		out["stun_chance"] = 100
 		out["stun_s"] = maxf(float(step.stun), float(w.get("stun_s", 0.0)))
@@ -347,7 +351,7 @@ static func problems() -> PackedStringArray:
 			if float(step.get("damage", 0.0)) <= 0.0 or int(step.get("weight", -1)) not in [0, 1, 2] or str(step.get("name", "")) == "":
 				out.append("golpe inválido na família %s" % f.id)
 		for id: String in f.weapons:
-			if not DataRegistry.has_def("weapons", id):
+			if not DataRegistry.has_def("weapons", id) and not Jokenpo.is_own_weapon(id):
 				out.append("família %s cita a arma %s, que não existe" % [f.id, id])
 	for w in DataRegistry.list_defs("weapons"):
 		if not w.has("summon") and family(w).is_empty():

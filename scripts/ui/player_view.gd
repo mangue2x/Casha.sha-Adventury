@@ -73,6 +73,9 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 			if d.id == "hexu":
 				for variant: String in [HEXU_INFERNO, HEXU_UNARMED]:
 					CharacterSpriteBuilder.add_form(view.sprite_frames, variant, {"sheet": "res://assets/characters/formas/%s.png" % variant})
+		if d.id == Jokenpo.POWER:
+			JoArt.add(view.sprite_frames)
+			continue
 		for shape: String in d.get("forms", {}):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, shape, d.forms[shape])
 		if d.id == "estouro":
@@ -243,7 +246,13 @@ func refresh(time: float) -> void:
 	if leaving:
 		offset = _form_offset(RacePowers.def(p.after).form)
 	_draw_call(p, calling, skin, on_phone, time)
-	if formed:
+	var hand := JoArt.sheet_of(p) if wild == "" and _world.map.area != "vila" and not p.get("down", false) else ""
+	if hand != "" and (not hand.begins_with("postura") or not dodging):
+		offset = JoArt.offset(sprite_frames, hand)
+		play(JoArt.clip(hand, p, facing, moving))
+	elif formed and JoArt.drawing(p) and wild == "":
+		play(("walk_" if moving else "idle_") + facing)  # as mãos passam em cima da cabeça
+	elif formed:
 		if wild == "" and RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.demonic(pid)):  # a forma infernal entra direto
 			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
 		else:
@@ -460,6 +469,12 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) ->
 	if not held.visible:
 		return
 	var weapon: Dictionary = _combat.weapon(pid)
+	if weapon.get("jo", false):  # a arma já vem desenhada no corpo
+		held.visible = false
+		twin.visible = false
+		melee.visible = false
+		melee_twin.visible = false
+		return
 	if WeaponArt.melee(weapon):
 		_draw_melee(p, weapon, facing, moving)
 		return

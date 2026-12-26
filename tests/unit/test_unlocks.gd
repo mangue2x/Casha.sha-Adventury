@@ -242,7 +242,7 @@ func test_old_saves_keep_what_they_had() -> void:
 	check_eq(s.identity, old.identity, "a migração mexeu na identidade")
 	check_eq(s.unlocks.tutorial, Unlocks.DONE)
 	for l in DataRegistry.list_ids("lineages"):
-		check_eq(Unlocks.count(s, l), 3 if l == "taroba" else 2, l)
+		check_eq(Unlocks.count(s, l), 3 if l == "taroba" else (0 if Unlocks.is_prize(l) else 2), l)
 	s.player_id = Ids.new_id(Ids.PREFIX_PLAYER)
 	_character().load_sheet(s)
 	check_eq([_character().passive(s.player_id).id, _character().power(s.player_id)], ["malandragem", "hexu"])

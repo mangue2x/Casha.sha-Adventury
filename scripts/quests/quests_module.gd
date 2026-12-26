@@ -66,7 +66,20 @@ func _on_expedition_completed(player_id: String, expedition_id: String) -> void:
 	if not journal.has("expeditions"):
 		journal["expeditions"] = {}
 	journal.expeditions[expedition_id] = expeditions_done(player_id, expedition_id) + 1
+	_grant_prize(player_id, expedition_id)
 	settle(player_id)
+
+
+## Personagem que é prêmio de um chefe (`prize_of` na linhagem): derrotar o chefe abre
+## os quatro passos dele de uma vez.
+func _grant_prize(player_id: String, expedition_id: String) -> void:
+	if not DataRegistry.has_def("expeditions", expedition_id):
+		return
+	var boss: String = DataRegistry.get_def("expeditions", expedition_id).get("boss", "")
+	for lineage in DataRegistry.list_defs("lineages"):
+		if boss != "" and lineage.get("prize_of", "") == boss:
+			for step: String in Unlocks.STEPS.slice(Unlocks.count(_character().sheet(player_id), lineage.id)):
+				_character().grant_unlock(player_id, lineage.id, step)
 
 
 # --- Missões

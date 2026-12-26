@@ -779,7 +779,7 @@ func show_odds(back: Callable) -> void:
 
 
 func _card(i: int, text: String) -> Button:
-	var card := button("", Vector2(54 + i * 67, 82), Vector2(64, 78), Callable())
+	var card := button("", Vector2(24 + i * 66, 82), Vector2(64, 78), Callable())
 	var tag := paragraph(text, Vector2.ZERO, Vector2(64, 12), card)
 	tag.position = Vector2(0, 60)  # paragraph() mantém a posição na tela
 	tag.add_theme_font_size_override("font_size", 8)
@@ -850,7 +850,7 @@ func _mark_lineage(id: String, cards: Dictionary, details: Label, numbers: Label
 	var l := DataRegistry.get_def("lineages", id)
 	if not Roster.has(id):
 		details.text = "%s: bloqueado." % l.name
-		numbers.text = "Conclua a quarta missão pessoal deste personagem para jogar com ele.\nAté lá, os poderes que você liberar nas missões servem ao Personalizável."
+		numbers.text = Unlocks.prize_hint(id) + "\nEle e todos os poderes dele chegam juntos." if Unlocks.is_prize(id) else "Conclua a quarta missão pessoal deste personagem para jogar com ele.\nAté lá, os poderes que você liberar nas missões servem ao Personalizável."
 		return
 	details.text = l.text
 	numbers.text = "Vida %d   Escudo %d   Alcoolismo %d   Cresce em %s e %s" % [int(l.hearts), int(l.shield), int(l.alcoholism),

@@ -20,7 +20,7 @@ grupo de até 5 no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.293.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.294.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -125,14 +125,16 @@ personagens, e você combina os que liberar.
   as outras esperam as próximas. Cada personagem anda com duas, fora os punhos.
 - **Ferraria:** comprar, vender, fabricar, reparar e desmontar. Na **Fusão Alcoólica**, um
   minigame de forja cria uma arma com nome, elemento e habilidade próprios.
-- **Domínios:** o Robô de Lixo e o Hexu ganham uma expansão que transforma a sala da
-  masmorra, liberada por missão a partir do nível 10.
+- **Domínios:** os sete personagens, o Robô de Lixo e o Hexu têm uma expansão que transforma
+  a sala da masmorra. O Renato e o Mago abrem a deles contra você.
+- **Jô Quempô:** o poder vira Pedra, Tesoura ou Papel, e a mão que saiu deixa uma postura.
+  Ele só é liberado ao derrotar o Rei do Jokenpô.
 - **Evolução:** nível máximo 50, dez especializações e doze aprimoramentos permanentes.
 
 ### Masmorras
 
-- **Cinco expedições:** Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios, Templo da Gosma e
-  Masmorra do Mago. As quatro últimas têm três andares sorteados, com subchefe e chefe.
+- **Seis expedições:** Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios, Templo da Gosma,
+  Masmorra do Mago e Corte do Jokenpô, do Rei do Jokenpô. As cinco últimas têm três andares sorteados, com subchefe e chefe.
 - **Três dificuldades:** Cerveja, Chicletinho e Destilado. Elas mudam os inimigos e o
   prêmio. No fim sai um rank de D a S, e há troféus para os melhores.
 - **Pelo caminho:** elites com oito modificadores, armadilhas, salas secretas, baús
@@ -181,7 +183,7 @@ O personagem de cada amigo fica guardado na campanha do anfitrião.
   conquistar um Primordial.
 - O balcão do mercado e a Guerra de Pets.
 - As músicas de cada região e de cada chefe, e os sons do ambiente.
-- Os domínios dos outros personagens.
+- O domínio e as missões do Jô, e o domínio do Rei do Jokenpô.
 - Os níveis das especializações acima do 2 e os instrutores na vila.
 - Busca automática de salas no Wi-Fi.
 - Testar em celulares e a cooperação em dois aparelhos. Ela já passa no teste automático com
@@ -211,7 +213,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.293.0 são 1174 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.294.0 são 1193 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

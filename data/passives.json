@@ -66,6 +66,15 @@
         "coin_pct": 20
       },
       "icon": 6
+    },
+    {
+      "id": "melhor_de_tres",
+      "name": "Melhor de Três",
+      "text": "O primeiro golpe em cada criatura causa 20% mais dano.",
+      "mods": {
+        "first_hit_pct": 20
+      },
+      "icon": 7
     }
   ]
 }

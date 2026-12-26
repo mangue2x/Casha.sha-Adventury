@@ -3279,6 +3279,8 @@ func _draw_power_face() -> void:
 	if id != _power_id:
 		_power_id = id
 		_power_face.texture = PowerArt.icon(id)
+	if id == Jokenpo.POWER and _combat.player(_pid).get("next_hand", "") != "":  # a mão que vem
+		_power_face.texture = JoArt.hand_icon(_combat.player(_pid).next_hand)
 
 
 ## Depois do primeiro poder, a bolsa pulsa e diz onde tocar até ser aberta.
@@ -3319,6 +3321,10 @@ func _watch_unlocks() -> void:
 	if _rewards_ready and now != _known_rewards and not sheet.has("dev"):
 		for lineage: String in now:
 			var before := int(_known_rewards.get(lineage, 0))
+			if int(now[lineage]) > before and Unlocks.is_prize(lineage):  # veio tudo junto
+				toast(unlock_text(lineage, "personagem"), 4.0)
+				_known_rewards[lineage] = int(now[lineage])
+				return
 			if int(now[lineage]) > before:  # um aviso de cada vez
 				toast(unlock_text(lineage, Unlocks.STEPS[before]), 3.0)
 				_known_rewards[lineage] = before + 1

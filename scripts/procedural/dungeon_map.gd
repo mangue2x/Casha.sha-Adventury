@@ -271,10 +271,13 @@ func _plan_floor(rng: RandomNumberGenerator, plan: Dictionary) -> bool:
 		kinds.push_front(plan.extra[rng.randi_range(0, plan.extra.size() - 1)])
 	kinds = PathChoice.apply(kinds, path)
 	var ready: bool = plan.last == "chefe"
+	var hosts: bool = definition().has("subbosses")  # um subchefe em cada andar
+	if hosts and ready:
+		kinds[kinds.find("elite")] = "subchefe"
 	var last := _layout(rng, kinds.size() + (3 if ready else 2))
 	if last < 0:
 		return false
-	rooms[last].kind = plan.last
+	rooms[last].kind = plan.last if ready or not hosts else "subchefe"
 	var before: int = rooms[last].links[0] if ready else last
 	if ready:
 		rooms[before].kind = "descanso"

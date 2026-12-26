@@ -55,9 +55,14 @@ const SOUNDS := {
 	"revived": [440.0, 1320.0, 0.5, 0.0, 0.24],
 	"signal": [700.0, 1050.0, 0.16, 0.0, 0.2],
 	"eliminated": [260.0, 40.0, 0.8, 0.1, 0.32],
+	"corte": [2400.0, 300.0, 0.16, 0.6, 0.24],
+	"folhas": [900.0, 500.0, 0.2, 0.95, 0.16],
 }
 ## Som de cada forma de técnica dos caminhos; as outras soam como pancada no chão.
 const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "alvo": "slam", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
+## Sons do jokenpô, pelo `fx` do evento.
+const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "lamina": "corte", "parte": "metal", "junta": "metal", "rasante": "corte", "folhas": "folhas", "refaz": "folhas",
+	"pronto": "charge_2", "rei_mao": "charge_2", "quebrou": "guard_break"}
 const REST := 0.05  # o mesmo som não se repete antes disso
 
 static var _made: Dictionary = {}
@@ -88,6 +93,8 @@ func hear(fact: Dictionary) -> void:
 		id = "charge_%d" % fact.level
 	elif id == "path":
 		id = PATH_SOUNDS.get(fact.shape, "slam")
+	elif id == "jo":
+		id = JO_SOUNDS.get(fact.fx, "")
 	elif id == "hit":
 		id = hit_sound(fact)
 	if not SOUNDS.has(id) or _time - _played.get(id, -1.0) < REST:

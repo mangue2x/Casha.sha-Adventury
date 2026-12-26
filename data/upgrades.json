@@ -51,6 +51,12 @@
           "effect": "Ganha %s de Alcoolismo ao usar",
           "base": 0, "show": 6,
           "mods": { "copy_alcoholism": 6 }
+        },
+        "jokenpo": {
+          "text": "A mão treinada segura a forma por mais tempo.",
+          "effect": "Cada forma dura %s s",
+          "base": 8, "show": 0.4,
+          "mods": { "hand_s": 0.4 }
         }
       }
     },
@@ -101,6 +107,12 @@
           "effect": "%s%% de chance de moeda",
           "base": 20, "show": 3,
           "mods": { "coin_pct": 3 }
+        },
+        "melhor_de_tres": {
+          "text": "Quem abre a melhor de três já sai na frente.",
+          "effect": "Primeiro golpe com %s%% mais dano",
+          "base": 20, "show": 4,
+          "mods": { "first_hit_pct": 4 }
         }
       }
     },

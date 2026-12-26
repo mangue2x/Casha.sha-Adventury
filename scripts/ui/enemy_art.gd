@@ -37,6 +37,10 @@ static func outline(tone: Color) -> ShaderMaterial:
 
 ## Brilho vermelho no chão, embaixo de todo inimigo de pé.
 static func aura(canvas: CanvasItem, e: Dictionary, now: float) -> void:
+	if KingArt.is_king(e):
+		KingArt.shadow(canvas, e)
+		if KingArt.hiding(e):
+			return
 	var size: float = float(e.def.get("radius", 8)) + 5.0 + sin(now * 4.0)
 	canvas.draw_set_transform(e.pos + Vector2(0, 1), 0.0, Vector2(1.0, 0.5))
 	for step in 3:
@@ -205,6 +209,8 @@ static func disguise(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 
 
 static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
+	if KingArt.hazard(canvas, h, now):
+		return
 	if h.kind == "espinhos":
 		var rising: bool = h.delay > 0.0 and h.delay < RoomChallenge.SPIKE_WARN
 		if rising:

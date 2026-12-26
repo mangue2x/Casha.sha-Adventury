@@ -85,7 +85,7 @@ static func perform(name: String, ritual_seed: int, lineage_id := "", look := {}
 	if named != "":
 		family = DataRegistry.get_def("families", named)
 	var rarity := DataRegistry.get_def("family_rarities", family.rarity)
-	var drawn := _pick(rng, DataRegistry.list_defs("lineages"))
+	var drawn := _pick(rng, DataRegistry.list_defs("lineages").filter(func(l: Dictionary) -> bool: return not l.has("prize_of")))
 	var lineage := drawn if lineage_id == "" else DataRegistry.get_def("lineages", lineage_id)
 	var region := _weighted(rng, DataRegistry.list_defs("regions").filter(
 		func(r: Dictionary) -> bool: return r.is_origin), "origin_chance_bp")

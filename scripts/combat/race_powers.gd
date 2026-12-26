@@ -100,6 +100,7 @@ func mod(p: Dictionary, key: String) -> float:
 			# A potência extra das perks não piora o que já é ruim, como o Sapo.
 			var harmful := value > 0.0 if key == "taken_pct" else value < 0.0
 			out += value * p.power_scale / (p.gift_scale if harmful else 1.0)
+	out += Jokenpo.stance_mod(p, key)
 	if p.after != "":
 		out += float(aftermath(p).mods.get(key, 0.0)) * (1.0 - p.after_ease)
 	return out
@@ -145,8 +146,8 @@ func _begin(pid: String, id: String, source: String, copied: bool) -> Dictionary
 	var pos := _pos(pid)
 	p.power = id
 	p.power_age = 0.0
-	p.shape = roll_shape(d.forms, _combat.rng.randf() * 100.0) if d.has("forms") else ""
-	p.power_time = _combat.perks.power_time(pid, id, float(d.upgrade.duration if p.better and d.upgrade.has("duration") else d.duration))
+	p.shape = _combat.jokenpo.begin(p) if id == Jokenpo.POWER else (roll_shape(d.forms, _combat.rng.randf() * 100.0) if d.has("forms") else "")
+	p.power_time = _combat.perks.power_time(pid, id, float(d.upgrade.duration if p.better and d.upgrade.has("duration") else d.duration) + (_character().trait_of(pid, "hand_s") if id == Jokenpo.POWER else 0.0))
 	p.zone_px = _combat.perks.power_range(pid, id, float(d.mods.get("zone_px", 0.0)))
 	p.power_left = p.power_time + (float(d.call.seconds) if d.has("call") else 0.0)
 	p.pulse = 0.0
@@ -191,6 +192,7 @@ func _together(pid: String) -> Array:
 func _draw_powers(amount: int) -> Array:
 	var ids := Array(DataRegistry.list_ids("powers"))
 	ids.erase(COPY)
+	ids = ids.filter(func(id: String) -> bool: return not Unlocks.is_prize(Unlocks.owner_of("power", id)))  # só copiado de quem o tem
 	var out: Array = []
 	for i in amount:
 		out.append(ids.pop_at(_combat.rng.randi_range(0, ids.size() - 1)))
@@ -246,6 +248,8 @@ func tick(pid: String, dt: float) -> void:
 	p.power_left -= dt
 	if waiting and form(p).has("name"):
 		_combat.notice(_pos(pid), form(p).name + "!")
+		if p.power == Jokenpo.POWER:
+			_combat.jokenpo.transformed(pid, p)
 	if p.power_left <= 0.001:
 		finish(pid)
 
@@ -255,6 +259,7 @@ func tick(pid: String, dt: float) -> void:
 func finish(pid: String) -> void:
 	var p: Dictionary = _combat.player(pid)
 	var used := def(p.power)
+	var was_copied: bool = p.copied
 	upgrades.finish(pid, p)
 	p.power = ""
 	p.cry = ""
@@ -262,6 +267,8 @@ func finish(pid: String) -> void:
 	p.power_rest = float(def(_character().power(pid)).get("recharge", used.recharge)) * _combat.perks.recharge_mult(pid)
 	p.power_time = 0.0
 	p.zone_px = 0.0
+	if used.id == Jokenpo.POWER:
+		_combat.jokenpo.finish(pid, p, was_copied)
 	if used.mods.has("hp_pct"):
 		p.max_hp = _combat.full_hp(pid)
 		p.hp = minf(p.max_hp, p.saved_hp)

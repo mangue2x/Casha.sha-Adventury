@@ -104,7 +104,7 @@ func test_floors_are_valid() -> void:
 							m.blocked.erase(cell)
 					if room.last:
 						check(i > 0 and room.depth >= DungeonMap.MIN_BOSS_DEPTH, where + ": fim perto da entrada")
-						check_eq(room.kind, plan.last, where)
+						check_eq(room.kind, "subchefe" if def.has("subbosses") and number < 3 else plan.last, where)
 						if number == 3:
 							check_eq(m.rooms[room.links[0]].kind, "descanso", where + ": chefe sem sala de preparação")
 				check_eq(fights, 4, where + ": lutas")
@@ -172,9 +172,9 @@ func test_whole_expeditions() -> void:
 					for type: String in _win(pid, room):
 						met[type] = true
 			for type: String in met:
-				check(type in def.enemies + def.get("humanoids", []) + def.heralds + [def.omen], "%s não é desta masmorra" % type)
+				check(type in def.enemies + def.get("humanoids", []) + def.get("heralds", []) + [def.get("omen", "")] + def.get("subbosses", []), "%s não é desta masmorra" % type)
 			if number == 1:
-				check(def.omen not in met, "a fraqueza do chefe já no primeiro andar")
+				check(def.get("omen", "") not in met, "a fraqueza do chefe já no primeiro andar")
 				check(def.enemies[2] not in met and def.get("humanoids", ["", "", "-"])[2] not in met, "variedade completa já no primeiro andar")
 			var last := _last()
 			check_eq(_map().exits.size(), 1, "saída aberta antes da hora")
@@ -184,7 +184,7 @@ func test_whole_expeditions() -> void:
 				check_eq(types, [def.boss])
 				break
 			if number == 2:
-				check_eq(types, [def.subboss])
+				check_eq(types, [def.get("subbosses", ["", def.subboss])[1]])
 			check_eq(picks, floori(number / 2.0) + number - 1, "perks ao fim do andar %d" % number)  # a conta dos andares e uma por sala de elite
 			var p: Dictionary = combat.player(pid)
 			p.hp = 1.0
@@ -550,7 +550,7 @@ func test_boss_bar_names_every_boss() -> void:
 func test_boss_bar_shows_for_the_guest() -> void:
 	var combat := _mod("combat")
 	combat.enemies.clear()
-	combat.net_apply_enemies([["ent_chefe", "renato", Vector2.ZERO, 30.0, 100.0, combat.State.CHASE, 0.0, Vector2.DOWN, 0.0, "", false, 0.0, 0.0, 1, {}, 0.0, "", Vector2.ZERO, 0.0]])
+	combat.net_apply_enemies([["ent_chefe", "renato", Vector2.ZERO, 30.0, 100.0, combat.State.CHASE, 0.0, Vector2.DOWN, 0.0, "", false, 0.0, 0.0, 1, {}, 0.0, "", Vector2.ZERO, 0.0, "", ""]])
 	var boss := BossBar.pick(combat, Vector2.ZERO)
 	check_eq(boss.get("type"), "renato")
 	check_eq(BossBar.tone(boss.hp / boss.max_hp), BossBar.RED)

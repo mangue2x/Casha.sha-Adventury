@@ -70,6 +70,8 @@ var heralds := BossHeralds.new(self)
 var downed := DownedSystem.new(self)
 var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
+var king := ReiJokenpo.new(self)
+var court := MaosDaCorte.new(self, king)
 var ailments := Ailments.new(self)
 var challenge := RoomChallenge.new(self)
 var goals := RoomGoals.new(self)
@@ -79,6 +81,7 @@ var finds := DungeonFinds.new(self)
 var crates := Crates.new(self)
 var domain := preload("res://scripts/combat/scrap_domain.gd").new(self)
 var missiles := preload("res://scripts/combat/scrap_missiles.gd").new(self)
+var jokenpo := Jokenpo.new(self)
 var guardian := preload("res://scripts/combat/guardian.gd").new(self)
 
 
@@ -177,7 +180,7 @@ func weapon(player_id: String) -> Dictionary:
 		w = domain.inferno.sword(w)
 	if w.id == "punhos":
 		w = w.merged(fists.traits(player_id), true)
-	w = tricks.wake(player_id, w)
+	w = jokenpo.weapon(player_id, tricks.wake(player_id, w))
 	return paths.shape(player_id, classes.shape(player_id, w))
 
 
@@ -385,6 +388,7 @@ func spawn_enemy(type: String, pos: Vector2, level := 1, rank := "") -> String:
 	enemies[eid].merge(DungeonQuirks.blank())
 	enemies[eid].merge(EliteModifier.blank())
 	enemies[eid].merge(BossDifficultyController.blank())
+	enemies[eid].merge(ReiJokenpo.blank())
 	return eid
 
 
@@ -546,6 +550,8 @@ func _start_room(dungeon: DungeonMap, room: Dictionary, pid: String) -> void:
 func call_boss(room: Dictionary, def: Dictionary) -> void:
 	var center := VillageMap.center_of(room.rect.get_center())
 	var boss: String = def.get("boss" if room.kind == "chefe" else "subboss", "obelisco")
+	if room.kind == "subchefe" and def.has("subbosses"):  # um por andar
+		boss = def.subbosses[(_map as DungeonMap).floor_number - 1]
 	room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
 	enemies[room.enemies[-1]].rank = room.kind
 	notice(center, DataRegistry.get_def("enemies", boss).name)
@@ -638,7 +644,7 @@ func _new_player(pid: String) -> Dictionary:
 		"down_time": 0.0, "kills": 0, "instinct": 0, "instinct_left": 0.0, "helping": false, "help_time": 0.0,
 		"combo": 0, "parry_left": 0.0, "hand": 1.0, "sips": 0, "snare": 0.0, "robbed": 0, "ails": {},
 	}.merged(RacePowers.blank()).merged(Specs.blank()).merged(WeaponSkills.blank()).merged(WeaponMoves.blank()).merged(DownedSystem.blank()) \
-		.merged(ClassPaths.blank()).merged(BossHeralds.blank_player())
+		.merged(ClassPaths.blank()).merged(BossHeralds.blank_player()).merged(Jokenpo.blank())
 
 
 ## O que a arma da mão faz num boneco de treino. No salão ainda não há ninguém em
@@ -685,7 +691,7 @@ func _stats(pid: String) -> Dictionary:
 		stats.defense *= 1.0 + _powers.mod(p, "defense_pct") / 100.0
 	stats.defense += float(mods.get("defense", 0.0)) + classes.mod(pid, "defense", weapon(pid)) + paths.mod(pid, "defense", weapon(pid)) \
 		+ float(weapon(pid).get("guard", 0.0)) + _pets().defense(pid)
-	stats.max_shield = 0 if perks.shield_lost(pid) else stats.max_shield + 2 * int(specs.mod(pid, "shield") + paths.sum(pid, "shield"))
+	stats.max_shield = 0 if perks.shield_lost(pid) else stats.max_shield + (int(_powers.mod(p, "shield_points") / 2.0) * 2 if not p.is_empty() else 0) + 2 * int(specs.mod(pid, "shield") + paths.sum(pid, "shield"))
 	stats.crit_pct = minf(float(CharacterRules.balance().crit_max), stats.crit_pct + float(mods.get("crit_pct", 0.0)))
 	# Movimento acima do teto vira crítico: 1% a cada 10%.
 	var excess: float = (stats.speed - 1.0) * 100.0 + speed_pct(pid) - float(CharacterRules.balance().speed_bonus_max)
@@ -831,6 +837,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	perks.tick_player(pid, p, dt)
 	_world().actor(pid).stiff = _powers.upgrades.helpless(pid)
 	_powers.tick(pid, dt)
+	jokenpo.tick(pid, p, dt)
 	var form := RacePowers.form(p)
 	_world().set_body(pid, Vector2.ZERO if form.is_empty() else Vector2(form.body[0], form.body[1]))
 	specs.tick(pid, p, dt)
@@ -845,7 +852,7 @@ func _tick_player(pid: String, dt: float) -> void:
 	p.max_hp = full_hp(pid)
 	heal(pid, p.max_hp * float(_alchemy().mods(pid).get("regen_pct", 0.0)) / 100.0 * dt)
 	# A vida não volta sozinha; o escudo, sim, depois de um tempo sem apanhar.
-	if p.calm >= float(_rules().shield_delay_s) + _character().trait_of(pid, "shield_delay_s"):
+	if p.calm >= float(_rules().shield_delay_s) + _character().trait_of(pid, "shield_delay_s") + Jokenpo.stance_mod(p, "shield_delay_s"):
 		p.shield = minf(p.max_shield, p.shield + 2.0 * float(_rules().shield_per_s) * dt * perks.regen_mult(pid) \
 			* (1.0 + _character().trait_of(pid, "shield_speed_pct") / 100.0))
 	_tick_aim(pid, p)
@@ -975,6 +982,9 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 
 
 func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, dir: Vector2, strength: float) -> void:
+	if w.has("dash"):
+		jokenpo.dash(pid, w, dir, strength)
+		return
 	if w.kind == "projetil":
 		tricks.fire(pid, w, pos, dir, _weapon_element(pid, w), strength)
 		return
@@ -1045,6 +1055,8 @@ func raw_damage(pid: String, w: Dictionary, extra := 0.0) -> float:
 
 
 func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strength := 1.0) -> void:
+	if e.get("mood", "") == "fora":  # escondido: ninguém acerta
+		return
 	var rules := _rules()
 	var stats := _stats(pid)
 	var p: Dictionary = _players[pid]
@@ -1153,6 +1165,7 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	var element: String = hit.element
 	domain.struck(pid, e, amount, hit)
 	bosses.struck(e, pid, amount)
+	king.struck(e, pid)
 	downed.tally.hit(pid, minf(e.hp, amount))
 	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
 	e.hitters[pid] = true
@@ -1203,6 +1216,7 @@ func _defeat_enemy(e: Dictionary, pid: String, category: String) -> void:
 	_set_state(e, State.DEFEATED, float(_rules().respawn_s))
 	events.append({"type": "defeat", "pos": e.pos, "amount": 0, "crit": false, "element": "", "foe": e.type})
 	profiles.fell(e)
+	king.fell(e)
 	if e.fades > 0.0:
 		return  # cópias não valem prêmio
 	_powers.upgrades.fell(pid, e)
@@ -1308,6 +1322,9 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		p.grace = safe
 		events.append({"type": "immune", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
+	if jokenpo.slips(pid, p):
+		p.grace = safe
+		return
 	if perks.intercepts(pid):
 		p.grace = safe
 		events.append({"type": "block", "pos": pos, "amount": 0, "crit": false, "element": ""})
@@ -1337,6 +1354,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		raw = minf(raw, (float(p.max_hp) + float(p.max_shield)) * float(_rules().hit_max_pct) / 100.0)
 	# Nenhuma redução deixa um golpe tirar menos de um escudo inteiro.
 	var amount := maxi(int(_rules().hit_min), CharacterRules.round_damage(raw, rng.randf(), 0))
+	amount += Jokenpo.extra_hurt(p)
 	var left: float = _alchemy().absorb(pid, amount)
 	if domain.judging():
 		left = domain.judgment.absorb(pid, left)
@@ -1414,6 +1432,8 @@ func touches(pid: String, point: Vector2, reach: float) -> bool:
 func _foe_of(e: Dictionary) -> Dictionary:
 	var decoy := _powers.upgrades.decoy_for(e)
 	if decoy.is_empty():
+		decoy = jokenpo.decoy_for(e)
+	if decoy.is_empty():
 		decoy = perks.decoy_for(e)
 	if not decoy.is_empty():
 		return decoy
@@ -1466,6 +1486,8 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 	var sees: bool = not foe.is_empty() and distance <= _sight(e, foe.id) \
 		and (_map is DungeonMap or _map.has_sight(e.pos, foe.pos))
 	if goals.steer(e, foe, dt):
+		return
+	if king.tick(e, foe, sees, dt) or court.tick(e, foe, sees, dt):
 		return
 	if quirks.tick(e, foe, sees, dt) or profiles.tick(e, foe, sees, dt):
 		return
@@ -1973,7 +1995,7 @@ func _on_equip(intent: Dictionary) -> Dictionary:
 	var raw: Variant = intent.payload.get("slot")
 	if typeof(raw) not in [TYPE_INT, TYPE_FLOAT] or int(raw) not in [0, 1]:
 		return Intent.fail("bad_slot")
-	var slot := int(raw)
+	var slot := 1 - Jokenpo.SLOT if Jokenpo.owns(_character().sheet(intent.player_id)) else int(raw)
 	var l := loadout(intent.player_id)
 	# Os punhos cabem nos dois espaços: escolhê-los sempre tira a arma dali.
 	if l.weapons[1 - slot] == weapon_id and owned.def_id != "punhos":
@@ -1990,6 +2012,8 @@ func _on_put_away(intent: Dictionary) -> Dictionary:
 	if not _character().has_character(intent.player_id):
 		return Intent.fail("no_character")
 	var l := loadout(intent.player_id)
+	if Jokenpo.owns(_character().sheet(intent.player_id)):
+		return Intent.fail("nothing_else")  # o outro espaço é da postura
 	var fists_id: String = _forge().find(intent.player_id, "punhos").instance_id
 	var slot: int = l.weapons.find(fists_id)
 	if slot < 0 or l.weapons[1 - slot] == fists_id:
@@ -2036,16 +2060,16 @@ func net_state() -> Dictionary:
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px,
 			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim, p.lent,
-			p.better, p.scraps, p.echo, p.echo_dir, p.echo_rest, p.pick, p.pick_left]
+			p.better, p.scraps, p.echo, p.echo_dir, p.echo_rest, p.pick, p.pick_left, Jokenpo.pack(p)]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
-				e.span, e.side, e.elite, e.fades, e.mood, e.spot, e.flash])
+				e.span, e.side, e.elite, e.fades, e.mood, e.spot, e.flash, e.hand, e.pose])
 	out["alive"] = PackedInt32Array(out.enemies.map(func(e: Array) -> int: return tag(e[0])))
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
 	out["hazards"] = brain.combat.hazards.map(func(h: Dictionary) -> Array:
-		return [h.kind, h.pos, h.radius, h.delay, h.warn, h.left, h.span, h.element])
+		return [h.kind, h.pos, h.radius, h.delay, h.warn, h.left, h.span, h.element, h.get("way", Vector2.ZERO)])
 	return out
 
 
@@ -2077,6 +2101,7 @@ func net_apply(data: Dictionary) -> void:
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
 			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33], "lent": p[34],
 			"better": p[35], "scraps": p[36], "echo": p[37], "echo_dir": p[38], "echo_rest": p[39], "pick": p[40], "pick_left": p[41]}
+		_players[pid].merge(Jokenpo.unpack(p[42]))
 		DownedSystem.net_apply(_players[pid], p[31])
 	training.net_apply(data.training)
 	blessings.offer = data.offer
@@ -2105,7 +2130,7 @@ func net_apply_loose(data: Dictionary) -> void:
 		perks.things.assign(data.things.map(func(t: Array) -> Dictionary: return {"kind": t[0], "pos": t[1], "left": t[2], "owner": t[3]}))
 	if data.has("hazards"):
 		brain.combat.hazards = data.hazards.map(func(h: Array) -> Dictionary:
-			return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7]})
+			return {"kind": h[0], "pos": h[1], "radius": h[2], "delay": h[3], "warn": h[4], "left": h[5], "span": h[6], "element": h[7], "way": h[8]})
 	if data.has("shots"):
 		shots.clear()
 		for n: Array in data.shots:
@@ -2120,13 +2145,15 @@ func net_apply_enemies(rows: Array) -> void:
 			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
 		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
 			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11],
-			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15], "mood": n[16], "spot": n[17], "flash": n[18]}, true)
+			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15], "mood": n[16], "spot": n[17], "flash": n[18], "hand": n[19], "pose": n[20]}, true)
 
 
 ## Arma de um tiro que veio do host: a da mão do dono, com o visual dela, ou só o modelo.
 func _shot_weapon(owner: String, def_id: String) -> Dictionary:
 	if def_id == "":
 		return {}
+	if owner == "":
+		return {"id": def_id}  # o aviãozinho do Rei do Jokenpô
 	var w := weapon(owner)
 	return w if w.get("id", "") == def_id else DataRegistry.get_def("weapons", def_id)
 

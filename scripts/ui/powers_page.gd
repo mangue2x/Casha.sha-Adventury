@@ -176,16 +176,18 @@ func _draw_options() -> void:
 	for l in DataRegistry.list_defs("lineages"):
 		var free := Unlocks.is_free(sheet, l.id, slot)
 		var o := option(l.id, slot)
-		var b := _panel._button("", Rect2(228, y, 396, 28), pick.bind(l.id), l.id == picked, self)
+		var b := _panel._button("", Rect2(228, y, 396, 26), pick.bind(l.id), l.id == picked, self)
 		b.name = "Opcao_" + str(l.id)
 		if o.icon != null:
-			_panel._icon(o.icon, Rect2(6, 3, 22, 22), b).modulate = Color.WHITE if free else DIM
-		_panel._text(o.name, Rect2(36, 9, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
+			_panel._icon(o.icon, Rect2(6, 2, 22, 22), b).modulate = Color.WHITE if free else DIM
+		_panel._text(o.name, Rect2(36, 8, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
 		var state := "Em uso" if l.id == owner else ("Liberado" if free else "Missão %d de %s" % [Unlocks.STEPS.find(slot) + 1, l.name])
-		if Unlocks.lending and state.begins_with("Missão"):
+		if not free and Unlocks.is_prize(l.id):
+			state = "Prêmio de chefe"
+		elif Unlocks.lending and state.begins_with("Missão"):
 			state = "Ainda não existe"  # só falta o que o jogo não tem
-		_panel._text(state, Rect2(224, 9, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
-		y += 30
+		_panel._text(state, Rect2(224, 8, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
+		y += 27
 	var chosen := option(picked, slot)
 	_panel._text(chosen.text + (upgrade_text(_pid, picked) if slot == "especial" else ""), Rect2(228, 262, 396, 34), self, 8)
 	var free := Unlocks.is_free(sheet, picked, slot)

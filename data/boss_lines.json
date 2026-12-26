@@ -13,6 +13,10 @@
     {"id": "malucaca", "open": "Curve-se! A coroa é minha. A banana também.", "low": "Ninguém derruba a rainha do galho dela!"},
     {"id": "seu_bugio", "open": "Meu grito se ouve daqui até o mangue!", "low": "Vou gritar até tua alma sair correndo!"},
     {"id": "mago", "open": "Teu destino é zero ou um. Deu zero.", "low": "Chega de truque. Agora é feitiço!"},
-    {"id": "guardiao", "open": "O tesouro está lacrado. Tu também ficará.", "low": "As rachaduras se abrem. O fogo te chama!"}
+    {"id": "guardiao", "open": "O tesouro está lacrado. Tu também ficará.", "low": "As rachaduras se abrem. O fogo te chama!"},
+    {"id": "rei_jokenpo", "open": "Jo, ken... tu já perdeu, só não sabe a mão.", "low": "Melhor de três? Então toma as três!"},
+    {"id": "pedregao", "open": "Pedra parada junta limo. Eu rolo!", "low": "Rachou? Agora são duas pedras!"},
+    {"id": "tesourao", "open": "Eu corto e junto. Tu, só corta.", "low": "Metade de mim já dá conta!"},
+    {"id": "papelao", "open": "Já me amassaram pior. Vem, que eu te dobro!", "low": "Amassado, mas não rasgado!"}
   ]
 }

@@ -492,7 +492,7 @@ func test_busy_combat_splits_and_comes_back() -> void:
 	var sent: Dictionary = _net().snapshot()
 	for i in 45:
 		var at := Vector2(randf() * 900.0, randf() * 900.0)
-		sent.combat.hazards.append(["banana", at, randf() * 20.0, randf(), 1.0, randf(), 1.0, ""])
+		sent.combat.hazards.append(["banana", at, randf() * 20.0, randf(), 1.0, randf(), 1.0, "", Vector2.ZERO])
 		sent.combat.shots.append([at * 0.5, at.normalized() * randf(), randf(), "", "", ""])
 	var hazards: Array = sent.combat.hazards.duplicate()
 	var shots: Array = sent.combat.shots.duplicate()

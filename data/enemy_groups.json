@@ -30,6 +30,12 @@
       {"name": "Macacada 01", "types": ["macaco_binario", "macaco_binario", "domador_de_ecos", "zero_um"]},
       {"name": "Última Versão", "types": ["sentinela_01", "escriba_binaria", "domador_de_ecos", "discipulo_zero"]},
       {"name": "Coleção 01", "types": ["zero", "um", "zero_um", "um"]}],
-      "quirks": {"zero": {"kind": "portal", "at": 0.7, "jump": 90, "rest": 6}, "macaco_binario": {"kind": "portal", "at": 0.5, "jump": 70, "rest": 9}}}
+      "quirks": {"zero": {"kind": "portal", "at": 0.7, "jump": 90, "rest": 6}, "macaco_binario": {"kind": "portal", "at": 0.5, "jump": 70, "rest": 9}}},
+    {"id": "corte_jokenpo", "name": "Corte do Jokenpô", "arena": "runas", "formations": [
+      {"name": "Melhor de Três", "types": ["rochinha", "tesourinha", "dobradinha", "juizinho"]},
+      {"name": "Bicharada da Corte", "types": ["cipoaldo_pedra", "mutucao_tesoura", "jacarelho_papel", "juizinho"]},
+      {"name": "Só Papel", "types": ["dobradinha", "jacarelho_papel", "dobradinha", "rochinha"]},
+      {"name": "Só Tesoura", "types": ["tesourinha", "mutucao_tesoura", "tesourinha", "dobradinha"]}],
+      "quirks": {}}
   ]
 }

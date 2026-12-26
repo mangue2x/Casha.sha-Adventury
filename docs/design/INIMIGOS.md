@@ -139,6 +139,33 @@ comuns; chefes não têm. O código fica em `scripts/enemies/enemy_profiles.gd`,
 | Caçador | Vai até onde viu o jogador pela última vez |
 | Controlador | Põe no chão uma poça que deixa lento, com 1 s de aviso |
 
+### Rei do Jokenpô e a corte dele
+
+Mora na Corte do Jokenpô, masmorra própria em Igarasselva, por enquanto. Regras em `scripts/enemies/rei_jokenpo.gd`; números em `rei_jokenpo`, em `data/balance.json`.
+
+A cada 12 s ele tira uma mão, nunca a mesma em seguida, e muda de corpo:
+
+| Mão | Golpe | Como sair |
+|---|---|---|
+| Pedra | **Calçamento**: fileiras de rocha saem do chão | ficar entre elas; a segunda vez sai nos vãos |
+| Pedra | **Meteoro**: o punho em chamas cai do céu | sair da sombra |
+| Tesoura | **Picote**: cortes que atravessam a sala | sair do pontilhado |
+| Tesoura | **Retalho**: chega perto e corta tudo em volta | afastar; a mão dele fica presa |
+| Papel | **Dobradura**: quatro cópias | só o verdadeiro tem sombra; as outras explodem em folhas |
+| Papel | **Revoada**: filas de aviõezinhos, três vezes | o vão, que muda a cada vez |
+| as três | **Tirou os Três**, com 25% da vida | depois ele fica 4 s sem fôlego |
+
+A mão que ganha da dele, na forma do Jô e não na postura, quebra a forma e o deixa tonto por 3 s. Todo golpe cansa o Rei depois.
+Inimigos da masmorra: Rochinha, Tesourinha, Dobradinha, Juizinho, Cipoaldo de Pedra, Mutucão de Tesoura e Jacarelho de Papel.
+
+Cada andar tem o subchefe de uma mão. Regras em `scripts/enemies/maos_da_corte.gd`; números em `maos_da_corte`, em `data/balance.json`. Depois de cada golpe ele cansa.
+
+| Andar | Subchefe | Golpes |
+|---|---|---|
+| 1 | **Pedregão** | **Rolamento**: rola pela faixa marcada. **Racha-Chão**: três fileiras de rocha |
+| 2 | **Tesourão** | **Duas Metades**: se parte, as metades cruzam a sala em X ou em cruz e se juntam num estalo; partido, ninguém acerta ele. **Tesourada**: corte reto |
+| 3 | **Papelão** | **Bola de Papel**: roda de aviõezinhos com vãos. **Origami**: leque, e reaparece em outro lugar |
+
 As moedas roubadas nunca saem da ficha: `robbed`, no combate, só impede de gastar. Fechar o jogo não perde nada.
 
 **Vez de atacar.** Criaturas comuns também pedem a vez. O limite por jogador é 2 na Cerveja, 3 no

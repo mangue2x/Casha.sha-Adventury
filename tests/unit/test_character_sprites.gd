@@ -49,7 +49,7 @@ func test_own_art_is_used_and_dyed() -> void:
 	var columns := {}
 	for passive in DataRegistry.list_ids("passives"):
 		columns[PowerArt.passive_icon(passive).region.position.x] = passive
-	check_eq(columns.size(), 7, "um ícone para cada passiva")
+	check_eq(columns.size(), DataRegistry.list_ids("passives").size(), "um ícone para cada passiva")
 	for power in DataRegistry.list_ids("powers"):
 		check(PowerArt.icon(power) != null, "poder sem ícone: " + power)
 	var l := DataRegistry.get_def("lineages", "ratao")

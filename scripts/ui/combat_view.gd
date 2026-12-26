@@ -119,6 +119,7 @@ func _draw() -> void:
 		var p: Dictionary = _combat.player(pid)
 		if p.get("power", "") != "":
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
+		JoArt.draw_decoy(self, p, _time)
 		if p.get("lent", "") != "":
 			EnemyArt.lent(self, _world.actor(pid).position, p.lent, _time)
 	PowerArt.scrap(self, _combat._powers.upgrades.scrap)
@@ -149,7 +150,7 @@ func _draw() -> void:
 			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
 			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
 		var beam: bool = e.def.has("beam") and (e.attack == "zero_um" or _combat.bosses.cross(e) > 0)
-		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and not e.def.get("guardian", false) and e.attack not in ["pancada", "tiros", "pulso"]:
+		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and not e.def.get("guardian", false) and not KingArt.is_king(e) and not MaosDaCorte.is_one(e) and e.attack not in ["pancada", "tiros", "pulso"]:
 			EnemyArt.boss(self, e, _time)
 		if (beam or e.attack == "pulso") and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
 			_draw_binary(e)
@@ -158,6 +159,8 @@ func _draw() -> void:
 	_draw_sight()
 	for shot: Dictionary in _combat.shots:
 		_draw_trail(shot)
+	for h: Dictionary in _combat.brain.combat.hazards:
+		KingArt.falling(self, h)
 
 
 ## Mira do jogador deste aparelho: quatro cantos em volta de quem ela segue, que
@@ -317,7 +320,10 @@ func _draw_enemy(e: Dictionary) -> void:
 	var bar: ColorRect = body.get_child(0)
 	bar.visible = e.hp < e.max_hp and e.hp > 0
 	(bar.get_child(0) as ColorRect).size.x = (bar.size.x - 2.0) * e.hp / e.max_hp
-	if e.fades > 0.0 and state != _combat.State.DEFEATED:
+	if KingArt.hiding(e):
+		bar.visible = false
+		body.modulate = Color.WHITE
+	elif e.fades > 0.0 and state != _combat.State.DEFEATED:
 		body.modulate.a = 0.55 + 0.1 * sin(_time * 9.0)  # cópia de um Duplicador
 	if e.get("mood", "") in ["some", "cena"]:  # "cena": quem desenha é o domínio do chefe
 		body.visible = false  # só a fumaça de EnemyArt.mood mostra onde está
@@ -335,6 +341,9 @@ func _draw_enemy(e: Dictionary) -> void:
 
 
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
+	if KingArt.is_king(e):
+		KingArt.pose(body, e, _time)
+		return
 	if e.raged and e.def.has("rage_sprite") and not body.has_meta("raged"):
 		body.set_meta("raged", true)
 		body.texture = Hd.creature("res://assets/creatures/%s.png" % e.def.rage_sprite)
@@ -346,6 +355,9 @@ func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 	var frame := 4 + int(_time * 10) % 3 if attacking else (0 if still else int(_time * 8) % 4)
 	if e.def.behavior == Training.DUMMY and float(e.def.speed) <= 0.0:
 		frame = 1 if _time - _struck.get(e.id, -1.0) < 0.2 else 0  # o de pé verga com o golpe
+	if MaosDaCorte.is_one(e):
+		var own := KingArt.court_frame(e, _time)
+		frame = own if own >= 0 else int(_time * 7.0) % 4
 	if e.def.get("guardian", false):
 		GuardianArt.pose(body, e, _combat.State, _time, frame)
 	else:
@@ -401,8 +413,19 @@ func _draw_shots() -> void:
 			node.rotation = 0.0
 			node.frame = 1 + int(_time * 10) % 2
 			node.scale = Vector2(1.2, 1.2)
+			if shot.weapon.get("id", "") == ReiJokenpo.PLANE:
+				node.frame = 0
+				node.texture = KingArt.plane()
+				node.hframes = 1
+				node.scale = Vector2.ONE
+				node.rotation = shot.vel.angle()
 		else:
 			node.scale = Vector2.ONE
+			if shot.weapon.get("jo", false):
+				node.texture = JoArt.shot_texture(shot.weapon)
+				node.hframes = 1
+				node.rotation = _time * 9.0 if shot.weapon.id == "jo_forma_pedra" else node.rotation
+				continue
 			node.texture = WeaponArt.texture("projeteis", shot.weapon)
 			node.hframes = maxi(1, int(node.texture.get_width() / float(node.texture.get_height())))
 			node.frame = int(_time * 16) % node.hframes
@@ -446,7 +469,11 @@ func _show_fact(fact: Dictionary) -> void:
 				_text("-" + CharacterRules.hearts_text(fact.amount), fact.pos, Color(def.color), 16 if fact.player == GameSession.local_player_id else 8)
 			_bits(fact.pos + Vector2(0, -8), Color(def.color), 5, 14.0)
 		"move":
-			_show_move(fact)
+			if not JoArt.show_move(self, _combat.weapon(fact.player), int(_combat.player(fact.player).get("step", 0)), fact):
+				_show_move(fact)
+		"jo":
+			if not KingArt.show_fact(self, fact):
+				JoArt.show_fact(self, fact)
 		"charge":
 			_ring(fact.pos + Vector2(0, -6), 10.0 + 8.0 * fact.level, Color("ffcb54") if fact.level < 2 else Color("ff8a3c"))
 		"perfect":

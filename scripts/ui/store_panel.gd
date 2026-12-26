@@ -340,7 +340,7 @@ func _weapons(keep: bool) -> Array:
 	var rules: Dictionary = DataRegistry.get_def("balance", "ferraria")
 	var list: Array = _forge.weapons(_pid) if keep else _forge.trade.chest(_pid)
 	var target: int = (_forge.trade.chest(_pid) if keep else _forge.weapons(_pid)).size()
-	var cap := int(rules.max_stored if keep else rules.max_weapons)
+	var cap: int = int(rules.max_stored) if keep else _forge.most_weapons(_pid)
 	return list.map(func(w: Dictionary) -> Dictionary:
 		var look: Dictionary = _forge.stats(w)
 		var err: String = _forge.trade.release_error(_pid, w) if keep else ""

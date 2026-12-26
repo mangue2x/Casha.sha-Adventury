@@ -358,6 +358,80 @@
         1,
         1
       ]
+    },
+    {
+      "id": "jokenpo",
+      "name": "Jokenpô",
+      "text": "Por 8 s, vira Pedra, Tesoura ou Papel, sem repetir a última. Depois fica com a postura e a arma dela.",
+      "shout": "Jokenpô!",
+      "duration": 8,
+      "recharge": 30,
+      "mods": {},
+      "after": {},
+      "tint": "ffffff",
+      "scale": [
+        1,
+        1
+      ],
+      "forms": {
+        "pedra": {
+          "name": "Pedra",
+          "mods": {
+            "damage_pct": 100,
+            "shield_points": 6,
+            "speed_pct": -30,
+            "haste_pct": -30
+          },
+          "sheet": "res://assets/characters/formas/jo_pedra.png",
+          "assembly_s": 0.8,
+          "body": [
+            9,
+            4
+          ],
+          "hurtbox": [
+            -16,
+            -44,
+            32,
+            46
+          ]
+        },
+        "tesoura": {
+          "name": "Tesoura",
+          "mods": {
+            "speed_pct": 35,
+            "haste_pct": 25,
+            "crit_pct": 30
+          },
+          "sheet": "res://assets/characters/formas/jo_tesoura.png",
+          "assembly_s": 0.8,
+          "body": [
+            6,
+            4
+          ],
+          "hurtbox": [
+            -8,
+            -22,
+            16,
+            22
+          ]
+        },
+        "papel": {
+          "name": "Papel",
+          "mods": {},
+          "sheet": "res://assets/characters/formas/jo_papel.png",
+          "assembly_s": 0.8,
+          "body": [
+            6,
+            4
+          ],
+          "hurtbox": [
+            -7,
+            -20,
+            14,
+            21
+          ]
+        }
+      }
     }
   ]
 }

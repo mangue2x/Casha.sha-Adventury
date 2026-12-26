@@ -495,6 +495,62 @@
       "tier": 3
     },
     {
+      "id": "luva_furada",
+      "name": "Luva Furada",
+      "text": "Dá para ver a mão que vai sair.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 25,
+      "buy": 0,
+      "available": true,
+      "boss": "rei_jokenpo",
+      "ranks": [
+        "D",
+        "C"
+      ],
+      "tier": 1
+    },
+    {
+      "id": "dado_de_tres_lados",
+      "name": "Dado de Três Lados",
+      "text": "Pedra, papel e tesoura. Sempre cai no que você não queria.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 70,
+      "buy": 0,
+      "available": true,
+      "boss": "rei_jokenpo",
+      "ranks": [
+        "B",
+        "A"
+      ],
+      "tier": 2
+    },
+    {
+      "id": "coroa_de_dedos",
+      "name": "Coroa de Dedos",
+      "text": "Cinco pontas. Todas apontam para o perdedor.",
+      "kind": "chefe",
+      "region": "",
+      "element": [
+        "metal"
+      ],
+      "price": 150,
+      "buy": 0,
+      "available": true,
+      "boss": "rei_jokenpo",
+      "ranks": [
+        "S"
+      ],
+      "tier": 3
+    },
+    {
       "id": "fragmento_dimensional",
       "name": "Fragmento Dimensional",
       "text": "Reflete uma sala que não é esta. Raro, e bom de vender.",

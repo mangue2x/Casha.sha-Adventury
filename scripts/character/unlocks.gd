@@ -77,6 +77,16 @@ static func _open(sheet: Dictionary) -> Dictionary:
 	return u
 
 
+## Prêmio de chefe: nada deste personagem é emprestado nem sorteado. Só se ganha
+## derrotando o chefe de `prize_of`.
+static func is_prize(lineage: String) -> bool:
+	return lineage != "" and DataRegistry.get_def("lineages", lineage).has("prize_of")
+
+
+static func prize_hint(lineage: String) -> String:
+	return "Derrote %s para jogar com este personagem." % DataRegistry.get_def("enemies", DataRegistry.get_def("lineages", lineage).prize_of).name
+
+
 ## Dono de uma passiva ("passive") ou de um poder ("power"), ou "".
 static func owner_of(key: String, id: String) -> String:
 	if id != "":
@@ -94,7 +104,7 @@ static func can_use(sheet: Dictionary, key: String, id: String) -> bool:
 static func is_free(sheet: Dictionary, lineage: String, step: String) -> bool:
 	if has(sheet, lineage, step):
 		return true
-	if not lending or not DataRegistry.has_def("lineages", lineage):
+	if not lending or not DataRegistry.has_def("lineages", lineage) or is_prize(lineage):
 		return false
 	return step in ["passiva", "especial"] or (step == "dominio" and domain_for(lineage) != "")
 
@@ -134,7 +144,7 @@ static func prepare(sheet: Dictionary) -> void:
 		for key: String in ["passive", "power"]:
 			if str(identity.get(key, "")) != "" and not can_use(sheet, key, identity[key]):
 				identity[key] = _first_earned(sheet, key)
-			if lending and str(identity.get(key, "")) == "":
+			if lending and str(identity.get(key, "")) == "" and not is_prize(identity.get("lineage", "")):
 				identity[key] = DataRegistry.get_def("lineages", identity.get("lineage", "")).get(key, "")
 
 
@@ -158,6 +168,8 @@ static func from_old(sheet: Dictionary) -> Dictionary:
 		return out
 	var quests: Dictionary = (sheet.get("journal", {}) as Dictionary).get("quests", {})
 	for l in DataRegistry.list_defs("lineages"):
+		if is_prize(l.id):
+			continue
 		out.rewards[l.id] = POWER
 	for quest in DataRegistry.list_defs("quests"):
 		if quest.has("domain") and (quests.get(quest.id, {}) as Dictionary).get("done", false):

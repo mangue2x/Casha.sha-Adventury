@@ -55,6 +55,9 @@ func test_custom_starts_with_powers_and_swaps_to_any() -> void:
 	var own: Dictionary = _character().lineage(pid)
 	check_eq([_character().passive(pid).id, _character().power(pid)], [own.passive, own.power])
 	for l in DataRegistry.list_defs("lineages"):
+		if Unlocks.is_prize(l.id):  # prêmio de chefe nunca é emprestado
+			check(not _send(pid, "character.set_build", {"passive": l.passive, "power": l.power}).ok, l.id)
+			continue
 		check(_send(pid, "character.set_build", {"passive": l.passive, "power": l.power}).ok, l.id)
 		check_eq([_character().passive(pid).id, _character().power(pid)], [l.passive, l.power])
 		check_eq(_mod("quests").domain_of(pid), Unlocks.domain_for(l.id), "domínio de " + l.id)
@@ -182,6 +185,6 @@ func test_powers_tab_offers_everything_that_exists() -> void:
 		page.open(id)
 		for l in DataRegistry.list_ids("lineages"):
 			page.pick(l)
-			check_eq(ready.call(), l != PowersPage.owner_in(pid, id) and (id != "dominio" or Unlocks.domain_for(l) != ""), "%s de %s" % [id, l])
+			check_eq(ready.call(), not Unlocks.is_prize(l) and l != PowersPage.owner_in(pid, id) and (id != "dominio" or Unlocks.domain_for(l) != ""), "%s de %s" % [id, l])
 	bag.free()
 	_character().unload_all()

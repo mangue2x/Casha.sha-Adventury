@@ -144,6 +144,7 @@
       "subboss": "",
       "boss": "boneco_comum",
       "arena": true
-    }
+    },
+    {"id": "corte_jokenpo", "name": "Corte do Jokenpô", "text": "Todo mundo aqui decide na mão. O Rei nunca repete a dele.", "stars": 2, "floors": 3, "art": "corte_jokenpo", "enemies": ["rochinha", "tesourinha", "dobradinha", "juizinho", "cipoaldo_pedra", "mutucao_tesoura", "jacarelho_papel"], "subboss": "tesourao", "subbosses": ["pedregao", "tesourao", "papelao"], "boss": "rei_jokenpo", "region": "igarasselva", "level": 3}
   ]
 }

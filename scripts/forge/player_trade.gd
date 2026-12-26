@@ -188,7 +188,7 @@ func offer_error(player_id: String, offer: Dictionary) -> String:
 
 ## Por que o que o jogador recebe não cabe, ou "".
 func _room_error(player_id: String, gives: Dictionary, gets: Dictionary) -> String:
-	if _forge.weapons(player_id).size() - 1 - gives.weapons.size() + gets.weapons.size() > int(DataRegistry.get_def("balance", "ferraria").max_weapons):
+	if _forge.weapons(player_id).size() - 1 - gives.weapons.size() + gets.weapons.size() > _forge.most_weapons(player_id):
 		return "no_room"
 	for item: String in gets.materials:
 		if _forge._alchemy().count(player_id, item) - int(gives.materials.get(item, 0)) + int(gets.materials[item]) > _forge._alchemy().stack_limit(player_id, item):

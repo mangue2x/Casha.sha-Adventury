@@ -89,6 +89,10 @@ A versão do save passa de 3 para 4. Antes de regravar uma ficha antiga, o jogo 
 - Ficha antiga não ganha o encontro nem as recompensas de personagem que não tinha.
 - Uma ficha gravada na versão 4 não abre em versões anteriores à 0.269.0.
 
+## Prêmio de chefe
+
+Uma linhagem com `prize_of` em `data/lineages.json` só se ganha derrotando aquele chefe, e os quatro passos vêm juntos. Ela nunca é emprestada nem entra nas fichas antigas. Hoje é o Jô Quempô, pelo Rei do Jokenpô.
+
 ## Falta para as missões e a cutscene
 
 - Cutscene de abertura.

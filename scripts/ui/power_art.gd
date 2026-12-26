@@ -39,6 +39,8 @@ static func tint(p: Dictionary) -> Color:
 
 ## `ally` é onde está o dono do poder copiado; INF quando o poder foi sorteado.
 static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally := Vector2.INF) -> void:
+	if JoArt.drawing(p):
+		JoArt.draw_hand(on, p, pos, time)
 	match p.power:
 		"invocacao":
 			_angel(on, p, time)

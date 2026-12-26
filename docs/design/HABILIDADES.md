@@ -49,7 +49,7 @@ Guerreiro, Guardião, Alquimista, Espiritualista, Caçador, Explorador, Curandei
 
 ## 2. Personagens (✅ aprovado)
 
-7 personagens pré-selecionáveis + 1 Personalizável. Cada personagem tem **uma vantagem, uma fraqueza, uma passiva e um Poder de Raça**.
+8 personagens pré-selecionáveis + 1 Personalizável. O oitavo, Jô Quempô, é prêmio de chefe (seção 4.2). Cada personagem tem **uma vantagem, uma fraqueza, uma passiva e um Poder de Raça**.
 
 | Personagem | id sugerido | Raça/sprite atual mais próximo | ❤️ Vida base | 🛡️ Escudo | 🍾 Alcoolismo máx. |
 |---|---|---|---|---|---|
@@ -123,6 +123,21 @@ Depois da missão que dá o especial, uma missão nova e opcional melhora ele pa
 | Ratão | **Dois Bolsos** | copia com a força inteira e escolhe entre dois poderes, no toque ou nas teclas 1 e 2. Sozinho o jogo para; em grupo não, e depois de 3 s vai o primeiro |
 
 A evolução que encurta a ressaca do Hexu encurta também o tempo dele fora do corpo.
+
+### 4.2 Jô Quempô e o Jokenpô (✅ aprovado em 26/12, 15:06)
+
+Só se libera derrotando o Rei do Jokenpô: o personagem e as habilidades vêm juntos, e nada disso é emprestado antes. Regras em `scripts/combat/jokenpo.gd`, números em `jokenpo`, em `data/balance.json`.
+
+O poder tira uma mão por 8 s, com recarga de 30 s. A mesma mão não sai duas vezes seguidas, e o botão mostra a próxima.
+
+| Mão | Forma | Postura que fica depois |
+|---|---|---|
+| Pedra | +100% de dano, 3 escudos a mais, −30% de movimento e de ataque; segurar joga um pedregulho | o 3º golpe racha o chão; −10% de movimento |
+| Tesoura | voa em cima da tesoura: +35% de movimento, +25% de ataque, +30 de crítico; leva 1 ponto a mais por golpe; segurar é um rasante | +10% de movimento, +8 de crítico; o escudo volta 1 s mais tarde |
+| Papel | o primeiro golpe só leva papel, e ele se refaz em lugar seguro; depois leva 2 pontos a mais; espada com −25% de dano, e segurar abre um leque de 9 folhas | a esquiva deixa uma cópia a cada 8 s; −10% de dano |
+
+- **Armas:** o primeiro espaço leva a arma comum; o segundo é da postura e segue a força da comum.
+- Provisórios: vida, escudo, Alcoolismo, atributos, a passiva **Melhor de Três** (+20% no primeiro golpe) e os aprimoramentos. Faltam o domínio e as missões.
 
 ---
 

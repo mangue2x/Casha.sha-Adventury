@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.294.0 — Jokenpô
+
+- **Rei do Jokenpô**, chefe novo. A cada rodada ele tira pedra, tesoura ou papel, sem repetir, e muda de corpo. Sete ataques: Calçamento, Meteoro, Picote, Retalho, Dobradura, Revoada e, com pouca vida, Tirou os Três. `rei_jokenpo.gd`, `king_art.gd`.
+- **Corte do Jokenpô**, masmorra nova em Igarasselva, com quatro inimigos (Rochinha, Tesourinha, Dobradinha e Juizinho) e três variações (Cipoaldo de Pedra, Mutucão de Tesoura e Jacarelho de Papel). O Mago continua na dele.
+- Um subchefe de cada mão, um por andar: **Pedregão** rola pela sala e racha o chão, **Tesourão** se parte em duas metades que cortam em diagonal e depois se juntam, **Papelão** vira bola de papel e troca de lugar. `maos_da_corte.gd`.
+- **Jô Quempô**, personagem novo. Derrotar o Rei libera ele e as habilidades de uma vez; antes disso, nada dele é emprestado.
+- O poder Jokenpô vira Pedra, Tesoura ou Papel por 8 s, e depois fica a postura da mão. Um espaço de arma é da arma comum; o outro, da arma da postura.
+- A mão que ganha da do Rei quebra a forma dele e o deixa tonto por 3 s.
+- Três materiais do Rei, sons, aprimoramentos do Jô e corpos caídos dos inimigos novos.
+- `tests/captura_jokenpo.gd` filma os golpes e joga a luta inteira sozinho.
+- Provisórios: vida e atributos do Jô, a passiva Melhor de Três e a vida e o dano do Rei. Faltam o domínio dos dois e as missões do Jô.
+
 ## v0.293.0 — A cara de cada um
 
 - **Os sete personagens têm o visual próprio de volta**, agora em 32x32. CLT loiro de óculos escuros, com suspensório e café; Mendigo de gorro furado, barba, saco e garrafinha; Criança de boné para trás e estilingue; Ratão com focinho, rabo, gorro e corrente; Taroba de capuz, chifres e cajado; Cachorro Ouvido de juba, focinho e rabo; Mariapolus de véu, barbatanas e cálice. O Modelo 02 tinha deixado os sete genéricos.

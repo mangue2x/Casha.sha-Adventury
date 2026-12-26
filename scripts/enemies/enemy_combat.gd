@@ -241,9 +241,12 @@ func tick(dt: float) -> void:
 			if h.has("follow") and h.delay > h.stop and _module._players.has(h.follow) and not _module.player(h.follow).down:
 				h.pos = _world().actor(h.follow).get("position", h.pos)
 			if h.delay <= 0.0:
-				_module.events.append({"type": "slam", "pos": h.pos, "radius": h.radius, "element": h.element})
+				if h.has("king") and h.kind != "meteoro":
+					_module.events.append({"type": "jo", "fx": h.kind, "hand": "", "pos": h.pos, "player": ""})
+				else:
+					_module.events.append({"type": "slam", "pos": h.pos, "radius": h.radius, "element": h.element})
 				for pid: String in _module._players:
-					if _can_hit(pid) and _module.touches(pid, h.pos, h.radius - 4.0):
+					if _can_hit(pid) and _module.touches(pid, _nearest(h, pid), h.radius - 4.0):
 						h.struck[pid] = true
 						if h.kind in ["raiz", "fio"] and not _world().is_dodging(pid):
 							_module.player(pid).snare = SNARE_TIME
@@ -256,6 +259,14 @@ func tick(dt: float) -> void:
 		if h.left > 0.0:
 			alive.append(h)
 	hazards = alive
+
+
+## Ponto do perigo mais perto do jogador: o meio dele ou, num corte (`way` é metade do
+## comprimento), qualquer ponto da linha.
+func _nearest(h: Dictionary, pid: String) -> Vector2:
+	if not h.has("way"):
+		return h.pos
+	return Geometry2D.get_closest_point_to_segment(_world().actor(pid).get("position", h.pos), h.pos - h.way, h.pos + h.way)
 
 
 ## Placa de espinhos: recolhida, avisa, sobe e recolhe. Um acerto por subida.

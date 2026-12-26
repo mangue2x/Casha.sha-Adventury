@@ -49,7 +49,7 @@ func rules() -> Dictionary:
 
 ## Subchefe que toma o lugar de parte das criaturas desta sala, ou "".
 func guest(room: Dictionary, expedition: Dictionary) -> String:
-	if rules().is_empty() or room.kind != "combate" or room.goal != "" or _used.has("guest") or not expedition.has("subboss") or not _chance("subboss_pct"):
+	if rules().is_empty() or room.kind != "combate" or room.goal != "" or _used.has("guest") or not expedition.has("subboss") or expedition.has("subbosses") or not _chance("subboss_pct"):
 		return ""
 	_used["guest"] = room.grid
 	return expedition.subboss
