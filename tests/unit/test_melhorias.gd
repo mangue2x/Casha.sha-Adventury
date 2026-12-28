@@ -178,6 +178,28 @@ func test_hexu_leaves_the_body() -> void:
 	_leave()
 
 
+func test_toggle_hexu_controls_next_use_and_keeps_the_unlock() -> void:
+	var pid := _enter("taroba", false)
+	check_eq(_send(pid, "quests.set_upgrade", {"power": "hexu", "enabled": true}).error, "locked")
+	_leave()
+	pid = _enter("taroba")
+	check(_send(pid, "combat.power").ok, "ativou o Hexu melhorado")
+	check(_send(pid, "quests.set_upgrade", {"power": "hexu", "enabled": false}).ok, "desligou a melhoria")
+	check(_p(pid).better, "uma transformação em andamento não muda")
+	_combat._powers.finish(pid)
+	_p(pid).power_rest = 0.0
+	_character.load_sheet(_character.sheet(pid).duplicate(true))
+	check(ModuleRegistry.get_module("quests").improved(pid, "hexu"), "a missão continua cumprida")
+	check(_send(pid, "combat.power").ok, "ativou o Hexu normal")
+	check_eq(_p(pid).power_time, 5.0, "desligada, usa o Hexu normal")
+	_combat._powers.finish(pid)
+	_p(pid).power_rest = 0.0
+	check(_send(pid, "quests.set_upgrade", {"power": "hexu", "enabled": true}).ok, "religou a melhoria")
+	check(_send(pid, "combat.power").ok, "ativou novamente")
+	check_eq(_p(pid).power_time, 10.0, "religada, usa Hexu na Linha")
+	_leave()
+
+
 func test_beasts_reroll_and_strike() -> void:
 	var pid := _enter("peludinho")
 	_send(pid, "combat.power")

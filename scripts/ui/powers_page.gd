@@ -25,7 +25,9 @@ var _glow: ReferenceRect
 var _time := 0.0
 var _pid: String = GameSession.local_player_id
 var _character: GameModule = ModuleRegistry.get_module("character")
+var _quests: GameModule = ModuleRegistry.get_module("quests")
 var _seen := ""
+var _saving_upgrade := false
 
 
 static func create(panel: InventoryPanel, open_slot: String, is_lesson: bool) -> PowersPage:
@@ -96,7 +98,10 @@ func _process(delta: float) -> void:
 
 func _state() -> String:
 	var s: Dictionary = _character.sheet(_pid)
-	return str([s.get("identity", {}).get("passive"), s.get("identity", {}).get("power"), Unlocks.of(s).get("rewards"), _character.can_swap(_pid)])
+	var identity: Dictionary = s.get("identity", {})
+	var power: String = DataRegistry.get_def("lineages", picked).get("power", "") if identity.get("custom", false) else _character.power(_pid)
+	return str([identity.get("passive"), identity.get("power"), Unlocks.of(s).get("rewards"),
+		_character.can_swap(_pid), _quests.improved(_pid, power), Unlocks.upgrade_on(s, power)])
 
 
 func open(id: String) -> void:
@@ -117,7 +122,6 @@ func _draw_page() -> void:
 		remove_child(child)
 		child.queue_free()
 	_glow = null
-	_seen = _state()
 	var custom: bool = _character.sheet(_pid).get("identity", {}).get("custom", false)
 	for i in SLOTS.size():
 		_draw_slot(SLOTS[i], 48 + i * 78)
@@ -130,6 +134,7 @@ func _draw_page() -> void:
 		_draw_options()
 	else:
 		_draw_own()
+	_seen = _state()
 
 
 func _draw_slot(id: String, y: float) -> void:
@@ -165,6 +170,9 @@ func _draw_own() -> void:
 	var o := option(owner, slot)
 	_panel._text(o.name, Rect2(236, 52, 388, 20), self, 16, PagePanel.GOLD)
 	_panel._text(o.text + (upgrade_text(_pid, owner) if slot == "especial" else ""), Rect2(236, 80, 388, 170), self, 16)
+	if slot == "especial":
+		_draw_upgrade(owner, Rect2(236, 264, 208, 40))
+		_panel._text(_panel.message, Rect2(236, 309, 388, 22), self, 8, PagePanel.GOLD)
 
 
 func _draw_options() -> void:
@@ -176,31 +184,67 @@ func _draw_options() -> void:
 	for l in DataRegistry.list_defs("lineages"):
 		var free := Unlocks.is_free(sheet, l.id, slot)
 		var o := option(l.id, slot)
-		var b := _panel._button("", Rect2(228, y, 396, 26), pick.bind(l.id), l.id == picked, self)
+		var b := _panel._button("", Rect2(228, y, 396, 23), pick.bind(l.id), l.id == picked, self)
 		b.name = "Opcao_" + str(l.id)
 		if o.icon != null:
 			_panel._icon(o.icon, Rect2(6, 2, 22, 22), b).modulate = Color.WHITE if free else DIM
-		_panel._text(o.name, Rect2(36, 8, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
+		_panel._text(o.name, Rect2(36, 6, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
 		var state := "Em uso" if l.id == owner else ("Liberado" if free else "Missão %d de %s" % [Unlocks.STEPS.find(slot) + 1, l.name])
 		if not free and Unlocks.is_prize(l.id):
 			state = "Prêmio de chefe"
 		elif Unlocks.lending and state.begins_with("Missão"):
 			state = "Ainda não existe"  # só falta o que o jogo não tem
-		_panel._text(state, Rect2(224, 8, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
-		y += 27
+		_panel._text(state, Rect2(224, 6, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
+		y += 24
 	var chosen := option(picked, slot)
-	_panel._text(chosen.text + (upgrade_text(_pid, picked) if slot == "especial" else ""), Rect2(228, 262, 396, 34), self, 8)
+	var description := ScrollContainer.new()
+	description.position = Vector2(228, y + 3)
+	description.size = Vector2(396, 290 - y)
+	description.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(description)
+	var details := _panel._text(chosen.text + (upgrade_text(_pid, picked) if slot == "especial" else ""),
+		Rect2(Vector2.ZERO, description.size), description, 8)
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var free := Unlocks.is_free(sheet, picked, slot)
 	var note := _panel.message
 	var must: bool = _character.must_swap(_pid)
 	if note == "" and lesson:
 		note = CHOOSE if must else EQUIPPED
-	_panel._text(note, Rect2(228, 300, 270, 50), self, 16 if note in [EQUIPPED, CHOOSE, GO] else 8, PagePanel.GOLD)
+	_panel._text(note, Rect2(228, 294, 396, 18), self, 8, PagePanel.GOLD)
+	if slot == "especial":
+		_draw_upgrade(picked, Rect2(228, 314, 208, 38))
 	var there: bool = _character.can_swap(_pid)
-	var b := _panel._button("Equipar" if there or note == GO else "Só na vila", Rect2(504, 304, 120, 40), equip, false, self)
+	var b := _panel._button("Equipar" if there or note == GO else "Só na vila", Rect2(504, 314, 120, 38), equip, false, self)
 	b.name = "Equipar"
 	# Na aula, ficar com o que já está em uso também é uma escolha.
 	b.disabled = not free or (picked == owner and not (must and slot == "especial")) or not there or (slot == "dominio" and Unlocks.domain_for(picked) == "")
+
+
+func _draw_upgrade(lineage: String, rect: Rect2) -> void:
+	var power: String = DataRegistry.get_def("lineages", lineage).power
+	if not _quests.improved(_pid, power):
+		return
+	var enabled: bool = _quests.upgrade_enabled(_pid, power)
+	var label := "Melhoria: ligada" if enabled else "Melhoria: desligada"
+	var button := MenuKit.button(label, rect, _toggle_upgrade.bind(power, not enabled), self, null, enabled)
+	button.name = "AlternarMelhoria"
+	button.disabled = _saving_upgrade
+
+
+func _toggle_upgrade(power: String, enabled: bool) -> void:
+	if _saving_upgrade:
+		return
+	_saving_upgrade = true
+	_draw_page()
+	GameSession.request("quests.set_upgrade", {"power": power, "enabled": enabled}, func(r: Dictionary) -> void:
+		if not is_instance_valid(_panel) or not is_inside_tree():
+			return
+		_saving_upgrade = false
+		_panel.message = "Vale no próximo uso do especial." if r.ok else "Não deu para alterar a melhoria."
+		_draw_page()
+		var button := get_node_or_null("AlternarMelhoria") as Button
+		if button != null:
+			button.grab_focus())
 
 
 func equip() -> void:

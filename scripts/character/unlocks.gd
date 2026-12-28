@@ -38,6 +38,22 @@ static func of(sheet: Dictionary) -> Dictionary:
 	return sheet.get("unlocks", {})
 
 
+## Fichas antigas deixam ligadas todas as melhorias que já ganharam.
+static func upgrade_on(sheet: Dictionary, power: String) -> bool:
+	return power not in of(sheet).get("disabled_upgrades", [])
+
+
+static func set_upgrade(sheet: Dictionary, power: String, enabled: bool) -> void:
+	var unlocks := _open(sheet)
+	var disabled: Array = unlocks.get_or_add("disabled_upgrades", [])
+	if enabled:
+		disabled.erase(power)
+		if disabled.is_empty():
+			unlocks.erase("disabled_upgrades")
+	elif power not in disabled:
+		disabled.append(power)
+
+
 ## Quantas recompensas deste personagem a pessoa já recebeu, de 0 a 4.
 static func count(sheet: Dictionary, lineage: String) -> int:
 	return clampi(int((of(sheet).get("rewards", {}) as Dictionary).get(lineage, 0)), 0, STEPS.size())

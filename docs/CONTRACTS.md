@@ -10,7 +10,7 @@ Mudança incompatível = incrementar versão + migração + teste.
 | `GAME_VERSION` | "0.294.0" | Cada entrega |
 | `SAVE_SCHEMA_VERSION` | 4 | Formato de save muda (exige migração em `save_migrations.gd`) |
 | `GENERATOR_VERSION` | 3 | Gerador de vila, arredores ou trilha muda resultado para a mesma seed. As masmorras têm a sua, `DungeonMap.ROOMS_VERSION` |
-| `PROTOCOL_VERSION` | 133 | Formato de mensagem de rede muda (host recusa versão diferente) |
+| `PROTOCOL_VERSION` | 134 | Formato de mensagem de rede muda (host recusa versão diferente) |
 | `DATA_SCHEMA_VERSION` | 1 | Formato de `data/*.json` muda |
 
 ## IDs (`Ids`)
@@ -171,6 +171,8 @@ sem objetos, descritas no topo de `scripts/network/network_module.gd`.
 - `room {players}` diz a todos quem está na sala, a cada entrada e saída. Telas usam `network.friends()`, que vale nos dois lados; `friend()` é só o primeiro amigo do anfitrião.
 - Um estado que não cabe em um pacote segue em partes: `herd` (criaturas) e `more` (outros módulos e, por último, perigos, tiros e peças do combate).
 - Telas que usam o resultado de uma ação chamam `GameSession.request(tipo, dados, retorno)`, que funciona nos dois lados.
+- Poderes: `quests.set_upgrade {power, enabled}` altera uma melhoria já conquistada para o próximo uso. `unlocks.disabled_upgrades` é uma lista opcional por ficha. Quando ausente, as melhorias conquistadas ficam ligadas.
+- Missões: o host manda `reward {reward}` apenas à pessoa que recebeu a entrega ou concluiu a missão. O aviso é transitório, e os itens e desbloqueios ficam na ficha.
 - Relógio e clima: o host manda `sky {minutes, weather}` a quem entra, a cada 15 minutos do mundo e quando o clima muda. A campanha guarda `world_changes.sky.minutes`, opcional (docs/design/RELOGIO_E_CLIMA.md).
 - Viagem de ônibus: `transport.board {to}` (na dupla, só o anfitrião) e `transport.answer {id, yes}`. O host manda `trip` com o convite ou a viagem sempre antes da área nova.
 - Passagens e portal 01: `world.access {id}` leva o grupo à entrada das ruínas; recusa com `too_far`, `not_conquered` ou `down`. Na tela, todas passam por `VillageScene._open_access(expedição)`.

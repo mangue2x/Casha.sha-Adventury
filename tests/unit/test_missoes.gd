@@ -209,9 +209,18 @@ func test_mendigo_from_first_talk_to_playable() -> void:
 	check_eq(_step(pid, "robo_de_re"), "robo_curva", "pode tentar de novo")
 	check(_send(pid, "quests.curve", {"trace": _good_trace(pid)}).changes.bent, "batendo certo, ficou reta")
 	check_eq(_step(pid, "robo_de_re"), "robo_cambio")
+	var rewards: Array[Dictionary] = []
+	var record := func(who: String, reward: Dictionary) -> void:
+		if who == pid:
+			rewards.append(reward)
+	EventBus.quest_rewarded.connect(record)
 	_talk(pid, "mendigo")
+	EventBus.quest_rewarded.disconnect(record)
 	check(_quests.is_done(pid, "robo_de_re"), "1")
 	check_eq([Unlocks.count(sheet, "mendigo"), sheet.identity.passive], [1, "nada_se_perde"])
+	check_eq(rewards.size(), 1, "a passiva rende um aviso")
+	if rewards.size() == 1:
+		check_eq(rewards[0].unlocks, [["mendigo", "passiva"]], "o aviso identifica a passiva")
 
 	var kept: Dictionary = sheet.identity.duplicate(true)
 	_talk(pid, "mendigo")

@@ -9,7 +9,7 @@ extends GameModule
 ##   host: welcome {host}, room {players} (quem está na sala, com o anfitrião), refuse {reason} (também encerra a sessão), sheet {sheet}, area {area}, deal {deal},
 ##         trip {trip} (convite ou viagem de ônibus, sempre antes da área nova),
 ##         proposal {proposal} (expedição e dificuldade a confirmar),
-##         result {seq, result}, events {list}, state {...} (20 por segundo),
+##         reward {reward} (recompensa individual), result {seq, result}, events {list}, state {...} (20 por segundo),
 ##         herd {enemies} (criaturas que não couberam no state),
 ##         more {parts} (outras partes que não couberam no state),
 ##         z {size, data} (um state comprimido, para caber num pacote só)
@@ -85,6 +85,16 @@ func _init() -> void:
 
 func setup() -> void:
 	(Engine.get_main_loop() as SceneTree).process_frame.connect(_on_frame)
+	EventBus.quest_rewarded.connect(_send_reward)
+
+
+func _send_reward(player_id: String, reward: Dictionary) -> void:
+	if state != State.HOSTING or player_id == host_id:
+		return
+	for peer_id: int in _players:
+		if _players[peer_id] == player_id:
+			_send(peer_id, {"t": "reward", "reward": reward})
+			return
 
 
 ## Abre a sala com a campanha já carregada.
@@ -510,6 +520,9 @@ func _client_receive(bytes: PackedByteArray) -> void:
 			close(REASONS.get(packet.reason, "O anfitrião recusou a entrada."))
 		"result":
 			GameSession.receive_result(int(packet.seq), packet.result)
+		"reward":
+			if packet.get("reward") is Dictionary:
+				EventBus.quest_rewarded.emit(GameSession.local_player_id, packet.reward)
 		"events":
 			# Só interessa a quem está vendo o mundo.
 			if not _world().actor(GameSession.local_player_id).is_empty() and _events.size() < MAX_EVENTS:

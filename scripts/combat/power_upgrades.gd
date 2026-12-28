@@ -41,11 +41,11 @@ static func rules(power: String) -> Dictionary:
 	return RacePowers.def(power).get("upgrade", {})
 
 
-## O jogador tem a melhoria deste poder, de verdade ou emprestada pela missão?
+## O jogador deixou a melhoria ligada, ou o palco precisa emprestá-la?
 func has(pid: String, power: String) -> bool:
 	if rules(power).is_empty():
 		return false
-	return _combat.training.stage.improves(power) or ModuleRegistry.get_module("quests").improved(pid, power)
+	return _combat.training.stage.improves(power) or ModuleRegistry.get_module("quests").upgrade_enabled(pid, power)
 
 
 func reset() -> void:
@@ -317,7 +317,7 @@ func choose(pid: String, option: Variant) -> Dictionary:
 	var id: String = p.pick[int(option)]
 	p.pick = []
 	_prove(pid, "copia_" + id)
-	return _powers._begin(pid, id, "", true)
+	return _powers._begin(pid, id, "", true, true)
 
 
 ## Acabou o tempo de escolher: fica o primeiro.

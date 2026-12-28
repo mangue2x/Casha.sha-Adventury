@@ -38,6 +38,7 @@ func setup() -> void:
 	GameSession.register_handler("quests.badge", _on_badge)
 	GameSession.register_handler("quests.rescue", _on_rescue)
 	GameSession.register_handler("quests.curve", _on_curve)
+	GameSession.register_handler("quests.set_upgrade", _on_set_upgrade)
 	EventBus.region_entered.connect(_on_region_entered)
 	EventBus.entity_defeated.connect(_on_entity_defeated)
 	EventBus.fish_caught.connect(_on_fish_caught)
@@ -78,8 +79,13 @@ func _grant_prize(player_id: String, expedition_id: String) -> void:
 	var boss: String = DataRegistry.get_def("expeditions", expedition_id).get("boss", "")
 	for lineage in DataRegistry.list_defs("lineages"):
 		if boss != "" and lineage.get("prize_of", "") == boss:
-			for step: String in Unlocks.STEPS.slice(Unlocks.count(_character().sheet(player_id), lineage.id)):
+			var sheet: Dictionary = _character().sheet(player_id)
+			if Unlocks.has(sheet, lineage.id, "personagem"):
+				continue
+			for step: String in Unlocks.STEPS.slice(Unlocks.count(sheet, lineage.id)):
 				_character().grant_unlock(player_id, lineage.id, step)
+			if Unlocks.has(sheet, lineage.id, "personagem"):
+				EventBus.quest_rewarded.emit(player_id, {"unlocks": [[lineage.id, "personagem"]]})
 
 
 # --- Missões
@@ -214,6 +220,28 @@ func _owns_power(pid: String, power: String) -> bool:
 func improved(pid: String, power: String) -> bool:
 	var better: Dictionary = DataRegistry.get_def("powers", power).get("upgrade", {})
 	return DataRegistry.has_def("quests", better.get("quest", "")) and is_done(pid, better.quest)
+
+
+func upgrade_enabled(pid: String, power: String) -> bool:
+	return improved(pid, power) and Unlocks.upgrade_on(_character().sheet(pid), power)
+
+
+func _on_set_upgrade(intent: Dictionary) -> Dictionary:
+	var pid: String = intent.player_id
+	var power: Variant = intent.payload.get("power")
+	var enabled: Variant = intent.payload.get("enabled")
+	if power is not String or enabled is not bool:
+		return Intent.fail("bad_upgrade")
+	if not _character().has_character(pid) or not improved(pid, power):
+		return Intent.fail("locked")
+	var sheet: Dictionary = _character().sheet(pid)
+	if Unlocks.upgrade_on(sheet, power) != enabled:
+		Unlocks.set_upgrade(sheet, power, enabled)
+		var saved: Dictionary = ModuleRegistry.get_module("combat").training.saved(pid)
+		if not is_same(sheet, saved):
+			Unlocks.set_upgrade(saved, power, enabled)
+		ModuleRegistry.get_module("save").checkpoint()
+	return Intent.ok({"player_id": pid, "power": power, "enabled": enabled})
 
 
 ## Vitória com o poder ativo. Só o host chama, e o treino não conta.
@@ -685,25 +713,36 @@ func _mark(player_id: String, kind: String, target: String) -> void:
 
 func _advance(player_id: String, quest_id: String) -> void:
 	var progress: Dictionary = _quests_of(player_id)[quest_id]
-	_give(player_id, current_step(player_id, quest_id).get("gives", {}))
+	var received := _give(player_id, current_step(player_id, quest_id).get("gives", {}), {})
 	progress.step = int(progress.step) + 1
 	progress.erase("seen")
 	progress.erase("count")
-	if progress.step >= DataRegistry.get_def("quests", quest_id).steps.size():
+	var quest := DataRegistry.get_def("quests", quest_id)
+	if progress.step >= quest.steps.size():
 		progress.done = true
-		_reward(player_id, DataRegistry.get_def("quests", quest_id))
+		_reward(player_id, quest, received)
+	else:
+		_show_gift(player_id, quest_id, received)
 	EventBus.quest_updated.emit(quest_id, "done" if progress.done else str(progress.step))
 	if current_step(player_id, quest_id).has("lair"):
 		wake_foes()
 
 
-func _give(player_id: String, items: Dictionary) -> void:
+func _give(player_id: String, items: Dictionary, received: Dictionary) -> Dictionary:
 	for item: String in items:
-		_alchemy().receive(player_id, item, int(items[item]))
+		var amount: int = _alchemy().receive(player_id, item, int(items[item]))
+		if amount > 0:
+			received[item] = int(received.get(item, 0)) + amount
+	return received
 
 
-func _reward(player_id: String, quest: Dictionary) -> void:
-	_give(player_id, quest.rewards.items)
+func _show_gift(player_id: String, quest_id: String, received: Dictionary) -> void:
+	if not received.is_empty():
+		EventBus.quest_rewarded.emit(player_id, {"quest": quest_id, "items": received})
+
+
+func _reward(player_id: String, quest: Dictionary, received: Dictionary) -> void:
+	_give(player_id, quest.rewards.items, received)
 	_add_reputation(player_id, int(quest.rewards.reputation))
 	_forge().reward(player_id, quest.rewards)
 	if quest.rewards.has("pet"):
@@ -713,17 +752,28 @@ func _reward(player_id: String, quest: Dictionary) -> void:
 	_character().sheet(player_id).journal.memories.append(memory)
 	EventBus.memory_recorded.emit(quest.id)
 	_character().grant_xp(player_id, int(quest.rewards.xp))
-	_unlock(player_id, quest)
+	var unlocked := _unlock(player_id, quest)
 	Trophies.award(player_id, Trophies.of_quest(quest.id))
+	EventBus.quest_rewarded.emit(player_id, {"quest": quest.id, "done": true, "items": received, "unlocks": unlocked})
 
 
 ## Recompensa da missão pessoal. A ficha recusa a que já foi dada, então nenhuma
 ## sai duas vezes.
-func _unlock(player_id: String, quest: Dictionary) -> void:
-	if quest.has("unlock"):
-		_character().grant_unlock(player_id, quest.unlock.character, quest.unlock.step)
-	elif quest.has("domain") and _character().by_unlocks(player_id):
-		_character().grant_unlock(player_id, Unlocks.owner_of("power", quest.required_power), "dominio")
+func _unlock(player_id: String, quest: Dictionary) -> Array:
+	var lineage := str(quest.get("unlock", {}).get("character", ""))
+	var step := str(quest.get("unlock", {}).get("step", ""))
+	if step == "" and quest.has("domain"):
+		lineage = Unlocks.owner_of("power", quest.required_power)
+		step = "dominio"
+		if not _character().by_unlocks(player_id):
+			return [[lineage, step]] if lineage != "" else []
+	if lineage == "":
+		return []
+	var sheet: Dictionary = _character().sheet(player_id)
+	var before := Unlocks.count(sheet, lineage)
+	_character().grant_unlock(player_id, lineage, step)
+	return Unlocks.STEPS.slice(before, Unlocks.count(sheet, lineage)).map(
+		func(unlocked: String) -> Array: return [lineage, unlocked])
 
 
 ## Conversa de missão do morador, ou "" quando ele não tem nada a tratar.
@@ -817,7 +867,7 @@ func _quest_action(player_id: String, npc_id: String, action: String) -> String:
 				if not step.is_empty():
 					return "already_started"
 				_quests_of(player_id)[quest.id] = {"step": 0, "done": false}
-				_give(player_id, quest.get("gift", {}))
+				_show_gift(player_id, quest.id, _give(player_id, quest.get("gift", {}), {}))
 				EventBus.quest_updated.emit(quest.id, "0")
 				_check_trip(player_id, quest.id)
 				settle(player_id)

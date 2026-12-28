@@ -206,8 +206,7 @@ var _known_points := -1
 var _power: TouchScreenButton
 var _power_face: Sprite2D
 var _power_id := "-"          # especial desenhado no botão
-var _known_rewards := {}      # recompensas já vistas; vazio antes da primeira olhada
-var _rewards_ready := false
+var _reward_card: QuestRewardCard
 var _bag_tip: Label
 var _tech: TouchScreenButton
 var _skill: TouchScreenButton
@@ -634,6 +633,7 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED and _toast != null:
 		_toast.hide()
+		_reward_card.hide()
 
 
 ## O jogo saiu da tela: nada continua apertado, nem aqui nem no anfitrião. A
@@ -710,6 +710,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_drop_ghosts()
 	if _on_hold(delta):
+		_reward_card.hide()
 		return
 	_pause_if_due()
 	if not _resumed and _world.map != null:
@@ -718,6 +719,7 @@ func _process(delta: float) -> void:
 	_age_notes(delta)
 	_toast.visible = _toast_left > 0.0 and ExitGuard.box == null
 	_place_notices()
+	_reward_card.tick(delta, get_viewport_rect().size, _is_busy() or _combat.domain.frozen())
 	if menu == null or GameSession.mode != GameSession.Mode.SOLO:
 		ModuleRegistry.get_module("patrons").tick(delta)  # o salão vive com a página dele aberta
 	if (inventory != null or map_panel != null or menu != null) and GameSession.mode == GameSession.Mode.SOLO:
@@ -798,7 +800,6 @@ func _process(delta: float) -> void:
 	_watch_synergies()
 	_watch_lessons()
 	_watch_insignias()
-	_watch_unlocks()
 	_watch_weapons()
 	if _combat.player(_pid).get("down", false):
 		_hint.text = ""
@@ -3185,6 +3186,9 @@ func _build_hud() -> void:
 		_stick.enabled = _touch.visible  # uma tela por cima solta o analógico
 		_sync_minimap())
 	_toast = _label("", _hud)
+	_reward_card = QuestRewardCard.new()
+	_hud.add_child(_reward_card)
+	EventBus.quest_rewarded.connect(_on_quest_rewarded)
 	_downed_hud.top = margin.y + 60
 	_hud.add_child(_downed_hud)
 	_hint = _label("", _hud)
@@ -3312,33 +3316,9 @@ func _glow_pads() -> void:
 		_potion_buttons[i].self_modulate = glow if want == "bebeu" and int(_alchemy.potions(_pid)[i].doses) > 0 else Color.WHITE
 
 
-## Avisa cada recompensa nova. A ficha chega pronta também no aparelho do amigo.
-func _watch_unlocks() -> void:
-	if _rewards_ready and (_is_busy() or _toast_left > 0.0):
-		return
-	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
-	var now: Dictionary = Unlocks.of(sheet).get("rewards", {})
-	if _rewards_ready and now != _known_rewards and not sheet.has("dev"):
-		for lineage: String in now:
-			var before := int(_known_rewards.get(lineage, 0))
-			if int(now[lineage]) > before and Unlocks.is_prize(lineage):  # veio tudo junto
-				toast(unlock_text(lineage, "personagem"), 4.0)
-				_known_rewards[lineage] = int(now[lineage])
-				return
-			if int(now[lineage]) > before:  # um aviso de cada vez
-				toast(unlock_text(lineage, Unlocks.STEPS[before]), 3.0)
-				_known_rewards[lineage] = before + 1
-				return
-	_known_rewards = now.duplicate()
-	_rewards_ready = true
-
-
-static func unlock_text(lineage: String, step: String) -> String:
-	if step == "personagem":
-		return "%s liberado!\nEscolha em uma aventura nova." % DataRegistry.get_def("lineages", lineage).name
-	if step == "dominio" and Unlocks.domain_for(lineage) == "":
-		return "Expansão de %s:\nainda não existe no jogo." % DataRegistry.get_def("lineages", lineage).name
-	return "%s:\n%s!" % [{"passiva": "Nova passiva", "especial": "Novo especial", "dominio": "Nova Expansão"}[step], PowersPage.option(lineage, step).name]
+func _on_quest_rewarded(player_id: String, reward: Dictionary) -> void:
+	if player_id == _pid:
+		_reward_card.enqueue(reward)
 
 
 func _bar(art: String, pos: Vector2) -> TextureProgressBar:

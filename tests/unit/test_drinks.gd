@@ -222,10 +222,16 @@ func _talk(pid: String, npc: String) -> Dictionary:
 func test_both_quests_from_start_to_end() -> void:
 	var pid := _enter()
 	var quests := _mod("quests")
+	var deliveries: Array[Dictionary] = []
+	var record := func(who: String, reward: Dictionary) -> void:
+		if who == pid:
+			deliveries.append(reward)
+	EventBus.quest_rewarded.connect(record)
 	check_eq(quests.open_quests(pid)[0].id, "primeira_latinha")
 	check(_talk(pid, "ze_latinha").ok, "Zé Latinha não falou")
 	check(_send(pid, "quests.choose", {"option": 0}).ok, "linha 227")
 	check_eq(_total(pid), 1, "sem a latinha")
+	check_eq(deliveries, [{"quest": "primeira_latinha", "items": {"selo_01": 1}}], "a latinha ganha um aviso")
 	check_eq(_mod("alchemy").potions(pid)[0].seal, "selo_01")
 	quests.stage_done(pid, "palco_latinha")
 	check_eq(quests.current_step(pid, "primeira_latinha").id, "latinha_achar")
@@ -251,6 +257,11 @@ func test_both_quests_from_start_to_end() -> void:
 	_talk(pid, "damiao")
 	check(_send(pid, "quests.choose", {"option": 0}).ok, "linha 252")
 	check(quests.is_done(pid, "caixa_de_cachaca"), "linha 253")
+	EventBus.quest_rewarded.disconnect(record)
+	check_eq(deliveries.size(), 4, "um aviso por entrega ou conclusão")
+	if deliveries.size() == 4:
+		check(deliveries[1].done and deliveries[3].done, "o fim das missões ganha aviso próprio")
+		check_eq(deliveries[2], {"quest": "caixa_de_cachaca", "items": {"selo_17": 2}}, "a bebida da etapa também aparece")
 	_leave()
 
 

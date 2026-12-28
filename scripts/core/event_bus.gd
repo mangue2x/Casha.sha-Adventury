@@ -64,6 +64,7 @@ signal pet_adopted(player_id: String, species_id: String)
 # --- Quests / narrativa (emissor: Módulo 08)
 signal quest_updated(quest_id: String, state: String)
 signal memory_recorded(event_id: String)
+signal quest_rewarded(player_id: String, reward: Dictionary)
 
 # --- UI (qualquer módulo pode pedir um aviso curto; UI do Módulo 09 exibe)
 signal toast_requested(text: String)

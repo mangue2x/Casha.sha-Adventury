@@ -132,7 +132,7 @@ func use(pid: String) -> Dictionary:
 
 
 ## Liga o poder `id`. `source` é o aliado de quem ele foi copiado, ou "".
-func _begin(pid: String, id: String, source: String, copied: bool) -> Dictionary:
+func _begin(pid: String, id: String, source: String, copied: bool, chosen_copy := false) -> Dictionary:
 	var p: Dictionary = _combat.player(pid)
 	p.gift_scale = _combat.perks.power_scale(pid)
 	p.power_scale = _character().stats(pid).power_mult * p.gift_scale
@@ -140,7 +140,7 @@ func _begin(pid: String, id: String, source: String, copied: bool) -> Dictionary
 	p.copied_from = source
 	if copied:
 		p.power_scale *= maxf(_combat.perks.copy_pct(pid, float(def(COPY).mods.copy_pct)),
-			float(def(COPY).upgrade.copy_pct) if upgrades.has(pid, COPY) else 0.0) / 100.0
+			float(def(COPY).upgrade.copy_pct) if chosen_copy or upgrades.has(pid, COPY) else 0.0) / 100.0
 	upgrades.begin(pid, p, id)
 	var d := def(id)
 	var pos := _pos(pid)
@@ -290,7 +290,7 @@ func felled(pid: String) -> void:
 	var quests := ModuleRegistry.get_module("quests")
 	quests.won_with_power(pid, p.power)
 	var better: Dictionary = def(p.power).get("upgrade", {})
-	if not better.has("kill_s") or not quests.improved(pid, p.power):
+	if not better.has("kill_s") or not p.better:
 		return
 	var more := minf(float(better.kill_s), float(better.max_s) - time_of(p))
 	if more > 0.0:
