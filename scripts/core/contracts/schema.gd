@@ -11,7 +11,9 @@ const GAME_VERSION := "0.294.0"
 const SAVE_SCHEMA_VERSION := 4
 ## Versão do gerador procedural (Módulo 04). Seeds só reproduzem o mesmo mundo
 ## com a mesma versão do gerador.
-const GENERATOR_VERSION := 3
+const GENERATOR_VERSION := 4
+## Mantém o sorteio existente quando só as regras de ocupação mudam.
+const WORLD_SEED_SALT := 3
 ## Versão do protocolo de rede (Módulo 02). Host recusa clientes divergentes.
 const PROTOCOL_VERSION := 134
 ## Versão dos arquivos em data/*.json.

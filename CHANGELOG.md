@@ -4,6 +4,10 @@ Formato: uma seção por versão; cada módulo registra mudanças, limitações 
 
 ## v0.294.0 — Jokenpô
 
+- **Movimento e leitura do combate:** a passada acompanha a distância do personagem, e a câmera usa o pixel da tela. Golpes de perto, investidas, projéteis e zonas ganharam rastros e avisos próprios. O Retalho fecha as costuras antes de cortar, e a Dobradura marca a direção de lançamento de cada avião.
+- **Tutorial e exploração:** o Mendigo da roda usa a folha do elenco. A fala do palco ganhou espaço, o Bora Bora deixa livre a volta à vila e o minimapa recolhe perto do portal. A geração dos Arredores passa à versão 4.
+- **Atlas visual:** PDF e GIFs em `output/pdf/`, com capturas do Godot da caminhada, da corrida, do Retalho e da Dobradura.
+
 - **Rei do Jokenpô**, chefe novo. A cada rodada ele tira pedra, tesoura ou papel, sem repetir, e muda de corpo. Sete ataques: Calçamento, Meteoro, Picote, Retalho, Dobradura, Revoada e, com pouca vida, Tirou os Três. `rei_jokenpo.gd`, `king_art.gd`.
 - **Corte do Jokenpô**, masmorra nova em Igarasselva, com quatro inimigos (Rochinha, Tesourinha, Dobradinha e Juizinho) e três variações (Cipoaldo de Pedra, Mutucão de Tesoura e Jacarelho de Papel). O Mago continua na dele.
 - Um subchefe de cada mão, um por andar: **Pedregão** rola pela sala e racha o chão, **Tesourão** se parte em duas metades que cortam em diagonal e depois se juntam, **Papelão** vira bola de papel e troca de lugar. `maos_da_corte.gd`.

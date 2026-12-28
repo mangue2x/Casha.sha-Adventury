@@ -234,6 +234,9 @@ func _paint_floor() -> void:
 	if not fighting():
 		return
 	var state = _domain.plague
+	if not state.trap.is_empty() and state.trap.get("left", 0.0) > 0.0:
+		AttackInk.patch(floor_layer, state.trap.pos, Plague.TRAP_REACH,
+			clampf(1.0 - state.trap.left / Plague.TRAP_TIME, 0.0, 1.0), Color(SLIME_LIGHT, 0.66), "runa")
 	for effect: Dictionary in state.effects:
 		if effect.kind == "estalo":
 			_plant(floor_layer, "ratoeira_isca", effect.pos + Vector2(0, 16), 5 if effect.left > Plague.EFFECT_TIME * 0.7 else 6)
@@ -296,7 +299,8 @@ func _draw_copy(state: RefCounted, frame: int) -> void:
 		"mendigo":
 			for bot: Dictionary in _domain.bots:
 				if bot.beam > 0.0:
-					draw_line(bot.pos, bot.aim, Color("d4ff61"), 1.5)
+					AttackInk.cut(self, bot.pos.lerp(bot.aim, 0.5), (bot.aim - bot.pos) * 0.5, 2.5,
+						clampf(bot.beam / 0.16, 0.0, 1.0), SLIME_LIGHT)
 			for drop: Dictionary in _domain.rain:
 				if drop.delay > 0.0:
 					_stamp(self, "alvo", drop.pos, frame % 8)

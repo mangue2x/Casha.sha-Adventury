@@ -135,9 +135,17 @@ func _paint() -> void:
 	floor_layer.draw_set_transform(state.center(_room), 0.0, Vector2(1.0, 0.35))
 	floor_layer.draw_circle(Vector2.ZERO, 24.0, Color(0.19, 0.13, 0.24, 0.3))
 	floor_layer.draw_set_transform(Vector2.ZERO)
-	for id in state.thrown():
+	var thrown: int = state.thrown()
+	for id in thrown:
 		if not state.is_spent(id):
-			_stamp(floor_layer, "esfera", state.ball(id, _room) - Vector2(16, 16), (id + floori(id / 12.0) * 3) % 8, 32)
+			var at: Vector2 = state.ball(id, _room)
+			if id >= thrown - 24:
+				var before: Vector2 = state.ball(id, _room, 0.2)
+				var drift := before.distance_to(at)
+				if drift > 0.3:
+					AttackInk.projectile(floor_layer, at, before.direction_to(at), drift,
+						Color("f8d783") if id % 2 == 0 else Color("a4d4ca"), "gelo", false)
+			_stamp(floor_layer, "esfera", at - Vector2(16, 16), (id + floori(id / 12.0) * 3) % 8, 32)
 
 
 ## O arco-íris fica no meio; nas pontas o céu se repete.

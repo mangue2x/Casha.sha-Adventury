@@ -10,8 +10,6 @@ const THREAD := Color("e07bff")
 const SPARK := Color("ffe9a8")
 const GHOST := Color("b98cff")
 const NOW := 0.75              # parte do aviso em que a borda engrossa e clareia
-const BITE_ARC := 140.0        # iguais aos de CombatModule
-const BITE_ROOM := 6.0
 const OUTLINE_TONE := Color("1b1424")
 ## Claro e escuro do que os mobs da fraqueza deixam no chão.
 const LEFT := {"fogo": [Color("ffcb54"), Color("ff6e3a")], "vento": [Color("f1fff8"), Color("9ce6d1")], "gelo": [Color("ffffff"), Color("8fd8ff")],
@@ -76,7 +74,9 @@ static func warn(canvas: CanvasItem, e: Dictionary) -> void:
 			var center: Vector2 = e.pos + e.dir * float(m.get("offset", 0))
 			_disc(canvas, center, float(m.radius), part, WARN)
 		"cura":
-			canvas.draw_arc(e.pos, reach * part, 0.0, TAU, 40, Color(HEAL, 0.7), 1.0)
+			AttackInk.patch(canvas, e.pos, reach, part, HEAL, "runa")
+		"area":
+			AttackInk.crease(canvas, e.pos, Vector2.DOWN, lerpf(3.0, 9.0, part), SPARK)
 		"teleporte":
 			canvas.draw_arc(e.pos, 14.0 * (1.0 - part) + 4.0, 0.0, TAU, 24, GHOST, 1.0)
 			_ghost(canvas, e.spot, part)
@@ -87,7 +87,7 @@ static func _warn_common(canvas: CanvasItem, e: Dictionary, part: float) -> void
 	var body := _wide(e)
 	match e.def.behavior:
 		"perseguidor":
-			_slice(canvas, e.pos, e.dir.angle(), deg_to_rad(BITE_ARC), float(e.def.reach) + BITE_ROOM, part)
+			_slice(canvas, e.pos, e.dir.angle(), deg_to_rad(EnemyCombat.BITE_ARC), float(e.def.reach) + EnemyCombat.BITE_ROOM, part)
 		"investida":
 			_lane(canvas, e.pos, e.dir, float(e.def.dash_speed) * float(e.def.dash_time), body, part)
 		"atirador":
@@ -138,7 +138,7 @@ static func _aims(canvas: CanvasItem, pos: Vector2, dir: Vector2, amount: int, f
 	for i in amount:
 		var angle := 0.0 if amount == 1 else fan * (float(i) / (amount - 1) - (0.5 if centered else 0.0))
 		var way := dir.rotated(angle)
-		canvas.draw_dashed_line(pos + way * 14.0, pos + way * (24.0 + 50.0 * part), _edge(WARN, part), _thick(part), 4.0)
+		AttackInk.sight(canvas, pos, way, 74.0, part, SPARK)
 
 
 ## Largura do golpe dado com o corpo.
@@ -209,7 +209,7 @@ static func disguise(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 
 
 static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
-	if KingArt.hazard(canvas, h, now):
+	if KingArt.hazard(canvas, h):
 		return
 	if h.kind == "espinhos":
 		var rising: bool = h.delay > 0.0 and h.delay < RoomChallenge.SPIKE_WARN
@@ -224,12 +224,12 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 		_ghost(canvas, h.pos, near)
 	elif h.kind in EnemyCombat.LASTING:
 		if h.delay > 0.0:
-			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN if h.kind == "nuvem" else ROOT)
+			AttackInk.patch(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN if h.kind == "nuvem" else ROOT, "runa")
 		else:
 			var seen := minf(1.0, h.left * 2.0) * minf(1.0, (h.span - h.left) * 4.0)
 			_stamp(canvas, h.kind, 64, int(now * 5.0) % 4, h.pos, h.radius * 2.3, Color(1, 1, 1, seen))
 	elif h.kind in ["banana", "digito"] and h.delay > 0.0:
-		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN)
+		AttackInk.patch(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN, "queda")
 		if h.delay < 0.5:  # cai do alto até a marca
 			_stamp(canvas, h.kind, 16, int(now * 14.0) % 4, h.pos + Vector2(0, -220.0 * h.delay), 16.0, Color.WHITE)
 	elif h.kind == "glitch" and h.delay <= 0.0:
@@ -241,8 +241,11 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 	elif h.kind == "onda":
 		var crest := EnemyCombat.wave_radius(h)
 		var fade: float = clampf(h.left / h.span * 1.6, 0.2, 1.0)
-		canvas.draw_arc(h.pos, crest, 0.0, TAU, 48, Color(SPARK, 0.9 * fade), 3.0)
-		canvas.draw_arc(h.pos, maxf(1.0, crest - 4.0), 0.0, TAU, 48, Color(WARN, 0.5 * fade), 3.0)
+		for i in 12:
+			var angle := TAU * i / 12.0
+			var way := Vector2.from_angle(angle)
+			AttackInk.crease(canvas, h.pos + way * crest, way, 3.5, Color(SPARK, 0.95 * fade))
+			canvas.draw_arc(h.pos, maxf(1.0, crest - 3.0), angle + 0.12, angle + 0.4, 6, Color(WARN, 0.75 * fade), 2.0)
 	elif h.kind.begins_with("runa_"):  # pise na acesa; as outras esperam a vez
 		var lit: bool = h.kind.ends_with("_on")
 		var tone := Color("5fe0ff") if lit else Color("56617a")
@@ -327,27 +330,12 @@ static func _thick(part: float) -> float:
 
 
 static func _disc(canvas: CanvasItem, pos: Vector2, radius: float, part: float, color: Color) -> void:
-	canvas.draw_circle(pos, radius * clampf(part, 0.0, 1.0), Color(color, 0.22))
-	canvas.draw_arc(pos, radius, 0.0, TAU, 36, _edge(color, part), _thick(part))
+	AttackInk.patch(canvas, pos, radius, part, color)
 
 
 static func _slice(canvas: CanvasItem, pos: Vector2, angle: float, arc: float, reach: float, part: float) -> void:
-	canvas.draw_colored_polygon(_fan(pos, angle, arc, reach * maxf(0.2, part)), Color(WARN, 0.25))
-	var edge := _fan(pos, angle, arc, reach)
-	edge.append(pos)
-	canvas.draw_polyline(edge, _edge(WARN, part), _thick(part))
-
-
-static func _fan(pos: Vector2, angle: float, arc: float, reach: float) -> PackedVector2Array:
-	var out := PackedVector2Array([pos])
-	for i in 17:
-		out.append(pos + Vector2.from_angle(angle + arc * (i / 16.0 - 0.5)) * reach)
-	return out
+	AttackInk.fan(canvas, pos, angle, arc, reach, part, WARN)
 
 
 static func _lane(canvas: CanvasItem, pos: Vector2, dir: Vector2, length: float, width: float, part: float) -> void:
-	var side := dir.orthogonal() * width / 2.0
-	var tip := dir * length
-	var fill := dir * length * maxf(0.1, part)
-	canvas.draw_colored_polygon(PackedVector2Array([pos - side, pos + side, pos + side + fill, pos - side + fill]), Color(WARN, 0.25))
-	canvas.draw_polyline(PackedVector2Array([pos - side, pos - side + tip, pos + side + tip, pos + side, pos - side]), _edge(WARN, part), _thick(part))
+	AttackInk.corridor(canvas, pos, dir, length, width, part, WARN)

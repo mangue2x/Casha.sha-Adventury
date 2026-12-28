@@ -465,7 +465,7 @@ func _run_brawl(delta: float) -> void:
 	_camera.position = _brawl.middle()
 	_camera.zoom = Vector2(2, 2)
 	minimap.hide()
-	for pad in [_bag, _skills, _pet_pad, _swap, _charge_pad, _drinks, _drinks_pad] + _potion_buttons:
+	for pad in [_bag, _skills, _pet_pad, _swap, _power, _tech, _skill, _charge_pad, _drinks, _drinks_pad] + _potion_buttons:
 		pad.hide()  # aqui só se anda, bate e esquiva
 	if _brawl.is_won() and not _is_busy():
 		_open_page(_brawl.closing_talk())
@@ -2011,7 +2011,16 @@ func _refresh_touch() -> void:
 
 
 func _sync_minimap() -> void:
-	minimap.visible = _touch.visible and _brawl == null and Settings.value("minimap")
+	minimap.visible = _touch.visible and _brawl == null and _stage_view == null \
+		and Settings.value("minimap") and not _approaching_village_exit()
+
+
+func _approaching_village_exit() -> bool:
+	var map: VillageMap = _world.map
+	if map is not WildMap or not map.exits.has("vila"):
+		return false
+	var at: Vector2 = _world.actor(_pid).get("position", Vector2.INF)
+	return at.distance_to(VillageMap.center_of(map.exits.vila)) <= VillageMap.TILE * 5.0
 
 
 # --- Menu
@@ -2355,6 +2364,8 @@ func _target() -> Dictionary:
 		return {}
 	if not line.is_empty():
 		return {"id": "puxar", "label": "Puxar agora!" if line.phase == "fisgar" else "Puxar a linha"}
+	if _world.map.area == "arredores" and _world.near_exit(_pid) == "vila":
+		return {"id": "vila", "label": _exit_label("vila")}
 	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
 	var place: String = _world.near_place(_pid)
 	var best := INF if place == "" else _pull(place, VillageMap.center_of(_world.map.places[place]))
@@ -2484,7 +2495,8 @@ func _draw_player() -> void:
 	if a.is_empty():
 		return
 	_room_camera.follow(_world.map as DungeonMap, a, _combat.enemies, get_process_delta_time(), get_viewport_rect().size)
-	_camera.position = (a.position + _room_camera.offset).round() if _tour == null else _tour.camera.floor()
+	var focus: Vector2 = a.position + _room_camera.offset if _tour == null else _tour.camera
+	_camera.position = (focus * _camera.zoom).round() / _camera.zoom
 	_pointers.refresh(_camera, _pid, _tour == null)
 	_goal_view.refresh(_camera.position, get_process_delta_time())
 	if _player.is_outdated():
@@ -3347,7 +3359,11 @@ func _draw_wave_hud() -> void:
 
 
 func _draw_hud() -> void:
-	_domain_hud.refresh(_touch.visible, _world.map is DungeonMap, _camera, _room_camera.zoom, _world)
+	_sync_minimap()
+	_domain_hud.refresh(_touch.visible and _brawl == null, _world.map is DungeonMap, _camera, _room_camera.zoom, _world)
+	for c: CanvasItem in [_alcoholism_bar, _alcoholism, _xp_bar, _objective, _effects]:
+		c.visible = _brawl == null and not Settings.value("compact_hud")
+	_purse.visible = _brawl == null
 	var sheet: Dictionary = ModuleRegistry.get_module("character").sheet(_pid)
 	var level := int(sheet.progression.level)
 	var place: String = DataRegistry.get_def("regions", _world.map.region_id).name
@@ -3495,8 +3511,12 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 	_touch.add_child(b)
 	var l := _label(text, b)
 	l.add_theme_font_size_override("font_size", 8)
+	l.add_theme_constant_override("outline_size", 2)
+	l.add_theme_color_override("font_outline_color", Color("1b1424"))
 	l.position = Vector2(-8, 32)
 	l.size.x = 48
+	l.pivot_offset = Vector2(24, 0)
+	l.scale = Vector2(0.8, 0.8)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if Shortcuts.visible() and action != "":
 		var tag := _label("", b)
@@ -3504,12 +3524,12 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 		tag.add_theme_color_override("font_color", Color("1b1424"))
 		tag.add_theme_color_override("font_shadow_color", Color.TRANSPARENT)
 		var plate := StyleBoxFlat.new()
-		plate.bg_color = Color("ffcb54")
+		plate.bg_color = Color("e4be76")
 		plate.set_corner_radius_all(2)
 		plate.content_margin_left = 2
 		plate.content_margin_right = 2
 		tag.add_theme_stylebox_override("normal", plate)
-		tag.position = Vector2(-4, -4)
+		tag.position = Vector2(-2, -5)
 		tag.set_meta("action", action)
 		_key_tags.append(tag)
 	return b
@@ -3549,18 +3569,19 @@ func _layout_touch() -> void:
 	if Settings.value("left_handed"):  # os botões estão do outro lado
 		_boss_speech.base.x = roundf(minf(maxf((view.x - BossSpeech.WIDTH) / 2.0, margin.x + 244), view.x - margin.z - BossSpeech.WIDTH - 8))
 	var corner := view - Vector2(margin.z, margin.w)
-	var mini: bool = Settings.value("minimap")
+	var mini: bool = _brawl == null and _stage_view == null and Settings.value("minimap")
 	var reach := Vector2.ZERO
 	for pad in _pads:
 		reach = reach.max(pad[1])
 	var fit := WalkControls.fit_buttons(view, reach)
+	var pad_scale := 0.78 if Shortcuts.visible() else 1.0
 	for pad in _pads:
-		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale * (pad[2] if pad.size() > 2 else 1.0)
+		pad[0].scale = Vector2.ONE * WalkControls.SCALE * fit.scale * pad_scale * (pad[2] if pad.size() > 2 else 1.0)
 		pad[0].position = WalkControls.place(pad[0], fit.corner - pad[1] * fit.scale - fit.shift)
 	var taken: float = reach.x * fit.scale + fit.shift.x + 12.0
 	_note_from = margin.x + (taken if Settings.value("left_handed") else 8.0)
 	_note_to = view.x - margin.z - (8.0 if Settings.value("left_handed") else taken)
-	_menu_pad.position = Vector2(corner.x - (160 if mini else 48), margin.y + Minimap.BELOW_POTIONS)
+	_menu_pad.position = Vector2(corner.x - (148 if mini else 48), margin.y + Minimap.BELOW_POTIONS + (8 if _brawl != null else 0))
 	# A ilhinha das bebidas escolhidas flutua no alto, antes dos atalhos.
 	var picked := range(_potion_buttons.size()).filter(DrinkPicker.shown)
 	_drinks.size = Vector2(30 + picked.size() * 34, 44)

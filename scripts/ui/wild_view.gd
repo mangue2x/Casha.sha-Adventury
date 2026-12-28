@@ -118,10 +118,8 @@ func _draw_fight(area: Rect2) -> void:
 		if foe.id == wild.tongue:
 			var from := origin + MOUTH
 			var to: Vector2 = foe.pos + Vector2(0, -7)
-			draw_line(from, to, INK, 5.0)
-			draw_line(from, to, TONGUE, 3.0)
-			draw_circle(to, 4.0, INK)
-			draw_circle(to, 3.0, TONGUE_TIP)
+			AttackInk.cut(self, from.lerp(to, 0.5), (to - from) * 0.5, 4.0, 0.94, TONGUE)
+			AttackInk.crease(self, to, from.direction_to(to), 5.0, TONGUE_TIP)
 	for effect: Dictionary in wild.effects:
 		if effect.kind == "garras":
 			_effect(self, effect)

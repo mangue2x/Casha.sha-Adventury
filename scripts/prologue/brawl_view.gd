@@ -37,9 +37,10 @@ func _ready() -> void:
 	back.position = CORNER
 	add_child(back)
 	add_child(_hud)
-	_tip = SpeechBox.dress(MenuKit.text("", Rect2(), _hud, 16))
-	_tip.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_skip = MenuKit.button("Pular tutorial", Rect2(0, 0, 140, 30), finish, _hud)
+	_hud.layer = 2
+	_tip = SpeechBox.dress_note(MenuKit.text("", Rect2(), _hud, MenuKit.MEDIUM))
+	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_skip = MenuKit.button("Pular tutorial", Rect2(0, 0, 108, 24), finish, _hud)
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.name = "Pular"
 
@@ -58,11 +59,12 @@ func middle() -> Vector2:
 func refresh(delta: float, busy: bool) -> void:
 	_time += delta
 	_hud.visible = not busy and not _over
-	var wide := get_viewport_rect().size.x
-	_skip.position = Vector2(floorf((wide - _skip.size.x) / 2.0), 8)
+	var view := get_viewport_rect().size
+	var safe := SafeArea.margins(view)
+	_skip.position = Vector2(view.x - safe.z - _skip.size.x - 12, safe.y + 8).floor()
 	_tip.text = hint()
 	_tip.size = Vector2.ZERO
-	_tip.position = Vector2(floorf((wide - _tip.size.x) / 2.0), 42)
+	_tip.position = Vector2((view.x - _tip.size.x) / 2.0, safe.y + 40.0).floor()
 	for i in _crowd.size():
 		_crowd[i].offset.y = FriendBody.FEET.y - (1.0 if int(_time * 6.0 + i * 1.7) % 3 == 0 else 0.0)
 	_learn()

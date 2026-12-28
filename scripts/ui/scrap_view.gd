@@ -2,6 +2,7 @@ extends Node2D
 ## A camada do piso fica atrás dos atores. Robôs e entulho ficam na frente.
 const ROOT := "res://assets/dominios/mendigo/"
 var floor_layer := Node2D.new()
+var _warning_layer: Node2D
 var textures := {}
 var domain
 var clock := 0.0
@@ -16,6 +17,9 @@ func install(ground: Node2D, state) -> void:
 	domain = state
 	ground.add_child(floor_layer)
 	floor_layer.draw.connect(_paint)
+	_warning_layer = Node2D.new()
+	ground.add_child(_warning_layer)
+	_warning_layer.draw.connect(_paint_warnings)
 
 
 func _tex(id: String) -> Texture2D:
@@ -42,6 +46,7 @@ func refresh(dt: float, world: GameModule) -> void:
 	_shown = on
 	visible = on or _closing > 0.0
 	floor_layer.visible = visible
+	_warning_layer.visible = on
 	if not visible:
 		return
 	if not on:
@@ -53,6 +58,7 @@ func refresh(dt: float, world: GameModule) -> void:
 	if painted != domain.room:
 		painted = domain.room
 		floor_layer.queue_redraw()
+	_warning_layer.queue_redraw()
 	queue_redraw()
 
 
@@ -76,6 +82,15 @@ func _paint() -> void:
 		_stamp(floor_layer, "vazamento", Vector2(area.position.x, area.end.y - 32), 2, 32)
 
 
+func _paint_warnings() -> void:
+	if not _shown or domain.intro > 0.0:
+		return
+	for drop: Dictionary in domain.rain:
+		if drop.delay > 0.0:
+			AttackInk.patch(_warning_layer, drop.pos, domain.RADIUS, clampf(1.0 - drop.delay / 0.65, 0.0, 1.0),
+				Color("cce570"), "pedra")
+
+
 func _draw() -> void:
 	if not visible or not _shown or domain == null or domain.intro > 0.0:
 		return
@@ -88,12 +103,12 @@ func _draw() -> void:
 	for i in domain.bots.size():
 		var bot: Dictionary = domain.bots[i]
 		if bot.beam > 0:
-			draw_line(bot.pos, bot.aim, Color("d4ff61"), 1.5)
+			AttackInk.cut(self, bot.pos.lerp(bot.aim, 0.5), (bot.aim - bot.pos) * 0.5, 2.5,
+				clampf(bot.beam / 0.16, 0.0, 1.0), Color("cce570"))
 		_stamp(self, ["robo_tv", "robo_lata", "robo_pneu"][i], bot.pos - Vector2(8, 8), frame)
 	for drop: Dictionary in domain.rain:
 		var at: Vector2 = drop.pos - Vector2(8, 8)
 		if drop.delay > 0:
-			draw_arc(drop.pos, domain.RADIUS, 0, TAU, 24, Color("a3ff8055"), 1)
 			_stamp(self, "alvo", at, frame)
 			_stamp(self, "entulho", at - Vector2(0, drop.delay * 100.0), frame)
 		else:

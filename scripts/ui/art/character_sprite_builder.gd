@@ -12,7 +12,7 @@ const FRAME_SIZE := Vector2i(16, 16)
 const DIRECTIONS: Array[String] = ["down", "up", "right", "left"]
 const ANIMATIONS := {
 	"idle": {"columns": [0, 1], "fps": 2.0, "loop": true},
-	"walk": {"columns": [2, 3, 4, 5], "fps": 8.0, "loop": true},
+	"walk": {"columns": [2, 3, 4, 5], "fps": 9.0, "loop": true},
 }
 
 ## Monta SpriteFrames a partir da textura da folha. Retorna null se o tamanho for inválido.
@@ -48,6 +48,35 @@ static func direction_from_vector(v: Vector2, fallback: String = "down") -> Stri
 	if absf(v.x) > absf(v.y):
 		return "right" if v.x > 0.0 else "left"
 	return "down" if v.y > 0.0 else "up"
+
+
+## Perto da diagonal, conserva o eixo até que o outro vença com folga.
+static func walk_direction(v: Vector2, previous: String) -> String:
+	var horizontal := previous in ["left", "right"]
+	var a := absf(v.x)
+	var b := absf(v.y)
+	if absf(a - b) <= maxf(a, b) * 0.16:
+		if horizontal and a > 0.0:
+			return "right" if v.x > 0.0 else "left"
+		if b > 0.0:
+			return "down" if v.y > 0.0 else "up"
+	return direction_from_vector(v, previous)
+
+
+## Avança pelo chão percorrido. Virar, trocar de velocidade ou esbarrar não
+## reinicia o ciclo no mesmo pé. A fase é compartilhável por qualquer folha.
+static func stride(phase: float, distance: float, running: bool) -> float:
+	return fposmod(phase + distance / (34.0 if running else 26.0), 1.0)
+
+
+static func plant_step(body: AnimatedSprite2D, phase: float) -> void:
+	var count := body.sprite_frames.get_frame_count(body.animation)
+	if count == 0:
+		return
+	var cycle := phase * count
+	var step := mini(int(cycle), count - 1)
+	body.pause()
+	body.set_frame_and_progress(step, cycle - step)
 
 
 ## Folha de ações de 160×64. As animações não repetem.

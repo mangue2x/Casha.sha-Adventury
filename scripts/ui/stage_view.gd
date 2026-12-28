@@ -4,10 +4,9 @@ extends Node2D
 ## quem fala, as peças do cenário, a vaga pintada no chão, a fala e a dica. Só lê o
 ## momento atual; quem anda com o roteiro é o host.
 
-const FACE := 40.0
-const WIDE := 300.0
-const TIP_WIDE := 330.0
-const LOW := 10.0        # folga até a borda de baixo, entre o analógico e os botões
+const FACE := 28.0
+const WIDE := 226.0
+const TIP_WIDE := 280.0
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _stage: StoryStage = _combat.training.stage
@@ -48,8 +47,9 @@ func install(ground: Node2D, bodies: Node2D) -> void:
 		(_ground if prop.get("flat", false) else bodies).add_child(s)
 		_props.append([prop, s])
 	add_child(_hud)
+	_hud.layer = 2
 	_box = PanelContainer.new()
-	_box.add_theme_stylebox_override("panel", SpeechBox.style)
+	_box.add_theme_stylebox_override("panel", SpeechBox.note)
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(_box)
 	var row := HBoxContainer.new()
@@ -61,10 +61,10 @@ func install(ground: Node2D, bodies: Node2D) -> void:
 	_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	row.add_child(_face)
-	_words = SpeechBox.white(MenuKit.text("", Rect2(), row, 16))
+	_words = SpeechBox.white(MenuKit.text("", Rect2(), row, MenuKit.MEDIUM))
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_words.custom_minimum_size.x = WIDE
-	_tip = SpeechBox.dress(MenuKit.text("", Rect2(), _hud, 16))
+	_tip = SpeechBox.dress_note(MenuKit.text("", Rect2(), _hud, MenuKit.MEDIUM))
 	_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_tip.custom_minimum_size.x = TIP_WIDE
@@ -110,8 +110,12 @@ func refresh(delta: float, busy: bool) -> void:
 	_box.reset_size()
 	_tip.reset_size()
 	var view := get_viewport_rect().size
-	_box.position = Vector2(floorf((view.x - _box.size.x) / 2.0), view.y - LOW - _box.size.y)
-	_tip.position = Vector2(floorf((view.x - _tip.size.x) / 2.0), (_box.position.y - 4.0 if _box.visible else view.y - LOW) - _tip.size.y)
+	var margin := SafeArea.margins(view)
+	var right: bool = Settings.value("left_handed")
+	var bottom := view.y - margin.w - (12.0 if Shortcuts.visible() else 91.0)
+	_box.position = Vector2(view.x - margin.z - 12.0 - _box.size.x if right else margin.x + 12.0, bottom - _box.size.y).floor()
+	_tip.position = Vector2(view.x - margin.z - 12.0 - _tip.size.x if right else margin.x + 12.0,
+		(_box.position.y - 4.0 if _box.visible else bottom) - _tip.size.y).floor()
 
 
 ## Onde começa a fala ou a dica, para os avisos ficarem acima dela.

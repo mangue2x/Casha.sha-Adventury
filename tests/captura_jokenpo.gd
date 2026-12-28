@@ -2,7 +2,7 @@ extends Node
 ## Filma o jokenpô no jogo de verdade, quadro a quadro.
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 20 res://tests/captura_jokenpo.tscn -- --cena=rei --pasta=/caminho
 ## Cenas: rei (os sete golpes, um por vez), luta (um robô joga a luta inteira, com
-## vida e dano de verdade), jo (formas, posturas e botão), bichos (os inimigos dali).
+## vida e dano de verdade), jo (formas, posturas e botão), bichos e passos.
 
 const ACTS := [["pedra", "calcamento"], ["pedra", "meteoro"], ["tesoura", "picote"], ["tesoura", "retalho"], ["papel", "dobradura"], ["papel", "revoada"]]
 const MOVES := {"move_right": Vector2.RIGHT, "move_left": Vector2.LEFT, "move_down": Vector2.DOWN, "move_up": Vector2.UP}
@@ -41,6 +41,8 @@ func _ready() -> void:
 	add_child(_view)
 	_view._asked_class = true
 	_view._touch.show()
+	if "--sem-hud" in OS.get_cmdline_user_args():
+		_view._hud.hide()
 	world.start_expedition("corte_jokenpo", 5)
 	world._open_floor("corte_jokenpo", 3)
 	await get_tree().create_timer(2.5).timeout
@@ -220,6 +222,29 @@ func _jo() -> void:
 		await _run(2.5, _safe)
 		Input.action_release("attack")
 	await _run(0.5, _safe)
+
+
+## Percorre o piso com a câmera e as posições reais do jogador.
+func _passos() -> void:
+	var room := _boss_room()
+	_go_to_king()
+	combat.enemies.clear()
+	room.enemies = []
+	room.cleared = true
+	var center := VillageMap.center_of(room.rect.get_center())
+	var actor: Dictionary = world.actor(_pid)
+	actor.position = center + Vector2(-38, 34)
+	await _run(0.3)
+	Input.action_press("move_right")
+	await _run(1.0)
+	Input.action_release("move_right")
+	await _run(0.2)
+	Input.action_press("move_left")
+	await _run(1.0, func() -> void:
+		# Em vez de depender de um teclado físico no roteiro.
+		actor.run = true)
+	Input.action_release("move_left")
+	await _run(0.3)
 
 
 ## Os três subchefes, um de cada vez, com os dois golpes de cada um.

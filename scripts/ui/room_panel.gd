@@ -7,6 +7,7 @@ extends PagePanel
 signal boarded(stop: String)  # escolheu uma viagem no guichê
 
 const ZOOM := 2.0
+const BODY_SCALE := 1.25
 const CORNER := Vector2(16, 40)
 const REACH := 26.0
 const PERSON := Vector2(9, 5)  # o que uma pessoa parada ocupa em volta dos pés
@@ -38,6 +39,7 @@ var _route: Array[Vector2] = []  # desvios até _goal
 var _prizes: Array[Rect2] = []   # prêmios do arcade que ficam no chão
 var _tapped := {}      # peça tocada, para usar ao chegar
 var _facing := "down"
+var _stride_phase := 0.0
 var _time := 0.0
 var _quiet := 0.15
 var _told := 0.0
@@ -289,7 +291,8 @@ func _body(pid: String) -> AnimatedSprite2D:
 	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(pid).identity
 	var body := AnimatedSprite2D.new()
 	body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
-	body.offset = PlayerView.OFFSET
+	body.scale = Vector2.ONE * BODY_SCALE
+	body.offset = PlayerView.OFFSET / BODY_SCALE
 	_stage.add_child(body)
 	return body
 
@@ -319,6 +322,9 @@ func _piece(item: Dictionary) -> Node2D:
 			head.region = Rect2(0, 0, 16, 10)  # a coberta esconde o resto
 			who.sprite_frames.add_animation("deitado")
 			who.sprite_frames.add_frame("deitado", head)
+		else:
+			who.scale = Vector2.ONE * BODY_SCALE
+			who.offset /= BODY_SCALE
 		_stage.add_child(who)
 		who.play("deitado" if item.has("bed") else "idle_down")
 		return who
@@ -326,6 +332,8 @@ func _piece(item: Dictionary) -> Node2D:
 		var keeper := AnimatedSprite2D.new()
 		keeper.sprite_frames = CharacterComposer.npc_frames(item.seller)
 		keeper.offset = PlayerView.OFFSET - Vector2(0, item.get("raise", 0))  # o degrau atrás do balcão
+		keeper.scale = Vector2.ONE * BODY_SCALE
+		keeper.offset /= BODY_SCALE
 		keeper.position = at
 		_stage.add_child(keeper)
 		keeper.play("idle_down")
@@ -613,6 +621,7 @@ func _process(delta: float) -> void:
 
 
 func _walk(delta: float) -> void:
+	var before := me
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if dir == Vector2.ZERO:
 		dir = _controls.stick.direction
@@ -632,16 +641,19 @@ func _walk(delta: float) -> void:
 				use(piece)
 	if dir != Vector2.ZERO:
 		lying = false
-		_facing = CharacterSpriteBuilder.direction_from_vector(dir, _facing)
-		var before := me
+		_facing = CharacterSpriteBuilder.walk_direction(dir, _facing)
 		me = _step(me, dir * WALK * delta)
 		_stuck = 0.0 if me.distance_to(before) > WALK * delta * 0.3 else _stuck + delta
 		if _goal != Vector2.INF and _stuck > STUCK_S:  # um móvel no caminho
 			_goal = me
 			_route.clear()
-	var step := "walk_" if dir != Vector2.ZERO else "idle_"
+	var traveled := before.distance_to(me)
+	var step := "walk_" if traveled > 0.01 else "idle_"
 	if _player.animation != step + _facing:
 		_player.play(step + _facing)
+	if step == "walk_":
+		_stride_phase = CharacterSpriteBuilder.stride(_stride_phase, traveled, false)
+		CharacterSpriteBuilder.plant_step(_player, _stride_phase)
 	_lead(_pet, me, delta)
 
 
@@ -805,7 +817,8 @@ func _draw() -> void:
 
 func _place(body: AnimatedSprite2D, at: Vector2, in_bed: bool) -> void:
 	body.position = at
-	body.offset = PlayerView.OFFSET
+	body.scale = Vector2.ONE * (1.0 if in_bed else BODY_SCALE)
+	body.offset = PlayerView.OFFSET / body.scale.y
 	if in_bed:
 		var bed := _bed()
 		var pose: Array = bed.get("pose", [0, -25])

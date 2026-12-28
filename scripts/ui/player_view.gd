@@ -40,6 +40,9 @@ var copies: Array[AnimatedSprite2D] = []
 var echo := AnimatedSprite2D.new()  # o Hexu que saiu do corpo na ressaca
 
 var _look := 0  # aparência com que este desenho foi montado
+var _last_stride_at := Vector2.INF
+var _stride_phase := 0.0
+var _walk_facing := ""
 var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
 
 var _was_down := false
@@ -222,11 +225,18 @@ func refresh(time: float) -> void:
 		return
 	_draw_echo()
 	position = a.position
+	var traveled := position.distance_to(_last_stride_at) if _last_stride_at.is_finite() else 0.0
+	_last_stride_at = position
 	var dodging: bool = a.dodge_left > 0.0
-	var moving: bool = dodging or a.dir != Vector2.ZERO
+	var walking: bool = a.dir != Vector2.ZERO and traveled > 0.01 and traveled < 24.0
+	var moving: bool = dodging or walking
+	if a.dir != Vector2.ZERO and not dodging:
+		_walk_facing = CharacterSpriteBuilder.walk_direction(a.dir, _walk_facing if _walk_facing != "" else a.facing)
+		if walking:
+			_stride_phase = CharacterSpriteBuilder.stride(_stride_phase, traveled, a.run)
 	var p: Dictionary = _combat.player(pid)
 	var attacking: bool = p.get("attack_left", 0.0) > 0.0
-	var facing: String = a.facing
+	var facing: String = _walk_facing if _walk_facing != "" and not dodging else a.facing
 	var sight: Vector2 = Vector2.ZERO if dodging else _combat.aim_dir(pid)
 	if sight != Vector2.ZERO:
 		facing = CharacterSpriteBuilder.direction_from_vector(sight, facing)
@@ -281,8 +291,10 @@ func refresh(time: float) -> void:
 		play((skin if _is_big(skin) else "") + "esquiva_" + facing)
 	else:
 		play(skin + ("walk_" if moving else "idle_") + facing)
+	if walking and not dodging and String(animation).contains("walk_"):
+		CharacterSpriteBuilder.plant_step(self, _stride_phase)
 	_draw_weapon(p, facing, dodging, moving)
-	speed_scale = 2.0 if dodging else (1.4 if a.run else 1.0)
+	speed_scale = 2.0 if dodging else 1.0
 	cry.visible = p.get("power", "") == "choro"
 	cry.frame = int(time * 7.0) % 4
 	var power := RacePowers.def(p.get("power", ""))
@@ -310,6 +322,8 @@ func refresh(time: float) -> void:
 		if show_copies:
 			copies[i].position = a.position + Vector2.from_angle(time * 1.5 + TAU * i / copies.size()) * 26.0
 			copies[i].play(animation)
+			if walking and not dodging and String(animation).contains("walk_"):
+				CharacterSpriteBuilder.plant_step(copies[i], _stride_phase)
 
 
 ## [animação, segundos desde o começo] de quem caiu, ajuda ou acabou de levantar;

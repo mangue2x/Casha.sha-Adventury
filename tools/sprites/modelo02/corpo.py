@@ -14,8 +14,17 @@ def partes(acao, linha, f):
     for s in (-1, 1):
         x = 14 + s * 3 + (passo * s * 2 if lado else 0)
         y = 29 - int(passo == s) - int(acao == 'acao' and f == 4)
-        ret(p['perna'], x - 1, 25, x + 2, y, 1)
-        ret(p['pe'], x - 2, y - 1, x + 2, y, 1)
+        if acao == 'mov' and f >= 2:
+            # Os dois apoios passam pela linha do chão. Só o pé que avança sobe.
+            apoio = (1, -1, -1, 1)[f - 2]
+            alcance = (0, 2, 0, -2)[f - 2]
+            x = 15 + s * 2 + (alcance * s if lado else s)
+            y = 29 - (2 if s != apoio else 0)
+            reta(p['perna'], 15 + s * 2, 24, x, y - 1, 1, 3)
+            ret(p['pe'], x - 1, y - 1, x + (2 if lado else 1), y, 1)
+        else:
+            ret(p['perna'], x - 1, 25, x + 2, y, 1)
+            ret(p['pe'], x - 2, y - 1, x + 2, y, 1)
     ret(p['peito'], 11, 19, 20, 25, 1)
     ret(p['peito'], 10, 19, 21, 24, 1)
     for s in (-1, 1):

@@ -22,8 +22,6 @@ const LEASH := 200.0            # distância máxima de casa durante a persegui�
 const DETECT_TIME := 0.35
 const ATTACK_ANIM := 0.3
 const ROOM_GRACE := 1.0          # espera do primeiro golpe depois que a sala fecha
-const BITE_ARC := 140.0          # abertura do golpe das criaturas de perto
-const BITE_ROOM := 6.0           # folga além do alcance
 const SHOT_HOLD := 0.3           # um tiro que nasce em cima de alguém espera antes de sair
 const RECOVERY_TIME := 0.3      # depois do golpe, a criatura fica aberta
 const CERTAIN := 1000.0  # dano acima disso é queda certa, sem o limite por golpe
@@ -1814,8 +1812,8 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 		return
 	match e.def.behavior:
 		"perseguidor":
-			if foe.distance <= float(e.def.reach) + BITE_ROOM and not foe.has("decoy") and _map.has_sight(e.pos, foe.pos) \
-					and absf(e.dir.angle_to(e.pos.direction_to(foe.pos))) <= deg_to_rad(BITE_ARC) / 2.0:
+			if foe.distance <= float(e.def.reach) + EnemyCombat.BITE_ROOM and not foe.has("decoy") and _map.has_sight(e.pos, foe.pos) \
+					and absf(e.dir.angle_to(e.pos.direction_to(foe.pos))) <= deg_to_rad(EnemyCombat.BITE_ARC) / 2.0:
 				_bite(e, foe.id, e.def.element)
 		"atirador":
 			_enemy_shot(e, e.dir)

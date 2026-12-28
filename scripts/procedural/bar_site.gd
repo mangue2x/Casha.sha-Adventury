@@ -11,6 +11,7 @@ const KINDS := {"bar": {"size": Vector2i(5, 4), "roof": 1, "door": 2}, "quiosque
 const FRONTS := {"igarasselva": "folhas", "woodlist_old_town": "cobre"}
 const CORNER := 2       # células que podem ficar presas atrás da parede
 const NEAR_SPAWN := 14.0  # até onde o bar procura lugar, contado da entrada
+const RETURN_CLEARANCE := Vector2i(3, 4)
 
 
 ## Põe o bar no mapa: bloqueia as paredes, reserva a frente e guarda a porta em
@@ -21,7 +22,7 @@ static func place(map: VillageMap, from_seed: int) -> void:
 		_build(map, VillageMap.to_cell(mark.cell), mark.kind)
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("bora|%s|%s|%d|%d" % [map.region_id, map.area, from_seed, Schema.GENERATOR_VERSION])
+	rng.seed = hash("bora|%s|%s|%d|%d" % [map.region_id, map.area, from_seed, Schema.WORLD_SEED_SALT])
 	for on_route: bool in [true, false]:
 		for kind: String in KINDS:
 			var spots := _spots(map, kind, on_route)
@@ -65,6 +66,11 @@ static func door_of(corner: Vector2i, kind: String) -> Vector2i:
 ## Nada por baixo da construção nem na frente dela.
 static func _is_clear(map: VillageMap, corner: Vector2i, kind: String) -> bool:
 	var extent: Vector2i = KINDS[kind].size
+	if map.area == "arredores" and map.exits.has("vila"):
+		var entry: Vector2i = map.exits.vila
+		var approach := Rect2i(entry - RETURN_CLEARANCE, RETURN_CLEARANCE * 2 + Vector2i.ONE)
+		if Rect2i(corner, extent + Vector2i.DOWN).intersects(approach):
+			return false  # o telhado e a porta do bar ficam fora da entrada e da área do portal
 	for y in extent.y + 1:
 		for x in extent.x:
 			var cell := corner + Vector2i(x, y)

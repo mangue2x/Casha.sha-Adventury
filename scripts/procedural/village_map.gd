@@ -85,7 +85,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m.region_id = region
 	m.size = VILLAGE_SIZE
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("vila|%s|%d|%d" % [region, world_seed, Schema.GENERATOR_VERSION])
+	rng.seed = hash("vila|%s|%d|%d" % [region, world_seed, Schema.WORLD_SEED_SALT])
 	m._fill(m.plaza, PLAZA)
 	m._fill(m.plaza, STONE_ROAD)
 	for road in ROADS:

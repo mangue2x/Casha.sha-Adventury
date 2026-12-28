@@ -95,8 +95,14 @@ func _draw_ground() -> void:
 			EnemyArt.disguise(ground, e, _time)
 		elif e.state == _combat.State.PREPARE and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
+			if e.attack == "pancada":
+				AttackInk.patch(ground, e.pos, float(e.def.slam_radius), 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0),
+					EnemyArt.WARN, "pedra")
 			if e.def.behavior == "chefe":
 				EnemyArt.warn_skill(ground, e, _combat.bosses.skill(e, e.attack))
+	for shot: Dictionary in _combat.shots:
+		if shot.weapon.get("id", "") == ReiJokenpo.PLANE and shot.flown <= 0.0:
+			KingArt.paper_aim(ground, shot, _time)
 	GuardianArt.draw_floor(ground, _combat, _time)
 	_draw_loot_glow()
 
@@ -144,11 +150,6 @@ func _draw() -> void:
 			BlackFlash.cling(self, e.pos + Vector2(0, -8), _time)
 		if e.state != _combat.State.DEFEATED and e.hen <= 0.0:
 			EnemyArt.mood(self, e, _time)
-		if e.state == _combat.State.PREPARE and e.attack == "pancada":
-			var radius := float(e.def.slam_radius)
-			var filled := 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0)
-			draw_circle(e.pos, radius * filled, Color(0.9, 0.25, 0.2, 0.25))
-			draw_arc(e.pos, radius, 0.0, TAU, 40, Color(1.0, 0.4, 0.3, 0.9), 2.0)
 		var beam: bool = e.def.has("beam") and (e.attack == "zero_um" or _combat.bosses.cross(e) > 0)
 		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and not e.def.get("guardian", false) and not KingArt.is_king(e) and not MaosDaCorte.is_one(e) and e.attack not in ["pancada", "tiros", "pulso"]:
 			EnemyArt.boss(self, e, _time)
@@ -228,20 +229,20 @@ func _draw_binary(e: Dictionary) -> void:
 		var tall := 64.0 * width / 22.0  # a folha foi feita para o feixe do Mago
 		for line: Array in _combat.beam_lines(e):
 			var length: float = line[0].distance_to(line[1])
+			if not lit:
+				AttackInk.corridor(self, line[0], line[0].direction_to(line[1]), length, width,
+					1.0 - clampf(e.timer / maxf(e.span, 0.01), 0.0, 1.0), Color("81dfc1"), true)
+				continue
 			draw_set_transform(line[0], (line[1] - line[0]).angle())
 			var lane := Rect2(0, -width / 2.0, length, width)
-			draw_rect(lane, Color(0.44, 0.97, 0.84, 0.45) if lit else Color(1.0, 0.8, 0.33, 0.16))
-			if lit:
-				draw_rect(Rect2(0, -width / 7.0, length, width / 3.5), Color(0.85, 1.0, 0.95, 0.7))
-			var sheet := _fx(e, "zero_um" if lit else "aviso")
+			draw_rect(lane, Color(0.44, 0.97, 0.84, 0.45))
+			draw_rect(Rect2(0, -width / 7.0, length, width / 3.5), Color(0.85, 1.0, 0.95, 0.7))
+			var sheet := _fx(e, "zero_um")
 			var at := 0.0
 			while at < length:
 				var part := minf(64.0, length - at)
 				draw_texture_rect_region(sheet, Rect2(at, -tall / 2.0, part, tall), Rect2(frame * 64, 0, part, 64))
 				at += part
-			if not lit:
-				for y: float in [-width / 2.0, width / 2.0]:
-					draw_line(Vector2(0, y), Vector2(length, y), Color("ffcb54"), 1.0)
 			draw_set_transform(Vector2.ZERO)
 
 
@@ -266,21 +267,10 @@ func _draw_trail(shot: Dictionary) -> void:
 		return
 	var color: Color = WeaponArt.COLORS.get(shot.element, WeaponArt.COLORS[""])
 	var at: Vector2 = shot.pos + Vector2(0, -6)
-	var back: Vector2 = -shot.vel.normalized()
 	var length := minf(shot.flown - start, 26.0 if foe else 34.0)
-	var width := 4.0 if foe else 2.5
-	draw_circle(shot.pos + Vector2(0, 2), 3.0, Color(0, 0, 0, 0.25))
-	for i in 6:
-		draw_line(at + back * length * i / 6.0, at + back * length * (i + 1) / 6.0,
-			Color(color, 0.7 * (1.0 - i / 6.0)), maxf(1.0, width * (1.0 - i / 7.0)))
-	if foe:
-		var beat := 0.5 + 0.5 * sin(_time * 14.0)
-		draw_circle(at, 8.0 + beat, Color(0.95, 0.12, 0.15, 0.18))
-		draw_arc(at, 8.0 + beat, 0.0, TAU, 20, Color(1.0, 0.35, 0.3, 0.9), 1.0)
-	else:
-		draw_circle(at, 5.0, Color(color, 0.3))
-		if shot.flown - start < 12.0:  # clarão na ponta da arma
-			draw_circle(at + back * (shot.flown - start), 5.0, Color(1, 1, 1, 0.6))
+	var weapon: Dictionary = shot.weapon
+	var kind: String = "papel" if weapon.get("id", "") in [ReiJokenpo.PLANE, "jo_forma_papel"] else shot.element
+	AttackInk.projectile(self, at, shot.vel.normalized(), length, color, kind, foe)
 
 
 func _draw_enemy(e: Dictionary) -> void:
@@ -305,6 +295,21 @@ func _draw_enemy(e: Dictionary) -> void:
 		var person: EnemyAnimationController = body
 		person.refresh(e, _combat.State, _time, _delta, _struck.get(e.id, -1.0))
 		person.visible = e.hen <= 0.0 and not person.gone(_time)
+	elif body is AnimatedSprite2D:
+		body.position = e.pos
+		var facing := CharacterSpriteBuilder.direction_from_vector(e.dir)
+		var pose := "idle"
+		if state in [_combat.State.ATTACK, _combat.State.PREPARE]:
+			pose = "atacar"
+		elif state == _combat.State.CHASE:
+			pose = "walk"
+		var clip := StringName(pose + "_" + facing)
+		if state == _combat.State.PREPARE:
+			body.animation = clip
+			body.set_frame_and_progress(0, 0.0)
+			body.pause()
+		else:
+			body.play(clip)
 	else:
 		_pose_creature(body, e)
 	# O aviso de ataque pisca em laranja antes do golpe.
@@ -367,7 +372,16 @@ func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 func _new_enemy(e: Dictionary) -> Node2D:
 	var body: Node2D
 	var tall := 30
-	if EnemyBase.is_one(e):
+	if e.type == PrologueModule.RIVAL:
+		var rival := AnimatedSprite2D.new()
+		var sheet := preload("res://assets/characters/mendigo.png")
+		rival.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_COLUMNS.base))
+		CharacterSpriteBuilder.merge(rival.sprite_frames,
+			CharacterSpriteBuilder.build_actions(CharacterComposer.pick_columns(sheet, CharacterComposer.OWN_COLUMNS.actions)))
+		rival.offset = PlayerView.OFFSET
+		tall = 16
+		body = rival
+	elif EnemyBase.is_one(e):
 		body = EnemyAnimationController.new().setup(e.def.sprite)
 		tall = EnemyAnimationController.TALL
 	else:

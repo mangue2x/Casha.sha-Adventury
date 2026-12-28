@@ -229,23 +229,26 @@ static func draw_floor(on: CanvasItem, z: Dictionary, time: float) -> void:
 	match z.skill:
 		"magma":
 			on.draw_circle(z.pos, radius, Color(Color("7a2a18"), 0.75 * fade))
+			AttackInk.patch(on, z.pos, radius, fposmod(time * 0.75, 1.0), Color(colors[0], fade), "pedra")
 			for i in 7:
 				var at: Vector2 = z.pos + Vector2.from_angle(i * 2.4) * radius * (0.2 + 0.1 * i)
 				_dot(on, at, 5.0 + 3.0 * sin(time * 4.0 + i), Color(colors[0], 0.9 * fade))
 		"ruptura_dimensional":
+			AttackInk.patch(on, z.pos, radius, fposmod(time * 0.65, 1.0), Color("b98cff", 0.7 * fade), "runa")
 			on.draw_set_transform(z.pos, 0.5, Vector2(1.0, 0.28 + 0.05 * sin(time * 8.0)))
 			on.draw_circle(Vector2.ZERO, radius, Color(Color("b98cff"), 0.8 * fade))
 			on.draw_circle(Vector2.ZERO, radius * 0.85, Color(Color("120a1e"), fade))
 			on.draw_set_transform(Vector2.ZERO)
 		"eclipse", "eclipse_total":
 			on.draw_circle(z.pos, radius, Color(Color("1a1030"), 0.45 * fade))
-			on.draw_arc(z.pos, radius, time * 2.0, time * 2.0 + PI, 24, Color(colors[0], fade), 2.0)
-			on.draw_arc(z.pos, radius, time * 2.0 + PI, time * 2.0 + TAU, 24, Color(colors[1], fade), 2.0)
+			for i in 12:
+				var side := Vector2.from_angle(time + TAU * i / 12.0)
+				AttackInk.crease(on, z.pos + side * radius, -side, minf(radius * 0.2, 6.0),
+					Color(colors[i % 2], fade))
 		"exercito_espectral":
 			pass
 		_:
-			on.draw_circle(z.pos, radius, Color(colors[0], 0.14 * fade))
-			on.draw_arc(z.pos, radius, 0.0, TAU, 32, Color(colors[1], 0.5 * fade), 1.0)
+			AttackInk.patch(on, z.pos, radius, fposmod(time * 1.1, 1.0), Color(colors[1], fade), "runa")
 
 
 ## Partículas e corpos da habilidade, por cima do mapa.

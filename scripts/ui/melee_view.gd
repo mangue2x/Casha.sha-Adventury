@@ -29,6 +29,7 @@ var _aim := 0.0
 var _reach := 0.0
 var _far := 0.0                     # até onde o rastro vai
 var _kind := ""
+var _cut_kind := ""
 var _color := Color.WHITE
 
 
@@ -109,6 +110,7 @@ func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float
 	var hand: Vector2 = REST[facing] + Vector2(-2.0 if own == "soco" else 0.0, step)
 	var angle := rest
 	_kind = ""
+	_cut_kind = ""
 	if loading:
 		# Puxa o golpe para trás; na carga cheia, a mão treme.
 		var pull := smoothstep(0.0, 0.35, charge)
@@ -124,12 +126,14 @@ func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float
 		var at := CENTER
 		match w.move:
 			"corte", "volta", "duplo", "giro", "esmaga":
+				_cut_kind = w.move
 				angle = aim + swing_angle(w, t)
 				at += Vector2.from_angle(deg_to_rad(angle)) * ARM
 				_head = angle
 				_tail = aim + swing_angle(w, t - TAIL)
 				_kind = "corte" if absf(_head - _tail) > 4.0 else ""
 			"gancho", "uppercut":
+				_cut_kind = w.move
 				angle = aim + swing_angle(w, t)
 				at += Vector2.from_angle(deg_to_rad(angle)) * (ARM + 4.0)
 				_head = angle
@@ -144,6 +148,8 @@ func pose(w: Dictionary, facing: String, dir: Vector2, since: float, step: float
 			"som":
 				angle = rest + sin(t * TAU * 3.0) * 28.0 * (1.0 - t)
 				at = hand + Vector2(0, -2.0 * (1.0 - t))
+				_kind = "som" if t < HOLD else ""
+				_lunge = t / HOLD
 		hand = at.lerp(hand, back)
 		angle = rad_to_deg(lerp_angle(deg_to_rad(angle), deg_to_rad(rest), back))
 	_aim = aim
@@ -172,6 +178,11 @@ func _draw() -> void:
 			var k := i / float(steps)
 			var ray := Vector2.from_angle(deg_to_rad(_tail + span * k))
 			var thick := maxf(1.0, far * 0.36 * k * minf(1.0, absf(span) / 40.0))
+			var split := (_cut_kind == "duplo" or _cut_kind == "giro") and int(i / 3.0) % 2 == 0
+			if split:
+				thick *= 0.42
+			if _cut_kind in ["esmaga", "gancho", "uppercut"]:
+				thick *= 0.75 + 0.55 * k
 			for d in ceili(thick):
 				var cell := Vector2i((CENTER + ray * (far - d)).round())
 				if not cells.has(cell):
@@ -179,17 +190,29 @@ func _draw() -> void:
 		for cell: Vector2i in cells:
 			var k: float = cells[cell][0]
 			var deep: float = cells[cell][1]
-			_pixel(cell, Color(_color.lerp(Color.WHITE, 0.65) if deep < 0.3 else _color, (1.0 if deep < 0.3 else 0.75) * (0.3 + 0.7 * k)))
-	elif _kind != "":
+			var ink := _color.lerp(AttackInk.LINEN, 0.8) if deep < 0.23 else (_color if deep < 0.63 else AttackInk.INK)
+			_pixel(cell, Color(ink, 0.32 + 0.68 * k))
+		for i in 5:
+			var k := (i + 1.0) / 6.0
+			var ray := Vector2.from_angle(deg_to_rad(_tail + span * k))
+			var at := CENTER + ray * (far + 1.0 + 2.0 * k)
+			_pixel(Vector2i(at.round()), Color(_color, 0.55 + 0.4 * k))
+	elif _kind == "som":
+		var at := Vector2(-CENTER.x if _mirror else CENTER.x, CENTER.y)
+		var angle := deg_to_rad(180.0 - _aim if _mirror else _aim)
+		AttackInk.fan(self, at, angle, PI * 0.47, _far * _lunge, _lunge, _color)
+	elif _kind == "estocada":
 		var ray := Vector2.from_angle(deg_to_rad(_aim))
-		var side := ray.orthogonal()
 		var tip := CENTER + ray * (ARM - 2.0 + _lunge + _reach)
-		var length := 14 if _kind == "estocada" else 6
-		for s: float in [-3.0, 3.0] if _kind == "estocada" else [-5.0, 5.0]:
-			for i in length:
-				_pixel(Vector2i((tip - ray * (i + 3.0) + side * s).round()), Color(_color.lerp(Color.WHITE, 0.5), 0.85 * (1.0 - i / float(length))))
-		for spark: Vector2 in [ray * 3.0, ray * 4.0, ray * 2.0 + side * 3.0, ray * 2.0 - side * 3.0, ray + side * 5.0, ray - side * 5.0]:
-			_pixel(Vector2i((tip + spark).round()), _color.lerp(Color.WHITE, 0.7))
+		var flip := Vector2(-1, 1) if _mirror else Vector2.ONE
+		AttackInk.cut(self, (tip - ray * 6.0) * flip, ray * flip * 11.0, 3.0, 0.92, _color)
+	elif _kind == "soco":
+		var ray := Vector2.from_angle(deg_to_rad(_aim))
+		var tip := CENTER + ray * (ARM - 2.0 + _lunge + _reach)
+		for i in 5:
+			var arm := ray.rotated((i - 2.0) * 0.38)
+			for j in 2 + i % 3:
+				_pixel(Vector2i((tip + arm * (2.0 + j)).round()), AttackInk.LINEN if j == 0 else _color)
 
 
 func _pixel(at: Vector2i, color: Color) -> void:

@@ -136,6 +136,25 @@ func test_three_at_the_end() -> void:
 	_leave()
 
 
+func test_folds_telegraph_the_launch_direction() -> void:
+	var pid := _enter()
+	var e := _king(pid, "papel")
+	_combat.king._begin(e, _combat._nearest_player(e.pos), "dobradura")
+	_tick(pid, 1.3)
+	var planes: Array = _combat.shots.filter(func(s: Dictionary) -> bool: return s.weapon.get("id") == ReiJokenpo.PLANE)
+	check_eq(planes.size(), 4)
+	for plane: Dictionary in planes:
+		check(plane.hold > 0.0, "o avião saiu sem mostrar a dobra")
+		check_eq(plane.flown, 0.0)
+	var headings := planes.map(func(s: Dictionary) -> Vector2: return s.vel)
+	_world.actor(pid).position += Vector2(0, 30)
+	_tick(pid, 0.65)
+	for i in planes.size():
+		check(planes[i].flown > 0.0, "o avião não saiu depois do aviso")
+		check_eq(planes[i].vel, headings[i])
+	_leave()
+
+
 ## O corte atinge a linha inteira e poupa quem está ao lado dela; ficar entre as
 ## fileiras de rocha é seguro.
 func test_cuts_hit_only_the_line() -> void:

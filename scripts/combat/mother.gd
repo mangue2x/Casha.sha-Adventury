@@ -55,10 +55,10 @@ func is_spent(id: int) -> bool:
 	return id >> 3 < used.size() and used[id >> 3] & (1 << (id & 7)) != 0
 
 
-func ball(id: int, room: Rect2i) -> Vector2:
+func ball(id: int, room: Rect2i, seconds_ago := 0.0) -> Vector2:
 	if room != _room or _paths.is_empty():
 		_plan(room)
-	var age := time - (floori(id / float(PER_JUMP)) + 1) * JUMP
+	var age := time - seconds_ago - (floori(id / float(PER_JUMP)) + 1) * JUMP
 	return _paths[id * 2].move_toward(_paths[id * 2 + 1], maxf(0.0, age) * SPEED)
 
 

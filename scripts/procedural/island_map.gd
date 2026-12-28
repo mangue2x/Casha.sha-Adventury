@@ -120,7 +120,7 @@ func level_at(cell: Vector2i) -> int:
 func _populate(world_seed: int) -> void:
 	var trail := trail_of(region_id)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("trilha|%s|%d|%d" % [region_id, world_seed, Schema.GENERATOR_VERSION])
+	rng.seed = hash("trilha|%s|%d|%d" % [region_id, world_seed, Schema.WORLD_SEED_SALT])
 	var open: Array = reachable_from(spawn).keys()
 	var doors: Array = exits.values() + places.values()  # nada espera na porta do bar
 	for tries in 2000:

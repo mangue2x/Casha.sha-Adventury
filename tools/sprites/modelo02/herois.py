@@ -8,9 +8,10 @@ Cabeças: {linha: [(x inicial, trechos)]}, em que "3y2d" são 3 pixels da cor y 
 cor d. As linhas com M são espelhadas para o outro lado.
 """
 import re
+import sys
 from corpo import SOBE, partes
 from gerar import PERSONAGENS, antigo
-from tela import K, cor, deitar, dobrar, espelhar, folha, gravar, juntar, mover, poligono, quadro, ret, reta
+from tela import K, cor, deitar, dobrar, espelhar, folha, gravar, juntar, ler, mover, poligono, quadro, ret, reta
 
 COLUNAS = [('mov', n) for n in range(6)] + [('acao', n) for n in range(3)] + [('esquiva', 0), ('esquiva', 1), ('acao', 3), ('acao', 5)]
 
@@ -831,6 +832,22 @@ def poderes():
     gravar('assets/effects/invocacao.png', larg * 2, alt * 2, folha(q))
 
 
+def movimento():
+    """Atualiza os quatro quadros de passo do elenco, mantendo as poses de ação."""
+    for id in CABECAS:
+        caminhos = [f'{PERSONAGENS}{id}.png']
+        if id in ('clt', 'crianca', 'mendigo'):
+            caminhos.append(f'{PERSONAGENS}npcs/{id}.png')
+        for caminho in caminhos:
+            larg, alt, pixels = ler(caminho)
+            outras_poses = {p: v for p, v in pixels.items() if p[0] // 32 not in range(2, 6)}
+            passos = {(c, l): boneco(id, 'mov', l, c) for l in range(4) for c in range(2, 6)}
+            gravar(caminho, larg, alt, juntar(outras_poses, folha(passos)))
+
+
 if __name__ == '__main__':
-    elenco()
-    poderes()
+    if sys.argv[1:] == ['movimento']:
+        movimento()
+    else:
+        elenco()
+        poderes()

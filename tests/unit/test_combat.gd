@@ -66,6 +66,10 @@ func test_wild_map_is_deterministic_and_reachable() -> void:
 			check_eq(m.enemy_cells.size(), WildMap.ENEMIES, "%s seed %d" % [region, s])
 			var seen := m.reachable_from(m.spawn)
 			check(seen.has(m.exits.vila), "%s seed %d: saída inalcançável" % [region, s])
+			var entry: Vector2i = m.exits.vila
+			var approach := Rect2i(entry - Vector2i(3, 4), Vector2i(7, 9))
+			var bar := Rect2i(m.bar.cell, Vector2i(m.bar.size) + Vector2i.DOWN)
+			check(not approach.intersects(bar), "%s seed %d: fachada do bar sobre a saída" % [region, s])
 			for cell in m.enemy_cells:
 				check(seen.has(cell), "%s seed %d: criatura presa" % [region, s])
 

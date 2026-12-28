@@ -268,6 +268,12 @@ func _paint() -> void:
 		_stamp(floor_layer, "chama_principal", origin + Vector2(0, -20), frame, FLAME)
 		if _twin.is_finite():
 			_stamp(floor_layer, "chama_copia", _twin + Vector2(0, -4), (frame + 3) % 8, FLAME)
+	for bill: Dictionary in _domain.office.bills:
+		var level := clampi(int(Office.BILL_TIME - bill.left), 0, 3)
+		if level >= 2:
+			var foe: Dictionary = _combat.enemies.get(bill.foe, {})
+			var target: Vector2 = bill.pos if foe.is_empty() else foe.pos
+			AttackInk.patch(floor_layer, target, Office.BILL_RADIUS, 1.0 - bill.left / Office.BILL_TIME, HEAT[level], "runa")
 
 
 func _paint_edges(map: VillageMap) -> void:
@@ -350,12 +356,16 @@ func _draw_office(frame: int) -> void:
 			var rise := -50.0 if first and office.interns.size() > 1 else -26.0
 			_bubble(BYE if first else "Tchau!", intern.pos + Vector2(intern.side * 10.0, rise))
 	for paper: Dictionary in office.papers:
-		_stamp(self, "papel_voando", paper.from.lerp(paper.aim + Vector2(0, -6), clampf(1.0 - paper.left / Office.PAPER_FLIGHT, 0.0, 1.0)), frame)
+		var at: Vector2 = paper.from.lerp(paper.aim + Vector2(0, -6), clampf(1.0 - paper.left / Office.PAPER_FLIGHT, 0.0, 1.0))
+		AttackInk.projectile(self, at, paper.from.direction_to(paper.aim), minf(24.0, paper.from.distance_to(at)),
+			HEAT[1], "papel", false)
+		_stamp(self, "papel_voando", at, frame)
 	var alive: int = _domain.targets(_room).size()
 	for bill: Dictionary in office.bills:
 		var level := clampi(int(Office.BILL_TIME - bill.left), 0, 3)
 		var foe: Dictionary = _combat.enemies.get(bill.foe, {})
-		var top: Vector2 = (bill.pos if foe.is_empty() else foe.pos) + Vector2((int(clock * 20.0) % 2) if level == 3 else 0, -(InfernoView._tall(foe.def) if not foe.is_empty() else 16.0) - 12)
+		var target: Vector2 = bill.pos if foe.is_empty() else foe.pos
+		var top := target + Vector2((int(clock * 20.0) % 2) if level == 3 else 0, -(InfernoView._tall(foe.def) if not foe.is_empty() else 16.0) - 12)
 		_stamp(self, "boleto", top, level)
 		_write("%d reais" % Office.value(bill.left, alive), top + Vector2(0, -12), HEAT[level])
 

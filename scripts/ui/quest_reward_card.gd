@@ -10,10 +10,10 @@ const Alchemy := preload("res://scripts/alchemy/alchemy_module.gd")
 var _pending: Array[Dictionary] = []
 var _elapsed := 0.0
 var _duration := 0.0
-var _icon := TextureRect.new()
-var _heading := Label.new()
-var _title := Label.new()
-var _details := Label.new()
+var _icon: TextureRect
+var _heading: Label
+var _title: Label
+var _details: Label
 
 
 func _ready() -> void:
@@ -24,6 +24,7 @@ func _ready() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
+	_icon = TextureRect.new()
 	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_icon.custom_minimum_size = Vector2(36, 36)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -34,6 +35,9 @@ func _ready() -> void:
 	copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	copy.add_theme_constant_override("separation", 3)
 	row.add_child(copy)
+	_heading = Label.new()
+	_title = Label.new()
+	_details = Label.new()
 	for label: Label in [_heading, _title, _details]:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

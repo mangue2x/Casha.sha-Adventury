@@ -16,6 +16,7 @@ const SKILLS := {"pedra": ["calcamento", "meteoro"], "tesoura": ["picote", "reta
 const NAMES := {"calcamento": "Calçamento!", "meteoro": "Meteoro!", "picote": "Picote!", "retalho": "Retalho!",
 	"dobradura": "Dobradura!", "revoada": "Revoada!", "tres": "Tirou os Três!"}
 const PLANE := "aviao"     # tiro desenhado como aviãozinho
+const FOLD_TELL := 0.38
 
 var _module: GameModule
 
@@ -217,7 +218,7 @@ func _begin(e: Dictionary, foe: Dictionary, act: String) -> void:
 		"dobradura":
 			queue = [[0.4, "copias", 0]]
 			for i in int(s.volleys):
-				queue.append([1.6 + i * float(s.every), "atira", 0])
+				queue.append([1.6 - FOLD_TELL + i * float(s.every), "atira", 0])
 			end = float(s.seconds)
 		"revoada":
 			for i in int(_num(s.times)):
@@ -265,7 +266,7 @@ func _step(e: Dictionary, foe: Dictionary, step: Array) -> void:
 			_fold(e)
 		"atira":
 			for one: Dictionary in _copies(e) + [e]:
-				_plane(e, one.pos, one.pos.direction_to(foe.pos), float(rules().dobradura.mult))
+				_plane(e, one.pos, one.pos.direction_to(foe.pos), float(rules().dobradura.mult), 230.0, FOLD_TELL)
 		"avisa":
 			_lanes(e, i)
 		"voa":
@@ -378,8 +379,8 @@ func _drop_copies(e: Dictionary) -> void:
 		_module.elites.vanish(copy)
 
 
-func _plane(e: Dictionary, pos: Vector2, dir: Vector2, mult: float, left := 230.0) -> void:
-	_module.shots.append({"pos": pos, "vel": dir * float(rules().plane_speed), "left": left, "flown": 0.0, "hold": _module.shot_hold(pos),
+func _plane(e: Dictionary, pos: Vector2, dir: Vector2, mult: float, left := 230.0, warning := 0.0) -> void:
+	_module.shots.append({"pos": pos, "vel": dir * float(rules().plane_speed), "left": left, "flown": 0.0, "hold": warning + _module.shot_hold(pos),
 		"owner": "", "weapon": {"id": PLANE}, "damage": _module._enemy_damage(e) * mult, "element": "", "level": e.level, "ailment": ""})
 
 

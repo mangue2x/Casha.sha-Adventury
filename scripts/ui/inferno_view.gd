@@ -264,6 +264,8 @@ func _paint_warnings() -> void:
 		if at.is_finite():
 			_plant(floor_layer, "sentenca_marca" if warning.final else "chuva_marca", at, mini(7, int(passed * 8.0)),
 				Color.WHITE, _final_scale() if warning.final else 1.0)
+			if not warning.final:
+				AttackInk.crease(floor_layer, at + Vector2(0, -9.0 * (1.0 - passed)), Vector2.DOWN, 5.0, Color("ffb05e"))
 
 
 ## Espadas acima dos alvos. Todas chegam ao chão no instante em que o anfitrião bate.

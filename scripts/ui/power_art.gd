@@ -69,12 +69,10 @@ static func scrap(on: CanvasItem, flying: Array) -> void:
 		if float(s.get("wait", 0.0)) > 0.0:
 			continue
 		var part := clampf(1.0 - float(s.left) / PowerUpgrades.SCRAP_S, 0.0, 1.0)
-		for back in 3:
-			var at: Vector2 = s.from.lerp(s.aim, maxf(0.0, part - back * 0.09)) + Vector2(0, -8.0 - 16.0 * sin(part * PI))
-			if back == 0:
-				_piece(on, i, at)
-			else:
-				on.draw_circle(at, 3.0 - back, Color("ffcb54", 0.6 - back * 0.2))
+		var at: Vector2 = s.from.lerp(s.aim, part) + Vector2(0, -8.0 - 16.0 * sin(part * PI))
+		AttackInk.projectile(on, at, s.from.direction_to(s.aim), minf(21.0, s.from.distance_to(s.aim) * part),
+			Color("dab06c"), "terra", false)
+		_piece(on, i, at)
 
 
 ## A mão sai do Ratão, fecha na faísca do aliado e volta com ela.

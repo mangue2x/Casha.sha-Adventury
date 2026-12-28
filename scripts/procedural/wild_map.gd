@@ -24,7 +24,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m.exits = {"vila": ENTRY_CELL}
 	m.npcs = {}
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("arredores|%s|%d|%d" % [region, world_seed, Schema.GENERATOR_VERSION])
+	rng.seed = hash("arredores|%s|%d|%d" % [region, world_seed, Schema.WORLD_SEED_SALT])
 	var from := ENTRY_CELL
 	var trail: Array[Vector2i] = [from]
 	for x: int in [34, 22, 10]:
@@ -78,7 +78,7 @@ func _place_enemies(rng: RandomNumberGenerator) -> void:
 ## menos uma vez; os que sobram repetem a lista embaralhada.
 func _place_resources(world_seed: int) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("recursos|%s|%d|%d" % [region_id, world_seed, Schema.GENERATOR_VERSION])
+	rng.seed = hash("recursos|%s|%d|%d" % [region_id, world_seed, Schema.WORLD_SEED_SALT])
 	var kinds := Array(DataRegistry.list_ids("ingredients"))
 	for i in range(kinds.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)

@@ -85,7 +85,7 @@ static func shadow(canvas: CanvasItem, e: Dictionary) -> void:
 
 
 ## Os golpes no chão. false se o perigo não é dele.
-static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> bool:
+static func hazard(canvas: CanvasItem, h: Dictionary) -> bool:
 	if h.kind not in ["rocha", "meteoro", "corte", "retalho", "fila", "lamina"]:
 		return false
 	var part := clampf(1.0 - h.delay / maxf(0.01, h.warn), 0.0, 1.0)
@@ -94,7 +94,7 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> bool:
 	match h.kind:
 		"rocha":
 			if falling:
-				EnemyArt._disc(canvas, h.pos, h.radius, part, RED)
+				AttackInk.patch(canvas, h.pos, h.radius, part, Color("e6a46b"), "pedra")
 				canvas.draw_line(h.pos + Vector2(-6, 2), h.pos + Vector2(1, -2), Color(DARK, part), 1.0)
 				canvas.draw_line(h.pos + Vector2(1, -2), h.pos + Vector2(7, 3), Color(DARK, part), 1.0)
 			else:
@@ -102,51 +102,55 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> bool:
 				_frame(canvas, "pilar", 5, mini(4, int(gone * 6.0)), h.pos + Vector2(0, -11), ROCK)
 		"meteoro":
 			if falling:
-				canvas.draw_circle(h.pos, h.radius * (0.35 + 0.65 * part), Color(0.05, 0.02, 0.06, 0.25 + 0.4 * part))
-				canvas.draw_arc(h.pos, h.radius, 0.0, TAU, 36, EnemyArt._edge(RED, part), EnemyArt._thick(part))
+				AttackInk.patch(canvas, h.pos, h.radius, part, Color("ff9759"), "queda")
+				for i in 3:
+					var at: Vector2 = h.pos + Vector2(0, -h.radius * (0.7 - 0.18 * i) * (1.0 - part))
+					AttackInk.crease(canvas, at, Vector2.DOWN, 4.0, PALE)
 			else:
 				canvas.draw_circle(h.pos, h.radius * 0.8, Color(DARK, 0.5 * (1.0 - gone)))
 				canvas.draw_arc(h.pos, h.radius * (0.6 + 0.4 * gone), 0.0, TAU, 36, Color("ff8a3a", 1.0 - gone), 3.0)
 				_frame(canvas, "impacto_rei", 4, int(gone * 4.0), h.pos + Vector2(0, -8), Vector2(96, 96))
 		"corte":
-			_cut(canvas, h.pos, h.way, h.radius, falling, part, gone, now)
+			_cut(canvas, h.pos, h.way, h.radius, falling, part, gone)
 		"lamina":  # metade do Tesourão: espera na ponta e atravessa girando
-			_cut(canvas, h.pos, h.way, h.radius * 0.7, falling, part, gone, now)
+			_cut(canvas, h.pos, h.way, h.radius * 0.7, falling, part, gone)
 		"retalho":
 			if falling:
-				EnemyArt._disc(canvas, h.pos, h.radius, part, RED)
-			for i in 9:
-				var way := Vector2.from_angle(PI * i / 9.0 + 0.2)
-				var side: Vector2 = way.orthogonal() * h.radius * (0.55 * sin(i * 2.7))
-				var half: Vector2 = way * sqrt(maxf(1.0, h.radius * h.radius - side.length_squared()))
-				if falling:
-					canvas.draw_line(h.pos + side - half, h.pos + side - half + half * 2.0 * part, Color(WINE, 0.55), 1.0)
-				else:
-					_cut(canvas, h.pos + side, half, 5.0, false, 1.0, clampf(gone * 1.3 - i * 0.03, 0.0, 0.999), now)
+				AttackInk.patch(canvas, h.pos, h.radius, part, AttackInk.THREAD)
+			for i in 4:
+				var arm := Vector2.from_angle(PI * (i + 0.5) / 4.0) * float(h.radius) * 0.92
+				if not falling:
+					AttackInk.cut(canvas, h.pos, arm, 6.0 * (1.0 - gone), 1.0 - gone, WINE)
+					continue
+				# A costura se fecha no centro; todo o tecido demarcado corta junto.
+				for sign_: float in [-1.0, 1.0]:
+					var from: Vector2 = h.pos + arm * sign_
+					var to: Vector2 = from.lerp(h.pos, part)
+					canvas.draw_line(from, to, Color(WINE, 0.8), 2.0)
+					AttackInk.crease(canvas, to, -arm.normalized() * sign_, 3.0, PALE)
 		"fila":
 			if falling:
-				canvas.draw_set_transform(h.pos, h.way.angle())
-				var lane := Rect2(-h.way.length(), -h.radius - 1.0, h.way.length() * 2.0, h.radius * 2.0 + 2.0)
-				canvas.draw_rect(lane, Color(RED, 0.08 + 0.14 * part))
-				for y: float in [lane.position.y, lane.end.y]:
-					canvas.draw_dashed_line(Vector2(lane.position.x, y), Vector2(lane.end.x, y), EnemyArt._edge(RED, part), 1.0, 5.0)
-				canvas.draw_set_transform(Vector2.ZERO)
+				var way: Vector2 = h.way
+				AttackInk.corridor(canvas, h.pos - way, way.normalized(), way.length() * 2.0,
+					float(h.radius) * 2.0, part, AttackInk.PAPER, true)
 	return true
 
 
-## Pontilhado no aviso; no golpe, uma lâmina que afina nas pontas e some.
-static func _cut(canvas: CanvasItem, pos: Vector2, way: Vector2, width: float, falling: bool, part: float, gone: float, now: float) -> void:
+## Marca o tecido inteiro antes de rasgar as fibras na direção do corte.
+static func _cut(canvas: CanvasItem, pos: Vector2, way: Vector2, width: float, falling: bool, part: float, gone: float) -> void:
 	if falling:
-		canvas.draw_line(pos - way, pos + way, Color(RED, 0.1 + 0.12 * part), width * 2.0)
-		canvas.draw_dashed_line(pos - way, pos + way, EnemyArt._edge(RED, part), EnemyArt._thick(part), 6.0)
-		var at := pos - way + way * 2.0 * fmod(now * 1.5, 1.0)  # um brilho corre pela linha
-		canvas.draw_circle(at, 2.0, PALE)
+		AttackInk.corridor(canvas, pos - way, way.normalized(), way.length() * 2.0, width * 2.0, part, AttackInk.THREAD)
 		return
-	var side: Vector2 = way.orthogonal().normalized() * width * (1.0 - gone)
-	for layer: Array in [[1.5, DARK], [1.0, WINE], [0.45, Color.WHITE]]:
-		var wide: Vector2 = side * float(layer[0])
-		if wide.length() > 0.3:
-			canvas.draw_colored_polygon(PackedVector2Array([pos - way, pos + wide, pos + way, pos - wide]), Color(layer[1], 1.0 - gone * 0.5))
+	AttackInk.cut(canvas, pos, way, width * (1.0 - gone), 1.0 - gone, WINE)
+
+
+## Papel ainda no chão: a dobra mostra a direção que o avião vai tomar.
+static func paper_aim(canvas: CanvasItem, shot: Dictionary, time: float) -> void:
+	var way: Vector2 = shot.vel.normalized()
+	if way.is_zero_approx():
+		return
+	AttackInk.crease(canvas, shot.pos, way, 6.0, AttackInk.PAPER)
+	AttackInk.sight(canvas, shot.pos, way, 66.0, fposmod(time * 4.0, 1.0), AttackInk.PAPER)
 
 
 ## O punho em chamas, por cima dos corpos.

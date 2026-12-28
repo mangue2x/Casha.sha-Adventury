@@ -10,6 +10,7 @@ var _kind := "taroba"
 var _count := 0
 var _moments: Array = []
 var _press := false
+var _photos := true
 
 
 func _ready() -> void:
@@ -21,6 +22,8 @@ func _ready() -> void:
 			_kind = arg.trim_prefix("--dominio=")
 		elif arg == "--poder":
 			_press = true
+		elif arg == "--sem-fotos":
+			_photos = false
 		elif arg.begins_with("--luta="):
 			_moments = Array(arg.trim_prefix("--luta=").split(","))
 	DirAccess.make_dir_recursive_absolute(_folder)
@@ -48,7 +51,11 @@ func _ready() -> void:
 	combat.domain.bind_player(pid)
 	combat.domain.players[pid].charge = 100.0
 	await _run(0.4, true)
-	GameSession.request("combat.domain", {}, func(r: Dictionary) -> void: print("DOMÍNIO ", r))
+	var opened := GameSession.submit_intent("combat.domain")
+	print("DOMÍNIO ", opened)
+	if not opened.ok:
+		get_tree().quit(1)
+		return
 	await _run(2.0 if not _moments.is_empty() else 4.0, true)
 	for moment: String in _moments:
 		var part := moment.split(":")
@@ -72,7 +79,7 @@ func _run(seconds: float, shoot: bool) -> void:
 		ModuleRegistry.get_module("combat").player(GameSession.local_player_id).grace = 9.0
 		await get_tree().process_frame
 		clock += get_process_delta_time()
-		if shoot:
+		if shoot and _photos:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("%s/%03d.png" % [_folder, _count])
 			_count += 1

@@ -33,6 +33,14 @@ func _ready() -> void:
 	_scene._asked_class = true
 	_scene._touch.show()
 	await _wait(1.5)
+	if "--portal" in OS.get_cmdline_user_args():
+		_world.travel_to("arredores")
+		await _wait(2.5)
+		_world.actor(_pid).position = VillageMap.center_of(_world.map.exits.vila + Vector2i.LEFT)
+		await _wait(0.5)
+		await _shot("portal_volta")
+		get_tree().quit(0 if _scene._target().get("id") == "vila" and not _scene.minimap.visible else 1)
+		return
 	await _signs()
 	GameSession.request("quests.alarm")
 	await _stage("praca")

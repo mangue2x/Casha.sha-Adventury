@@ -129,10 +129,9 @@ func _rows(state: RefCounted, act: Dictionary, t: float) -> void:
 	for line in state.GAPS.size():
 		var y: float = act.y + line * float(state.rules.desfile.row)
 		var way := 1.0 if state.rightward(act, line) else -1.0
-		floor_layer.draw_rect(Rect2(_area.position.x, y - 14.0, _area.size.x, 28), _alarm((t - act.at) / act.warn) if early else Color(PINK, 0.14))
-		for i in ceili(_area.size.x / 40.0):
-			var x := _area.position.x + fposmod(i * 40.0 + clock * 40.0 * way, _area.size.x)
-			floor_layer.draw_polyline(PackedVector2Array([Vector2(x - 4 * way, y - 4), Vector2(x, y), Vector2(x - 4 * way, y + 4)]), Color("ffc4ee", 0.9), 1.0)
+		var start := Vector2(_area.position.x if way > 0.0 else _area.end.x, y)
+		AttackInk.corridor(floor_layer, start, Vector2(way, 0), _area.size.x, 28.0,
+			clampf((t - act.at) / act.warn, 0.0, 1.0) if early else fposmod(clock, 1.0), PINK, true)
 
 
 func _lanes(state: RefCounted, act: Dictionary, t: float) -> void:
@@ -146,8 +145,12 @@ func _lanes(state: RefCounted, act: Dictionary, t: float) -> void:
 	for lane in act.lanes:
 		var box := Rect2(_area.position.x + lane * wide + 1.0, _area.position.y, wide - 2.0, _area.size.y)
 		var safe: bool = lane == act.safe[act.done]
-		floor_layer.draw_rect(box, Color(NEON, 0.32) if safe else _alarm(1.0 - left / warn))
-		floor_layer.draw_rect(box, GOOD if safe else Color("ff9aa8", 0.8), false, 1.0)
+		if safe:
+			floor_layer.draw_rect(box, Color(NEON, 0.32))
+			floor_layer.draw_rect(box, GOOD, false, 1.0)
+		else:
+			AttackInk.corridor(floor_layer, box.get_center() - Vector2(0, box.size.y / 2.0), Vector2.DOWN,
+				box.size.y, box.size.x, clampf(1.0 - left / warn, 0.0, 1.0), PINK, true)
 
 
 func _above(state: RefCounted) -> void:

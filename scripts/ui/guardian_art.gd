@@ -2,7 +2,6 @@ extends RefCounted
 ## Módulo 09 — desenho do Guardião das Rachaduras: poses e avisos dos golpes.
 const DIR := "res://assets/dominios/taroba/missao/%s.png"
 # Preload: um desenho direto não segura a textura, e ela sairia branca.
-const LANE := preload("res://assets/dominios/taroba/missao/aviso_chifrada.png")
 const CRACK := preload("res://assets/dominios/taroba/missao/aviso_bracos.png")
 const FIRE := preload("res://assets/dominios/taroba/missao/fogo_anel.png")
 const ARMS := preload("res://assets/dominios/taroba/bracos_surgir.png")
@@ -44,18 +43,12 @@ static func draw_floor(on: CanvasItem, combat: GameModule, time: float) -> void:
 		var to: Vector2 = combat.guardian.lane_end(e)
 		var length: float = e.pos.distance_to(to)
 		var width: float = combat._radius(e) * 2.0
-		on.draw_set_transform(e.pos, (to - e.pos).angle())
-		on.draw_rect(Rect2(0, -width / 2.0, length, width), Color(0.78, 0.23, 0.28, 0.22))
-		for y: float in [-width / 2.0, width / 2.0]:
-			on.draw_line(Vector2(0, y), Vector2(length, y), Color("fa614c"), 1.0)
-		var at := 0.0
-		while at < length:
-			var part := minf(16.0, length - at)
-			on.draw_texture_rect_region(LANE, Rect2(at, -8, part, 16), Rect2(16 * (int(time * 12.0) % 8), 0, part, 16))
-			at += part
-		on.draw_set_transform(Vector2.ZERO)
+		AttackInk.corridor(on, e.pos, e.pos.direction_to(to), length, width,
+			1.0 if e.state == combat.State.ATTACK else 1.0 - clampf(e.timer / maxf(e.span, 0.01), 0.0, 1.0), Color("fa836d"))
 	for crack: Dictionary in combat.guardian.cracks:
 		if crack.left > 0.0:
+			AttackInk.patch(on, crack.pos, Guardian.CRACK_REACH, 1.0 - crack.left / Guardian.CRACK_WARNING,
+				Color("ffad79"), "pedra")
 			_stamp(on, CRACK, clampi(int((1.0 - crack.left / Guardian.CRACK_WARNING) * 8.0), 0, 7), crack.pos, 32)
 
 

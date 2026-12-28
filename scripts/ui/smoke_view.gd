@@ -71,7 +71,7 @@ func _ground(state: RefCounted) -> void:
 		var left: float = drop[1] - t
 		var warn := maxf(0.1, float(state.rules.bitucas.warn))
 		if left > 0.0 and left < warn * 1.2:
-			_oval(floor_layer, drop[0], Vector2(20, 18), _alarm(1.0 - left / warn), Color("ffd27a"))
+			AttackInk.patch(floor_layer, drop[0], float(state.rules.bitucas.radius), clampf(1.0 - left / warn, 0.0, 1.0), FIRE, "queda")
 		elif left <= 0.0 and drop[3]:
 			_oval(floor_layer, drop[0], Vector2(22, 15), Color(EMBER, 0.22 + 0.08 * sin(clock * 6.0)), FIRE)
 	if state.acts.has("foice"):
@@ -87,13 +87,9 @@ func _ground(state: RefCounted) -> void:
 func _mark_sweep(state: RefCounted, act: Dictionary, t: float) -> void:
 	if act.done:
 		return
-	var half := deg_to_rad(float(state.rules.foice.arc)) / 2.0
 	var part := clampf((t - act.at) / act.warn, 0.0, 1.0)
-	for layer: Array in [[1.0, _alarm(part)], [part, Color(BAD, 0.2)]]:
-		var fan := PackedVector2Array([act.from])
-		for i in 17:
-			fan.append(act.from + act.dir.rotated(lerpf(-half, half, i / 16.0)) * float(state.rules.foice.radius) * maxf(0.05, layer[0]))
-		_shape(fan, layer[1], Color("ffd27a", 0.9))
+	AttackInk.fan(floor_layer, act.from, act.dir.angle(), deg_to_rad(float(state.rules.foice.arc)),
+		float(state.rules.foice.radius), part, Color("ffd27a"))
 
 
 func _mark_wheel(state: RefCounted, act: Dictionary, t: float) -> void:
@@ -103,7 +99,10 @@ func _mark_wheel(state: RefCounted, act: Dictionary, t: float) -> void:
 		ring.append(state.tip(TAU * i / 48.0))
 	floor_layer.draw_polyline(ring, Color("8fe06a", 0.5), 1.0)
 	if t < act.at + act.warn:
-		floor_layer.draw_line(_area.get_center(), state.tip(angle), _alarm((t - act.at) / act.warn), 24.0)
+		var from := _area.get_center()
+		var to: Vector2 = state.tip(angle)
+		AttackInk.corridor(floor_layer, from, from.direction_to(to), from.distance_to(to),
+			float(state.rules.roda.width) * 2.0, clampf((t - act.at) / act.warn, 0.0, 1.0), Color("a8df6a"))
 		return
 	var trail := minf(float(state.rules.roda.trail), (t - act.at - act.warn) * float(state.rules.roda.speed))
 	for step in 6:
@@ -172,7 +171,8 @@ func _reap(state: RefCounted, act: Dictionary, t: float) -> void:
 	draw_texture_rect(_tex("foice"), Rect2(-2, -40, 170, 80), false, Color(1, 1, 1, rise))
 	draw_set_transform(Vector2.ZERO)
 	if part > 0.0:
-		draw_arc(act.from, float(state.rules.foice.radius) - 6.0, act.dir.angle() - half, minf(angle, act.dir.angle() + half), 20, Color("ffd27a", 0.7), 8.0)
+		var edge: Vector2 = act.from + Vector2.from_angle(angle) * float(state.rules.foice.radius)
+		AttackInk.cut(self, act.from.lerp(edge, 0.5), (edge - act.from) * 0.5, 6.0, 1.0 - part * 0.7, Color("bedb65"))
 
 
 func _breathe(act: Dictionary, t: float) -> void:
