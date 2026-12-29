@@ -633,7 +633,8 @@ func _exit_tree() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED and _toast != null:
 		_toast.hide()
-		_reward_card.hide()
+		if _reward_card != null:
+			_reward_card.hide()
 
 
 ## O jogo saiu da tela: nada continua apertado, nem aqui nem no anfitrião. A
@@ -707,6 +708,8 @@ func _drop_ghosts() -> void:
 
 
 func _process(delta: float) -> void:
+	if _reward_card == null:  # a montagem da cena ainda está coberta pelo carregamento
+		return
 	_time += delta
 	_drop_ghosts()
 	if _on_hold(delta):

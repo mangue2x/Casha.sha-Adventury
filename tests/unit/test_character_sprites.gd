@@ -33,6 +33,54 @@ func test_builder_creates_all_animations() -> void:
 					check(not Hd.cell(frames.get_frame_texture(a, i)).is_invisible(), "quadro vazio %s %s %d" % [f, a, i])
 
 
+func test_walking_uses_unmodified_art_and_keeps_stride() -> void:
+	var path := CharacterComposer.OWN_DIR + "npcs/seu_tonho.png"
+	var sheet := Hd.sheet(path)
+	var source := Hd.image(sheet)
+	var frames := CharacterSpriteBuilder.build(sheet)
+	for row in CharacterSpriteBuilder.DIRECTIONS.size():
+		var clip := "walk_" + CharacterSpriteBuilder.DIRECTIONS[row]
+		check_eq(frames.get_animation_speed(clip), CharacterSpriteBuilder.WALK_FPS, clip)
+		for step in frames.get_frame_count(clip):
+			var original := source.get_region(Rect2i((step + 2) * 32, row * 32, 32, 32))
+			var pose := Hd.cell(frames.get_frame_texture(clip, step))
+			check_eq(pose.get_data(), original.get_data(), clip)
+	check_eq(CharacterSpriteBuilder.walk_direction(Vector2.UP, "left"), "left")
+	check_eq(CharacterSpriteBuilder.walk_direction(Vector2.DOWN, "right"), "right")
+	check_eq(CharacterSpriteBuilder.walk_direction(Vector2.RIGHT, "left"), "right")
+	check(is_equal_approx(CharacterSpriteBuilder.stride(0.75, 11.0, false), 0.25), "fase da passada")
+
+
+func test_frontal_motion_only_mirrors_the_original_art() -> void:
+	var player := CharacterComposer.pick_columns(Hd.sheet(SHEET_DIR + "/mariapolus.png"), CharacterComposer.OWN_COLUMNS.base)
+	for sheet: Texture2D in [player, CharacterComposer.npc_sheet("seu_tonho")]:
+		var source := Hd.image(sheet)
+		var frames := CharacterSpriteBuilder.build(sheet, true)
+		for gait: String in ["idle", "walk"]:
+			for i in frames.get_frame_count(gait + "_down"):
+				var column := i + (2 if gait == "walk" else 0)
+				var original := source.get_region(Rect2i(column * 32, 0, 32, 32))
+				for direction in ["down", "up", "right"]:
+					var same := Hd.cell(frames.get_frame_texture(gait + "_" + direction, i))
+					check_eq(same.get_data(), original.get_data(), gait + "_" + direction)
+				original.flip_x()
+				var left := Hd.cell(frames.get_frame_texture(gait + "_left", i))
+				check_eq(left.get_data(), original.get_data(), gait + "_left")
+
+
+func test_residents_use_the_old_directional_walk() -> void:
+	var id := "seu_tonho"
+	var frames := CharacterComposer.npc_frames(id)
+	var source := Hd.image(CharacterComposer.npc_sheet(id))
+	for row in CharacterSpriteBuilder.DIRECTIONS.size():
+		var clip := "walk_" + CharacterSpriteBuilder.DIRECTIONS[row]
+		var original := source.get_region(Rect2i(64, row * 32, 32, 32))
+		check_eq(Hd.cell(frames.get_frame_texture(clip, 0)).get_data(), original.get_data(), clip)
+		check_eq(frames.get_animation_speed(clip), 9.0, clip)
+	check_eq(CharacterComposer.npc_facing(Vector2.UP, "left"), "up")
+	check_eq(CharacterComposer.npc_facing(Vector2.DOWN, "right"), "down")
+
+
 ## As folhas próprias chegam aos poucos: confere o tamanho das que existirem.
 func test_own_sheets_have_the_right_size() -> void:
 	for l in DataRegistry.list_defs("lineages"):

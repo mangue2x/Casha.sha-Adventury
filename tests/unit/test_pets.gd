@@ -359,6 +359,9 @@ func test_network_copy() -> void:
 	var view := PetView.create("sapo", _pets().entry(pid, "sapo"), _parent())
 	view.refresh(_pets().out[pid], _pets().entry(pid, "sapo"), 0.0)
 	check_eq(view.position, _pets().out[pid].pos)
+	check_eq(view.scale, Vector2(0.5, 0.5))
+	check_eq(view.vframes, PetView.COLUMNS)
+	check_eq(view.texture.resource_path, "res://assets/pets/sapo.png")
 	view.free()
 	_pets().net_apply({})
 	check(_pets().out.is_empty(), "sobrou pet de quem saiu")
@@ -392,6 +395,19 @@ func test_panels_draw() -> void:
 		_parent().add_child(commands)
 		commands.free()
 	_mod("world").leave()
+
+
+func test_frajola_shows_the_preview_in_all_forms() -> void:
+	for tier in 4:
+		var texture: Texture2D = _pets().texture("frajola", tier)
+		check_eq(texture.resource_path, "res://assets/pets/frajola_previa.png")
+		check_eq(Vector2i(texture.get_size()), Vector2i(192, 192))
+	var view := PetView.create("frajola", {"level": 15, "wear": "bone"}, _parent())
+	for row in PetView.COLUMNS:
+		view.pose(row, 0.0)
+		check_eq(view.frame, row * PetView.COLUMNS)
+		check_eq(view.scale, Vector2(0.5, 0.5))
+	view.free()
 
 
 func test_league_is_ready_but_closed() -> void:

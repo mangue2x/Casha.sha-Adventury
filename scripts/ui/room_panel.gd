@@ -290,7 +290,7 @@ static func behind(to: String, faces: Dictionary) -> String:
 func _body(pid: String) -> AnimatedSprite2D:
 	var identity: Dictionary = ModuleRegistry.get_module("character").sheet(pid).identity
 	var body := AnimatedSprite2D.new()
-	body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity))
+	body.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity), true)
 	body.scale = Vector2.ONE * BODY_SCALE
 	body.offset = PlayerView.OFFSET / BODY_SCALE
 	_stage.add_child(body)
@@ -489,13 +489,15 @@ func _act(p: Dictionary) -> void:
 		return
 	who.offset.y = PlayerView.OFFSET.y - (1.0 if int(_time * 3.0 + p.item.at[0]) % 4 == 0 else 0.0)
 	var way := "down"
+	if CharacterComposer.NPC_FRONTAL:
+		way = "left" if String(who.animation).ends_with("_left") else "right"
 	var step := "idle_"
 	var home := Vector2(p.item.at[0], p.item.at[1])
 	if child is TalkPanel and child.npc == p.item.npc:
-		way = CharacterSpriteBuilder.direction_from_vector(me - who.position)
+		way = CharacterComposer.npc_facing(me - who.position, way)
 		step = "gesto_" if who.sprite_frames.has_animation("gesto_" + way) else "idle_"
 	elif me.distance_to(who.position) < 34.0:
-		way = CharacterSpriteBuilder.direction_from_vector(me - who.position)
+		way = CharacterComposer.npc_facing(me - who.position, way)
 	elif p.item.has("stroll"):
 		# Anda até uma ponta, para, volta e para de novo. Continua de onde parou.
 		var goal: float = p.item.stroll[int(_time / STROLL_S + home.x) % 2]

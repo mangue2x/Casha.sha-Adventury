@@ -21,6 +21,10 @@ const OWN_DIR := "res://assets/characters/"
 const OWN_SIZE := Vector2i(208, 64)  # no mundo; os pixels são o dobro (ver Hd)
 const PX := 32  # lado do quadro em pixels
 const OWN_DODGE := [9, 10]
+## Guardado para a próxima revisão dos sprites dos moradores. Os desenhos
+## atuais usam a orientação e o ritmo originais nas quatro direções.
+const NPC_FRONTAL := false
+const NPC_WALK_FPS := 9.0
 ## Coluna da folha própria usada em cada coluna das folhas do jogo.
 const OWN_COLUMNS := {
 	"base": [0, 1, 2, 3, 4, 5],
@@ -43,7 +47,10 @@ static func npc_portrait(npc_id: String) -> Texture2D:
 
 ## Quadros de um morador. Quem tem folha de gesto ganha gesto_down, gesto_up...
 static func npc_frames(npc_id: String) -> SpriteFrames:
-	var frames := CharacterSpriteBuilder.build(npc_sheet(npc_id))
+	var frames := CharacterSpriteBuilder.build(npc_sheet(npc_id), NPC_FRONTAL)
+	if not NPC_FRONTAL:
+		for direction: String in CharacterSpriteBuilder.DIRECTIONS:
+			frames.set_animation_speed("walk_" + direction, NPC_WALK_FPS)
 	var path := OWN_DIR + "npcs/%s_gesto.png" % npc_id
 	if ResourceLoader.exists(path):
 		var sheet := Hd.sheet(path)
@@ -57,6 +64,12 @@ static func npc_frames(npc_id: String) -> SpriteFrames:
 				cell.region = Rect2(col * 16, row * 16, 16, 16)
 				frames.add_frame(name, cell)
 	return frames
+
+
+static func npc_facing(motion: Vector2, previous: String) -> String:
+	if NPC_FRONTAL:
+		return CharacterSpriteBuilder.walk_direction(motion, previous)
+	return CharacterSpriteBuilder.direction_from_vector(motion, previous)
 
 
 ## Folha própria do personagem, ou null. Personagens de antes da v0.7 guardam a

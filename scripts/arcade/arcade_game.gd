@@ -123,7 +123,7 @@ static func pet(c: CanvasItem, species: String, at: Vector2, row: int, t: float,
 	if flip:
 		box = Rect2(at + Vector2(size.x, -size.y) / 2.0, Vector2(-size.x, size.y))
 	if not _sheets.has(species):
-		_sheets[species] = load("res://assets/pets/%s.png" % species)
+		_sheets[species] = ModuleRegistry.get_module("pets").texture(species, 0)
 	c.draw_texture_rect_region(_sheets[species], box, Rect2(int(t * 8.0) % 8 * 24, row * 24, 24, 24))
 
 

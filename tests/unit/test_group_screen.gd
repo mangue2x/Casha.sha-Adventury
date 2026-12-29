@@ -99,3 +99,35 @@ func test_big_groups_arrive_side_by_side() -> void:
 	world.leave()
 	_mod("combat").tick(0.0)
 	_scatter()
+
+
+func test_player_keeps_the_visual_side_when_walking_vertically_and_stopping() -> void:
+	_gather()
+	var pid: String = _ids[0]
+	var world := _mod("world")
+	world.enter_village(pid, "ardor", 5)
+	_mod("combat").tick(0.0)
+	var ground := Node2D.new()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(ground)
+	var view := PlayerView.create(pid, ground)
+	var actor: Dictionary = world.actor(pid)
+	view.refresh(10.0)
+	var steps := [
+		[Vector2.LEFT, "left", "walk_left"],
+		[Vector2.UP, "up", "walk_left"],
+		[Vector2.ZERO, "up", "idle_left"],
+		[Vector2.DOWN, "down", "walk_left"],
+		[Vector2.RIGHT, "right", "walk_right"],
+		[Vector2.UP, "up", "walk_right"],
+		[Vector2.ZERO, "up", "idle_right"],
+	]
+	for step in steps:
+		actor.dir = step[0]
+		actor.facing = step[1]
+		actor.position += step[0] * 2.0
+		view.refresh(10.1)
+		check_eq(view.animation, StringName(step[2]))
+	ground.free()
+	world.leave()
+	_mod("combat").tick(0.0)
+	_scatter()

@@ -19,6 +19,7 @@ const CUDDLE_RANGE := 34.0
 const HOLD_S := 1.6          # tempo do carinho e de um achado
 const FIND_WALK := 160.0     # quanto o dono anda entre dois achados
 const NAME_MAX := 12
+const FRAJOLA_PREVIEW_SHEET := "res://assets/pets/frajola_previa.png"
 
 ## player_id -> pet em campo. O host simula; o cliente recebe pela rede.
 var out: Dictionary = {}
@@ -113,6 +114,10 @@ static func form(e: Dictionary) -> int:
 
 
 static func texture(species: String, form_index: int) -> Texture2D:
+	# O desenho aprovado vale nas quatro evoluções. As folhas anteriores ficam
+	# guardadas e as regras da evolução continuam usando o nível da ficha.
+	if species == "frajola":
+		return load(FRAJOLA_PREVIEW_SHEET)
 	return load("res://assets/pets/%s%s.png" % [species, "" if form_index == 0 else "_%d" % form_index])
 
 

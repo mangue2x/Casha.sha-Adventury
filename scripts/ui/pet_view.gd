@@ -5,6 +5,7 @@ extends Sprite2D
 
 const COLUMNS := 8
 const CELL := 24
+const WORLD_SCALE := 0.5
 const ROWS := {"parado": 0, "seguindo": 1, "explorando": 1, "procurando": 4, "recuando": 1, "recuperando": 5,
 	"dormindo": 5, "interagindo": 6, "atacando": 1, "protegendo": 0, "alertando": 6}
 const ATTACK_ROW := 3
@@ -14,6 +15,7 @@ const ATTACK_TIME := 0.5
 const GHOSTS := 4
 
 static var _heads: Dictionary = {}
+static var _frajola_heads: Array = []
 
 var species := ""
 var _wear := Sprite2D.new()
@@ -27,6 +29,7 @@ static func create(pet: String, entry: Dictionary, parent: Node) -> PetView:
 	v.hframes = COLUMNS
 	v.vframes = COLUMNS
 	v.offset = Vector2(0, -7)
+	v.scale = Vector2.ONE * WORLD_SCALE
 	v.add_child(v._wear)
 	v.dress(entry)
 	if parent != null:
@@ -72,7 +75,13 @@ func _place_wear() -> void:
 		return
 	if _heads.is_empty():
 		_heads = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pets/cabecas.json"))
-	var spot: Array = _heads[species][frame]
+	var spot: Array
+	if species == "frajola":
+		if _frajola_heads.is_empty():
+			_frajola_heads = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pets/frajola_previa_cabeca.json"))
+		spot = _frajola_heads[frame]
+	else:
+		spot = _heads[species][frame]
 	var x := float(spot[0]) - CELL / 2.0
 	_wear.position = offset + Vector2(-x if flip_h else x, float(spot[1]) - CELL / 2.0 + 2.0 - _wear.texture.get_height() / 2.0)
 	_wear.flip_h = flip_h

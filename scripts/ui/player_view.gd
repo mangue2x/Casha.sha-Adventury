@@ -42,7 +42,7 @@ var echo := AnimatedSprite2D.new()  # o Hexu que saiu do corpo na ressaca
 var _look := 0  # aparência com que este desenho foi montado
 var _last_stride_at := Vector2.INF
 var _stride_phase := 0.0
-var _walk_facing := ""
+var _walk_facing := "right"
 var hurt_at := -10.0  # quando levou o último golpe, no relógio de refresh()
 
 var _was_down := false
@@ -63,7 +63,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	var identity: Dictionary = sheet.identity
 	var armor := Armor.look(sheet)
 	view._look = _look_of(sheet)
-	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity, armor))
+	view.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity, armor), true)
 	CharacterSpriteBuilder.merge(view.sprite_frames,
 		CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(identity, armor)))
 	var own := CharacterComposer.own_sheet(identity)
@@ -88,7 +88,7 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 		for after: bool in [false, true]:
 			var skin := CharacterComposer.power_sheet(identity, d.id, after)
 			if skin != null:
-				CharacterSpriteBuilder.add_skin(view.sprite_frames, d.id + ("_depois_" if after else "_"), skin)
+				CharacterSpriteBuilder.add_skin(view.sprite_frames, d.id + ("_depois_" if after else "_"), skin, true)
 		if d.has("call") and CharacterComposer.power_sheet(identity, d.id) != null:
 			view.sprite_frames.add_animation("ligacao")
 			view.sprite_frames.set_animation_speed("ligacao", 0.0)
@@ -231,12 +231,12 @@ func refresh(time: float) -> void:
 	var walking: bool = a.dir != Vector2.ZERO and traveled > 0.01 and traveled < 24.0
 	var moving: bool = dodging or walking
 	if a.dir != Vector2.ZERO and not dodging:
-		_walk_facing = CharacterSpriteBuilder.walk_direction(a.dir, _walk_facing if _walk_facing != "" else a.facing)
+		_walk_facing = CharacterSpriteBuilder.walk_direction(a.dir, _walk_facing)
 		if walking:
 			_stride_phase = CharacterSpriteBuilder.stride(_stride_phase, traveled, a.run)
 	var p: Dictionary = _combat.player(pid)
 	var attacking: bool = p.get("attack_left", 0.0) > 0.0
-	var facing: String = _walk_facing if _walk_facing != "" and not dodging else a.facing
+	var facing: String = a.facing
 	var sight: Vector2 = Vector2.ZERO if dodging else _combat.aim_dir(pid)
 	if sight != Vector2.ZERO:
 		facing = CharacterSpriteBuilder.direction_from_vector(sight, facing)
@@ -261,7 +261,7 @@ func refresh(time: float) -> void:
 		offset = JoArt.offset(sprite_frames, hand)
 		play(JoArt.clip(hand, p, facing, moving))
 	elif formed and JoArt.drawing(p) and wild == "":
-		play(("walk_" if moving else "idle_") + facing)  # as mãos passam em cima da cabeça
+		play(("walk_" if moving else "idle_") + _walk_facing)  # as mãos passam em cima da cabeça
 	elif formed:
 		if wild == "" and RacePowers.form(p).is_empty() and not (p.power == "hexu" and _combat.domain.demonic(pid)):  # a forma infernal entra direto
 			_play_assembly(p.power, "walk" if moving else "idle", facing, shape)
@@ -290,7 +290,7 @@ func refresh(time: float) -> void:
 	elif dodging and sprite_frames.has_animation("esquiva_" + facing):
 		play((skin if _is_big(skin) else "") + "esquiva_" + facing)
 	else:
-		play(skin + ("walk_" if moving else "idle_") + facing)
+		play(skin + ("walk_" if moving else "idle_") + _walk_facing)
 	if walking and not dodging and String(animation).contains("walk_"):
 		CharacterSpriteBuilder.plant_step(self, _stride_phase)
 	_draw_weapon(p, facing, dodging, moving)

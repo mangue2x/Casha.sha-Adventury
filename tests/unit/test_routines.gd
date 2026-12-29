@@ -91,7 +91,7 @@ func test_the_walk_ends_at_the_cell() -> void:
 	for i in 900:
 		walk.refresh(1.0 / 30.0, map, people)
 	check_eq(who.position, VillageMap.center_of(map.npcs.ferreiro))
-	check(not walk.walking("ferreiro") and who.animation == "idle_down", "não parou")
+	check(not walk.walking("ferreiro") and who.animation == "idle_down", "não voltou ao repouso original")
 	who.free()
 
 

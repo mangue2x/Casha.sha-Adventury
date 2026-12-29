@@ -57,7 +57,7 @@ const FEET := Rect2(-8, 10, 16, 4)            # os pés, em volta do meio do per
 const ART := "res://assets/ui/abertura/"
 var lobby := false
 var player_pos := Vector2(320, 280)
-var hero: Texture2D
+var hero: SpriteFrames
 var friends: LobbyFriends  # os amigos que vivem no salão
 var framed := false  # título e telas de texto desenham a moldura larga
 var elapsed := 0.0
@@ -872,7 +872,7 @@ func show_casual() -> void:
 	for child in popup.get_children():
 		child.queue_free()
 	var atelier := AtelierPanel.create(Casual.worn(_sheet().identity))
-	atelier.confirmed.connect(func(_chosen: Dictionary) -> void: hero = CharacterComposer.base_sheet(_sheet().identity))
+	atelier.confirmed.connect(func(_chosen: Dictionary) -> void: _dress_hero(_sheet().identity))
 	atelier.closed.connect(show_sheet)
 	popup.add_child(atelier)
 
@@ -988,7 +988,7 @@ func next_cloth() -> void:
 	GameSession.request("character.set_cloth", {"cloth": Ritual.CLOTHS[(at + 1) % Ritual.CLOTHS.size()]}, func(r: Dictionary) -> void:
 		if r.ok:
 			_save().checkpoint()
-			hero = CharacterComposer.base_sheet(r.changes.identity)
+			_dress_hero(r.changes.identity)
 			queue_redraw()
 			if popup != null:
 				show_sheet())
@@ -1149,7 +1149,7 @@ func enter_lobby() -> void:
 		GameSession.request("character.finish_ritual", {}, func(_r: Dictionary) -> void: _save().checkpoint())
 	lobby = true
 	framed = false
-	hero = CharacterComposer.base_sheet(_sheet().identity)
+	_dress_hero(_sheet().identity)
 	friends = LobbyFriends.new()
 	player_pos = Vector2(320, 280)
 	wing = null
@@ -1205,10 +1205,7 @@ func _process(delta: float) -> void:
 			dir = controls.stick.direction
 		moving = dir != Vector2.ZERO
 		if moving:
-			if absf(dir.x) > absf(dir.y):
-				facing = 2 if dir.x > 0 else 3
-			else:
-				facing = 0 if dir.y > 0 else 1
+			facing = 3 if CharacterSpriteBuilder.walk_direction(dir, CharacterSpriteBuilder.DIRECTIONS[facing]) == "left" else 2
 			var next := (player_pos + dir.normalized() * 85 * delta).clamp(Vector2(40, 54), Vector2(600, 316))
 			for step: Vector2 in [next, Vector2(next.x, player_pos.y), Vector2(player_pos.x, next.y)]:
 				if step != player_pos and not _is_blocked(step):  # encostado, desliza
@@ -1473,10 +1470,14 @@ func _draw_stations(in_front: bool) -> void:
 			draw_texture_rect(s.tex, Rect2(s.pos - Vector2(24, 24), Vector2(48, 48)), false)
 
 
+func _dress_hero(identity: Dictionary) -> void:
+	hero = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(identity), true)
+
+
 func _draw_hero() -> void:
-	var col := (int(elapsed * 8) % 4) + 2 if moving else int(elapsed * 2) % 2
-	draw_texture_rect_region(hero, Rect2(player_pos - Vector2(16,16), Vector2(32,32)),
-		Rect2(col * 16, facing * 16, 16, 16))
+	var clip := ("walk_" if moving else "idle_") + CharacterSpriteBuilder.DIRECTIONS[facing]
+	var frame := int(elapsed * hero.get_animation_speed(clip)) % hero.get_frame_count(clip)
+	draw_texture_rect(hero.get_frame_texture(clip, frame), Rect2(player_pos - Vector2(16, 16), Vector2(32, 32)), false)
 
 
 ## Os outros jogadores: o portal brilha, cada um surge e anda até o lugar dele.

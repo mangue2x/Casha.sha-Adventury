@@ -229,8 +229,9 @@ func _draw_pet(on: CanvasItem, p: Dictionary) -> void:
 	var row: int = PetView.ROWS.parado if p.rest > 0.0 else PetView.ROWS.seguindo
 	var column := int(_time * PetView.FPS) % PetView.COLUMNS
 	var cell := float(PetView.CELL)
+	var extent := cell * PetView.WORLD_SCALE
 	# Largura negativa espelha o desenho.
-	on.draw_texture_rect_region(p.art, Rect2(p.at - Vector2(cell, cell * 1.6), Vector2(cell * (-2.0 if p.left else 2.0), cell * 2.0)),
+	on.draw_texture_rect_region(p.art, Rect2(p.at - Vector2(extent, extent * 1.6), Vector2(extent * (-2.0 if p.left else 2.0), extent * 2.0)),
 		Rect2(column * cell, row * cell, cell, cell))
 
 

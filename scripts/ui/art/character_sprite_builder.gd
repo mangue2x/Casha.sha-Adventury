@@ -10,13 +10,14 @@ extends RefCounted
 
 const FRAME_SIZE := Vector2i(16, 16)
 const DIRECTIONS: Array[String] = ["down", "up", "right", "left"]
+const WALK_FPS := 11.0
 const ANIMATIONS := {
 	"idle": {"columns": [0, 1], "fps": 2.0, "loop": true},
-	"walk": {"columns": [2, 3, 4, 5], "fps": 9.0, "loop": true},
+	"walk": {"columns": [2, 3, 4, 5], "fps": WALK_FPS, "loop": true},
 }
 
 ## Monta SpriteFrames a partir da textura da folha. Retorna null se o tamanho for inválido.
-static func build(sheet: Texture2D) -> SpriteFrames:
+static func build(sheet: Texture2D, frontal := false) -> SpriteFrames:
 	if sheet == null:
 		push_error("CharacterSpriteBuilder: folha nula")
 		return null
@@ -26,6 +27,7 @@ static func build(sheet: Texture2D) -> SpriteFrames:
 		return null
 	var frames := SpriteFrames.new()
 	frames.remove_animation(&"default")
+	var reflected := _mirrored_front_row(sheet, FRAME_SIZE.x) if frontal else null
 	for row in DIRECTIONS.size():
 		var dir: String = DIRECTIONS[row]
 		for anim_name in ANIMATIONS:
@@ -35,11 +37,26 @@ static func build(sheet: Texture2D) -> SpriteFrames:
 			frames.set_animation_speed(anim, spec.fps)
 			frames.set_animation_loop(anim, spec.loop)
 			for col in spec.columns:
-				var atlas := AtlasTexture.new()
-				atlas.atlas = sheet
-				atlas.region = Rect2(col * FRAME_SIZE.x, row * FRAME_SIZE.y, FRAME_SIZE.x, FRAME_SIZE.y)
-				frames.add_frame(anim, atlas)
+				var source: Texture2D = reflected if frontal and dir == "left" else sheet
+				frames.add_frame(anim, _cell(source, col, 0 if frontal else row, FRAME_SIZE.x))
 	return frames
+
+
+## Espelha cada célula sozinha, mantendo a ordem da passada e todos os pixels.
+static func _mirrored_front_row(sheet: Texture2D, side: int) -> ImageTexture:
+	var source := Hd.image(sheet)
+	var density := roundi(source.get_width() / sheet.get_width())
+	var pixel_side := side * density
+	var row := Image.create(source.get_width(), pixel_side, false, Image.FORMAT_RGBA8)
+	var bounds := Rect2i(0, 0, pixel_side, pixel_side)
+	for col in source.get_width() / pixel_side:
+		var cell := source.get_region(Rect2i(col * pixel_side, 0, pixel_side, pixel_side))
+		cell.flip_x()
+		row.blit_rect(cell, bounds, Vector2i(col * pixel_side, 0))
+	var texture := ImageTexture.create_from_image(row)
+	texture.set_size_override(Vector2i(sheet.get_width(), side))
+	return texture
+
 
 ## Nome da direção (down/up/right/left) a partir de um vetor de movimento.
 static func direction_from_vector(v: Vector2, fallback: String = "down") -> String:
@@ -50,23 +67,18 @@ static func direction_from_vector(v: Vector2, fallback: String = "down") -> Stri
 	return "down" if v.y > 0.0 else "up"
 
 
-## Perto da diagonal, conserva o eixo até que o outro vença com folga.
+## A passada usa a mesma pose da folha original. Movimento vertical
+## conserva o último lado, inclusive com pequenas oscilações do analógico.
 static func walk_direction(v: Vector2, previous: String) -> String:
-	var horizontal := previous in ["left", "right"]
-	var a := absf(v.x)
-	var b := absf(v.y)
-	if absf(a - b) <= maxf(a, b) * 0.16:
-		if horizontal and a > 0.0:
-			return "right" if v.x > 0.0 else "left"
-		if b > 0.0:
-			return "down" if v.y > 0.0 else "up"
-	return direction_from_vector(v, previous)
+	if absf(v.x) > maxf(0.01, absf(v.y) * 0.25):
+		return "right" if v.x > 0.0 else "left"
+	return "left" if previous == "left" else "right"
 
 
 ## Avança pelo chão percorrido. Virar, trocar de velocidade ou esbarrar não
 ## reinicia o ciclo no mesmo pé. A fase é compartilhável por qualquer folha.
 static func stride(phase: float, distance: float, running: bool) -> float:
-	return fposmod(phase + distance / (34.0 if running else 26.0), 1.0)
+	return fposmod(phase + distance / (34.0 if running else 22.0), 1.0)
 
 
 static func plant_step(body: AnimatedSprite2D, phase: float) -> void:
@@ -160,12 +172,13 @@ static func _add_strip(frames: SpriteFrames, name: String, form: Dictionary, col
 ## Acrescenta outra folha do mesmo personagem, com as 13 colunas de sempre e
 ## quadros de qualquer tamanho. Uma folha de 2 colunas só troca o corpo parado,
 ## andando e atacando. As animações levam o prefixo.
-static func add_skin(frames: SpriteFrames, prefix: String, sheet: Texture2D) -> void:
+static func add_skin(frames: SpriteFrames, prefix: String, sheet: Texture2D, frontal := false) -> void:
 	var side := sheet.get_height() / DIRECTIONS.size()
 	var specs := {"idle": [[0, 1], 2.0], "walk": [[2, 3, 4, 5], 8.0], "atacar": [[6, 7, 8], 10.0],
 		"esquiva": [[9, 10], 5.0], "dano": [[11], 10.0], "queda": [[12], 6.0]}
 	if sheet.get_width() == side * 2:
 		specs = {"idle": [[0, 1], 3.125], "walk": [[0, 1], 3.125], "atacar": [[0, 1], 3.125]}
+	var reflected := _mirrored_front_row(sheet, side) if frontal else null
 	for row in DIRECTIONS.size():
 		for action: String in specs:
 			var name := StringName("%s%s_%s" % [prefix, action, DIRECTIONS[row]])
@@ -173,7 +186,9 @@ static func add_skin(frames: SpriteFrames, prefix: String, sheet: Texture2D) -> 
 			frames.set_animation_speed(name, specs[action][1])
 			frames.set_animation_loop(name, action in ["idle", "walk", "esquiva"])
 			for column: int in specs[action][0]:
-				frames.add_frame(name, _cell(sheet, column, row, side))
+				var forward := frontal and action in ["idle", "walk"]
+				var source: Texture2D = reflected if forward and DIRECTIONS[row] == "left" else sheet
+				frames.add_frame(name, _cell(source, column, 0 if forward else row, side))
 
 
 ## Corrida de quatro: 6 colunas x 4 linhas de 24x16, parado e andando.

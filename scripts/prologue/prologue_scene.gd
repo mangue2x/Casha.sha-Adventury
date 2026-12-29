@@ -214,7 +214,7 @@ func go(id: String, arrive: Array = []) -> void:
 
 ## A roupa de agora, do guarda-roupa.
 func dress() -> void:
-	_player.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(_sheet().identity))
+	_player.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(_sheet().identity), true)
 	_player.play("idle_" + _facing)
 
 
@@ -324,7 +324,7 @@ func _walk(delta: float) -> bool:
 		dir = _controls.stick.direction
 	if dir == Vector2.ZERO:
 		return false
-	_facing = CharacterSpriteBuilder.direction_from_vector(dir, _facing)
+	_facing = CharacterSpriteBuilder.walk_direction(dir, _facing)
 	me = slide(me, dir * WALK * delta)
 	return true
 
