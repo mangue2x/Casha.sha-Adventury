@@ -503,9 +503,14 @@ func test_boss_speaks_twice() -> void:
 ## Uma faixa pequena: a tela da luta tem 640x360.
 func test_boss_speech_stays_small() -> void:
 	var speech := BossSpeech.new()
+	(Engine.get_main_loop() as SceneTree).root.get_child(-1).add_child(speech)  # fora da árvore a letra é medida com o tema padrão
 	for lines: Dictionary in DataRegistry.list_defs("boss_lines"):
 		for stage: String in ["open", "low"]:
 			speech.say(lines.id, stage)
+			speech.get_line_count()  # refaz a quebra; antes disso vale a altura da fala anterior
+			speech.update_minimum_size()
+			speech.get_combined_minimum_size()
+			speech.size = speech._box  # como refresh() faz em cada quadro
 			check(speech.size.x <= BossSpeech.WIDTH and speech.size.y <= 40.0, "%s: caixa de %s" % [lines.id, speech.size])
 			check(speech.get_line_count() * speech.get_line_height() <= speech.size.y - BossSpeech.style.get_minimum_size().y + 1.0,
 				"%s: a fala %s não cabe" % [lines.id, stage])

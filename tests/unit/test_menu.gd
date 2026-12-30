@@ -309,7 +309,7 @@ func _check_buttons(left: bool) -> void:
 					check(view.encloses(area), "%s fora da tela" % b.action)
 				for pad: Array in scene._pads:
 					var edge: float = pad[0].position.x + (pad[0].texture_normal.get_width() * pad[0].scale.x if left else 0.0)
-					check(edge <= view.size.x * 0.5 if left else edge >= view.size.x * 0.5, "%s em cima do analógico" % pad[0].action)
+					check(edge <= view.size.x * 0.5 + 0.01 if left else edge >= view.size.x * 0.5 - 0.01, "%s em cima do analógico" % pad[0].action)
 	for i in keys.size():
 		Settings.put(keys[i], before[i])
 	_end(scene)

@@ -420,6 +420,9 @@ func test_altar_brings_a_spectator_back_once() -> void:
 	world.start_expedition("masmorra_fios", 3)
 	_mod("combat").tick(0.0)
 	var cell: Vector2i = world.map.features.keys().filter(func(c: Vector2i) -> bool: return world.map.features[c].kind == "altar")[0]
+	for other: Vector2i in world.map.features.keys():
+		if other != cell:
+			world.map.features.erase(other)  # o andar é sorteado: nada mais ao alcance do altar
 	world.actor(ids[0]).position = VillageMap.center_of(cell)
 	check(world.near_feature(ids[0]).get("kind", "") != "altar", "altar sem ninguém para salvar")
 	_drop(ids[1])

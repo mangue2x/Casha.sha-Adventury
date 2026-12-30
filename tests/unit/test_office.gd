@@ -404,6 +404,7 @@ func test_bank_of_hours_mission_and_upgrade() -> void:
 	check_eq(quests.current_step(pid, quest.id).get("kind"), "falar")
 	quests._quests_of(pid)[quest.id].done = true
 	var p: Dictionary = combat.player(pid)
+	p.better = true  # o poder começou já com a melhoria ligada
 	for i in 7:
 		combat.domain_hit(place(room, 5, "slime", i % 5), pid, 5, "teste")
 	check_eq([p.power_time, p.power_left], [10.0, 8.0], "até 10 s no total")

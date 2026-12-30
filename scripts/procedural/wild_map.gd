@@ -7,6 +7,7 @@ const ENTRY_CELL := Vector2i(45, 15)
 const WILD_TREES := 70
 const ENEMIES := 12
 const ENTRY_CLEARANCE := 11.0  # distância mínima, em células, entre a entrada e as criaturas
+const BAR_CLEARANCE := 4.0  # nada espera na porta do bar
 const ENEMY_SPACING := 5.0
 const RESOURCES := 16
 const RESOURCE_SPACING := 4.0
@@ -68,7 +69,7 @@ func _place_enemies(rng: RandomNumberGenerator) -> void:
 	while enemy_cells.size() < ENEMIES and tries < 2000:
 		tries += 1
 		var cell: Vector2i = open[rng.randi_range(0, open.size() - 1)]
-		if cell.distance_to(ENTRY_CELL) < ENTRY_CLEARANCE:
+		if cell.distance_to(ENTRY_CELL) < ENTRY_CLEARANCE or cell.distance_to(places.get(BarSite.PLACE, ENTRY_CELL)) < BAR_CLEARANCE:
 			continue
 		if enemy_cells.all(func(c: Vector2i) -> bool: return c.distance_to(cell) >= ENEMY_SPACING):
 			enemy_cells.append(cell)

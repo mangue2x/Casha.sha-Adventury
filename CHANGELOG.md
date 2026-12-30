@@ -2,6 +2,12 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.295.0 — Instaladores de volta
+
+- Os testes reprovavam desde 28/12 e nenhum instalador saía. Esta versão leva ao celular e ao PC tudo o que entrou na `main` depois da v0.294.0: ligar e desligar melhorias, cartão de recompensa, passada nova, Frajola, jogáveis novos, falas do Bora Bora e SYN Ice.
+- Nenhuma criatura dos Arredores nasce a menos de quatro células da porta do Bora Bora. O bar tinha mudado de lugar e ficado perto delas.
+- Testes acertados: Horas no Banco, botões do modo canhoto, fala dos chefes e altar.
+
 ## v0.294.0 — Jokenpô
 
 - **Movimento e leitura do combate:** a passada acompanha a distância do personagem, e a câmera usa o pixel da tela. Golpes de perto, investidas, projéteis e zonas ganharam rastros e avisos próprios. O Retalho fecha as costuras antes de cortar, e a Dobradura marca a direção de lançamento de cada avião.
