@@ -5,8 +5,11 @@ extends RefCounted
 ## armas e das posturas ficam em balance.json, em `jokenpo`. Só o host decide.
 ##   pedra    soco, soco, martelada; segurar arranca um pedregulho do chão e joga.
 ##   tesoura  voa em cima do tesourão: morde, gira; segurar corta quem está na linha.
-##   papel    corta, volta, gira; segurar abre um leque de folhas. O primeiro golpe só
-##            pega papel, e ele se refaz em outro lugar.
+##   papel    atira papéis, e um a cada cinco explode; segurar abre um leque. Folhas
+##            giram em volta dele: cortam quem encosta, rasgam tiros e estouram no fim.
+##            Os três primeiros golpes só pegam papel: a folha que ficou estoura, e ele
+##            se refaz em outro lugar.
+## A postura do Papel usa a espada com alguém por perto e atira papéis sem ninguém.
 ## A mão nunca repete a anterior, e a próxima já se sabe. Quando o poder acaba fica a
 ## postura da última forma, com a arma dela no segundo espaço, até o próximo uso.
 
@@ -16,6 +19,8 @@ const HANDS := ["pedra", "tesoura", "papel"]
 const BEATS := {"pedra": "tesoura", "tesoura": "papel", "papel": "pedra"}
 const SLOT := 1           # o espaço da arma da postura
 const NEVER := Vector2.INF
+const NEAR_SLACK := 8.0   # quem já está de espada só volta a atirar com esta folga
+const BOMB := "jo_papel_bomba"
 const PREFIX := "jo_"     # as armas daqui não estão no catálogo
 
 var _combat: GameModule
@@ -27,6 +32,7 @@ func _init(combat: GameModule) -> void:
 
 static func blank() -> Dictionary:
 	return {"next_hand": "", "stance": "", "stance_on": false, "paper": 0,
+		"thrown": 0, "storm_rest": 0.0, "tear_rest": 0.0, "far": false,
 		"decoy": NEVER, "decoy_left": 0.0, "decoy_rest": 0.0}
 
 
@@ -73,6 +79,7 @@ func begin(p: Dictionary) -> String:
 	var hand: String = p.next_hand if p.next_hand != "" else _draw("")
 	p.next_hand = _draw(hand)
 	p.paper = 0
+	p.thrown = 0
 	p.stance = ""
 	p.stance_on = false
 	p.decoy = NEVER
@@ -90,6 +97,8 @@ func transformed(pid: String, p: Dictionary) -> void:
 func finish(pid: String, p: Dictionary, copied: bool) -> void:
 	p.paper = 0
 	_combat.refit(pid)
+	if p.shape == "papel" and not p.down:
+		_burst(pid, _pos(pid), float(rules().storm.end_px), float(rules().storm.end_s))
 	if copied or not owns(_sheet(pid)) or p.down:
 		return
 	p.stance = p.shape
@@ -107,6 +116,8 @@ static func form(p: Dictionary) -> String:
 
 func tick(pid: String, p: Dictionary, dt: float) -> void:
 	p.decoy_rest = maxf(0.0, p.decoy_rest - dt)
+	if form(p) == "papel" and not p.down:
+		_storm(pid, p, dt)
 	if p.decoy != NEVER:
 		p.decoy_left -= dt
 		if p.decoy_left <= 0.0 or p.down:
@@ -119,6 +130,7 @@ func tick(pid: String, p: Dictionary, dt: float) -> void:
 	if p.next_hand == "":
 		p.next_hand = _draw("")
 	p.stance_on = p.stance != "" and p.power == "" and int(_combat.loadout(pid).active) == SLOT
+	p.far = p.stance_on and p.stance == "papel" and not _anyone_near(pid, float(rules().near_px) + (NEAR_SLACK if not p.far else 0.0))
 	if p.stance_on and p.stance == "papel" and p.decoy_rest <= 0.0 and _world().is_dodging(pid):
 		p.decoy = _pos(pid)
 		p.decoy_left = float(rules().decoy_s)
@@ -142,18 +154,81 @@ func weapon(pid: String, w: Dictionary) -> Dictionary:
 	if id != "":
 		id = "forma_" + id
 	elif p.get("stance_on", false):
-		id = p.stance
+		id = "papel_longe" if p.far else str(p.stance)
 	else:
 		return w
+	return _own(pid, id)
+
+
+func _own(pid: String, id: String) -> Dictionary:
 	var own: Dictionary = rules().weapons[id]
 	var out: Dictionary = DataRegistry.get_def("weapons", "punhos").merged(own, true)
 	var base := _common(pid)
 	var power: float = own.get("power", 1.0)
 	var pace := power * float(own.interval) * int(base.pellets) / float(base.interval)
-	out.merge({"id": PREFIX + id, "sprite": PREFIX + id, "stat": base.stat, "specialties": base.specialties, "min_level": 1,
+	out.merge({"id": PREFIX + id, "sprite": PREFIX + str(own.get("icon", id)), "stat": base.stat, "specialties": base.specialties, "min_level": 1,
 		"damage": maxf(float(rules().least_per_s) * power * float(own.interval), float(base.damage) * pace),
 		"strength": float(base.strength) * pace, "jo": true}, true)
 	return out
+
+
+## Mais um papel do especial no ar: um a cada `boom_every` explode ao acertar.
+## A bomba tem id próprio para o amigo também ver qual é.
+func paper(pid: String, w: Dictionary) -> Dictionary:
+	if w.get("id", "") != PREFIX + "forma_papel":
+		return w
+	var p: Dictionary = _combat.player(pid)
+	p.thrown = (int(p.thrown) + 1) % int(rules().boom_every)
+	return w.merged({"id": BOMB, "area": float(rules().boom_px)}, true) if p.thrown == 0 else w
+
+
+func boomed(pid: String, at: Vector2) -> void:
+	_combat.events.append({"type": "jo", "fx": "estouro", "hand": "papel", "pos": at, "size": float(rules().boom_px), "player": pid})
+
+
+# --- Tempestade de Folhas
+
+
+## Corta quem está dentro da roda de folhas e rasga um tiro de cada vez.
+func _storm(pid: String, p: Dictionary, dt: float) -> void:
+	var storm: Dictionary = rules().storm
+	var at := _pos(pid)
+	p.storm_rest -= dt
+	p.tear_rest = maxf(0.0, p.tear_rest - dt)
+	if p.storm_rest <= 0.0:
+		p.storm_rest += float(storm.every)
+		_cut(pid, at, float(storm.px), float(storm.part) * float(storm.every), 0.0)
+	if p.tear_rest > 0.0:
+		return
+	for s: Dictionary in _combat.shots:
+		if s.owner == "" and not s.has("syn_owner") and s.pos.distance_to(at) <= float(storm.px):
+			_combat.shots.erase(s)
+			p.tear_rest = float(storm.tear_s)
+			_combat.events.append({"type": "jo", "fx": "rasga", "hand": "papel", "pos": s.pos, "player": pid})
+			return
+
+
+func _burst(pid: String, at: Vector2, radius: float, seconds: float) -> void:
+	_combat.events.append({"type": "jo", "fx": "estouro", "hand": "papel", "pos": at, "size": radius, "player": pid})
+	_cut(pid, at, radius, seconds, 12.0)
+
+
+## Dano em volta de um ponto. `seconds` diz quantos segundos de ataque ele vale.
+func _cut(pid: String, at: Vector2, radius: float, seconds: float, push: float) -> void:
+	var w := _own(pid, "forma_papel")
+	var raw: float = _combat.raw_damage(pid, w) * seconds / float(w.interval)
+	for e: Dictionary in _combat.enemies.values():
+		if e.state == _combat.State.DEFEATED or e.get("mood", "") == "fora" or _combat.SynIce.locked(e):
+			continue
+		if at.distance_to(e.pos) <= radius + _combat._radius(e) and _world().map.has_sight(at, e.pos):
+			_combat.strike(e, pid, {"raw": raw, "crit": false, "element": "", "push": at.direction_to(e.pos) * push,
+				"stun": 0.0, "category": w.category, "weight": 0})
+
+
+func _anyone_near(pid: String, reach: float) -> bool:
+	var at := _pos(pid)
+	return _combat.enemies.values().any(func(e: Dictionary) -> bool:
+		return e.state != _combat.State.DEFEATED and not EnemyProfiles.is_hidden(e) and at.distance_to(e.pos) <= reach + _combat._radius(e))
 
 
 ## A arma comum do primeiro espaço, ou os punhos. As que chamam ajudantes não têm
@@ -193,6 +268,7 @@ func slips(pid: String, p: Dictionary) -> bool:
 	var from := _pos(pid)
 	var to := safe_spot(pid, from)
 	_combat.events.append({"type": "jo", "fx": "folhas", "hand": "papel", "pos": from, "player": pid})
+	_burst(pid, from, float(rules().slip_boom_px), float(rules().slip_boom_s))
 	_world().actor(pid).position = to
 	_combat.events.append({"type": "jo", "fx": "refaz", "hand": "papel", "pos": to, "player": pid})
 	return true
@@ -243,11 +319,11 @@ func decoy_for(e: Dictionary) -> Dictionary:
 
 
 static func pack(p: Dictionary) -> Array:
-	return [p.next_hand, p.stance, p.stance_on, p.paper, p.decoy]
+	return [p.next_hand, p.stance, p.stance_on, p.paper, p.decoy, p.far]
 
 
 static func unpack(n: Array) -> Dictionary:
-	return {"next_hand": n[0], "stance": n[1], "stance_on": n[2], "paper": n[3], "decoy": n[4]}
+	return {"next_hand": n[0], "stance": n[1], "stance_on": n[2], "paper": n[3], "decoy": n[4], "far": n[5]}
 
 
 func _sheet(pid: String) -> Dictionary:

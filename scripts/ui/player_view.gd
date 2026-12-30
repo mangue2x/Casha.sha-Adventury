@@ -258,7 +258,7 @@ func refresh(time: float) -> void:
 	_draw_call(p, calling, skin, on_phone, time)
 	var hand := JoArt.sheet_of(p) if wild == "" and _world.map.area != "vila" and not p.get("down", false) else ""
 	if hand != "" and (not hand.begins_with("postura") or not dodging):
-		offset = JoArt.offset(sprite_frames, hand)
+		offset = JoArt.offset(sprite_frames, hand) + JoArt.lift(hand, time)
 		play(JoArt.clip(hand, p, facing, moving))
 	elif formed and JoArt.drawing(p) and wild == "":
 		play(("walk_" if moving else "idle_") + _walk_facing)  # as mãos passam em cima da cabeça

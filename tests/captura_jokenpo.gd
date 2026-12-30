@@ -2,7 +2,7 @@ extends Node
 ## Filma o jokenpô no jogo de verdade, quadro a quadro.
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 20 res://tests/captura_jokenpo.tscn -- --cena=rei --pasta=/caminho
 ## Cenas: rei (os sete golpes, um por vez), luta (um robô joga a luta inteira, com
-## vida e dano de verdade), jo (formas, posturas e botão), bichos e passos.
+## vida e dano de verdade), jo (formas, posturas e botão), papel, bichos e passos.
 
 const ACTS := [["pedra", "calcamento"], ["pedra", "meteoro"], ["tesoura", "picote"], ["tesoura", "retalho"], ["papel", "dobradura"], ["papel", "revoada"]]
 const MOVES := {"move_right": Vector2.RIGHT, "move_left": Vector2.LEFT, "move_down": Vector2.DOWN, "move_up": Vector2.UP}
@@ -33,7 +33,7 @@ func _ready() -> void:
 	var menu: Node = (load("res://scenes/menus/abertura.tscn") as PackedScene).instantiate()
 	add_child(menu)
 	menu.create_campaign()
-	GameSession.request("character.perform_ritual", {"name": "Zefa", "lineage": "jo" if _scene == "jo" else _hero}, func(_r: Dictionary) -> void: pass)
+	GameSession.request("character.perform_ritual", {"name": "Zefa", "lineage": "jo" if _scene in ["jo", "papel"] else _hero}, func(_r: Dictionary) -> void: pass)
 	menu.free()
 	_pid = GameSession.local_player_id
 	ModuleRegistry.get_module("character").sheet(_pid).progression.level = 12
@@ -222,6 +222,61 @@ func _jo() -> void:
 		await _run(2.5, _safe)
 		Input.action_release("attack")
 	await _run(0.5, _safe)
+
+
+## Só o Papel: papéis e a bomba, leque, tiros rasgados, escapadas, estouro do fim e
+## a postura de longe e de perto.
+func _papel() -> void:
+	var room: Dictionary = _boss_room()
+	combat.enemies.erase(_go_to_king().id)
+	room.enemies = []
+	room.cleared = true
+	var center := VillageMap.center_of(room.rect.get_center())
+	var foes: Array = []
+	for at: Vector2 in [Vector2(-78, 40), Vector2(-60, 54), Vector2(-90, 22)]:
+		var foe: Dictionary = combat.enemies[combat.spawn_enemy("rochinha", center + at, 5)]
+		foe.max_hp = 100000
+		foe.hp = 100000
+		foes.append([foe, center + at])
+	var hold := func() -> void:
+		_safe()
+		for f: Array in foes:
+			f[0].pos = f[1]
+			f[0].state = combat.State.STUNNED
+			f[0].timer = 9.0
+	world.actor(_pid).position = center
+	var p: Dictionary = combat.player(_pid)
+	p.next_hand = "papel"
+	GameSession.submit_intent("combat.power")
+	await _run(1.2, hold)
+	Input.action_press("attack")
+	await _run(2.4, hold)
+	Input.action_release("attack")
+	Input.action_press("charge")
+	await _run(1.2, hold)
+	Input.action_release("charge")
+	await _run(0.8, hold)
+	for i in 3:
+		combat.shots.append({"pos": center + Vector2(-80, 0).rotated(i * 0.7 - 0.7), "vel": Vector2(90, 0).rotated(i * 0.7 - 0.7), "left": 120.0,
+			"flown": 0.0, "hold": 0.0, "owner": "", "level": 5, "damage": 1.0, "element": "fogo", "weapon": {}})
+	await _run(1.0, hold)
+	for i in 2:
+		foes[0][1] = world.actor(_pid).position + Vector2(20, 0)
+		await _run(0.4, hold)
+		p.grace = 0.0
+		combat._hurt_player(_pid, 5, 1.0, "")
+		await _run(0.7, hold)
+	await _run(maxf(0.0, p.power_left) + 1.0, hold)
+	world.actor(_pid).position = center
+	foes[0][1] = center + Vector2(-78, 40)
+	await _run(0.5, hold)
+	Input.action_press("attack")
+	await _run(2.4, hold)
+	foes[0][1] = center + Vector2(-22, 0)
+	foes[1][1] = center + Vector2(-16, 18)
+	await _run(2.6, hold)
+	Input.action_release("attack")
+	await _run(0.5, hold)
 
 
 ## Percorre o piso com a câmera e as posições reais do jogador.

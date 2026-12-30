@@ -134,6 +134,7 @@ func _draw() -> void:
 		if p.get("power", "") != "":
 			PowerArt.draw(self, p, _world.actor(pid).position, _time, _world.actor(p.copied_from).get("position", Vector2.INF))
 		JoArt.draw_decoy(self, p, _time)
+		JoArt.draw_storm(self, p, _world.actor(pid).position, _time)
 		if p.get("lent", "") != "":
 			EnemyArt.lent(self, _world.actor(pid).position, p.lent, _time)
 	PowerArt.scrap(self, _combat._powers.upgrades.scrap)
@@ -277,7 +278,7 @@ func _draw_trail(shot: Dictionary) -> void:
 	var at: Vector2 = shot.pos + Vector2(0, -6)
 	var length := minf(shot.flown - start, 26.0 if foe else 34.0)
 	var weapon: Dictionary = shot.weapon
-	var kind: String = "papel" if weapon.get("id", "") in [ReiJokenpo.PLANE, "jo_forma_papel"] else shot.element
+	var kind: String = "papel" if weapon.get("id", "") in [ReiJokenpo.PLANE, "jo_forma_papel", "jo_papel_longe", Jokenpo.BOMB] else shot.element
 	AttackInk.projectile(self, at, shot.vel.normalized(), length, color, kind, foe)
 
 

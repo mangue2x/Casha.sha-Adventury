@@ -132,9 +132,75 @@ func test_papel_se_refaz_longe_no_primeiro_golpe() -> void:
 	_combat._hurt_player(pid, 1, 4.0, "")
 	check_eq(_p(pid).hp + _p(pid).shield, hp, "só pegou papel")
 	check(_pos(pid).distance_to(before) > 10.0, "e ele voltou em outro lugar")
+	var foe := _foe(pid, Vector2(12, 0))
+	_p(pid).grace = 0.0
+	_combat._hurt_player(pid, 1, 4.0, "")
+	check(foe.hp < 100000, "a folha que ficou estoura")
+	_combat.enemies.erase(foe.id)
+	_p(pid).grace = 0.0
+	_combat._hurt_player(pid, 1, 4.0, "")
+	check_eq(_p(pid).hp + _p(pid).shield, hp, "três vezes")
 	_p(pid).grace = 0.0
 	_combat._hurt_player(pid, 1, 1.0, "")
-	check(hp - (_p(pid).hp + _p(pid).shield) >= 4.0, "o segundo golpe tira um escudo a mais")
+	check(hp - (_p(pid).hp + _p(pid).shield) >= 4.0, "o quarto golpe tira um escudo a mais")
+	_leave()
+
+
+func test_um_a_cada_cinco_papeis_explode() -> void:
+	var pid := _enter()
+	_become(pid, "papel")
+	_combat.shots.clear()
+	for i in 10:
+		_combat.shoot(pid, _combat.weapon(pid), _pos(pid), Vector2.RIGHT, "", 1.0)
+	var bombs: Array = _combat.shots.map(func(s: Dictionary) -> bool: return s.weapon.id == Jokenpo.BOMB)
+	check_eq(bombs, [false, false, false, false, true, false, false, false, false, true])
+	var foe := _foe(pid, Vector2(60, 0))
+	var other := _foe(pid, Vector2(60, 18))
+	var bomb: Dictionary = _combat.shots[4]
+	bomb.pos = foe.pos
+	_combat._shot_landed(bomb)
+	check(foe.hp < 100000 and other.hp < 100000, "a explosão pega quem está do lado")
+	_leave()
+
+
+func test_tempestade_corta_rasga_e_estoura() -> void:
+	var pid := _enter()
+	_become(pid, "papel")
+	var near := _foe(pid, Vector2(20, 0))
+	var far := _foe(pid, Vector2(48, 0))
+	_combat.shots.clear()
+	for i in 2:
+		_combat.shots.append({"pos": _pos(pid) + Vector2(0, 22), "vel": Vector2.ZERO, "left": 99.0, "flown": 0.0, "hold": 9.0,
+			"owner": "", "level": 1, "damage": 1.0, "element": "", "weapon": {}})
+	_combat.tick(0.05)
+	check_eq(_combat.shots.size(), 1, "rasga um tiro de cada vez")
+	_run(0.5)
+	check(near.hp < 100000, "as folhas cortam quem encosta")
+	check_eq(far.hp, 100000, "e só quem encosta")
+	_run(8.0)
+	check_eq(_p(pid).power, "", "acabou")
+	check(far.hp < 100000, "no estouro do fim")
+	_leave()
+
+
+func test_postura_de_papel_muda_com_a_distancia() -> void:
+	var pid := _enter()
+	_become(pid, "papel")
+	_run(8.0)
+	_combat.enemies.clear()
+	_run(0.1)
+	check_eq(_combat.weapon(pid).id, "jo_papel_longe", "sem ninguém perto, atira")
+	var foe := _foe(pid, Vector2(80, 0))
+	_combat.shots.clear()
+	_combat._attack(pid, foe)
+	check_eq(_combat.shots.size(), 1, "um papel")
+	check(_combat.shots[0].weapon.id != Jokenpo.BOMB, "que nunca explode")
+	foe.pos = _pos(pid) + Vector2(20, 0)
+	_combat.shots.clear()
+	_combat.tick(0.05)
+	check_eq(_combat.weapon(pid).id, "jo_papel", "com alguém perto, espada")
+	_combat._attack(pid, foe)
+	check(_combat.shots.is_empty() and foe.hp < 100000, "corpo a corpo")
 	_leave()
 
 
@@ -177,6 +243,10 @@ func _per_second(pid: String, taps := 24) -> float:
 	for i in taps:
 		foe.pos = _pos(pid) + Vector2(12, 0)
 		_combat._attack(pid, foe)
+		for s: Dictionary in _combat.shots.duplicate():
+			s.pos = foe.pos
+			_combat._shot_landed(s)
+		_combat.shots.clear()
 		time += _p(pid).cooldown
 		_p(pid).since_attack = 0.0
 	_combat.enemies.erase(foe.id)
@@ -194,14 +264,14 @@ func test_forca_segue_a_arma_comum() -> void:
 		_run(8.0)
 		found["postura_" + hand] = _per_second(pid)
 	print("DANO POR SEGUNDO  punhos ", fists, "  ", found)
-	check(found.pedra > found.papel, "a Pedra bate mais forte que o Papel")
+	check(found.papel > found.postura_papel * 1.2, "o especial bate bem mais que a postura")
 	for id: String in found:
 		check(found[id] >= fists * 0.6, "%s não fica atrás dos punhos" % id)
 	var sword: Dictionary = _forge.add_weapon(pid, "espada", "achada") if _forge.has_room(pid) else {}
 	check(not _forge.has_room(pid), "e só uma")
 	_run(0.1)
 	check_eq(_combat.loadout(pid).weapons[0], sword.instance_id, "ela fica no primeiro espaço")
-	check_eq(_combat.weapon(pid).id, "jo_papel", "o segundo segue com a postura")
+	check_eq(_combat.weapon(pid).id, "jo_papel_longe", "o segundo segue com a postura")
 	_leave()
 
 
@@ -243,7 +313,7 @@ func test_so_se_ganha_do_chefe() -> void:
 
 func test_a_rede_leva_a_postura() -> void:
 	var p := Jokenpo.blank()
-	p.merge({"next_hand": "papel", "stance": "pedra", "stance_on": true, "paper": 1, "decoy": Vector2(3, 4)}, true)
+	p.merge({"next_hand": "papel", "stance": "pedra", "stance_on": true, "paper": 1, "decoy": Vector2(3, 4), "far": true}, true)
 	var back := Jokenpo.unpack(Jokenpo.pack(p))
 	for key: String in back:
 		check_eq(back[key], p[key], key)

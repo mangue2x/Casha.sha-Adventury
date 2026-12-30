@@ -1015,6 +1015,7 @@ func _land_attack(pid: String, target: Dictionary, w: Dictionary, pos: Vector2, 
 ## Põe um tiro no ar. `bounces` é da arma, que também salta entre criaturas;
 ## `ricochets` vem da perk e só vale na parede.
 func shoot(pid: String, w: Dictionary, pos: Vector2, dir: Vector2, element: String, strength: float, wait := 0.0) -> void:
+	w = jokenpo.paper(pid, w)
 	shots.append({"pos": pos, "vel": dir * float(w.speed), "left": float(w.range) + 20.0, "flown": 0.0,
 		"owner": pid, "weapon": w, "damage": 0.0, "element": element, "strength": strength,
 		"wait": wait, "swing": training.swing, "bounces": int(w.get("bounce", 0)), "ricochets": perks.bounces(pid), "back": false, "struck": {}})
@@ -1946,6 +1947,8 @@ func _shot_landed(s: Dictionary) -> bool:
 		var center: Vector2 = e.pos
 		training.swing = s.get("swing", 0)
 		_hit_enemy(e, s.owner, s.weapon, dir, s.strength)
+		if s.weapon.get("id", "") == Jokenpo.BOMB:
+			jokenpo.boomed(s.owner, center)
 		if area > 0.0:
 			for other: Dictionary in enemies.values():
 				if other.id != e.id and other.state != State.DEFEATED and center.distance_to(other.pos) <= area:
@@ -2178,6 +2181,8 @@ func _shot_weapon(owner: String, def_id: String) -> Dictionary:
 		return {}
 	if owner == "":
 		return {"id": def_id}  # o aviãozinho do Rei do Jokenpô
+	if def_id.begins_with(Jokenpo.PREFIX):  # não está no catálogo, e a mão pode já ser outra
+		return {"id": def_id, "jo": true}
 	var w := weapon(owner)
 	return w if w.get("id", "") == def_id else DataRegistry.get_def("weapons", def_id)
 

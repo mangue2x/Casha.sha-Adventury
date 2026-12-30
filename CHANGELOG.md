@@ -2,6 +2,14 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.296.0 — Papel que corta
+
+- **O Papel do Jô ficou forte e diferente da postura.** O especial atira papéis, e um a cada cinco explode. Folhas giram em volta dele, cortam quem encosta, rasgam tiros e estouram no fim.
+- Os três primeiros golpes que ele leva só pegam papel: a folha que ficou explode, e ele se refaz em outro lugar. Antes era um.
+- A postura do Papel usa a espada com alguém por perto e atira papéis sem ninguém. Ela perdeu os −10% de dano.
+- `tests/captura_jokenpo.gd` ganhou a cena `papel`.
+- `PROTOCOL_VERSION` 136: a rede leva se a postura está de longe.
+
 ## v0.295.0 — Instaladores de volta
 
 - Os testes reprovavam desde 28/12 e nenhum instalador saía. Esta versão leva ao celular e ao PC tudo o que entrou na `main` depois da v0.294.0: ligar e desligar melhorias, cartão de recompensa, passada nova, Frajola, jogáveis novos, falas do Bora Bora e SYN Ice.

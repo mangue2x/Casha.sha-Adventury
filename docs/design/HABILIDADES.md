@@ -134,9 +134,10 @@ O poder tira uma mão por 8 s, com recarga de 30 s. A mesma mão não sai duas v
 |---|---|---|
 | Pedra | +100% de dano, 3 escudos a mais, −30% de movimento e de ataque; segurar joga um pedregulho | o 3º golpe racha o chão; −10% de movimento |
 | Tesoura | voa em cima da tesoura: +35% de movimento, +25% de ataque, +30 de crítico; leva 1 ponto a mais por golpe; segurar é um rasante | +10% de movimento, +8 de crítico; o escudo volta 1 s mais tarde |
-| Papel | o primeiro golpe só leva papel, e ele se refaz em lugar seguro; depois leva 2 pontos a mais; espada com −25% de dano, e segurar abre um leque de 9 folhas | a esquiva deixa uma cópia a cada 8 s; −10% de dano |
+| Papel | atira papéis com +20% de dano, e **um a cada cinco explode**; segurar abre um leque de 9. **Tempestade de Folhas**: folhas giram em volta, cortam quem encosta, rasgam um tiro a cada 0,5 s e estouram no fim. **Corpo de Papel**: os três primeiros golpes só levam papel, a folha que ficou estoura e ele se refaz em lugar seguro; depois leva 2 pontos a mais | com alguém perto, espada; sem ninguém perto, atira papéis, que não explodem; a esquiva deixa uma cópia a cada 8 s |
 
 - **Armas:** o primeiro espaço leva a arma comum; o segundo é da postura e segue a força da comum.
+- ✅ O Papel mudou em 30/12, por escolha da pessoa: antes o especial batia menos que a postura.
 - Provisórios: vida, escudo, Alcoolismo, atributos, a passiva **Melhor de Três** (+20% no primeiro golpe) e os aprimoramentos. Faltam o domínio e as missões.
 
 ---

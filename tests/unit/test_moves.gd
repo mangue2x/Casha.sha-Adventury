@@ -86,7 +86,7 @@ func test_chains_keep_the_damage_per_second() -> void:
 		var damage := 0.0
 		var time := 0.0
 		for step: Dictionary in f.steps:
-			damage += float(step.damage) * (2.0 if step.get("twice", false) or step.has("shots") else 1.0)
+			damage += float(step.damage) * (2.0 if step.get("twice", false) else 1.0 + int(step.get("shots", 0)))
 			time += float(step.get("pace", 1.0))
 		check(absf(damage / time - 1.0) < 0.06, "%s rende %.2f" % [f.id, damage / time])
 

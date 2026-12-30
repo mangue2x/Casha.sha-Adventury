@@ -61,7 +61,7 @@ const SOUNDS := {
 ## Som de cada forma de técnica dos caminhos; as outras soam como pancada no chão.
 const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "alvo": "slam", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
 ## Sons do jokenpô, pelo `fx` do evento.
-const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "lamina": "corte", "parte": "metal", "junta": "metal", "rasante": "corte", "folhas": "folhas", "refaz": "folhas",
+const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "lamina": "corte", "parte": "metal", "junta": "metal", "rasante": "corte", "folhas": "folhas", "refaz": "folhas", "estouro": "folhas", "rasga": "corte",
 	"pronto": "charge_2", "rei_mao": "charge_2", "quebrou": "guard_break"}
 const REST := 0.05  # o mesmo som não se repete antes disso
 

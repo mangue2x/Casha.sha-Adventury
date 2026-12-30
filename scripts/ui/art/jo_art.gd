@@ -108,7 +108,39 @@ static func texture(name: String) -> Texture2D:
 
 ## O que sai voando do golpe de segurar: o pedregulho ou uma folha.
 static func shot_texture(w: Dictionary) -> Texture2D:
+	if w.id == Jokenpo.BOMB:
+		return Hd.sheet(EFFECTS % "folha_bomba")
 	return load(EFFECTS % "pedregulho") if w.id == "jo_forma_pedra" else Hd.sheet(EFFECTS % "folha")
+
+
+## A forma de Papel flutua no meio da tempestade dela.
+static func lift(name: String, time: float) -> Vector2:
+	return Vector2(0, roundf(-4.0 + 1.5 * sin(time * 4.0))) if name == "papel" else Vector2.ZERO
+
+
+## Folhas girando em volta da forma de Papel, em duas rodas, e a borda de até onde
+## elas cortam. As últimas aceleram: é o aviso do estouro.
+static func draw_storm(on: CanvasItem, p: Dictionary, pos: Vector2, time: float) -> void:
+	if Jokenpo.form(p) != "papel" or p.get("down", false):
+		return
+	var reach := float(Jokenpo.rules().storm.px)
+	var hurry := 1.0 + 1.5 * clampf(1.0 - float(p.power_left), 0.0, 1.0)
+	var art := Hd.sheet(EFFECTS % "folha")
+	var size := art.get_size()
+	on.draw_arc(pos, reach, 0.0, TAU, 40, Color(0.93, 0.95, 1.0, 0.22), 1.0)
+	for i in 14:
+		var outer := i < 9
+		var count := 9.0 if outer else 5.0
+		var turn := time * (4.2 if outer else -5.6) * hurry + TAU * i / count
+		var far := reach - 3.0 if outer else reach * 0.58
+		var at := pos + Vector2(cos(turn) * far, sin(turn) * far * 0.78 - 5.0 + 3.0 * sin(turn * 2.0 + i))
+		var way := turn + (PI / 2.0 if outer else -PI / 2.0)
+		for trail in 2:
+			var back := turn - (0.16 * (trail + 1)) * (1.0 if outer else -1.0)
+			on.draw_circle(pos + Vector2(cos(back) * far, sin(back) * far * 0.78 - 5.0 + 3.0 * sin(turn * 2.0 + i)), 1.0, Color(0.93, 0.95, 1.0, 0.5 - 0.2 * trail))
+		on.draw_set_transform(at.round(), way, Vector2(1.0, 0.45 + 0.55 * absf(sin(time * 7.0 + i * 1.7))))
+		on.draw_texture_rect(art, Rect2(-size / 2.0, size), false)
+	on.draw_set_transform(Vector2.ZERO)
 
 
 ## Efeito solto, que toca uma vez e some.
@@ -166,10 +198,9 @@ static func show_move(on: Node2D, weapon: Dictionary, step: int, fact: Dictionar
 		"tesoura":
 			effect(on, "mordida", chest + dir * 16.0, 16.0, 0.0, false, 0.75)
 		"forma_papel":
-			if last:
-				effect(on, "ciclone", chest, 20.0)
-			else:
-				effect(on, "cortep", chest + dir * 14.0, 18.0, dir.angle(), step == 2)
+			effect(on, "cortep", chest + dir * 10.0, 24.0, dir.angle(), step == 2, 0.8 if last or step == 0 else 0.55)
+		"papel_longe":
+			effect(on, "cortep", chest + dir * 8.0, 24.0, dir.angle(), step == 2, 0.45)
 		"papel":
 			effect(on, "cortep", chest + dir * 10.0, 20.0, dir.angle(), step == 2, 0.7)
 	return true
@@ -184,6 +215,13 @@ static func show_fact(on: Node2D, fact: Dictionary) -> void:
 			effect(on, "brilho", fact.pos + Vector2(0, -8), 18.0, 0.0, false, 0.7)
 		"folhas":
 			effect(on, "folhas", fact.pos + Vector2(0, -9), 16.0)
+		"estouro":
+			var wide: float = float(fact.size) / 24.0
+			effect(on, "ciclone", fact.pos + Vector2(0, -8), 22.0, 0.0, false, wide * 0.6)
+			effect(on, "folhas", fact.pos + Vector2(0, -8), 18.0, 0.0, false, wide)
+			effect(on, "brilho", fact.pos + Vector2(0, -8), 18.0, 0.0, false, wide * 0.7)
+		"rasga":
+			effect(on, "folhas", fact.pos + Vector2(0, -6), 24.0, 0.0, false, 0.5)
 		"refaz":
 			gather(on, fact.pos + Vector2(0, -9))
 		"rasante":
