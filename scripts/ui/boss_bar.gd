@@ -90,10 +90,11 @@ func refresh(e: Dictionary, delta: float) -> void:
 	_part = clampf(float(e.hp) / maxf(1.0, float(e.max_hp)), 0.0, 1.0)
 	if e.has("syn") and e.attack == "barra":
 		_part = clampf(1.0 - e.timer, 0.0, 1.0)
-	if _enemy != e.id:
-		_enemy = e.id
+	var who: String = e.id + ("+" if Olorff.liquid(e) else "")
+	if _enemy != who:
+		_enemy = who
 		_shown = _part
-		_split("SYN Ice — A Coisa Que Veio da Ressaca" if e.has("syn") and e.raged else e.def.name)
+		_split("SYN Ice — A Coisa Que Veio da Ressaca" if e.has("syn") and e.raged else ("Orlof, o Verdadeiro" if Olorff.liquid(e) else ("Comandante Olorff" if e.def.id == Olorff.TYPE else e.def.name)))
 	_shown = maxf(_part, _shown - delta * 0.4)
 	queue_redraw()
 

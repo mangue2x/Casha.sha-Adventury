@@ -21,7 +21,7 @@ const WAVE_SPEED := 95.0
 const WAVE_WIDTH := 7.0
 const SNARE_TIME := 1.4
 const BACK_MULT := 1.35
-const LASTING := ["nuvem", "poca"]   # ficam no chão depois do aviso
+const LASTING := ["nuvem", "poca", Entrosa.PUDDLE, Olorff.FIRE]   # ficam no chão depois do aviso
 const LINGER_EVERY := 1.1
 
 var hazards: Array = []
@@ -266,9 +266,12 @@ func tick(dt: float) -> void:
 ## Ponto do perigo mais perto do jogador: o meio dele ou, num corte (`way` é metade do
 ## comprimento), qualquer ponto da linha.
 func _nearest(h: Dictionary, pid: String) -> Vector2:
-	if not h.has("way"):
-		return h.pos
-	return Geometry2D.get_closest_point_to_segment(_world().actor(pid).get("position", h.pos), h.pos - h.way, h.pos + h.way)
+	var me: Vector2 = _world().actor(pid).get("position", h.pos)
+	var spot: Vector2 = h.pos if not h.has("way") else Geometry2D.get_closest_point_to_segment(me, h.pos - h.way, h.pos + h.way)
+	if h.has("flat"):  # visto de cima, o golpe alcança menos para cima e para baixo
+		var gap := spot - me
+		return me + Vector2(gap.x, gap.y / float(h.flat))
+	return spot
 
 
 ## Placa de espinhos: recolhida, avisa, sobe e recolhe. Um acerto por subida.
@@ -295,9 +298,9 @@ func _linger(h: Dictionary, dt: float) -> void:
 		if h.struck[pid] <= 0.0:
 			h.struck.erase(pid)
 	for pid: String in _module._players:
-		if not _can_hit(pid) or not _module.touches(pid, h.pos, h.radius - 8.0):
+		if not _can_hit(pid) or not _module.touches(pid, _nearest(h, pid), h.radius - 8.0):
 			continue
-		if h.kind == "poca":
+		if h.kind in ["poca", Entrosa.PUDDLE]:
 			_module.player(pid).snare = maxf(_module.player(pid).snare, 0.15)
 		elif not h.struck.has(pid):
 			h.struck[pid] = LINGER_EVERY

@@ -88,7 +88,8 @@ func _draw_ground() -> void:
 	for e: Dictionary in _combat.enemies.values():
 		if e.state == _combat.State.DEFEATED or e.hen > 0.0 or EnemyProfiles.is_hidden(e) or e.get("mood", "") in ["some", "cena"]:
 			continue
-		EnemyArt.aura(ground, e, _time)
+		if not OlorffArt.under(ground, e, _time):
+			EnemyArt.aura(ground, e, _time)
 		if not e.elite.is_empty():
 			EliteArt.floor(ground, e, _time)
 	for h: Dictionary in _combat.brain.combat.hazards:
@@ -160,7 +161,7 @@ func _draw() -> void:
 		if e.state != _combat.State.DEFEATED and e.hen <= 0.0:
 			EnemyArt.mood(self, e, _time)
 		var beam: bool = e.def.has("beam") and (e.attack == "zero_um" or _combat.bosses.cross(e) > 0)
-		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and not e.def.get("guardian", false) and not KingArt.is_king(e) and not MaosDaCorte.is_one(e) and e.attack not in ["pancada", "tiros", "pulso"]:
+		if e.state == _combat.State.PREPARE and e.def.behavior == "chefe" and not beam and not e.def.get("guardian", false) and not KingArt.is_king(e) and not MaosDaCorte.is_one(e) and not Entrosa.is_one(e) and not Olorff.is_one(e) and e.attack not in ["pancada", "tiros", "pulso"]:
 			EnemyArt.boss(self, e, _time)
 		if (beam or e.attack == "pulso") and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
 			_draw_binary(e)
@@ -171,6 +172,12 @@ func _draw() -> void:
 		_draw_trail(shot)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		KingArt.falling(self, h)
+		EntrosaArt.falling(self, h, _time)
+	for e: Dictionary in _combat.enemies.values():
+		if Entrosa.is_one(e):
+			EntrosaArt.over(self, e, _combat, _world, _time)
+		elif Olorff.is_one(e) and e.state != _combat.State.DEFEATED:
+			OlorffArt.over(self, e, _time)
 
 
 ## Mira do jogador deste aparelho: quatro cantos em volta de quem ela segue, que
@@ -326,7 +333,7 @@ func _draw_enemy(e: Dictionary) -> void:
 		_pose_creature(body, e)
 	# O aviso de ataque pisca em laranja antes do golpe.
 	body.modulate = Color.WHITE
-	if state == _combat.State.PREPARE and int(_time * 12) % 2 == 0:
+	if state == _combat.State.PREPARE and int(_time * 12) % 2 == 0 and not Entrosa.is_one(e) and not Olorff.is_one(e) and not Olorff.is_statue(e):
 		body.modulate = Color(1.8, 0.9, 0.5)
 	elif state == _combat.State.STUNNED:
 		body.modulate = Color(0.7, 0.7, 1.0)
@@ -360,6 +367,12 @@ func _draw_enemy(e: Dictionary) -> void:
 func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 	if KingArt.is_king(e):
 		KingArt.pose(body, e, _time)
+		return
+	if Entrosa.is_one(e):
+		EntrosaArt.pose(body, e, _time)
+		return
+	if Olorff.is_one(e) or Olorff.is_statue(e):
+		OlorffArt.pose(body, e, _time)
 		return
 	if e.raged and e.def.has("rage_sprite") and not body.has_meta("raged"):
 		body.set_meta("raged", true)
@@ -506,7 +519,7 @@ func _show_fact(fact: Dictionary) -> void:
 			if not JoArt.show_move(self, _combat.weapon(fact.player), int(_combat.player(fact.player).get("step", 0)), fact):
 				_show_move(fact)
 		"jo":
-			if not KingArt.show_fact(self, fact):
+			if not KingArt.show_fact(self, fact) and not EntrosaArt.show_fact(self, fact) and not OlorffArt.show_fact(self, fact, _time):
 				JoArt.show_fact(self, fact)
 		"charge":
 			_ring(fact.pos + Vector2(0, -6), 10.0 + 8.0 * fact.level, Color("ffcb54") if fact.level < 2 else Color("ff8a3c"))

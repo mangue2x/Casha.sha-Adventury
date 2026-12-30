@@ -10,6 +10,9 @@ const GAP := Vector2i(2, 2)      # folga de cada bloco além da maior sala dele,
 const BORDER := Vector2i(2, 2)
 const ARENA := "chefe_aberta"
 const ARENA_EDGE := Vector2i(4, 4)
+const HALL := Rect2i(4, 5, 33, 18)       # o salão do Comandante Olorff
+const HALL_STATUE := Vector2i(16, 7)     # a estátua vermelha, a partir do canto dele
+const STATUE := "estatua"
 const LARGE_PCT := 35.0          # salas de luta comuns que saem do grupo grande
 const SMALL_PCT := 18.0          # e do pequeno, para nem toda luta ser longa
 ## Formatos de cada tipo de sala, em data/room_shapes.json. O resto é "comum".
@@ -208,6 +211,9 @@ func _build_arena() -> void:
 	if definition().has("plan"):
 		_build_plan(definition())
 		return
+	if definition().get("hall", false):
+		_build_hall()
+		return
 	var extent := DungeonScaling.extent(VillageMap.to_cell(DataRegistry.get_def("room_shapes", ARENA).size), party)
 	size = extent + ARENA_EDGE * 2
 	_add_room({}, Vector2i.ZERO)
@@ -230,6 +236,33 @@ func _build_arena() -> void:
 		blocked[cell] = true
 		crates[cell] = CRATE_HITS
 	exits = {}
+
+
+## Salão grande que parece vazio: fileiras de estátuas, uma vermelha no meio e a saída
+## aberta. A luta só começa quando mexem na estátua ou tentam ir embora.
+func _build_hall() -> void:
+	size = HALL.end + Vector2i(4, 4)
+	_add_room({}, Vector2i.ZERO)
+	rooms[0].kind = "chefe"
+	rooms[0].last = true
+	rooms[0].rect = HALL
+	_fill(plaza, HALL)
+	for y in size.y:
+		for x in size.x:
+			if not plaza.has(Vector2i(x, y)):
+				blocked[Vector2i(x, y)] = true
+	for foot: Vector2 in Olorff.PEDESTALS:
+		var cell := HALL.position + Vector2i((foot / 16.0).floor())
+		blocked[cell] = true
+		blocked[cell + Vector2i.LEFT] = true
+	spawn = HALL.position + Vector2i(16, 14)
+	features[HALL.position + HALL_STATUE] = {"kind": STATUE, "used": false}
+	exits = {"retorno": HALL.position + Vector2i(16, 17)}
+
+
+## A estátua vermelha ainda não abriu os olhos.
+func asleep() -> bool:
+	return features.values().any(func(f: Dictionary) -> bool: return f.kind == STATUE)
 
 
 ## O desenho do palco: escrito na ficha dele ou, quando vários usam o mesmo lugar,

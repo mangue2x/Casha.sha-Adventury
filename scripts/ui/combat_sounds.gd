@@ -55,6 +55,20 @@ const SOUNDS := {
 	"revived": [440.0, 1320.0, 0.5, 0.0, 0.24],
 	"signal": [700.0, 1050.0, 0.16, 0.0, 0.2],
 	"eliminated": [260.0, 40.0, 0.8, 0.1, 0.32],
+	"ol_salto": [420.0, 900.0, 0.3, 0.75, 0.16],
+	"ol_vidro": [2100.0, 1500.0, 0.4, 0.3, 0.2],
+	"ol_impacto": [70.0, 28.0, 0.7, 0.4, 0.42],
+	"ol_poc": [300.0, 90.0, 0.16, 0.35, 0.42],
+	"ol_jato": [900.0, 300.0, 0.32, 0.9, 0.24],
+	"ol_fogo": [240.0, 120.0, 1.1, 0.95, 0.22],
+	"ol_pedra": [130.0, 45.0, 0.45, 0.85, 0.34],
+	"ol_despeja": [230.0, 130.0, 2.7, 0.55, 0.3],
+	"ol_gota": [700.0, 1500.0, 0.16, 0.0, 0.26],
+	"ol_inverte": [60.0, 24.0, 1.4, 0.5, 0.46],
+	"ol_ergue": [90.0, 260.0, 1.5, 0.7, 0.3],
+	"ol_urro": [105.0, 52.0, 1.9, 0.5, 0.46],
+	"ol_agua": [520.0, 160.0, 0.4, 0.85, 0.3],
+	"ol_furo": [420.0, 1300.0, 0.2, 0.45, 0.24],
 	"corte": [2400.0, 300.0, 0.16, 0.6, 0.24],
 	"folhas": [900.0, 500.0, 0.2, 0.95, 0.16],
 }
@@ -62,7 +76,11 @@ const SOUNDS := {
 const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "alvo": "slam", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
 ## Sons do jokenpô, pelo `fx` do evento.
 const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "lamina": "corte", "parte": "metal", "junta": "metal", "rasante": "corte", "folhas": "folhas", "refaz": "folhas", "estouro": "folhas", "rasga": "corte",
-	"pronto": "charge_2", "rei_mao": "charge_2", "quebrou": "guard_break"}
+	"pronto": "charge_2", "rei_mao": "charge_2", "quebrou": "guard_break",
+	"garrafada": "tremor", "maozona": "tremor", "palma": "guard_break", "giro": "corte", "abraco": "tremor", "foto": "charge_2",
+	"ol_salto": "ol_salto", "ol_bote": "ol_impacto", "ol_corte": "corte", "ol_giro": "corte", "ol_agita": "ol_vidro", "ol_poc": "ol_poc", "ol_jato": "ol_jato", "ol_fogo": "ol_fogo",
+	"ol_ordem": "rugido", "ol_pedra": "ol_pedra", "ol_sem_escudo": "guard_break", "ol_fala": "rugido", "ol_despeja": "ol_despeja", "ol_gota": "ol_gota", "ol_inverte": "ol_inverte",
+	"ol_ergue": "ol_ergue", "ol_urro": "ol_urro", "ol_poca": "ol_agua", "ol_soco": "ol_agua", "ol_martelo": "ol_impacto", "ol_gancho": "ol_impacto", "ol_furo": "ol_furo", "ol_denso": "charge_2", "ol_gelo": ""}
 const REST := 0.05  # o mesmo som não se repete antes disso
 
 static var _made: Dictionary = {}

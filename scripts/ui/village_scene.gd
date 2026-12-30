@@ -165,6 +165,7 @@ var _room_camera := RoomCamera.new()
 var _pointers := RoomPointers.new()
 var _portals: Array[Sprite2D] = []
 var _drawn_exits := 0
+var _salao: SalaoView = null  # só no Salão do Comandante
 var _animated: Array[Array] = []  # [Sprite2D, quadros, quadros por segundo]
 var _buildings: Array[Sprite2D] = []
 var _dummies: Dictionary = {}     # Sprite2D -> segundos do golpe
@@ -768,6 +769,8 @@ func _process(delta: float) -> void:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
+	if _salao != null:
+		_salao.refresh(0.0 if hold_domain else delta, _combat, _world)
 	_domain_scene.refresh(delta, _world)
 	_scrap_view.refresh(delta, _world)
 	_missile_view.refresh(delta)
@@ -2420,6 +2423,8 @@ func _target() -> Dictionary:
 				return {"id": "leitor", "label": "Passar o crachá"}
 		"bau":
 			return {"id": "uso", "label": "Abrir baú"}
+		DungeonMap.STATUE:
+			return {"id": "uso", "label": "Examinar a estátua"}
 		"bau_trancado":
 			var price: int = _combat.finds.lock_price()
 			return {"id": "uso", "label": "Abrir com a chave" if price == 0 else "Abrir por %d moedas" % price}
@@ -2598,6 +2603,8 @@ func _draw_features() -> void:
 		if not _features.has(cell):
 			var s := Sprite2D.new()
 			match feature.kind:
+				DungeonMap.STATUE:
+					s = SalaoView.figure(true)
 				"primordial":
 					s.texture = load("res://assets/primordiais/%s.png" % feature.species)
 				"pentagrama":
@@ -2625,7 +2632,8 @@ func _draw_features() -> void:
 				_:
 					s.texture = load(FEATURE_ART[feature.kind])
 			s.hframes = {"primordial": 7, "pentagrama": 16, "altar": 4, "leitor": 8}.get(feature.kind, 1)
-			s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
+			if feature.kind != DungeonMap.STATUE:
+				s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
 			if feature.kind == DrinkFinds.KIND:
 				s.offset = Vector2(0, 5 - s.texture.get_height() / 2.0)
@@ -2737,6 +2745,7 @@ func _wall_at(cell: Vector2i, parent: Node) -> Sprite2D:
 
 
 func _build_ground() -> void:
+	_salao = null
 	if _expedition() != null:
 		_ground = Node2D.new()
 		_stage.add_child(_ground)
@@ -2746,6 +2755,10 @@ func _build_ground() -> void:
 			_brawl = BrawlView.new()
 			_brawl.ended.connect(_end_brawl)
 			_ground.add_child(_brawl)
+			return
+		if _expedition().definition().get("hall", false):
+			_salao = SalaoView.new()
+			_ground.add_child(_salao)
 			return
 		if _expedition().definition().has("ground"):
 			StageView.paint_ground(_expedition(), _ground)
@@ -2837,6 +2850,8 @@ func _build_objects() -> void:
 	_stage.add_child(_objects)
 	if _brawl != null:
 		_brawl.dress(_objects)
+	if _salao != null:
+		_salao.dress(_objects)
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id
 	_driver = null
 	_animated.clear()

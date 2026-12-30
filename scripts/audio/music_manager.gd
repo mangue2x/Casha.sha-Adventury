@@ -117,6 +117,8 @@ func look() -> void:
 	for e: Dictionary in combat.enemies.values():
 		if e.has("syn") and e.attack in ["explosao", "renascer"]:
 			_duck_to = -60.0
+		elif Olorff.is_one(e) and e.pose in ["abre", "despeja", "gota", "inverte"]:
+			_duck_to = -60.0
 	_choose()
 
 

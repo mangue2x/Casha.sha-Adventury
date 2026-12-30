@@ -139,6 +139,38 @@ comuns; chefes não têm. O código fica em `scripts/enemies/enemy_profiles.gd`,
 | Caçador | Vai até onde viu o jogador pela última vez |
 | Controlador | Põe no chão uma poça que deixa lento, com 1 s de aviso |
 
+### Comandante Olorff e Orlof, o Verdadeiro
+
+Primeiro chefe de Igarasselva, no Salão do Comandante. Regras em `scripts/enemies/olorff.gd`; números em `olorff`, em `data/balance.json`. Dorme como estátua até ser examinado ou alguém tentar sair.
+
+| Golpe | O que ele faz | Como sair |
+|---|---|---|
+| **Bote do Comandante** | três saltos; a sombra persegue e o ritmo muda no meio | sair da sombra só quando ela trava |
+| **Mais Uma, Saideira!** | desce, sobe, desce, finta e gira | esperar a finta e bater na abertura |
+| **Rolha Estourada** | voa no jato da garrafa, e o rastro pega fogo | ficar fora das linhas |
+| **Guarda de Pedra** | quatro estátuas protegem ele, que não toma dano | derrubar as quatro; no domínio do jogador elas saem do chão |
+
+Sem vida, ele derrama a última dose e volta para a parede. O Orlof se levanta com a barra cheia: tiro passa por ele e gelo não pega. De perto ele sempre toma dano; de longe, só com o contorno dourado do corpo denso.
+
+| Golpe | O que ele faz | Como sair |
+|---|---|---|
+| **Dose Dupla** | dois socos e uma martelada, depois fica denso | sair do círculo e atirar |
+| **Por Baixo da Mesa** | vira poça, persegue e sobe de gancho | correr para o lado |
+| **Rodada por Minha Conta** | três voltas de braço, cada uma mais rápida | ficar colado nele |
+
+### Entrosa, o Amigo de Todo Mundo
+
+Último chefe de Igarasselva. Ainda sem masmorra. Regras em `scripts/enemies/entrosa.gd`; números em `entrosa`, em `data/balance.json`. Cada golpe sai uma vez antes de algum voltar.
+
+| Golpe | O que ele faz | Como sair |
+|---|---|---|
+| **Solicitação de Amizade** | põe dois botões no chão: aceitar cura o chefe e ele gruda em você; recusar faz ele chorar; ignorar traz um meteoro | recusar e desviar das lágrimas |
+| **Sou do Seu Time!** | finge ser aliado e não toma dano; a garrafa cai em quem ele segue | levar a garrafa até ele |
+| **Toca Aqui!** | uma mão gigante desce | tocar na hora certa derruba ele |
+| **Tamo Junto!** | prende você numa pulseira, enjoa e vomita em volta | depois, puxar ele para a poça |
+| **Me Empresta Aí?** | pega a sua arma e gira com ela | quatro acertos de punho devolvem; ela volta sozinha no fim |
+| **Selfie da Rodinha** | a roda de amigos fecha até o flash | passar pela brecha |
+
 ### Rei do Jokenpô e a corte dele
 
 Mora na Corte do Jokenpô, masmorra própria em Igarasselva, por enquanto. Regras em `scripts/enemies/rei_jokenpo.gd`; números em `rei_jokenpo`, em `data/balance.json`.

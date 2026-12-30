@@ -72,6 +72,8 @@ var elites := EliteModifier.new(self)
 var bosses := BossDifficultyController.new(self)
 var king := ReiJokenpo.new(self)
 var court := MaosDaCorte.new(self, king)
+var friend := Entrosa.new(self)
+var commander := Olorff.new(self)
 var ailments := Ailments.new(self)
 var challenge := RoomChallenge.new(self)
 var goals := RoomGoals.new(self)
@@ -172,7 +174,7 @@ func held(player_id: String) -> Dictionary:
 
 ## Arma na mão com o que muda nela por quem a usa: domínio dos punhos e classe.
 func weapon(player_id: String) -> Dictionary:
-	var owned := held(player_id)
+	var owned: Dictionary = _forge().find(player_id, "punhos") if friend.borrows(player_id) else held(player_id)
 	if owned.is_empty():
 		return {}
 	var w: Dictionary = _forge().stats(owned)
@@ -468,6 +470,8 @@ func _tick_rooms() -> void:
 		if room.cleared or room.kind not in DungeonMap.FIGHTS:
 			continue
 		if not room.closed:
+			if dungeon.asleep():
+				continue
 			for pid: String in _players:
 				var cell := VillageMap.cell_of(_world().actor(pid).position)
 				if not _players[pid].down and room.rect.grow(-1).has_point(cell):
@@ -561,10 +565,27 @@ func call_boss(room: Dictionary, def: Dictionary) -> void:
 		boss = def.subbosses[(_map as DungeonMap).floor_number - 1]
 	room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
 	enemies[room.enemies[-1]].rank = room.kind
+	if boss == Olorff.TYPE:
+		enemies[room.enemies[-1]].pos = VillageMap.center_of(dungeon_statue(room))
 	if boss == "obelisco":
 		SynIce.start(enemies[room.enemies[-1]])
 	notice(center, DataRegistry.get_def("enemies", boss).name)
 	domain.boss.enroll(enemies[room.enemies[-1]])
+
+
+## Onde está a estátua vermelha do salão.
+func dungeon_statue(room: Dictionary) -> Vector2i:
+	return room.rect.position + DungeonMap.HALL_STATUE
+
+
+## Mexeu na estátua ou tentou ir embora: ela abre os olhos e as saídas somem.
+func wake_statue(pid: String) -> void:
+	var dungeon := _map as DungeonMap
+	for cell: Vector2i in dungeon.features.keys():
+		if dungeon.features[cell].kind == DungeonMap.STATUE:
+			dungeon.features.erase(cell)
+	dungeon.exits.clear()
+	_start_room(dungeon, dungeon.rooms[0], pid)
 
 
 ## Uma criatura entra na conta da sala.
@@ -1145,6 +1166,9 @@ func _tick_wounds(e: Dictionary, dt: float) -> void:
 func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	if e.state == State.DEFEATED or domain.boss.away(e.id):
 		return  # outra explosão do mesmo golpe chegou antes, ou ele está escondido
+	if friend.allied(e) or commander.untouchable(e):
+		events.append({"type": "immune", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
+		return
 	var rules := _rules()
 	var raw: float = hit.raw * perks.foe_mult(pid, e)
 	var element: String = hit.element
@@ -1172,15 +1196,17 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 
 
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
-	if SynIce.locked(e):
+	if SynIce.locked(e) or commander.untouchable(e):
 		return
 	var element: String = hit.element
 	domain.struck(pid, e, amount, hit)
 	bosses.struck(e, pid, amount)
 	king.struck(e, pid)
+	friend.struck(e)
 	downed.tally.hit(pid, minf(e.hp, amount))
-	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
+	e.hp = maxi(1 if e.def.behavior == Training.DUMMY or commander.spares(e) or training.stage.spares(hit.category) else 0, int(e.hp) - amount)
 	e.hitters[pid] = true
+	commander.struck(e)
 	chronicle.hit(pid, e, hit, amount)
 	e.hurt_by = pid
 	e.hurt_left = float(CombatDirector.rules().hurt_s)
@@ -1509,7 +1535,7 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		and (_map is DungeonMap or _map.has_sight(e.pos, foe.pos))
 	if goals.steer(e, foe, dt):
 		return
-	if king.tick(e, foe, sees, dt) or court.tick(e, foe, sees, dt):
+	if king.tick(e, foe, sees, dt) or court.tick(e, foe, sees, dt) or friend.tick(e, foe, sees, dt) or commander.tick(e, foe, sees, dt):
 		return
 	if quirks.tick(e, foe, sees, dt) or profiles.tick(e, foe, sees, dt):
 		return
@@ -1947,7 +1973,7 @@ func _shot_landed(s: Dictionary) -> bool:
 		_hurt_player(foe.id, s.level, s.damage * (1.0 + _character().trait_of(foe.id, "shot_taken_pct") / 100.0), s.element, {"ailment": s.get("ailment", "")})
 		return not _world().is_dodging(foe.id)
 	for e: Dictionary in enemies.values():
-		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > _radius(e) + 2.0 or s.get("struck", {}).has(e.id):
+		if e.state == State.DEFEATED or s.pos.distance_to(e.pos) > _radius(e) + 2.0 or s.get("struck", {}).has(e.id) or commander.lets_through(e, s):
 			continue
 		var dir: Vector2 = s.vel.normalized()
 		var area := float(s.weapon.area)
@@ -2286,6 +2312,9 @@ func _on_use(intent: Dictionary) -> Dictionary:
 					p.hp = float(p.max_hp)
 					p.shield = float(p.max_shield)
 					p.alcoholism = float(p.max_alcoholism)
+		DungeonMap.STATUE:
+			wake_statue(intent.player_id)
+			return Intent.ok({"kind": feature.kind, "rarity": rarity})
 		"altar":
 			if not downed.use_altar(intent.player_id):
 				return Intent.fail("no_one")

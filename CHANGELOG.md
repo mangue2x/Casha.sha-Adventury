@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.299.0 — O Salão do Comandante
+
+- **Comandante Olorff, O Destruidor de Sonhos**, é o primeiro chefe de Igarasselva. A sala parece vazia: doze estátuas de cavaleiro e uma vermelha no centro. Examinar a estátua ou tentar sair faz ela abrir os olhos.
+- **Quatro golpes dele:** Bote do Comandante, Mais Uma Saideira, Rolha Estourada e Guarda de Pedra, em que quatro estátuas descem do pedestal e o protegem. Dentro do domínio de um jogador, elas saem do chão. O rastro de cada corte nasce da garrafa.
+- **Orlof, o Verdadeiro:** na última dose a bebida sai inteira da garrafa, o comandante volta a ser estátua, o salão fica preto e a bebida se levanta. Tiro passa por ele, e destilado nunca congela. De perto ele sempre toma dano; de longe, só com o corpo denso, depois de um golpe pesado.
+- **Três golpes do Orlof:** Dose Dupla, Por Baixo da Mesa e Rodada por Minha Conta.
+- A câmera mostra o chefe inteiro, e a estátua fica transparente quando alguém passa por trás.
+- A Masmorra do Mago e a Corte do Jokenpô continuam abertas para todos.
+- O Entrosa já tem os golpes programados, mas ainda não aparece no jogo.
+- `PROTOCOL_VERSION` 139: o chefe leva pose, saltos e alvo do soco pela rede.
+- `tests/unit/test_olorff.gd`; `tests/captura_olorff.gd` filma cada golpe.
+
 ## v0.298.0 — Os quatro da Igarasselva
 
 - **Vinte missões novas**, cinco para cada um: Taroba, Cachorro Ouvido, Mariapolus e Ratão. A ordem é passiva, especial base, Expansão, personagem na seleção e, por último, a melhoria do especial.

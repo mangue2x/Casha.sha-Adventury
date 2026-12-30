@@ -91,6 +91,7 @@
       "omen": "picolezinho",
       "boss": "malucaca"
     },
+    {"id": "salao_olorff", "name": "Salão do Comandante", "text": "Um salão enorme e vazio. Só estátuas de cavaleiro, e uma delas é vermelha.", "stars": 2, "floors": 1, "art": "salao_olorff", "enemies": ["estatua_olorff"], "subboss": "", "boss": "olorff", "region": "igarasselva", "level": 1, "arena": true, "hall": true},
     {
       "id": "masmorra_mago",
       "name": "Masmorra do Mago",

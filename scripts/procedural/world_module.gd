@@ -15,7 +15,7 @@ const TALK_RANGE := 30.0
 ## Meia largura e meia altura do que não se atravessa, em volta do ponto dos pés de
 ## quem anda. Só vale para jogadores.
 const PORTAL_BASE := Vector2(21, 7)
-const SOLID_FEATURES := {"bau": Vector2(12, 7), "bau_trancado": Vector2(12, 7), "fonte": Vector2(15, 8),
+const SOLID_FEATURES := {DungeonMap.STATUE: Vector2(17, 7), "bau": Vector2(12, 7), "bau_trancado": Vector2(12, 7), "fonte": Vector2(15, 8),
 	"moto": Vector2(15, 7), DrinkFinds.KIND: Vector2(8, 5)}
 const DOOR_RANGE := 20.0
 const NOWHERE := Vector2i(-1, -1)
@@ -680,6 +680,9 @@ func _on_travel(intent: Dictionary) -> Dictionary:
 	var to := str(intent.payload.get("to", ""))
 	if to in ["", "salao"] or near_exit(intent.player_id) != to:
 		return Intent.fail("too_far")
+	if map is DungeonMap and (map as DungeonMap).asleep():
+		ModuleRegistry.get_module("combat").wake_statue(intent.player_id)
+		return Intent.fail("statue_awake")
 	if to == "masmorra":
 		return Intent.fail("no_difficulty")  # a entrada pede uma dificuldade: world.expedition
 	if to == "descer":
@@ -711,7 +714,7 @@ func _on_path(intent: Dictionary) -> Dictionary:
 ## Expedições da entrada desta região. As sem o campo region são da Vila Inicial.
 func expeditions_here() -> Array:
 	var own: String = map.region_id if map != null and IslandMap.exists(map.region_id) else ""
-	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own and not d.get("arena", false))
+	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own and (not d.get("arena", false) or d.get("hall", false)))
 
 
 ## Começa uma expedição na entrada das ruínas, sempre com uma dificuldade. A

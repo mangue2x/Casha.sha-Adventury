@@ -209,7 +209,7 @@ static func disguise(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 
 
 static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
-	if KingArt.hazard(canvas, h):
+	if KingArt.hazard(canvas, h) or EntrosaArt.hazard(canvas, h, now) or OlorffArt.hazard(canvas, h, now):
 		return
 	if h.kind == "espinhos":
 		var rising: bool = h.delay > 0.0 and h.delay < RoomChallenge.SPIKE_WARN

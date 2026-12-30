@@ -79,6 +79,8 @@ func say(boss: String, stage: String) -> void:
 		return
 	text = lines[stage]
 	_name.text = DataRegistry.get_def("enemies", boss).name
+	if boss == Olorff.TYPE:  # nome e título não cabem na placa
+		_name.text = _name.text.get_slice(", ", 0)
 	_name.size = _name.get_minimum_size()
 	_fit()
 	_name.position = Vector2((size.x - _name.size.x) / 2.0, 6.0 - _name.size.y).floor()

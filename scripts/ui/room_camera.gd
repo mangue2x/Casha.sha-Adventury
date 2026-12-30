@@ -26,9 +26,14 @@ func follow(map: DungeonMap, me: Dictionary, enemies: Dictionary, dt: float, scr
 		goal = SIDES.get(me.get("facing", ""), Vector2.ZERO) * AHEAD
 		for room in map.rooms:
 			if room.closed and room.rect.has_point(VillageMap.cell_of(me.position)):
-				far = BOSS_ZOOM if room.kind == "chefe" else ROOM_ZOOM.get(DataRegistry.get_def("room_shapes", room.shape).get("group", ""), BASE_ZOOM)
+				far = BASE_ZOOM if map.definition().get("hall", false) else BOSS_ZOOM if room.kind == "chefe" else ROOM_ZOOM.get(DataRegistry.get_def("room_shapes", room.shape).get("group", ""), BASE_ZOOM)
 				goal = _in_room(room, me.position, goal + _to_foes(room, me.position, enemies), screen / far)
 				break
+		for e: Dictionary in enemies.values():  # acordando ou se transformando: todos olham para ele
+			if Olorff.is_one(e) and e.hp > 0 and (e.get("pose", "") in Olorff.SLEEP or e.get("pose", "") in Olorff.CHANGE):
+				goal = e.pos + Vector2(0, -28) - me.position
+			elif Olorff.is_one(e) and e.hp > 0:  # ele é alto: a cabeça precisa caber na tela
+				goal = ((e.pos + Vector2(0, -64 if e.raged else -40) - me.position) * 0.6).clamp(Vector2(-105, -42), Vector2(105, 45))
 	var step := 1.0 - exp(-SPEED * dt)
 	offset = offset.lerp(goal, step) if map != null else Vector2.ZERO
 	zoom = lerpf(zoom, far, step) if absf(zoom - far) > 0.004 else far
