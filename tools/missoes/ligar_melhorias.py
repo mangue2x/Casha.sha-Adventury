@@ -65,17 +65,10 @@ def main():
 
 
 def _replace_npc(text, old, new):
-    """O morador fica numa linha só, como o Mendigo; se não estiver, o arquivo é refeito."""
-    row = re.search(r'^( *)\{"id": "%s".*?(,?)$' % re.escape(old["id"]), text, re.M)
-    if row:
-        try:
-            json.loads(row.group(0).strip().rstrip(","))
-            return text[:row.start()] + row.group(1) + compact(new) + row.group(2) + text[row.end():]
-        except json.JSONDecodeError:
-            pass
-    whole = json.loads(text)
-    whole["entries"] = [new if n["id"] == old["id"] else n for n in whole["entries"]]
-    return json.dumps(whole, ensure_ascii=False, indent=2) + "\n"
+    """Troca só o morador, que fica numa linha, sem mexer no resto do arquivo."""
+    start = re.search(r'\{\s*"id": "%s"' % re.escape(old["id"]), text).start()
+    _, end = json.JSONDecoder().raw_decode(text, start)
+    return text[:start] + compact(new) + text[end:]
 
 
 if __name__ == "__main__":

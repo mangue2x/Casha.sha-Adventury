@@ -3325,7 +3325,7 @@ func _pulse_bag() -> void:
 func _glow_pads() -> void:
 	var want: String = _combat.training.stage.beat().get("until", "") if _stage_view != null else ""
 	var glow := Color.WHITE.lerp(Color(1.7, 1.5, 0.8), 0.5 + 0.5 * sin(_time * 6.0))
-	for pad: Array in [[_power, ["especial", "poder"]], [_drinks_pad, ["bebeu"]]]:
+	for pad: Array in [[_power, ["especial", "poder", "roubou"]], [_drinks_pad, ["bebeu"]]]:
 		pad[0].self_modulate = glow if want in pad[1] else Color.WHITE
 	for i in _potion_buttons.size():
 		_potion_buttons[i].self_modulate = glow if want == "bebeu" and int(_alchemy.potions(_pid)[i].doses) > 0 else Color.WHITE

@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.298.0 — Os quatro da Igarasselva
+
+- **Vinte missões novas**, cinco para cada um: Taroba, Cachorro Ouvido, Mariapolus e Ratão. A ordem é passiva, especial base, Expansão, personagem na seleção e, por último, a melhoria do especial.
+- **Dez brincadeiras que não são só luta** (`scripts/quests/stage_games.gd`): discar no chão, guiar a própria sombra, levar almas em fila, achar pelo ouvido, virar estátua, carregar água, cuidar de três ao mesmo tempo, seguir o copo, passar sem ser visto, pegar penas no granizo e fugir de ratoeira. Quem erra volta um pouco e tenta de novo.
+- Quatro clareiras novas e uma seta em volta do jogador quando o objetivo está fora da tela.
+- Cachorro Ouvido, Mariapolus e Ratão ganham a missão da Expansão: a aba Poderes não diz mais “Em breve” para eles.
+- `PROTOCOL_VERSION` 138: o palco leva o andamento da brincadeira.
+- `tests/captura_mata.gd` tira fotos de cada palco.
+
 ## v0.297.0 — Três níveis de especial
 
 - **Os personagens fecham de novo.** Só o Personalizável começa livre; os outros voltam a ser ganhos em missão, em todos os aparelhos. Aventuras já começadas continuam, e quem foi ganho de verdade fica.

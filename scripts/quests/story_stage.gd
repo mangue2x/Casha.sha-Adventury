@@ -24,7 +24,11 @@ extends RefCounted
 ##   "especial" (usou o próprio) ou "bebeu" (uma bebida fazendo efeito).
 ##   drink: selo dado a quem chega sem nenhuma bebida. plan, ground, spawn e exit, no
 ##   palco: um lugar da vila já pintado (DungeonMap._build_plan, StageView.paint_ground).
+##   "roubou": a Mão Leve pegou o poder de alguém.
 ##   near: a que distância do centro chegam, em células.
+##   As brincadeiras que não são luta (teclas, copos, balde...) ficam em StageGames.
+##   passive: passiva emprestada daqui em diante. wound: a parte da vida com que o
+##   grupo fica durante o momento.
 ## O host conta tudo; o amigo recebe só o momento atual, por net_state().
 
 const READ := 0.055      # segundos por letra
@@ -39,7 +43,10 @@ var lead := ""
 var over := false
 var visited: Array = []  # quais `patients` já receberam a visita
 
+var games: StageGames
+
 var _combat: GameModule
+var _passive := ""
 var _power := ""
 var _domain := ""
 var _improved := false
@@ -51,6 +58,7 @@ var _crits := 0  # críticos do grupo quando o momento começou
 
 func _init(combat: GameModule) -> void:
 	_combat = combat
+	games = StageGames.new(self, combat)
 
 
 static func is_one(map: VillageMap) -> bool:
@@ -76,6 +84,8 @@ func reset() -> void:
 	parked = 0.0
 	lead = ""
 	over = false
+	games.clear()
+	_passive = ""
 	_power = ""
 	_domain = ""
 	_improved = false
@@ -137,7 +147,7 @@ func tick(dt: float) -> void:
 	var now := beat()
 	time += dt
 	var live := _live()
-	if now.get("until", "fala") == "fala":
+	if now.get("until", "fala") == "fala" or (StageGames.is_game(now.until) and now.get("calm", false)):
 		for e: Dictionary in live:
 			e.cooldown = maxf(e.cooldown, 0.8)  # ninguém bate no meio da fala
 	if now.get("refill", false) and live.is_empty():
@@ -147,6 +157,8 @@ func tick(dt: float) -> void:
 
 
 func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
+	if StageGames.is_game(now.get("until", "")):
+		return games.tick(dt)
 	match now.get("until", "fala"):
 		"vencer":
 			return live.is_empty()
@@ -154,6 +166,8 @@ func _is_done(now: Dictionary, dt: float, live: Array) -> bool:
 			return live.is_empty() or int(live[0].hp) * 100 <= int(live[0].max_hp) * int(now.pct)
 		"poder":
 			return _world().player_ids().any(func(pid: String) -> bool: return _shaped(pid))
+		"roubou":
+			return _world().player_ids().any(func(pid: String) -> bool: return _combat.player(pid).get("copied", false) and _combat.player(pid).get("power", "") != "")
 		"critico":
 			return _count("crits") > _crits
 		"golpes":
@@ -271,6 +285,7 @@ func _go(next: int) -> void:
 	if now.has("power"):
 		_power = now.power
 	_improved = now.get("improved", _improved)
+	_passive = now.get("passive", _passive)
 	_combat._powers.upgrades.clear_proofs()
 	visited.clear()
 	if now.has("domain"):
@@ -279,6 +294,7 @@ func _go(next: int) -> void:
 	if now.has("drink"):
 		_pour(now.drink)
 	_set_solids()
+	games.begin(now)
 	_bring(now)
 
 
@@ -309,9 +325,15 @@ func _lend() -> void:
 		p.alcoholism = float(p.max_alcoholism)
 		if beat().get("until", "") == "especial":
 			p.power_rest = 0.0
+		var identity: Dictionary = _character().sheet(pid).get("identity", {})
+		if _passive != "" and identity.get("passive", "") != _passive and _combat.training.holds(pid):
+			identity["passive"] = _passive
+			_character()._powers_changed(pid)
+		if beat().has("wound"):
+			p.shield = 0.0
+			p.hp = minf(p.hp, maxf(1.0, float(p.max_hp) * float(beat().wound)))
 		if _power == "":
 			continue
-		var identity: Dictionary = _character().sheet(pid).get("identity", {})
 		if identity.get("power", "") != _power and _combat.training.holds(pid):
 			identity["power"] = _power
 			_character()._powers_changed(pid)
@@ -392,13 +414,14 @@ func leave() -> void:
 
 
 func net_state() -> Dictionary:
-	return {"at": at, "lead": lead, "parked": parked} if on() else {}
+	return {"at": at, "lead": lead, "parked": parked, "game": games.state} if on() else {}
 
 
 func net_apply(data: Dictionary) -> void:
 	at = data.get("at", -1)
 	lead = data.get("lead", "")
 	parked = data.get("parked", 0.0)
+	games.state = data.get("game", {})
 
 
 func _world() -> GameModule:

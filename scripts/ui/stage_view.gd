@@ -12,6 +12,7 @@ var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _stage: StoryStage = _combat.training.stage
 var _ground := Node2D.new()
 var _cast := {}          # npc -> desenho
+var _games := StageGamesView.new()
 var _props: Array = []   # [peça, desenho]
 var _hud := CanvasLayer.new()
 var _box: PanelContainer
@@ -27,6 +28,9 @@ func install(ground: Node2D, bodies: Node2D) -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ground.add_child(_ground)
 	_ground.draw.connect(_paint)
+	_games.install(_stage, bodies)
+	ground.add_child(_games)
+	add_child(_games.over)
 	for person: Dictionary in _stage.def().get("cast", []):
 		var who := AnimatedSprite2D.new()
 		who.sprite_frames = CharacterComposer.npc_frames(person.npc)
@@ -75,7 +79,8 @@ static func paint_ground(map: DungeonMap, parent: Node) -> void:
 	var file := "res://assets/missoes/%s_%s.png"
 	var ground: String = map.definition().ground
 	var art := Sprite2D.new()
-	art.texture = load(file % [ground, map.region_id if ResourceLoader.exists(file % [ground, map.region_id]) else "ardor"])
+	var own := "res://assets/missoes/%s.png" % ground  # lugar igual em qualquer região
+	art.texture = load(own if ResourceLoader.exists(own) else file % [ground, map.region_id if ResourceLoader.exists(file % [ground, map.region_id]) else "ardor"])
 	art.centered = false
 	parent.add_child(art)
 
@@ -93,6 +98,7 @@ func refresh(delta: float, busy: bool) -> void:
 		return
 	var now := _stage.beat()
 	_hud.visible = not busy and not now.is_empty()
+	_games.refresh(delta)
 	for pair: Array in _props:
 		var prop: Dictionary = pair[0]
 		var node: Sprite2D = pair[1]
@@ -104,8 +110,11 @@ func refresh(delta: float, busy: bool) -> void:
 		_shown = _stage.at
 		_say(now)
 		_ground.queue_redraw()
-	elif now.has("zone"):
+	elif now.get("until", "") == "vaga":
 		_ground.queue_redraw()
+	if StageGames.is_game(now.get("until", "")) and now.has("hint"):
+		var score := _games.score()
+		_tip.text = keys(now.hint) + ("\n" + score if score != "" else "")
 	# A altura do texto quebrado só fica certa depois de um quadro.
 	_box.reset_size()
 	_tip.reset_size()
@@ -167,7 +176,7 @@ static func keys(text: String) -> String:
 ## A vaga: faixa branca tracejada, que fica verde enquanto o robô está parado nela.
 func _paint() -> void:
 	var now := _stage.beat()
-	if not now.has("zone"):
+	if now.get("until", "") != "vaga":
 		return
 	var zone := _stage.zone_of(now)
 	var tint := Color("7dff8a") if _stage.parked > 0.0 else Color("ffe9a8")

@@ -69,7 +69,7 @@ As provas do Mestre das Expansões (nível 30) contam como a terceira missão do
 - Três espaços: Passiva, Especial e Expansão de Domínio. O primeiro desbloqueio equipa sozinho se o espaço está vazio. Se está ocupado, vira só mais uma opção.
 - A troca vale no salão e na vila, como antes.
 - **O domínio acompanha o especial.** Essa regra já existia e continua: o domínio ativo é o do especial equipado. Escolher um domínio na aba equipa também o especial do mesmo personagem. Um domínio liberado com outro especial em uso fica como opção.
-- As Expansões de Cachorro Ouvido, Mariapolus e Ratão vêm só pela terceira recompensa: o Mestre das Expansões não tem prova para elas. Enquanto a missão não existe, a aba diz “Em breve”.
+- As Expansões de Cachorro Ouvido, Mariapolus e Ratão vêm só pela terceira recompensa: o Mestre das Expansões não tem prova para elas. Elas estão em `MISSOES.md`.
 - A **Mistura de Deuses** saiu do jogo em 24/12/2026, por decisão do usuário: usar o especial de outra linhagem não custa mais vida. Fichas antigas que viviam com 1 coração voltam à vida máxima normal ao abrir, porque ela é calculada na hora e nunca ficou gravada.
 
 ## Quem confere
@@ -100,4 +100,3 @@ Uma linhagem com `prize_of` em `data/lineages.json` só se ganha derrotando aque
 
 - Cutscene de abertura.
 - O encontro ou resgate de cada personagem (o do Mendigo é na masmorra do Renato), chamando `meet`.
-- As missões de Taroba, Cachorro Ouvido, Mariapolus e Ratão. Eles já moram em Igarasselva, e a primeira conversa é o encontro.

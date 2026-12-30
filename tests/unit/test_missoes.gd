@@ -102,6 +102,8 @@ func _play(pid: String, seconds := 90.0) -> void:
 			return
 		var now := stage.beat()
 		var actor: Dictionary = _world.actor(pid)
+		if StageGames.is_game(now.get("until", "")) and not stage.games.state.is_empty():
+			_game(pid, now)
 		match now.get("until", "fala"):
 			"prova":
 				_prove(pid, now.proof)
@@ -110,7 +112,7 @@ func _play(pid: String, seconds := 90.0) -> void:
 					if n not in stage.visited:
 						actor.position = stage.spot_of(now.patients[n])
 						break
-			"poder", "especial":
+			"poder", "especial", "roubou":
 				_send(pid, "combat.power")
 			"equipar":
 				check(_character.must_swap(pid), "a aula não esperou a escolha")
@@ -442,3 +444,237 @@ func test_missiles_need_both_effects() -> void:
 		else:
 			check_eq(fired, [], "disparou sem o domínio")
 		_world.travel_to("vila")
+
+
+# --- Os quatro da Igarasselva
+
+
+const FOREST := {
+	"taroba": [["disque_alem", "hexu_prestacao", "fila_do_alem", "sombra_trocada", "caixa_postal"], "furia_interior", "hexu"],
+	"peludinho": [["quem_cochichou", "sono_leve", "uivo_condominio", "quem_passeia", "sapo_respeito"], "instinto_selvagem", "estouro"],
+	"mariapolus": [["agua_eu_disse", "anjo_plantao", "ceu_desafinado", "quem_cuida", "visita_domicilio"], "bencao_sagrada", "invocacao"],
+	"ratao": [["cade_bolinha", "devolve_carteira", "queijo_do_rei", "quem_me_roubou", "bolso_furado"], "malandragem", "mao_leve"],
+}
+
+
+## Faz o que a brincadeira pede, sempre pela regra de verdade: anda, para e espera.
+func _game(pid: String, now: Dictionary) -> void:
+	var stage: StoryStage = _combat.training.stage
+	var games := stage.games
+	var s: Dictionary = games.state
+	var actor: Dictionary = _world.actor(pid)
+	var rest: Vector2 = stage.spot_of(now.get("start", [0, 4]))
+	match now.until:
+		"teclas":
+			if games.shown() >= 0 or s.show >= 0.0:
+				actor.position = rest
+				return
+			var goal := stage.spot_of(now.pads[int(now.order[mini(s.n, now.order.size() - 1)])])
+			if now.get("mirror", false):
+				goal = games.shade(goal)
+			actor.position = goal if actor.position == rest or actor.position == goal else rest
+		"escuta":
+			for i in now.spots.size():
+				if i not in s.found:
+					actor.position = stage.spot_of(now.spots[i])
+					return
+		"almas":
+			_combat.player(pid).grace = 1.0
+			var goal := stage.zone_of(now).get_center()
+			for i in s.pos.size():
+				if s.who[i] == "":
+					goal = s.pos[i]
+					break
+			actor.position = actor.position.move_toward(goal, 4.0)
+		"estatua":
+			if s.mode == "ronca":
+				actor.position = actor.position.move_toward(stage.zone_of(now).get_center(), 4.0)
+		"balde":
+			_combat.player(pid).grace = 1.0
+			var goal := stage.spot_of(now.source)
+			if pid in s.full:
+				for i in now.patients.size():
+					if i not in s.done:
+						goal = stage.spot_of(now.patients[i])
+						break
+			actor.position = goal
+		"plantao":
+			if now.has("noise"):
+				actor.position = stage.spot_of([11, 0])
+				for e: Dictionary in _combat.enemies.values():
+					e.pos = stage.spot_of([10, 0])
+			elif _combat.player(pid).power == "invocacao":
+				_combat.player(pid).zone = stage.spot_of([0, 0])
+			else:
+				var low := 0
+				for i in s.bars.size():
+					if s.bars[i] < s.bars[low]:
+						low = i
+				actor.position = actor.position.move_toward(stage.spot_of(now.patients[low]), 4.5)
+		"copos":
+			actor.position = games.cup_spot(now, s.prize) if s.mode == "escolhe" else rest
+		"furtivo":
+			# Passa quando ninguém olha: cada quadro escolhe um passo que não é visto.
+			var goal := stage.zone_of(now).get_center()
+			var next: Vector2 = actor.position.move_toward(goal, 4.0)
+			var ahead: float = s.t
+			for way: Vector2 in [next, actor.position, actor.position - (next - actor.position), actor.position + Vector2(0, 4), actor.position - Vector2(0, 4)]:
+				var seen := false
+				for k in 12:
+					s.t = ahead + k * 0.05
+					seen = seen or now.guards.any(func(g: Dictionary) -> bool: return games.sees(games.guard(g), way))
+				s.t = ahead
+				if not seen and _world._fits(way):
+					actor.position = way
+					break
+		"chuva":
+			actor.position = rest
+			for drop: Array in s.drops:
+				if not drop[2] and drop[1] < 0.4:
+					actor.position = drop[0]
+		"ratoeiras":
+			actor.position = rest
+			for i in now.items.size():
+				if i not in s.got:
+					actor.position = stage.spot_of(now.items[i])
+					break
+
+
+func test_forest_four_from_first_talk_to_upgrade() -> void:
+	for person: String in FOREST:
+		Roster.pretend([])
+		var pid := _custom()
+		_world.enter_village(pid, "igarasselva", 5)
+		_combat.tick(0.0)
+		_talk(pid, person)
+		check(person in _character.sheet(pid).get("met", [person]), "não conheceu " + person)
+		var quests: Array = FOREST[person][0]
+		for i in quests.size():
+			var quest := DataRegistry.get_def("quests", quests[i])
+			_talk(pid, person)
+			for step: Dictionary in quest.steps:
+				if _step(pid, quest.id) != step.id:
+					check(false, "%s parou antes de %s (%s)" % [quest.id, step.id, _step(pid, quest.id)])
+					break
+				match step.kind:
+					"palco":
+						if not _combat.training.stage.on():
+							_talk(pid, person)
+						_play(pid, 240.0)
+						check_eq([_world.map.region_id, _world.map.area], ["igarasselva", "vila"], "voltou para outro lugar")
+					"falar":
+						_talk(pid, person)
+					"apurar":
+						for clue: String in step.targets:
+							if step.has("at"):
+								_talk(pid, step.at[clue])
+							else:
+								var spot := DataRegistry.get_def("spots", clue)
+								_world.actor(pid).position = Vector2(spot.base[0], spot.base[1])
+								check(_send(pid, "scenery.use", {"spot": clue}).ok, clue)
+			check(_quests.is_done(pid, quest.id), quest.id)
+			var sheet: Dictionary = _character.sheet(pid)
+			check_eq(Unlocks.count(sheet, person), mini(i + 1, 4), quest.id)
+			match i:
+				0:
+					check_eq(sheet.identity.passive, FOREST[person][1])
+				1:
+					check_eq(sheet.identity.power, FOREST[person][2])
+				2:
+					check_eq(_quests.domain_of(pid) if _quests.domain_of(pid) != "" else _character.unlocked_domain(pid), person)
+				3:
+					check(person in Roster.list(), "não entrou na seleção: " + person)
+				4:
+					check(_quests.improved(pid, FOREST[person][2]), "não melhorou: " + person)
+		check_eq(_send(pid, "quests.talk", {"npc": person}).get("changes", {}).get("node", "parceiro"), "parceiro")
+	Roster.pretend(DataRegistry.list_ids("lineages"), true)
+
+
+## Toda pista da Igarasselva fica onde se chega a pé.
+func test_forest_clues_are_within_reach() -> void:
+	var map := IslandMap.generate("igarasselva", 5)
+	var reach: Dictionary = map.reachable_from(map.spawn)
+	for person: String in FOREST:
+		for quest_id: String in FOREST[person][0]:
+			for step: Dictionary in DataRegistry.get_def("quests", quest_id).steps:
+				for clue: String in step.get("targets", []):
+					if DataRegistry.has_def("spots", clue):
+						var base: Array = DataRegistry.get_def("spots", clue).base
+						check(reach.has(VillageMap.cell_of(Vector2(base[0], base[1]))), "fora de alcance: " + clue)
+
+
+## Abre um palco da mata direto num momento.
+func _open_game(stage_id: String, beat: int) -> String:
+	var pid := _custom()
+	_world.enter_village(pid, "igarasselva", 5)
+	_combat.tick(0.0)
+	check_eq(_combat.training.stage.open(pid, stage_id), "")
+	_combat.tick(0.0)
+	_combat.training.stage._go(beat)
+	return pid
+
+
+## Errar nunca trava nem derruba: só volta um pouco.
+func test_games_forgive_mistakes() -> void:
+	var stage: StoryStage = _combat.training.stage
+	var pid := _open_game("palco_disque", 1)
+	var actor: Dictionary = _world.actor(pid)
+	for key: int in [6, 4]:
+		actor.position = stage.spot_of(stage.beat().pads[key])
+		for i in 10:
+			_combat.tick(0.05)
+		check_eq(stage.games.state.n, 1 if key == 6 else 0, "tecla %d" % key)
+
+	pid = _open_game("palco_sono", 1)
+	actor = _world.actor(pid)
+	actor.position = stage.spot_of([0, 0])
+	_combat.tick(0.05)
+	stage.games.state.merge({"mode": "ouve", "left": 1.0}, true)
+	actor.position += Vector2(3, 0)
+	_combat.tick(0.05)
+	check(actor.position.distance_to(stage.spot_of(stage.beat().start)) < 2.0, "andou com o bicho ouvindo")
+
+	pid = _open_game("palco_agua", 1)
+	actor = _world.actor(pid)
+	actor.position = stage.spot_of(stage.beat().source)
+	_combat.tick(0.05)
+	check(pid in stage.games.state.full, "não encheu")
+	actor.dodge_left = 0.2
+	_combat.tick(0.05)
+	check(pid not in stage.games.state.full or actor.dodge_left <= 0.0, "a esquiva não derramou")
+
+	pid = _open_game("palco_plantao", 3)
+	actor = _world.actor(pid)
+	actor.position = stage.spot_of([8, 4])  # longe dos três
+	_combat.tick(0.05)
+	check(_send(pid, "combat.power").ok, "não abriu as runas")
+	for i in 20:
+		_combat.tick(0.05)
+	check_eq(stage.at, 4, "as runas não valeram")
+	actor.position = stage.spot_of([0, 0])
+	for i in 500:
+		if stage.at == 4 and _combat.player(pid).power == "":
+			_send(pid, "combat.power")  # o anjo gastou as runas para levantar quem caiu
+		if stage.at == 4:
+			_combat.tick(0.05)
+	check_eq(stage.at, 5, "runas no lugar errado prenderam o jogador")
+
+	pid = _open_game("palco_devolve", 1)
+	actor = _world.actor(pid)
+	var guard: Dictionary = stage.games.guard(stage.beat().guards[0])
+	actor.position = guard.pos + guard.dir * 30.0
+	_combat.tick(0.02)
+	check(actor.position.distance_to(stage.spot_of(stage.beat().start)) < 2.0, "passou na luz sem ser visto")
+
+
+## O amigo desenha a mesma brincadeira com o que chega pela rede.
+func test_games_travel_by_network() -> void:
+	var stage: StoryStage = _combat.training.stage
+	for id: String in ["palco_disque", "palco_cochicho", "palco_fila", "palco_sono", "palco_agua", "palco_plantao", "palco_copos", "palco_devolve", "palco_ceu", "palco_queijo"]:
+		_open_game(id, 1)
+		_combat.tick(0.05)
+		var sent := var_to_bytes(stage.net_state())
+		check(sent.size() < 900, "%s manda %d bytes" % [id, sent.size()])
+		var before: Dictionary = stage.games.state.duplicate(true)
+		stage.net_apply(bytes_to_var(sent))
+		check_eq(stage.games.state, before, id)

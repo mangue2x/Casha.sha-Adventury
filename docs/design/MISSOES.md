@@ -54,6 +54,36 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 
 **Melhoria de habilidade: Horas no Banco.** É a última missão do CLT, depois de ele ficar jogável. Vença 10 inimigos com a Hora Extra ativa e volte ao CLT. Libera o Banco de Horas: cada inimigo vencido rende mais 1 s de Hora Extra, até 10 s no total.
 
+## Os quatro da Igarasselva
+
+O encontro é a primeira conversa, na vila. Cada palco tem uma brincadeira própria (`until` em `data/stages.json`, regras em `scripts/quests/stage_games.gd`, desenho em `scripts/ui/stage_games_view.gd`).
+
+| Quem | Missão | O que se faz | Recompensa |
+|---|---|---|---|
+| Taroba | Disque Além | discar com o pé num telefone pintado no chão, e lutar quase sem vida | Fúria Interior |
+| | Hexu em Três Prestações | achar três caixas na vila e lutar com o Hexu inteiro | Hexu |
+| | Fila do Além | levar cinco almas em fila até o portão, e abrir a Expansão | Inferno Baiano |
+| | A Sombra do Outro Lado | guiar a sombra, que anda ao contrário | Taroba na seleção |
+| | Caixa Postal do Além | melhoria | Hexu na Linha |
+| Cachorro Ouvido | Quem Cochichou? | achar quatro mutucas invisíveis pelo ouvido | Instinto Selvagem |
+| | O Lobisomem Tem Sono Leve | andar só enquanto o bicho ronca | Estouro da Horda |
+| | O Uivo do Condomínio | três assinaturas, repetir o coro de memória, e abrir a Expansão | O Bicho Vai Pegar |
+| | Quem Leva Quem Pra Passear | uma corrida de argolas com cada bicho | Cachorro Ouvido na seleção |
+| | O Sapo Pediu Respeito | melhoria | Segunda Chance |
+| Mariapolus | Água, Eu Disse | levar um balde sem derramar | Bênção Sagrada |
+| | O Anjo Está de Plantão | cuidar de três ao mesmo tempo, sozinho e depois com as runas | Invocação |
+| | O Céu Desafinado | três trombetas na vila, pegar penas no meio do granizo, e abrir a Expansão | Juízo Final |
+| | Quem Cuida da Mariapolus? | juntar presentes dos outros três e levar a briga para longe do sono dela | Mariapolus na seleção |
+| | Visita em Domicílio | melhoria | Procissão |
+| Ratão | Cadê a Bolinha? | seguir o copo certo, três vezes | Malandragem |
+| | Devolve a Carteira | um assalto ao contrário: devolver sem ser visto | Mão Leve |
+| | O Queijo do Rei | seguir migalhas, fugir de ratoeiras, e abrir a Expansão | Peste Negra |
+| | Quem Me Roubou? | ouvir três testemunhas e apontar o culpado | Ratão na seleção |
+| | Bolso Furado | melhoria | Dois Bolsos |
+
+- As clareiras e as peças saem de `python tools/missoes/gen_lugares.py`.
+- Quem ligou para o Taroba foi a avó dele. Nada aqui explica as três batidas, que seguem em aberto de propósito.
+
 ## Melhorias dos outros especiais
 
 É a última missão de cada personagem: abre depois de ele ficar jogável, e é opcional. Quem já tinha começado pela regra antiga continua. O que cada melhoria faz está em HABILIDADES.md §4.1.
@@ -62,12 +92,12 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 |---|---|---|---|---|
 | Mendigo | Revisão dos 10 Mil | juntar 5 peças numa transformação só | Ferro-Velho | sim |
 | Criança | Choro Profissional | derrubar 3 no crítico no mesmo choro e quebrar 5 tiros | Birra | sim |
-| Taroba | Caixa Postal do Além | derrubar 8 num Hexu só e aguentar a ressaca | Hexu na Linha | espera |
-| Cachorro Ouvido | O Sapo Pediu Respeito | uma luta com cada bicho, o Sapo por último | Segunda Chance | espera |
-| Mariapolus | Visita em Domicílio | levar as runas a três feridos | Procissão | espera |
-| Ratão | Bolso Furado | achar dois poderes caídos e vencer com a cópia certa | Dois Bolsos | espera |
+| Taroba | Caixa Postal do Além | derrubar 8 num Hexu só e aguentar a ressaca | Hexu na Linha | sim |
+| Cachorro Ouvido | O Sapo Pediu Respeito | uma luta com cada bicho, o Sapo por último | Segunda Chance | sim |
+| Mariapolus | Visita em Domicílio | levar as runas a três feridos | Procissão | sim |
+| Ratão | Bolso Furado | achar dois poderes caídos e vencer com a cópia certa | Dois Bolsos | sim |
 
-As que esperam estão prontas em `tools/missoes/melhorias_espera.json`, com missão, palco e conversas, e `test_missoes.gd` joga os quatro palcos. Quando as missões desses quatro entrarem, `python tools/missoes/ligar_melhorias.py` põe tudo em `data/`, no fim das missões de cada um. Aí é só trocar "espera" por "sim" na tabela.
+As quatro últimas saem de `tools/missoes/melhorias_espera.json`, por `python tools/missoes/ligar_melhorias.py`.
 
 Para dar uma melhoria a outro poder: `upgrade` no poder em `data/powers.json`, `improves` na missão em `data/quests.json` e a etapa `vencer_com_poder`. O efeito fica em `felled()`, em `race_powers.gd`.
 

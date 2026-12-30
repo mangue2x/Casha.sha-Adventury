@@ -65,6 +65,16 @@
     {"id": "folha_trilha", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "area": "arredores", "base": [196, 222], "text": "A última folha. No rodapé, uma letra que não é a dele: \"Betinho, pare de mudar o final. Eu escuto da janela desde a primeira\"."},
     {"id": "giz_porta", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.22, "text": "Uma casa riscada na pedra, com porta e sem maçaneta. O risco é vermelho e está melado."},
     {"id": "giz_gente", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.45, "text": "Três bonequinhos de mãos dadas. O do meio não tem rosto ainda. Um rastro de gosma passa por cima."},
-    {"id": "giz_seta", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.65, "text": "Uma seta torta, com a letra de quem está aprendendo: \"ELA FOI PRA LÁ\"."}
+    {"id": "giz_seta", "kind": "pista", "label": "Olhar o rabisco", "region": "", "area": "arredores", "base": [0, 0], "trail": 0.65, "text": "Uma seta torta, com a letra de quem está aprendendo: \"ELA FOI PRA LÁ\"."},
+    {"id": "hexu_bracos", "kind": "pista", "label": "Abrir a caixa", "region": "igarasselva", "base": [780, 500], "text": "Caixa um de três: BRAÇOS. Alguém escreveu \"frágil\" e alguém riscou. Um dos braços fez joinha."},
+    {"id": "hexu_pernas", "kind": "pista", "label": "Abrir a caixa", "region": "igarasselva", "base": [190, 520], "text": "Caixa dois de três: PERNAS. Elas chutaram a tampa antes de você."},
+    {"id": "hexu_humor", "kind": "pista", "label": "Abrir a caixa", "region": "igarasselva", "base": [552, 904], "text": "Caixa três de três: MAU HUMOR. Veio aberta. \"Demorou, hein?\", disse a caixa."},
+    {"id": "trombeta_arcos", "kind": "pista", "label": "Pegar a trombeta", "region": "igarasselva", "base": [800, 500], "text": "Uma trombeta dourada, morna. Tem um bilhete: \"não soprar perto de telhado\"."},
+    {"id": "trombeta_lagoa", "kind": "pista", "label": "Pegar a trombeta", "region": "igarasselva", "base": [1290, 850], "text": "Meio enterrada na margem. Um sapo estava usando de guarda-chuva."},
+    {"id": "trombeta_igreja", "kind": "pista", "label": "Pegar a trombeta", "region": "igarasselva", "base": [1130, 670], "text": "Encostada na parede, como quem espera a missa. Deu um lá bemol sozinha."},
+    {"id": "queijo_feira", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "base": [792, 904], "text": "Migalhas amarelas e uma marca de coroa pequenininha. O Rei passou por aqui."},
+    {"id": "queijo_terminal", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "base": [504, 792], "text": "Mais migalhas, e uma nota fiscal: \"5 queijos, entrega na clareira. Cuidado com o dedo\"."},
+    {"id": "poder_poco", "kind": "pista", "label": "Pegar o brilho", "region": "igarasselva", "base": [888, 792], "text": "Uma faísca dourada entre as pedras do poço. Treme como quem quer ir embora."},
+    {"id": "poder_mercado", "kind": "pista", "label": "Pegar o brilho", "region": "igarasselva", "base": [536, 952], "text": "Atrás do arcade, um brilho roxo com cheiro de bolso de rato."}
   ]
 }

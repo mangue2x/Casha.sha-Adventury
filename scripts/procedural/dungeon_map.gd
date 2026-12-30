@@ -232,17 +232,24 @@ func _build_arena() -> void:
 	exits = {}
 
 
+## O desenho do palco: escrito na ficha dele ou, quando vários usam o mesmo lugar,
+## o nome de um arquivo de assets/missoes.
+static func plan_of(def: Dictionary) -> Array:
+	return def.plan if def.plan is Array else JSON.parse_string(FileAccess.get_file_as_string("res://assets/missoes/%s.json" % def.plan))
+
+
 ## Palco ao ar livre, com o chão já pintado: `plan` diz, linha por linha, onde se
 ## pisa (".") e `spawn`, contado do centro, onde o grupo começa.
 func _build_plan(def: Dictionary) -> void:
-	size = Vector2i(str(def.plan[0]).length(), def.plan.size())
+	var plan: Array = plan_of(def)
+	size = Vector2i(str(plan[0]).length(), plan.size())
 	_add_room({}, Vector2i.ZERO)
 	rooms[0].kind = "treino"
 	rooms[0].last = true
 	rooms[0].rect = Rect2i(Vector2i.ONE, size - Vector2i(2, 2))
 	for y in size.y:
 		for x in size.x:
-			(plaza if def.plan[y][x] == "." else blocked)[Vector2i(x, y)] = true
+			(plaza if plan[y][x] == "." else blocked)[Vector2i(x, y)] = true
 	spawn = rooms[0].rect.get_center() + to_cell(def.spawn)
 	var open := reachable_from(spawn)
 	for cell: Vector2i in plaza.keys():
