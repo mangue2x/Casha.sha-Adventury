@@ -13,7 +13,7 @@ const LINE := 20.0
 var answer := -1
 var page := 0
 
-var _pages: Array = []  # {name, face, text}
+var _pages: Array = []  # {name, face, text, next?}
 var _options: Array = []
 var _must := false
 var _buttons: Array[Button] = []
@@ -58,7 +58,7 @@ func refresh() -> void:
 	_buttons.clear()
 	var now: Dictionary = _pages[page]
 	var last := page == _pages.size() - 1
-	var options: Array = _options if last else ["Continuar"]
+	var options: Array = _options if last else [now.get("next", "Continuar")]
 	var rows := roundf(FONT.get_multiline_string_size(now.text, HORIZONTAL_ALIGNMENT_LEFT, WIDE, 16).y / FONT.get_height(16))
 	var tall := maxf(124.0, 24.0 + LINE * maxf(rows, 2.0) + 28.0 * options.size() + 16.0)
 	var frame := PanelContainer.new()

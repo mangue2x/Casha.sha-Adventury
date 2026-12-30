@@ -59,8 +59,8 @@ func _ready() -> void:
 	_julio = FriendBody.create("julio", JULIO, _stage)
 	_julio.look(RIVAL_FROM)
 	_rival = AnimatedSprite2D.new()
-	_rival.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(rival_identity()))
-	_hits = CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(rival_identity()))
+	_rival.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(rival_identity(), {}, false))
+	_hits = CharacterSpriteBuilder.build_actions(CharacterComposer.action_sheet(rival_identity(), {}, false))
 	_rival.offset = FriendBody.FEET
 	_rival.position = RIVAL_FROM
 	_stage.add_child(_rival)
@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 			_rival.play("atacar_left")
 	else:
 		if _rival.sprite_frames == _hits:
-			_rival.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(rival_identity()))
+			_rival.sprite_frames = CharacterSpriteBuilder.build(CharacterComposer.base_sheet(rival_identity(), {}, false))
 		_play(_rival, "idle_left")
 	if _time >= HIT_S and not _hit:
 		_hit = true

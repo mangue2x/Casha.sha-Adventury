@@ -13,7 +13,7 @@ extends Node
 const LIMIT_MS := 420000
 const TOUCH := 0.12
 const PATIENCE_MS := 30000
-const BAR_FOLK := ["heitor", "anthony", "ze", "henryco", "diego"]
+const BAR_FOLK := ["heitor", "anthony", "ze", "henryco", "diego", "nicolau", "rafael"]
 
 var _role := "ajuda"
 var _photos := ""
@@ -195,7 +195,7 @@ func _use(id: String, press := true) -> void:
 		await _tap("interact")
 
 
-func _talk_to(friend: String) -> void:
+func _talk_to(friend: String, has_line := true) -> void:
 	var s: PrologueScene = _scene()
 	var at := s.body_of(friend).position
 	var spots := range(16).map(func(i: int) -> Vector2: return at + Vector2(13, 0).rotated(TAU * i / 16.0)).filter(func(v: Vector2) -> bool:
@@ -207,7 +207,7 @@ func _talk_to(friend: String) -> void:
 	for i in 30:
 		if s.child == null:
 			await _frames(1)
-	_check(s.child is StoryTalk, "conversa com " + friend)
+	_check((s.child is StoryTalk) == has_line, "disponibilidade da conversa com " + friend)
 
 
 ## Fecha a conversa aberta, uma página por vez.
@@ -432,13 +432,18 @@ func _bar(drink := true) -> void:
 		return
 	for f: Array in PrologueModule.def("lugar_bar").friends:
 		await _talk_to(f[0])
+		if f[0] == "ze" and s.child is StoryTalk:
+			_check(s.child._buttons[0].text == "Por quê?", "pergunta sobre o copo")
+			_check(s.child._pages.size() == 2 and s.child._pages[1].text == PrologueModule.def("amigos").lines.ze[0].reply, "resposta do Zé")
 		await _end_talk()
 		_check(s._blackouts() == 0 and not s.cutting, "conversa antes da Slovan não conta")
 	var lines: Array = PrologueModule.def("amigos").lines.heitor
-	for i: int in range(1, lines.size() + 1):
+	for i: int in range(1, lines.size()):
 		await _talk_to("heitor")
-		_check(s.child._pages.size() == 1 and s.child._pages[0].text == lines[i % lines.size()], "uma fala por vez: a %d de Heitor" % (i % lines.size() + 1))
+		_check(s.child._pages.size() == 1 and s.child._pages[0].text == lines[i], "uma fala por vez: a %d de Heitor" % (i + 1))
 		await _end_talk()
+	await _talk_to("heitor", false)
+	_check(s._blackouts() == 0, "insistir não libera uma fala do pós-brinde")
 	await _use("sinuca")
 	_check(s.pool == null, "sinuca fechada antes da Slovan")
 	await _slovan()
@@ -481,10 +486,18 @@ func _darkens() -> void:
 	_check(Time.get_ticks_msec() - dark > 850, "um segundo no escuro (%d ms)" % (Time.get_ticks_msec() - dark))
 
 
-## Fala com alguém que ainda não está na conta.
-func _meet_one() -> void:
+func _next_bar_friend() -> String:
 	var s: PrologueScene = _scene()
-	var who: String = BAR_FOLK.filter(func(f: String) -> bool: return f not in s._met)[0]
+	var lines: Dictionary = PrologueModule.def("amigos").after_blackout
+	for friend: String in BAR_FOLK:
+		if friend not in s._met and s._after_says.get(friend, 0) < lines[friend].size():
+			return friend
+	return ""
+
+
+## Fala com alguém que ainda não está na conta e tem assunto.
+func _meet_one() -> void:
+	var who := _next_bar_friend()
 	await _talk_to(who)
 	await _end_talk()
 
@@ -554,10 +567,16 @@ func _two_talks() -> void:
 	var n := s._blackouts()
 	await _end_talk()
 	_check(s._blackouts() == n and s._met.is_empty(), "a conversa de quem acorda não conta")
+	var who := _next_bar_friend()
+	var lines: Array = PrologueModule.def("amigos").after_blackout[who]
 	for i in 2:
-		await _talk_to("heitor")
+		var line_index: int = s._after_says.get(who, 0)
+		var has_line := line_index < lines.size()
+		await _talk_to(who, has_line)
+		if has_line and s.child is StoryTalk:
+			_check(s.child._pages[0].text == lines[line_index], "fala inédita do pós-brinde")
 		await _end_talk()
-		_check(s._blackouts() == n and s._met == ["heitor"] and s.is_free(), "só uma pessoa até aqui")
+		_check(s._blackouts() == n and s._met == [who] and s.is_free(), "só uma pessoa até aqui")
 	await _meet_one()
 
 
@@ -573,6 +592,7 @@ func _next() -> void:
 	var last: String = _story.state(_pid).last
 	_check(last not in met, "outra pessoa: %s depois de %s" % [last, met])
 	_check(s.child._pages[0].name == DataRegistry.get_def("friends", last).name, "conversa já aberta com " + last)
+	_check(s.child._pages[0].text == PrologueModule.def("amigos").wake_lines[n - 2], "fala própria do apagão %d" % n)
 	_check(s.me.distance_to(s.body_of(last).position) < 24.0 and s.is_open(s.me), "ao lado de " + last)
 	_check(s._blackouts() == n, "voltar conversando não conta")
 	await _photo("apagao_%d" % n)

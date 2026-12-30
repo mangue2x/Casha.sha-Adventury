@@ -654,10 +654,10 @@ func _cast_card(id: String) -> void:
 	if id == CUSTOM:
 		if _look.is_empty():
 			_random_look()
-		_portrait(Vector2(12, 12), card, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin, "casual": _casual}, 48)
+		_portrait(Vector2(12, 12), card, {"appearance": _look, "race": "humano" if str(_look.skin).begins_with("humano") else _look.skin, "casual": _casual}, 48, true)
 	else:
 		var l := DataRegistry.get_def("lineages", id)
-		_portrait(Vector2(12, 12), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48)
+		_portrait(Vector2(12, 12), card, {"lineage": l.id, "race": l.body, "appearance": l.appearance}, 48, true)
 		text = l.text
 		small = "Vida %d   Escudo %d   Alcoolismo %d\nCresce em %s e %s\n%s" % [int(l.hearts), int(l.shield), int(l.alcoholism),
 			_name_of("attributes", l.primary), _name_of("attributes", l.secondary), SheetPanel.traits_text(l, l.passive, l.power)]
@@ -905,9 +905,12 @@ func _bare_page() -> void:
 	queue_redraw()
 
 
-func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96) -> void:
+func _portrait(pos: Vector2, parent: Control, identity: Dictionary, side := 96, show_sprite := false) -> void:
 	var picture := TextureRect.new()
-	picture.texture = CharacterComposer.detail(identity) if side >= 96 else CharacterComposer.portrait(identity)
+	if show_sprite:
+		picture.texture = CharacterComposer.sprite_portrait(identity)
+	else:
+		picture.texture = CharacterComposer.detail(identity) if side >= 96 else CharacterComposer.portrait(identity)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.position = pos
 	picture.size = Vector2(side, side)

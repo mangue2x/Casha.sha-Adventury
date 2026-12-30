@@ -68,6 +68,7 @@ var _time := 0.0
 var _told := 0.0
 var _quiet := 0.2
 var _says := {}
+var _after_says := {}
 var _car_time := -1.0
 var _walkers: Array[FriendBody] = []   # quem veio no carro
 var _entering := false
@@ -658,13 +659,30 @@ func body_of(friend: String) -> FriendBody:
 	return null
 
 
-## Conversa que a pessoa abriu: uma fala, e da próxima vez vem a seguinte. Fechar
-## conta, se a Slovan já foi.
 func talk_to(friend: String) -> void:
-	var lines: Array = PrologueModule.def("amigos").lines[friend]
-	var n: int = _says.get(friend, 0)
-	_says[friend] = n + 1
-	_talk([StoryTalk.said(friend, lines[n % lines.size()])], friend)
+	var pages := _friend_pages(friend)
+	if pages.is_empty():
+		say("Por enquanto, a conversa acabou.")
+		return
+	_talk(pages, friend)
+
+
+## As rodas de conversa antes e depois do brinde têm suas próprias falas.
+func _friend_pages(friend: String) -> Array:
+	var texts := PrologueModule.def("amigos")
+	var after := _blackouts() > 0
+	var lines: Array = (texts.after_blackout if after else texts.lines)[friend]
+	var counters := _after_says if after else _says
+	var n: int = counters.get(friend, 0)
+	if n >= lines.size():
+		return []
+	counters[friend] = n + 1
+	var line: Variant = lines[n]
+	if line is String:
+		return [StoryTalk.said(friend, line)]
+	var opening := StoryTalk.said(friend, line.text)
+	opening["next"] = line.question
+	return [opening, StoryTalk.said(friend, line.reply)]
 
 
 func _talk(pages: Array, friend: String, counts := true) -> void:
@@ -811,9 +829,8 @@ func _greet() -> void:
 		_talk([StoryTalk.said(PrologueModule.POOL_FRIEND, texts.asleep)], PrologueModule.POOL_FRIEND, false)
 		return
 	var who: String = _story.state(_pid).last
-	var n: int = _says.get(who, 0)
-	_says[who] = n + 1
-	_talk([StoryTalk.said(who, texts.again), StoryTalk.said(who, texts.lines[who][n % texts.lines[who].size()])], who, false)
+	var wake: String = texts.wake_lines[_blackouts() - 2]
+	_talk([StoryTalk.said(who, wake)], who, false)
 
 
 # --- Menu e saída

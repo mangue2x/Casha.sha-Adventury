@@ -81,6 +81,32 @@ func test_residents_use_the_old_directional_walk() -> void:
 	check_eq(CharacterComposer.npc_facing(Vector2.DOWN, "right"), "down")
 
 
+func test_playable_sprites_have_separate_feet_and_keep_their_floor() -> void:
+	var cell := Rect2i(0, 0, 32, 32)
+	var face_details := {
+		"mariapolus": [Rect2i(10, 12, 13, 6), 2],
+		"mendigo": [Rect2i(11, 12, 11, 6), 1],
+		"taroba": [Rect2i(10, 12, 12, 7), 2],
+	}
+	for model in DataRegistry.list_defs("lineages"):
+		var identity := {"lineage": model.id, "race": model.body, "appearance": model.appearance}
+		var before := Hd.image(CharacterComposer.base_sheet(identity, {}, false)).get_region(cell)
+		var sheet := Hd.image(CharacterComposer.base_sheet(identity))
+		var after := sheet.get_region(cell)
+		if face_details.has(model.id):
+			var face: Array = face_details[model.id]
+			var region: Rect2i = face[0]
+			var moved := Rect2i(region.position + Vector2i(int(face[1]), 0), region.size)
+			check_eq(after.get_region(moved).get_data(), before.get_region(region).get_data(), model.id + " olhos e expressão originais")
+		check_eq(after.get_used_rect().end.y, before.get_used_rect().end.y, model.id)
+		check_eq(after.get_pixel(13, 29), after.get_pixel(20, 29), model.id + " apoios no mesmo plano")
+		check(after.get_pixel(13, 29).a == 1.0 and after.get_pixel(16, 29).a == 0.0, model.id + " pés separados")
+		var step_right := sheet.get_region(Rect2i(64, 0, 32, 32))
+		var step_left := sheet.get_region(Rect2i(128, 0, 32, 32))
+		check(step_right.get_pixel(13, 29).a == 1.0 and step_right.get_pixel(20, 29).a == 0.0, model.id + " pé esquerdo apoia")
+		check(step_left.get_pixel(13, 29).a == 0.0 and step_left.get_pixel(20, 29).a == 1.0, model.id + " pé direito apoia")
+
+
 ## As folhas próprias chegam aos poucos: confere o tamanho das que existirem.
 func test_own_sheets_have_the_right_size() -> void:
 	for l in DataRegistry.list_defs("lineages"):

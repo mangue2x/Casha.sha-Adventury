@@ -142,9 +142,11 @@ func test_places_have_room_for_everyone() -> void:
 			check(item.art == "" or ResourceLoader.exists(item.art), str(item.art))
 			if item.has("picture"):
 				check(ResourceLoader.exists(item.picture), str(item.picture))
-	var lines: Dictionary = PrologueModule.def("amigos").lines
+	var talks := PrologueModule.def("amigos")
+	check_eq(talks.wake_lines.size(), PrologueModule.LAST_BLACKOUT - 2, "uma fala por despertar intermediário")
 	for f: Array in PrologueModule.def("lugar_bar").friends:
-		check(not lines.get(f[0], []).is_empty(), "sem fala: " + str(f[0]))
+		check(talks.lines.get(f[0], []).size() >= 2, "faltam falas antes do apagão: " + str(f[0]))
+		check(not talks.after_blackout.get(f[0], []).is_empty(), "sem fala após o apagão: " + str(f[0]))
 	check(_story().self_test().is_empty(), str(_story().self_test()))
 
 

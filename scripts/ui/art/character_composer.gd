@@ -36,7 +36,7 @@ const OWN_COLUMNS := {
 ## montada pelas camadas enquanto ela não existe.
 static func npc_sheet(npc_id: String) -> Texture2D:
 	var path := OWN_DIR + "npcs/%s.png" % npc_id
-	return Hd.sheet(path) if ResourceLoader.exists(path) else base_sheet(DataRegistry.get_def("npcs", npc_id))
+	return Hd.sheet(path) if ResourceLoader.exists(path) else base_sheet(DataRegistry.get_def("npcs", npc_id), {}, false)
 
 
 ## Retrato próprio de um morador, ou null.
@@ -77,16 +77,20 @@ static func npc_facing(motion: Vector2, previous: String) -> String:
 static func own_sheet(identity: Dictionary) -> Texture2D:
 	var id := str(identity.get("lineage", ""))
 	var path := OWN_DIR + id + ".png"
-	if id == "" or not ResourceLoader.exists(path) or not Casual.worn(identity).is_empty():
-		return null
-	var original: Dictionary = DataRegistry.get_def("lineages", id).appearance
-	if (identity.appearance as Dictionary).merged({"cloth": original.cloth}, true) != original:
+	if not ResourceLoader.exists(path) or not _uses_stock_look(identity):
 		return null
 	var sheet := Hd.sheet(path)
 	if Vector2i(sheet.get_size()) != OWN_SIZE:
 		push_error("%s: tamanho %s, esperado %s" % [path, sheet.get_size(), OWN_SIZE])
 		return null
 	return _dyed(sheet, id, identity.appearance.cloth)
+
+
+static func _uses_stock_look(identity: Dictionary) -> bool:
+	var original: Dictionary = DataRegistry.get_def("lineages", str(identity.get("lineage", ""))).get("appearance", {})
+	if original.is_empty() or not Casual.worn(identity).is_empty():
+		return false
+	return (identity.appearance as Dictionary).merged({"cloth": original.cloth}, true) == original
 
 
 ## Folha própria de um poder ("clt_hora_extra") ou do que vem depois dele
@@ -127,6 +131,11 @@ static func portrait(identity: Dictionary) -> Texture2D:
 	var path := OWN_DIR + str(identity.get("lineage", "")) + "_retrato.png"
 	if own_sheet(identity) != null and ResourceLoader.exists(path):
 		return _dyed_portrait(load(path), identity)
+	return sprite_portrait(identity)
+
+
+## Quadro no tamanho de jogo, usado quando a tela precisa mostrar o sprite.
+static func sprite_portrait(identity: Dictionary) -> Texture2D:
 	var frame := AtlasTexture.new()
 	frame.atlas = base_sheet(identity)
 	frame.region = Rect2(0, 0, 16, 16)
@@ -166,20 +175,35 @@ static func _picked(sheet: Texture2D, columns: Array) -> Image:
 
 
 ## Folha de 96x64 no mundo (parado e andar), para CharacterSpriteBuilder.build().
-static func base_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
-	return _compose(identity, "base", Vector2i(6, 4) * PX, armor)
+static func base_sheet(identity: Dictionary, armor := {}, compact := true) -> ImageTexture:
+	if compact and not identity.get("custom", false) and _uses_stock_look(identity):
+		var drawn := PlayerProportions.drawn_base(identity.lineage)
+		if drawn != null:
+			var art := _dyed(drawn, identity.lineage, identity.appearance.cloth) as ImageTexture
+			if armor.is_empty() and not identity.get("stole", false):
+				return art
+			var dressed := Hd.image(art)
+			ArmorArt.dress(dressed, OWN_COLUMNS.base, armor)
+			return _with_stole(dressed) if identity.get("stole", false) else Hd.half(dressed)
+	var sheet := _compose(identity, "base", Vector2i(6, 4) * PX, armor)
+	return PlayerProportions.apply(sheet, _body_style(identity)) if compact else sheet
 
 
 ## Folha de 160x64 no mundo (ações), para CharacterSpriteBuilder.build_actions().
-static func action_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
-	return _compose(identity, "actions", Vector2i(10, 4) * PX, armor)
+static func action_sheet(identity: Dictionary, armor := {}, compact := true) -> ImageTexture:
+	var sheet := _compose(identity, "actions", Vector2i(10, 4) * PX, armor)
+	return PlayerProportions.apply(sheet, _body_style(identity), [4, 5]) if compact else sheet
 
 
 ## Esquiva da folha própria, com a armadura.
 static func dodge_sheet(identity: Dictionary, armor := {}) -> ImageTexture:
 	var img := _picked(own_sheet(identity), OWN_DODGE)
 	ArmorArt.dress(img, OWN_DODGE, armor)
-	return Hd.half(img)
+	return PlayerProportions.apply(Hd.half(img), _body_style(identity))
+
+
+static func _body_style(identity: Dictionary) -> String:
+	return str(identity.get("lineage", "")) if not identity.get("custom", false) and Casual.worn(identity).is_empty() else ""
 
 
 static func _compose(identity: Dictionary, sheet: String, size: Vector2i, armor := {}) -> ImageTexture:
