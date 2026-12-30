@@ -28,6 +28,10 @@ const ICONS := {
 	"mendigo": ["a3e07a", ["0111110", "0100010", "0111110", "0001000", "1111111", "1011101", "0110110"]],
 	"crianca": ["ff7fb0", ["0110000", "1111000", "0110010", "0111111", "0110010", "0101000", "1101100"]],
 	"clt": ["3fc3ee", ["0011100", "0010100", "1111111", "1000001", "1111111", "1000001", "1111111"]],
+	"taroba": ["b36bff", ["0011100", "0111110", "1101011", "1111111", "1111111", "1111111", "1010101"]],
+	"peludinho": ["e0953a", ["1000001", "1100011", "1111111", "1011101", "1111111", "0110110", "0011100"]],
+	"mariapolus": ["6fd0ff", ["0001000", "0001000", "0111110", "0001000", "0001000", "0001000", "0001000"]],
+	"ratao": ["ff7860", ["1100011", "1100011", "0111110", "0101010", "0111110", "0011100", "0001000"]],
 	"cativo": ["a3e07a", ["1111111", "1010101", "1011101", "1010101", "1011101", "1010101", "1111111"]],
 	"comerciante": ["f0a63c", ["0011100", "0001000", "0011100", "0111110", "1111111", "1111111", "0111110"]],
 	"bar": ["ff5a3c", ["1000001", "1101011", "0111110", "1111111", "0111110", "1010101", "1000001"]],
@@ -52,7 +56,7 @@ const ICONS := {
 }
 const NAMES := {
 	"jogador": "Você", "aliado": "Aliado", "caido": "Aliado caído", "morador": "Morador",
-	"mendigo": "Mendigo", "crianca": "Criança", "clt": "CLT", "cativo": "Alguém preso", "comerciante": "Comerciante", "ponto": "Ponto de interesse", "bar": "Bora Bora", "moto": "José Delivery", "portal": "Portal", "saida": "Saída",
+	"mendigo": "Mendigo", "crianca": "Criança", "clt": "CLT", "taroba": "Taroba", "peludinho": "Cachorro Ouvido", "mariapolus": "Mariapolus", "ratao": "Ratão", "cativo": "Alguém preso", "comerciante": "Comerciante", "ponto": "Ponto de interesse", "bar": "Bora Bora", "moto": "José Delivery", "portal": "Portal", "saida": "Saída",
 	"masmorra": "Masmorra", "entrada": "Entrada", "atalho": "Atalho", "escada": "Escada", "bau": "Baú",
 	"fonte": "Descanso", "altar": "Altar", "elite": "Elite", "chefe": "Chefe", "atual": "Missão atual", "disponivel": "Tem missão",
 	"objetivo": "Objetivo", "entrega": "Entregar missão", "secundaria": "Outra missão",

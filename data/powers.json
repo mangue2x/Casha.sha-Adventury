@@ -2,7 +2,7 @@
   "schema_version": 1,
   "category": "powers",
   "owner_agent": 6,
-  "note": "docs/design/HABILIDADES.md §4. duration e recharge em segundos; a recarga começa quando o poder acaba. after: o que vem depois, junto com a recarga (duration 0 = até recarregar). mods crescem com a potência; distâncias em pixels e vida em meios corações. tint e scale: visual provisório. upgrade: a melhoria do especial, liberada pela missão `quest`; os números dela são lidos por scripts/combat/power_upgrades.gd.",
+  "note": "docs/design/HABILIDADES.md §4. duration e recharge em segundos; a recarga começa quando o poder acaba. after: o que vem depois, junto com a recarga (duration 0 = até recarregar). mods crescem com a potência; distâncias em pixels e vida em meios corações. tint e scale: visual provisório. upgrade: a melhoria do especial, liberada pela missão `quest`; os números dela são lidos por scripts/combat/power_upgrades.gd. weak: a versão fraca, livre para o Personalizável até a missão do especial; só traz o que muda da base.",
   "entries": [
     {
       "id": "choro",
@@ -19,6 +19,21 @@
         "burst_push": 45
       },
       "after": {},
+      "weak": {
+        "name": "Bico de Choro",
+        "text": "Faz bico, e quem estiver perto fica com pena e para de atacar por 2 s.",
+        "shout": "Snif...",
+        "duration": 2,
+        "recharge": 40,
+        "mods": {
+          "sure_crit": 0,
+          "speed_pct": 0,
+          "haste_pct": 0,
+          "burst_px": 80,
+          "burst_push": 0,
+          "pity_s": 2
+        }
+      },
       "upgrade": {
         "name": "Birra",
         "text": "Se o crítico do Choro derrubar alguém, a criança chora de novo, até 3 vezes. A onda do choro quebra os tiros dos inimigos.",
@@ -45,6 +60,20 @@
         "haste_pct": -25
       },
       "after": {},
+      "weak": {
+        "name": "Robô de Papelão",
+        "text": "Vira robô por 4 s: 30% mais vida e 40% mais dano, mas anda e bate mais devagar.",
+        "shout": "Frágil!",
+        "duration": 4,
+        "recharge": 40,
+        "mods": {
+          "hp_pct": 30,
+          "damage_pct": 40
+        },
+        "form": {
+          "sheet": "res://assets/characters/formas/robo_papelao.png"
+        }
+      },
       "upgrade": {
         "name": "Ferro-Velho",
         "text": "Quem o robô derruba vira peça girando em volta dele: 10% mais dano por peça, até 5. No fim, as peças voam nos inimigos.",
@@ -98,6 +127,20 @@
           "damage_pct": -15
         }
       },
+      "weak": {
+        "name": "Cafezinho",
+        "text": "Toma um café: por 5 s, anda 10% mais rápido e ataca 20% mais rápido. Não cansa depois.",
+        "shout": "Cafezinho!",
+        "duration": 5,
+        "recharge": 40,
+        "mods": {
+          "twin": 0,
+          "speed_pct": 10,
+          "haste_pct": 20
+        },
+        "after": {},
+        "call": null
+      },
       "upgrade": {
         "name": "Banco de Horas",
         "text": "Cada inimigo vencido durante a Hora Extra rende mais 1 s, até 10 s.",
@@ -130,7 +173,7 @@
     {
       "id": "hexu",
       "name": "Hexu",
-      "text": "5 s sem levar dano e com 150% mais dano. Depois, ressaca.",
+      "text": "5 s sem levar dano, com a Espada do Inferno e 150% mais dano. Depois, ressaca.",
       "shout": "Hexu!",
       "duration": 5,
       "recharge": 30,
@@ -145,6 +188,19 @@
           "defense_pct": -30,
           "speed_pct": -20
         }
+      },
+      "weak": {
+        "name": "Hexu de Ressaca",
+        "text": "O Hexu tenta incorporar e falha: só o chapéu e a espada dele aparecem. Por 3 s, bate 60% mais forte e leva metade do dano. Depois, ressaca.",
+        "shout": "Hexu... ic!",
+        "duration": 3,
+        "recharge": 40,
+        "mods": {
+          "damage_pct": 60,
+          "immune": 0,
+          "taken_pct": -50
+        },
+        "form": null
       },
       "upgrade": {
         "name": "Hexu na Linha",
@@ -214,6 +270,28 @@
         "trample_push": 220
       },
       "after": {},
+      "weak": {
+        "name": "Só o Sapo",
+        "text": "Vira sempre o Sapo por 5 s: pequeno e ligeiro, difícil de acertar, mas bate fraco.",
+        "shout": "Croac?",
+        "duration": 5,
+        "recharge": 40,
+        "mods": {
+          "trample_px": null,
+          "trample_push": null
+        },
+        "forms": {
+          "lobisomem": null,
+          "gorila": null,
+          "sapo": {
+            "chance": 100,
+            "mods": {
+              "speed_pct": 0,
+              "taken_pct": 0
+            }
+          }
+        }
+      },
       "upgrade": {
         "name": "Segunda Chance",
         "text": "Aperte de novo nos primeiros 3 s para trocar de bicho, uma vez. O Lobisomem se cura ao derrubar, o Gorila bate no chão e o Sapo puxa com a língua.",
@@ -312,6 +390,21 @@
         "rise_points": 4
       },
       "after": {},
+      "weak": {
+        "name": "Reza",
+        "text": "Por 3 s, runas pequenas curam meio coração por segundo, ou meio escudo de quem está inteiro. Em cima delas, a Mariapolus não leva dano.",
+        "shout": "Amém!",
+        "duration": 3,
+        "recharge": 75,
+        "mods": {
+          "zone_px": 64,
+          "heal_points": 1,
+          "heal_every_s": 1,
+          "rise_points": 0,
+          "heal_shield": 1,
+          "zone_immune": 1
+        }
+      },
       "upgrade": {
         "name": "Procissão",
         "text": "As runas andam com a Mariapolus. Todo inimigo que pisa nelas leva um raio, e outro a cada 2 s.",
@@ -337,7 +430,7 @@
     {
       "id": "mao_leve",
       "name": "Mão Leve",
-      "text": "Rouba um poder na sorte, com 70% da força. Se um aliado ativar o dele ao mesmo tempo, repete o dele.",
+      "text": "Rouba um poder na sorte, até o Jokenpô, com 70% da força. Se um aliado ativar o dele ao mesmo tempo, repete o dele.",
       "shout": "Peguei!",
       "duration": 0,
       "recharge": 30,
@@ -345,6 +438,12 @@
         "copy_pct": 70
       },
       "after": {},
+      "weak": {
+        "name": "Mão de Alface",
+        "text": "Rouba na sorte a versão fraca de um poder, com 70% da força. Se um aliado ativar o dele ao mesmo tempo, repete o dele.",
+        "shout": "Quase caiu!",
+        "recharge": 40
+      },
       "upgrade": {
         "name": "Dois Bolsos",
         "text": "A cópia vem com a força inteira, e você escolhe entre dois poderes.",

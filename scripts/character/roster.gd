@@ -5,6 +5,11 @@ extends RefCounted
 ## para as próximas. O Personalizável não entra na lista: ele está sempre livre.
 
 const KEY := "characters"
+## Marca do perfil que já passou pelo novo bloqueio (v0.296.0): só fica liberado quem
+## foi ganho em missão ou de um chefe. A lista antiga fica guardada em BEFORE.
+const RULE := "characters_rule"
+const RULE_NOW := 2
+const BEFORE := "characters_before"
 
 ## Só nos testes: a lista deste aparelho vale também para os outros jogadores.
 static var everyone := false
@@ -49,16 +54,12 @@ static func clean(raw: Variant) -> Array:
 	return out
 
 
-## O que uma ficha prova que a pessoa já liberou: a quarta recompensa, ou o próprio
-## personagem fixo com que ela joga. Uma sessão de teste não prova nada.
+## O que uma ficha prova que a pessoa já liberou: a quarta recompensa. Jogar com um
+## personagem pronto de antes do bloqueio não prova nada, nem uma sessão de teste.
 static func proven(sheet: Dictionary) -> Array:
 	if sheet.has("dev"):
 		return []
-	var out: Array = Array(DataRegistry.list_ids("lineages")).filter(func(id: String) -> bool: return Unlocks.has(sheet, id, "personagem"))
-	var identity: Dictionary = sheet.get("identity", {})
-	if not identity.is_empty() and not identity.get("custom", false) and identity.get("lineage", "") not in out:
-		out.append(identity.get("lineage", ""))
-	return clean(out)
+	return clean(Array(DataRegistry.list_ids("lineages")).filter(func(id: String) -> bool: return Unlocks.has(sheet, id, "personagem")))
 
 
 static func learn(sheet: Dictionary) -> void:
@@ -66,11 +67,11 @@ static func learn(sheet: Dictionary) -> void:
 		release(id)
 
 
-## Perfil de antes dos bloqueios: continua com os personagens que já usa nas
-## aventuras guardadas neste aparelho.
+## Perfil de antes do novo bloqueio: fica só com quem as aventuras guardadas neste
+## aparelho provam que foi ganho. As aventuras em si continuam como estão.
 static func _read() -> Array:
 	var profile := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
-	if profile.ok and profile.data.get(KEY) is Array:
+	if profile.ok and profile.data.get(KEY) is Array and int(profile.data.get(RULE, 0)) >= RULE_NOW:
 		return clean(profile.data[KEY])
 	var out: Array = []
 	if DirAccess.dir_exists_absolute(Schema.CAMPAIGNS_DIR):
@@ -92,6 +93,10 @@ static func _write() -> void:
 	var profile := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
 	if not profile.ok:
 		return  # um perfil ilegível ou mais novo nunca é trocado
+	if int(profile.data.get(RULE, 0)) < RULE_NOW:
+		if not profile.data.get(KEY, []).is_empty():
+			profile.data[BEFORE] = profile.data[KEY]
+		profile.data[RULE] = RULE_NOW
 	profile.data[KEY] = _list.duplicate()
 	if SaveManager.write(Schema.PROFILE_PATH, Schema.KIND_PROFILE, profile.data) != OK:
 		GameLog.error("character", "Não foi possível gravar os personagens liberados")

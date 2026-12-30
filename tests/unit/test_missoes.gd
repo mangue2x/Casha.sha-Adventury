@@ -143,10 +143,9 @@ func test_square_fight_teaches_the_bag() -> void:
 		_character.sheet(pid).journal["prologue"] = {"step": "done"}
 		check(_send(pid, "quests.alarm").ok, "não começou")
 		check(_world.map.is_free(_world.map.spawn) and _world.map.is_free(_world.map.exits.retorno), "entrada ou saída tapada")
-		var before := str(_character.sheet(pid).identity.get("power", ""))
 		_play(pid)
 		check_eq(_world.map.area, "vila")
-		check_eq(_character.power(pid), "choro" if lent else before, "a escolha da aula fica")
+		check_eq(_character.power(pid), "choro", "a escolha da aula fica")
 		check_eq(_step(pid, "boas_vindas"), "relato")
 		check_eq(_send(pid, "quests.alarm").get("error"), "not_new", "começou duas vezes")
 		check(not _character.can_swap(pid) or _character.in_city(pid), "troca fora da cidade")
@@ -231,11 +230,6 @@ func test_mendigo_from_first_talk_to_playable() -> void:
 	_talk(pid, "mendigo")
 	check_eq(_character.sheet(pid).identity.power, "robo_lixo")
 	check(not _quests.improved(pid, "robo_lixo"), "melhorou sem a missão")
-	_refuse(pid, "mendigo", "minha_marmita")
-	_talk(pid, "mendigo")
-	_play(pid)
-	_talk(pid, "mendigo")
-	check(_quests.improved(pid, "robo_lixo"), "a Revisão dá o Ferro-Velho")
 
 	_talk(pid, "mendigo")
 	_play(pid)
@@ -248,6 +242,11 @@ func test_mendigo_from_first_talk_to_playable() -> void:
 	check(_quests.is_done(pid, "feijao_pra_dois"), "4")
 	check_eq(Unlocks.count(_character.sheet(pid), "mendigo"), 4)
 	check("mendigo" in Roster.list(), "não entrou na seleção")
+	_refuse(pid, "mendigo")
+	_talk(pid, "mendigo")
+	_play(pid)
+	_talk(pid, "mendigo")
+	check(_quests.improved(pid, "robo_lixo"), "a Revisão dá o Ferro-Velho")
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)  # as outras suítes jogam com todos
 	check_eq(_send(pid, "quests.talk", {"npc": "mendigo"}).changes.get("node", "parceiro"), "parceiro")
 
@@ -286,15 +285,15 @@ func test_crianca_from_first_talk_to_playable() -> void:
 	_talk(pid, "crianca")
 	check_eq(_character.sheet(pid).identity.power, "choro")
 	_talk(pid, "crianca")
-	_play(pid)
-	_talk(pid, "crianca")
-	check(_quests.improved(pid, "choro"), "o treino dá a Birra")
-	_talk(pid, "crianca")
 	_play(pid, 150.0)
 	_talk(pid, "crianca")
 	check_eq(_quests.domain_of(pid), "crianca")
 	_talk(pid, "crianca")
 	check("crianca" in Roster.list(), "não entrou na seleção")
+	_talk(pid, "crianca")
+	_play(pid)
+	_talk(pid, "crianca")
+	check(_quests.improved(pid, "choro"), "o treino dá a Birra")
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 
 
@@ -310,31 +309,49 @@ func test_clt_from_first_talk_to_playable() -> void:
 	_talk(pid, "clt")
 	check_eq(_character.sheet(pid).identity.power, "hora_extra")
 	_talk(pid, "clt")
-	check_eq(_quests.current_step(pid, "horas_no_banco").get("kind"), "vencer_com_poder", "melhoria da Hora Extra")
-	_talk(pid, "clt")
 	_play(pid, 150.0)
 	_talk(pid, "clt")
 	check_eq(_quests.domain_of(pid), "clt")
 	_talk(pid, "clt")
 	check("clt" in Roster.list(), "não entrou na seleção")
+	_talk(pid, "clt")
+	check_eq(_quests.current_step(pid, "horas_no_banco").get("kind"), "vencer_com_poder", "melhoria da Hora Extra")
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 
 
-## "Agora não" na missão de melhoria deixa passar a seguinte, até sair do mapa.
-func _refuse(pid: String, npc: String, next: String) -> void:
+## Quem chega com a versão fraca ligada, ou roubada, não passa da lição sem o poder inteiro.
+func test_lent_power_replaces_the_weak_one() -> void:
+	for own: String in ["hora_extra", "mao_leve", "choro"]:
+		var pid := _village()
+		_character.sheet(pid).identity["power"] = own
+		check_eq(_combat.training.stage.open(pid, "palco_extra"), "")
+		var stage: StoryStage = _combat.training.stage
+		for i in 2000:
+			if stage.at == 3:
+				break
+			_combat.tick(0.05)
+		_combat._powers._begin(pid, "hora_extra" if own == "mao_leve" else own, "", own == "mao_leve")
+		_combat.player(pid).weak = true
+		_combat.tick(0.05)
+		check_eq(_combat.player(pid).power, "", "a fraca deu lugar: " + own)
+		_play(pid)
+		_world.leave()
+
+
+## "Agora não" na missão de melhoria: ela continua lá para depois.
+func _refuse(pid: String, npc: String) -> void:
 	_goto(pid, npc)
 	_send(pid, "quests.talk", {"npc": npc})
 	var better: Dictionary = _quests._quest_with(pid, npc)
-	check(better.has("improves"), "a melhoria vem primeiro")
+	check(better.has("improves"), "a melhoria é a última")
 	check(_send(pid, "quests.choose", {"option": 1}).ok, "agora não")
-	check_eq(_quests._quest_with(pid, npc).get("id"), next, "a melhoria não segura as outras")
 	_world.travel_to("arredores")
 	_world.travel_to("vila")
 	_combat.tick(0.0)
 	check_eq(_quests._quest_with(pid, npc).get("id"), better.id, "volta a ser oferecida")
 
 
-## As quatro melhorias que esperam a missão do especial já se jogam até o fim.
+## As quatro melhorias que esperam as missões do personagem já se jogam até o fim.
 func test_waiting_upgrades_can_be_played() -> void:
 	Roster.pretend([])
 	var wait: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tools/missoes/melhorias_espera.json"))

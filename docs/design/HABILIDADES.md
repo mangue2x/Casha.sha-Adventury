@@ -106,11 +106,29 @@ Regras gerais:
 | Taroba | **Hexu** | 5 s (10 s com a melhoria; 25/12) | +150% de dano e invulnerável | ressaca de 6 s: −30% de defesa e −20% de movimento | 30 s |
 | Cachorro Ouvido | **Estouro da Horda** | 10 s | corre de quatro e sorteia 1 forma por ativação (decisão 21/12 19:43): **Lobisomem** 30% (+40% velocidade, dano ×2, −33% dano recebido), **Gorila** 50% (+20% velocidade, +80% dano, −38% dano recebido), **Sapo** 20% (encolhe, −30% em tudo). Em todas: empurra inimigos e +50% de movimento (+65% com o bônus racial). "Resistência" do pacote de arte = redução de dano recebido (1/×). | — | 30 s |
 | Mariapolus | **Invocação** | 10 s | anjo acima do personagem; runas no chão com animação de vinho escorrendo; área de 5 quadrados de ponta a ponta (≈80 px com tile de 16 px), desenho rúnico não circular; cura 1 coração a cada 2 s e revive aliados caídos na área; no solo, autorressurreição 1x por expedição | — | 60 s |
-| Ratão | **Mão Leve** | a do poder copiado | sorteia um dos **6 poderes dos outros personagens**, com 70% da potência (25/12: antes copiava o último do aliado); se um aliado ativar o dele com até 1 s de diferença, repete o do aliado; mantém a duração do poder; brega funk toca para o grupo durante a habilidade. Visual: reaproveita as folhas e os efeitos do poder copiado, com um tom dourado para mostrar que é cópia | ❓ (C4) | 30 s |
+| Ratão | **Mão Leve** | a do poder copiado | sorteia um dos **7 poderes dos outros personagens**, com o Jokenpô desde 30/12, com 70% da potência (25/12: antes copiava o último do aliado); se um aliado ativar o dele com até 1 s de diferença, repete o do aliado; mantém a duração do poder; brega funk toca para o grupo durante a habilidade. Visual: reaproveita as folhas e os efeitos do poder copiado, com um tom dourado para mostrar que é cópia | ❓ (C4) | 30 s |
+
+### 4.0 Versões fracas (escolha da pessoa em 30/12, 17:16)
+
+Todo especial tem três níveis: **fraco**, livre para o Personalizável escolher desde o começo; **base**, dado pela segunda missão do personagem; **melhorado** (§4.1), dado pela última. Os números da fraca ficam em `weak`, em `data/powers.json`, só com o que muda da base; `null` tira o que a base tem.
+
+| Personagem | Versão fraca | O que faz | Recarga |
+|---|---|---|---|
+| Criança | **Bico de Choro** | quem está perto fica com pena e para de atacar por 2 s (chefes resistem, como em todo atordoamento); não empurra nem dá crítico | 40 s |
+| Mendigo | **Robô de Papelão** | 4 s, +30% de vida e +40% de dano | 40 s |
+| CLT | **Cafezinho** | 5 s, +10% de movimento e +20% de velocidade de ataque; sem ligação e sem cansaço | 40 s |
+| Taroba | **Hexu de Ressaca** | tenta incorporar e falha: só o chapéu e a espada do Hexu aparecem; 3 s, +60% de dano e metade do dano levado; depois, a ressaca | 40 s |
+| Cachorro Ouvido | **Só o Sapo** | 5 s, sempre o Sapo: corre 50% mais, é pequeno e bate 30% mais fraco | 40 s |
+| Mariapolus | **Reza** | 3 s; runas menores curam meio coração por segundo, ou meio escudo de quem está com a vida cheia; ela não leva dano em cima das runas; não levanta ninguém | 75 s |
+| Ratão | **Mão de Alface** | rouba a versão fraca de um poder, com 70% da força; o Jokenpô não tem versão fraca e fica de fora | 40 s |
+
+**Espada do Hexu.** O Hexu, em qualquer nível, luta sempre com a Espada do Inferno, a mesma da expansão, e não com a arma de quem o chamou. Fora da expansão ela guarda o dano por segundo da arma que cobre, no alcance e no ritmo dela, e não gasta Alcoolismo. A sombra da ressaca melhorada também usa a espada.
+
+**Mão Leve e o Jokenpô.** A base (70%) e a melhorada (100%) também roubam o Jokenpô, mesmo sem um Jô no grupo.
 
 ### 4.1 Melhorias dos especiais (decisão de 25/12, 11:25)
 
-Depois da missão que dá o especial, uma missão nova e opcional melhora ele para sempre. Vale para o personagem e para o Personalizável que usa o poder. O Ratão copia sem a melhoria do dono. Regras em `scripts/combat/power_upgrades.gd`, números em `upgrade`, em `data/powers.json`; todos são provisórios.
+A última missão do personagem, opcional, melhora o especial para sempre. Vale para o personagem e para o Personalizável que usa o poder. O Ratão copia sem a melhoria do dono. Regras em `scripts/combat/power_upgrades.gd`, números em `upgrade`, em `data/powers.json`; todos são provisórios.
 
 | Personagem | Melhoria | O que muda |
 |---|---|---|

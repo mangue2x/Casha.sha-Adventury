@@ -128,7 +128,7 @@ func test_custom_character_swaps_powers_only_in_the_city() -> void:
 	var identity: Dictionary = _module().sheet(pid).identity
 	check_eq([identity.appearance, identity.race], [_look(), "feral"])
 	var lineage := DataRegistry.get_def("lineages", identity.lineage)
-	check_eq([_module().power(pid), _module().passive(pid)], ["", {}], "começa sem poderes")
+	check_eq([_module().power(pid), _module().passive(pid)], [lineage.power, {}], "começa só com o especial fraco")
 	for l: String in [lineage.id] + Array(DataRegistry.list_ids("lineages")):  # a própria primeiro, que é a que se equipa
 		_module().grant_unlock(pid, l, "passiva")
 		_module().grant_unlock(pid, l, "especial")

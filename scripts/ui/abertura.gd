@@ -634,7 +634,7 @@ func show_cast(selected := CUSTOM) -> void:
 static func powers_note() -> String:
 	if Unlocks.lending:
 		return "Começa com a passiva e o especial da linhagem. Na vila, a aba Poderes da bolsa troca por qualquer outro e libera as Expansões de Domínio."
-	return "Começa com o combate básico. Passivas, especiais e Expansões de Domínio vêm nas missões dos personagens."
+	return "Começa com um especial fraco, que você troca na aba Poderes da bolsa. A passiva, a versão base, a Expansão e a melhoria vêm nas missões dos personagens."
 
 
 static func cast_name(id: String) -> String:
@@ -957,7 +957,7 @@ func show_sheet() -> void:
 	else:
 		button("Cor", Vector2(520, 92), Vector2(80, 32), next_cloth, popup)
 	var pid := GameSession.local_player_id
-	var traits := paragraph(SheetPanel.traits_text(_character().lineage(pid), _character().passive(pid).get("id", ""), _character().power(pid)), Vector2(160, 246), Vector2(446, 50), popup)
+	var traits := paragraph(SheetPanel.traits_text(_character().lineage(pid), _character().passive(pid).get("id", ""), _character().power(pid), Unlocks.is_weak(_sheet(), _character().power(pid))), Vector2(160, 246), Vector2(446, 50), popup)
 	traits.add_theme_font_size_override("font_size", MenuKit.readable(traits.text, Vector2(446, 50), MenuKit.SMALL))
 	var badge := TextureRect.new()
 	badge.texture = PowerArt.passive_icon(_character().passive(pid).get("id", ""))

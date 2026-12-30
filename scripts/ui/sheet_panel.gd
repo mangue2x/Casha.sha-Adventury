@@ -11,9 +11,9 @@ static func origin_text(d: Dictionary) -> String:
 		_name_of("talents", d.talent), _name_of("elements", d.affinity)]
 
 
-static func traits_text(lineage: Dictionary, passive_id: String, power_id: String) -> String:
+static func traits_text(lineage: Dictionary, passive_id: String, power_id: String, weak := false) -> String:
 	var passive := DataRegistry.get_def("passives", passive_id)
-	var power := DataRegistry.get_def("powers", power_id)
+	var power := RacePowers.def(power_id, weak)
 	return "%s\n%s\nVantagem: %s. Fraqueza: %s." % [
 		"Passiva: nenhuma ainda" if passive.is_empty() else "Passiva %s: %s" % [passive.name, passive.text],
 		"Poder: nenhum ainda" if power.is_empty() else "Poder %s: %s" % [power.name, power.text], lineage.strength, lineage.weakness]
@@ -67,7 +67,7 @@ func refresh() -> void:
 		i += 1
 	_text(stats_text(character.stats(_pid)), Rect2(24, 214, 592, 40), _page)
 	_icon(PowerArt.passive_icon(character.passive(_pid).get("id", "")), Rect2(24, 260, 16, 16))
-	_text(traits_text(character.lineage(_pid), character.passive(_pid).get("id", ""), character.power(_pid)),
+	_text(traits_text(character.lineage(_pid), character.passive(_pid).get("id", ""), character.power(_pid), Unlocks.is_weak(character.sheet(_pid), character.power(_pid))),
 		Rect2(48, 260, 568, 48), _page, 8)
 	var forge := ModuleRegistry.get_module("forge")
 	var weapons := PackedStringArray()

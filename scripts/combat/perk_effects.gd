@@ -313,7 +313,7 @@ func granted(pid: String, id: String) -> void:
 ## true se este jogador ainda pode voltar da morte sozinho.
 func can_revive(pid: String) -> bool:
 	return (has(pid, "imortalidade_imperfeita") and not state(pid).spent.has("imortalidade_imperfeita")) \
-		or (_character().power(pid) == "invocacao" and not _combat.player(pid).get("risen", false))
+		or (_character().power(pid) == "invocacao" and float(RacePowers.owned(pid).mods.rise_points) > 0.0 and not _combat.player(pid).get("risen", false))
 
 
 ## Última defesa depois do Poder de Raça. Retorna true se o jogador não cai.

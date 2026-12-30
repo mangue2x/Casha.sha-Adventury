@@ -178,10 +178,17 @@ func weapon(player_id: String) -> Dictionary:
 	var w: Dictionary = _forge().stats(owned)
 	if domain.has_sword(player_id):
 		w = domain.inferno.sword(w)
+	elif RacePowers.has_sword(player(player_id)):
+		w = domain.inferno.hexu_sword(w)
 	if w.id == "punhos":
 		w = w.merged(fists.traits(player_id), true)
 	w = jokenpo.weapon(player_id, tricks.wake(player_id, w))
 	return paths.shape(player_id, classes.shape(player_id, w))
+
+
+## A espada do Hexu está cobrindo a arma da mão, no domínio ou no especial?
+func has_sword(player_id: String) -> bool:
+	return domain.has_sword(player_id) or RacePowers.has_sword(player(player_id))
 
 
 ## Arma do próximo golpe: a da mão ou, sem Alcoolismo, a coronhada.
@@ -975,7 +982,7 @@ func _attack(pid: String, target: Dictionary, level := 0, flash := false) -> voi
 	if w.kind == "projetil" and not w.has("summon") and perks.extra_shot(pid):
 		shoot(pid, w, pos, dir.rotated(0.12), _weapon_element(pid, w), luck)
 	skills.on_attack(pid, target, pos, dir)
-	var warning := "" if domain.has_sword(pid) or training.on() else SmithTrade.wear(held(pid))
+	var warning := "" if has_sword(pid) or training.on() else SmithTrade.wear(held(pid))
 	if warning != "":
 		notice(pos, warning)
 	fists.on_attack(pid, w, pos)
@@ -1329,7 +1336,7 @@ func _hurt_player(pid: String, e_level: int, base_damage: float, element: String
 		p.grace = safe
 		events.append({"type": "dodge", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
-	if _powers.mod(p, "immune") > 0.0:
+	if _powers.untouchable(pid, p):
 		p.grace = safe
 		events.append({"type": "immune", "pos": pos, "amount": 0, "crit": false, "element": ""})
 		return
@@ -2079,7 +2086,7 @@ func net_state() -> Dictionary:
 			p.power, p.power_left, p.power_rest, p.after, p.after_left, p.zone, p.copied, p.helping, p.help_time,
 			p.tech_rest, p.mist_left, p.shape, p.copied_from, p.skill_rest, p.power_time, p.zone_px,
 			p.step, p.charge, p.focus_left, DownedSystem.net_state(p), Ailments.pack(p), p.aim, p.lent,
-			p.better, p.scraps, p.echo, p.echo_dir, p.echo_rest, p.pick, p.pick_left, Jokenpo.pack(p)]
+			p.better, p.scraps, p.echo, p.echo_dir, p.echo_rest, p.pick, p.pick_left, Jokenpo.pack(p), p.weak, p.after_weak]
 	for e: Dictionary in enemies.values():
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
@@ -2123,7 +2130,7 @@ func net_apply(data: Dictionary) -> void:
 			"after": p[15], "after_left": p[16], "zone": p[17], "copied": p[18],
 			"helping": p[19], "help_time": p[20], "tech_rest": p[21], "mist_left": p[22], "shape": p[23], "copied_from": p[24], "skill_rest": p[25],
 			"power_time": p[26], "zone_px": p[27], "step": p[28], "charge": p[29], "focus_left": p[30], "ails": Ailments.unpack(p[32]), "aim": p[33], "lent": p[34],
-			"better": p[35], "scraps": p[36], "echo": p[37], "echo_dir": p[38], "echo_rest": p[39], "pick": p[40], "pick_left": p[41]}
+			"better": p[35], "scraps": p[36], "echo": p[37], "echo_dir": p[38], "echo_rest": p[39], "pick": p[40], "pick_left": p[41], "weak": p[43], "after_weak": p[44]}
 		_players[pid].merge(Jokenpo.unpack(p[42]))
 		DownedSystem.net_apply(_players[pid], p[31])
 	training.net_apply(data.training)

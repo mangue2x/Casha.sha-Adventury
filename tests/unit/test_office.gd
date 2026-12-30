@@ -411,19 +411,22 @@ func test_bank_of_hours_mission_and_upgrade() -> void:
 	leave()
 
 
-## O Personalizável só recebe o convite depois de liberar o especial de verdade.
-func test_upgrade_mission_waits_for_the_real_power() -> void:
+## A melhoria é a última missão: só vem depois de o personagem ficar jogável.
+func test_upgrade_mission_comes_after_the_character() -> void:
 	enter()
 	var quest := DataRegistry.get_def("quests", "horas_no_banco")
 	var sheet: Dictionary = character.sheet(pid)
 	sheet.identity.custom = true
 	sheet.unlocks = {"rewards": {"clt": 1}, "met": ["clt"], "tutorial": "feito"}
-	check(not quests.is_open(pid, quest), "emprestado não vale")
-	sheet.unlocks.rewards.clt = 2
+	for got in [1, 2, 3]:
+		sheet.unlocks.rewards.clt = got
+		check(not quests.is_open(pid, quest), "cedo demais: %d" % got)
+	sheet.unlocks.rewards.clt = 4
 	check(quests.is_open(pid, quest), "liberado")
-	quests._quests_of(pid)["cinco_minutinhos"] = {"step": 0, "done": true}
-	quests._quests_of(pid)["so_mais_uma"] = {"step": 1, "done": true}
+	for id: String in ["cinco_minutinhos", "so_mais_uma", "turno_sem_fim", "dia_de_folga"]:
+		quests._quests_of(pid)[id] = {"step": 1, "done": true}
 	check_eq(quests._quest_node(pid, "clt"), "missao_nova_horas_no_banco")
 	quests._quests_of(pid)[quest.id] = {"step": 0, "done": false}
-	check_eq(quests._quest_node(pid, "clt"), "missao_nova_turno_sem_fim", "a contagem não segura a história")
+	sheet.unlocks.rewards.clt = 2
+	check(quests.is_open(pid, quest), "quem começou na regra antiga perdeu a missão")
 	leave()

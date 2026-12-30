@@ -4,14 +4,17 @@ Pedido do Romulo em 24/12/2026. A cutscene de abertura e as missões narrativas 
 
 ## Regras
 
-- Numa aventura nova, só o Personalizável é jogável. Ele começa com o combate básico, sem passiva, sem especial e sem Expansão de Domínio.
+- Numa aventura nova, só o Personalizável é jogável. Ele começa com um especial na versão fraca, sem passiva e sem Expansão de Domínio, e troca de especial fraco à vontade na aba Poderes.
+- Cada especial tem três níveis: fraco (livre), base (missão 2) e melhorado (última missão). O fraco fica em `weak`, em `data/powers.json`, só com o que muda da base. Ganhar um base tira do espaço um fraco de outro personagem.
 - Encontrar ou resgatar alguém só abre as missões dele. Não conta como missão e não dá recompensa.
-- Cada personagem tem quatro recompensas, sempre nesta ordem: passiva, especial, Expansão de Domínio, personagem jogável.
+- Cada personagem tem quatro recompensas, sempre nesta ordem: passiva, especial, Expansão de Domínio, personagem jogável. Depois delas vem a melhoria do especial, que é a última missão.
 - O Personalizável usa os poderes liberados antes de o personagem ficar jogável.
 - Os personagens fixos usam só os próprios poderes. As recompensas ficam guardadas na ficha deles, sem efeito.
 - Compra de personagem com moedas não foi decidida e não existe.
 
-## Empréstimo temporário (v0.271.0)
+## Empréstimo temporário (v0.271.0, desligado na v0.296.0)
+
+A chave continua no código, desligada, para os testes. O que segue vale só com ela ligada.
 
 Pedido do usuário em 24/12/2026: devolver os poderes até ajustar todas as missões e depois retirar todos.
 
@@ -32,7 +35,7 @@ Para retirar, troque a chave por `false` e suba `PROTOCOL_VERSION`. Ao abrir cad
 | Domínio emprestado | Sai, e o domínio volta a pedir nível 10. |
 | Domínio aprendido na prova com especial emprestado | Fica guardado e volta quando a pessoa ganhar esse especial. A prova não se repete. |
 
-O resto deste documento descreve as regras com a chave desligada.
+O resto deste documento descreve as regras com a chave desligada, que são as de hoje.
 
 ## Onde fica guardado
 
@@ -66,7 +69,7 @@ As provas do Mestre das Expansões (nível 30) contam como a terceira missão do
 - Três espaços: Passiva, Especial e Expansão de Domínio. O primeiro desbloqueio equipa sozinho se o espaço está vazio. Se está ocupado, vira só mais uma opção.
 - A troca vale no salão e na vila, como antes.
 - **O domínio acompanha o especial.** Essa regra já existia e continua: o domínio ativo é o do especial equipado. Escolher um domínio na aba equipa também o especial do mesmo personagem. Um domínio liberado com outro especial em uso fica como opção.
-- Cachorro Ouvido, Mariapolus e Ratão ainda não têm Expansão. A etapa existe, a aba diz “Ainda não existe”, e a quarta recompensa não fica presa por isso.
+- As Expansões de Cachorro Ouvido, Mariapolus e Ratão vêm só pela terceira recompensa: o Mestre das Expansões não tem prova para elas. Enquanto a missão não existe, a aba diz “Em breve”.
 - A **Mistura de Deuses** saiu do jogo em 24/12/2026, por decisão do usuário: usar o especial de outra linhagem não custa mais vida. Fichas antigas que viviam com 1 coração voltam à vida máxima normal ao abrir, porque ela é calculada na hora e nunca ficou gravada.
 
 ## Quem confere
@@ -82,10 +85,10 @@ A versão do save passa de 3 para 4. Antes de regravar uma ficha antiga, o jogo 
 | Ficha antiga | O que acontece |
 |---|---|
 | Personalizável | Mantém o que está equipado e continua podendo escolher qualquer passiva e qualquer especial, como antes. O domínio continua liberado só para quem já fez a prova do Mestre. |
-| Personagem fixo | Nada muda na aventura. O personagem fica liberado no aparelho para aventuras novas. |
+| Personagem fixo | Nada muda na aventura. |
 | Sem ritual feito | Segue as regras novas. |
 
-- Na primeira vez, o jogo olha todas as aventuras do aparelho e libera cada personagem fixo já em uso.
+- **Novo bloqueio (v0.296.0), escolha do usuário em 30/12/2026:** em cada aparelho, os personagens voltam a ficar bloqueados para aventuras novas. Só continua liberado quem foi ganho pela quarta recompensa ou do chefe. A lista antiga fica em `characters_before`, no perfil.
 - Ficha antiga não ganha o encontro nem as recompensas de personagem que não tinha.
 - Uma ficha gravada na versão 4 não abre em versões anteriores à 0.269.0.
 
@@ -97,5 +100,4 @@ Uma linhagem com `prize_of` em `data/lineages.json` só se ganha derrotando aque
 
 - Cutscene de abertura.
 - O encontro ou resgate de cada personagem (o do Mendigo é na masmorra do Renato), chamando `meet`.
-- As missões 1, 2 e 4 de cada personagem, e a 3 de quem ainda não tem domínio.
-- As Expansões de Cachorro Ouvido, Mariapolus e Ratão.
+- As missões de Taroba, Cachorro Ouvido, Mariapolus e Ratão. Eles já moram em Igarasselva, e a primeira conversa é o encontro.

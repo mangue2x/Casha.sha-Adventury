@@ -90,7 +90,7 @@ func _alone(pid: String, reach: float) -> bool:
 
 ## Tira a parte da vez, sem nunca derrubar sozinho.
 func _bite(pid: String, p: Dictionary, def: Dictionary) -> void:
-	if _module._powers.mod(p, "immune") > 0.0:
+	if _module._powers.untouchable(pid, p):
 		return
 	var points := float(def.points)
 	var held := minf(p.shield, points) if def.shield else 0.0

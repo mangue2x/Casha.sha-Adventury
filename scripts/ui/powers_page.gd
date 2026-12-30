@@ -57,14 +57,14 @@ static func owner_in(pid: String, of_slot: String) -> String:
 
 
 ## Nome, texto e ícone da opção de um personagem para um espaço.
-static func option(lineage: String, of_slot: String) -> Dictionary:
+static func option(lineage: String, of_slot: String, weak := false) -> Dictionary:
 	var l := DataRegistry.get_def("lineages", lineage)
 	match of_slot:
 		"passiva":
 			var passive := DataRegistry.get_def("passives", l.passive)
 			return {"name": passive.name, "text": passive.text, "icon": PowerArt.passive_icon(l.passive)}
 		"especial":
-			var power := DataRegistry.get_def("powers", l.power)
+			var power := RacePowers.def(l.power, weak)
 			return {"name": power.name, "text": power.text, "icon": PowerArt.icon(l.power)}
 	var domain := Unlocks.domain_for(lineage)
 	return {"name": domain_name(domain), "icon": PowerArt.icon(l.power) if domain != "" else null,
@@ -72,9 +72,21 @@ static func option(lineage: String, of_slot: String) -> Dictionary:
 			if domain != "" else "A Expansão de Domínio de %s ainda não existe no jogo." % l.name}
 
 
-## A melhoria do especial deste jogador, ou o que falta para ela. "" sem melhoria.
+## Missão em que este passo é ganho, ou "Em breve" se ela ainda não existe.
+static func mission_text(lineage: String, step: String) -> String:
+	var l := DataRegistry.get_def("lineages", lineage)
+	for quest in DataRegistry.list_defs("quests"):
+		if quest.get("unlock", {}) == {"character": lineage, "step": step}:
+			return "Missão %d de %s" % [Unlocks.STEPS.find(step) + 1, l.name]
+	return "Em breve"
+
+
+## O que falta para o especial: a versão base e, depois dela, a melhoria. "" sem nada.
 static func upgrade_text(pid: String, lineage: String) -> String:
 	var power: String = DataRegistry.get_def("lineages", lineage).power
+	if Unlocks.is_weak(ModuleRegistry.get_module("character").sheet(pid), power):
+		var base := RacePowers.def(power)
+		return "\nVersão base: %s. %s\n%s." % [base.name, base.text, mission_text(lineage, "especial")]
 	var better: Dictionary = DataRegistry.get_def("powers", power).get("upgrade", {})
 	if not DataRegistry.has_def("quests", better.get("quest", "")):
 		return ""  # a missão que dá a melhoria ainda não entrou
@@ -125,7 +137,7 @@ func _draw_page() -> void:
 	var custom: bool = _character.sheet(_pid).get("identity", {}).get("custom", false)
 	for i in SLOTS.size():
 		_draw_slot(SLOTS[i], 48 + i * 78)
-	var note := "Cada personagem tem quatro missões. A primeira libera a passiva; a segunda, o especial; a terceira, a Expansão de Domínio."
+	var note := "As versões fracas dos especiais são livres. Nas missões de cada personagem você ganha a passiva, o especial base, a Expansão, o próprio personagem e, por último, a melhoria."
 	if Unlocks.lending:
 		note = "Por enquanto, está tudo livre: passivas, especiais e as Expansões que já existem. Escolher uma Expansão equipa também o especial dela."
 	_panel._text(note if custom else "%s usa os próprios poderes. Só o Personalizável pode trocar." % _character.lineage(_pid).get("name", ""),
@@ -137,6 +149,10 @@ func _draw_page() -> void:
 	_seen = _state()
 
 
+func _weak(lineage: String) -> bool:
+	return Unlocks.is_weak(_character.sheet(_pid), DataRegistry.get_def("lineages", lineage).power)
+
+
 func _draw_slot(id: String, y: float) -> void:
 	var owner := owner_in(_pid, id)
 	var b := _panel._button("", Rect2(16, y, 204, 72), open.bind(id), id == slot, self)
@@ -145,7 +161,7 @@ func _draw_slot(id: String, y: float) -> void:
 	if owner == "":
 		_panel._text("Vazio", Rect2(52, 30, 146, 20), b, 16, Color("b9a9cf"))
 	else:
-		var o := option(owner, id)
+		var o := option(owner, id, _weak(owner))
 		_panel._icon(o.icon, Rect2(10, 26, 32, 32), b)
 		_panel._text(o.name, Rect2(52, 24, 146, 42), b, 16 if str(o.name).length() < 13 else 8)
 	if lesson and id == slot:
@@ -183,20 +199,20 @@ func _draw_options() -> void:
 	var y := 48
 	for l in DataRegistry.list_defs("lineages"):
 		var free := Unlocks.is_free(sheet, l.id, slot)
-		var o := option(l.id, slot)
+		var o := option(l.id, slot, _weak(l.id))
 		var b := _panel._button("", Rect2(228, y, 396, 23), pick.bind(l.id), l.id == picked, self)
 		b.name = "Opcao_" + str(l.id)
 		if o.icon != null:
 			_panel._icon(o.icon, Rect2(6, 2, 22, 22), b).modulate = Color.WHITE if free else DIM
 		_panel._text(o.name, Rect2(36, 6, 186, 12), b, 8, Color("f4e7c9") if free else Color("8d7fa3"))
-		var state := "Em uso" if l.id == owner else ("Liberado" if free else "Missão %d de %s" % [Unlocks.STEPS.find(slot) + 1, l.name])
+		var state := "Em uso" if l.id == owner else (("Versão fraca" if slot == "especial" and _weak(l.id) else "Liberado") if free else mission_text(l.id, slot))
 		if not free and Unlocks.is_prize(l.id):
 			state = "Prêmio de chefe"
-		elif Unlocks.lending and state.begins_with("Missão"):
-			state = "Ainda não existe"  # só falta o que o jogo não tem
+		elif not free and slot == "dominio" and Unlocks.domain_for(l.id) == "":
+			state = "Ainda não existe"
 		_panel._text(state, Rect2(224, 6, 168, 12), b, 8, InventoryPanel.FRESH if l.id == owner else (PagePanel.GOLD if free else Color("8d7fa3")))
 		y += 24
-	var chosen := option(picked, slot)
+	var chosen := option(picked, slot, _weak(picked))
 	var description := ScrollContainer.new()
 	description.position = Vector2(228, y + 3)
 	description.size = Vector2(396, 290 - y)

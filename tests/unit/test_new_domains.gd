@@ -84,9 +84,9 @@ func test_lent_without_a_trial() -> void:
 	for lineage: String in Unlocks.WITHOUT_TRIAL:
 		pid = hero(lineage)
 		check_eq(quests.domain_of(pid), lineage, "personagem fixo")
-		Unlocks.lending = false
-		check_eq(quests.domain_of(pid), "", "sem empréstimo e sem prova")
 		Unlocks.lending = true
+		check_eq(quests.domain_of(pid), lineage, "com empréstimo")
+		Unlocks.lending = Unlocks.LENDING
 		character.unload_all()
 
 

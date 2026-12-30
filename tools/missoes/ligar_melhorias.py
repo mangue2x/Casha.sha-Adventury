@@ -1,6 +1,6 @@
 """Põe em data/ as missões de melhoria que esperam (melhorias_espera.json), depois
-que as missões que dão o especial do Taroba, do Cachorro Ouvido, da Mariapolus e do
-Ratão entrarem. Liga só quem já tem morador e missão do especial, e pode rodar de novo.
+que as missões do Taroba, do Cachorro Ouvido, da Mariapolus e do
+Ratão entrarem. Liga só quem já tem morador e a missão que libera o personagem, e pode rodar de novo.
 Uso: python tools/missoes/ligar_melhorias.py"""
 import json
 import re
@@ -28,12 +28,12 @@ def main():
     for quest, stage in zip(wait["quests"], wait["stages"]):
         person = quest["giver"]
         npc = next((n for n in data["npcs"] if n.get("person") == person), None)
-        power = next((q for q in data["quests"] if q.get("unlock") == {"character": person, "step": "especial"}), None)
+        power = next((q for q in data["quests"] if q.get("unlock") == {"character": person, "step": "personagem"}), None)
         if quest["id"] in known["quests"]:
             print("já estava:", quest["id"])
             continue
         if npc is None or power is None:
-            print("ainda espera o especial:", quest["id"])
+            print("ainda espera a missão do personagem:", quest["id"])
             continue
         quest = {**quest, "giver": npc["id"]}
         for c in stage["cast"]:
@@ -41,7 +41,7 @@ def main():
         for b in stage["beats"]:
             if b.get("who") == person:
                 b["who"] = npc["id"]
-        # A ordem do arquivo é a ordem da conversa: logo depois da missão do especial.
+        # A ordem do arquivo é a ordem da conversa: a melhoria é a última do personagem.
         one_line = re.search(r'^ *\{"id": "%s".*$' % re.escape(power["id"]), files["quests"], re.M)
         if one_line:
             row = one_line.group(0).rstrip()

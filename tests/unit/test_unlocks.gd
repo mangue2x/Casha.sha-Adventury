@@ -40,7 +40,7 @@ func _blank(pid := "") -> String:
 func _custom(lineage := "clt", pid := "") -> String:
 	pid = _blank(pid)
 	check(_send(pid, "character.perform_ritual", {"name": "Zefa", "look": LOOK}).ok, "ritual")
-	_character().sheet(pid).identity.lineage = lineage
+	_character().sheet(pid).identity.merge({"lineage": lineage, "power": DataRegistry.get_def("lineages", lineage).power}, true)
 	return pid
 
 
@@ -62,8 +62,9 @@ func test_new_adventure_starts_with_only_the_custom_character() -> void:
 	check(not _character().has_character(pid), "criou mesmo bloqueado")
 	check(_send(pid, "character.perform_ritual", {"name": "Zefa", "look": LOOK}).ok, "Personalizável")
 	var identity: Dictionary = _character().sheet(pid).identity
-	check_eq([identity.appearance, identity.passive, identity.power], [LOOK, "", ""])
-	check(_character().passive(pid).is_empty(), "começou com poder")
+	check_eq([identity.appearance, identity.passive, identity.power], [LOOK, "", _character().lineage(pid).power])
+	check(Unlocks.is_weak(_character().sheet(pid), identity.power), "começou com o especial base")
+	check(_character().passive(pid).is_empty(), "começou com passiva")
 	check_eq(_mod("quests").domain_of(pid), "")
 	check_eq(Roster.list(), [], "jogar com o Personalizável não libera ninguém")
 	Roster.pretend(["clt"])
@@ -75,14 +76,15 @@ func test_new_adventure_starts_with_only_the_custom_character() -> void:
 	_character().unload_all()
 
 
-func test_basic_combat_works_without_powers() -> void:
+func test_basic_combat_works_with_the_weak_special() -> void:
 	var pid := _custom()
 	var world := _mod("world")
 	var combat := _mod("combat")
 	world.enter_village(pid, "ardor", 5)
 	world.travel_to("arredores")
 	combat.tick(0.0)
-	check_eq(_send(pid, "combat.power").get("error"), "power_locked")
+	check(_send(pid, "combat.power").ok, "o especial fraco não saiu")
+	check(combat.player(pid).weak, "saiu o especial base")
 	check(not _send(pid, "combat.domain").ok, "abriu domínio")
 	var id: String = combat.spawn_enemy("slime", world.actor(pid).position + Vector2(12, 0))
 	var before: int = combat.enemies[id].hp
@@ -90,7 +92,7 @@ func test_basic_combat_works_without_powers() -> void:
 	for i in 60:
 		combat.tick(0.02)
 	check(not combat.enemies.has(id) or combat.enemies[id].hp < before, "o golpe básico não feriu")
-	check_eq(_send(pid, "character.evolve", {"upgrade": _racial("power"), "level": 1}).get("error"), "power_locked")
+	check_eq(_send(pid, "character.evolve", {"upgrade": _racial("passive"), "level": 1}).get("error"), "power_locked")
 	world.leave()
 
 
@@ -138,19 +140,21 @@ func test_four_rewards_come_in_order_and_once() -> void:
 	_unlock_everyone()
 
 
-func test_empty_slot_equips_and_busy_slot_keeps() -> void:
+func test_empty_slot_equips_and_base_replaces_the_weak() -> void:
 	var pid := _custom("mendigo")
 	var identity: Dictionary = _character().sheet(pid).identity
 	_character().grant_unlock(pid, "mendigo", "passiva")
-	check_eq([identity.passive, identity.power], ["nada_se_perde", ""])
+	check_eq([identity.passive, identity.power], ["nada_se_perde", "robo_lixo"])
 	_character().grant_unlock(pid, "clt", "passiva")
 	check_eq(identity.passive, "nada_se_perde", "trocou o que estava equipado")
+	check(_send(pid, "character.set_build", {"power": "choro"}).ok, "a versão fraca de outro é livre")
+	check(_send(pid, "character.set_build", {"power": "jokenpo"}).get("error") == "locked", "prêmio de chefe")
 	_character().grant_unlock(pid, "mendigo", "especial")
+	check_eq([identity.power, Unlocks.is_weak(_character().sheet(pid), "robo_lixo")], ["robo_lixo", false], "o base não tomou o lugar do fraco")
 	_character().grant_unlock(pid, "clt", "especial")
-	check_eq(identity.power, "robo_lixo")
+	check_eq(identity.power, "robo_lixo", "um base não tira o outro")
 	check_eq(_send(pid, "character.set_build", {"passive": "pequena_demais"}).get("error"), "locked", "passiva bloqueada")
-	check_eq(_send(pid, "character.set_build", {"power": "choro"}).get("error"), "locked", "especial bloqueado")
-	check_eq(_send(pid, "character.set_build", {"passive": "vale_refeicao", "power": "choro"}).get("error"), "locked")
+	check_eq(_send(pid, "character.set_build", {"passive": "pequena_demais", "power": "choro"}).get("error"), "locked")
 	check_eq(identity.passive, "nada_se_perde", "aplicou metade do pedido")
 	check(_send(pid, "character.set_build", {"passive": "vale_refeicao"}).ok, "troca liberada")
 	check_eq([identity.passive, identity.power], ["vale_refeicao", "robo_lixo"])
@@ -176,12 +180,12 @@ func test_domain_follows_the_equipped_special() -> void:
 	check_eq(quests.domain_of(pid), "mendigo", "trocou sozinho")
 	check(_send(pid, "character.set_build", {"power": "hora_extra"}).ok, "troca")
 	check_eq(quests.domain_of(pid), "clt")
-	# Quem ainda não tem Expansão no jogo recebe a etapa sem travar a quarta.
-	check_eq(Unlocks.domain_for("ratao"), "")
+	# Quem não tem prova do Mestre ganha a Expansão pela terceira recompensa.
+	check_eq(Unlocks.domain_for("ratao"), "ratao")
 	for step: String in Unlocks.STEPS:
 		check_eq(_character().grant_unlock(pid, "ratao", step), "")
 	check(_send(pid, "character.set_build", {"power": "mao_leve"}).ok, "Mão Leve")
-	check_eq(quests.domain_of(pid), "")
+	check_eq(quests.domain_of(pid), "ratao")
 
 
 ## O Mestre das Expansões só ensina o Personalizável depois da passiva e do especial.
@@ -253,11 +257,11 @@ func test_old_saves_keep_what_they_had() -> void:
 	check_eq([mixed, mixed > 2], [_character().stats(s.player_id).max_hp, true], "a vida máxima não voltou ao normal")
 	s.identity.power = "hexu"
 	check(_send(s.player_id, "character.set_build", {"passive": "bencao_sagrada", "power": "invocacao"}).ok, "perdeu opções que tinha")
-	# Personagem fixo antigo: nada muda, e ele continua disponível.
+	# Personagem fixo antigo: nada muda na aventura dele, mas ele volta a ficar bloqueado nas novas.
 	var fixed: Dictionary = old.duplicate(true)
 	fixed.identity = Ritual.perform("Zé", 7, "taroba").identity
 	fixed = SaveMigrations.migrate(Schema.KIND_PLAYER, 3, fixed).data
-	check_eq([fixed.unlocks.rewards, Roster.proven(fixed)], [{}, ["taroba"]])
+	check_eq([fixed.unlocks.rewards, Roster.proven(fixed)], [{}, []])
 	fixed.player_id = Ids.new_id(Ids.PREFIX_PLAYER)
 	_character().load_sheet(fixed)
 	check_eq([_character().power(fixed.player_id), _mod("quests").domain_of(fixed.player_id)], ["hexu", "taroba"])
@@ -267,8 +271,9 @@ func test_old_saves_keep_what_they_had() -> void:
 	check_eq(SaveMigrations.migrate(Schema.KIND_PLAYER, 3, empty).data.unlocks, Unlocks.blank())
 
 
-## Uma ficha da versão 3 gravada em disco: abre, ganha cópia e libera o personagem.
-func test_old_campaign_on_disk_releases_its_character() -> void:
+## Uma ficha da versão 3 gravada em disco: abre e ganha cópia. O personagem
+## dela continua jogando, mas volta a ficar bloqueado para aventuras novas.
+func test_old_campaign_stays_and_its_character_is_locked_again() -> void:
 	GameSession.set_mode(GameSession.Mode.SOLO)
 	var pid := GameSession.local_player_id
 	var made := CampaignStore.create(pid, 7)
@@ -283,15 +288,21 @@ func test_old_campaign_on_disk_releases_its_character() -> void:
 	f.store_string(JSON.stringify(env))
 	f.close()
 	var before := FileAccess.get_file_as_string(path)
-	# Perfil antigo: sem a lista de personagens.
+	# Perfil de antes do novo bloqueio: a lista, sem a marca da regra.
 	var profile := SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
 	var settings: Variant = profile.data.get("settings")
-	profile.data.erase(Roster.KEY)
+	profile.data[Roster.KEY] = ["ratao"]
+	profile.data.erase(Roster.RULE)
 	SaveManager.write(Schema.PROFILE_PATH, Schema.KIND_PROFILE, profile.data)
 	Roster.pretend(null)
-	check(Roster.has("ratao"), "o personagem em uso ficou bloqueado")
+	check(not Roster.has("ratao"), "o personagem continuou liberado")
 	profile = SaveManager.read(Schema.PROFILE_PATH, Schema.KIND_PROFILE)
-	check("ratao" in profile.data[Roster.KEY], "não gravou no perfil")
+	check_eq([profile.data[Roster.KEY], profile.data[Roster.BEFORE]], [[], ["ratao"]], "não gravou no perfil")
+	Roster.release("clt")
+	Roster.pretend(null)
+	check_eq(Roster.list(), ["clt"], "bloqueou de novo quem foi ganho depois")
+	profile.data[Roster.KEY] = []
+	SaveManager.write(Schema.PROFILE_PATH, Schema.KIND_PROFILE, profile.data)
 	check_eq([profile.data.player_id, profile.data.get("settings")], [pid, settings], "mexeu no resto do perfil")
 	check(_mod("save").open_campaign(made.campaign.campaign_id).ok, "não abriu")
 	check_eq(FileAccess.get_file_as_string(path + CampaignStore.UNLOCKS_COPY), before, "sem a cópia da ficha antiga")
@@ -331,9 +342,9 @@ func test_progress_survives_reload() -> void:
 func test_tampered_build_is_cleared_on_load() -> void:
 	var pid := _custom()
 	var s: Dictionary = _character().sheet(pid).duplicate(true)
-	s.identity.power = "hexu"
+	s.identity.merge({"power": "jokenpo", "passive": "malandragem"}, true)
 	_character().load_sheet(s)
-	check_eq(_character().power(pid), "", "usou um especial que não liberou")
+	check_eq([_character().power(pid), _character().passive(pid)], [_character().lineage(pid).power, {}], "usou o que não liberou")
 
 
 ## No cooperativo, quem confere é o anfitrião: a lista do amigo vem do aparelho
@@ -368,7 +379,7 @@ func test_selection_shows_who_is_locked() -> void:
 	scene.show_ritual()
 	check_eq(scene._lineage, scene.CUSTOM, "a escolha inicial está bloqueada")
 	var texts := func() -> String: return "\n".join(scene.root.find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text))
-	check("combate básico" in texts.call(), texts.call())
+	check("especial fraco" in texts.call(), texts.call())
 	var cards: Array = scene.root.get_children().filter(func(c: Node) -> bool: return c is Button and c.size == Vector2(64, 78))
 	cards[0].pressed.emit()
 	check("quarta missão" in texts.call(), texts.call())
@@ -397,7 +408,7 @@ func test_first_power_teaches_the_bag() -> void:
 	_stage(scene)
 	_mod("save").campaign = {}
 	scene._process(0.016)
-	check_eq(scene._power_id, "", "botão de especial sem especial")
+	check_eq(scene._power_id, "robo_lixo", "botão do especial fraco")
 	check(scene._bag_tip == null, "tutorial antes da hora")
 	var quests := _mod("quests")
 	quests._reward(pid, DataRegistry.get_def("quests", "robo_de_re"), {})

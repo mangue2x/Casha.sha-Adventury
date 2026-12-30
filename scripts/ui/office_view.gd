@@ -76,7 +76,7 @@ func closing() -> float:
 
 func _burning() -> bool:
 	var p: Dictionary = _combat.player(_domain.owner)
-	return _shown and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
+	return _shown and RacePowers.of(p).get("mods", {}).get("twin", 0) > 0 and RacePowers.calling(p) <= 0.0
 
 
 func refresh(dt: float, world: GameModule) -> void:

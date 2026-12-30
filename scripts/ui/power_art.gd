@@ -8,6 +8,7 @@ const HAND := preload("res://assets/effects/mao_leve.png")
 const SCRAP := preload("res://assets/effects/sucata.png")
 const PIECES := 5
 const PASSIVES := preload("res://assets/ui/passivas.png")
+const COFFEE := preload("res://assets/effects/cafezinho.png")
 const RUNE_STEP := 0.14
 const HAND_TIME := 0.9
 const GOLD := Color("ffcb54")
@@ -42,6 +43,9 @@ static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally 
 	if JoArt.drawing(p):
 		JoArt.draw_hand(on, p, pos, time)
 	match p.power:
+		"hora_extra":
+			if p.get("weak", false):
+				_coffee(on, p, pos)
 		"invocacao":
 			_angel(on, p, time)
 		"robo_lixo":
@@ -56,6 +60,16 @@ static func draw(on: CanvasItem, p: Dictionary, pos: Vector2, time: float, ally 
 			var color := Color(GOLD, 1.0 - t)
 			on.draw_rect(Rect2(note, Vector2(3, 2)), color)
 			on.draw_rect(Rect2(note + Vector2(2, -5), Vector2(1, 6)), color)
+
+
+## A xícara do Cafezinho sobe na frente do rosto no primeiro segundo e depois fica
+## soltando fumaça em cima da cabeça.
+static func _coffee(on: CanvasItem, p: Dictionary, pos: Vector2) -> void:
+	var passed: float = RacePowers.time_of(p) - p.power_left
+	var lift := smoothstep(0.9, 1.3, passed)
+	var at := pos + Vector2(lerpf(3.0, 0.0, lift), lerpf(-3.0, -17.0, lift))
+	var frame := int(passed / 0.16) % 4
+	on.draw_texture_rect_region(COFFEE, Rect2((at - Vector2(4, 10)).round(), Vector2(9, 10)), Rect2(9 * frame, 0, 9, 10), tint(p))
 
 
 static func _piece(on: CanvasItem, index: int, at: Vector2) -> void:
@@ -77,7 +91,7 @@ static func scrap(on: CanvasItem, flying: Array) -> void:
 
 ## A mão sai do Ratão, fecha na faísca do aliado e volta com ela.
 static func _hand(on: CanvasItem, p: Dictionary, pos: Vector2, target: Vector2) -> void:
-	var d := RacePowers.def(p.power)
+	var d := RacePowers.of(p)
 	var passed: float = RacePowers.time_of(p) + float(d.get("call", {}).get("seconds", 0.0)) - p.power_left
 	if passed < 0.0 or passed >= HAND_TIME:
 		return

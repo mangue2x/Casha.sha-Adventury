@@ -35,6 +35,17 @@ func _ready() -> void:
 			await get_tree().create_timer(0.5).timeout
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_folder, id])
+	# Os quatro personagens que moram em Igarasselva.
+	world.map = world._generate("igarasselva", "vila", 5)
+	world.add_actor(pid)
+	world.tick(0.01)
+	scene._drawn_map = world.map
+	scene._build_stage()
+	for id: String in ["taroba", "peludinho", "mariapolus", "ratao"]:
+		world.actor(pid).position = VillageMap.center_of(world.map.npcs[id]) + Vector2(20, 22)
+		await get_tree().create_timer(1.2).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [_folder, id])
 	# Os minichefes, um ao lado do outro, de pé e depois caídos.
 	var combat := ModuleRegistry.get_module("combat")
 	world.start_expedition("ruinas_fumaca", 5, "chicletinho")

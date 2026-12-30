@@ -86,6 +86,11 @@ func swaps() -> bool:
 	return on() and beat().get("until", "") == "equipar"
 
 
+## O palco está emprestando este poder? Ele vem na versão base.
+func lends(power: String) -> bool:
+	return on() and power != "" and power == _power
+
+
 ## O poder emprestado aqui é o melhorado?
 func improves(power: String) -> bool:
 	return on() and _improved and power == _power
@@ -310,6 +315,9 @@ func _lend() -> void:
 		if identity.get("power", "") != _power and _combat.training.holds(pid):
 			identity["power"] = _power
 			_character()._powers_changed(pid)
+		if p.power != "" and _power != RacePowers.COPY and (p.power != _power or p.weak or p.copied):
+			_combat._powers.finish(pid)  # o que a pessoa já tinha ligado dá lugar ao emprestado
+			p.merge({"after": "", "after_left": 0.0}, true)
 		p.power_rest = 0.0
 		if beat().has("shape") and p.power == _power:
 			p.shape = beat().shape

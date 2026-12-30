@@ -170,7 +170,7 @@ static func title_of(pid: String, id: String) -> String:
 	var character := ModuleRegistry.get_module("character")
 	match id:
 		"poder":
-			return DataRegistry.get_def("powers", character.power(pid)).get("name", "Especial")
+			return RacePowers.owned(pid).get("name", "Especial")
 		"passiva":
 			return character.passive(pid).get("name", "Passiva")
 	return DataRegistry.get_def("upgrades", id).name

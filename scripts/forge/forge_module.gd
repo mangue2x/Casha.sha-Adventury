@@ -239,7 +239,7 @@ func _can_use(sheet: Dictionary, w: Dictionary) -> bool:
 func swap_error(player_id: String, w: Dictionary) -> String:
 	if not _can_use(_character().sheet(player_id), w):
 		return "level_too_low"
-	if _combat().domain.has_sword(player_id):
+	if _combat().has_sword(player_id):
 		return "sword_out"  # a Espada do Inferno cobre a arma de verdade
 	var out := outgoing(player_id)
 	return "in_forge" if fusion.pending(player_id).get("weapon", "") == out.instance_id else ""

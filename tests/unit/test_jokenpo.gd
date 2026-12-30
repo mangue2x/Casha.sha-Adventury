@@ -303,11 +303,13 @@ func test_so_se_ganha_do_chefe() -> void:
 	check_eq(_send(pid, "character.perform_ritual", {"name": "Zefa", "lineage": "jo"}).error, "locked_character", "bloqueado")
 	Roster.pretend(DataRegistry.list_ids("lineages"), true)
 	var thief := _enter("ratao")
-	for i in 40:
+	var got := false
+	for i in 200:
 		_p(thief).power = ""
 		_p(thief).power_rest = 0.0
 		_send(thief, "combat.power")
-		check(_p(thief).power != "jokenpo", "a Mão Leve não sorteia o que ninguém ali tem")
+		got = got or _p(thief).power == "jokenpo"
+	check(got, "a Mão Leve inteira também rouba o Jokenpô")
 	_leave()
 
 

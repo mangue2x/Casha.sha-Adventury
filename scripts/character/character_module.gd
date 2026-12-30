@@ -314,7 +314,9 @@ func grant_unlock(player_id: String, lineage_id: String, step: String) -> String
 	if err != "":
 		return err
 	var key: String = {"passiva": "passive", "especial": "power"}.get(step, "")
-	if key != "" and s.identity.get("custom", false) and str(s.identity.get(key, "")) == "":
+	# O especial base toma o lugar de uma versão fraca de outro personagem.
+	var weak: bool = key == "power" and Unlocks.is_weak(s, str(s.identity.get("power", "")))
+	if key != "" and s.identity.get("custom", false) and (weak or str(s.identity.get(key, "")) == ""):
 		s.identity[key] = DataRegistry.get_def("lineages", lineage_id)[key]
 		if s.unlocks.tutorial == "":
 			s.unlocks.tutorial = Unlocks.WAITING

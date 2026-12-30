@@ -95,9 +95,10 @@ func test_ending_the_loan_takes_back_only_what_was_lent() -> void:
 	Unlocks.lending = false
 	_reload(pid)
 	_reload(earned)
-	check_eq([_sheet(pid).identity.passive, _sheet(pid).identity.power], ["", ""])
-	check_eq([_sheet(earned).identity.passive, _sheet(earned).identity.power], ["nada_se_perde", ""], "perdeu o que ganhou")
-	check_eq(_send(pid, "character.set_build", {"power": "hexu"}).get("error"), "locked")
+	check_eq([_sheet(pid).identity.passive, _sheet(pid).identity.power], ["", "hexu"])
+	check(Unlocks.is_weak(_sheet(pid), "hexu"), "o especial emprestado não voltou a ser o fraco")
+	check_eq([_sheet(earned).identity.passive, _sheet(earned).identity.power], ["nada_se_perde", "hexu"], "perdeu o que ganhou")
+	check_eq(_send(pid, "character.set_build", {"passive": "malandragem"}).get("error"), "locked")
 	Unlocks.lending = true
 
 

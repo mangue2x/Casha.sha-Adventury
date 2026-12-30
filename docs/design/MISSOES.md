@@ -52,11 +52,11 @@ Lore do Romulo de 24/12/2026. O encontro libera as missões e não conta como um
 | 3 | O Turno Que Não Acaba | palco das levas e do carimbo, conversar | Salário Mínimo, Esforço Máximo |
 | 4 | Meu Primeiro Dia de Folga | conversar | CLT na seleção |
 
-**Melhoria de habilidade: Horas no Banco.** Abre para quem já liberou a Hora Extra (emprestada não conta). Vença 10 inimigos com a Hora Extra ativa e volte ao CLT. Libera o Banco de Horas: cada inimigo vencido rende mais 1 s de Hora Extra, até 10 s no total. A contagem não segura as outras missões do CLT.
+**Melhoria de habilidade: Horas no Banco.** É a última missão do CLT, depois de ele ficar jogável. Vença 10 inimigos com a Hora Extra ativa e volte ao CLT. Libera o Banco de Horas: cada inimigo vencido rende mais 1 s de Hora Extra, até 10 s no total.
 
 ## Melhorias dos outros especiais
 
-Cada uma abre logo depois da missão que dá o especial, é opcional e não conta para o domínio nem para jogar com o personagem. "Agora não" deixa passar a missão seguinte, e a melhoria volta a ser oferecida quando a pessoa sai do mapa e volta. O que cada melhoria faz está em HABILIDADES.md §4.1.
+É a última missão de cada personagem: abre depois de ele ficar jogável, e é opcional. Quem já tinha começado pela regra antiga continua. O que cada melhoria faz está em HABILIDADES.md §4.1.
 
 | Quem dá | Missão | Prova | Libera | No jogo |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ Cada uma abre logo depois da missão que dá o especial, é opcional e não cont
 | Mariapolus | Visita em Domicílio | levar as runas a três feridos | Procissão | espera |
 | Ratão | Bolso Furado | achar dois poderes caídos e vencer com a cópia certa | Dois Bolsos | espera |
 
-As que esperam estão prontas em `tools/missoes/melhorias_espera.json`, com missão, palco e conversas, e `test_missoes.gd` joga os quatro palcos. Quando as missões que dão o especial desses quatro entrarem, `python tools/missoes/ligar_melhorias.py` põe tudo em `data/`, logo depois da missão do especial de cada um. Aí é só trocar "espera" por "sim" na tabela.
+As que esperam estão prontas em `tools/missoes/melhorias_espera.json`, com missão, palco e conversas, e `test_missoes.gd` joga os quatro palcos. Quando as missões desses quatro entrarem, `python tools/missoes/ligar_melhorias.py` põe tudo em `data/`, no fim das missões de cada um. Aí é só trocar "espera" por "sim" na tabela.
 
 Para dar uma melhoria a outro poder: `upgrade` no poder em `data/powers.json`, `improves` na missão em `data/quests.json` e a etapa `vencer_com_poder`. O efeito fica em `felled()`, em `race_powers.gd`.
 

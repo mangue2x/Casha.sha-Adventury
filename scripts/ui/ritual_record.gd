@@ -43,7 +43,7 @@ func show_details() -> void:
 	var d: Dictionary = _sheet.identity
 	var lineage := DataRegistry.get_def("lineages", d.lineage)
 	_open(d.name, "%s\n\n%s\n\nFamília: %s\n%s" % [_sheet.journal.biography,
-		SheetPanel.traits_text(lineage, d.get("passive", lineage.passive), d.get("power", lineage.power)),
+		SheetPanel.traits_text(lineage, d.get("passive", lineage.passive), d.get("power", lineage.power), Unlocks.is_weak(_sheet, d.get("power", lineage.power))),
 		DataRegistry.get_def("families", d.family).text,
 		RitualCeremony.bonus_text(DataRegistry.get_def("family_rarities", d.rarity))])
 

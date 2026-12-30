@@ -3453,7 +3453,7 @@ func _draw_hud() -> void:
 		_tech.self_modulate = Color.WHITE if ready else Color(0.4, 0.4, 0.45)
 	_place_charge()
 	if active:
-		lines.append("%s %ds" % [RacePowers.def(p.power).name, ceili(minf(p.power_left, RacePowers.time_of(p)))])
+		lines.append("%s %ds" % [RacePowers.of(p).name, ceili(minf(p.power_left, RacePowers.time_of(p)))])
 	if p.get("after", "") != "":
 		if p.get("echo", PowerUpgrades.NEVER) != PowerUpgrades.NEVER:
 			lines.append("Hexu fora do corpo")

@@ -774,11 +774,14 @@ def boneco(id, acao, linha, f, livre=False):
     return espelhar(q) if linha == 3 else q
 
 
+MORADORES = ('clt', 'crianca', 'mendigo', 'taroba', 'peludinho', 'mariapolus', 'ratao')
+
+
 def elenco():
     for id in CABECAS:
         q = {(c, l): boneco(id, a, l, n) for l in range(4) for c, (a, n) in enumerate(COLUNAS)}
         gravar(f'{PERSONAGENS}{id}.png', 416, 128, folha(q))
-        if id in ('clt', 'crianca', 'mendigo'):  # também aparecem como moradores
+        if id in MORADORES:  # também aparecem como moradores
             gravar(f'{PERSONAGENS}npcs/{id}.png', 192, 128, folha({p: v for p, v in q.items() if p[0] < 6}))
         gravar(f'{PERSONAGENS}{id}_retrato.png', *antigo(f'{PERSONAGENS}{id}_retrato.png'))
     gravar('assets/ui/ratao_detalhe.png', *antigo('assets/ui/ratao_detalhe.png'))
@@ -836,7 +839,7 @@ def movimento():
     """Atualiza os quatro quadros de passo do elenco, mantendo as poses de ação."""
     for id in CABECAS:
         caminhos = [f'{PERSONAGENS}{id}.png']
-        if id in ('clt', 'crianca', 'mendigo'):
+        if id in MORADORES:
             caminhos.append(f'{PERSONAGENS}npcs/{id}.png')
         for caminho in caminhos:
             larg, alt, pixels = ler(caminho)

@@ -95,6 +95,14 @@ static func sword(replaced: Dictionary) -> Dictionary:
 		.merged({"damage": maxf(SWORD_MIN_DAMAGE, float(replaced.get("damage", 0)) * 1.25)}, true)
 
 
+## A mesma espada fora do domínio, no especial. Ela guarda a força da arma que cobre,
+## no ritmo dela: arma lenta e pesada não sai ganhando, nem a rápida perdendo.
+static func hexu_sword(replaced: Dictionary) -> Dictionary:
+	var pace := float(SWORD.interval) / maxf(0.1, float(replaced.get("interval", SWORD.interval)))
+	return DataRegistry.get_def("weapons", "espada").merged(SWORD, true) \
+		.merged({"damage": maxf(1.0, float(replaced.get("damage", 1)) * maxf(1.0, float(replaced.get("pellets", 1))) * pace)}, true)
+
+
 ## Uma criatura caiu na sala do domínio. A convertida não solta outro demônio.
 func defeated(foe: Dictionary, category: String) -> void:
 	if category not in ["conversao", "explosao_infernal"]:

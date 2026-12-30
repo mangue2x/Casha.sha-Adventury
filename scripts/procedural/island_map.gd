@@ -30,6 +30,9 @@ const BUS_CELL := CORE + Vector2i(3, 10)   # canto da vaga do ônibus, 6x3
 const DRIVER_CELL := CORE + Vector2i(10, 9)
 const KEEPER_CELL := CORE + Vector2i(26, 9)
 const PASSENGER_CELL := CORE + Vector2i(12, 12)
+## Personagens com missões pessoais que moram aqui, por enquanto.
+const PEOPLE := {"taroba": CORE + Vector2i(10, 7), "peludinho": CORE + Vector2i(19, 6),
+	"mariapolus": CORE + Vector2i(36, 2), "ratao": CORE + Vector2i(20, 12)}
 
 ## Mata das bordas da trilha, e o arco da masmorra.
 const TRAIL_EDGES: Array[Rect2i] = [Rect2i(0, 0, 32, 3), Rect2i(0, 0, 3, 20), Rect2i(29, 0, 3, 20), Rect2i(0, 19, 32, 1),
@@ -76,7 +79,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	var m := IslandMap.new()
 	m.region_id = region
 	m._draw("vila")
-	m.npcs = {"silvestre": DRIVER_CELL, "jurema": KEEPER_CELL, "tiao": PASSENGER_CELL}
+	m.npcs = {"silvestre": DRIVER_CELL, "jurema": KEEPER_CELL, "tiao": PASSENGER_CELL}.merged(PEOPLE)
 	m._place_buildings()
 	m._place_spots()
 	m._prop("viagem/onibus_parado", BUS_CELL, Vector2i(6, 3))
@@ -84,6 +87,8 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	m.blocked[DRIVER_CELL] = true
 	m.blocked[KEEPER_CELL] = true
 	m.blocked[PASSENGER_CELL] = true
+	for cell: Vector2i in PEOPLE.values():
+		m.blocked[cell] = true
 	m.spawn = DRIVER_CELL + Vector2i(1, 1)
 	for id: String in m.places:
 		if DataRegistry.get_def("places", id).kind == DOOR:

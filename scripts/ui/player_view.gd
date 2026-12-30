@@ -17,6 +17,8 @@ const WEAPON_FPS := 16.0
 const COPIES := 3
 const BODY_ROWS := ["down", "up", "right", "left"]  # linhas da arte em volta do corpo
 const GRIP := Vector2(-10, -16)  # o cabo fica na mão
+const HEXU_HAT := preload("res://assets/characters/formas/hexu_chapeu.png")
+const WEAK_FORM := "_fraco"
 const HAND := Vector2(0, -5)
 const BIG_HEAD := 1.7    # Cabeção
 const HEAD_PART := 0.56  # parte do quadro que é cabeça
@@ -32,6 +34,7 @@ var melee_twin := MeleeView.new()
 var _loaded := 0  # nível do golpe carregado que está saindo
 var cry := Sprite2D.new()  # onda do Choro, atrás do corpo
 var fire := Sprite2D.new()  # telefone e fogo da Hora Extra de quem não tem folha própria
+var hat := Sprite2D.new()  # o chapéu do Hexu que não conseguiu incorporar
 var speech := Label.new()  # fala da chefia
 var own_skins := true
 var head := Sprite2D.new()  # Cabeção: a parte de cima do quadro, ampliada
@@ -73,6 +76,8 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	for d in DataRegistry.list_defs("powers"):
 		if d.has("form"):
 			CharacterSpriteBuilder.add_form(view.sprite_frames, d.id, d.form)
+			if d.get("weak", {}).get("form") != null:
+				CharacterSpriteBuilder.add_form(view.sprite_frames, d.id + WEAK_FORM, RacePowers.def(d.id, true).form)
 			if d.id == "hexu":
 				for variant: String in [HEXU_INFERNO, HEXU_UNARMED]:
 					CharacterSpriteBuilder.add_form(view.sprite_frames, variant, {"sheet": "res://assets/characters/formas/%s.png" % variant})
@@ -126,6 +131,9 @@ static func create(player_id: String, parent: Node2D) -> PlayerView:
 	view.add_child(view.cry)
 	view.fire.hframes = 4
 	view.add_child(view.fire)
+	view.hat.texture = HEXU_HAT
+	view.hat.visible = false
+	view.add_child(view.hat)
 	view._style(view.speech, "ffcb54")
 	SpeechBox.dress(view.speech)
 	view.speech.z_index = 1
@@ -254,7 +262,7 @@ func refresh(time: float) -> void:
 	offset = SKIN_OFFSET if on_phone or _is_big(skin) else OFFSET
 	var leaving := _leaving(p)
 	if leaving:
-		offset = _form_offset(RacePowers.def(p.after).form)
+		offset = _form_offset(RacePowers.def(p.after, p.get("after_weak", false)).form)
 	_draw_call(p, calling, skin, on_phone, time)
 	var hand := JoArt.sheet_of(p) if wild == "" and _world.map.area != "vila" and not p.get("down", false) else ""
 	if hand != "" and (not hand.begins_with("postura") or not dodging):
@@ -270,6 +278,8 @@ func refresh(time: float) -> void:
 			var prefix: String = wild if wild != "" else (p.shape if p.get("shape", "") != "" else p.power)
 			if prefix == "hexu" and _combat.domain.demonic(pid):
 				prefix = HEXU_INFERNO if _combat.domain.has_sword(pid) or not _combat.domain.infernal(pid) else HEXU_UNARMED
+			if wild == "" and p.get("weak", false) and prefix == p.power:
+				prefix += WEAK_FORM  # o robô de papelão
 			play("%s_%s_%s" % [prefix, "atacar" if attacking and not dodging else ("walk" if moving else "idle"), facing])
 	elif not body.is_empty():
 		offset = DownedFrames.OFFSET
@@ -281,10 +291,10 @@ func refresh(time: float) -> void:
 		play(p.after + "_volta")
 	elif _posing(p) and not moving and not attacking:
 		play("pose")
-		frame = mini(3, int((RacePowers.time_of(p) - p.power_left) * 1000.0 / float(RacePowers.def(p.power).pose.frame_ms)))
+		frame = mini(3, int((RacePowers.time_of(p) - p.power_left) * 1000.0 / float(RacePowers.of(p).pose.frame_ms)))
 	elif on_phone:
 		play("ligacao")
-		frame = _call_frame(RacePowers.def(p.power).call, calling)
+		frame = _call_frame(RacePowers.of(p).call, calling)
 	elif attacking and not dodging:
 		play(skin + "atacar_" + facing)
 	elif dodging and sprite_frames.has_animation("esquiva_" + facing):
@@ -294,10 +304,12 @@ func refresh(time: float) -> void:
 	if walking and not dodging and String(animation).contains("walk_"):
 		CharacterSpriteBuilder.plant_step(self, _stride_phase)
 	_draw_weapon(p, facing, dodging, moving)
+	hat.visible = p.get("power", "") == "hexu" and p.get("weak", false) and not p.get("down", false)
+	hat.position = Vector2(0, -15 + (frame % 2 if moving else 0))
 	speed_scale = 2.0 if dodging else 1.0
 	cry.visible = p.get("power", "") == "choro"
 	cry.frame = int(time * 7.0) % 4
-	var power := RacePowers.def(p.get("power", ""))
+	var power := RacePowers.of(p)
 	modulate = Color(str(power.get("tint", "ffffff"))) * PowerArt.tint(p)
 	if p.get("out", false):
 		modulate.a = 0.0  # o espectador só acompanha
@@ -402,7 +414,7 @@ func _draw_echo() -> void:
 
 ## Mariapolus ergue o cálice durante a Invocação, enquanto está parada.
 func _posing(p: Dictionary) -> bool:
-	return sprite_frames.has_animation("pose") and RacePowers.def(p.get("power", "")).has("pose")
+	return sprite_frames.has_animation("pose") and RacePowers.of(p).has("pose")
 
 
 ## Antes da forma: a montagem dela ou, no Estouro da Horda, a corrida de quatro.
@@ -424,7 +436,7 @@ static func _form_offset(form: Dictionary) -> Vector2:
 func _skin(p: Dictionary, calling: float) -> String:
 	var prefix := ""
 	if p.get("power", "") != "":
-		prefix = p.power + "_"
+		prefix = "" if p.get("weak", false) else p.power + "_"  # o Cafezinho não pega fogo
 	elif p.get("after", "") != "":
 		prefix = p.after + "_depois_"
 	return prefix if own_skins and calling <= 0.0 and sprite_frames.has_animation(prefix + "idle_down") else ""
@@ -439,7 +451,7 @@ func _is_big(skin: String) -> bool:
 func _leaving(p: Dictionary) -> bool:
 	if p.get("power", "") != "" or p.get("after", "") == "" or p.get("down", false):
 		return false
-	var d := RacePowers.def(p.after)
+	var d := RacePowers.def(p.after, p.get("after_weak", false))
 	return d.has("form") and d.form.has("leave_s") and float(d.after.duration) - p.after_left < float(d.form.leave_s)
 
 
@@ -457,7 +469,7 @@ static func _call_frame(info: Dictionary, calling: float) -> int:
 
 ## Ligação e fogo da Hora Extra. A fala segue na tela no começo do poder, para dar tempo de ler.
 func _draw_call(p: Dictionary, calling: float, skin: String, on_phone: bool, time: float) -> void:
-	var d := RacePowers.def(p.get("power", ""))
+	var d := RacePowers.of(p)
 	speech.visible = false
 	fire.visible = d.has("call") and skin == "" and not on_phone
 	if not d.has("call"):
@@ -477,7 +489,7 @@ func _draw_weapon(p: Dictionary, facing: String, dodging: bool, moving: bool) ->
 	held.visible = not _leaving(p) and _world.map.area != "vila" and not dodging and not p.get("down", false) \
 		and RacePowers.shape(p).is_empty() and _combat.domain.shape_of(pid) == "" and not String(animation).begins_with(DownedFrames.PREFIX)
 	held.visible = held.visible and animation != "pose"
-	twin.visible = held.visible and p.get("power", "") == "hora_extra" and RacePowers.calling(p) <= 0.0
+	twin.visible = held.visible and RacePowers.of(p).get("mods", {}).get("twin", 0) > 0 and RacePowers.calling(p) <= 0.0
 	melee.visible = held.visible
 	melee_twin.visible = twin.visible
 	if not held.visible:

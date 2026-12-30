@@ -105,7 +105,7 @@ func test_lent_powers_follow_one_rule_for_the_room() -> void:
 			var pid := Ids.new_id(Ids.PREFIX_PLAYER)
 			_mod("character").load_sheet(Schema.new_player_save("cmp_0000000000000001", pid))
 			check(_send(pid, "character.perform_ritual", {"name": "Zefa", "look": look}).ok, "ritual")
-			check_eq(_send(pid, "character.set_build", {"power": lineage.power}).ok, lent, "jogador %d" % i)
+			check_eq(_send(pid, "character.set_build", {"passive": lineage.passive}).ok, lent or _mod("character").passive(pid).get("id", "") == lineage.passive, "jogador %d" % i)
 	Unlocks.lending = lending
 	_mod("character").unload_all()
 

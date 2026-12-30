@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.297.0 — Três níveis de especial
+
+- **Os personagens fecham de novo.** Só o Personalizável começa livre; os outros voltam a ser ganhos em missão, em todos os aparelhos. Aventuras já começadas continuam, e quem foi ganho de verdade fica.
+- **Especial em três níveis:** o Personalizável escolhe uma versão fraca desde o começo, ganha a base na segunda missão do dono e a melhorada na última, depois de liberar o personagem.
+- **Sete versões fracas:** Bico de Choro, Robô de Papelão, Cafezinho, Hexu de Ressaca, Só o Sapo, Reza e Mão de Alface.
+- **O Hexu luta sempre com a Espada do Inferno**, a da expansão, seja qual for a arma na mão. Vale para a fraca, a base, a melhorada e a sombra da ressaca. O dano por segundo é o da arma coberta.
+- **A Mão Leve também rouba o Jokenpô**, na base e na melhorada. A fraca só rouba versões fracas.
+- **Taroba, Cachorro Ouvido, Mariapolus e Ratão moram em Igarasselva**, por enquanto. As missões deles ainda não estão no jogo.
+- A aba Poderes mostra o nível de cada especial e a missão que falta.
+- `tests/unit/test_especiais_fracos.gd`.
+
 ## v0.296.0 — Papel que corta
 
 - **O Papel do Jô ficou forte e diferente da postura.** O especial atira papéis, e um a cada cinco explode. Folhas giram em volta dele, cortam quem encosta, rasgam tiros e estouram no fim.

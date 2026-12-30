@@ -173,7 +173,7 @@ func current_step(player_id: String, quest_id: String) -> Dictionary:
 func is_open(player_id: String, quest: Dictionary) -> bool:
 	if not _unlock_open(player_id, quest):
 		return false
-	if quest.has("improves") and not _owns_power(player_id, quest.improves):
+	if quest.has("improves") and not has_started(player_id, quest.id) and not _owns_power(player_id, quest.improves):
 		return false
 	if quest.has("required_power") and not can_learn(player_id, quest):
 		return false
@@ -207,11 +207,11 @@ func _unlock_open(pid: String, quest: Dictionary) -> bool:
 		and Unlocks.count(sheet, quest.unlock.character) >= Unlocks.STEPS.find(quest.unlock.step)
 
 
-## Missão de melhoria, com `improves: poder`: só para quem já liberou o poder. Um
-## especial emprestado não conta.
+## Missão de melhoria, com `improves: poder`: a última do personagem, depois de ele
+## ficar jogável. Quem já tinha começado antes dessa regra continua.
 func _owns_power(pid: String, power: String) -> bool:
 	if _character().by_unlocks(pid):
-		return Unlocks.has(_character().sheet(pid), Unlocks.owner_of("power", power), "especial")
+		return Unlocks.has(_character().sheet(pid), Unlocks.owner_of("power", power), "personagem")
 	return _character().power(pid) == power
 
 
@@ -278,9 +278,9 @@ func domain_of(pid: String) -> String:
 	for quest in DataRegistry.list_defs("quests"):
 		if quest.has("domain") and is_done(pid, quest.id) and can_learn(pid, quest):
 			return quest.domain
-	# Domínio que ainda não tem prova: aberto durante o empréstimo.
+	# Personagem pronto cujo domínio não tem prova: já é dele.
 	var lineage := Unlocks.owner_of("power", _character().power(pid))
-	return Unlocks.domain_for(lineage) if Unlocks.lending and Unlocks.trial_of(lineage).is_empty() else ""
+	return Unlocks.domain_for(lineage) if Unlocks.trial_of(lineage).is_empty() else ""
 
 
 func has_domain(pid: String) -> bool:
