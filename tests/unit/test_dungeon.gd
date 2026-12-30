@@ -57,6 +57,12 @@ func _clear(pid: String, room: Dictionary) -> void:
 			if _mod("combat").enemies[eid].state != _mod("combat").State.DEFEATED:
 				_mod("combat").companion_hit(pid, eid, 1.0e6, "")
 		_mod("combat").tick(0.0)
+		for i in 150:
+			if not room.enemies.any(func(id: String) -> bool:
+				var e: Dictionary = _mod("combat").enemies[id]
+				return e.state != _mod("combat").State.DEFEATED and e.attack in ["explosao","renascer","barra","fim"]):
+				break
+			_mod("combat").tick(0.05)
 
 
 func _talk(pid: String, options: Array) -> Dictionary:
@@ -281,26 +287,33 @@ func test_boss_attacks_and_gets_angry() -> void:
 	_mod("combat").tick(0.0)
 	var boss: Dictionary = _mod("combat").enemies[room.enemies[0]]
 	check_eq(boss.type, "obelisco")
+	var combat := _mod("combat")
 	var attacks := {}
-	for i in 500:
-		_mod("combat").player(pid).hp = 1.0e6
-		boss.hp = boss.max_hp
-		_run(0.05)
-		_mod("combat").player(pid).hp = 1.0e6
-		if boss.state == _mod("combat").State.ATTACK:
-			attacks[boss.attack] = true
-			# De perto ele dá a pancada; no canto mais longe, atira.
-			_put(pid, VillageMap.cell_of(boss.pos) if attacks.has("tiros") else _far_corner(room, boss.pos))
-	check_eq(attacks.size(), 2, "ataques vistos: %s" % [attacks])
+	for i in 300:
+		combat.player(pid).grace = 1.0
+		combat.tick(0.05)
+		attacks[boss.attack] = true
+	for move in ["pulinho_gasoso","sacode_e_abre","gelo_e_limao","invocar","estourou"]:
+		check(attacks.has(move), move)
 	check(not boss.raged, "zangou com a vida cheia")
-	boss.hp = int(boss.max_hp / 3.0)
-	for i in 100:
-		_mod("combat").player(pid).hp = 1.0e6
-		_run(0.05)
-		if boss.raged:
-			break
-	check(boss.raged, "não mudou de fase")
-	check_eq(room.enemies.size(), 3, "não chamou ajuda")
+	combat.companion_hit(pid, boss.id, 1.0e6, "")
+	check_eq(boss.attack, "explosao")
+	check(BossBar.pick(combat, boss.pos).is_empty(), "barra durante falsa vitória")
+	for i in 140:
+		combat.player(pid).grace = 1.0
+		combat.tick(0.05)
+		attacks[boss.attack] = true
+		if boss.attack == "renascer":
+			combat.companion_hit(pid, boss.id, 1.0e6, "")
+	check(not room.cleared and not _mod("world").map.exits.has("atalho"), "abriu na falsa vitória")
+	check(boss.raged and attacks.has("renascer") and attacks.has("barra"), "não mudou de fase")
+	check_eq(boss.hp, boss.max_hp)
+	for i in 500:
+		combat.player(pid).grace = 1.0
+		combat.tick(0.05)
+		attacks[boss.attack] = true
+	for move in ["braco_de_chiclete","mao_de_pilao","derreter","ressurgir","abducao","open_bar","ultimo_gole","ressaca_cosmica","vulneravel"]:
+		check(attacks.has(move), move)
 	_clear(pid, room)
 	check(room.cleared, "chefe não abriu a sala")
 	check(_mod("world").map.exits.has("atalho"), "sem saída direta")

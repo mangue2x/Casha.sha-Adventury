@@ -1,0 +1,241 @@
+{
+  "frame": [
+    192,
+    128
+  ],
+  "pivot": [
+    96,
+    104
+  ],
+  "fps": 10,
+  "first_frame": 0,
+  "clips": {
+    "fase2/parado": {
+      "file": "fase2/parado.png",
+      "frames": 24,
+      "loop": true,
+      "events": {},
+      "fps": 16
+    },
+    "fase2/andar_frente": {
+      "file": "fase2/andar_frente.png",
+      "frames": 20,
+      "loop": true,
+      "events": {},
+      "fps": 16
+    },
+    "fase2/andar_direita": {
+      "file": "fase2/andar_direita.png",
+      "frames": 20,
+      "loop": true,
+      "events": {},
+      "fps": 16
+    },
+    "fase2/andar_esquerda": {
+      "file": "fase2/andar_esquerda.png",
+      "frames": 20,
+      "loop": true,
+      "events": {},
+      "fps": 16
+    },
+    "fase1/pulinho_gasoso": {
+      "file": "fase1/pulinho_gasoso.png",
+      "frames": 8,
+      "loop": false,
+      "events": {
+        "6": "pouso"
+      }
+    },
+    "fase1/sacode_e_abre": {
+      "file": "fase1/sacode_e_abre.png",
+      "frames": 8,
+      "loop": false,
+      "events": {
+        "3": "leque_5"
+      }
+    },
+    "fase1/gelo_e_limao": {
+      "file": "fase1/gelo_e_limao.png",
+      "frames": 8,
+      "loop": false,
+      "events": {
+        "4": "lancar_poca"
+      }
+    },
+    "fase1/estourou": {
+      "file": "fase1/estourou.png",
+      "frames": 8,
+      "loop": false,
+      "events": {
+        "4": "onda"
+      }
+    },
+    "virada/explosao": {
+      "file": "virada/explosao.png",
+      "frames": 14,
+      "loop": false,
+      "events": {
+        "3": "explodir",
+        "7": "queda",
+        "11": "silencio"
+      }
+    },
+    "virada/renascer": {
+      "file": "virada/renascer.png",
+      "frames": 50,
+      "loop": false,
+      "events": {
+        "4": "levitar",
+        "11": "disco",
+        "14": "feixe",
+        "49": "nova_barra"
+      },
+      "fps": 16
+    },
+    "fase2/braco_de_chiclete": {
+      "file": "fase2/braco_de_chiclete.png",
+      "frames": 24,
+      "loop": false,
+      "events": {
+        "9": "agarrar"
+      },
+      "fps": 16
+    },
+    "fase2/mao_de_pilao": {
+      "file": "fase2/mao_de_pilao.png",
+      "frames": 26,
+      "loop": false,
+      "events": {
+        "12": "impacto"
+      },
+      "fps": 16
+    },
+    "fase2/abducao": {
+      "file": "fase2/abducao.png",
+      "frames": 24,
+      "loop": false,
+      "events": {
+        "7": "soltar_disco",
+        "18": "recolher"
+      },
+      "fps": 16
+    },
+    "fase2/open_bar": {
+      "file": "fase2/open_bar.png",
+      "frames": 21,
+      "loop": false,
+      "events": {
+        "20": "criar_filhos"
+      },
+      "fps": 16
+    },
+    "fase2/ultimo_gole": {
+      "file": "fase2/ultimo_gole.png",
+      "frames": 22,
+      "loop": false,
+      "events": {
+        "18": "absorver"
+      },
+      "fps": 16
+    },
+    "fase2/ressaca_cosmica": {
+      "file": "fase2/ressaca_cosmica.png",
+      "frames": 24,
+      "loop": false,
+      "events": {
+        "10": "espinhos"
+      },
+      "fps": 16
+    },
+    "fase2/derreter": {
+      "file": "fase2/derreter.png",
+      "frames": 16,
+      "loop": false,
+      "events": {
+        "15": "submergir"
+      },
+      "fps": 16
+    },
+    "fase2/ressurgir": {
+      "file": "fase2/ressurgir.png",
+      "frames": 20,
+      "loop": false,
+      "events": {
+        "9": "impacto"
+      },
+      "fps": 16
+    },
+    "fase2/vulneravel": {
+      "file": "fase2/vulneravel.png",
+      "frames": 16,
+      "loop": true,
+      "events": {},
+      "fps": 16
+    },
+    "fase2/fim": {
+      "file": "fase2/fim.png",
+      "frames": 36,
+      "loop": false,
+      "events": {
+        "19": "falso_reinicio",
+        "26": "falha",
+        "35": "vitoria"
+      },
+      "fps": 16
+    },
+    "fx/bolha": {
+      "file": "fx/bolha.png",
+      "frames": 8,
+      "loop": true,
+      "events": {}
+    },
+    "fx/poca": {
+      "file": "fx/poca.png",
+      "frames": 8,
+      "loop": true,
+      "events": {}
+    },
+    "fx/onda": {
+      "file": "fx/onda.png",
+      "frames": 8,
+      "loop": false,
+      "events": {}
+    },
+    "fx/feixe": {
+      "file": "fx/feixe.png",
+      "frames": 8,
+      "loop": true,
+      "events": {}
+    },
+    "fx/espinho": {
+      "file": "fx/espinho.png",
+      "frames": 8,
+      "loop": false,
+      "events": {}
+    },
+    "fx/disco": {
+      "file": "fx/disco.png",
+      "frames": 8,
+      "loop": true,
+      "events": {}
+    },
+    "fx/explosao": {
+      "file": "fx/explosao.png",
+      "frames": 8,
+      "loop": false,
+      "events": {}
+    },
+    "fx/cura": {
+      "file": "fx/cura.png",
+      "frames": 8,
+      "loop": false,
+      "events": {}
+    },
+    "fx/filho_limao": {
+      "file": "fx/filho_limao.png",
+      "frames": 8,
+      "loop": true,
+      "events": {}
+    }
+  }
+}

@@ -7,7 +7,7 @@
     {"id": "vila_inicial", "name": "Vila Inicial", "region": "", "order": 0, "stars": 1, "open": true, "cost": 0, "needs": [], "bosses": [{"name": "Renato", "expedition": "ruinas_fumaca"}, {"name": "Rita", "expedition": "masmorra_fios"}, {"name": "Malucaca", "expedition": "templo_gosma"}], "resources": "Ervas, peixes e minérios", "art": "res://assets/viagem/vila_inicial.png", "map": [50, 244], "sky": "#9adcf0", "text": "Onde tudo começa, com praça, lago e cuscuz.", "areas": [
       {"id": "vila", "name": "Vila", "kind": "cidade", "at": [138, 80], "text": "Praça, ferraria, laboratório, armazém, lago e o terminal."},
       {"id": "arredores", "name": "Arredores", "kind": "mata", "at": [98, 82], "text": "Ervas para colher e bichos mal-humorados."},
-      {"id": "ruinas_antigas", "name": "Ruínas Antigas", "kind": "masmorra", "expedition": "ruinas_antigas", "at": [46, 84], "text": "A casa do Obelisco Rabugento."},
+      {"id": "ruinas_antigas", "name": "Ruínas Antigas", "kind": "masmorra", "expedition": "ruinas_antigas", "at": [46, 84], "text": "A casa do SYN Ice."},
       {"id": "ruinas_fumaca", "name": "Ruínas da Fumaça", "kind": "masmorra", "expedition": "ruinas_fumaca", "at": [56, 50], "text": "Pedra escura, carvão e o chefe Renato."},
       {"id": "masmorra_fios", "name": "Masmorra dos Fios", "kind": "masmorra", "expedition": "masmorra_fios", "at": [112, 50], "text": "Fios por todo lado e a chefe Rita."},
       {"id": "templo_gosma", "name": "Templo da Gosma", "kind": "masmorra", "expedition": "templo_gosma", "at": [84, 111], "text": "Tudo escorrega, até o chefe Malucaca."}]},

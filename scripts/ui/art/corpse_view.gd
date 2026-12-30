@@ -24,7 +24,7 @@ static func art(e: Dictionary) -> String:
 
 ## Quem deixa corpo: cópias e ilusões somem no ar.
 static func leaves(e: Dictionary, defeated: int) -> bool:
-	return e.state == defeated and float(e.get("fades", 0.0)) <= 0.0 and e.def.has("sprite")
+	return not e.has("syn") and e.state == defeated and float(e.get("fades", 0.0)) <= 0.0 and e.def.has("sprite")
 
 
 func refresh(enemies: Dictionary, defeated: int, now: float, finished: Dictionary) -> void:

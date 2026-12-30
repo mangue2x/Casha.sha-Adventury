@@ -1,0 +1,5 @@
+SYN Ice • segunda versão
+As folhas de original/ usam o atlas da própria pasta. A garrafa, a invocação e os filhotes originais continuam intactos.
+Tiras novas em PNG RGBA, 192 × 128 por quadro, pivô (96,104), nearest. O atlas principal usa 10 fps por padrão. Respeite o campo fps de cada clipe. A segunda fase e renascer usam 16 fps. Eventos numerados a partir de zero.
+Ao zerar a primeira barra toque virada/explosao e pause no último quadro por 0,8 s. Em seguida toque renascer e passe para parado. O disco já está nas tiras, exceto durante os quadros 7 a 17 de abducao, quando o jogo deve mover o disco e o feixe juntos.
+Golpes para a direita com alcance fixo. Espelhar também inverte o rótulo. Open Bar termina em três núcleos. Substitua pelos minis originais aproximadamente em (-54,-2), (0,-2), (54,-2). Último Gole absorve os três juntos. Ressaca usa espinhos separados a partir do quadro 10. Em fim congele no último quadro. A prévia combina efeitos e ilustra os movimentos. Movimento no mapa, colisões, dano, som, barras e transições de estado dependem da integração no jogo.

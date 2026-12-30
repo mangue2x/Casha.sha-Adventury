@@ -93,8 +93,8 @@
       "elite": true
     },
     {
-      "id": "obelisco", "surface": "pedra",
-      "name": "Obelisco Rabugento",
+      "id": "obelisco", "surface": "mole",
+      "name": "SYN Ice",
       "sprite": "chefe_obelisco",
       "behavior": "chefe",
       "areas": [],

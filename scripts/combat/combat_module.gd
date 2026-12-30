@@ -3,6 +3,8 @@ extends GameModule
 ## Tudo roda no host, em tick(): ataques pedidos, projéteis e a máquina de
 ## estados das criaturas. A cena lê player(), enemies, shots e events.
 
+const SynIce := preload("res://scripts/combat/syn_ice.gd")
+
 enum State { IDLE, PATROL, DETECT, CHASE, PREPARE, ATTACK, RETREAT, STUNNED, DEFEATED,
 	RECOVERY, POSITIONING, INVESTIGATE, BLOCK, DODGE, SUPPORT, SPAWN}
 
@@ -552,6 +554,8 @@ func call_boss(room: Dictionary, def: Dictionary) -> void:
 		boss = def.subbosses[(_map as DungeonMap).floor_number - 1]
 	room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
 	enemies[room.enemies[-1]].rank = room.kind
+	if boss == "obelisco":
+		SynIce.start(enemies[room.enemies[-1]])
 	notice(center, DataRegistry.get_def("enemies", boss).name)
 	domain.boss.enroll(enemies[room.enemies[-1]])
 
@@ -1053,7 +1057,7 @@ func raw_damage(pid: String, w: Dictionary, extra := 0.0) -> float:
 
 
 func _hit_enemy(e: Dictionary, pid: String, w: Dictionary, dir: Vector2, strength := 1.0) -> void:
-	if e.get("mood", "") == "fora":  # escondido: ninguém acerta
+	if SynIce.locked(e) or e.get("mood", "") == "fora":  # escondido: ninguém acerta
 		return
 	var rules := _rules()
 	var stats := _stats(pid)
@@ -1116,7 +1120,7 @@ func wound(e: Dictionary, pid: String, category: String, element := "", seconds 
 func _tick_wounds(e: Dictionary, dt: float) -> void:
 	var rules := DataRegistry.get_def("balance", "bencaos")
 	for category: String in e.wounds.keys():
-		if e.state == State.DEFEATED:
+		if e.state == State.DEFEATED or SynIce.locked(e):
 			return
 		var cut: Dictionary = e.wounds[category]
 		cut.left -= dt
@@ -1160,6 +1164,8 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 
 
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
+	if SynIce.locked(e):
+		return
 	var element: String = hit.element
 	domain.struck(pid, e, amount, hit)
 	bosses.struck(e, pid, amount)
@@ -1175,8 +1181,14 @@ func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) 
 	push(e, pid, hit.push)
 	events.append({"type": "hit", "id": e.id, "pos": e.pos, "amount": amount, "crit": hit.crit, "element": element,
 		"burn": hit.get("burn", false) or hit.get("wound", false), "weight": hit.get("weight", 0), "by": pid, "dir": hit.push.normalized(),
-		"arm": hit.get("arm", ""), "flash": hit.get("flash", false), "finish": hit.get("finish", false), "surface": e.def.get("surface", ""), "last": e.hp == 0 and e.def.behavior == "chefe" and e.fades <= 0.0})
+		"arm": hit.get("arm", ""), "flash": hit.get("flash", false), "finish": hit.get("finish", false), "surface": e.def.get("surface", ""), "last": not e.has("syn") and e.hp == 0 and e.def.behavior == "chefe" and e.fades <= 0.0})
 	EventBus.entity_damaged.emit(e.id, amount, element)
+	if e.hp == 0 and e.has("syn"):
+		if e.syn.flavor == "":
+			SynIce.lethal(self, e, pid, hit)
+		else:
+			_set_state(e, State.DEFEATED)
+		return
 	if e.hp == 0:
 		_defeat_enemy(e, pid, hit.category)
 		skills.on_defeat(pid, hit.get("instance", ""))
@@ -1453,6 +1465,10 @@ func _tick_enemy(e: Dictionary, dt: float) -> void:
 		e[key] = maxf(0.0, e[key] - dt)
 	_tick_wounds(e, dt)
 	if domain.enemy_bound(e.id) or (e.state != State.DEFEATED and domain.holds(e, dt)):
+		return
+	if e.has("syn"):
+		if e.state != State.DEFEATED:
+			SynIce.tick(self, e, dt)
 		return
 	if e.def.behavior == Training.DUMMY:
 		training.tick_dummy(e, dt)
@@ -1830,6 +1846,8 @@ func _start_attack(e: Dictionary, foe: Dictionary) -> void:
 func _tick_shots(dt: float) -> void:
 	var alive: Array = []
 	for s: Dictionary in shots:
+		if s.get("expired_syn", false):
+			continue
 		if s.get("hold", 0.0) > 0.0:
 			s.hold -= dt
 			alive.append(s)
@@ -2063,9 +2081,13 @@ func net_state() -> Dictionary:
 		if _in_net_range(e.pos):
 			out.enemies.append([e.id, e.type, e.pos, e.hp, e.max_hp, e.state, e.timer, e.dir, e.slow, e.attack, e.raged, e.hen,
 				e.span, e.side, e.elite, e.fades, e.mood, e.spot, e.flash, e.hand, e.pose])
+			if e.has("syn"):
+				out.enemies.back().append(e.syn.duplicate(true))
 	out["alive"] = PackedInt32Array(out.enemies.map(func(e: Array) -> int: return tag(e[0])))
 	for s: Dictionary in shots:
 		out.shots.append([s.pos, s.vel, s.flown, s.owner, s.weapon.get("id", ""), s.element])
+		if s.has("syn_owner"):
+			out.shots.back().append(s.syn_owner)
 	out["hazards"] = brain.combat.hazards.map(func(h: Dictionary) -> Array:
 		return [h.kind, h.pos, h.radius, h.delay, h.warn, h.left, h.span, h.element, h.get("way", Vector2.ZERO)])
 	return out
@@ -2134,6 +2156,8 @@ func net_apply_loose(data: Dictionary) -> void:
 		for n: Array in data.shots:
 			shots.append({"pos": n[0], "vel": n[1], "flown": n[2], "owner": n[3],
 				"weapon": _shot_weapon(n[3], n[4]), "element": n[5]})
+			if n.size() > 6:
+				shots.back().syn_owner = n[6]
 
 
 ## Criaturas que o host descreveu. As que não vieram ficam como estavam.
@@ -2141,6 +2165,8 @@ func net_apply_enemies(rows: Array) -> void:
 	for n: Array in rows:
 		if not enemies.has(n[0]):
 			enemies[n[0]] = {"id": n[0], "type": n[1], "def": DataRegistry.get_def("enemies", n[1]), "pos": n[2]}
+		if n.size() > 21:
+			enemies[n[0]].syn = n[21]
 		enemies[n[0]].merge({"net_pos": n[2], "hp": n[3], "max_hp": n[4], "state": n[5], "timer": n[6],
 			"dir": n[7], "slow": n[8], "attack": n[9], "raged": n[10], "hen": n[11],
 			"span": n[12], "side": n[13], "elite": n[14], "fades": n[15], "mood": n[16], "spot": n[17], "flash": n[18], "hand": n[19], "pose": n[20]}, true)

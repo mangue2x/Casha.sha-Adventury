@@ -60,6 +60,8 @@ func _init() -> void:
 static func pick(combat: GameModule, from: Vector2) -> Dictionary:
 	var best := {}
 	for e: Dictionary in combat.enemies.values():
+		if e.has("syn") and e.attack in ["explosao", "renascer", "fim"]:
+			continue
 		if e.def.behavior != "chefe" or e.state == combat.State.DEFEATED or float(e.get("fades", 0.0)) > 0.0:
 			continue
 		if best.is_empty() or from.distance_to(e.pos) < from.distance_to(best.pos):
@@ -86,10 +88,12 @@ func refresh(e: Dictionary, delta: float) -> void:
 		return
 	_time += delta
 	_part = clampf(float(e.hp) / maxf(1.0, float(e.max_hp)), 0.0, 1.0)
+	if e.has("syn") and e.attack == "barra":
+		_part = clampf(1.0 - e.timer, 0.0, 1.0)
 	if _enemy != e.id:
 		_enemy = e.id
 		_shown = _part
-		_split(e.def.name)
+		_split("SYN Ice — A Coisa Que Veio da Ressaca" if e.has("syn") and e.raged else e.def.name)
 	_shown = maxf(_part, _shown - delta * 0.4)
 	queue_redraw()
 

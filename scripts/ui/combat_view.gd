@@ -12,6 +12,8 @@ const RARITY_COLORS := {"comum": Color("f4e7c9"), "incomum": Color("8fd66a"), "r
 const EFFECT_ALIAS := {"": "impacto", "vento": "ar", "som": "ar", "metal": "impacto", "luz_primordial": "luz"}
 
 ## Nó com ordenação por profundidade onde ficam os corpos das criaturas.
+const SynArt := preload("res://scripts/ui/syn_art.gd")
+
 var _sighted := ""  # quem está na mira, e desde quando
 var _sight_since := 0.0
 var _fx_art: Dictionary = {}  # caminho -> textura dos golpes de chefe
@@ -47,6 +49,10 @@ const SQUASH_TIME := 0.16
 const SUM_TIME := 0.25      # golpes mais juntos que isto viram um número
 const MAX_LOOSE := 90       # efeitos soltos ao mesmo tempo
 const DAMAGE_COLORS := {"fogo": Color("ff9a3c"), "gelo": Color("7fe8ff"), "luz": Color("fff3b0"), "": Color.WHITE}
+
+
+func _exit_tree() -> void:
+	SynArt.textures.clear()
 
 
 func _ready() -> void:
@@ -91,7 +97,9 @@ func _draw_ground() -> void:
 	for i in wave.get("spots", []).size():
 		SpawnArt.draw(ground, wave.spots[i], wave.warns[i], (_world.map as DungeonMap).expedition, _time)
 	for e: Dictionary in _combat.enemies.values():
-		if e.get("mood", "") == "caixa":
+		if e.has("syn"):
+			SynArt.floor_fx(ground, e, _time)
+		elif e.get("mood", "") == "caixa":
 			EnemyArt.disguise(ground, e, _time)
 		elif e.state == _combat.State.PREPARE and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
@@ -278,6 +286,9 @@ func _draw_enemy(e: Dictionary) -> void:
 		_nodes[e.id] = _new_enemy(e)
 	var body: Node2D = _nodes[e.id]
 	var state: int = e.state
+	if e.has("syn"):
+		SynArt.pose(body, e, _time, state == _combat.State.DEFEATED)
+		return
 	body.visible = state != _combat.State.DEFEATED and e.hen <= 0.0 and not EnemyProfiles.is_hidden(e)
 	if _cut.has(e.id):
 		if state == _combat.State.DEFEATED:
@@ -421,7 +432,15 @@ func _draw_shots() -> void:
 		node.position = shot.pos + Vector2(0, -6)
 		node.rotation = shot.vel.angle()
 		node.frame = 0  # antes de mudar hframes, para o quadro nunca passar do fim
-		if shot.owner == "":
+		node.offset = Vector2.ZERO
+		if shot.has("syn_owner"):
+			node.texture = SynArt.art("fx/bolha")
+			node.hframes = 8
+			node.rotation = 0.0
+			node.frame = int(_time*10)%8
+			node.scale = Vector2.ONE*0.65
+			node.offset = Vector2(0,-31)
+		elif shot.owner == "":
 			node.texture = effect_texture(shot.element)
 			node.hframes = 4
 			node.rotation = 0.0

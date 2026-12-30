@@ -15,7 +15,7 @@ const GENERATOR_VERSION := 4
 ## Mantém o sorteio existente quando só as regras de ocupação mudam.
 const WORLD_SEED_SALT := 3
 ## Versão do protocolo de rede (Módulo 02). Host recusa clientes divergentes.
-const PROTOCOL_VERSION := 134
+const PROTOCOL_VERSION := 135
 ## Versão dos arquivos em data/*.json.
 const DATA_SCHEMA_VERSION := 1
 

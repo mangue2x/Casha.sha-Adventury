@@ -114,6 +114,9 @@ func look() -> void:
 	var low := _rules("abaixar")
 	# A pausa antes de um domínio se abrir vale mais que uma janela aberta.
 	_duck_to = float(low.dominio) if combat.domain.frozen() else float(low.get(MusicDirector.mood(scene), 0.0))
+	for e: Dictionary in combat.enemies.values():
+		if e.has("syn") and e.attack in ["explosao", "renascer"]:
+			_duck_to = -60.0
 	_choose()
 
 

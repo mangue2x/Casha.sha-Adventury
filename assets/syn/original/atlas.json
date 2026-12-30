@@ -1,0 +1,65 @@
+{
+  "fps": 10,
+  "columns": 8,
+  "files": [
+    "limao.png",
+    "rosa.png",
+    "vermelho.png",
+    "tropical.png"
+  ],
+  "frame": [
+    96,
+    96
+  ],
+  "pivot": [
+    48,
+    76
+  ],
+  "rows": [
+    "parado",
+    "andar_frente",
+    "andar_direita",
+    "andar_esquerda",
+    "atacar_frente",
+    "atacar_direita",
+    "atacar_esquerda",
+    "derrota"
+  ],
+  "loop": [
+    "parado",
+    "andar_frente",
+    "andar_direita",
+    "andar_esquerda"
+  ],
+  "attackHit": [
+    3,
+    4,
+    5
+  ],
+  "summon": {
+    "file": "invocar.png",
+    "frame": [
+      160,
+      112
+    ],
+    "pivot": [
+      80,
+      84
+    ],
+    "spawnAfterFrame": 7,
+    "offsets": {
+      "rosa": [
+        -52,
+        17
+      ],
+      "vermelho": [
+        0,
+        17
+      ],
+      "tropical": [
+        52,
+        17
+      ]
+    }
+  }
+}

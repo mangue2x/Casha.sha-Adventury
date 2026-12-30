@@ -4,7 +4,7 @@
   "owner_agent": 8,
   "note": "Falas dos chefes e subchefes. open: quando ele aparece; low: quando a vida está no fim. Até 46 letras, para caber em duas linhas.",
   "entries": [
-    {"id": "obelisco", "open": "Barulho de novo? Eu tava dormindo desde 1532!", "low": "Rachou! Agora tu vai pagar o reboco!"},
+    {"id": "obelisco", "open": "Sacudiu a garrafa, foi?", "low": "Tu acha que eu caibo nessa garrafinha?"},
     {"id": "seu_neblino", "open": "Quem abriu a janela da minha fumaça?", "low": "Tô sumindo, visse? Mas levo tu comigo!"},
     {"id": "renato", "open": "Ajoelha, meu filho. O Pai chegou em casa.", "low": "Agora tu acordou a fúria do Pai!"},
     {"id": "dona_trancuda", "open": "Esse cabelo pede uma trança. Bem apertada.", "low": "Desmanchou meu penteado? Tu vai ver!"},
