@@ -66,9 +66,8 @@ func tick(delta: float, view: Vector2, blocked: bool) -> void:
 	_elapsed += delta
 	var margin := SafeArea.margins(view)
 	var width := minf(WIDTH, view.x - margin.x - margin.z - 24.0)
-	if size.x != width:
-		custom_minimum_size.x = width
-		size.x = width
+	custom_minimum_size.x = width
+	size = Vector2(width, 0.0)  # a altura segue o texto, que só quebra a linha certa depois da largura
 	var enter := smoothstep(0.0, FADE_IN, _elapsed)
 	var leave := smoothstep(_duration - FADE_OUT, _duration, _elapsed)
 	modulate.a = enter * (1.0 - leave)
@@ -143,7 +142,6 @@ func _open(reward: Dictionary) -> void:
 	_title.visible = not _title.text.is_empty()
 	_details.text = "\n".join(lines)
 	_details.visible = not lines.is_empty()
-	reset_size()
 	_elapsed = 0.0
 	_duration = clampf(2.5 + _details.text.length() * 0.027, 3.0, 10.0)
 

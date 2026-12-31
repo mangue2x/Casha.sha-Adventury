@@ -40,6 +40,7 @@ func _ready() -> void:
 	_hud.layer = 2
 	_tip = SpeechBox.dress_note(MenuKit.text("", Rect2(), _hud, MenuKit.MEDIUM))
 	_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tip.autowrap_mode = TextServer.AUTOWRAP_OFF  # com quebra de linha, a caixa encolhe até uma letra por linha
 	_skip = MenuKit.button("Pular tutorial", Rect2(0, 0, 108, 24), finish, _hud)
 	_skip.focus_mode = Control.FOCUS_NONE
 	_skip.name = "Pular"

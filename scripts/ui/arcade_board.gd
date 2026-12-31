@@ -5,7 +5,11 @@ extends PagePanel
 const TABS := ["Recordes", "Conquistas"]
 const KINDS := {"titulo": "Título", "decoracao": "Decoração", "acessorio": "Acessório de pet"}
 
+const CARD := Vector2(299, 48)
+const TEXT_WIDTH := 170.0
+
 var tab := "Recordes"
+var _scrolled := 0.0
 var _arcade: GameModule = ModuleRegistry.get_module("arcade")
 
 
@@ -68,26 +72,48 @@ func _cup(medal: int, rect: Rect2) -> void:
 	_icon(cup, rect)
 
 
+## Duas colunas que rolam: à esquerda o nome e o que fazer, à direita o botão ou
+## quanto falta. Assim o botão nunca cobre o texto.
 func _prizes() -> void:
-	var i := 0
+	var list := ScrollContainer.new()
+	list.name = "Lista"
+	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	list.position = Vector2(12, 46)
+	list.size = Vector2(618, 292)
+	_page.add_child(list)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 6)
+	list.add_child(grid)
 	var book: Dictionary = _arcade.book(_pid)
 	for p in DataRegistry.list_defs("arcade_prizes"):
-		var at := Vector2(16 + i % 3 * 206, 46 + floori(i / 3.0) * 52)
+		var card := Control.new()
+		card.custom_minimum_size = CARD
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
+		grid.add_child(card)
 		var won: bool = _arcade.has_prize(_pid, p.id)
 		var part: Array = _arcade.progress(_pid, p.id)
-		_text(p.name, Rect2(at, Vector2(196, 12)), _page, 8, GOLD if won else MenuKit.SOFT)
-		_text(p.text, Rect2(at + Vector2(0, 12), Vector2(196, 26)), _page, 8)
+		_text(p.name, Rect2(4, 2, TEXT_WIDTH, 14), card, 8, GOLD if won else MenuKit.SOFT)
+		_text(p.text, Rect2(4, 18, TEXT_WIDTH, 28), card, 8)
+		var side := Rect2(TEXT_WIDTH + 10, 8, CARD.x - TEXT_WIDTH - 12, 32)
 		if not won:
-			_text("%s  %d/%d" % [KINDS[p.kind], mini(part[0], part[1]), part[1]], Rect2(at + Vector2(0, 25), Vector2(196, 12)), _page, 8, MenuKit.SOFT)
+			_text("%s\n%d/%d" % [KINDS[p.kind], mini(part[0], part[1]), part[1]], side, card, 8, MenuKit.SOFT)
 		elif p.kind == "titulo":
 			var on: bool = book.get("title", "") == p.id
-			_button("Usando" if on else "Usar título", Rect2(at + Vector2(0, 22), Vector2(150, 28)), use_title.bind("" if on else p.id), on)
+			_pass(_button("Usando" if on else "Usar título", side, use_title.bind("" if on else p.id), on, card))
 		elif p.kind == "decoracao":
 			var shown: bool = p.id not in book.get("hidden", [])
-			_button("No salão" if shown else "Guardada", Rect2(at + Vector2(0, 22), Vector2(150, 28)), toggle_decor.bind(p.id), shown)
+			_pass(_button("No salão" if shown else "Guardada", side, toggle_decor.bind(p.id), shown, card))
 		else:
-			_text("Vista na Casa dos Companheiros", Rect2(at + Vector2(0, 25), Vector2(196, 12)), _page, 8, MenuKit.SOFT)
-		i += 1
+			_text("Vista na Casa dos Companheiros", side, card, 8, MenuKit.SOFT)
+	list.get_v_scroll_bar().value_changed.connect(func(at: float) -> void: _scrolled = at)
+	list.set_deferred("scroll_vertical", int(_scrolled))  # depois de tocar num botão, a lista fica onde estava
+
+
+## O dedo que começa em cima do botão ainda rola a lista.
+func _pass(button: Button) -> void:
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func use_title(id: String) -> void:

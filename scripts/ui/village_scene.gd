@@ -1889,7 +1889,7 @@ func _perk_card(pick: Array, look: int, row: Node, action: Callable) -> Button:
 	box.add_child(art)
 	var tint: Color = PerksPage.COLORS[info.rarity]
 	PerksPage.text(info.name, box, 16, tint)
-	var rarity := PerksPage.text(PerksPage.RARITIES[info.rarity], box, MenuKit.MEDIUM, tint)
+	var rarity: Label = PerksPage.text(PerksPage.RARITIES[info.rarity], box, MenuKit.MEDIUM, tint) if PerksPage.RARITIES.has(info.rarity) else null
 	var taste: Label = PerksPage.text(info.text, box) if info.text != "" else null
 	PerksPage.text(info.gain, box, MenuKit.MEDIUM, PerksPage.GAIN)
 	if info.loss != "":
@@ -1925,7 +1925,8 @@ func _card_height(box: VBoxContainer, width: float) -> float:
 			continue
 		var l := child as Label
 		var font_size := l.get_theme_font_size("font_size")
-		tall += PerksPage.FONT.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size).y
+		var content := l.text if l.text != "" else "2 votos"  # a linha dos votos já ocupa o lugar dela
+		tall += PerksPage.FONT.get_multiline_string_size(content, HORIZONTAL_ALIGNMENT_CENTER, width, font_size).y
 	return tall
 
 

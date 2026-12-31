@@ -27,7 +27,7 @@ permanentes da ficha são outro sistema e não passam por aqui.
 
 ## Pendente de balanceamento
 
-- **Raridade das 86 perks.** Todas estão como `pendente`. Enquanto isso, entram em qualquer raridade sorteada, e a tela mostra "Raridade a definir". Para classificar uma, basta trocar `rarity` no JSON.
+- **Raridade das 86 perks.** Todas estão como `pendente`. Enquanto isso, entram em qualquer raridade sorteada, e a tela não mostra raridade nenhuma. Para classificar uma, basta trocar `rarity` no JSON.
 - **Números que o design não definiu.** Cada perk lista os provisórios em `pending`: dano e alcance das explosões, da onda do Contra-Ataque, do raio, da banana, do cuscuz, das sombras e do caranguejo, força do buraco negro e duração do rastro de sabão.
 - **Frequência.** As expedições têm três andares, então a conta dos andares dá uma perk, e as salas de elite do segundo e do terceiro dão mais duas. As Ruínas Antigas têm um andar e não dão nenhuma. Antes eram cinco bênçãos por expedição.
 

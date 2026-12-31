@@ -2,6 +2,18 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.304.0 — O que estava torto na tela
+
+- **A dica do tutorial da briga** contra o Mendigo volta a caber em uma linha no alto. Ela saía com uma letra por linha, no meio da tela.
+- **Um mendigo só nas Ruínas da Fumaça.** Quem descia ao 3º andar pela Trilha calma encontrava dois. Ele fica sempre na sala vizinha à do chefe.
+- **O primeiro aviso de recompensa** depois de abrir o jogo não toma mais a altura da tela.
+- **A fonte do jogo ganhou × · • − º**, que apareciam como quadradinhos.
+- **Elixires sem o "Raridade a definir"**, e o texto comprido encolhe antes de sair do cartão. A raridade deles segue sem definição.
+- **Conquistas do fliperama** em duas colunas que rolam, com o botão ao lado do texto.
+- **"SALA LIMPA!" só aparece com a porta aberta.** Com o objetivo da sala por fazer, o aviso espera.
+- `PROTOCOL_VERSION` 144.
+- `tests/unit/test_avisos.gd` e `tests/unit/test_missoes.gd`.
+
 ## v0.303.0 — A primeira masmorra
 
 - **As Ruínas Antigas, do SYN Ice, têm cinco salas em fila, sempre nesta ordem:** inimigos, baú, inimigos, fonte que cura e o chefe. Antes eram de sete a dez, sorteadas. A luta da primeira só começa quando alguém sai da beirada, e a saída ao lado não atende durante a luta.

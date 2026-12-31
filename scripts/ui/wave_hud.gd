@@ -19,6 +19,7 @@ var _view := {}
 var _intro := 0.0
 var _clear := 0.0
 var _tight := false
+var _held := false   # as ondas acabaram, mas o objetivo ainda segura a porta
 
 
 func _init() -> void:
@@ -42,7 +43,14 @@ func refresh(view: Dictionary, place: String, floor_text: String, tight: bool, d
 	if not view.is_empty() and _view.is_empty():
 		_intro = INTRO
 	if view.is_empty() and not _view.is_empty():
-		_clear = LINGER if place != "" and _view.wave == _view.total else 0.0
+		var done: bool = place != "" and _view.wave == _view.total
+		_held = done and tight
+		_clear = LINGER if done and not tight else 0.0
+	if _held and place != "" and not tight:  # objetivo cumprido: agora sim a porta abriu
+		_held = false
+		_clear = LINGER
+	if not view.is_empty():
+		_held = false
 	_view = view
 	_intro = maxf(0.0, _intro - delta)
 	_clear = maxf(0.0, _clear - delta)

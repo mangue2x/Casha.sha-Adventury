@@ -373,11 +373,13 @@ func _hide_captive() -> void:
 			continue
 		if not _world().player_ids().any(func(pid: String) -> bool: return _stranger(pid, npc)):
 			continue
-		for room in map.rooms:
-			if room.kind == "descanso":
-				var cell := _quiet_corner(map, room)
-				if cell.x >= 0:
-					map.features[cell] = {"kind": "cativo", "npc": npc.id, "used": false}
+		# A Trilha calma põe outra sala de descanso no andar: vale só a vizinha do chefe.
+		var rests := map.rooms.filter(func(r: Dictionary) -> bool: return r.kind == "descanso")
+		var near_boss := rests.filter(func(r: Dictionary) -> bool: return r.links.any(func(i: int) -> bool: return map.rooms[i].kind == "chefe"))
+		for room: Dictionary in (rests if near_boss.is_empty() else near_boss).slice(0, 1):
+			var cell := _quiet_corner(map, room)
+			if cell.x >= 0:
+				map.features[cell] = {"kind": "cativo", "npc": npc.id, "used": false}
 
 
 ## Este jogador ainda não encontrou esta pessoa. Ninguém resgata a si mesmo.

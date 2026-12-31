@@ -99,6 +99,14 @@ GLYPHS = {
 "=":"00000 00000 11111 00000 11111 00000 00000",
 " ":"00000 "*6+"00000",
 }
+# Sinais dos textos do jogo, no fim da folha para as outras letras não mudarem de lugar.
+SIGNS = {
+"×":"00000 00000 10001 01010 00100 01010 10001",
+"·":"00000 00000 00000 00100 00000 00000 00000",
+"•":"00000 00000 01110 01110 01110 00000 00000",
+"−":"00000 00000 00000 11111 00000 00000 00000",
+"º":"01110 10001 01110 00000 11111 00000 00000",
+}
 # g, j, p, q e y têm nove linhas: a perna desce abaixo da base, como nas letras comuns.
 LOWER = {
 "a":"00000 00000 01110 00001 01111 10001 01111",
@@ -140,7 +148,7 @@ CEDILLA=[(2,8),(1,9),(2,9)]
 def glyph_points(ch):
     """Pixels da letra em uma célula de 8 px, já com o acento."""
     dec=unicodedata.normalize("NFD",ch)
-    pattern=(GLYPHS|LOWER).get(dec[0],GLYPHS["?"]).split()
+    pattern=(GLYPHS|LOWER|SIGNS).get(dec[0],GLYPHS["?"]).split()
     above=len(dec)>1 and dec[1]!="\u0327"
     # O pingo do "i" dá lugar ao acento.
     pts=[(xx+1,yy+1) for yy,row in enumerate(pattern) for xx,v in enumerate(row)
@@ -154,7 +162,7 @@ def glyph_points(ch):
 
 
 def font(out):
-    chars=list(GLYPHS)+list(LOWER)+list("ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúçüÜ")
+    chars=list(GLYPHS)+list(LOWER)+list("ÁÀÂÃÉÊÍÓÔÕÚÇáàâãéêíóôõúçüÜ")+list(SIGNS)
     # Células de 12 px: 2 acima para acento de maiúscula e 2 abaixo para cedilha.
     cell=12; top=2
     atlas=Image.new("RGBA",(128,((len(chars)+15)//16)*cell)); d=ImageDraw.Draw(atlas)

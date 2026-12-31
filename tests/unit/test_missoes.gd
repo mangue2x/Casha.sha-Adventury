@@ -198,6 +198,23 @@ func test_captive_waits_before_the_boss() -> void:
 	check(_world.map.npcs.has("mendigo"), "não foi para a vila")
 
 
+## A Trilha calma tem outra sala de descanso no andar, e o Mendigo é um só.
+func test_calm_path_has_one_captive() -> void:
+	var pid := _village()
+	_character.sheet(pid).journal.get_or_add("expeditions", {})["ruinas_fumaca"] = 1
+	for turn in 8:
+		_world.start_expedition("ruinas_fumaca")
+		_world.descend("calma")
+		_world.descend("calma")
+		var rests: Array = _world.map.rooms.filter(func(r: Dictionary) -> bool: return r.kind == "descanso")
+		check(rests.size() > 1, "a trilha calma deixou de ter duas salas de descanso")
+		var cages: Array = _world.map.features.keys().filter(func(c: Vector2i) -> bool: return _world.map.features[c].kind == "cativo")
+		check_eq(cages.size(), 1, "mendigos no andar")
+		var home: Dictionary = rests.filter(func(r: Dictionary) -> bool: return r.rect.has_point(cages[0]))[0]
+		check(home.links.any(func(i: int) -> bool: return _world.map.rooms[i].kind == "chefe"), "longe do chefe")
+		_world.travel_to("vila")
+
+
 func test_mendigo_from_first_talk_to_playable() -> void:
 	Roster.pretend([])
 	var pid := _village("mendigo")

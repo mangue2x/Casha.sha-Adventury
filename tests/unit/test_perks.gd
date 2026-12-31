@@ -198,7 +198,7 @@ func test_cards_and_elixirs() -> void:
 	var card: Vector2 = (load("res://scripts/ui/village_scene.gd") as GDScript).get_script_constant_map().CARD
 	for d in DataRegistry.list_defs("perks"):
 		var tall := 24.0 + ElixirArt.SIZE.y * 2
-		for line: Array in [[d.name, 16], ["Raridade a definir", 8], [d.text, 8], [d.gain, 8], ["Penalidade: " + d.loss if d.loss != "" else "", 8],
+		for line: Array in [[d.name, 16], ["Lendário", 8], [d.text, 8], [d.gain, 8], ["Penalidade: " + d.loss if d.loss != "" else "", 8],
 				[Blessings.preview([d.id, d.rarity], {"max_hp": 20, "max_shield": 10}), 8], [_pair_line(d.id), 8], ["2 votos", 8]]:
 			if line[0] != "":
 				tall += 5.0 + font.get_multiline_string_size(line[0], HORIZONTAL_ALIGNMENT_CENTER, card.x - 24.0, line[1]).y

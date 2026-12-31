@@ -4,7 +4,7 @@ extends ScrollContainer
 ## raridade. Só lê `combat.blessings.picks`; serve para qualquer painel.
 
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
-const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário", "pendente": "Raridade a definir"}
+const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}  # "pendente" não aparece
 const COLORS := {"comum": Color("f4e7c9"), "raro": Color("6fb7ee"), "epico": Color("b98cff"), "lendario": Color("ffcb54"),
 	"pendente": Color("c3b5cf")}
 const GAIN := Color("9ce6d1")
@@ -97,7 +97,8 @@ static func _row(pick: Array) -> Control:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(column)
 	text(info.name, column, 16, COLORS[info.rarity])
-	text(RARITIES[info.rarity], column, MenuKit.MEDIUM, COLORS[info.rarity])
+	if RARITIES.has(info.rarity):
+		text(RARITIES[info.rarity], column, MenuKit.MEDIUM, COLORS[info.rarity])
 	text(info.gain, column, MenuKit.MEDIUM, GAIN)
 	if info.loss != "":
 		text("Penalidade: " + info.loss, column, MenuKit.MEDIUM, LOSS)
