@@ -78,7 +78,7 @@ const SOUNDS := {
 ## Som de cada forma de técnica dos caminhos; as outras soam como pancada no chão.
 const PATH_SOUNDS := {"golpe": "heavy", "linha": "shot", "alvo": "slam", "avanco": "swing", "espirito": "mend", "final": "synergy", "toque": "shot"}
 ## Sons do jokenpô, pelo `fx` do evento.
-const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "lamina": "corte", "parte": "metal", "junta": "metal", "rasante": "corte", "folhas": "folhas", "refaz": "folhas", "estouro": "folhas", "rasga": "corte",
+const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "lamina": "corte", "geral": "corte", "cerca": "", "vulto": "tremor", "parte": "metal", "junta": "metal", "rasante": "corte", "folhas": "folhas", "refaz": "folhas", "estouro": "folhas", "rasga": "corte",
 	"pronto": "charge_2", "rei_mao": "charge_2", "quebrou": "guard_break",
 	"garrafada": "tremor", "maozona": "tremor", "palma": "guard_break", "giro": "corte", "abraco": "tremor", "foto": "charge_2",
 	"ol_salto": "ol_salto", "ol_bote": "ol_impacto", "ol_corte": "corte", "ol_giro": "corte", "ol_agita": "ol_vidro", "ol_poc": "ol_poc", "ol_jato": "ol_jato", "ol_fogo": "ol_fogo",

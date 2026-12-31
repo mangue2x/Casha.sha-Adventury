@@ -38,17 +38,8 @@ static func draw_floor(on: CanvasItem, combat: GameModule, time: float) -> void:
 		if not e.def.get("guardian", false) or e.state == combat.State.DEFEATED:
 			continue
 		on.draw_circle(e.pos + Vector2(0, -8), 26.0, Color(0.98, 0.38, 0.3, 0.10 + 0.04 * sin(time * 4.0)))
-		if e.attack != "chifrada" or e.state not in [combat.State.PREPARE, combat.State.ATTACK]:
-			continue
-		var to: Vector2 = combat.guardian.lane_end(e)
-		var length: float = e.pos.distance_to(to)
-		var width: float = combat._radius(e) * 2.0
-		AttackInk.corridor(on, e.pos, e.pos.direction_to(to), length, width,
-			1.0 if e.state == combat.State.ATTACK else 1.0 - clampf(e.timer / maxf(e.span, 0.01), 0.0, 1.0), Color("fa836d"))
 	for crack: Dictionary in combat.guardian.cracks:
 		if crack.left > 0.0:
-			AttackInk.patch(on, crack.pos, Guardian.CRACK_REACH, 1.0 - crack.left / Guardian.CRACK_WARNING,
-				Color("ffad79"), "pedra")
 			_stamp(on, CRACK, clampi(int((1.0 - crack.left / Guardian.CRACK_WARNING) * 8.0), 0, 7), crack.pos, 32)
 
 

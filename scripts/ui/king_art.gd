@@ -15,8 +15,8 @@ const POSES := {
 	"papel": {"prepara": [12, 13], "golpe": [14, 14]},
 }
 const RED := Color("ff5a4a")
-const WINE := Color("d0445c")
 const DARK := Color("1b1424")
+const HALF_S := 0.18  # quanto a metade leva para atravessar
 const PALE := Color("fff1a6")
 const ROCK := Vector2(28, 34)
 static var _art := {}  # guarda a textura: o desenho acontece depois, e solta ela já teria sumido
@@ -86,7 +86,7 @@ static func shadow(canvas: CanvasItem, e: Dictionary) -> void:
 
 ## Os golpes no chão. false se o perigo não é dele.
 static func hazard(canvas: CanvasItem, h: Dictionary) -> bool:
-	if h.kind not in ["rocha", "meteoro", "corte", "retalho", "fila", "lamina"]:
+	if h.kind not in ["rocha", "meteoro", "corte", "retalho", "fila", "lamina", "geral", "cerca"]:
 		return false
 	var part := clampf(1.0 - h.delay / maxf(0.01, h.warn), 0.0, 1.0)
 	var gone := clampf(1.0 - h.left / maxf(0.01, h.span), 0.0, 0.999)
@@ -94,15 +94,12 @@ static func hazard(canvas: CanvasItem, h: Dictionary) -> bool:
 	match h.kind:
 		"rocha":
 			if falling:
-				AttackInk.patch(canvas, h.pos, h.radius, part, Color("e6a46b"), "pedra")
-				canvas.draw_line(h.pos + Vector2(-6, 2), h.pos + Vector2(1, -2), Color(DARK, part), 1.0)
-				canvas.draw_line(h.pos + Vector2(1, -2), h.pos + Vector2(7, 3), Color(DARK, part), 1.0)
+				pass  # WarnMarks avisa
 			else:
 				canvas.draw_circle(h.pos, h.radius * 0.8, Color(DARK, 0.45 * (1.0 - gone)))
 				_frame(canvas, "pilar", 5, mini(4, int(gone * 6.0)), h.pos + Vector2(0, -11), ROCK)
 		"meteoro":
 			if falling:
-				AttackInk.patch(canvas, h.pos, h.radius, part, Color("ff9759"), "queda")
 				for i in 3:
 					var at: Vector2 = h.pos + Vector2(0, -h.radius * (0.7 - 0.18 * i) * (1.0 - part))
 					AttackInk.crease(canvas, at, Vector2.DOWN, 4.0, PALE)
@@ -110,38 +107,7 @@ static func hazard(canvas: CanvasItem, h: Dictionary) -> bool:
 				canvas.draw_circle(h.pos, h.radius * 0.8, Color(DARK, 0.5 * (1.0 - gone)))
 				canvas.draw_arc(h.pos, h.radius * (0.6 + 0.4 * gone), 0.0, TAU, 36, Color("ff8a3a", 1.0 - gone), 3.0)
 				_frame(canvas, "impacto_rei", 4, int(gone * 4.0), h.pos + Vector2(0, -8), Vector2(96, 96))
-		"corte":
-			_cut(canvas, h.pos, h.way, h.radius, falling, part, gone)
-		"lamina":  # metade do Tesourão: espera na ponta e atravessa girando
-			_cut(canvas, h.pos, h.way, h.radius * 0.7, falling, part, gone)
-		"retalho":
-			if falling:
-				AttackInk.patch(canvas, h.pos, h.radius, part, AttackInk.THREAD)
-			for i in 4:
-				var arm := Vector2.from_angle(PI * (i + 0.5) / 4.0) * float(h.radius) * 0.92
-				if not falling:
-					AttackInk.cut(canvas, h.pos, arm, 6.0 * (1.0 - gone), 1.0 - gone, WINE)
-					continue
-				# A costura se fecha no centro; todo o tecido demarcado corta junto.
-				for sign_: float in [-1.0, 1.0]:
-					var from: Vector2 = h.pos + arm * sign_
-					var to: Vector2 = from.lerp(h.pos, part)
-					canvas.draw_line(from, to, Color(WINE, 0.8), 2.0)
-					AttackInk.crease(canvas, to, -arm.normalized() * sign_, 3.0, PALE)
-		"fila":
-			if falling:
-				var way: Vector2 = h.way
-				AttackInk.corridor(canvas, h.pos - way, way.normalized(), way.length() * 2.0,
-					float(h.radius) * 2.0, part, AttackInk.PAPER, true)
-	return true
-
-
-## Marca o tecido inteiro antes de rasgar as fibras na direção do corte.
-static func _cut(canvas: CanvasItem, pos: Vector2, way: Vector2, width: float, falling: bool, part: float, gone: float) -> void:
-	if falling:
-		AttackInk.corridor(canvas, pos - way, way.normalized(), way.length() * 2.0, width * 2.0, part, AttackInk.THREAD)
-		return
-	AttackInk.cut(canvas, pos, way, width * (1.0 - gone), 1.0 - gone, WINE)
+	return true  # cortes: WarnMarks avisa e abre o chão; as metades do Tesourão passam em `falling`
 
 
 ## Papel ainda no chão: a dobra mostra a direção que o avião vai tomar.
@@ -166,16 +132,15 @@ static func falling(canvas: CanvasItem, h: Dictionary) -> void:
 	canvas.draw_texture_rect(art, Rect2((h.pos + Vector2(-size.x / 2.0, 10.0 - size.y - 210.0 * high)).round(), size), false)
 
 
-## Cada metade do Tesourão no caminho dela.
+## Cada metade do Tesourão: espera na ponta, treme perto da hora e atravessa o talho.
 static func _half(canvas: CanvasItem, h: Dictionary) -> void:
-	var gone := clampf(1.0 - h.left / maxf(0.01, h.span), 0.0, 1.0)
-	var at: Vector2 = h.pos - h.way
-	if h.delay > 0.0:  # treme mais perto da hora
-		at += h.way.orthogonal().normalized() * sin(h.delay * 60.0) * 1.5 * (1.0 - h.delay / h.warn)
+	var at: Vector2 = h.pos - h.way + Vector2(0, -6)
+	if h.delay > 0.0:
+		at += h.way.orthogonal().normalized() * sin(h.delay * 60.0) * 1.5 * (1.0 - h.delay / maxf(0.01, h.warn))
 	else:
-		at += h.way * 2.0 * minf(1.0, gone * 1.6)
+		at += h.way * 2.0 * minf(1.0, (h.span - h.left) / HALF_S)
 	var art := _effect("meia_tesoura")
-	canvas.draw_set_transform(at + Vector2(0, -6), h.way.angle())
+	canvas.draw_set_transform(at, h.way.angle())
 	canvas.draw_texture(art, -art.get_size() / 2.0)
 	canvas.draw_set_transform(Vector2.ZERO)
 
@@ -215,7 +180,7 @@ static func show_fact(on: Node2D, fact: Dictionary) -> bool:
 			JoArt.effect(on, "folhas" if fact.hand == "papel" else "brilho", fact.pos + Vector2(0, -16), 12.0, 0.0, false, 1.4)
 		"parte", "junta":
 			JoArt.effect(on, "brilho", fact.pos + Vector2(0, -12), 14.0, 0.0, false, 1.2)
-		"rocha", "corte", "retalho", "fila", "lamina":
+		"rocha", "corte", "retalho", "fila", "lamina", "geral", "cerca", "vulto":
 			pass  # o próprio perigo mostra; o evento é para o som
 		_:
 			return false

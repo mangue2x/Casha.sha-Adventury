@@ -1,9 +1,9 @@
 extends TestCase
-## Módulo 06: o Rei do Jokenpô (ReiJokenpo) — as mãos, os sete golpes, a mão que quebra
+## Módulo 06: o Rei do Jokenpô (ReiJokenpo) — as mãos, os golpes, a mão que quebra
 ## a forma e o prêmio por derrotá-lo.
 
 const DT := 0.05
-const ACTS := {"pedra": ["calcamento", "meteoro"], "tesoura": ["picote", "retalho"], "papel": ["dobradura", "revoada"]}
+const ACTS := {"pedra": ["calcamento", "meteoro"], "tesoura": ["picote", "retalho", "geral"], "papel": ["dobradura", "revoada"]}
 
 var _seq := 0
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -83,7 +83,7 @@ func test_hands_never_repeat() -> void:
 	_leave()
 
 
-func test_the_seven_attacks() -> void:
+func test_every_attack() -> void:
 	var pid := _enter()
 	for hand: String in ACTS:
 		check_eq(ReiJokenpo.SKILLS[hand], ACTS[hand])
@@ -113,8 +113,46 @@ func test_the_seven_attacks() -> void:
 				"meteoro": check(kinds.has("meteoro"), "sem meteoro")
 				"picote": check(kinds.has("corte"), "sem cortes")
 				"retalho": check(kinds.has("retalho"), "sem retalho")
+				"geral": check(kinds.has("geral") and kinds.has("vulto") and kinds.has("corte"), "faltou parte: %s" % [kinds.keys()])
 				"dobradura": check(copies == 3 and planes >= 4, "cópias %d, aviões %d" % [copies, planes])
 				"revoada": check(kinds.has("fila") and planes >= 3, "aviões %d" % planes)
+	_leave()
+
+
+## O Corta Geral pega a sala inteira: andar não salva, esquivar salva sempre, com folga
+## antes e depois do corte, e a esquiva mais lenta recarrega entre um corte e outro.
+func test_the_room_cut_needs_a_dodge() -> void:
+	var pid := _enter()
+	var a: Dictionary = _world.actor(pid)
+	a.dodge_wait = 1.5
+	var p: Dictionary = _combat.player(pid)
+	for when: float in [-1.0, 0.02, 0.15, -0.08]:  # segundos antes do corte; -1: não esquiva
+		var e := _king(pid, "tesoura")
+		a.dodge_wait = 1.5
+		_combat.brain.combat.hazards.clear()
+		_combat.king._begin(e, _combat._nearest_player(e.pos), "geral")
+		var hurt := 0
+		var cuts := {}
+		var asked := {}
+		while e.king.act == "geral" and cuts.size() < 4:
+			var marks: Array = _combat.brain.combat.hazards.filter(func(h: Dictionary) -> bool: return h.kind == "geral")
+			if cuts.size() == 3 and marks.is_empty():
+				break
+			for h: Dictionary in marks:
+				var id := str(h.pos) + str(h.way)
+				cuts[id] = true
+				var until: float = h.delay if h.delay > 0.0 else h.left - h.span
+				if when > -1.0 and until <= when and not asked.has(id):
+					asked[id] = true
+					check_eq(_send(pid, "world.dodge").ok, true, "a esquiva não recarregou")
+			p.grace = 0.0
+			p.hp = p.max_hp
+			p.shield = 0.0
+			_world.tick(0.02)
+			_combat.tick(0.02)
+			hurt += int(p.hp < p.max_hp)
+		check_eq(cuts.size(), 3)
+		check_eq(hurt, 3 if when <= -1.0 else 0, "esquiva a %.2f s do corte" % when)
 	_leave()
 
 

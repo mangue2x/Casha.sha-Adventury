@@ -130,8 +130,8 @@ func _rows(state: RefCounted, act: Dictionary, t: float) -> void:
 		var y: float = act.y + line * float(state.rules.desfile.row)
 		var way := 1.0 if state.rightward(act, line) else -1.0
 		var start := Vector2(_area.position.x if way > 0.0 else _area.end.x, y)
-		AttackInk.corridor(floor_layer, start, Vector2(way, 0), _area.size.x, 28.0,
-			clampf((t - act.at) / act.warn, 0.0, 1.0) if early else fposmod(clock, 1.0), PINK, true)
+		warn_marks.ask("fila%d" % line, WarnMarks.Shape.LANE, "bits", start, Vector2(way, 0), Vector2(_area.size.x, 28.0),
+			(t - act.at) / act.warn if early else 0.74)
 
 
 func _lanes(state: RefCounted, act: Dictionary, t: float) -> void:
@@ -149,8 +149,8 @@ func _lanes(state: RefCounted, act: Dictionary, t: float) -> void:
 			floor_layer.draw_rect(box, Color(NEON, 0.32))
 			floor_layer.draw_rect(box, GOOD, false, 1.0)
 		else:
-			AttackInk.corridor(floor_layer, box.get_center() - Vector2(0, box.size.y / 2.0), Vector2.DOWN,
-				box.size.y, box.size.x, clampf(1.0 - left / warn, 0.0, 1.0), PINK, true)
+			warn_marks.ask("cano%d" % lane, WarnMarks.Shape.LANE, "bits", box.get_center() - Vector2(0, box.size.y / 2.0), Vector2.DOWN,
+				Vector2(box.size.y, box.size.x), 1.0 - left / warn)
 
 
 func _above(state: RefCounted) -> void:

@@ -88,7 +88,6 @@ static func floor_fx(node: Node2D, e: Dictionary, time: float) -> void:
 	if move not in Fight.MOVES:
 		return
 	var delay: float = Fight.MOVES[move][1]
-	var warn := Color("ff9e59")
 	if move=="abducao" and age>=delay and age<1.125:
 		var at: Vector2 = e.pos.lerp(e.spot,(age-delay)/0.685)
 		fx(node,"feixe",at,time)
@@ -96,9 +95,7 @@ static func floor_fx(node: Node2D, e: Dictionary, time: float) -> void:
 		node.draw_arc(at,54,0,TAU,36,Color.GREEN,1.0)
 	if move=="ressaca_cosmica":
 		for p: Vector2 in Fight.spikes(e):
-			if age<delay:
-				node.draw_arc(p,21,0,TAU,24,warn,1.5)
-			elif age-delay<0.8:
+			if age>=delay and age-delay<0.8:
 				fx(node,"espinho",p,age-delay)
 	if move=="estourou" and age>=delay:
 		fx(node,"onda",e.pos,(age-delay)*2)
@@ -110,12 +107,3 @@ static func floor_fx(node: Node2D, e: Dictionary, time: float) -> void:
 			node.draw_arc(e.spot,radius*(0.4+elapsed*1.65),0,TAU,30,color,2)
 			if move=="braco_de_chiclete":
 				node.draw_line(e.pos,e.spot,color,4)
-		return
-	if move=="braco_de_chiclete":
-		node.draw_line(e.pos,e.spot,Color(1,0.4,0.2,0.28),26)
-		node.draw_line(e.pos,e.spot,warn,2)
-	var radii := {"mao_de_pilao":28,"pulinho_gasoso":26,"gelo_e_limao":23,"estourou":54,"ressurgir":36,"abducao":54}
-	if radii.has(move):
-		var center: Vector2 = e.pos if move in ["estourou","ressurgir"] else e.spot
-		node.draw_circle(center,radii[move]*age/delay,Color(1,0.4,0.2,0.24))
-		node.draw_arc(center,radii[move],0,TAU,36,warn,1.5)

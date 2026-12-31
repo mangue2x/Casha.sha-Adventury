@@ -4,6 +4,8 @@ extends RefCounted
 ## uma mão e vira outra coisa, sem repetir a anterior:
 ##   pedra    Calçamento (fileiras de rocha) e Meteoro (o punho cai do céu).
 ##   tesoura  Picote (cortes que atravessam a sala) e Retalho (corta tudo em volta).
+##            Corta Geral: três cortes que tomam a sala e só a esquiva salva; depois ele
+##            cai em cima do jogador e risca o chão.
 ##   papel    Dobradura (quatro cópias, só uma com sombra) e Revoada (aviõezinhos).
 ## Com 25% da vida, Tirou os Três: tudo de uma vez, e depois fica sem fôlego.
 ## A mão que ganha da dele, tirada pelo Jô, quebra a forma na hora.
@@ -12,11 +14,15 @@ extends RefCounted
 ## `pose` (o que o corpo mostra).
 
 const TYPE := "rei_jokenpo"
-const SKILLS := {"pedra": ["calcamento", "meteoro"], "tesoura": ["picote", "retalho"], "papel": ["dobradura", "revoada"]}
-const NAMES := {"calcamento": "Calçamento!", "meteoro": "Meteoro!", "picote": "Picote!", "retalho": "Retalho!",
+const SKILLS := {"pedra": ["calcamento", "meteoro"], "tesoura": ["picote", "retalho", "geral"], "papel": ["dobradura", "revoada"]}
+const NAMES := {"calcamento": "Calçamento!", "meteoro": "Meteoro!", "picote": "Picote!", "retalho": "Retalho!", "geral": "Corta Geral!",
 	"dobradura": "Dobradura!", "revoada": "Revoada!", "tres": "Tirou os Três!"}
 const PLANE := "aviao"     # tiro desenhado como aviãozinho
 const FOLD_TELL := 0.38
+## A esquiva vale contra o Corta Geral se estiver valendo em algum momento entre estes
+## segundos antes e depois do corte: a folga cobre o toque na tela e o atraso da rede.
+const DODGE_EARLY := 0.1
+const DODGE_LATE := 0.12
 
 var _module: GameModule
 
@@ -54,6 +60,7 @@ func tick(e: Dictionary, foe: Dictionary, sees: bool, dt: float) -> bool:
 		e["king"] = {"act": "", "time": 0.0, "end": 0.0, "queue": [], "round": 0.0, "last": "", "turn": 0, "tres": -1}
 		_joken(e)
 		return true
+	_judge(e)
 	if e.state == _module.State.STUNNED:
 		if e.timer <= 0.0:
 			_module._set_state(e, _module.State.CHASE)
@@ -126,7 +133,7 @@ func _wants_three(e: Dictionary) -> bool:
 func _pick(e: Dictionary) -> String:
 	var two: Array = SKILLS[e.hand]
 	e.king.turn += 1
-	return two[int(e.king.turn) % 2]
+	return two[int(e.king.turn) % two.size()]
 
 
 ## Pedra quebra Tesoura, Tesoura corta Papel, Papel embrulha Pedra: só a forma de um
@@ -155,6 +162,9 @@ func struck(e: Dictionary, pid: String) -> void:
 func clear(e: Dictionary) -> void:
 	_drop_copies(e)
 	var hazards: EnemyCombat = _module.brain.combat
+	if e.has("king"):
+		e.king.erase("sweep")
+		e.king.erase("fall")
 	hazards.hazards = hazards.hazards.filter(func(h: Dictionary) -> bool: return h.get("king", "") != e.id)
 
 
@@ -215,6 +225,19 @@ func _begin(e: Dictionary, foe: Dictionary, act: String) -> void:
 		"retalho":
 			queue = [[0.35, "chega", 0], [0.6, "teia", 0]]
 			end = 0.6 + float(s.warn) * pace + 0.3
+		"geral":
+			var warn := maxf(0.9, float(s.warn) * pace)
+			var every := _dodge_gap(float(s.every))
+			for i in int(s.times):
+				queue.append([0.7 + i * every, "geral", i])
+			var after := 0.7 + (int(s.times) - 1) * every + warn + float(s.breath)
+			queue.append([after, "some", 0])
+			after += float(s.land)
+			queue.append([after, "cai", 0])
+			for i in int(s.volleys):
+				queue.append([after + 0.25 + i * float(s.volley_every), "estrela", i])
+			end = after + 0.25 + (int(s.volleys) - 1) * float(s.volley_every) + maxf(0.6, float(s.star_warn) * pace) + 0.5
+			_cage(e, after)
 		"dobradura":
 			queue = [[0.4, "copias", 0]]
 			for i in int(s.volleys):
@@ -262,6 +285,22 @@ func _step(e: Dictionary, foe: Dictionary, step: Array) -> void:
 			e.pose = "preso"
 			_drop(e, "retalho", e.pos, float(rules().retalho.radius), float(rules().retalho.warn) * _pace(), float(rules().retalho.mult))
 			return
+		"geral":
+			e.pose = "prepara"
+			_sweep(e, foe, i)
+			return
+		"some":  # a sombra segue o jogador e para um instante antes da queda
+			var s: Dictionary = rules().geral
+			_module.events.append({"type": "puff", "pos": e.pos})
+			_drop(e, "vulto", foe.pos, 16.0, float(s.land), 0.0, 0.1)
+			e.king["fall"] = _module.brain.combat.hazards.back()
+			e.king.fall.merge({"follow": foe.id, "stop": float(s.land_stop)})
+		"cai":
+			_module.events.append({"type": "puff", "pos": e.pos})
+			e.pos = e.king.fall.pos  # chão onde o jogador estava, sempre livre
+			e.king.erase("fall")
+		"estrela":
+			_star(e, foe, i)
 		"copias":
 			_fold(e)
 		"atira":
@@ -324,6 +363,75 @@ func _cut(e: Dictionary, foe: Dictionary, turn: int) -> void:
 			length += 8.0
 		ends.append(at + way * side * length)
 	_drop(e, "corte", (ends[0] + ends[1]) / 2.0, float(s.width), float(s.warn) * _pace(), float(s.mult), 0.5, (ends[1] - ends[0]) / 2.0)
+
+
+## Intervalo entre dois cortes gigantes: sempre maior que a recarga da esquiva mais
+## lenta entre os jogadores de pé, com folga.
+func _dodge_gap(least: float) -> float:
+	for pid: String in _module.bosses.standing():
+		least = maxf(least, _world().DODGE_COOLDOWN * float(_world().actor(pid).get("dodge_wait", 1.0)) + 0.4)
+	return least
+
+
+## Fios vermelhos nas quatro paredes: a sala fechou. A porta já está trancada na luta.
+func _cage(e: Dictionary, seconds: float) -> void:
+	var area := _floor(e)
+	for side: Array in [[Vector2(0.5, 0.0), Vector2(area.size.x / 2.0, 0)], [Vector2(0.5, 1.0), Vector2(-area.size.x / 2.0, 0)],
+			[Vector2(0.0, 0.5), Vector2(0, -area.size.y / 2.0)], [Vector2(1.0, 0.5), Vector2(0, area.size.y / 2.0)]]:
+		_drop(e, "cerca", area.position + area.size * side[0], 6.0, seconds, 0.0, 0.05, side[1])
+
+
+func _floor(e: Dictionary) -> Rect2:
+	var area := _area(e)
+	return Rect2(Vector2(area.position) * VillageMap.TILE, Vector2(area.size) * VillageMap.TILE)
+
+
+## Um corte do tamanho da sala, passando pelo alvo. Ninguém escapa andando: quem decide
+## é `_judge`. A direção muda a cada vez.
+func _sweep(e: Dictionary, foe: Dictionary, turn: int) -> void:
+	var s: Dictionary = rules().geral
+	var way := Vector2.from_angle([-0.5, 0.5, 0.0][turn % 3] + _module.rng.randf_range(-0.12, 0.12))
+	_drop(e, "geral", foe.pos, float(s.radius), maxf(0.9, float(s.warn) * _pace()), 0.0, 0.5, way * 210.0)
+	e.king["sweep"] = {"mark": _module.brain.combat.hazards.back(), "safe": {}, "damage": _module._enemy_damage(e) * float(s.mult)}
+	if turn == 0:
+		for pid: String in _module.bosses.standing():
+			_module.notice(_world().actor(pid).position + Vector2(0, -16), "Esquiva!")
+
+
+func _judge(e: Dictionary) -> void:
+	if not e.king.has("sweep"):
+		return
+	var sweep: Dictionary = e.king.sweep
+	var h: Dictionary = sweep.mark
+	if h.delay > DODGE_EARLY:
+		return
+	var inside := _floor(e).grow(VillageMap.TILE)
+	var there: Array = _module.bosses.standing().filter(func(pid: String) -> bool: return inside.has_point(_world().actor(pid).position))
+	for pid: String in there:
+		if _world().is_dodging(pid) and not sweep.safe.has(pid):
+			sweep.safe[pid] = true
+			_module._hurt_player(pid, e.level, sweep.damage, "", {})  # conta a esquiva, e a perfeita
+	if h.delay > 0.0:
+		return
+	e.pose = "golpe"
+	if h.span - h.left < DODGE_LATE:
+		return
+	e.king.erase("sweep")
+	for pid: String in there:
+		if not sweep.safe.has(pid) and _module.brain.combat._can_hit(pid):
+			_module._hurt_player(pid, e.level, sweep.damage, "", {})
+
+
+## Riscos que saem dele em estrela; a segunda vez nasce onde o jogador está. Entre dois
+## riscos é seguro.
+func _star(e: Dictionary, foe: Dictionary, turn: int) -> void:
+	var s: Dictionary = rules().geral
+	var at: Vector2 = e.pos if turn == 0 else foe.pos
+	var lines := int(_num(s.lines))
+	var tilt: float = _module.rng.randf() * PI
+	for i in lines:
+		var way := Vector2.from_angle(tilt + PI * i / lines) * float(s.reach)
+		_drop(e, "corte", at, float(s.width), maxf(0.6, float(s.star_warn) * _pace()), float(s.mult), 0.5, way)
 
 
 ## Cópias em volta do meio da sala. O verdadeiro é o único com sombra (KingArt).

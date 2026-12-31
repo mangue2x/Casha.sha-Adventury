@@ -11,7 +11,9 @@ Módulo 06. Arte do pacote Humanoides, trazida por `tools/sprites/importar_human
 | `scripts/enemies/enemy_combat.gd` | Golpes, área de dano por quadro, ondas e áreas no chão, escudo |
 | `scripts/enemies/enemy_coordinator.gd` | Quantos atacam por vez, lugar em volta do alvo, separação |
 | `scripts/enemies/enemy_animation_controller.gd` | Escolhe a animação pelo estado |
-| `scripts/ui/enemy_art.gd` | Avisos no chão, brilho de conjuração, escudo e tontura |
+| `scripts/ui/enemy_shots.gd` | O objeto que cada criatura atira (`BY_ENEMY`, `BY_ELEMENT`) |
+| `scripts/ui/warn_marks.gd` | Avisos em pixel com a matéria do golpe e o corpo se preparando de quem ataca (`BY_ENEMY`, `BY_ELEMENT`, `BY_HAZARD`) |
+| `scripts/ui/enemy_art.gd` | Vultos, perigos que ficam no chão, brilho de conjuração, escudo e tontura |
 | `scripts/ui/combat_sounds.gd` | Sons curtos, feitos por código |
 | `data/enemies.json` | Ficha: `role`, `ai`, `guard` e `moves` |
 | `data/expeditions.json` | `humanoids`: os cinco de cada masmorra |
@@ -185,8 +187,9 @@ A cada 12 s ele tira uma mão, nunca a mesma em seguida, e muda de corpo:
 |---|---|---|
 | Pedra | **Calçamento**: fileiras de rocha saem do chão | ficar entre elas; a segunda vez sai nos vãos |
 | Pedra | **Meteoro**: o punho em chamas cai do céu | sair da sombra |
-| Tesoura | **Picote**: cortes que atravessam a sala | sair do pontilhado |
+| Tesoura | **Picote**: cortes que atravessam a sala | sair da linha |
 | Tesoura | **Retalho**: chega perto e corta tudo em volta | afastar; a mão dele fica presa |
+| Tesoura | **Corta Geral**: três cortes que tomam a sala; depois cai em cima do jogador e risca o chão | esquivar em cada corte, que andar não salva; na queda, ficar entre os riscos |
 | Papel | **Dobradura**: quatro cópias | só o verdadeiro tem sombra; as outras explodem em folhas |
 | Papel | **Revoada**: filas de aviõezinhos, três vezes | o vão, que muda a cada vez |
 | as três | **Tirou os Três**, com 25% da vida | depois ele fica 4 s sem fôlego |
@@ -207,6 +210,6 @@ As moedas roubadas nunca saem da ficha: `robbed`, no combate, só impede de gast
 **Vez de atacar.** Criaturas comuns também pedem a vez. O limite por jogador é 2 na Cerveja, 3 no
 Chicletinho e 4 no Destilado, com contas separadas para perto e para longe. Quem espera procura um lado livre.
 
-**Avisos.** Cone: saia da frente. Faixa: saia do caminho. Círculo: saia de perto. Tracejado: tiro. Vulto roxo:
-onde alguém vai aparecer. No último quarto do tempo a borda engrossa e clareia. Nenhum golpe avisa por menos
+**Avisos.** Cone: saia da frente. Faixa: saia do caminho. Linha vermelha: saia de cima dela. Linha vermelha com o chão todo escurecendo: esquive. Círculo: saia de perto. Gotas em fila, com o objeto na mão: tiro. O contorno tem a forma da matéria e nunca corta a área. Borda roxa:
+onde alguém vai aparecer. Verde: cura. No último quarto do tempo a borda pisca em creme e o corpo clareia. Nenhum golpe avisa por menos
 de 0,4 s, e os de um coração ou mais avisam por 0,6 s ou mais.

@@ -9,7 +9,7 @@ const HEAL := Color("9ce6d1")
 const THREAD := Color("e07bff")
 const SPARK := Color("ffe9a8")
 const GHOST := Color("b98cff")
-const NOW := 0.75              # parte do aviso em que a borda engrossa e clareia
+const NOW := 0.75              # parte do aviso em que a borda pisca e o corpo clareia
 const OUTLINE_TONE := Color("1b1424")
 ## Claro e escuro do que os mobs da fraqueza deixam no chão.
 const LEFT := {"fogo": [Color("ffcb54"), Color("ff6e3a")], "vento": [Color("f1fff8"), Color("9ce6d1")], "gelo": [Color("ffffff"), Color("8fd8ff")],
@@ -53,99 +53,11 @@ static func aura(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 	canvas.draw_set_transform(Vector2.ZERO)
 
 
-## Área que o golpe em preparo vai atingir, enchendo até a hora. Cada forma diz o
-## que fazer: cone, sair da frente; faixa, sair do caminho; círculo, sair de perto;
-## tracejado, tiro; vulto roxo, onde ele vai aparecer.
+## O que o aviso tem além da marca no chão (WarnMarks): o vulto de quem some e
+## vai aparecer noutro lugar.
 static func warn(canvas: CanvasItem, e: Dictionary) -> void:
-	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
-	if e.def.has("herald") and e.attack in [BossHeralds.CAST, "zero_um"]:
-		_warn_herald(canvas, e, part)
-		return
-	if not EnemyBase.is_one(e):
-		_warn_common(canvas, e, part)
-		return
-	var m := EnemyBase.move(e, e.attack)
-	if m.is_empty():
-		return
-	var reach := float(m.get("reach", 0))
-	match m.kind:
-		"arco":
-			_slice(canvas, e.pos, e.dir.angle(), deg_to_rad(float(m.arc)), reach + EnemyCombat.BLADE, part)
-		"estocada":
-			_lane(canvas, e.pos, e.dir, reach + EnemyCombat.BLADE, EnemyCombat.BLADE * 2.0, part)
-		"investida":
-			_lane(canvas, e.pos, e.dir, float(m.speed) * float(m.time) * 0.5, _wide(e), part)
-		"tiro":
-			_aims(canvas, e.pos, e.dir, int(m.get("shots", 1)), deg_to_rad(float(m.get("fan", 0))), part)
-		"onda":
-			var center: Vector2 = e.pos + e.dir * float(m.get("offset", 0))
-			_disc(canvas, center, float(m.radius), part, WARN)
-		"cura":
-			AttackInk.patch(canvas, e.pos, reach, part, HEAL, "runa")
-		"area":
-			AttackInk.crease(canvas, e.pos, Vector2.DOWN, lerpf(3.0, 9.0, part), SPARK)
-		"teleporte":
-			canvas.draw_arc(e.pos, 14.0 * (1.0 - part) + 4.0, 0.0, TAU, 24, GHOST, 1.0)
-			_ghost(canvas, e.spot, part)
-
-
-## Criaturas comuns e os golpes de sempre dos chefes.
-static func _warn_common(canvas: CanvasItem, e: Dictionary, part: float) -> void:
-	var body := _wide(e)
-	match e.def.behavior:
-		"perseguidor":
-			_slice(canvas, e.pos, e.dir.angle(), deg_to_rad(EnemyCombat.BITE_ARC), float(e.def.reach) + EnemyCombat.BITE_ROOM, part)
-		"investida":
-			_lane(canvas, e.pos, e.dir, float(e.def.dash_speed) * float(e.def.dash_time), body, part)
-		"atirador":
-			_aims(canvas, e.pos, e.dir, 1, 0.0, part)
-		"chefe":
-			if e.attack == "tiros" and not e.def.get("guardian", false):
-				var amount := int(e.def.ring_shots if e.raged else e.def.fan_shots)
-				_aims(canvas, e.pos, e.dir, amount, TAU * (amount - 1) / maxf(1.0, amount) if e.raged else deg_to_rad(float(e.def.fan_deg)), part, not e.raged)
-
-
-## Golpe próprio dos mobs que anunciam os chefes. O que cai no chão avisa sozinho
-## depois; antes disso, um aro se fecha em volta de quem prepara.
-static func _warn_herald(canvas: CanvasItem, e: Dictionary, part: float) -> void:
-	var s: Dictionary = e.def.herald
-	match s.kind:
-		"feixe":
-			pass  # a linha dourada de CombatView já avisa
-		"rajada":
-			_aims(canvas, e.pos, e.dir, int(s.shots), deg_to_rad(float(s.fan)), part)
-		"chicote":
-			_lane(canvas, e.pos, e.dir, float(s.reach), float(s.radius) * 1.4, part)
-		"quebra":
-			_lane(canvas, e.pos, e.dir, float(s.step) * (int(s.count) + 0.5), float(s.radius) * 1.4, part)
-		"onda":
-			_disc(canvas, e.pos, float(s.radius), part, WARN)
-		"anel":
-			canvas.draw_arc(e.pos, float(s.radius), 0.0, TAU, 48, Color(WARN, 0.35), 1.0)
-			canvas.draw_arc(e.pos, 12.0, 0.0, TAU * part, 24, _edge(WARN, part), 2.0)
-		_:
-			canvas.draw_arc(e.pos, 22.0 - 12.0 * part, 0.0, TAU, 24, _edge(GHOST if s.kind in ["salto", "clones"] else WARN, part), _thick(part))
-
-
-## Golpe da dificuldade em preparo. O que cai no chão avisa sozinho, pelo próprio
-## `hazard`; aqui ficam os que saem do corpo do chefe.
-static func warn_skill(canvas: CanvasItem, e: Dictionary, s: Dictionary) -> void:
-	var part := clampf(1.0 - e.timer / maxf(0.01, e.span), 0.0, 1.0)
-	match s.get("kind", ""):
-		"investida":
-			_lane(canvas, e.pos, e.dir, float(s.speed) * float(s.time), _wide(e), part)
-		"onda":
-			_disc(canvas, e.pos, float(s.radius), part, WARN)
-		"rajada":
-			_aims(canvas, e.pos, e.dir, int(s.shots), deg_to_rad(float(s.fan)), part)
-
-
-## Mira tracejada de cada tiro. `centered` abre o leque para os dois lados.
-static func _aims(canvas: CanvasItem, pos: Vector2, dir: Vector2, amount: int, fan: float, part: float, centered := true) -> void:
-	for i in amount:
-		var angle := 0.0 if amount == 1 else fan * (float(i) / (amount - 1) - (0.5 if centered else 0.0))
-		var way := dir.rotated(angle)
-		AttackInk.sight(canvas, pos, way, 74.0, part, SPARK)
+	if EnemyBase.is_one(e) and EnemyBase.move(e, e.attack).get("kind", "") == "teleporte":
+		_ghost(canvas, e.spot, WarnMarks.part_of(e))
 
 
 ## Largura do golpe dado com o corpo.
@@ -156,9 +68,9 @@ static func _wide(e: Dictionary) -> float:
 ## Vulto de quem vai aparecer ali.
 static func _ghost(canvas: CanvasItem, pos: Vector2, part: float) -> void:
 	var tone := Color(GHOST, 0.25 + 0.4 * part)
-	canvas.draw_circle(pos + Vector2(0, -14), 3.0, tone)
-	canvas.draw_colored_polygon(PackedVector2Array([pos + Vector2(-3, -11), pos + Vector2(3, -11), pos + Vector2(5, 0), pos + Vector2(-5, 0)]), tone)
-	canvas.draw_arc(pos, 4.0 + 10.0 * part, 0.0, TAU, 24, Color(GHOST, 0.9), 1.0)
+	var at := pos.round()
+	for bit: Rect2 in [Rect2(-2, -17, 4, 1), Rect2(-3, -16, 6, 5), Rect2(-2, -11, 4, 1), Rect2(-4, -10, 8, 6), Rect2(-5, -4, 10, 4)]:
+		canvas.draw_rect(Rect2(at + bit.position, bit.size), tone)
 
 
 ## O que o perfil está fazendo, em cima da cabeça: desenho, além da cor.
@@ -182,11 +94,6 @@ static func mood(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 			canvas.draw_rect(Rect2(top + Vector2(-1, 2), Vector2(2, 2)), SPARK)
 		"area":
 			canvas.draw_arc(top, 4.0, now * 6.0, now * 6.0 + 4.5, 10, ROOT, 2.0)
-		"laco":  # a linha por onde o fio vai puxar
-			var from: Vector2 = e.pos + Vector2(0, -4)
-			var blink := 0.6 + 0.4 * sin(now * 18.0)
-			canvas.draw_line(from, from + e.dir * 104.0, Color(THREAD, 0.25), DungeonQuirks.ROPE * 2.0)
-			canvas.draw_dashed_line(from, from + e.dir * 104.0, Color(THREAD, blink), 2.0, 5.0)
 		"aberto":  # estrelas e seta para baixo: é a hora de bater
 			var dip := 2.0 * sin(now * 10.0)
 			canvas.draw_colored_polygon(PackedVector2Array([top + Vector2(-6, -8 + dip), top + Vector2(6, -8 + dip), top + Vector2(0, dip)]), SPARK)
@@ -220,39 +127,24 @@ static func hazard(canvas: CanvasItem, h: Dictionary, now: float) -> void:
 		return
 	if h.kind == "espinhos":
 		var rising: bool = h.delay > 0.0 and h.delay < RoomChallenge.SPIKE_WARN
-		if rising:
-			_disc(canvas, h.pos, h.radius, 1.0 - h.delay / RoomChallenge.SPIKE_WARN, WARN)
 		_stamp(canvas, "espinhos", 32, 2 if h.delay <= 0.0 else int(rising), h.pos, 32.0, Color.WHITE)
 	elif h.kind == BossHeralds.LEAVES_KIND:
 		_leftover(canvas, h, now)
 	elif h.kind == "vulto" and h.delay > 0.0:
-		var near: float = 1.0 - h.delay / h.warn
-		_disc(canvas, h.pos, h.radius, near, GHOST)
-		_ghost(canvas, h.pos, near)
+		_ghost(canvas, h.pos, 1.0 - h.delay / h.warn)
 	elif h.kind in EnemyCombat.LASTING:
-		if h.delay > 0.0:
-			AttackInk.patch(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN if h.kind == "nuvem" else ROOT, "runa")
-		else:
+		if h.delay <= 0.0:
 			var seen := minf(1.0, h.left * 2.0) * minf(1.0, (h.span - h.left) * 4.0)
 			_stamp(canvas, h.kind, 64, int(now * 5.0) % 4, h.pos, h.radius * 2.3, Color(1, 1, 1, seen))
 	elif h.kind in ["banana", "digito"] and h.delay > 0.0:
-		AttackInk.patch(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, WARN, "queda")
 		if h.delay < 0.5:  # cai do alto até a marca
 			_stamp(canvas, h.kind, 16, int(now * 14.0) % 4, h.pos + Vector2(0, -220.0 * h.delay), 16.0, Color.WHITE)
 	elif h.kind == "glitch" and h.delay <= 0.0:
 		_stamp(canvas, "glitch", 48, clampi(int((1.0 - h.left / h.span) * 4.0), 0, 3), h.pos, 48.0, Color.WHITE)
 	elif h.kind == "trancas" and h.delay <= 0.0:
 		_stamp(canvas, "mecha", 32, clampi(int((1.0 - h.left / h.span) * 4.0), 0, 3), h.pos + Vector2(0, -10), 32.0, Color.WHITE)
-	elif h.delay > 0.0:
-		_disc(canvas, h.pos, h.radius, 1.0 - h.delay / h.warn, ROOT if h.kind == "raiz" else (THREAD if h.kind == "fio" else WARN))
-	elif h.kind == "onda":
-		var crest := EnemyCombat.wave_radius(h)
-		var fade: float = clampf(h.left / h.span * 1.6, 0.2, 1.0)
-		for i in 12:
-			var angle := TAU * i / 12.0
-			var way := Vector2.from_angle(angle)
-			AttackInk.crease(canvas, h.pos + way * crest, way, 3.5, Color(SPARK, 0.95 * fade))
-			canvas.draw_arc(h.pos, maxf(1.0, crest - 3.0), angle + 0.12, angle + 0.4, 6, Color(WARN, 0.75 * fade), 2.0)
+	elif h.delay > 0.0 or h.kind == "onda":
+		pass  # WarnMarks avisa e desenha a crista
 	elif h.kind.begins_with("runa_"):  # pise na acesa; as outras esperam a vez
 		var lit: bool = h.kind.ends_with("_on")
 		var tone := Color("5fe0ff") if lit else Color("56617a")
@@ -325,24 +217,3 @@ static func over(canvas: CanvasItem, e: Dictionary, states: Dictionary, now: flo
 		for i in 3:
 			var at: Vector2 = e.pos + Vector2(0, -19) + Vector2.from_angle(TAU * i / 3.0 + now * 6.0) * Vector2(9, 3)
 			canvas.draw_rect(Rect2(at.floor(), Vector2(2, 2)), Color("ffcb54"))
-
-
-## No fim do aviso a borda clareia e engrossa: dá para ler sem depender da cor.
-static func _edge(color: Color, part: float) -> Color:
-	return Color(SPARK, 0.95) if part >= NOW else Color(color, 0.8)
-
-
-static func _thick(part: float) -> float:
-	return 2.0 if part >= NOW else 1.0
-
-
-static func _disc(canvas: CanvasItem, pos: Vector2, radius: float, part: float, color: Color) -> void:
-	AttackInk.patch(canvas, pos, radius, part, color)
-
-
-static func _slice(canvas: CanvasItem, pos: Vector2, angle: float, arc: float, reach: float, part: float) -> void:
-	AttackInk.fan(canvas, pos, angle, arc, reach, part, WARN)
-
-
-static func _lane(canvas: CanvasItem, pos: Vector2, dir: Vector2, length: float, width: float, part: float) -> void:
-	AttackInk.corridor(canvas, pos, dir, length, width, part, WARN)

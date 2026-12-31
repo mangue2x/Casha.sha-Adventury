@@ -1,10 +1,10 @@
 extends Node
 ## Filma o jokenpô no jogo de verdade, quadro a quadro.
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 20 res://tests/captura_jokenpo.tscn -- --cena=rei --pasta=/caminho
-## Cenas: rei (os sete golpes, um por vez), luta (um robô joga a luta inteira, com
+## Cenas: rei (os golpes, um por vez), luta (um robô joga a luta inteira, com
 ## vida e dano de verdade), jo (formas, posturas e botão), papel, bichos e passos.
 
-const ACTS := [["pedra", "calcamento"], ["pedra", "meteoro"], ["tesoura", "picote"], ["tesoura", "retalho"], ["papel", "dobradura"], ["papel", "revoada"]]
+const ACTS := [["pedra", "calcamento"], ["pedra", "meteoro"], ["tesoura", "picote"], ["tesoura", "retalho"], ["tesoura", "geral"], ["papel", "dobradura"], ["papel", "revoada"]]
 const MOVES := {"move_right": Vector2.RIGHT, "move_left": Vector2.LEFT, "move_down": Vector2.DOWN, "move_up": Vector2.UP}
 
 var _folder := "user://jokenpo"
@@ -99,9 +99,20 @@ func _rei() -> void:
 		await _run(0.8, _safe)
 		combat.king._begin(e, combat._nearest_player(e.pos), step[1])
 		await _run(e.king.end + 1.2, func() -> void:
-			_safe()
+			if step[1] == "geral":
+				_dodge(e)
+			else:
+				_safe()
 			_steer(e, false))
 	_release()
+
+
+## No Corta Geral o robô esquiva do primeiro e do terceiro, e deixa o segundo pegar.
+func _dodge(e: Dictionary) -> void:
+	for h: Dictionary in combat.brain.combat.hazards:
+		var turn: int = 2 - e.king.queue.filter(func(q: Array) -> bool: return q[1] == "geral").size()
+		if h.kind == "geral" and h.delay > 0.0 and h.delay < 0.08 and turn != 1:
+			GameSession.submit_intent("world.dodge")
 
 
 ## O robô desvia do que vê no chão e no ar, e bate quando dá.
@@ -142,6 +153,8 @@ func _steer(e: Dictionary, fights: bool) -> void:
 			if not area.has_point(VillageMap.cell_of(at)) or not world.map.is_free(VillageMap.cell_of(at)):
 				cost += 60.0
 			for h: Dictionary in combat.brain.combat.hazards:
+				if h.kind in ["geral", "cerca", "vulto"]:
+					continue  # destes não se sai andando
 				var near: Vector2 = combat.brain.combat._nearest(h, _pid) if h.has("way") else h.pos
 				if h.has("way"):
 					near = Geometry2D.get_closest_point_to_segment(at, h.pos - h.way, h.pos + h.way)

@@ -24,6 +24,7 @@ var ground: Node2D:
 		ground = value
 		ground.draw.connect(_draw_ground)
 		ground.add_child(corpses)
+		ground.add_child(marks)
 
 var _combat: GameModule = ModuleRegistry.get_module("combat")
 var _world: GameModule = ModuleRegistry.get_module("world")
@@ -35,6 +36,7 @@ var _struck: Dictionary = {}  # criatura -> quando levou o último golpe
 var _delta := 0.0
 var sounds := CombatSounds.new()
 var corpses := CorpseView.new()
+var marks := WarnMarks.new()
 var _stopped: Dictionary = {}  # criatura -> até quando a pausa do golpe a segura
 var _carted: Dictionary = {}  # criatura que a Carroça da Peste levou
 var _cut: Dictionary = {}  # criatura cuja derrota é o golpe final do Tapa da Mulesta
@@ -67,6 +69,7 @@ func refresh(delta: float) -> void:
 	for e: Dictionary in _combat.enemies.values():
 		_draw_enemy(e)
 	corpses.refresh(_combat.enemies, _combat.State.DEFEATED, _time, _cut.merged(_carted))
+	marks.refresh(_combat, _world.map, _time, delta)
 	_draw_shots()
 	queue_redraw()
 	ground.queue_redraw()
@@ -95,9 +98,6 @@ func _draw_ground() -> void:
 	EntrosaArt.puddles(ground, _combat.brain.combat.hazards)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h, _time)
-	var wave: Dictionary = _combat.waves.view
-	for i in wave.get("spots", []).size():
-		SpawnArt.draw(ground, wave.spots[i], wave.warns[i], (_world.map as DungeonMap).expedition, _time)
 	for e: Dictionary in _combat.enemies.values():
 		if e.has("syn"):
 			SynArt.floor_fx(ground, e, _time)
@@ -105,11 +105,6 @@ func _draw_ground() -> void:
 			EnemyArt.disguise(ground, e, _time)
 		elif e.state == _combat.State.PREPARE and e.hen <= 0.0:
 			EnemyArt.warn(ground, e)
-			if e.attack == "pancada":
-				AttackInk.patch(ground, e.pos, float(e.def.slam_radius), 1.0 - clampf(e.timer / maxf(0.01, e.span), 0.0, 1.0),
-					EnemyArt.WARN, "pedra")
-			if e.def.behavior == "chefe":
-				EnemyArt.warn_skill(ground, e, _combat.bosses.skill(e, e.attack))
 	for shot: Dictionary in _combat.shots:
 		if shot.weapon.get("id", "") == ReiJokenpo.PLANE and shot.flown <= 0.0:
 			KingArt.paper_aim(ground, shot, _time)
@@ -167,6 +162,9 @@ func _draw() -> void:
 		if (beam or e.attack == "pulso") and e.state in [_combat.State.PREPARE, _combat.State.ATTACK]:
 			_draw_binary(e)
 	GuardianArt.draw(self, _combat, _time)
+	for e: Dictionary in _combat.enemies.values():
+		if e.state == _combat.State.PREPARE and e.hen <= 0.0 and not e.has("syn") and not WarnMarks.approved(e) and not EnemyProfiles.is_hidden(e):
+			EnemyShots.held(self, e, WarnMarks.areas(e, _combat))
 	_draw_charges()
 	_draw_sight()
 	for shot: Dictionary in _combat.shots:
@@ -247,9 +245,7 @@ func _draw_binary(e: Dictionary) -> void:
 		for line: Array in _combat.beam_lines(e):
 			var length: float = line[0].distance_to(line[1])
 			if not lit:
-				AttackInk.corridor(self, line[0], line[0].direction_to(line[1]), length, width,
-					1.0 - clampf(e.timer / maxf(e.span, 0.01), 0.0, 1.0), Color("81dfc1"), true)
-				continue
+				continue  # WarnMarks avisa
 			draw_set_transform(line[0], (line[1] - line[0]).angle())
 			var lane := Rect2(0, -width / 2.0, length, width)
 			draw_rect(lane, Color(0.44, 0.97, 0.84, 0.45))
@@ -286,6 +282,10 @@ func _draw_trail(shot: Dictionary) -> void:
 	var at: Vector2 = shot.pos + Vector2(0, -6)
 	var length := minf(shot.flown - start, 26.0 if foe else 34.0)
 	var weapon: Dictionary = shot.weapon
+	var thrown := EnemyShots.kind(shot)
+	if thrown != "":
+		EnemyShots.trail(self, at, shot.vel.normalized(), length, thrown)
+		return
 	var kind: String = "papel" if weapon.get("id", "") in [ReiJokenpo.PLANE, "jo_forma_papel", "jo_papel_longe", Jokenpo.BOMB] else shot.element
 	AttackInk.projectile(self, at, shot.vel.normalized(), length, color, kind, foe)
 
@@ -332,10 +332,10 @@ func _draw_enemy(e: Dictionary) -> void:
 			body.play(clip)
 	else:
 		_pose_creature(body, e)
-	# O aviso de ataque pisca em laranja antes do golpe.
+	# O corpo clareia quando o golpe está para sair.
 	body.modulate = Color.WHITE
-	if state == _combat.State.PREPARE and int(_time * 12) % 2 == 0 and not Entrosa.is_one(e) and not Olorff.is_one(e) and not Olorff.is_statue(e):
-		body.modulate = Color(1.8, 0.9, 0.5)
+	if state == _combat.State.PREPARE and WarnMarks.part_of(e) >= EnemyArt.NOW and not WarnMarks.approved(e):
+		body.modulate = WarnMarks.SHINE
 	elif state == _combat.State.STUNNED:
 		body.modulate = Color(0.7, 0.7, 1.0)
 	elif e.slow > 0.0:
@@ -393,6 +393,8 @@ func _pose_creature(body: Sprite2D, e: Dictionary) -> void:
 		GuardianArt.pose(body, e, _combat.State, _time, frame)
 	else:
 		body.frame = frame
+	if e.state == _combat.State.PREPARE and WarnMarks.braces(e):
+		WarnMarks.brace(body, e, _time)
 
 
 func _new_enemy(e: Dictionary) -> Node2D:
@@ -448,6 +450,18 @@ func _draw_shots() -> void:
 		node.rotation = shot.vel.angle()
 		node.frame = 0  # antes de mudar hframes, para o quadro nunca passar do fim
 		node.offset = Vector2.ZERO
+		node.flip_v = false
+		node.region_enabled = false
+		var thrown := EnemyShots.kind(shot)
+		if thrown != "":
+			node.texture = EnemyShots.SHEET
+			node.hframes = 1
+			node.scale = Vector2.ONE
+			node.region_enabled = true
+			node.region_rect = EnemyShots.region(thrown)
+			node.rotation = EnemyShots.turn_of(thrown, shot.vel, _time)
+			node.flip_v = thrown in EnemyShots.FLIES and shot.vel.x < 0.0
+			continue
 		if shot.has("syn_owner"):
 			node.texture = SynArt.art("fx/bolha")
 			node.hframes = 8
@@ -542,7 +556,10 @@ func _show_fact(fact: Dictionary) -> void:
 			if Settings.value("particles") and get_child_count() <= MAX_LOOSE:
 				PathArt.show_on(self, fact)
 		"slam":
-			_ring(fact.pos, fact.radius)
+			if marks.covers(fact.pos):  # a marca do golpe já mostra o alcance: só lascas do chão
+				_bits(fact.pos, WarnMarks.TONES["rachadura"][0], 14, fact.radius)
+			else:
+				_ring(fact.pos, fact.radius)
 			_effect(effect_texture(fact.element), fact.pos)
 		"burst":
 			_ring(fact.pos, fact.radius, WeaponArt.palette(fact.skill)[0])

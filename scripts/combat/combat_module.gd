@@ -1809,7 +1809,7 @@ func _boss_attack(e: Dictionary) -> void:
 
 func _enemy_shot(e: Dictionary, dir: Vector2, strength := 1.0) -> void:
 	shots.append({"pos": e.pos, "vel": dir * float(e.def.shot_speed), "left": 170.0, "flown": 0.0, "hold": shot_hold(e.pos),
-		"owner": "", "weapon": {}, "damage": _enemy_damage(e) * strength, "element": e.def.element,
+		"owner": "", "weapon": {"id": e.get("type", "")}, "damage": _enemy_damage(e) * strength, "element": e.def.element,
 		"level": e.level, "ailment": Ailments.of(e)})
 
 
@@ -2219,7 +2219,7 @@ func _shot_weapon(owner: String, def_id: String) -> Dictionary:
 	if def_id == "":
 		return {}
 	if owner == "":
-		return {"id": def_id}  # o aviãozinho do Rei do Jokenpô
+		return {"id": def_id}  # quem atirou, ou o aviãozinho do Rei do Jokenpô
 	if def_id.begins_with(Jokenpo.PREFIX):  # não está no catálogo, e a mão pode já ser outra
 		return {"id": def_id, "jo": true}
 	var w := weapon(owner)

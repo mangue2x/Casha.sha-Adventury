@@ -2,6 +2,19 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.307.0 — O aviso de cada golpe
+
+- **Avisos de ataque refeitos em pixel.** A marca no chão nasce do próprio golpe: gosma que escorre, garras que riscam, chão que racha, fumaça que incha, fios de cabelo, brasa, zeros e uns, lâmina, raiz, gelo e a sombra do que cai.
+- **Cada contorno tem a forma do golpe:** poça, labareda, nuvem, trança, garras, lasca de gelo, lâmina, fio. Nunca é menor que a área de dano. Laranja, pisca em creme quando o golpe está para sair. Roxa: alguém vai aparecer ali. Verde: cura.
+- **Cortes refeitos** (Tesourão e Rei do Jokenpô): o corte avulso avisa com uma linha vermelha só e, no golpe, o talho aparece inteiro em cima dela. O Retalho estica sete fios num círculo e abre um logo depois do outro.
+- **Golpe novo do Rei do Jokenpô, o Corta Geral** (mão de tesoura): três cortes que tomam a sala, um por vez, e só a esquiva salva; depois ele some, cai em cima do jogador e risca o chão. O intervalo é sempre maior que a recarga da esquiva mais lenta do grupo, e a esquiva vale 0,1 s antes e depois do corte.
+- **Tiros que dão para reconhecer:** bituca, banana, coco, pente, grampo, fofoca, zero, um, tijolo e outros, no lugar dos riscos de elemento. O objeto aparece na mão de quem vai atirar.
+- **O corpo avisa antes:** a gosma murcha e incha, quem investe recua agachado, quem atira enche o peito e a pancada do chefe começa com um salto.
+- Vale para criaturas, humanoides, arautos, SYN Ice, Guardião, Rei do Jokenpô, golpes de dificuldade e os domínios do Renato e do Mago. Olorff, Orlof e Entrosa seguem com o desenho próprio.
+- O corte avulso acerta só quem está na linha: `width` de Picote, Tesourada e Metades foi de 9 para 6. As outras áreas, os tempos e o dano não mudaram. `PROTOCOL_VERSION` continua 144.
+- O tiro das criaturas leva o tipo de quem atirou em `weapon.id`, campo que a rede já enviava.
+- Código em `scripts/ui/warn_marks.gd`, `scripts/ui/enemy_shots.gd` (folha feita por `tools/sprites/gen_tiros.py`) e `assets/shaders/aviso_pixel.gdshader`; folha de conferência em `tests/captura_marcas_todas.tscn`.
+
 ## v0.306.0 — Igarasselva redesenhada
 
 - **Árvores, mata, ipês, árvore ancestral, moitas, tocos e cogumelos** desenhados do zero, com o mesmo tamanho de ponto e o mesmo contorno dos personagens.

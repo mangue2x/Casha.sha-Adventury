@@ -168,7 +168,7 @@ func _release(e: Dictionary, m: Dictionary) -> void:
 			for i in amount:
 				var angle := 0.0 if amount == 1 else deg_to_rad(float(m.fan)) * (float(i) / (amount - 1) - 0.5)
 				_module.shots.append({"pos": e.pos, "vel": e.dir.rotated(angle) * float(m.speed), "left": float(m.reach),
-					"hold": _module.shot_hold(e.pos), "flown": 0.0, "owner": "", "weapon": {}, "damage": damage, "element": e.def.element, "level": e.level, "ailment": Ailments.of(e)})
+					"hold": _module.shot_hold(e.pos), "flown": 0.0, "owner": "", "weapon": {"id": e.type}, "damage": damage, "element": e.def.element, "level": e.level, "ailment": Ailments.of(e)})
 		"onda":
 			hazards.append(_hazard("onda", e.pos + e.dir * float(m.get("offset", 0)), float(m.radius), 0.0,
 				float(m.radius) / WAVE_SPEED, damage, e))

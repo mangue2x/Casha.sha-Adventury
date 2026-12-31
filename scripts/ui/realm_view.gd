@@ -11,6 +11,8 @@ const GOOD := Color("8dffbe")
 var kind := ""
 var sizes := {}            # folha -> tamanho do quadro
 var floor_layer := Node2D.new()
+var warn_marks := WarnMarks.new()  # avisos dos golpes, pedidos em _ground
+var _dt := 0.0
 var clock := 0.0
 var scene: DomainScene
 var _room := Rect2i()
@@ -34,6 +36,7 @@ func install(ground: Node2D, actors: Node2D, combat: GameModule) -> void:
 	_domain = combat.domain
 	ground.add_child(floor_layer)
 	floor_layer.draw.connect(_paint)
+	floor_layer.add_child(warn_marks)
 
 
 func closing() -> float:
@@ -68,6 +71,7 @@ func refresh(dt: float, world: GameModule) -> void:
 	_shown = on
 	_closing = maxf(0.0, _closing - dt)
 	_used.clear()
+	_dt = dt
 	if _domain.clash <= 0.0:
 		clock += dt
 	var state := realm()
@@ -238,8 +242,10 @@ func _paint() -> void:
 		var size := _region(piece.id, 0).size
 		_stamp(floor_layer, piece.id, piece.pos - Vector2(0, size.y / 2.0), _pose(piece))
 	var state := realm()
+	warn_marks.begin()
 	if state != null:
 		_ground(state)
+	warn_marks.end(_dt)
 
 
 func _pose(piece: Dictionary) -> int:

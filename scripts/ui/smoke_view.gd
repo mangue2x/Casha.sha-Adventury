@@ -71,7 +71,7 @@ func _ground(state: RefCounted) -> void:
 		var left: float = drop[1] - t
 		var warn := maxf(0.1, float(state.rules.bitucas.warn))
 		if left > 0.0 and left < warn * 1.2:
-			AttackInk.patch(floor_layer, drop[0], float(state.rules.bitucas.radius), clampf(1.0 - left / warn, 0.0, 1.0), FIRE, "queda")
+			warn_marks.ask("b:%s" % drop[0], WarnMarks.Shape.DISC, "queda", drop[0], Vector2.RIGHT, Vector2(float(state.rules.bitucas.radius), 0), 1.0 - left / warn)
 		elif left <= 0.0 and drop[3]:
 			_oval(floor_layer, drop[0], Vector2(22, 15), Color(EMBER, 0.22 + 0.08 * sin(clock * 6.0)), FIRE)
 	if state.acts.has("foice"):
@@ -88,8 +88,8 @@ func _mark_sweep(state: RefCounted, act: Dictionary, t: float) -> void:
 	if act.done:
 		return
 	var part := clampf((t - act.at) / act.warn, 0.0, 1.0)
-	AttackInk.fan(floor_layer, act.from, act.dir.angle(), deg_to_rad(float(state.rules.foice.arc)),
-		float(state.rules.foice.radius), part, Color("ffd27a"))
+	warn_marks.ask("foice", WarnMarks.Shape.FAN, "corte", act.from, act.dir,
+		Vector2(float(state.rules.foice.radius), deg_to_rad(float(state.rules.foice.arc)) / 2.0), part)
 
 
 func _mark_wheel(state: RefCounted, act: Dictionary, t: float) -> void:
@@ -101,8 +101,8 @@ func _mark_wheel(state: RefCounted, act: Dictionary, t: float) -> void:
 	if t < act.at + act.warn:
 		var from := _area.get_center()
 		var to: Vector2 = state.tip(angle)
-		AttackInk.corridor(floor_layer, from, from.direction_to(to), from.distance_to(to),
-			float(state.rules.roda.width) * 2.0, clampf((t - act.at) / act.warn, 0.0, 1.0), Color("a8df6a"))
+		warn_marks.ask("roda", WarnMarks.Shape.LANE, "fumaca", from, from.direction_to(to),
+			Vector2(from.distance_to(to), float(state.rules.roda.width) * 2.0), (t - act.at) / act.warn)
 		return
 	var trail := minf(float(state.rules.roda.trail), (t - act.at - act.warn) * float(state.rules.roda.speed))
 	for step in 6:
