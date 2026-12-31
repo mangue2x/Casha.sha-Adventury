@@ -40,7 +40,7 @@ func test_every_landmark_can_be_reached() -> void:
 		check(seen.has(cell), "marco fora de alcance: %s" % m.landmarks[cell])
 	for id: String in m.places:
 		check(seen.has(m.places[id]), "porta fora de alcance: " + id)
-	check_eq(m.landmarks.size(), 8)
+	check_eq(m.landmarks.size(), 7)
 
 
 ## Fechar uma trilha não pode ilhar um marco que o mapa promete com duas voltas.
@@ -64,7 +64,7 @@ func test_trails_have_a_way_back() -> void:
 func test_core_kept_its_places() -> void:
 	var m := _map()
 	var doors := {"terminal_igarasselva": Vector2i(6, 9), "companheiros_igarasselva": Vector2i(23, 9),
-			"feira_igarasselva": Vector2i(20, 18), "arcade_igarasselva": Vector2i(6, 18), "trilha_igarasselva": Vector2i(15, 5)}
+			"feira_igarasselva": Vector2i(20, 18), "arcade_igarasselva": Vector2i(6, 18), "trilha_igarasselva": Vector2i(18, 3)}
 	for id: String in doors:
 		check_eq(m.places.get(id), IslandMap.CORE + doors[id], id)
 		check(Rect2i(IslandMap.CORE, IslandMap.CORE_SIZE).has_point(m.places[id]), "fora do núcleo: " + id)
@@ -125,18 +125,22 @@ func _access(id: String) -> Dictionary:
 	return GameSession.submit_intent("world.access", {"id": id})
 
 
-func test_portal_01_only_knows_the_winner() -> void:
-	var pid := _enter()
-	check_eq(_access("masmorra_mago").get("error"), "too_far")
-	var door: Vector2i = _world().map.places.portal_01
-	_world().actor(pid).position = VillageMap.center_of(door)
-	check_eq(_access("masmorra_mago").get("error"), "not_conquered")
-	check_eq(_access("ruinas_fumaca").get("error"), "too_far", "outra expedição pelo mesmo portal")
-	_mod("quests")._on_expedition_completed(pid, "masmorra_mago")
-	check(_access("masmorra_mago").ok, "não abriu para quem venceu")
-	check_eq(_world().map.area, "arredores")
-	check_eq(_world().near_exit(pid), "masmorra", "chegou longe da masmorra")
-	_world().leave()
+## O portal abre para todos, e a estrada do ônibus até cada porta fica curta.
+func test_every_gate_is_on_the_way() -> void:
+	var m := _map()
+	var steps := {m.spawn: 0}
+	var queue: Array[Vector2i] = [m.spawn]
+	while not queue.is_empty():
+		var cell: Vector2i = queue.pop_front()
+		for side: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if not steps.has(cell + side) and m.is_free(cell + side):
+				steps[cell + side] = steps[cell] + 1
+				queue.append(cell + side)
+	var limits := {"trilha_igarasselva": 30, "porta_salao": 50, "portal_01": 70, "porta_jokenpo": 130, "igreja_mariapolus": 60}
+	for id: String in limits:
+		check(steps.get(m.places[id], 999) <= limits[id], "%s a %d passos" % [id, steps.get(m.places[id], 999)])
+	for y in range(20, 48):  # a rua principal não tem parede invisível
+		check(range(43, 53).any(func(x: int) -> bool: return m.is_free(Vector2i(x, y)) and m.is_free(Vector2i(x + 1, y))), "rua fechada na linha %d" % y)
 
 
 func test_village_accesses_replace_the_towers() -> void:

@@ -157,8 +157,7 @@ func test_whole_expeditions() -> void:
 		var combat := _mod("combat")
 		if def.has("region"):
 			_mod("world").travel_region(def.region)
-			_mod("world").travel_to("arredores")
-			_put(pid, _mod("world").map.exits.masmorra)
+			_put(pid, _mod("world").map.places[IslandMap.gate_of(def.region, def.id)])
 			combat.tick(0.0)
 		check(_send(pid, "world.expedition", {"id": def.id, "difficulty": "chicletinho"}).ok, def.id)
 		combat.tick(0.0)

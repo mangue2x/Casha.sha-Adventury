@@ -53,19 +53,14 @@ func _ready() -> void:
 	await _frames(20)
 	await _shot("mapa")
 	_scene._close_map()
-	# Portal 01: fechado para quem não venceu, aberto para quem já venceu.
-	await _go(VillageMap.center_of(_world.map.places.portal_01))
-	_scene.enter_place("portal_01")
-	await _frames(4)
-	_check(_scene.dialogue != null and _world.map.area == "vila", "o portal abriu cedo")
-	await _shot("portal_fechado")
-	_scene._close_dialogue()
-	ModuleRegistry.get_module("quests")._on_expedition_completed(_pid, "masmorra_mago")
-	_scene.enter_place("portal_01")
-	_scene._take_access("masmorra_mago")
-	await _until(func() -> bool: return _scene.dialogue is ExpeditionPanel, "a escolha da expedição não abriu")
-	_check(_scene.dialogue != null and _scene.dialogue.get("selected") == "masmorra_mago", "abriu em outra expedição")
-	await _shot("portal_aberto")
+	# As três entradas de masmorra, cada uma com as suas.
+	for id: String in ["porta_salao", "portal_01", "porta_jokenpo"]:
+		await _go(VillageMap.center_of(_world.map.places[id]))
+		await _shot("porta_" + id)
+		_scene.enter_place(id)
+		await _until(func() -> bool: return _scene.dialogue is ExpeditionPanel, "a entrada não abriu: " + id)
+		await _shot("lista_" + id)
+		_scene._close_dialogue()
 	# As três passagens da Vila Inicial, no lugar das torres.
 	_scene._close_dialogue()
 	_world.travel_region("vila_inicial" if DataRegistry.has_def("regions", "vila_inicial") else "ardor")

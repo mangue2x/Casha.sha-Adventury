@@ -80,10 +80,7 @@ func _ready() -> void:
 
 ## A lista de masmorras, com a dele trancada.
 func _panel(view: Node) -> void:
-	world.travel_to("arredores")
-	for i in 30:
-		await get_tree().process_frame
-	world.place(_pid, VillageMap.center_of(world.map.exits.masmorra))
+	world.place(_pid, VillageMap.center_of(world.map.places.porta_salao))
 	combat.enemies.clear()
 	view._show_expeditions("festa_entrosa")
 	for i in 5:

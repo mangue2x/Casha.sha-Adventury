@@ -324,8 +324,7 @@ func test_locked_until_the_knight_and_the_mage_fall() -> void:
 	var pid := _enter()
 	var quests: GameModule = ModuleRegistry.get_module("quests")
 	_world.enter_village(pid, "igarasselva", 5)
-	_world.travel_to("arredores")
-	_world.actor(pid).position = VillageMap.center_of(_world.map.exits.masmorra)
+	_world.actor(pid).position = VillageMap.center_of(_world.map.places.porta_salao)
 	var ask := {"id": "festa_entrosa", "difficulty": "cerveja"}
 	var def: Dictionary = DataRegistry.get_def("expeditions", "festa_entrosa")
 	check_eq(_send(pid, "world.expedition", ask).get("error"), "locked")

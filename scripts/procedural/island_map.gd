@@ -25,20 +25,20 @@ const SOLID := {"arvore": Rect2(17, 52, 18, 12), "banco": Rect2(2, 16, 28, 14), 
 const MOVING := {"cachoeira": [4, 8], "cachoeira_alta": [4, 8], "fogueira": [3, 7]}
 const FLAT := ["ponte", "travessia", "cachoeira", "cachoeira_alta"]   # nunca cobrem ninguém
 const BRIDGES := {"ponte": Vector2(32, 28), "travessia": Vector2(32, 32)}
-const ARCH := "portal"   # na trilha, o arco é a entrada da masmorra
+const ARCH := "portal"   # na vila, o arco animado que abre a trilha
+const GATE := "masmorra"  # tipo do lugar da vila que é a entrada de uma masmorra
 const BUS_CELL := CORE + Vector2i(3, 10)   # canto da vaga do ônibus, 6x3
 const DRIVER_CELL := CORE + Vector2i(10, 9)
 const KEEPER_CELL := CORE + Vector2i(26, 9)
-const PASSENGER_CELL := CORE + Vector2i(12, 12)
+const PASSENGER_CELL := CORE + Vector2i(14, 12)
 ## Personagens com missões pessoais que moram aqui, por enquanto.
-const PEOPLE := {"taroba": CORE + Vector2i(10, 7), "peludinho": CORE + Vector2i(19, 6),
-	"mariapolus": CORE + Vector2i(36, 2), "ratao": CORE + Vector2i(20, 12)}
+const PEOPLE := {"taroba": CORE + Vector2i(14, 4), "peludinho": CORE + Vector2i(17, 7),
+	"mariapolus": CORE + Vector2i(36, 2), "ratao": CORE + Vector2i(24, 12)}
 
-## Mata das bordas da trilha, e o arco da masmorra.
+## Mata das bordas da trilha.
 const TRAIL_EDGES: Array[Rect2i] = [Rect2i(0, 0, 32, 3), Rect2i(0, 0, 3, 20), Rect2i(29, 0, 3, 20), Rect2i(0, 19, 32, 1),
-	Rect2i(15, 3, 2, 2)]
+	Rect2i(13, 3, 5, 1)]  # a última é atrás do bar
 const TRAIL_ENTRY := Vector2i(15, 18)
-const TRAIL_END := Vector2i(15, 5)
 const TRAIL_CLEARANCE := 6.0   # distância mínima, em células, das saídas até as criaturas
 const TRAIL_SPACING := 4.0
 
@@ -61,6 +61,14 @@ static func trail_of(region: String) -> Dictionary:
 ## Nome de uma área de ilha, para a tela e o carregamento, ou "" na vila.
 static func area_name(region: String, area: String) -> String:
 	return str(trail_of(region).name) if exists(region) and area == "arredores" else ""
+
+
+## Entrada de uma expedição na vila da ilha (data/places.json), ou "".
+static func gate_of(region: String, expedition: String) -> String:
+	for place: Dictionary in places_of(region):
+		if place.kind == GATE and expedition in place.expeditions:
+			return place.id
+	return ""
 
 
 static func _read(region: String, file: String) -> Dictionary:
@@ -97,7 +105,7 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	return m
 
 
-## A trilha entre a vila e a masmorra. O desenho é fixo; as criaturas e as
+## A trilha da mata: caça, ervas e o bar. O desenho é fixo; as criaturas e as
 ## plantas mudam de lugar com a seed.
 static func generate_trail(region: String, world_seed: int) -> VillageMap:
 	var m := IslandMap.new()
@@ -110,13 +118,13 @@ static func generate_trail(region: String, world_seed: int) -> VillageMap:
 	m._place_buildings()
 	m._place_spots()
 	m.spawn = TRAIL_ENTRY + Vector2i(0, -2)
-	m.exits = {"vila": TRAIL_ENTRY, "masmorra": TRAIL_END}
+	m.exits = {"vila": TRAIL_ENTRY}
 	BarSite.place(m, world_seed)
 	m._populate(world_seed)
 	return m
 
 
-## Quanto mais perto da masmorra, mais forte a criatura.
+## Quanto mais longe da vila, mais forte a criatura.
 func level_at(cell: Vector2i) -> int:
 	var levels: Array = trail_of(region_id).get("levels", [1, 1])
 	return roundi(remap(cell.y, size.y, 0, float(levels[0]), float(levels[1])))

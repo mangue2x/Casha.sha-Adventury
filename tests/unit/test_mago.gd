@@ -98,18 +98,35 @@ func test_village_trail_and_dungeon_are_linked() -> void:
 	var types: Array = _mod("combat").enemies.values().map(func(e: Dictionary) -> String: return e.type)
 	check(not types.is_empty() and types.all(func(t: String) -> bool: return t in IslandMap.trail_of(ISLAND).enemies), str(types))
 	check_eq(_mod("scenery").spots().map(func(s: Dictionary) -> String: return s.id), ["bau_da_trilha", "folha_trilha"])
-	_put(pid, _map().exits.masmorra)
+	check(not _map().exits.has("masmorra"), "a trilha ainda leva à masmorra")
+	_put(pid, _map().exits.vila)
+	check(GameSession.submit_intent("world.travel", {"to": "vila"}).ok, "não voltou à vila")
+	_put(pid, _map().places.portal_01)
 	check_eq(GameSession.submit_intent("world.expedition", {"id": "ruinas_fumaca"}).get("error"), "unknown_expedition")
 	check_eq(_mod("world").expeditions_here().map(func(d: Dictionary) -> String: return d.id), ["salao_olorff", "masmorra_mago", "festa_entrosa", "corte_jokenpo"])
 	check(GameSession.submit_intent("world.expedition", {"id": "masmorra_mago", "difficulty": "cerveja"}).ok, "a masmorra não abriu")
 	check_eq((_map() as DungeonMap).expedition, "masmorra_mago")
 	_put(pid, _map().exits.arredores)
 	check(GameSession.submit_intent("world.travel", {"to": "arredores"}).ok, "não saiu")
-	check(_map() is IslandMap and _map().area == "arredores", "saiu em outro lugar")
-	check(_map().spawn.distance_to(_map().exits.masmorra) < 4.0, "voltou longe da masmorra")
-	_put(pid, _map().exits.vila)
-	check(GameSession.submit_intent("world.travel", {"to": "vila"}).ok, "não voltou à vila")
-	check(_map().area == "vila" and _map().region_id == ISLAND, "outra vila")
+	check(_map() is IslandMap and _map().area == "vila" and _map().region_id == ISLAND, "saiu em outro lugar")
+	check_eq(_mod("world").near_place(pid), "portal_01", "voltou longe do portal")
+	_leave()
+
+
+## Cada porta mostra só as masmorras dela, e toda expedição da ilha tem uma porta.
+func test_each_gate_opens_its_own_dungeons() -> void:
+	var pid := _enter()
+	var world := _mod("world")
+	var gates := {"porta_salao": ["salao_olorff", "festa_entrosa"], "portal_01": ["masmorra_mago"], "porta_jokenpo": ["corte_jokenpo"]}
+	check(world.expeditions_at(pid).is_empty(), "abriu longe de uma porta")
+	for def: Dictionary in world.expeditions_here():
+		check(IslandMap.gate_of(ISLAND, def.id) in gates, "sem porta: " + def.id)
+	for gate: String in gates:
+		_put(pid, _map().places[gate])
+		check_eq(world.expeditions_at(pid).map(func(d: Dictionary) -> String: return d.id), gates[gate], gate)
+	check_eq(GameSession.submit_intent("world.expedition", {"id": "masmorra_mago", "difficulty": "cerveja"}).get("error"), "too_far")
+	var marks := MapMarkers.fixed(pid).filter(func(m: Dictionary) -> bool: return m.kind == "masmorra")
+	check_eq(marks.size(), 3, "portas no mapa")
 	_leave()
 
 
@@ -205,7 +222,7 @@ func test_beating_the_mago_ends_the_quest() -> void:
 	check_eq(quests.current_step(pid, "zero_ou_um").id, "mago_vencer")
 	var entry: Dictionary = quests.tracked(pid).filter(func(e: Dictionary) -> bool: return e.quest == "zero_ou_um")[0]
 	check_eq([MapMarkers.quest_stop(entry), MapMarkers.quest_place(entry)], [ISLAND, "masmorra_mago"])
-	check_eq(MapMarkers._quest_cells(entry, quest, pid), [_map().exits.arredores])
+	check_eq(MapMarkers._quest_cells(entry, quest, pid), [_map().places.portal_01])
 	var boss := _fight(pid)
 	for turn in 4:
 		for e: Dictionary in _mod("combat").enemies.values():

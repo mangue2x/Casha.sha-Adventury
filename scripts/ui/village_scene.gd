@@ -333,6 +333,7 @@ func _build_stage() -> void:
 func _change_area() -> void:
 	_drawn_map = _world.map
 	_boss_speech.reset()
+	_lesson = null  # os macacos ficaram no mapa antigo
 	_end_tour()
 	_close_dialogue()  # quem conversava pode ter mudado de mapa com o grupo
 	_close_menu()
@@ -1195,6 +1196,9 @@ func enter_place(id: String) -> void:
 	if place.kind == IslandMap.DOOR:
 		_travel("arredores")
 		return
+	if place.kind == IslandMap.GATE:
+		_show_expeditions()
+		return
 	if place.kind == _world.ACCESS:
 		_open_access(place.expedition)
 		return
@@ -1466,13 +1470,7 @@ func _watch_paths() -> void:
 ## a entrada das ruínas, e a escolha abre lá já nela.
 func _open_access(expedition: String) -> void:
 	var place := DataRegistry.get_def("places", _world.near_place(_pid))
-	var leave := ["Sair", _close_dialogue]
-	if not place.get("after", false):
-		_open_panel(place.name, place.text, [["Ir até as ruínas", _take_access.bind(expedition)], leave])
-	elif _quests.expeditions_done(_pid, expedition) > 0:
-		_open_panel(place.name, place.open_text, [["Atravessar", _take_access.bind(expedition)], leave])
-	else:
-		_open_panel(place.name, place.text, [leave])
+	_open_panel(place.name, place.text, [["Ir até as ruínas", _take_access.bind(expedition)], ["Sair", _close_dialogue]])
 
 
 func _take_access(expedition: String) -> void:
@@ -2879,8 +2877,6 @@ func _build_objects() -> void:
 		if id == "arredores" and _world.map.area == "vila":
 			continue  # a saída da vila é o portão de madeira
 		if _world.map is IslandMap:
-			if id == "masmorra":
-				_add_arch(folder, _world.map.exits[id])
 			continue  # a trilha segue pelo chão até a vila
 		var portal := Sprite2D.new()
 		portal.texture = PORTAL
@@ -2953,7 +2949,7 @@ func _build_objects() -> void:
 	_stage.add_child(_quest_marks)
 
 
-## Arco da masmorra no fim da trilha, com os números passando.
+## Arco que abre a trilha da mata, com os números passando.
 func _add_arch(folder: String, cell: Vector2i) -> void:
 	var arch := Sprite2D.new()
 	arch.texture = load(folder + "entrada.png")
@@ -3035,7 +3031,8 @@ func _build_island(folder: String) -> void:
 	_lesson = null
 	for piece in (_world.map as IslandMap).pieces:
 		if piece.art == IslandMap.ARCH:
-			continue  # o arco é a própria entrada, animada
+			_add_arch(folder, Vector2i((piece.position / VillageMap.TILE).round()) + Vector2i(0, 2))
+			continue
 		var s := Sprite2D.new()
 		s.texture = load(folder + piece.art + ".png")
 		s.centered = false

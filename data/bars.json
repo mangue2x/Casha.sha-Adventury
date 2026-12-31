@@ -6,6 +6,6 @@
   "entries": [
     {"id": "vila", "cell": [32, 6], "kind": "bar"},
     {"id": "igarasselva_vila", "cell": [41, 53], "kind": "quiosque"},
-    {"id": "igarasselva_arredores", "cell": [17, 3], "kind": "bar"}
+    {"id": "igarasselva_arredores", "cell": [13, 3], "kind": "bar"}
   ]
 }

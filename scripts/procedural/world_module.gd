@@ -104,11 +104,17 @@ func travel_to(area: String, mode := "", by_ruins := false) -> void:
 	store_locations()
 	var region := map.region_id
 	var from_dungeon := map.area == "masmorra"
+	# Quem sai de uma masmorra de ilha volta à vila, na porta por onde entrou.
+	var gate := IslandMap.gate_of(region, (map as DungeonMap).expedition) if from_dungeon else ""
+	if gate != "" and area == "arredores":
+		area = SAFE_CHECKPOINT
 	map_seed = randi() if area == "masmorra" else _seed
 	map = _generate(region, area, map_seed, _party())
 	explored = _known_of(region, area)
 	_begin_trip()
-	if area == "arredores" and (from_dungeon or by_ruins):
+	if gate != "" and area == SAFE_CHECKPOINT:
+		map.spawn = map.places[gate]
+	elif area == "arredores" and (from_dungeon or by_ruins):
 		map.spawn = map.beside_ruins(2.0 if from_dungeon else 1.0)
 	_arrive()
 
@@ -717,6 +723,15 @@ func expeditions_here() -> Array:
 	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own and (not d.get("arena", false) or d.get("hall", false)))
 
 
+## Expedições da entrada em que o jogador está: as da porta, nas ilhas, ou todas as
+## da região, no fim dos arredores. Vazio longe de uma entrada.
+func expeditions_at(player_id: String) -> Array:
+	var door := DataRegistry.get_def("places", near_place(player_id))
+	if door.get("kind", "") == IslandMap.GATE:
+		return door.expeditions.map(func(id: String) -> Dictionary: return DataRegistry.get_def("expeditions", id))
+	return expeditions_here() if near_exit(player_id) == "masmorra" else []
+
+
 ## Nomes das masmorras que ainda faltam vencer para esta abrir.
 func missing_wins(pid: String, def: Dictionary) -> Array:
 	return def.get("needs", []).filter(func(id: String) -> bool: return ModuleRegistry.get_module("quests").expeditions_done(pid, id) == 0) \
@@ -733,7 +748,7 @@ func _on_expedition(intent: Dictionary) -> Dictionary:
 	var def := DataRegistry.get_def("expeditions", str(intent.payload.get("id", "")))
 	if def.is_empty() or def not in expeditions_here():
 		return Intent.fail("unknown_expedition")
-	if near_exit(intent.player_id) != "masmorra":
+	if def not in expeditions_at(intent.player_id):
 		return Intent.fail("too_far")
 	if not missing_wins(intent.player_id, def).is_empty():
 		return Intent.fail("locked")
@@ -758,7 +773,7 @@ func _on_ready_answer(intent: Dictionary) -> Dictionary:
 
 
 ## Acesso temático da vila: leva o grupo até a entrada das ruínas, onde a escolha
-## da expedição continua igual. O de campo after só abre para quem já venceu.
+## da expedição continua igual.
 func _on_access(intent: Dictionary) -> Dictionary:
 	if not _actors.has(intent.player_id):
 		return Intent.fail("not_in_world")
@@ -767,8 +782,6 @@ func _on_access(intent: Dictionary) -> Dictionary:
 	var place := DataRegistry.get_def("places", near_place(intent.player_id))
 	if place.get("kind", "") != ACCESS or place.expedition != intent.payload.get("id"):
 		return Intent.fail("too_far")
-	if place.get("after", false) and ModuleRegistry.get_module("quests").expeditions_done(intent.player_id, place.expedition) == 0:
-		return Intent.fail("not_conquered")
 	travel_to("arredores", "", true)
 	return Intent.ok({"area": map.area, "id": place.expedition})
 

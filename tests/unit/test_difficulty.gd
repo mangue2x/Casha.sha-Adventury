@@ -81,12 +81,12 @@ func test_every_dungeon_asks_for_a_difficulty() -> void:
 		var pid := _arrive()
 		if def.has("region"):
 			_mod("world").travel_region(def.region)
-			_mod("world").travel_to("arredores")
-			_put(pid, _mod("world").map.exits.masmorra)
+			_put(pid, _mod("world").map.places[IslandMap.gate_of(def.region, def.id)])
 		check_eq(_send(pid, "world.expedition", {"id": def.id}).get("error"), "no_difficulty", def.id)
 		check_eq(_send(pid, "world.expedition", {"id": def.id, "difficulty": "agua"}).get("error"), "no_difficulty", def.id)
-		check_eq(_send(pid, "world.travel", {"to": "masmorra"}).get("error"), "no_difficulty")
-		check_eq(_mod("world").map.area, "arredores", "gerou antes da escolha")
+		if not def.has("region"):  # nas ilhas a masmorra não é uma saída do mapa
+			check_eq(_send(pid, "world.travel", {"to": "masmorra"}).get("error"), "no_difficulty")
+		check_eq(_mod("world").map.area, "vila" if def.has("region") else "arredores", "gerou antes da escolha")
 		check(_send(pid, "world.expedition", {"id": def.id, "difficulty": "destilado"}).ok, def.id)
 		check_eq(_mod("world").difficulty.current.id, "destilado")
 		check_eq(_mod("world").net_area().difficulty, "destilado")

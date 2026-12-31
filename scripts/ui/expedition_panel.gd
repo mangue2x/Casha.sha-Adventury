@@ -15,8 +15,8 @@ const GREEN := Color("9ce6d1")
 var selected := ""
 
 var _quests: GameModule = ModuleRegistry.get_module("quests")
-var _here: Array = ModuleRegistry.get_module("world").expeditions_here()
 var _pid: String = GameSession.local_player_id
+var _here: Array = ModuleRegistry.get_module("world").expeditions_at(_pid)
 var _page := Control.new()
 
 
@@ -26,6 +26,8 @@ func _ready() -> void:
 	add_child(_page)
 	resized.connect(_center)
 	_center()
+	if _here.is_empty():
+		_here = ModuleRegistry.get_module("world").expeditions_here()  # empurrado para longe da porta
 	select(selected if _here.any(func(d: Dictionary) -> bool: return d.id == selected) else _here[0].id)
 
 

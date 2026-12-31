@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.302.0 — Agora dá para achar a masmorra
+
+- **Cada masmorra de Igarasselva tem a sua entrada na vila:** Salão do Comandante e A Revanche ao lado dos arcos, Mago no Portal 01 e Corte do Jokenpô depois da ponte dos macacos. Quem sai de uma delas volta para a mesma porta.
+- **O arco da trilha da mata aparece**, ao lado da rua. A trilha ficou só para caça, ervas, fenda e bar.
+- Placas com direção na rua, nos arcos e na ponte, ícone de masmorra no mapa e o Seu Silvestre indicando o caminho.
+- **Passagens abertas:** rua principal sem parede invisível, estrada ao lado do ônibus, pedras do santuário até a margem, píer inteiro e ruas ligadas na igreja, no acampamento e no sul.
+- Moradores, poço, lampiões, açaizeiro, ipês e o bar da trilha saíram de cima uns dos outros, e o mapa da ilha mostra os lugares na posição certa.
+- Correção: viajar de ônibus durante o aviso dos macacos gerava erros de fundo.
+- `PROTOCOL_VERSION` 142: o mapa da vila e as portas mudaram.
+- `tests/unit/test_igarasselva.gd` e `test_mago.gd` conferem as portas e a distância até elas.
+
 ## v0.301.0 — Ninguém chamou, mas ele veio
 
 - **A Revanche**, masmorra nova de Igarasselva, fica trancada até vencer o Salão do Comandante e a Masmorra do Mago. O painel diz o que falta.

@@ -113,6 +113,11 @@ func greeting(player_id: String) -> String:
 	for stop: String in DataRegistry.list_ids("routes"):
 		if status_of(player_id, stop) == "aberta" and not visited(player_id, stop):
 			return line("novidade")
+	var world := ModuleRegistry.get_module("world")
+	# Na ilha, quem ainda não venceu tudo ouve para que lado ficam as masmorras.
+	if world.map is IslandMap and world.expeditions_here().any(func(d: Dictionary) -> bool:
+			return ModuleRegistry.get_module("quests").expeditions_done(player_id, d.id) == 0) and randi() % 2 == 0:
+		return line("rumo")
 	var hour := int(Time.get_time_dict_from_system().hour)
 	var part := "noite" if hour < 5 or hour >= 18 else ("manha" if hour < 12 else "tarde")
 	return line(part if randi() % 3 == 0 else "ola")

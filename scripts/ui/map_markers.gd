@@ -56,6 +56,9 @@ static func fixed(player_id: String) -> Array[Dictionary]:
 			if FIGHTS.has(room.kind) and not room.cleared:
 				out.append(_marker(FIGHTS[room.kind][0], room.rect.get_center(), FIGHTS[room.kind][1]))
 	out.assign(out.filter(func(m: Dictionary) -> bool: return MapDiscovery.is_seen(map, explored, m.cell)))
+	for id: String in map.places:  # a entrada de uma masmorra aparece mesmo antes de ser vista
+		if DataRegistry.get_def("places", id).get("kind", "") == IslandMap.GATE:
+			out.append(_marker("masmorra", map.places[id], DataRegistry.get_def("places", id).label))
 	for entry: Dictionary in _mod("quests").tracked(player_id):
 		var quest := DataRegistry.get_def("quests", entry.quest)
 		for cell: Vector2i in _quest_cells(entry, quest, player_id):
@@ -189,6 +192,8 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 		if map.area == "vila":
 			return _terminal_cells(map)
 		area = "vila"
+	if area == "masmorra" and map is IslandMap:
+		return _gate_cells(map, quest_place(entry)) if map.area == "vila" else [map.exits.vila]
 	if area != map.area:
 		var next := next_area(map.area, area)
 		return map.exits.keys().filter(func(id: String) -> bool: return world.EXIT_AREAS.get(id, id) == next) \
@@ -240,6 +245,13 @@ static func _quest_cells(entry: Dictionary, quest: Dictionary, player_id: String
 		"vincular":
 			return _spirit_cells(map, step.species)
 	return []
+
+
+## Porta da vila da ilha que leva a uma expedição, ou todas quando qualquer uma serve.
+static func _gate_cells(map: VillageMap, expedition: String) -> Array:
+	var doors := map.places.keys().filter(func(id: String) -> bool: return DataRegistry.get_def("places", id).get("kind", "") == IslandMap.GATE)
+	var own := IslandMap.gate_of(map.region_id, expedition)
+	return (doors if own == "" else [own]).map(func(id: String) -> Vector2i: return map.places[id])
 
 
 ## Barris, caixotes e isopores que o jogador ainda não abriu.

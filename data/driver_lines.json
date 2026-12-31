@@ -11,6 +11,8 @@
     {"id": "tarde_1", "when": "tarde", "text": "Boa tarde! Com esse calor, o banco da janela é disputado no par ou ímpar."},
     {"id": "noite_1", "when": "noite", "text": "De noite eu só dirijo com o farol aceso e o galho de arruda no painel."},
     {"id": "novidade_1", "when": "novidade", "text": "A estrada para Igarasselva abriu! Bora ver se aquela mata é tudo isso."},
+    {"id": "rumo_1", "when": "rumo", "text": "Masmorra aqui é estrada grande acima, patrão. Primeiro o Comandante, depois o Mago, e o Rei do Jokenpô por último."},
+    {"id": "rumo_2", "when": "rumo", "text": "Leia a placa ali da rua: norte é masmorra, o arco da direita é a trilha da mata."},
     {"id": "historia_1", "when": "historia", "text": "Uma vez dei carona a uma assombração. Desceu sem pagar, mas foi educada."},
     {"id": "historia_2", "when": "historia", "text": "Esse ônibus já atravessou enchente boiando. Eu dirigi com um remo."},
     {"id": "historia_3", "when": "historia", "text": "Meu avô, Pelopedas, dizia: quem buzina três vezes na curva não encontra alma penada. Eu buzino quatro."},

@@ -53,6 +53,7 @@ def outlined(im):
 # --- Trilha
 
 def trail():
+    # A partir da v0.302.0, trilha.json e trilha_chao.png têm ajustes feitos à mão: não rode por cima deles.
     data = json.loads((PACK / "mapas/trilha.json").read_text(encoding="utf-8"))
     save_png(art("mapas/trilha_chao.png"), TILES / "trilha_chao.png")
     pieces = [[o["sprite"], o["x"], o["y"]] for o in data["objetos"]]

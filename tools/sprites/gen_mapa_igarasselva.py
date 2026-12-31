@@ -24,38 +24,41 @@ EARTH, WATER_ID, DEEP, WOODS = 2, 3, 4, 5
 # Trilhas de terra: (largura, pontos)
 TRAILS = [
     (2.2, [(31, 49), (25, 47), (21, 41), (16, 36), (12, 31)]),                    # núcleo, acampamento
-    (2.0, [(12, 27), (9, 24), (7, 22.5)]),                                       # acampamento, margem oeste
+    (2.0, [(12, 31), (14.5, 31), (16.5, 29), (16.5, 27)]),                       # volta da fogueira
+    (2.0, [(16.5, 27), (15, 24.2), (11, 23), (7, 22.4)]),                        # acampamento, margem oeste
     (2.0, [(16, 27), (22, 26), (28, 23), (31, 19)]),                             # acampamento, margem leste
     (2.0, [(31, 20), (37, 20), (43, 22), (48.5, 24)]),                           # cachoeiras, arcos
-    (2.4, [(48.5, 41), (48.5, 35), (49.5, 31), (48.5, 26), (48, 20), (48, 12)]),  # núcleo, portal 01
+    (2.2, [(46, 41), (46, 37), (47.2, 34), (49.3, 31), (48.5, 26), (48, 20), (48, 12)]),  # núcleo, portal 01
     (2.0, [(49, 21), (56, 20), (62, 17.5), (69, 16)]),                           # arcos, passarelas
-    (2.0, [(91, 16), (91, 23), (87, 29), (82, 34), (76, 40)]),                   # passarelas, igreja
+    (2.0, [(49, 25.6), (54.5, 25.8)]),                                           # arcos, Salão do Comandante
+    (2.0, [(91.5, 15.8), (91, 17), (91, 23), (87, 29), (82, 34), (76, 40), (73, 41), (70, 40)]),  # passarelas, igreja
     (2.2, [(61, 49), (64, 46), (67, 43), (70, 40)]),                             # núcleo, igreja
     (2.0, [(73, 41), (75, 44), (76.5, 45.5)]),                                   # igreja, pedras do norte
-    (2.2, [(46, 56), (46, 61), (56, 61.5), (68, 61), (80, 61.5), (84, 60.5)]),   # núcleo, margem sul
-    (2.0, [(46, 61), (38, 61), (33, 60)]),
+    (2.2, [(46, 56), (46, 61), (47, 61.8), (68, 61.8), (80, 61.8), (84, 61)]),   # núcleo, margem sul
+    (2.0, [(46, 61.8), (38, 61.8), (33, 60.6)]),
 ]
 # Caminho de grama, sem terra: só os cogumelos mostram.
 HIDDEN = [(2.4, [(33, 60), (27, 61), (21, 60.5), (14, 60)]), (2.0, [(27, 61), (27.5, 55), (25.5, 49)])]
 # Clareiras: (centro, raios)
-CLEARINGS = [((11, 28.5), (7.5, 4)), ((14, 60.5), (6.5, 2)), ((7, 22), (3.5, 1.6)), ((31, 19), (3, 3)), ((48.5, 24), (5.5, 7)),
+CLEARINGS = [((11, 28.5), (7.5, 4)), ((14, 60.5), (6.5, 2)), ((7, 22), (3.5, 1.6)), ((31, 19), (3, 3)), ((48.5, 24), (5.5, 7)), ((55, 25.5), (4, 2.6)), ((92, 15.6), (3.4, 2.2)),
              ((69.5, 41), (9, 2.8)), ((91, 17), (3.2, 4)), ((68, 16.5), (2.6, 2.4)), ((82, 61), (4, 1.8)), ((87, 28), (3.5, 2.5))]
 # Água: (centro, raios) e, no fim, o que volta a ser terra
 WATER = [((21, 19.2), (8.6, 3.4)), ((7, 18.2), (6.4, 2.6)), ((13, 19.6), (6, 2.2)), ((80, 15.6), (10.5, 3)),
-         ((79, 52), (16, 7.6)), ((64, 53.5), (8, 4.6))]
+         ((79, 52), (16, 7.6)), ((64, 54.4), (8, 3.8))]
 ISLETS = [((14, 20.2), (1.7, 1.5)), ((80, 50.8), (5, 2.4))]
 PLANKS = [((9.5, 19.5), 2), ((16, 19.5), 6), ((70, 15), 10)]   # pontes: canto e quantas peças de 2x2
 # Pedras para pisar: centros, em células
 STONES = [(27.8, 17.6), (26.6, 17.3), (25.4, 17.2), (24.2, 16.9), (23.2, 16.6),
-          (76.4, 46.4), (76.9, 47.5), (77.4, 48.6), (78.2, 49.6),
+          (76.2, 44.4), (76.2, 45.4), (76.4, 46.4), (76.9, 47.5), (77.4, 48.6), (78.2, 49.6),
           (80.4, 53.4), (80.0, 54.5), (80.4, 55.6), (81.0, 56.7), (81.4, 57.8), (81.6, 58.9), (81.6, 59.8)]
 # Marcos pintados no chão: peça e canto em pixels
 BAKED = [("arvore_ancestral", 0, 625), ("portal_01", 612, 0), ("santuario", 1226, 722), ("passarela", 1103, 42)]
 FLAT_MASK = [("cachoeira", 140, 0, 4), ("cachoeira_alta", 12, 128, 4)]
 # Peças com altura: podem cobrir um jogador
 STANDING = [("bau", 212, 893), ("arco_pedra", 744, 400), ("arco_pedra", 728, 308), ("arco_pedra", 728, 216), ("barraca_a", 80, 412), ("barraca_b", 150, 388),
-            ("fogueira", 172, 452), ("toco", 142, 452), ("toco", 226, 446), ("coluna", 700, 296), ("coluna", 846, 300),
-            ("coluna", 684, 204), ("coluna", 838, 206), ("cristal", 690, 330), ("cristal", 860, 384), ("ipe", 470, 236), ("ipe", 1380, 392),
+            ("fogueira", 172, 452), ("toco", 142, 452), ("toco", 226, 446), ("coluna", 700, 296),
+            ("coluna", 684, 204), ("coluna", 838, 206), ("cristal", 690, 330), ("cristal", 806, 372), ("ipe", 470, 180), ("ipe", 1406, 392),
+            ("porta_salao", 832, 331), ("porta_jokenpo", 1432, 171),
             ("igreja", 985, 365), ("poste", 1052, 590), ("poste", 1158, 590)]
 MUSHROOMS = [(32.6, 58.6), (29.4, 62), (28.8, 58.4), (24.4, 59), (22, 62.2), (18.4, 58.8), (10.6, 58.4), (17.4, 57.6)]
 # Parte de cada peça em pé que bloqueia, em pixels a partir do canto dela
@@ -64,11 +67,11 @@ FEET = {"arco_pedra": [(0, 55, 22, 14), (58, 55, 23, 14)], "barraca_a": [(4, 22,
         "ipe": [(54, 80, 26, 20)], "igreja": [(40, 160, 216, 83)]}
 # Nomes que o mapa mostra depois da descoberta
 LANDMARKS = [(23, 16, "Gruta das Cachoeiras"), (10, 31, "Acampamento"), (14, 59, "Árvore Ancestral"), (80, 16, "Passarelas"),
-             (80, 52, "Santuário da Lagoa"), (48, 13, "Portal 01"), (48, 30, "Arcos de pedra"), (70, 40, "Igreja dos Mariapolus")]
+             (80, 52, "Santuário da Lagoa"), (48, 30, "Arcos de pedra"), (70, 40, "Igreja dos Mariapolus")]
 # Luzes dos marcos pintados: x, y, cor, alcance
 LIGHTS = [(772, 92, "6ff7d6", 76), (690, 96, "b98cff", 60), (850, 96, "b98cff", 60), (366, 238, "6ff7d6", 46), (228, 900, "e07bff", 56),
-          (1290, 780, "ffe9a8", 48), (1121, 560, "ffcf87", 70)]
-OPEN = [(17, 0, 3, 3), (45 - 30, 19, 2, 1)]   # passagens novas na borda do núcleo
+          (872, 376, "ff6a5a", 60), (1472, 216, "ffcb54", 60), (1290, 780, "ffe9a8", 48), (1121, 560, "ffcf87", 70)]
+OPEN = [(15, 0, 5, 3), (45 - 30, 19, 2, 1), (0, 9, 3, 1)]   # passagens novas na borda do núcleo
 
 
 def strokes(items):
@@ -152,7 +155,11 @@ def main():
     for y, row in enumerate(core_rows):
         for x, c in enumerate(row):
             grid[OFF[1] + y, OFF[0] + x] = int(c)
-    edges = [(0, 0, 15, 3), (17, 0, 15, 3), (15, 0, 2, 2), (0, 0, 3, 10), (0, 12, 3, 8), (29, 0, 3, 10), (29, 12, 3, 2), (0, 19, 21, 1)]
+    grid[OFF[1] + 13:OFF[1] + 15, OFF[0] + 23:OFF[0] + 29] = EARTH   # píer do lago
+    x, y = OFF[0] + 17, OFF[1] + 3   # da rua ao arco da trilha
+    img[y * T:(y + 1) * T, x * T:(x + 3) * T] = np.hstack(kinds["2"][:3])
+    grid[y, x:x + 3] = EARTH
+    edges = [(0, 0, 15, 3), (17, 0, 15, 3), (0, 0, 3, 10), (0, 12, 3, 8), (29, 0, 3, 10), (29, 12, 3, 2), (0, 19, 21, 1)]
     for x, y, w, h in edges:
         for j in range(y, y + h):
             for i in range(x, x + w):

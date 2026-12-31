@@ -173,7 +173,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 
 ## 11. Trilha da mata, masmorra e Mago
 
-- Caminho: saída norte da vila, trilha, arco, masmorra de três andares. `IslandMap.generate_trail` lê `assets/tilesets/<região>/trilha.json`; criaturas, níveis e plantas ficam em `data/trails.json`.
+- Caminho (v0.302.0): a estrada grande sobe da vila até as entradas das masmorras, uma por porta (lugares de tipo `masmorra` em `data/places.json`, com a lista `expeditions`): Salão do Comandante e A Revanche, Portal 01 (Mago) e Corte do Jokenpô. A trilha da mata é outra saída da vila, só para caça, ervas e bar. `IslandMap.generate_trail` lê `assets/tilesets/<região>/trilha.json`; criaturas, níveis e plantas ficam em `data/trails.json`.
 - Uma expedição com `region` só aparece na entrada daquela região. O anfitrião confere.
 - O Mago é um chefe com `beam` (o Zero Um), `pulse` (os macacos) e `fx` (pasta dos efeitos) em `data/enemies.json`. Qualquer chefe novo pode usar os mesmos campos.
 - A tela desenha o aviso com a mesma conta do dano (`beam_lines`), então a linha dourada é exatamente o corredor que fere.
