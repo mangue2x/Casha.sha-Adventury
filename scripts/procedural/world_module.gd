@@ -717,6 +717,12 @@ func expeditions_here() -> Array:
 	return DataRegistry.list_defs("expeditions").filter(func(d: Dictionary) -> bool: return d.get("region", "") == own and (not d.get("arena", false) or d.get("hall", false)))
 
 
+## Nomes das masmorras que ainda faltam vencer para esta abrir.
+func missing_wins(pid: String, def: Dictionary) -> Array:
+	return def.get("needs", []).filter(func(id: String) -> bool: return ModuleRegistry.get_module("quests").expeditions_done(pid, id) == 0) \
+		.map(func(id: String) -> String: return DataRegistry.get_def("expeditions", id).name)
+
+
 ## Começa uma expedição na entrada das ruínas, sempre com uma dificuldade. A
 ## semente é do host. Em grupo, vira uma proposta que todos precisam confirmar.
 func _on_expedition(intent: Dictionary) -> Dictionary:
@@ -729,6 +735,8 @@ func _on_expedition(intent: Dictionary) -> Dictionary:
 		return Intent.fail("unknown_expedition")
 	if near_exit(intent.player_id) != "masmorra":
 		return Intent.fail("too_far")
+	if not missing_wins(intent.player_id, def).is_empty():
+		return Intent.fail("locked")
 	var mode := str(intent.payload.get("difficulty", ""))
 	if not DungeonDifficulty.exists(mode):
 		return Intent.fail("no_difficulty")

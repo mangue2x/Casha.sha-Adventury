@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.301.0 — Ninguém chamou, mas ele veio
+
+- **A Revanche**, masmorra nova de Igarasselva, fica trancada até vencer o Salão do Comandante e a Masmorra do Mago. O painel diz o que falta.
+- **O Olorff volta com duas garrafas** e a sala escurece em volta dele.
+- **O Entrosa rouba a luta:** bate na porta, pergunta se pode ir também, risca o nome da barra, escreve o dele, e a sala vira festa. O Olorff fica emburrado do lado da pista.
+- Quem já viu a cena vê uma versão curta.
+- `PROTOCOL_VERSION` 141: masmorra nova e a cena do roubo.
+- `tests/unit/test_entrosa.gd`; `tests/captura_revanche.gd` filma a volta, a luta e o roubo.
+
 ## v0.300.0 — Orlof de verdade
 
 - **O Orlof foi redesenhado:** corpo chapado, músculos só no sombreado e a parte de baixo feita de bebida escorrendo, com ondas e respingos.

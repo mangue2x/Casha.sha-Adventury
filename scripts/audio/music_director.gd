@@ -23,9 +23,21 @@ static func happening(scene: Node, world: GameModule, scenery: GameModule) -> Ar
 	for room in dungeon.rooms:
 		if room.kind == "chefe" and room.closed:
 			out.append("chefe")
+			if Olorff.at_rematch():
+				out.append(_rematch(ModuleRegistry.get_module("combat")))
 		elif room.kind == "chefe" and room.cleared:
 			out.append("chefe_vencido")
 	return out
+
+
+## Silêncio enquanto ele nasce e enquanto batem na porta; a festa traz o xote.
+static func _rematch(combat: GameModule) -> String:
+	for e: Dictionary in combat.enemies.values():
+		if Olorff.is_one(e) and e.state != combat.State.DEFEATED:
+			if e.pose in ["festa", "minha", "sai"]:
+				return "festa"
+			return "suspense" if Olorff.theft(e) != "" or e.pose in Olorff.COMEBACK or not e.has("ol") and e.state == combat.State.IDLE else "chefe"
+	return "festa"
 
 
 static func pick(states: Array[String]) -> String:

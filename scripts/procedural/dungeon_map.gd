@@ -261,7 +261,7 @@ func _build_hall() -> void:
 			for side: float in [-10.0, 10.0]:
 				blocked[area.position + Vector2i(((PARTY_MIDDLE + spot + Vector2(side, 2)) / 16.0).floor())] = true
 		spawn = area.position + Vector2i(14, 9)
-		exits = {"retorno": area.position + Vector2i(14, 10)}
+		exits = {}  # só se sai com a vitória, ou desistindo pelo menu
 		return
 	for foot: Vector2 in Olorff.PEDESTALS:
 		var cell := HALL.position + Vector2i((foot / 16.0).floor())

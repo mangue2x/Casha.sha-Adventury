@@ -16,6 +16,8 @@ const ACTS := ["pedido", "time", "toca", "junto", "empresta", "rodinha"]
 const NAMES := {"pedido": "Solicitação de Amizade!", "time": "Sou do Seu Time!", "toca": "Toca Aqui!",
 	"junto": "Tamo Junto!", "empresta": "Me Empresta Aí?", "rodinha": "Selfie da Rodinha!"}
 const PUDDLE := "vomito"
+const DOOR := Vector2(-206, -12)   # por onde ele entra, a partir do meio da pista
+const SULK := Vector2(100, 12)   # onde o Olorff fica emburrado
 const FLAT := 0.62   # a roda é vista de cima, achatada
 const WALL := 9.0    # meia espessura da roda
 
@@ -38,6 +40,8 @@ static func is_one(e: Dictionary) -> bool:
 func tick(e: Dictionary, foe: Dictionary, sees: bool, dt: float) -> bool:
 	if not is_one(e):
 		return false
+	if e.has("guest"):  # a cena do roubo manda nele
+		return true
 	if not e.has("bro"):
 		if not sees:
 			return false
@@ -87,6 +91,22 @@ func _pick(e: Dictionary, pid: String) -> String:
 func _can_borrow(pid: String) -> bool:
 	return _module.held(pid).get("def_id", "punhos") != "punhos" and not _module.has_sword(pid) \
 		and not Jokenpo.owns(_module._character().sheet(pid))
+
+
+## Ninguém bate em quem acabou de chegar.
+func untouchable(e: Dictionary) -> bool:
+	return is_one(e) and e.has("guest")
+
+
+## A cena acabou: a luta agora é dele.
+func take_over(e: Dictionary) -> void:
+	if e.is_empty():
+		return
+	e.erase("guest")
+	e.pose = ""
+	e.attack = ""
+	e.cooldown = 1.2
+	_module._set_state(e, _module.State.CHASE)
 
 
 ## Na festa dele, a tela mostra o pedido e a regra de cada golpe.

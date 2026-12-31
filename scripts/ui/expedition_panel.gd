@@ -46,7 +46,9 @@ func select(id: String) -> void:
 		var b := _button("", Rect2(16, y, 236, 56), select.bind(def.id), def.id == selected)
 		_text(def.name, Rect2(12, 10, 212, 12), MenuKit.MEDIUM, CREAM, b)
 		_stars(int(def.stars), Vector2(12, 32), b)
-		if _quests.expeditions_done(_pid, def.id) > 0:
+		if not ModuleRegistry.get_module("world").missing_wins(_pid, def).is_empty():
+			_text("Trancada", Rect2(120, 32, 104, 12), MenuKit.MEDIUM, Color("ff8a7a"), b).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		elif _quests.expeditions_done(_pid, def.id) > 0:
 			_text("Concluída", Rect2(120, 32, 104, 12), MenuKit.MEDIUM, GREEN, b).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		if def.id == selected:
 			b.grab_focus()
@@ -64,7 +66,7 @@ func _draw_details(def: Dictionary) -> void:
 	_text("Desafio", Rect2(16, 46, 100, 12), MenuKit.MEDIUM, CREAM, box)
 	_stars(int(def.stars), Vector2(112, 44), box)
 	_text(def.text, Rect2(16, 64, 328, 42), MenuKit.readable(def.text, Vector2(328, 42), 8), CREAM, box)
-	_text("Boss: " + str(DataRegistry.get_def("enemies", def.boss).name), Rect2(16, 108, 328, 12), MenuKit.MEDIUM, CREAM, box)
+	_text("Boss: " + str(DataRegistry.get_def("enemies", def.get("opens", def.boss)).name).get_slice(", ", 0), Rect2(16, 108, 328, 12), MenuKit.MEDIUM, CREAM, box)
 	var floors := int(def.floors)
 	_text("Andares: %d" % floors, Rect2(16, 126, 328, 12), MenuKit.MEDIUM, CREAM, box)
 	if floors > 1:
@@ -73,6 +75,11 @@ func _draw_details(def: Dictionary) -> void:
 	var times: int = _quests.expeditions_done(_pid, def.id)
 	var record := "Ainda não concluída" if times == 0 else ("Concluída 1 vez" if times == 1 else "Concluída %d vezes" % times)
 	_text(record, Rect2(16, 204, 328, 12), MenuKit.MEDIUM, GREEN if times > 0 else CREAM, box)
+	var missing: Array = ModuleRegistry.get_module("world").missing_wins(_pid, def)
+	if not missing.is_empty():
+		_text("Trancada. Falta vencer: %s." % " e ".join(missing), Rect2(16, 142, 328, 40), MenuKit.MEDIUM, Color("ff8a7a"), box)
+		_button("Trancada", Rect2(264, 308, 360, 40), func() -> void: pass).disabled = true
+		return
 	_button("Escolher dificuldade", Rect2(264, 308, 360, 40), func() -> void: chosen.emit(selected))
 
 

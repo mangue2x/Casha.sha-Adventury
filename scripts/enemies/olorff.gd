@@ -25,6 +25,8 @@ const BESIDE := 38.0    # distância de quem ele corta
 const REACH := 62.0     # distância de quem o Orlof soca
 const SPILL := Vector2(17, 13)  # da estátua até a poça
 const SLEEP := ["desperta", "quebra"]
+const COMEBACK := ["vazio", "escurece", "nasce", "titulo", "promessa"]                      # a volta dele, com duas garrafas
+const THEFT := ["toc", "porta", "oi", "nega", "show", "abraco", "risca", "nome", "festa", "minha", "sai"]  # o Entrosa rouba a luta
 const CHANGE := ["fala", "abre", "despeja", "gota", "inverte", "ergue", "urro"]
 ## Pedestais do salão, em pixels a partir do canto da sala: meio e pés de cada estátua.
 const PEDESTALS := [Vector2(48, 76), Vector2(144, 76), Vector2(384, 76), Vector2(480, 76),
@@ -69,6 +71,21 @@ static func liquid(e: Dictionary) -> bool:
 	return is_one(e) and e.get("raged", false)
 
 
+## Na revanche ele luta com duas garrafas, e a luta não termina com ele.
+static func twin(e: Dictionary) -> bool:
+	return is_one(e) and at_rematch()
+
+
+static func at_rematch() -> bool:
+	var map: Variant = ModuleRegistry.get_module("world").map
+	return map is DungeonMap and str(map.definition().get("hall", "")) == "festa"
+
+
+## Em que passo do roubo ele está, ou "" fora dele.
+static func theft(e: Dictionary) -> String:
+	return e.pose if is_one(e) and e.get("attack", "") == "roubo" else ""
+
+
 # --- O que chega nele
 
 
@@ -81,7 +98,7 @@ func untouchable(e: Dictionary) -> bool:
 	if not e.has("ol") and e.pose == "" and not e.raged and _module._map is DungeonMap and _module._map.expedition == HALL:
 		return true  # ainda nem abriu os olhos
 	var k := part(e)
-	return e.pose in SLEEP or e.pose in CHANGE or e.pose in ["ordem", "ajoelha"] or (e.pose == "voa" and k > 0.12 and k < 0.9)
+	return e.pose in SLEEP or e.pose in CHANGE or e.pose in COMEBACK or theft(e) != "" or (not e.has("ol") and at_rematch()) or e.pose in ["ordem", "ajoelha"] or (e.pose == "voa" and k > 0.12 and k < 0.9)
 
 
 ## O tiro atravessa o corpo de bebida. Dentro do domínio de um jogador, tudo acerta.
@@ -103,6 +120,10 @@ func spares(e: Dictionary) -> bool:
 
 
 func struck(e: Dictionary) -> void:
+	if twin(e):
+		if e.has("ol") and e.ol.act != "roubo" and e.hp <= e.max_hp * float(rules().revanche.until):
+			_steal(e)
+		return
 	if spares(e) and e.has("ol") and e.hp <= 1 and e.ol.act != "dose_final":
 		_change(e)
 
@@ -123,6 +144,8 @@ func tick(e: Dictionary, foe: Dictionary, sees: bool, dt: float) -> bool:
 		var map := _module._map as DungeonMap
 		if map != null and map.expedition == HALL:  # no campo de treino ele já chega acordado
 			_play(e, "acorda", [["desperta", 1.5], ["quebra", 2.6]])
+		elif at_rematch():
+			_come_back(e)
 	e["cold"] = maxf(0.0, e.get("cold", 0.0) - dt)
 	if e.raged:
 		e.merge({"slow": 0.0, "held": 0.0}, true)  # bebida não se segura
@@ -135,7 +158,7 @@ func tick(e: Dictionary, foe: Dictionary, sees: bool, dt: float) -> bool:
 		foe = _module._nearest_player(e.pos)
 	var o: Dictionary = e.ol
 	if foe.is_empty():
-		if o.act not in ["", "acorda", "dose_final", "guarda"]:
+		if o.act not in ["", "acorda", "dose_final", "guarda", "revanche", "roubo"]:
 			o.act = ""
 			e.pose = ""
 			_module._set_state(e, _module.State.CHASE)
@@ -160,7 +183,7 @@ func tick(e: Dictionary, foe: Dictionary, sees: bool, dt: float) -> bool:
 
 func _pick(e: Dictionary) -> String:
 	var o: Dictionary = e.ol
-	if not e.raged and e.hp <= e.max_hp * float(rules().guarda.at) and o.since <= 0:
+	if not e.raged and not twin(e) and e.hp <= e.max_hp * float(rules().guarda.at) and o.since <= 0:
 		o.since = int(rules().guarda.every)
 		return "guarda"
 	o.since -= 1
@@ -300,6 +323,10 @@ func _enter(e: Dictionary, foe: Dictionary) -> void:
 			_shout("ol_ergue", e.pos)
 		"urro":
 			_shout("ol_urro", e.pos)
+		"escurece", "titulo":
+			_shout("ol_inverte" if e.pose == "escurece" else "ol_bote", e.pos)
+	if o.act == "roubo":
+		_scene(e)
 
 
 func _leave(e: Dictionary, _foe: Dictionary) -> void:
@@ -349,6 +376,17 @@ func _during(e: Dictionary, foe: Dictionary, dt: float) -> void:
 			e.pos = _world().slide(e.pos, stray.limit_length(float(s.speed[mini(o.n, 1)]) * dt))
 		"rodada":
 			_sweep(e, s, k, dt)
+		"toc":
+			e.pos = (o.from as Vector2).lerp(Entrosa.party_middle(), smoothstep(0.0, 0.6, k))
+			if o.n < 3 and k > [0.12, 0.34, 0.56][o.n]:
+				o.n += 1
+				_shout("en_toc", Entrosa.party_middle() + Entrosa.DOOR)
+		"porta":
+			var guest := _thief()
+			if not guest.is_empty():
+				guest.pos = Entrosa.party_middle() + Entrosa.DOOR + Vector2(26.0 * smoothstep(0.0, 1.0, k), 0)
+		"abraco", "sai":
+			_stroll(e, k)
 		"urro":
 			e.hp = maxi(int(e.hp), roundi(e.max_hp * clampf((k - 0.1) / 0.5, 0.0, 1.0)))
 
@@ -366,6 +404,12 @@ func _end(e: Dictionary) -> void:
 			e.ol.bag = []
 			_module.shots.assign(_module.shots.filter(func(shot: Dictionary) -> bool: return shot.owner != ""))
 			_rest(e)
+		"revanche":
+			_rest(e)
+			e.cooldown = 0.4
+		"roubo":
+			_module.friend.take_over(_thief())
+			_module.elites.vanish(e)
 		_:
 			e.cooldown = float(rules().pause_s)
 			_rest(e)
@@ -587,3 +631,89 @@ func _change(e: Dictionary) -> void:
 	e.pos = _off_stone(_inside(e.pos))
 	_play(e, "dose_final", [["fala", 1.6], ["abre", 0.8], ["despeja", 2.6], ["gota", 0.6], ["inverte", 1.2], ["ergue", 2.2], ["urro", 2.7]])
 	_enter(e, {"id": "", "pos": e.pos})
+
+
+# --- A revanche, e o roubo dela
+
+
+## A sala comum escurece, e ele nasce no meio com duas garrafas. Quem já viu a cena, nesta
+## partida ou numa vitória, vê a versão curta.
+func _come_back(e: Dictionary) -> void:
+	e.pos = Entrosa.party_middle()
+	_play(e, "revanche", _timed(rules().revanche.back, COMEBACK))
+	_enter(e, {"id": "", "pos": e.pos})
+
+
+func _timed(times: Array, names: Array) -> Array:
+	var quick: bool = _module.seen_theft or _module._players.keys().any(func(pid: String) -> bool:
+		return ModuleRegistry.get_module("quests").expeditions_done(pid, (_module._map as DungeonMap).expedition) > 0)
+	var steps: Array = []
+	for i in names.size():
+		steps.append([names[i], float(times[i]) * (float(rules().revanche.quick) if quick else 1.0)])
+	return steps
+
+
+## Batem na porta: a luta para, e ele não apanha mais.
+func _steal(e: Dictionary) -> void:
+	_module.brain.combat.hazards.assign(_module.brain.combat.hazards.filter(func(h: Dictionary) -> bool: return h.get("king", "") != e.id))
+	_module.shots.assign(_module.shots.filter(func(shot: Dictionary) -> bool: return shot.owner != ""))
+	if _module.domain.owner != "":
+		_module.domain.stop()  # a cena é na sala, não no domínio de alguém
+	e.open_left = 0.0
+	e.mood = ""
+	e.merge({"slow": 0.0, "held": 0.0, "blind": 0.0, "weak": 0.0, "flash": 0.0}, true)
+	e.wounds.clear()
+	e.ol.from = e.pos
+	_play(e, "roubo", _timed(rules().revanche.theft, THEFT))
+	_module.seen_theft = true
+	_enter(e, {"id": "", "pos": e.pos})
+
+
+func _thief() -> Dictionary:
+	for one: Dictionary in _module.enemies.values():
+		if Entrosa.is_one(one) and one.state != _module.State.DEFEATED:
+			return one
+	return {}
+
+
+## O que muda em cada passo do roubo. O Entrosa só obedece à cena até ela acabar.
+func _scene(e: Dictionary) -> void:
+	var middle := Entrosa.party_middle()
+	var guest := _thief()
+	match e.pose:
+		"toc":
+			e.dir = Vector2.LEFT
+			e.ol.n = 0
+		"porta":
+			guest = _module.enemies[_module.spawn_enemy(Entrosa.TYPE, middle + Entrosa.DOOR, e.level)]
+			guest["guest"] = true
+			guest.rank = "chefe"
+			_module.join_room(guest.id, e.id)
+			_shout("en_porta", guest.pos)
+		"risca":
+			_shout("en_risca", e.pos)
+		"nome":
+			_shout("en_risca", e.pos)
+		"festa":
+			_shout("en_festa", e.pos)
+	if guest.is_empty():
+		return
+	guest.dir = Vector2.RIGHT
+	guest.pose = {"porta": "entra", "oi": "chama", "nega": "convida", "show": "chama", "abraco": "corre", "risca": "abraco", "nome": "abraco"}.get(e.pose, "danca")
+	_module._set_state(guest, _module.State.PREPARE, e.span)
+	guest.attack = "convite"
+
+
+## O Olorff vai para o meio enquanto batem; depois sai para o lado, e o Entrosa fica com a pista.
+func _stroll(e: Dictionary, k: float) -> void:
+	var middle := Entrosa.party_middle()
+	var guest := _thief()
+	var beside := middle + Vector2(-17, 3)
+	if e.pose == "abraco":
+		if not guest.is_empty():
+			guest.pos = (middle + Entrosa.DOOR + Vector2(26, 0)).lerp(beside, minf(1.0, k * 1.1))
+		return
+	e.dir = Vector2.RIGHT if k < 0.8 else Vector2.LEFT
+	e.pos = middle.lerp(middle + Entrosa.SULK, smoothstep(0.0, 0.8, k))
+	if not guest.is_empty():
+		guest.pos = beside.lerp(middle, smoothstep(0.1, 0.6, k))

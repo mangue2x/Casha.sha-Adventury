@@ -46,6 +46,8 @@ const SKULL := [
 const SCRIBBLE := preload("res://assets/masmorras/festa_entrosa/nome.png")  # ele risca o próprio nome
 
 var _friend := false
+var _scratch := 0.0  # o risco por cima do nome de quem foi roubado
+var _scribble := 1.0  # quanto do nome novo já foi escrito
 var title := ""
 var epithet := ""
 var _shown := 0.0   # a vida perdida escorre atrás da barra
@@ -65,6 +67,8 @@ static func pick(combat: GameModule, from: Vector2) -> Dictionary:
 	for e: Dictionary in combat.enemies.values():
 		if e.has("syn") and e.attack in ["explosao", "renascer", "fim"]:
 			continue
+		if Olorff.theft(e) != "" and e.state != combat.State.DEFEATED:
+			return e  # a barra dele é que está sendo roubada
 		if e.def.behavior != "chefe" or e.state == combat.State.DEFEATED or float(e.get("fades", 0.0)) > 0.0:
 			continue
 		if best.is_empty() or from.distance_to(e.pos) < from.distance_to(best.pos):
@@ -85,13 +89,24 @@ func place(corner: Vector2, right: float) -> void:
 
 
 func refresh(e: Dictionary, delta: float) -> void:
-	visible = not e.is_empty()
+	visible = not e.is_empty() and not (e.get("pose", "") in Olorff.COMEBACK and e.pose not in ["titulo", "promessa"])
 	if not visible:
 		_enemy = ""
 		return
 	_time += delta
 	_friend = Entrosa.is_one(e)
 	_part = clampf(float(e.hp) / maxf(1.0, float(e.max_hp)), 0.0, 1.0)
+	var act := Olorff.theft(e)
+	_scratch = Olorff.part(e) if act == "risca" else 1.0 if act == "nome" else 0.0
+	_scribble = 1.0
+	if act in ["nome", "festa", "minha", "sai"]:  # o nome e a vida agora são do Entrosa
+		_friend = true
+		_scribble = Olorff.part(e) if act == "nome" else 1.0
+		_part = lerpf(_part, 1.0, _scribble)
+		_shown = _part
+	elif e.get("pose", "") == "titulo":
+		_part = minf(1.0, Olorff.part(e) * 2.5)
+		_shown = _part
 	if e.has("syn") and e.attack == "barra":
 		_part = clampf(1.0 - e.timer, 0.0, 1.0)
 	var who: String = e.id + ("+" if Olorff.liquid(e) else "")
@@ -126,13 +141,30 @@ func _wide(text: String, font_size: int) -> float:
 func _draw() -> void:
 	_draw_life()
 	_draw_skull()
-	if _friend:
+	if _friend and _scribble >= 1.0:
 		draw_texture_rect(SCRIBBLE, Rect2(TEXT_LEFT - 4.0, -9.0, 201, 32), false)
 		return
 	# Nome dourado em relevo; o título vem pequeno, na mesma linha.
 	_write(title, Vector2(TEXT_LEFT, 15), 16, PX, Color("fff0b8"), GOLD_DARK)
 	if epithet != "":
 		_write(epithet, Vector2(TEXT_LEFT + _wide(title, 16) + PX * 3.0, 15), 8, 1.0, Color("ff9d8a"), BACK)
+	if _scratch > 0.0:
+		_draw_theft()
+
+
+## Primeiro o risco vermelho, depois o nome novo por cima, com a caneta na ponta.
+func _draw_theft() -> void:
+	var line := PackedVector2Array()
+	for i in int(2 + 36 * _scratch):
+		line.append(Vector2(TEXT_LEFT - 4.0 + i * 5.5, 9.0 + (5.0 if i % 2 else -4.0) + i % 3))
+	draw_polyline(line, RED, 3.0)
+	if _friend:
+		var art := SCRIBBLE.get_size()
+		draw_texture_rect_region(SCRIBBLE, Rect2(TEXT_LEFT - 4.0, -9.0, 201.0 * _scribble, 32), Rect2(0, 0, art.x * _scribble, art.y))
+	var tip := Vector2(TEXT_LEFT + 195.0 * (_scribble if _friend else _scratch), 10.0 + sin(_time * 40.0) * 5.0)
+	draw_line(tip, tip + Vector2(16, 20), Color("2b1a3a"), 8.0)
+	draw_line(tip + Vector2(2, 2), tip + Vector2(15, 19), RED, 5.0)
+	draw_line(tip, tip + Vector2(2, 3), Color.WHITE, 3.0)
 
 
 func _write(text: String, at: Vector2, font_size: int, step: float, face: Color, edge: Color) -> void:

@@ -146,6 +146,7 @@
       "boss": "boneco_comum",
       "arena": true
     },
+    {"id": "festa_entrosa", "name": "A Revanche", "text": "O Olorff voltou, com duas garrafas, e quer acertar as contas a sós. A sala tem uma porta que não tranca.", "stars": 3, "floors": 1, "art": "festa_entrosa", "enemies": ["estatua_olorff"], "subboss": "", "boss": "entrosa", "opens": "olorff", "needs": ["salao_olorff", "masmorra_mago"], "region": "igarasselva", "level": 3, "arena": true, "hall": "festa"},
     {"id": "corte_jokenpo", "name": "Corte do Jokenpô", "text": "Todo mundo aqui decide na mão. O Rei nunca repete a dele.", "stars": 2, "floors": 3, "art": "corte_jokenpo", "enemies": ["rochinha", "tesourinha", "dobradinha", "juizinho", "cipoaldo_pedra", "mutucao_tesoura", "jacarelho_papel"], "subboss": "tesourao", "subbosses": ["pedregao", "tesourao", "papelao"], "boss": "rei_jokenpo", "region": "igarasselva", "level": 3}
   ]
 }

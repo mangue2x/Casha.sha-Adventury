@@ -120,27 +120,31 @@ func _draw() -> void:
 
 ## A poça se espalha, e o que ela toca inverte.
 func _spread(at: Vector2) -> void:
+	spread(self, DARK, Rect2(at, LIGHT.get_size()), _from, _reveal, _now, ["5f7fb4", "e8f1fb", "ffffff"])
+
+
+## Um cenário tomando o lugar do outro, em mancha, a partir de um ponto.
+static func spread(on: CanvasItem, art: Texture2D, area: Rect2, from: Vector2, radius: float, now: float, tones: Array) -> void:
 	var points := PackedVector2Array()
 	var spots := PackedVector2Array()
-	var size := LIGHT.get_size()
 	for i in 90:
 		var a := i * TAU / 90.0
-		var p := _from + Vector2(cos(a) * (_reveal + 8.0 * sin(a * 7.0 + _now * 9.0) + 5.0 * sin(a * 11.0 - _now * 7.0)), sin(a) * (_reveal + 8.0 * sin(a * 7.0 + _now * 9.0)) * 0.72)
-		p = p.clamp(at, at + size)
+		var p := from + Vector2(cos(a) * (radius + 8.0 * sin(a * 7.0 + now * 9.0) + 5.0 * sin(a * 11.0 - now * 7.0)), sin(a) * (radius + 8.0 * sin(a * 7.0 + now * 9.0)) * 0.72)
+		p = p.clamp(area.position, area.end)
 		if points.is_empty() or points[-1].distance_to(p) > 0.5:
 			points.append(p)
-			spots.append((p - at) / size)
+			spots.append((p - area.position) / area.size)
 	var order := PackedInt32Array()
-	points.append(_from)
-	spots.append((_from - at) / size)
+	points.append(from)
+	spots.append((from - area.position) / area.size)
 	var n := points.size() - 1
 	for i in n:
 		order.append_array([i, (i + 1) % n, n])
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), order, points, PackedColorArray([Color.WHITE]), spots, PackedInt32Array(), PackedFloat32Array(), DARK.get_rid())
+	RenderingServer.canvas_item_add_triangle_array(on.get_canvas_item(), order, points, PackedColorArray([Color.WHITE]), spots, PackedInt32Array(), PackedFloat32Array(), art.get_rid())
 	points.resize(n)
 	points.append(points[0])
-	for line: Array in [["5f7fb4", 8.0], ["e8f1fb", 5.5], ["ffffff", 2.5]]:
-		draw_polyline(points, Color(line[0]), line[1])
+	for i in 3:
+		on.draw_polyline(points, Color(tones[i]), [8.0, 5.5, 2.5][i])
 
 
 func _pedestal(foot: Vector2, night: bool) -> void:

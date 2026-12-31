@@ -20,7 +20,7 @@ grupo de até 5 no mesmo Wi-Fi.
 Feito para celular, com iOS como prioridade, e também roda no Windows.
 Um jogo da **Manguex Development**, em **Godot 4.8 + GDScript**.
 
-**Versão atual: v0.300.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
+**Versão atual: v0.301.0**, em desenvolvimento. O histórico está no [CHANGELOG.md](CHANGELOG.md).
 
 **Política:** gratuito para jogar, sem anúncios, microtransações, passes,
 assinaturas, sorteios pagos ou pay-to-win. Não depende de servidor nem de internet.
@@ -133,9 +133,9 @@ personagens, e você combina os que liberar.
 
 ### Masmorras
 
-- **Sete expedições:** Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios, Templo da Gosma,
-  Salão do Comandante, Masmorra do Mago e Corte do Jokenpô. O salão é uma sala só, com o
-  Comandante Olorff e o Orlof; as outras, menos a primeira, têm três andares sorteados, com subchefe e chefe.
+- **Oito expedições:** Ruínas Antigas, Ruínas da Fumaça, Masmorra dos Fios, Templo da Gosma,
+  Salão do Comandante, Masmorra do Mago, A Revanche e Corte do Jokenpô. O salão é uma sala só, com o
+  Comandante Olorff e o Orlof; A Revanche também, e só abre depois do salão e do Mago; as outras, menos a primeira, têm três andares sorteados, com subchefe e chefe.
 - **Três dificuldades:** Cerveja, Chicletinho e Destilado. Elas mudam os inimigos e o
   prêmio. No fim sai um rank de D a S, e há troféus para os melhores.
 - **Pelo caminho:** elites com oito modificadores, armadilhas, salas secretas, baús
@@ -214,7 +214,7 @@ set GODOT=C:\Godot\Godot_v4.8-stable_win64_console.exe
 tools\check.bat
 ```
 
-Na v0.300.0 são 1238 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
+Na v0.301.0 são 1242 testes, e a verificação termina em `TUDO OK`. Alguns testes provocam
 erros de propósito, então mensagens de erro no meio da saída são esperadas.
 
 ## Estrutura

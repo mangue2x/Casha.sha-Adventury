@@ -69,6 +69,9 @@ const SOUNDS := {
 	"ol_urro": [105.0, 52.0, 1.9, 0.5, 0.46],
 	"ol_agua": [520.0, 160.0, 0.4, 0.85, 0.3],
 	"ol_furo": [420.0, 1300.0, 0.2, 0.45, 0.24],
+	"en_toc": [210.0, 95.0, 0.13, 0.35, 0.44],
+	"en_porta": [330.0, 150.0, 0.5, 0.6, 0.22],
+	"en_risca": [1900.0, 1300.0, 0.7, 0.92, 0.16],
 	"corte": [2400.0, 300.0, 0.16, 0.6, 0.24],
 	"folhas": [900.0, 500.0, 0.2, 0.95, 0.16],
 }
@@ -80,7 +83,7 @@ const JO_SOUNDS := {"rocha": "tremor", "corte": "corte", "retalho": "corte", "la
 	"garrafada": "tremor", "maozona": "tremor", "palma": "guard_break", "giro": "corte", "abraco": "tremor", "foto": "charge_2",
 	"ol_salto": "ol_salto", "ol_bote": "ol_impacto", "ol_corte": "corte", "ol_giro": "corte", "ol_agita": "ol_vidro", "ol_poc": "ol_poc", "ol_jato": "ol_jato", "ol_fogo": "ol_fogo",
 	"ol_ordem": "rugido", "ol_pedra": "ol_pedra", "ol_sem_escudo": "guard_break", "ol_fala": "rugido", "ol_despeja": "ol_despeja", "ol_gota": "ol_gota", "ol_inverte": "ol_inverte",
-	"ol_ergue": "ol_ergue", "ol_urro": "ol_urro", "ol_poca": "ol_agua", "ol_soco": "ol_agua", "ol_martelo": "ol_impacto", "ol_gancho": "ol_impacto", "ol_furo": "ol_furo", "ol_denso": "charge_2", "ol_gelo": ""}
+	"ol_ergue": "ol_ergue", "ol_urro": "ol_urro", "ol_poca": "ol_agua", "ol_soco": "ol_agua", "ol_martelo": "ol_impacto", "ol_gancho": "ol_impacto", "ol_furo": "ol_furo", "ol_denso": "charge_2", "en_toc": "en_toc", "en_porta": "en_porta", "en_risca": "en_risca", "en_festa": "synergy", "ol_gelo": ""}
 const REST := 0.05  # o mesmo som não se repete antes disso
 
 static var _made: Dictionary = {}

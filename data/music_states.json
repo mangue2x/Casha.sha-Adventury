@@ -12,6 +12,8 @@
     {"id": "masmorra", "track": "rock", "priority": 30, "fade": 0.6, "reacts": true},
     {"id": "chefe_vencido", "track": "", "priority": 40, "fade": 0.5, "reacts": false},
     {"id": "chefe", "track": "baque", "priority": 60, "fade": 0.32, "reacts": false},
+    {"id": "festa", "track": "xote", "priority": 64, "fade": 0.4, "reacts": false},
+    {"id": "suspense", "track": "", "priority": 66, "fade": 0.3, "reacts": false},
     {"id": "resultado", "track": "", "priority": 90, "fade": 0.5, "reacts": false}
   ]
 }

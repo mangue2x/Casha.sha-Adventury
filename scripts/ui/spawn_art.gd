@@ -6,7 +6,7 @@ extends RefCounted
 const RADIUS := 13.0
 const BITS := 6
 const COLORS := {"ruinas_fumaca": Color("b9b3c7"), "masmorra_fios": Color("e07bff"), "templo_gosma": Color("9be35a"),
-	"masmorra_mago": Color("5fe0ff"), "corte_jokenpo": Color("ffcb54"), "salao_olorff": Color("f0485a"), "": Color("e8a75a")}
+	"masmorra_mago": Color("5fe0ff"), "corte_jokenpo": Color("ffcb54"), "salao_olorff": Color("f0485a"), "festa_entrosa": Color("ff9a3c"), "": Color("e8a75a")}
 
 
 static func draw(on: Node2D, pos: Vector2, part: float, dungeon: String, time: float) -> void:

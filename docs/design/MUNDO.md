@@ -181,6 +181,7 @@ Uma versão por etapa. Cada uma termina jogável, testada e com os saves antigos
 - Provisórios: duas estrelas, vida, dano, quantidades, nomes novos e recompensas.
 
 - **Corte do Jokenpô**: segunda masmorra da região, na mesma entrada, com o Rei do Jokenpô. Ele fica aqui por enquanto (26/12); a região dele vem depois.
+- **A Revanche**: masmorra do Entrosa, na mesma entrada. Só abre depois do Salão do Comandante e da Masmorra do Mago.
 
 ## 12. Armas por região
 

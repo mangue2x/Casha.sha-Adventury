@@ -160,7 +160,11 @@ Sem vida, ele derrama a última dose e volta para a parede. O Orlof se levanta c
 
 ### Entrosa, o Amigo de Todo Mundo
 
-Último chefe de Igarasselva. Ainda sem masmorra. A luta dele é numa festa (`"hall": "festa"` na expedição, desenhada por `scripts/ui/festa_view.gd`): pista, globo, banda, mesas que barram o passo e a regra de cada golpe numa faixa. Regras em `scripts/enemies/entrosa.gd`; números em `entrosa`, em `data/balance.json`. Cada golpe sai uma vez antes de algum voltar.
+Último chefe de Igarasselva, na masmorra **A Revanche** (`festa_entrosa`), trancada até vencer o Salão do Comandante e a Masmorra do Mago (`"needs"` em `data/expeditions.json`).
+
+Quem abre a luta é o Olorff (`"opens"`), com duas garrafas e a sala preta em volta. Com 70% da vida batem na porta: o Entrosa pergunta se pode ir também, risca o nome da barra, escreve o dele e a sala vira festa. O Olorff fica emburrado do lado da pista. Ninguém apanha durante a cena (`COMEBACK` e `THEFT` em `olorff.gd`), e quem já a viu vê uma versão curta. A vitória só conta com o Entrosa no chão.
+
+A luta dele é na festa (`"hall": "festa"` na expedição, desenhada por `scripts/ui/festa_view.gd`): pista, globo, banda, mesas que barram o passo e a regra de cada golpe numa faixa. Regras em `scripts/enemies/entrosa.gd`; números em `entrosa`, em `data/balance.json`. Cada golpe sai uma vez antes de algum voltar.
 
 | Golpe | O que ele faz | Como sair |
 |---|---|---|

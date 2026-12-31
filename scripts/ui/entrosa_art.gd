@@ -12,7 +12,7 @@ const COLUMNS := 8
 const CROWD_ROWS := 14
 ## Quadros da folha: 0 a 3 dança, 4 a 7 corrida e os de um quadro só.
 const POSES := {"chama": 13, "toca": 13, "enjoo": 10, "vomita": 11, "caido": 12, "selfie": 14, "triste": 15, "chora": 15,
-	"traido": 15, "devolve": 15, "cade": 15, "zerado": 8, "abraco": 13, "vacuo": 15}
+	"traido": 15, "devolve": 15, "cade": 15, "convida": 8, "zerado": 8, "abraco": 13, "vacuo": 15}
 const LINES := {
 	"pedido:chama": "Aceita, vai!", "pedido:grude": "ELE ACEITOU!", "pedido:vacuo": "Visualizou e não respondeu...",
 	"pedido:abraco": "Vem cá, abraço!", "time:chama": "Mudei: sou do SEU time!", "time:aliado": "A gente contra ele!",
@@ -92,7 +92,7 @@ static func pose(body: Sprite2D, e: Dictionary, now: float) -> void:
 	var walking: bool = now - float(body.get_meta("walked", -1.0)) < 0.12
 	if e.pose == "danca" or (e.pose == "aliado" and not walking):
 		body.frame = int(now * 7.0) % 4
-	elif e.pose == "chama" and e.attack in ["pedido", "toca", "empresta"]:
+	elif e.pose == "chama" and e.attack in ["pedido", "toca", "empresta", "convite"]:
 		body.frame = 13 if int(now * 4.0) % 2 else 8
 	elif e.pose == "chama" and e.attack == "rodinha":
 		body.frame = int(now * 7.0) % 4
@@ -100,7 +100,7 @@ static func pose(body: Sprite2D, e: Dictionary, now: float) -> void:
 		body.frame = POSES[e.pose]
 		if e.pose == "enjoo":
 			body.offset.x = 3.0 * (int(now * 20.0) % 2)
-	elif walking or e.pose in ["grude", "aliado"]:
+	elif walking or e.pose in ["grude", "aliado", "entra", "corre"]:
 		body.frame = 4 + int(now * 9.0) % 4
 	else:
 		body.frame = int(now * 5.0) % 4

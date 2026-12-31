@@ -10,6 +10,10 @@ const POUR := preload("res://assets/enemies/olorff/escorrido.png")
 const LIQUID := preload("res://assets/enemies/olorff/orlof.png")
 const WIDE := preload("res://assets/enemies/olorff/orlof_giro.png")
 const WALK := preload("res://assets/enemies/olorff/andar.png")        # 12 da passada, 8 da corrida, 8 parado
+const DUO := preload("res://assets/enemies/olorff/duplo.png")        # na revanche: as mesmas folhas, com duas garrafas
+const DUO_WALK := preload("res://assets/enemies/olorff/duplo_andar.png")
+const SAD := 13
+const CROSSED := 14
 const STONE_WALK := preload("res://assets/enemies/olorff/pedra_andar.png")
 const RIPPLE := preload("res://assets/shaders/orlof_furo.gdshader")
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
@@ -78,14 +82,48 @@ static func pose(body: Sprite2D, e: Dictionary, now: float) -> void:
 	body.scale *= 0.5
 	body.flip_h = e.dir.x < 0.0
 	body.offset = Vector2(0, -85.0 - lift(e))
-	if Olorff.is_statue(e):
+	body.self_modulate = Color.WHITE
+	if Olorff.twin(e) and _staged(body, e, now):
+		pass
+	elif Olorff.is_statue(e):
 		_stone(body, e)
 	elif e.raged and e.pose != "inverte":
 		_liquid(body, e, now)
 	else:
 		_armor(body, e, now)
+	if Olorff.twin(e):
+		body.texture = DUO if body.texture == BODY else DUO_WALK if body.texture == WALK else body.texture
 	body.get_node("Rastro").queue_redraw()
 	body.get_node("Frente").queue_redraw()
+
+
+## As poses da volta e do roubo. false quando ele está só lutando.
+static func _staged(body: Sprite2D, e: Dictionary, now: float) -> bool:
+	match e.pose:
+		"vazio", "escurece":
+			_cell(body, BODY, 0, CELL)
+			body.self_modulate.a = 0.0
+		"nasce":  # sobe do chão, dos pés à cabeça
+			_cell(body, WALK, 20, CELL)
+			var seen := roundf(50.0 + 220.0 * minf(1.0, Olorff.part(e) * 1.25))
+			body.region_rect.position.y += CELL.y - seen
+			body.region_rect.size.y = seen
+			body.offset.y = 50.0 - seen / 2.0
+		"titulo":
+			_cell(body, BODY, CROSSED, CELL)
+		"abraco", "risca", "nome", "festa", "minha":
+			if e.pose == "abraco" and Olorff.part(e) < 0.8:
+				_cell(body, WALK, 20 + int(now * 7.0) % 8, CELL)
+			else:
+				_cell(body, BODY, SAD, CELL)
+		"sai":
+			if Olorff.part(e) > 0.8:
+				_cell(body, BODY, SAD, CELL)
+			else:
+				_cell(body, WALK, int(fposmod(float(body.get_meta("road", 0.0)) / STRIDE, 1.0) * 12.0), CELL)
+		_:
+			return false
+	return true
 
 
 static func _cell(body: Sprite2D, sheet: Texture2D, index: int, cell: Vector2) -> void:
@@ -340,7 +378,7 @@ static func _behind(on: Node2D, e: Dictionary, now: float) -> void:
 				samples.append([Vector2(24.0 * cos(a), -62.0 + 9.0 * sin(a)), Vector2(cos(a), 0.36 * sin(a))])
 			_blade(on, samples, 84.0, 1.0 if e.timer > 0.1 else 0.5)
 		"corre":
-			on.draw_texture_rect_region(BODY, Rect2(Vector2(-134.0 - 30.0 * side, -220), CELL * Vector2(side, 1)), Rect2(Vector2(8 % 15, 0) * CELL, CELL), Color(1, 1, 1, 0.35))
+			on.draw_texture_rect_region(DUO if Olorff.twin(e) else BODY, Rect2(Vector2(-134.0 - 30.0 * side, -220), CELL * Vector2(side, 1)), Rect2(Vector2(8 % 15, 0) * CELL, CELL), Color(1, 1, 1, 0.35))
 		"jato":
 			for i in 9:
 				var y := -62.0 + (i - 4) * 5.0 + (int(now * 30.0 + i) % 3) * 3.0
@@ -391,6 +429,12 @@ static func _front(on: Node2D, e: Dictionary, now: float) -> void:
 			if _time(e) > 0.3:
 				var glow := 14.0 + 6.0 * sin(now * 9.0)
 				on.draw_line(Vector2(6, -110), Vector2(6 + glow, -112), Color("ff6d80"), 2.0)
+		"escurece":
+			var lit := smoothstep(0.5, 0.9, Olorff.part(e))
+			for eye: float in [-1.0, 1.0]:
+				on.draw_line(Vector2(4.0 + eye * 9.0, -112.0 - 3.0), Vector2(4.0 + eye * 3.0, -110.0), Color(Color("ff5a46"), lit), 1.0 + 2.0 * lit)
+		"nasce":
+			_burst(on, Vector2(0, -30), Olorff.part(e), [Color("8f1a18"), Color("ff7a5c"), Color("2c0a16")], 44, 5)
 		"quebra":
 			_burst(on, Vector2(0, -50), _time(e) / 0.7, [Color("a83c4a"), Color("2c0a16"), Color("701a2c")], 40, 3)
 		"agita":
@@ -543,6 +587,8 @@ static func under(on: CanvasItem, e: Dictionary, now: float) -> bool:
 	var side := -1.0 if e.dir.x < 0.0 else 1.0
 	var spill: Vector2 = e.pos + Olorff.SPILL * Vector2(side, 1)
 	if not e.raged:
+		if e.pose in ["vazio", "escurece"]:
+			return true
 		oval(on, e.pos, maxf(5.0, 15.0 - lift(e) * 0.045), Color(0.05, 0.03, 0.08, 0.35))
 		if e.pose == "despeja":
 			var k := Olorff.part(e)

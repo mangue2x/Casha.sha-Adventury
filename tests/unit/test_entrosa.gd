@@ -288,3 +288,122 @@ func test_the_party_floor() -> void:
 	for table: Vector2 in DungeonMap.PARTY_TABLES:
 		check(map.blocked.has(VillageMap.cell_of(Entrosa.party_middle() + table + Vector2(10, 2))), "mesa sem corpo")
 	check_eq(map.reachable_from(map.spawn).size(), map.plaza.size() - map.blocked.keys().filter(func(c: Vector2i) -> bool: return map.plaza.has(c)).size(), "canto preso")
+
+
+# --- A masmorra: trancada, a volta do Olorff e o roubo da luta
+
+
+## Entra na revanche e deixa o Olorff pronto para lutar.
+func _rematch(pid: String, seen := true) -> Dictionary:
+	_combat.seen_theft = seen
+	_world.enter_village(pid, "igarasselva", 5)
+	_world.start_expedition("festa_entrosa", 5)
+	_combat.tick(0.0)
+	return _knight()
+
+
+func _knight() -> Dictionary:
+	for e: Dictionary in _combat.enemies.values():
+		if Olorff.is_one(e) and e.state != _combat.State.DEFEATED:
+			return e
+	return {}
+
+
+func _guest() -> Dictionary:
+	return _combat.commander._thief()
+
+
+func _until(pid: String, done: Callable, limit := 40.0) -> bool:
+	while limit > 0.0 and not done.call():
+		_tick(pid, DT)
+		limit -= DT
+	return done.call()
+
+
+func test_locked_until_the_knight_and_the_mage_fall() -> void:
+	var pid := _enter()
+	var quests: GameModule = ModuleRegistry.get_module("quests")
+	_world.enter_village(pid, "igarasselva", 5)
+	_world.travel_to("arredores")
+	_world.actor(pid).position = VillageMap.center_of(_world.map.exits.masmorra)
+	var ask := {"id": "festa_entrosa", "difficulty": "cerveja"}
+	var def: Dictionary = DataRegistry.get_def("expeditions", "festa_entrosa")
+	check_eq(_send(pid, "world.expedition", ask).get("error"), "locked")
+	quests._on_expedition_completed(pid, Olorff.HALL)
+	check_eq(_world.missing_wins(pid, def), [DataRegistry.get_def("expeditions", "masmorra_mago").name])
+	check_eq(_send(pid, "world.expedition", ask).get("error"), "locked")
+	quests._on_expedition_completed(pid, "masmorra_mago")
+	check(_send(pid, "world.expedition", ask).ok, "continuou trancada")
+	check_eq((_world.map as DungeonMap).expedition, "festa_entrosa")
+	_leave()
+
+
+func test_he_comes_back_and_the_friend_steals_the_fight() -> void:
+	var pid := _enter()
+	var e := _rematch(pid)
+	check(not e.is_empty() and Olorff.twin(e), "o Olorff não voltou")
+	check(_combat.commander.untouchable(e), "apanhou antes de nascer")
+	var poses := {}
+	check(_until(pid, func() -> bool:
+		poses[e.pose] = true
+		return e.ol.act == "" if e.has("ol") else false), "não acabou de nascer")
+	check(poses.has_all(Olorff.COMEBACK), str(poses.keys()))
+	check(_guest().is_empty(), "o Entrosa chegou cedo")
+	e.hp = int(e.max_hp * 0.69)
+	_combat.domain_hit(e, pid, 1, "teste")
+	poses.clear()
+	var room: Dictionary = _combat.room_of(e.id)
+	check(_until(pid, func() -> bool:
+		poses[e.pose] = true
+		check(_guest().is_empty() or not _guest().has("guest") or _combat.friend.untouchable(_guest()), "apanhou no meio da cena")
+		return e.state == _combat.State.DEFEATED), "o roubo não acabou")
+	check(poses.has_all(Olorff.THEFT), str(poses.keys()))
+	var friend := _guest()
+	check(not friend.is_empty() and not friend.has("guest"), "a luta não passou para ele")
+	check(friend.id in room.enemies, "ele está fora da sala")
+	check_eq(friend.hp, friend.max_hp, "não começou com a barra cheia")
+	_tick(pid, 3.0)
+	check(not room.cleared, "a sala abriu com a saída do Olorff")
+	check(friend.bro.act != "", "o Entrosa não ataca")
+	var won := []
+	var hear := func(_who: String, id: String) -> void: won.append(id)
+	EventBus.expedition_completed.connect(hear)
+	friend.open_left = 0.0
+	friend.hp = 0
+	_combat._defeat_enemy(friend, pid, "corte")
+	_tick(pid, 1.0)
+	EventBus.expedition_completed.disconnect(hear)
+	check_eq(won, ["festa_entrosa"])
+	_leave()
+
+
+## A cena inteira é de uma vez só; depois vem a curta.
+func test_the_theft_is_short_after_the_first_time() -> void:
+	var pid := _enter()
+	var spans := []
+	for seen: bool in [false, true]:
+		var e := _rematch(pid, seen)
+		_until(pid, func() -> bool: return e.has("ol") and e.ol.act == "")
+		e.hp = int(e.max_hp * 0.5)
+		_combat.domain_hit(e, pid, 1, "teste")
+		var left := 40.0
+		_until(pid, func() -> bool: return e.ol.act == "roubo")
+		while left > 0.0 and e.state != _combat.State.DEFEATED:
+			_tick(pid, DT)
+			left -= DT
+		spans.append(40.0 - left)
+		check(_combat.seen_theft, "não guardou que já viu")
+	check(spans[0] > 18.0 and spans[1] < spans[0] * 0.5, str(spans))
+	_leave()
+
+
+## Nem um golpe enorme mata o Olorff antes do roubo.
+func test_a_huge_hit_does_not_skip_the_theft() -> void:
+	var pid := _enter()
+	var e := _rematch(pid)
+	_until(pid, func() -> bool: return e.has("ol") and e.ol.act == "")
+	_tick(pid, 0.1)
+	e.open_left = 5.0
+	_combat.domain_hit(e, pid, 99999, "teste")
+	check(_until(pid, func() -> bool: return not _guest().is_empty() and not _guest().has("guest")), "a luta acabou sem o Entrosa")
+	_leave()

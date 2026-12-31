@@ -74,6 +74,7 @@ var king := ReiJokenpo.new(self)
 var court := MaosDaCorte.new(self, king)
 var friend := Entrosa.new(self)
 var commander := Olorff.new(self)
+var seen_theft := false   # o roubo da revanche só passa inteiro uma vez
 var ailments := Ailments.new(self)
 var challenge := RoomChallenge.new(self)
 var goals := RoomGoals.new(self)
@@ -563,8 +564,13 @@ func call_boss(room: Dictionary, def: Dictionary) -> void:
 	var boss: String = def.get("boss" if room.kind == "chefe" else "subboss", "obelisco")
 	if room.kind == "subchefe" and def.has("subbosses"):  # um por andar
 		boss = def.subbosses[(_map as DungeonMap).floor_number - 1]
+	boss = def.get("opens", boss) if room.kind == "chefe" else boss  # quem abre a luta pode não ser quem a termina
 	room.enemies.append(spawn_enemy(boss, center, 1 + int(_party_level() / 5.0)))
 	enemies[room.enemies[-1]].rank = room.kind
+	if boss == Olorff.TYPE and Olorff.at_rematch():
+		enemies[room.enemies[-1]].merge({"pos": Entrosa.party_middle(), "pose": "vazio"}, true)
+		domain.boss.enroll(enemies[room.enemies[-1]])
+		return  # o nome só aparece quando ele nasce
 	if boss == Olorff.TYPE:
 		enemies[room.enemies[-1]].pos = VillageMap.center_of(dungeon_statue(room))
 	if boss == "obelisco":
@@ -1166,7 +1172,7 @@ func _tick_wounds(e: Dictionary, dt: float) -> void:
 func strike(e: Dictionary, pid: String, hit: Dictionary) -> void:
 	if e.state == State.DEFEATED or domain.boss.away(e.id):
 		return  # outra explosão do mesmo golpe chegou antes, ou ele está escondido
-	if friend.allied(e) or commander.untouchable(e):
+	if friend.allied(e) or commander.untouchable(e) or friend.untouchable(e):
 		events.append({"type": "immune", "pos": e.pos, "amount": 0, "crit": false, "element": ""})
 		return
 	var rules := _rules()
@@ -1196,7 +1202,7 @@ func domain_hit(e: Dictionary, pid: String, amount: int, category: String) -> vo
 
 
 func _apply_enemy_hit(e: Dictionary, pid: String, hit: Dictionary, amount: int) -> void:
-	if SynIce.locked(e) or commander.untouchable(e):
+	if SynIce.locked(e) or commander.untouchable(e) or friend.untouchable(e):
 		return
 	var element: String = hit.element
 	domain.struck(pid, e, amount, hit)

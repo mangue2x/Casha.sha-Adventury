@@ -37,6 +37,9 @@ func follow(map: DungeonMap, me: Dictionary, enemies: Dictionary, dt: float, scr
 	if map != null and not me.is_empty() and str(map.definition().get("hall", "")) == "festa":  # a pista fica no meio da tela
 		var eye := FestaView.middle() + Vector2(0, -28)
 		goal = eye + (((me.position as Vector2) - eye - Vector2(0, 45)) * 0.4).clamp(Vector2(-90, -5), Vector2(90, 34)) - me.position
+		for e: Dictionary in enemies.values():  # na cena, todos olham para a porta e depois para a pista
+			if Olorff.is_one(e) and (Olorff.theft(e) != "" or e.pose in Olorff.COMEBACK):
+				goal = eye + (Vector2(-86, -4) if e.pose in ["toc", "porta", "oi", "nega", "show"] else Vector2(0, 8)) - me.position
 	var step := 1.0 - exp(-SPEED * dt)
 	offset = offset.lerp(goal, step) if map != null else Vector2.ZERO
 	zoom = lerpf(zoom, far, step) if absf(zoom - far) > 0.004 else far

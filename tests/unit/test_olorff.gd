@@ -212,8 +212,8 @@ func test_first_of_igarasselva_and_no_one_loses_the_mage() -> void:
 	var pid := _enter()
 	_world.enter_village(pid, "igarasselva", 5)
 	var ids: Array = _world.expeditions_here().map(func(d: Dictionary) -> String: return d.id)
-	check_eq(ids, [Olorff.HALL, "masmorra_mago", "corte_jokenpo"])
-	check(ids.all(func(id: String) -> bool: return DataRegistry.get_def("expeditions", id).get("boss", "") != Entrosa.TYPE), "o Entrosa vazou")
+	check_eq(ids, [Olorff.HALL, "masmorra_mago", "festa_entrosa", "corte_jokenpo"])
+	check(ids.all(func(id: String) -> bool: return DataRegistry.get_def("expeditions", id).has("needs") == (id == "festa_entrosa")), "só a do Entrosa tranca")
 	_leave()
 
 

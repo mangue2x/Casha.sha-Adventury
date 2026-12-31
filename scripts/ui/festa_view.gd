@@ -1,10 +1,13 @@
 class_name FestaView
 extends Node2D
 ## Módulo 09 — a festa do Entrosa: pista acesa, globo, bandeirinhas, mesas, a banda e o
-## povo dançando em volta. Também mostra na tela o pedido de amizade, a faixa com a regra
+## povo dançando em volta. Antes dela, a sala comum que escurece para a revanche do Olorff. Também mostra na tela o pedido de amizade, a faixa com a regra
 ## do golpe e o flash da foto. Só lê estado; quem luta fica por cima.
 
 const GROUND := preload("res://assets/masmorras/festa_entrosa/festa.png")
+const ROOM := preload("res://assets/masmorras/festa_entrosa/sala.png")
+const DARK := preload("res://assets/masmorras/festa_entrosa/sala_negra.png")
+const SLAB := preload("res://assets/masmorras/festa_entrosa/laje.png")   # comum e vermelha
 const FLOOR := preload("res://assets/masmorras/festa_entrosa/pista.png")
 const GLOBE := preload("res://assets/masmorras/festa_entrosa/globo.png")
 const TABLE := preload("res://assets/masmorras/festa_entrosa/mesa.png")
@@ -27,6 +30,7 @@ const RULES := {
 	"empresta": ["ME EMPRESTA AÍ?", "Ele pega sua arma. Tome de volta no soco."],
 	"rodinha": ["SELFIE DA RODINHA", "Saia pela brecha antes do flash."]}
 const RULE_S := 3.0
+const CANDLES := [-250, -140, -85, -55, 55, 85, 140, 195]
 
 var _dancers: Array[Sprite2D] = []
 var _band: Array[Sprite2D] = []
@@ -34,6 +38,13 @@ var _sky := Node2D.new()
 var _card := Control.new()
 var _boss := {}
 var _hazards: Array = []
+var _tables: Array[Sprite2D] = []
+var _sad := Sprite2D.new()   # o Olorff, que ficou sem a revanche dele
+var _knight := {}
+var _look := "sala"          # "sala", "negra" ou "festa"
+var _next := ""              # o cenário que está tomando o lugar
+var _radius := 0.0
+var _players: Array = []
 var _now := 0.0
 
 
@@ -55,6 +66,7 @@ func _ready() -> void:
 func dress(objects: Node2D) -> void:
 	_dancers.clear()
 	_band.clear()
+	_tables.clear()
 	for spot: Vector2 in DungeonMap.PARTY_TABLES:
 		var s := Sprite2D.new()
 		s.texture = TABLE
@@ -62,6 +74,16 @@ func dress(objects: Node2D) -> void:
 		s.offset = Vector2(0, -16)
 		s.position = middle() + spot + Vector2(0, 8)
 		objects.add_child(s)
+		_tables.append(s)
+	_sad = Sprite2D.new()
+	_sad.texture = OlorffArt.DUO
+	_sad.region_enabled = true
+	_sad.region_rect = Rect2(Vector2(OlorffArt.SAD, 0) * OlorffArt.CELL, OlorffArt.CELL)
+	_sad.scale = Vector2.ONE * 0.5
+	_sad.offset = Vector2(0, -85)
+	_sad.flip_h = true
+	_sad.position = middle() + Entrosa.SULK
+	objects.add_child(_sad)
 	for i in DANCERS.size():
 		var s := _person(PEOPLE, 12, DANCERS.size(), DANCERS[i])
 		objects.add_child(s)
@@ -83,16 +105,61 @@ func _person(sheet: Texture2D, columns: int, rows: int, spot: Vector2) -> Sprite
 	return s
 
 
-func refresh(delta: float, combat: GameModule, _world: GameModule) -> void:
+## Que cenário vale agora sai do que o Olorff está fazendo.
+func _stage() -> void:
+	_next = ""
+	_radius = 0.0
+	if _knight.is_empty():
+		if not _boss.is_empty():
+			_look = "festa"
+		return
+	if _knight.pose == "vazio":
+		_look = "sala"
+	elif _knight.pose == "escurece":
+		_look = "sala"
+		_next = "negra"
+	elif _knight.pose == "festa":
+		_look = "negra"
+		_next = "festa"
+	else:
+		_look = "festa" if _knight.pose in ["minha", "sai"] else "negra"
+	if _next != "":
+		var k := clampf((_knight.span - _knight.timer) / minf(1.5, _knight.span), 0.0, 1.0)
+		_radius = 430.0 * smoothstep(0.0, 1.0, k)
+		if k >= 1.0:
+			_look = _next
+			_next = ""
+
+
+## A festa já chegou neste ponto?
+func _is_party(at: Vector2) -> bool:
+	return _look == "festa" or (_next == "festa" and at.distance_to(middle()) < _radius)
+
+
+func refresh(delta: float, combat: GameModule, world: GameModule) -> void:
 	_now += delta
 	_boss = {}
+	_knight = {}
 	for e: Dictionary in combat.enemies.values():
 		if Entrosa.is_one(e) and e.state != combat.State.DEFEATED:
 			_boss = e
+		elif Olorff.is_one(e) and e.state != combat.State.DEFEATED:
+			_knight = e
+	_players = world.player_ids().map(func(pid: String) -> Vector2: return world.actor(pid).get("position", Vector2.INF))
+	_stage()
 	_hazards = combat.brain.combat.hazards
 	var away: bool = combat.domain.owner != "" and combat.domain.intro <= 0.4
 	var photo := _hazards.any(func(h: Dictionary) -> bool: return h.kind == "roda" and h.delay > 0.0)
 	var knight: bool = not _boss.is_empty() and _boss.attack == "time" and _boss.pose in ["chama", "aliado"]
+	for i in _tables.size():
+		var party := _is_party(_tables[i].position)
+		_tables[i].texture = TABLE if party else SLAB
+		_tables[i].region_enabled = not party
+		_tables[i].offset.y = -16 if party else -12
+		_tables[i].region_rect = Rect2(74 if _look == "negra" or (_next == "negra" and _tables[i].position.distance_to(middle()) < _radius) else 0, 0, 74, 48)
+		_tables[i].visible = not away
+	_sad.visible = _look == "festa" and _knight.is_empty() and not away and not knight
+	_sad.modulate.a = 0.5 if _players.any(func(me: Vector2) -> bool: return Rect2(_sad.position + Vector2(-22, -58), Vector2(44, 56)).has_point(me)) else 1.0
 	for i in _dancers.size():
 		var s := _dancers[i]
 		var left: bool = DANCERS[i].x < 0.0
@@ -100,23 +167,81 @@ func refresh(delta: float, combat: GameModule, _world: GameModule) -> void:
 		s.frame = i * 12 + turn * 4 + int(_now * 6.0 + i) % 4
 		s.offset.y = -14.0 - roundf(absf(sin(_now * 6.2 + i)) * 5.0)
 		# na foto, quem dança perto está na roda; e ninguém fica debaixo do cavaleiro
-		s.visible = not away and not (photo and absf(DANCERS[i].x) < 100.0) and not (knight and DANCERS[i].x > 80.0 and DANCERS[i].x < 160.0)
+		s.visible = _is_party(s.position) and not away and not (photo and absf(DANCERS[i].x) < 100.0) and not ((knight or _sad.visible or not _knight.is_empty()) and DANCERS[i].x > 80.0 and DANCERS[i].x < 160.0)
 	for i in _band.size():
 		_band[i].frame = i * 2 + int(_now * 5.0 + i) % 2
-		_band[i].visible = not away
+		_band[i].visible = _is_party(_band[i].position) and not away
 	queue_redraw()
 	_sky.queue_redraw()
 	_card.queue_redraw()
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, Vector2(DungeonMap.PARTY.end + Vector2i(4, 4)) * 16.0), Color("1f6b3f"))
-	draw_texture_rect(GROUND, Rect2(middle() - IN_ART, GROUND.get_size() / 2.0), false)
+	var area := Rect2(middle() - IN_ART, GROUND.get_size() / 2.0)
+	var looks := {"sala": ROOM, "negra": DARK, "festa": GROUND}
+	draw_rect(Rect2(Vector2.ZERO, Vector2(DungeonMap.PARTY.end + Vector2i(4, 4)) * 16.0), {"sala": Color("1f2a44"), "negra": Color("050409"), "festa": Color("1f6b3f")}[_look])
+	draw_texture_rect(looks[_look], area, false)
+	if _look == "negra":
+		_draw_dark()
+	if _next != "" and _radius > 4.0:
+		SalaoView.spread(self, looks[_next], area, middle(), _radius, _now, ["8f1a18", "ff7a5c", "ffd0b0"] if _next == "negra" else ["ff9a3c", "ffd23f", "fff3a8"])
+	if _look != "festa" and not (_next == "festa" and _radius > 215.0):
+		_draw_door()
+	if not _is_party(middle() + Vector2(70, 0)):
+		return
 	var f := int(_now * 4.0) % 6
 	draw_texture_rect_region(FLOOR, Rect2(middle() - Vector2(67, 40), Vector2(134, 80)), Rect2(f % 3 * 268, floorf(f / 3.0) * 160, 268, 160))
 
 
+## Velas na parede, o sonho sendo puxado para a lua e uma luz em volta de cada jogador.
+func _draw_dark() -> void:
+	for i in CANDLES.size():
+		var at := middle() + Vector2(CANDLES[i], -60)
+		var f := int(_now * 8.0 + i) % 3
+		draw_circle(at + Vector2(0, -5), 13.0, Color(Color("b0302f"), 0.16))
+		draw_circle(at + Vector2(0, -5), 7.0, Color(Color("ff5a46"), 0.2))
+		draw_rect(Rect2(at + Vector2(-1.5, -1), Vector2(3, 6)), Color("8b8598"))
+		draw_rect(Rect2(at + Vector2(-3, 4), Vector2(6, 2)), Color("241d38"))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-2, -1), at + Vector2(-1.0 + f * 0.5, -7.0 - f * 0.5), at + Vector2(2, -1)]), Color("e8483a"))
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-1, -1), at + Vector2(0, -4.0 - f * 0.5), at + Vector2(1, -1)]), Color("ffe0c8"))
+	for spot: Vector2 in DungeonMap.PARTY_TABLES:
+		for k in 16:
+			var u := fposmod(k / 16.0 + _now * 0.25, 1.0)
+			var at := middle() + Vector2(lerpf(spot.x, 0.0, pow(u, 1.5)) + sin(u * 9.0 + _now * 2.0) * 3.0 * (1.0 - u), lerpf(spot.y - 4.0, -86.0, u))
+			draw_rect(Rect2(at.round(), Vector2.ONE), Color("ff8a6a") if k % 3 else Color("ffe9e0"))
+	for me: Vector2 in _players:
+		for ring: Array in [[23.0, 0.1], [16.0, 0.16], [10.0, 0.2]]:
+			draw_set_transform(me + Vector2(0, -2), 0.0, Vector2(1, 0.7))
+			draw_circle(Vector2.ZERO, ring[0], Color(Color("ffd98a"), ring[1]))
+			draw_set_transform(Vector2.ZERO)
+
+
+## A porta que ele abre: a luz de fora entra na sala.
+func _draw_door() -> void:
+	if _knight.is_empty() or Olorff.theft(_knight) == "":
+		return
+	var at := Vector2(float(DungeonMap.PARTY.position.x) * 16.0, middle().y + Entrosa.DOOR.y - 22.0)
+	var open: bool = _knight.pose != "toc"
+	draw_rect(Rect2(at + Vector2(-9, -2), Vector2(11, 30)), Color("07060d"))
+	draw_rect(Rect2(at + Vector2(-8, 0), Vector2(8, 26)), Color("ffe9a8") if open else Color("6b4a2c"))
+	if open:
+		var wide := 72.0 * (smoothstep(0.0, 0.5, Olorff.part(_knight)) if _knight.pose == "porta" else 1.0)
+		for i in 6:
+			var a := wide * i / 6.0
+			var b := wide * (i + 1) / 6.0
+			draw_colored_polygon(PackedVector2Array([at + Vector2(a, -a * 0.19), at + Vector2(a, 26.0 + a * 0.34), at + Vector2(b, 26.0 + b * 0.34), at + Vector2(b, -b * 0.19)]), Color(Color("ffd98a"), 0.38 - i * 0.055))
+	else:
+		draw_rect(Rect2(at + Vector2(-3, 12), Vector2(2, 2)), Color("ffd23f"))
+
+
 func _draw_sky() -> void:
+	if not _knight.is_empty() and _knight.pose == "toc":
+		for i in 3:  # cada batida deixa a sua palavra
+			var since: float = Olorff.part(_knight) - float([0.12, 0.34, 0.56][i])
+			if since > 0.0:
+				EntrosaArt._word(_sky, middle() + Vector2(-190.0 + i * 20.0, -36.0 - i * 9.0 - (1.5 if since < 0.06 else 0.0)), "TOC!", Color("ffd23f"))
+	if not _is_party(middle() + Vector2(0, -150)):
+		return
 	var from := middle() + Vector2(0, -86)
 	for i in 6:  # os fachos do globo passeiam pela festa
 		var a := _now * 0.8 + i * PI / 3.0
@@ -140,6 +265,10 @@ func _draw_sky() -> void:
 
 
 func _draw_card() -> void:
+	if not _knight.is_empty() and _knight.pose == "titulo":
+		_title("COMANDANTE OLORFF", "O DESTRUIDOR DE SONHOS", Color.WHITE, Color("ff5a46"))
+	elif not _knight.is_empty() and _knight.pose == "sai" and Olorff.part(_knight) > 0.15:
+		_title("ENTROSA", "NINGUÉM CHAMOU, MAS ELE VEIO", Color("fff3a8"), Color("ff9a3c"))
 	if _boss.is_empty():
 		return
 	var act: String = _boss.attack
@@ -151,6 +280,17 @@ func _draw_card() -> void:
 			_request(clampf(h.delay / h.warn, 0.0, 1.0), h.warn - h.delay)
 		elif h.kind == "flash" and h.delay <= 0.0 and Settings.value("flashes"):
 			_card.draw_rect(Rect2(Vector2.ZERO, _card.size), Color(1, 1, 1, clampf(h.left / h.span, 0.0, 1.0)))
+
+
+func _title(who: String, what: String, face: Color, tone: Color) -> void:
+	var y := _card.size.y - 74.0
+	var x := _card.size.x / 2.0
+	var half := x * minf(1.0, (_knight.span - _knight.timer) * 3.0)
+	_card.draw_rect(Rect2(0, y, _card.size.x, 72), Color(0.016, 0.008, 0.04, 0.78))
+	for line: float in [-2.0, 72.0]:
+		_card.draw_rect(Rect2(x - half, y + line, half * 2.0, 2), tone)
+	_text(who, Vector2(x, y + 38), 32, face)
+	_text(what, Vector2(x, y + 60), 16, tone)
 
 
 func _rule(words: Array, shown: float) -> void:

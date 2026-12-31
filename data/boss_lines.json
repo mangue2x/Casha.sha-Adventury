@@ -15,8 +15,8 @@
     {"id": "mago", "open": "Teu destino é zero ou um. Deu zero.", "low": "Chega de truque. Agora é feitiço!"},
     {"id": "guardiao", "open": "O tesouro está lacrado. Tu também ficará.", "low": "As rachaduras se abrem. O fogo te chama!"},
     {"id": "rei_jokenpo", "open": "Jo, ken... tu já perdeu, só não sabe a mão.", "low": "Melhor de três? Então toma as três!"},
-    {"id": "olorff", "open": "Quem me acorda não volta a dormir.", "low": "Ainda tenho a última dose."},
-    {"id": "entrosa", "open": "Posso ir também? A gente já é melhor amigo!", "low": "Não me deixa no vácuo! Bebe mais uma!"},
+    {"id": "olorff", "open": "Quem me acorda não volta a dormir.", "low": "Ainda tenho a última dose.", "back": "Você me derrubou uma vez. Agora terei minha REVANCHE!", "no": "Esta revanche é só MINHA!", "mine": "Mas... era a MINHA revanche..."},
+    {"id": "entrosa", "open": "Posso ir também? A gente já é melhor amigo!", "low": "Não me deixa no vácuo! Bebe mais uma!", "ask": "Opa! Posso ir também?", "go": "Show, então eu vou também!"},
     {"id": "pedregao", "open": "Pedra parada junta limo. Eu rolo!", "low": "Rachou? Agora são duas pedras!"},
     {"id": "tesourao", "open": "Eu corto e junto. Tu, só corta.", "low": "Metade de mim já dá conta!"},
     {"id": "papelao", "open": "Já me amassaram pior. Vem, que eu te dobro!", "low": "Amassado, mas não rasgado!"}
