@@ -56,6 +56,7 @@ func _ready() -> void:
 	_sky.draw.connect(_draw_sky)
 	add_child(_sky)
 	var layer := CanvasLayer.new()
+	layer.layer = 2  # o nome do chefe passa na frente dos botões da luta
 	add_child(layer)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE

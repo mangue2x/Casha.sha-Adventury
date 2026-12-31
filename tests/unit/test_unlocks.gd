@@ -467,3 +467,22 @@ func test_powers_tab_swaps_only_what_is_free() -> void:
 		check_eq(PowersPage.owner_in(pid, "dominio"), "mendigo")
 	bag.free()
 	_character().unload_all()
+
+
+## O domínio passou do nível 10 para o 30: quem já o tinha continua abrindo.
+func test_domain_asks_level_thirty_but_keeps_the_old_ones() -> void:
+	check_eq(Unlocks.domain_level(), 30)
+	for case: Array in [[15, true, true], [15, false, false], [5, true, false], [30, true, false]]:
+		var sheet := Schema.new_player_save("cmp_0000000000000001", Ids.new_id(Ids.PREFIX_PLAYER))
+		sheet.identity = {"name": "Zé", "lineage": "mendigo", "custom": true, "passive": "", "power": ""}
+		sheet.progression.level = case[0]
+		sheet.unlocks = {"rewards": {"mendigo": Unlocks.DOMAIN if case[1] else Unlocks.POWER}, "met": [], "tutorial": Unlocks.DONE}
+		Unlocks.prepare(sheet)
+		check_eq(Unlocks.has_early_domain(sheet), case[2], "nível %d" % case[0])
+	# A resposta é dada uma vez: ganhar o domínio depois não abre antes do 30.
+	var late := Schema.new_player_save("cmp_0000000000000001", Ids.new_id(Ids.PREFIX_PLAYER))
+	late.identity = {"name": "Zé", "lineage": "mariapolus", "custom": false}
+	Unlocks.prepare(late)
+	late.progression.level = 20
+	Unlocks.prepare(late)
+	check(not Unlocks.has_early_domain(late), "ficha nova abriu antes do nível")

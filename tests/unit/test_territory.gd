@@ -11,7 +11,7 @@ const Territory := preload("res://scripts/combat/territory.gd")
 
 func _duo() -> Territory:
 	var d := Territory.new()
-	d.register("a", 10, true)
+	d.register("a", 30, true)
 	d.register("b", 50, true)
 	for pid in ["a", "b"]:
 		d.damage(pid, 250, 0.5)
@@ -21,7 +21,7 @@ func _duo() -> Territory:
 func test_unlock_and_charge() -> void:
 	var d := Territory.new()
 	d.register("low", 9, true)
-	d.register("locked", 10, false)
+	d.register("locked", 30, false)
 	for pid in ["low", "locked"]:
 		d.damage(pid, 200, 1)
 		check_eq(d.players[pid].charge, 0.0)
@@ -72,7 +72,7 @@ func test_takeover_and_recovery() -> void:
 	check_eq(d.owner, "b")
 	check_eq(d.left, 60.0)
 	check_eq(d.modifiers("b").attributes_pct, 50)
-	check_eq(d.players.a.cool, 120.0)
+	check_eq(d.players.a.cool, 90.0)
 	check(d.modifiers("a").locked, "sem bloqueio")
 	d.damage("a", 100, 1)
 	check_eq(d.players.a.charge, 100.0)
@@ -96,7 +96,7 @@ func test_full_duration() -> void:
 	d.tick(60)
 	check_eq(pulses, range(1, 61))
 	check_eq(d.owner, "")
-	check_eq(d.players.a.cool, 120.0)
+	check_eq(d.players.a.cool, 90.0)
 	check_eq(d.players.b.charge, 100.0)
 
 
@@ -130,15 +130,15 @@ func test_registration_refreshes_rules_without_reset() -> void:
 	var d := _duo()
 	d.register("a", 9, true)
 	check(not d.activate("a", true), "nível antigo")
-	d.register("a", 25, false)
+	d.register("a", 30, false)
 	check(not d.activate("a", true), "desbloqueio antigo")
-	d.register("a", 25, true)
+	d.register("a", 30, true)
 	check(d.activate("a", true), "carga perdida")
 	d.clear_room()
 	d.damage("a", 35, 1)
 	d.register("a", 50, true)
 	check_eq(d.players.a.charge, 35.0)
-	check_eq(d.players.a.cool, 97.5)
+	check_eq(d.players.a.cool, 90.0)
 	check_eq(d.players.a.fatigue, 20.0)
 
 
@@ -173,12 +173,12 @@ func test_owner_leaves_intro_or_active_room() -> void:
 		d.tick(3)
 		d.player_left("a")
 		d.damage("a", 50, 1)
-		d.register("a", 10, true)
+		d.register("a", 30, true)
 		check_eq(d.owner, "")
 		check(not d.frozen(), "introdução pendente")
 		check_eq(d.players.a.charge, 0.0)
 		check_eq(d.players.a.fatigue, 17.0)
-		check_eq(d.players.a.cool, 117.0)
+		check_eq(d.players.a.cool, 87.0)
 
 
 func test_owner_leaves_clash() -> void:
@@ -187,8 +187,8 @@ func test_owner_leaves_clash() -> void:
 	check_eq(d.owner, "b")
 	check_eq(d.left, 60.0)
 	check(not d.frozen(), "disputa pendente")
-	d.register("a", 10, true)
-	check_eq(d.players.a.cool, 120.0)
+	d.register("a", 30, true)
+	check_eq(d.players.a.cool, 90.0)
 	check_eq(d.players.a.fatigue, 20.0)
 	check_eq(d.players.a.charge, 0.0)
 
@@ -221,7 +221,7 @@ func test_taps_use_independent_sliding_windows() -> void:
 	d.tap("a", d.round_id)
 	check_eq(d.taps.a, 16)
 	d.clear_room()
-	d.register("c", 10, true)
+	d.register("c", 30, true)
 	d.damage("c", 100, 1)
 	d.activate("c", true)
 	d.tick(2)

@@ -19,7 +19,7 @@ func _ready() -> void:
 	var world := ModuleRegistry.get_module("world")
 	var combat := ModuleRegistry.get_module("combat")
 	var pid := GameSession.local_player_id
-	ModuleRegistry.get_module("character").sheet(pid).progression.level = 10
+	ModuleRegistry.get_module("character").sheet(pid).progression.level = 30
 	ModuleRegistry.get_module("quests")._quests_of(pid)["vou_contar"] = {"step": 1, "done": true}
 	add_child((load("res://scenes/world/vila.tscn") as PackedScene).instantiate())
 	world.start_expedition("ruinas_fumaca", 5)

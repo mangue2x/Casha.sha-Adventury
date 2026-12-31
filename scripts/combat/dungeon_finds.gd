@@ -45,12 +45,21 @@ func _drop_resource(map: DungeonMap, room: Dictionary) -> void:
 		var cell := inner.position + Vector2i(_combat.rng.randi_range(0, inner.size.x - 1), _combat.rng.randi_range(0, inner.size.y - 1))
 		# O centro e o canto de baixo são de fontes, baús e altares.
 		if cell == room.rect.get_center() or cell == room.rect.end - Vector2i(2, 2) or map.features.has(cell) \
-				or map.exits.values().any(func(e: Vector2i) -> bool: return cell.distance_to(e) < EXIT_ROOM) or not map.is_free(cell) or cell.distance_to(map.spawn) < 2.0:
+				or map.exits.values().any(func(e: Vector2i) -> bool: return cell.distance_to(e) < EXIT_ROOM) or _covered(map, cell) or not map.is_free(cell) or cell.distance_to(map.spawn) < 2.0:
 			continue
 		var amount: Array = rules().amount
 		map.features[cell] = {"kind": "recurso", "item": _roll_resource(), "used": false, "taken": [],
 			"amount": _combat.rng.randi_range(int(amount[0]), int(amount[1]))}
 		return
+
+
+## Encostado em uma peça da sala: a fonte e o altar são mais altos que uma célula
+## e o recurso ficava desenhado em cima deles.
+static func _covered(map: DungeonMap, cell: Vector2i) -> bool:
+	for at: Vector2i in map.features:
+		if map.features[at].kind != "recurso" and absi(cell.x - at.x) <= 1 and cell.y <= at.y + 1 and cell.y >= at.y - 2:
+			return true
+	return false
 
 
 func _roll_resource() -> String:

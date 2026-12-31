@@ -82,3 +82,21 @@ func test_prizes_do_not_overlap() -> void:
 			for other in parts.slice(i + 1):
 				check(not one.intersects(_box(other)), "texto por cima em " + parts[0].text)
 	board.free()
+
+
+## "Sair: Sair para a rua" dizia a ação duas vezes.
+func test_hint_says_the_action_once() -> void:
+	check_eq(RoomPanel.hint_of("Sair", "Sair para a rua"), "Sair para a rua")
+	check_eq(RoomPanel.hint_of("Abrir", "Voltar ao balcão"), "Voltar ao balcão")
+	check_eq(RoomPanel.hint_of("Conversar", "Falar com Cleitinho"), "Falar com Cleitinho")
+	check_eq(RoomPanel.hint_of("Ler", "Cartaz"), "Ler: Cartaz")
+
+
+## Nomes antigos que ainda apareciam em algum texto.
+func test_old_names_are_gone() -> void:
+	for file: String in DirAccess.get_files_at("res://data"):
+		if not file.ends_with(".json"):
+			continue
+		var text := FileAccess.get_file_as_string("res://data/" + file)
+		for old: String in ["Fusão Arcana", "Obelisco", "Poder de Raça", "naveganças", "Sementes Faísca"]:
+			check(old not in text, "%s ainda diz %s" % [file, old])

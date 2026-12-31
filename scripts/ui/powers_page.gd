@@ -68,7 +68,7 @@ static func option(lineage: String, of_slot: String, weak := false) -> Dictionar
 			return {"name": power.name, "text": power.text, "icon": PowerArt.icon(l.power)}
 	var domain := Unlocks.domain_for(lineage)
 	return {"name": domain_name(domain), "icon": PowerArt.icon(l.power) if domain != "" else null,
-		"text": "Funciona junto com o especial %s. Lutando em uma masmorra, encha a barra e abra a Expansão." % DataRegistry.get_def("powers", l.power).name
+		"text": "Funciona junto com o especial %s. Lutando em uma masmorra, encha a barra e abra a Expansão, a partir do nível %d." % [DataRegistry.get_def("powers", l.power).name, Unlocks.DOMAIN_LEVEL]
 			if domain != "" else "A Expansão de Domínio de %s ainda não existe no jogo." % l.name}
 
 

@@ -232,7 +232,7 @@ func test_domain_fights_among_crates() -> void:
 	var world := _mod("world")
 	var combat := _mod("combat")
 	var sheet: Dictionary = _mod("character").sheet(pid)
-	sheet.progression.level = 10
+	sheet.progression.level = 30
 	_mod("quests")._quests_of(pid)["feijao_farinha"] = {"done": true}
 	check(_mod("quests").has_domain(pid), "domínio não liberado")
 	world.start_expedition("ruinas_fumaca", 4)
@@ -242,7 +242,7 @@ func test_domain_fights_among_crates() -> void:
 	combat.tick(0.0)
 	check(room.closed, "a luta não começou")
 	var domain: RefCounted = combat.domain
-	domain.register(pid, 10, true)
+	domain.register(pid, 30, true)
 	domain.owner = pid
 	domain.left = 60.0
 	domain.room = room.rect

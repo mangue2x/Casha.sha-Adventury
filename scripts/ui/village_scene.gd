@@ -3,6 +3,7 @@ extends Node2D
 ## direção do jogador ao host, mostra conversas e o estado do combate.
 ## Nenhuma regra de jogo fica aqui.
 
+const EDGE: Array[Vector2] = [Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1), Vector2(-1, 0), Vector2(1, 0), Vector2(-1, 1), Vector2(0, 1), Vector2(1, 1)]
 const HOME := "casa_zefinha"  # onde a abertura termina
 const STAGE_ERRORS := {"ally_down": "Levante seu amigo antes de começar.", "busy": "Resolva antes a expedição proposta."}
 const BRAWL_AREA := Rect2i(13, 11, 7, 4)  # a roda no campo de treino, em células
@@ -1545,7 +1546,7 @@ func _watch_proposal() -> void:
 		var mode := DungeonDifficulty.of(asked.difficulty)
 		var facts := mode.modifiers()
 		var prizes := mode.rewards()
-		_open_panel("%s no %s" % [DataRegistry.get_def("expeditions", asked.expedition).name, mode.title],
+		_open_panel("%s (%s)" % [DataRegistry.get_def("expeditions", asked.expedition).name, mode.title],
 			"%s quer entrar. %s\nVida %s, dano %s, quantidade %s. XP %s, moedas %s." % [
 			ModuleRegistry.get_module("character").sheet(asked.by).identity.name, mode.text,
 			facts[0][1], facts[1][1], facts[3][1], prizes[0][1], prizes[1][1]],
@@ -1624,7 +1625,7 @@ func _show_confirm(action: Callable) -> void:
 	_hint.text = ""
 	_touch.hide()
 	dialogue = ConfirmBox.create({"icon": MenuKit.portal(), "title": "Abandonar a expedição?",
-		"text": "As perks se perdem, e o grupo todo sai.", "confirm": "Abandonar", "cancel": "Ficar"}).on(action, _close_dialogue)
+		"text": "Os elixires se perdem, e o grupo todo sai.", "confirm": "Abandonar", "cancel": "Ficar"}).on(action, _close_dialogue)
 	_hud.add_child(dialogue)
 
 
@@ -2491,6 +2492,15 @@ func _draw_ails(p: Dictionary) -> void:
 	_ails.add_theme_color_override("font_color", Color(DataRegistry.get_def("ailments", ids[-1]).color).lightened(0.25))
 	_ails.size = Vector2.ZERO
 	_ails.position = Vector2(_hearts.position.x + maxf(_hearts.width(), _shields.width()) + 6.0, _hearts.position.y)
+	if _below_goals() > 0.0 and _ails.position.x + _ails.get_combined_minimum_size().x > _goal_bar.position.x - 4.0:
+		_ails.position = Vector2(_goal_bar.position.x, _below_goals() + 2.0)  # não cabe ao lado do objetivo da sala
+
+
+## Onde acabam as faixas do alto, objetivo da sala e ondas, ou 0 sem nenhuma.
+func _below_goals() -> float:
+	if _wave_hud.visible:
+		return _wave_hud.position.y + _wave_hud.size.y + 4.0
+	return _goal_bar.position.y + RoomGoalBar.HEIGHT + 4.0 if _goal_bar.visible else 0.0
 
 
 ## Cartão da arma no chão: o dano e o gasto de Alcoolismo dela contra os da arma na
@@ -3198,6 +3208,8 @@ func _build_hud() -> void:
 	_alcoholism = _label("", _hud)
 	_alcoholism.position = corner + Vector2(100, 70)
 	_alcoholism.add_theme_font_size_override("font_size", 8)
+	_edge(_info)
+	_edge(_alcoholism)
 	_xp_bar.position = corner + Vector2(0, 82)
 	_hud.add_child(_xp_bar)
 	_purse = CoinPurse.create(corner + Vector2(100, 80))
@@ -3392,8 +3404,7 @@ func _draw_wave_hud() -> void:
 	_wave_hud.refresh({} if busy else _combat.waves.view, "" if busy else trip.get("name", ""),
 		"Andar %d/%d" % [trip.get("floor", 1), trip.get("floors", 1)], _goal_bar.visible, get_process_delta_time())
 	_wave_hud.position = _goal_bar.position + Vector2(0, RoomGoalBar.HEIGHT + 2.0 if _goal_bar.visible else 0.0)
-	var below: float = _wave_hud.position.y + _wave_hud.size.y + 4.0 if _wave_hud.visible or _goal_bar.visible else 0.0
-	var free: float = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, below)
+	var free: float = maxf(SafeArea.margins(get_viewport_rect().size).y + 60.0, _below_goals())
 	_downed_hud.top = free  # o cartão de quem caiu desce para não cobrir a contagem
 
 
@@ -3550,8 +3561,7 @@ func _touch_button(art: String, action: String, text: String) -> TouchScreenButt
 	_touch.add_child(b)
 	var l := _label(text, b)
 	l.add_theme_font_size_override("font_size", 8)
-	l.add_theme_constant_override("outline_size", 2)
-	l.add_theme_color_override("font_outline_color", Color("1b1424"))
+	_edge(l)
 	l.position = Vector2(-8, 32)
 	l.size.x = 48
 	l.pivot_offset = Vector2(24, 0)
@@ -3674,6 +3684,24 @@ func _label(text: String, parent: Node) -> Label:
 	if parent != null:
 		parent.add_child(l)
 	return l
+
+
+## Contorno escuro, para a letra clara aparecer também em piso branco. A fonte é
+## desenhada em pixels e não aceita o contorno do próprio Label.
+func _edge(l: Label) -> void:
+	var back := Control.new()
+	back.show_behind_parent = true
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_child(back)
+	l.draw.connect(back.queue_redraw)
+	back.draw.connect(func() -> void:
+		var tall := l.get_theme_font_size("font_size")
+		var step := l.get_line_height() + l.get_theme_constant("line_spacing")
+		var lines := l.text.split("\n")
+		for i in lines.size():
+			for side: Vector2 in EDGE:
+				back.draw_string(FONT, side + Vector2(0, FONT.get_ascent(tall) + i * step), lines[i], l.horizontal_alignment,
+					l.size.x if l.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER else -1.0, tall, Color("1b1424")))
 
 
 func _show_dialogue(view: Dictionary) -> void:

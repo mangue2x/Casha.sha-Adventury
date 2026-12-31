@@ -6,7 +6,7 @@ extends PagePanel
 ## módulo de alquimia.
 
 const TABS := {"selos": "Selos", "poderes": "Poderes", "album": "Álbum", "ingredientes": "Ingredientes", "grimorio": "Grimório", "peixes": "Peixes",
-	"comidas": "Comidas", "materiais": "Materiais", "perks": "Perks"}
+	"comidas": "Comidas", "materiais": "Materiais", "perks": "Elixires"}
 const RARITIES := {"comum": "Comum", "raro": "Raro", "epico": "Épico", "lendario": "Lendário"}
 const ERRORS := {
 	"not_enough_ingredients": "Faltam ingredientes.",
@@ -253,7 +253,7 @@ func _draw_seals() -> void:
 	var price: Dictionary = _alchemy.cost(primary, secondary)
 	var parts := PackedStringArray()
 	for id: String in price:
-		parts.append("%d %s" % [price[id], DataRegistry.get_def("ingredients", id).name])
+		parts.append("%dx %s" % [price[id], DataRegistry.get_def("ingredients", id).name])
 	_text(message if message != "" else "Gasta " + " e ".join(parts), Rect2(186, 318, 290, 30), _page, 8, GOLD)
 	_button("Carregar", Rect2(484, 312, 140, 36), brew)
 

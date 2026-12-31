@@ -303,7 +303,7 @@ func _process(delta: float) -> void:
 		_aim.hide()
 		return
 	_aim.point(TargetMark.kind_for(verb), near.mark, _time)
-	_hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + near.label
+	_hint.text = ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + RoomPanel.hint_of(verb, near.label)
 	_hint.size = Vector2.ZERO
 	if _quiet <= 0.0 and Input.is_action_just_pressed("interact"):
 		use(near)

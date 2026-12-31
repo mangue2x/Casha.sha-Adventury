@@ -353,6 +353,19 @@ func test_resources_leave_the_exits_free() -> void:
 	_leave()
 
 
+## A fonte e o altar são altos: um recurso encostado aparecia em cima do desenho.
+func test_resources_do_not_cover_the_furniture() -> void:
+	_arrive()
+	for s in 25:
+		_floor("ruinas_fumaca", 1, s)
+		for cell: Vector2i in _cells("recurso"):
+			for at: Vector2i in _map().features:
+				if _map().features[at].kind in ["fonte", "bau", "altar"]:
+					var step := cell - at
+					check(absi(step.x) > 1 or step.y > 1 or step.y < -2, "recurso em cima de %s, semente %d" % [_map().features[at].kind, s])
+	_leave()
+
+
 func _cells(kind: String) -> Array:
 	return _map().features.keys().filter(func(c: Vector2i) -> bool: return _map().features[c].kind == kind)
 

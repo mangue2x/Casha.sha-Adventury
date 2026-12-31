@@ -12,6 +12,7 @@ const BOSS_STUN := 5.0
 const CLASH_SECONDS := 5.0
 
 var players := {}
+var early := {}  # quem abre o domínio antes do nível: na missão, ou por já ter podido. Só o host usa
 var boss_id := ""
 var boss_used := false
 var boss_stun := 0.0
@@ -41,11 +42,16 @@ func frozen() -> bool:
 	return intro > 0 or clash > 0
 
 
+## Tem o nível que o domínio pede, ou pode abrir antes dele (ver `early`).
+func has_level(pid: String) -> bool:
+	return players[pid].level >= Unlocks.domain_level() or early.get(pid, false)
+
+
 func damage(pid: String, amount: float, gain_per_point: float) -> void:
 	if frozen() or pid == owner or not players.has(pid) or amount <= 0 or gain_per_point <= 0:
 		return
 	var p: Dictionary = players[pid]
-	if p.connected and pid != boss_id and p.unlocked and p.level >= Unlocks.domain_level():
+	if p.connected and pid != boss_id and p.unlocked and has_level(pid):
 		p.charge = minf(100.0, p.charge + amount * gain_per_point)
 
 
@@ -53,7 +59,7 @@ func activate(pid: String, room_has_enemies: bool) -> bool:
 	if not room_has_enemies or frozen() or pid == owner or not players.has(pid):
 		return false
 	var p: Dictionary = players[pid]
-	if pid == boss_id or not p.connected or not p.unlocked or p.level < Unlocks.domain_level() or p.charge < 100 or p.cool > 0:
+	if pid == boss_id or not p.connected or not p.unlocked or not has_level(pid) or p.charge < 100 or p.cool > 0:
 		return false
 	p.charge = 0.0
 	_start(pid)

@@ -52,6 +52,7 @@
           "id": "chefe",
           "kind": "derrotar",
           "target": "obelisco",
+          "won": "ruinas_antigas",
           "text": "Vença o SYN Ice nas ruínas, no fim da trilha dos arredores."
         },
         {
@@ -95,7 +96,7 @@
           "kind": "derrotar",
           "target": "slime",
           "amount": 3,
-          "text": "Vença slimes nos arredores."
+          "text": "Vença gosmas nos arredores."
         },
         {
           "id": "gosmona",
@@ -258,7 +259,7 @@
           "kind": "derrotar",
           "target": "slime",
           "amount": 3,
-          "text": "Afaste 3 slimes dos arredores para o Caramelo perder o medo."
+          "text": "Afaste 3 gosmas dos arredores para o Caramelo perder o medo."
         },
         {
           "id": "faro_volta",
@@ -317,7 +318,7 @@
           "kind": "entregar",
           "item": "semente_faisca",
           "amount": 3,
-          "text": "Leve 3 Sementes Faísca para a Carijó."
+          "text": "Leve 3 Sementes-Faísca para a Carijó."
         }
       ],
       "rewards": {
@@ -537,6 +538,7 @@
           "id": "mago_vencer",
           "kind": "derrotar",
           "target": "mago",
+          "won": "masmorra_mago",
           "amount": 1,
           "text": "Suba a estrada grande até o Portal 01 e vença o Mago."
         },

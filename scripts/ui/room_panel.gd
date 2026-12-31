@@ -19,6 +19,7 @@ const TALK_BASE := 146.0  # a sala sobe na conversa até os pés de quem fala fi
 const STUCK_S := 0.3      # parado contra um móvel, desiste do toque
 const BALLOON_WIDE := 200.0
 const STROLL_S := 5.0  # quanto um morador fica em cada ponta do passeio
+const ACTIONS := ["Sair", "Falar", "Voltar", "Trocar", "Entrar", "Deitar", "Tocar", "Subir", "Pisar", "Olhar", "Ler"]  # começo de nome que já diz o que fazer
 const SHARE_S := 0.1  # de quanto em quanto tempo o amigo fica sabendo onde estou
 
 var room: Dictionary
@@ -178,6 +179,7 @@ func refresh() -> void:
 	_speech.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_balloon = SpeechBox.dress(_text("", Rect2(), _page, 8))
 	_balloon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_balloon.z_index = 46  # à frente dos sinais de missão
 	_balloon.hide()
 	_veil = ColorRect.new()
 	_veil.color = Color(0.05, 0.03, 0.08, 0.0)
@@ -611,7 +613,7 @@ func _process(delta: float) -> void:
 		var over := _at(near)
 		_aim.point(TargetMark.kind_for(verb), Vector2(over.x, maxf(over.y - high, 12.0)), _time)
 	_speech.visible = _told > 0.0
-	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + verb + ": " + name_of(near.item)
+	_hint.text = "" if near.is_empty() else ("%s: " % Shortcuts.label("interact") if Shortcuts.visible() else "") + hint_of(verb, name_of(near.item))
 	_hint.visible = _told <= 0.0 and _hint.text != ""
 	_hint.size = Vector2.ZERO  # encolhe até o texto novo
 	if _quiet <= 0.0 and not Transitions.busy and Input.is_action_just_pressed("interact"):
@@ -864,6 +866,11 @@ static func verb_of(item: Dictionary) -> String:
 	return {"pessoa": "Conversar", "fregues": "Conversar", "conversa": "Conversar", "vendedor": "Conversar", "porta": "Abrir",
 		"trancada": "Abrir", "bebida": "Abrir", "gaveta": "Abrir", "saida": "Sair", "cama": "Deitar", "maquina": "Jogar", "nota": "Ler", "livro": "Ler",
 		"olhar": "Examinar", "recordes": "Ver", "trofeus": "Ver", "vitrine": "Ver"}.get(item.kind, "Usar")
+
+
+## Dica do que está perto. O nome que já diz a ação ("Sair para a rua") vai sozinho.
+static func hint_of(verb: String, name: String) -> String:
+	return name if name.get_slice(" ", 0) in ACTIONS else "%s: %s" % [verb, name]
 
 
 static func name_of(item: Dictionary) -> String:

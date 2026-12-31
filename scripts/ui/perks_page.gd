@@ -22,7 +22,7 @@ static func create(area: Rect2) -> PerksPage:
 	page.add_child(list)
 	var picks: Array = ModuleRegistry.get_module("combat").blessings.picks
 	if picks.is_empty():
-		text("Nenhuma perk ativa.", list, 16)
+		text("Nenhum elixir ativo.", list, 16)
 		text("A cada %d andares concluídos, o grupo escolhe uma. Ela vale até o fim da expedição."
 			% int(DataRegistry.get_def("balance", "bencaos").every), list)
 	for d: Dictionary in Synergies.active(picks, GameSession.local_player_id):
@@ -63,7 +63,7 @@ static func _collection(list: Control) -> void:
 		if d.id in found:
 			text("%s (%s + %s). %s" % ([d.name] + names(d) + [d.gain]), list)
 	if found.size() < all.size():
-		text("As outras aparecem quando você junta as duas perks certas.", list, MenuKit.MEDIUM, COLORS.pendente)
+		text("As outras aparecem quando você junta os dois elixires certos.", list, MenuKit.MEDIUM, COLORS.pendente)
 
 
 static func names(d: Dictionary) -> Array:

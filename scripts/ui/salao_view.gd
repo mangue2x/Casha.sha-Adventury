@@ -57,6 +57,7 @@ func _ready() -> void:
 	_petals.draw.connect(_draw_petals)
 	add_child(_petals)
 	var layer := CanvasLayer.new()
+	layer.layer = 2  # o nome do chefe passa na frente dos botões da luta
 	add_child(layer)
 	_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -184,7 +185,7 @@ func _draw_card() -> void:
 	if t < 0.15:
 		return
 	var white: bool = _boss.raged
-	var y := _card.size.y * (0.72 if white else 0.92)
-	_card.draw_rect(Rect2(0, y - 24, _card.size.x, 52), Color(0.015, 0.02, 0.055, 0.88))
+	var y := _card.size.y * 0.72 if white else _card.size.y - 24.0  # embaixo da fala dele
+	_card.draw_rect(Rect2(0, y - (24 if white else 20), _card.size.x, 52), Color(0.015, 0.02, 0.055, 0.88))
 	OlorffArt.word(_card, Vector2(_card.size.x / 2.0, y), "ORLOF, O VERDADEIRO" if white else "COMANDANTE OLORFF", Color.WHITE if white else Color("ffb3aa"), Color("3c5284") if white else Color("8a172b"), 24)
 	OlorffArt.word(_card, Vector2(_card.size.x / 2.0, y + 19), "a bebida que usava a armadura" if white else "O DESTRUIDOR DE SONHOS", Color("b9cfea") if white else Color("f0485a"), Color("16233f") if white else Color("1a0c15"), 16)

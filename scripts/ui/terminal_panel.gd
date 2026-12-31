@@ -189,8 +189,6 @@ func _draw_side(stop: Dictionary) -> void:
 		stars.position = Vector2(12, 106)
 		box.add_child(stars)
 		stars.show_points(int(stop.stars) * 2, 10)
-	else:
-		MenuKit.text("Estrelas a definir", Rect2(12, 108, 120, 10), box, 8)
 	MenuKit.text(STATES[state][0], Rect2(132, 108, 120, 10), box, 8, STATES[state][1]).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	MenuKit.button("Informações", Rect2(12, 122, 118, 24), show_tab.bind("info"), box, null, tab == "info")
 	MenuKit.button("Requisitos", Rect2(134, 122, 118, 24), show_tab.bind("requisitos"), box, null, tab == "requisitos")

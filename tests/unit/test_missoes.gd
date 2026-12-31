@@ -175,6 +175,16 @@ func test_older_progress_lands_on_the_last_step() -> void:
 	check(_quests.is_done(pid, "boas_vindas"), "ficou presa")
 
 
+## Quem já venceu o chefe não precisa vencer de novo quando a missão chega nele.
+func test_beaten_bosses_count_for_the_quest() -> void:
+	for case: Array in [["ultimo_cuscuz", "chefe", "ruinas_antigas"], ["zero_ou_um", "mago_vencer", "masmorra_mago"]]:
+		var steps: Array = DataRegistry.get_def("quests", case[0]).steps
+		var step: Dictionary = steps.filter(func(s: Dictionary) -> bool: return s.id == case[1])[0]
+		check_eq(step.get("won", ""), case[2])
+		check(DataRegistry.has_def("expeditions", step.get("won", "")), "masmorra não existe")
+
+
+
 func test_captive_waits_before_the_boss() -> void:
 	var pid := _village()
 	_character.sheet(pid).journal.get_or_add("expeditions", {})["ruinas_fumaca"] = 1

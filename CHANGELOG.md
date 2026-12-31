@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.305.0 — Dezessete acertos
+
+- **Falas que batem com o jogo:** Seu Toin diz que as passagens estão abertas, o Mercador achou a balança, Tião muda de conversa depois de receber a mala, e o Mestre das Expansões fala do nível 30 para todos.
+- **Expansão de Domínio no nível 30.** O texto já dizia 30, mas a barra abria no 10. Quem já podia abrir o domínio entre os níveis 10 e 29 continua podendo (`unlocks.early_domain`), e as missões que o emprestam seguem em qualquer nível.
+- **Chefe vencido não se repete:** O Último Cuscuz e Zero ou Um contam a vitória de quem já derrotou o SYN Ice e o Mago.
+- **Nomes de agora:** Fusão Alcoólica, SYN Ice no lugar do Obelisco, gosmas, elixires em vez de perks, chefe em vez de boss, especial em vez de Poder de Raça, Sementes-Faísca, praia das navegações. A dificuldade aparece entre parênteses.
+- **Textos legíveis:** contorno escuro no nome, no Alcoolismo e nos botões, que sumiam no piso branco; o nome do chefe passa na frente dos botões; o aviso de veneno desce quando há objetivo na sala; o balão fica à frente dos sinais de missão.
+- **Dicas sem repetição:** "Sair para a rua", e não "Sair: Sair para a rua". "Estrelas a definir" não aparece mais.
+- **Minério e planta** não nascem mais encostados em fonte, baú ou altar.
+- `PROTOCOL_VERSION` continua 144.
+
 ## v0.304.0 — O que estava torto na tela
 
 - **A dica do tutorial da briga** contra o Mendigo volta a caber em uma linha no alto. Ela saía com uma letra por linha, no meio da tela.

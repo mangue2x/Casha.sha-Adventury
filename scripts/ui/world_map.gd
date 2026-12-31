@@ -301,9 +301,9 @@ func _side_world(box: Control) -> void:
 	var state: String = _transport.status_of(_pid, selected)
 	MenuKit.text(stop.name, Rect2(12, 10, 190, 34), box, 16, MenuKit.GOLD)
 	var y := 32.0 if stop.name.length() <= 15 else 50.0
-	var rows: Array = [[TerminalPanel.STATES[state][0], TerminalPanel.STATES[state][1]],
-		["Classificação: " + ("%d de 5 estrelas" % int(stop.stars) if int(stop.stars) > 0 else "a definir"), CREAM],
-		[stop.text, CREAM]]
+	var rows: Array = [[TerminalPanel.STATES[state][0], TerminalPanel.STATES[state][1]], [stop.text, CREAM]]
+	if int(stop.stars) > 0:
+		rows.insert(1, ["Classificação: %d de 5 estrelas" % int(stop.stars), CREAM])
 	if _transport.visited(_pid, selected):
 		if GameSession.is_authority():  # o cliente não guarda a exploração
 			rows.append(["Exploração: %d%%" % _world.explored_pct(_region(stop)), CREAM])

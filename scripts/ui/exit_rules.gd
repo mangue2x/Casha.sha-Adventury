@@ -32,7 +32,7 @@ const EXITS := {
 const OPENING := ["prologo", "roda"]
 const LABELS := {
 	"continuar": "Continuar", "salvar": "Salvar jogo", "ficha": "Ficha", "perfil": "Perfil", "inventario": "Inventário", "armas": "Armas",
-	"habilidades": "Habilidades", "missoes": "Missões", "guia": "Guia", "perks": "Perks ativas", "mapa": "Mapa",
+	"habilidades": "Habilidades", "missoes": "Missões", "guia": "Guia", "perks": "Elixires ativos", "mapa": "Mapa",
 	"configuracoes": "Configurações", "preso": "Estou preso", LEAVE_DUNGEON: "Abandonar", LEAVE_WORLD: "Sair do mundo",
 	SKIP_OPENING: "Pular abertura", TO_TITLE: "Tela inicial", QUIT: "Fechar jogo",
 }
@@ -173,14 +173,14 @@ static func _lines(kind: String, facts: Dictionary, host: bool) -> PackedStringA
 		out.append("")
 		if kind == LEAVE_DUNGEON:
 			out.append("A expedição já foi concluída." if trip.done else "A expedição termina aqui, sem contar como concluída.")
-			out.append("As perks da expedição se perdem. Itens, moedas e experiência ficam com você.")
+			out.append("Os elixires da expedição se perdem. Itens, moedas e experiência ficam com você.")
 			if facts.friend != "":
 				out.append(together)
 			return out
 		if guest:
 			out.append("Você deixa a expedição, e %s continua nela." % facts.friend)
 		else:
-			out.append("A expedição termina e as perks se perdem. Itens, moedas e experiência ficam com você.")
+			out.append("A expedição termina e os elixires se perdem. Itens, moedas e experiência ficam com você.")
 	if host and kind in [TO_TITLE, QUIT]:
 		out.append(("%s serão desconectados. Os personagens deles ficam guardados nesta campanha." if many \
 			else "%s será desconectado. O personagem dele fica guardado nesta campanha.") % facts.friend)

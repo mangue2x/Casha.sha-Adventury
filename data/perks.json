@@ -287,7 +287,7 @@
       "group": "movimento",
       "rarity": "pendente",
       "text": "Corre depressa nas veias.",
-      "gain": "Recarga do Poder de Raça 20% menor.",
+      "gain": "Recarga do especial 20% menor.",
       "loss": "",
       "mods": {},
       "params": {
@@ -301,7 +301,7 @@
       "group": "movimento",
       "rarity": "pendente",
       "text": "Mais um pouquinho lá em cima.",
-      "gain": "Poder de Raça dura 25% mais.",
+      "gain": "O especial dura 25% mais.",
       "loss": "",
       "mods": {},
       "params": {
@@ -315,7 +315,7 @@
       "group": "movimento",
       "rarity": "pendente",
       "text": "Acorda que tem mais.",
-      "gain": "Derrotar um subchefe zera a recarga do Poder de Raça.",
+      "gain": "Derrotar um subchefe zera a recarga do especial.",
       "loss": "",
       "mods": {},
       "params": {},
@@ -367,7 +367,7 @@
       "group": "movimento",
       "rarity": "pendente",
       "text": "Sangue antigo chama sangue antigo.",
-      "gain": "+50% de potência do Primordial durante o Poder de Raça.",
+      "gain": "+50% de potência do Primordial durante o especial.",
       "loss": "",
       "mods": {},
       "params": {
@@ -568,7 +568,7 @@
       "group": "elementos",
       "rarity": "pendente",
       "text": "Não para, não para.",
-      "gain": "Cada eliminação tira 1 s da recarga do Poder de Raça.",
+      "gain": "Cada eliminação tira 1 s da recarga do especial.",
       "loss": "",
       "mods": {},
       "params": {
@@ -629,7 +629,7 @@
       "group": "amaldicoadas",
       "rarity": "pendente",
       "text": "Potência demais para um corpo só.",
-      "gain": "Dobra a potência do Poder de Raça.",
+      "gain": "Dobra a potência do especial.",
       "loss": "Recarga 50% maior.",
       "mods": {},
       "params": {
@@ -644,7 +644,7 @@
       "group": "amaldicoadas",
       "rarity": "pendente",
       "text": "Dura o dobro e pesa o triplo.",
-      "gain": "Dobra a duração do Poder de Raça.",
+      "gain": "Dobra a duração do especial.",
       "loss": "-20% de movimento.",
       "mods": {
         "speed_pct": -20

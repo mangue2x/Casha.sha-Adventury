@@ -243,9 +243,11 @@ func bind_player(pid: String) -> void:
 	if own == "":
 		players.erase(pid)
 		return
-	var level := int(_combat._character().sheet(pid).progression.level)
+	var sheet: Dictionary = _combat._character().sheet(pid)
+	var level := int(sheet.progression.level)
+	early[pid] = lent != "" or Unlocks.has_early_domain(sheet)  # na missão ele já abre, em qualquer nível
 	if lent != "":
-		level = maxi(level, StoryStage.DOMAIN_LEVEL)  # na missão ele já abre, em qualquer nível
+		level = maxi(level, StoryStage.DOMAIN_LEVEL)
 	register(pid, level, true)
 	players[pid].level = level
 	players[pid].kind = own

@@ -113,7 +113,7 @@
         "outfit": "manto"
       },
       "passive": "furia_interior",
-      "strength": "Poder de Raça 20% mais forte e movimento 20% mais rápido",
+      "strength": "Especial 20% mais forte e movimento 20% mais rápido",
       "weakness": "recebe 25% menos cura",
       "mods": {
         "power_pct": 20,

@@ -13,6 +13,9 @@ extends RefCounted
 ## nível. Nada disso é gravado como recompensa. Para retirar,
 ## troque por false: prepare() tira de cada ficha o que não foi ganho de verdade.
 const LENDING := false
+## Nível da Expansão de Domínio, para todos.
+const DOMAIN_LEVEL := 30
+const EARLY_LEVEL := 10  # o que ela pedia até a v0.304.0
 ## Personagens com domínio pronto e sem prova do Mestre das Expansões.
 const WITHOUT_TRIAL := ["peludinho", "mariapolus", "ratao"]
 
@@ -154,7 +157,7 @@ static func passed_trial(sheet: Dictionary, lineage: String) -> bool:
 
 ## Nível que o domínio pede. Durante o empréstimo, qualquer um serve.
 static func domain_level() -> int:
-	return 1 if lending else 10
+	return 1 if lending else DOMAIN_LEVEL
 
 
 ## Expansão de Domínio deste personagem, ou "" se ela ainda não existe no jogo.
@@ -168,6 +171,7 @@ static func domain_for(lineage: String) -> String:
 ## tiver direito; a passiva, só durante o empréstimo.
 static func prepare(sheet: Dictionary) -> void:
 	_open(sheet)
+	_keep_early_domain(sheet)
 	var identity: Dictionary = sheet.get("identity", {})
 	if identity.get("custom", false):
 		for key: String in ["passive", "power"]:
@@ -175,6 +179,26 @@ static func prepare(sheet: Dictionary) -> void:
 				identity[key] = _first_earned(sheet, key)
 			if (lending or key == "power") and str(identity.get(key, "")) == "" and not is_prize(identity.get("lineage", "")):
 				identity[key] = DataRegistry.get_def("lineages", identity.get("lineage", "")).get(key, "")
+
+
+## O domínio já pediu nível 10. Quem o tinha antes de ele pedir 30 não perde: a
+## ficha é olhada uma vez só, na primeira carga, e guarda a resposta.
+static func _keep_early_domain(sheet: Dictionary) -> void:
+	var unlocks: Dictionary = sheet.unlocks
+	if unlocks.has("early_domain"):
+		return
+	var level := int(sheet.get("progression", {}).get("level", 1))
+	var identity: Dictionary = sheet.get("identity", {})
+	var lineage := str(identity.get("lineage", ""))
+	var owned: bool = passed_trial(sheet, lineage) or (trial_of(lineage).is_empty() and domain_for(lineage) != "")
+	if identity.get("custom", false):
+		owned = Array(DataRegistry.list_ids("lineages")).any(func(l: String) -> bool: return has(sheet, l, "dominio"))
+	unlocks["early_domain"] = owned and level >= EARLY_LEVEL and level < DOMAIN_LEVEL
+
+
+## Pode abrir o domínio antes do nível, por já ter podido um dia?
+static func has_early_domain(sheet: Dictionary) -> bool:
+	return of(sheet).get("early_domain", false)
 
 
 static func _first_earned(sheet: Dictionary, key: String) -> String:

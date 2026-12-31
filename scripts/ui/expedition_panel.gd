@@ -68,7 +68,7 @@ func _draw_details(def: Dictionary) -> void:
 	_text("Desafio", Rect2(16, 46, 100, 12), MenuKit.MEDIUM, CREAM, box)
 	_stars(int(def.stars), Vector2(112, 44), box)
 	_text(def.text, Rect2(16, 64, 328, 42), MenuKit.readable(def.text, Vector2(328, 42), 8), CREAM, box)
-	_text("Boss: " + str(DataRegistry.get_def("enemies", def.get("opens", def.boss)).name).get_slice(", ", 0), Rect2(16, 108, 328, 12), MenuKit.MEDIUM, CREAM, box)
+	_text("Chefe: " + str(DataRegistry.get_def("enemies", def.get("opens", def.boss)).name).get_slice(", ", 0), Rect2(16, 108, 328, 12), MenuKit.MEDIUM, CREAM, box)
 	var floors := int(def.floors)
 	_text("Andares: %d" % floors, Rect2(16, 126, 328, 12), MenuKit.MEDIUM, CREAM, box)
 	if floors > 1:

@@ -29,7 +29,7 @@ static func create(summary: Dictionary) -> ResultPanel:
 	panel.add_child(window)
 	var mode := DungeonDifficulty.of(summary.difficulty)
 	MenuKit.text("Masmorra concluída", Rect2(16, 18, WINDOW.x - 32, 20), window, 16, MenuKit.GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var place: String = summary.name if mode.id == "" else "%s no %s" % [summary.name, mode.title]
+	var place: String = summary.name if mode.id == "" else "%s (%s)" % [summary.name, mode.title]
 	MenuKit.text(place, Rect2(16, 42, WINDOW.x - 32, 10), window, 8, mode.color).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel._letter = AtlasTexture.new()
 	panel._letter.atlas = load(ART % ("rank_" + str(summary.rank).to_lower()))

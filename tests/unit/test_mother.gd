@@ -21,7 +21,7 @@ func hero(lineage: String) -> String:
 	var id := Ids.new_id(Ids.PREFIX_PLAYER)
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", id))
 	check(send("character.perform_ritual", {"name": "Zé", "lineage": lineage}, id).ok, "ritual")
-	character.sheet(id).progression.level = 10
+	character.sheet(id).progression.level = 30
 	return id
 
 
@@ -147,7 +147,7 @@ func test_balls_hurt_only_enemies() -> void:
 	foe.pos = mother.ball(id, room)
 	var before: int = foe.hp
 	combat.tick(0.05)
-	check_eq(before - int(foe.hp), 2, "dano no nível 10")
+	check_eq(before - int(foe.hp), 4, "dano no nível 30")
 	check(range(mother.thrown()).any(func(i: int) -> bool: return mother.is_spent(i)), "não gastou")
 	leave()
 

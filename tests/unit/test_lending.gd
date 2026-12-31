@@ -61,7 +61,7 @@ func test_custom_starts_with_powers_and_swaps_to_any() -> void:
 		check(_send(pid, "character.set_build", {"passive": l.passive, "power": l.power}).ok, l.id)
 		check_eq([_character().passive(pid).id, _character().power(pid)], [l.passive, l.power])
 		check_eq(_mod("quests").domain_of(pid), Unlocks.domain_for(l.id), "domínio de " + l.id)
-	check_eq(_sheet(pid).unlocks, Unlocks.blank(), "gravou o empréstimo como recompensa")
+	check_eq(_sheet(pid).unlocks, Unlocks.blank().merged({"early_domain": false}), "gravou o empréstimo como recompensa")
 	check_eq(_send(pid, "character.set_build", {"power": "ninguem"}).get("error"), "unknown_build")
 
 

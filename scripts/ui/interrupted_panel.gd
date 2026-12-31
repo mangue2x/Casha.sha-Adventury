@@ -37,7 +37,7 @@ static func create(summary: Dictionary, limit := 0.0) -> InterruptedPanel:
 		MenuKit.text(row[1], Rect2(92, y, 220, 20), window)
 		MenuKit.text(row[2], Rect2(276, y, 100, 20), window).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		y += 26
-	var note := MenuKit.text("As perks se foram. Itens, moedas e experiência ficaram com você.", Rect2(24, 168, WINDOW.x - 48, 30),
+	var note := MenuKit.text("Os elixires se foram. Itens, moedas e experiência ficaram com você.", Rect2(24, 168, WINDOW.x - 48, 30),
 		window, 8, MenuKit.SOFT)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel._button = MenuKit.button("Voltar para a vila", Rect2(80, 212, WINDOW.x - 160, 40), panel.close, window)

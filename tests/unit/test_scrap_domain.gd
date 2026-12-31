@@ -177,14 +177,14 @@ func hit(enemy: Dictionary, raw: float) -> void:
 ## Cair da conexão no meio do domínio encerra o efeito, e voltar não zera a fadiga.
 func test_leaving_keeps_penalties() -> void:
 	enter()
-	character.sheet(pid).progression.level = 10
+	character.sheet(pid).progression.level = 30
 	var d = combat.domain
-	d.register(pid, 10, true)
+	d.register(pid, 30, true)
 	d.damage(pid, 100, 1)
 	check(d.activate(pid, true), "ativar")
 	world.remove_actor(pid)
 	combat.tick(0.01)
 	check(d.owner.is_empty() and d.bots.is_empty(), "domínio sem dono")
-	d.register(pid, 10, true)
+	d.register(pid, 30, true)
 	check(d.locked(pid) and d.players[pid].cool > 0, "a volta apagou a penalidade")
 	leave()

@@ -30,7 +30,7 @@ Ordem do GDD. As estrelas são o campo `challenge`, que nenhuma regra do jogo us
 | ❓ | Woodlist Old Town | cidade antiga de madeira, com mercado | ⬜ | ⬜ | ⬜ |
 | 3 | Tarabajira | becos dos ratos e ladrões | sombra | 2 | Ratão, o Usurpador |
 | 4 | Ingaratus | floresta selvagem | natureza | 3 | Aratus, o Guardião Ancestral |
-| 5 | Consetion | praia das naveganças | água e vento | 3 | Capitão Sem Rumo |
+| 5 | Consetion | praia das navegações | água e vento | 3 | Capitão Sem Rumo |
 | 6 | Ohbela City | cidade festeira | luz e som | 3 | Mestre do Frevo Caótico |
 | 7 | Hellcity | manguezal tecnológico e enchentes | eletricidade e água | 4 | Aratu.exe |
 | 8 | Jangateros | porta do Abatedouro (masmorra) | sombra e metal | 4 | O Carcereiro |

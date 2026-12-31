@@ -68,7 +68,7 @@ func test_exits_of_each_place() -> void:
 
 func test_questions_tell_the_consequences() -> void:
 	var q := ExitRules.question("masmorra", _facts("masmorra"))
-	for part: String in ["Ruínas da Fumaça", "andar 2 de 3", "2:05", "Salas concluídas: 4", "perks"]:
+	for part: String in ["Ruínas da Fumaça", "andar 2 de 3", "2:05", "Salas concluídas: 4", "elixires"]:
 		check(part in q.text, "faltou %s em: %s" % [part, q.text])
 	check_eq(q.title, "Abandonar a masmorra?")
 	check("Tonha" in ExitRules.question("masmorra", _facts("masmorra", "anfitriao", "Tonha")).text, "não diz que o grupo sai junto")
@@ -83,8 +83,8 @@ func test_questions_tell_the_consequences() -> void:
 	var visit := _facts("masmorra", "convidado", "Zefa").merged({"group": "Zefa e Bia", "many": true})
 	check("Zefa e Bia também voltam" in ExitRules.question("masmorra", visit).text, "o convidado não vê o grupo todo")
 	check("Zefa continua nela" in ExitRules.question("mundo", visit).text, "a expedição é do anfitrião")
-	check("perks se perdem" in ExitRules.question("mundo", _facts("masmorra")).text, "sem aviso da masmorra")
-	check("perks" not in ExitRules.question("mundo", _facts("vila")).text, "aviso de masmorra na vila")
+	check("elixires se perdem" in ExitRules.question("mundo", _facts("masmorra")).text, "sem aviso da masmorra")
+	check("elixires" not in ExitRules.question("mundo", _facts("vila")).text, "aviso de masmorra na vila")
 
 
 func test_every_question_fits_the_screen() -> void:

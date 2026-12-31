@@ -28,7 +28,7 @@ func hero(lineage: String) -> String:
 	var id := Ids.new_id(Ids.PREFIX_PLAYER)
 	character.load_sheet(Schema.new_player_save("cmp_0000000000000001", id))
 	check(send("character.perform_ritual", {"name": "Zé", "lineage": lineage}, id).ok, "ritual")
-	character.sheet(id).progression.level = 10
+	character.sheet(id).progression.level = 30
 	return id
 
 

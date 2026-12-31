@@ -102,7 +102,7 @@
       "decor": [{"art": "res://assets/interiores/lampiao_teto.png", "at": [96, 16], "on": "parede", "anim": "balanco"}, {"art": "res://assets/interiores/tapete_ferraria.png", "at": [152, 134], "on": "piso"}, {"art": "res://assets/interiores/carvao.png", "at": [25, 130], "solid": [26, 9], "on": "movel"}, {"art": "res://assets/interiores/tina.png", "at": [214, 130], "solid": [22, 7], "on": "movel"}],
       "lights": [[44, 74, "ff7a2e", 96], [120, 84, "ff9a4a", 44]],
       "items": [
-        {"kind": "servico", "label": "Fornalha: Fusão Arcana", "service": "forja:Fundir", "solid": [29, 10], "art": "res://assets/interiores/fornalha.png", "at": [35, 82]},
+        {"kind": "servico", "label": "Fornalha: Fusão Alcoólica", "service": "forja:Fundir", "solid": [29, 10], "art": "res://assets/interiores/fornalha.png", "at": [35, 82]},
         {"kind": "servico", "label": "Bigorna: fabricar", "service": "forja:Fabricar", "solid": [37, 10], "art": "res://assets/interiores/bigorna.png", "at": [120, 94]},
         {"kind": "servico", "label": "Bancada: reparar", "service": "forja:Reparar", "solid": [29, 14], "art": "res://assets/interiores/bancada_ferro.png", "at": [274, 112]},
         {"kind": "servico", "label": "Armeiro: comprar", "service": "forja:Comprar", "art": "res://assets/interiores/armas_parede.png", "at": [166, 60]},
