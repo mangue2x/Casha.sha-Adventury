@@ -2800,15 +2800,21 @@ func _build_ground() -> void:
 		var painted := Sprite2D.new()
 		painted.texture = load(folder + IslandMap.GROUNDS[_world.map.area] + ".png")
 		painted.centered = false
+		painted.scale = Vector2.ONE / Hd.SCALE   # o chão tem o dobro dos pontos, como os personagens
 		_stage.add_child(painted)
-		# O chão é uma pintura só: o caminho do bar copia pedaços da terra dela.
+		# O chão é uma pintura só: o caminho do bar copia pedaços do miolo da terra dela.
 		var earth: Array = _world.map.paths.keys().filter(func(c: Vector2i) -> bool: return c not in _world.map.bar.path)
+		var inner: Array = earth.filter(func(c: Vector2i) -> bool:
+			return [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)].all(func(d: Vector2i) -> bool: return _world.map.paths.has(c + d)))
+		if not inner.is_empty():
+			earth = inner
 		for cell: Vector2i in _world.map.bar.path:
 			var patch := AtlasTexture.new()
 			patch.atlas = painted.texture
-			patch.region = Rect2(earth[posmod(hash(cell), earth.size())] * VillageMap.TILE, Vector2(VillageMap.TILE, VillageMap.TILE))
+			patch.region = Rect2(earth[posmod(hash(cell), earth.size())] * VillageMap.TILE * Hd.SCALE, Vector2.ONE * VillageMap.TILE * Hd.SCALE)
 			var step := Sprite2D.new()
 			step.texture = patch
+			step.scale = painted.scale
 			step.centered = false
 			step.position = cell * VillageMap.TILE
 			_stage.add_child(step)
@@ -3058,7 +3064,7 @@ func _build_island(folder: String) -> void:
 			_add_arch(folder, Vector2i((piece.position / VillageMap.TILE).round()) + Vector2i(0, 2))
 			continue
 		var s := Sprite2D.new()
-		s.texture = load(folder + piece.art + ".png")
+		s.texture = IslandMap.texture_of(folder, piece.art)
 		s.centered = false
 		var flat: bool = piece.art in IslandMap.FLAT
 		var moving: Array = IslandMap.MOVING.get(piece.art, [1, 0])

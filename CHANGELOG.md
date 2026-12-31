@@ -2,6 +2,15 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.306.0 — Igarasselva redesenhada
+
+- **Árvores, mata, ipês, árvore ancestral, moitas, tocos e cogumelos** desenhados do zero, com o mesmo tamanho de ponto e o mesmo contorno dos personagens.
+- **Caminhos, grama e água** da vila e da trilha da mata refeitos: o caminho não muda mais de reto para torto no centro da vila, e a grama deixou de parecer um tabuleiro.
+- **Portas, placas e lugares onde se anda** continuam iguais: `vila.json` e `trilha.json` não mudaram.
+- `tools/sprites/gen_texturas_igarasselva.py` desenha tudo; rodar depois de `gen_mapa_igarasselva.py`. As peças com o dobro de pontos estão em `IslandMap.HD`.
+- Limitação: igreja, cachoeiras, arcos, tendas e casas seguem com o desenho anterior.
+- `PROTOCOL_VERSION` continua 144.
+
 ## v0.305.0 — Dezessete acertos
 
 - **Falas que batem com o jogo:** Seu Toin diz que as passagens estão abertas, o Mercador achou a balança, Tião muda de conversa depois de receber a mala, e o Mestre das Expansões fala do nível 30 para todos.

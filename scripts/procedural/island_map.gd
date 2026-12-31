@@ -8,6 +8,8 @@ extends VillageMap
 
 const FILE := "res://assets/tilesets/%s/%s.json"
 const GROUNDS := {"vila": "chao", "arredores": "trilha_chao"}
+## Peças desenhadas com o dobro dos pontos (tools/sprites/gen_texturas_igarasselva.py).
+const HD := ["arvore0", "arvore1", "arvore2", "arvore3", "arvore4", "arvore5", "ipe", "moita", "toco", "cogumelo"]
 const DOOR := "trilha"   # tipo do lugar da vila que abre a trilha
 const EARTH := "2"
 const WATER := ["3", "4"]
@@ -69,6 +71,11 @@ static func gate_of(region: String, expedition: String) -> String:
 		if place.kind == GATE and expedition in place.expeditions:
 			return place.id
 	return ""
+
+
+## Textura de uma peça solta, na medida do mundo.
+static func texture_of(folder: String, piece: String) -> Texture2D:
+	return Hd.sheet(folder + piece + ".png") if piece in HD else load(folder + piece + ".png")
 
 
 static func _read(region: String, file: String) -> Dictionary:

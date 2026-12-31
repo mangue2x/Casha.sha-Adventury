@@ -4,6 +4,8 @@ Uso: python tools/sprites/gen_mapa_igarasselva.py   (precisa de opencv)
 Lê o núcleo de 32x20 em tools/sprites/igarasselva/ e as peças recortadas por
 recortar_mapa.py. Escreve chao.png e vila.json em assets/tilesets/igarasselva.
 
+Depois dele, rode gen_texturas_igarasselva.py, que pinta o chao.png final.
+
 Para mudar o terreno, edite TRAILS, CLEARINGS e WATER. As medidas são em células.
 """
 import json
@@ -17,6 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / "assets/tilesets/igarasselva"
 CORE = ROOT / "tools/sprites/igarasselva"
+DOBRO = {"arvore0", "arvore1", "arvore2", "arvore3", "arvore4", "arvore5", "arvore_ancestral", "ipe", "moita", "palmeira", "toco", "cogumelo"}
 T, W, H = 16, 96, 64
 OFF = (30, 38)   # canto do núcleo. O mesmo de IslandMap.CORE
 EARTH, WATER_ID, DEEP, WOODS = 2, 3, 4, 5
@@ -115,7 +118,9 @@ def carpet(options, rnd):
 
 
 def art(name):
-    return Image.open(ART / f"{name}.png").convert("RGBA")
+    im = Image.open(ART / f"{name}.png").convert("RGBA")
+    # Peças em dobro (gen_texturas_igarasselva.py) voltam à medida do mapa.
+    return im.resize((im.width // 2, im.height // 2), Image.NEAREST) if name in DOBRO else im
 
 
 def main():
