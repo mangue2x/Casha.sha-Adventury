@@ -499,9 +499,15 @@ func near_place(player_id: String) -> String:
 func near_exit(player_id: String) -> String:
 	if map != null:
 		for id: String in map.exits:
-			if _is_near(player_id, map.exits[id]):
+			if _is_near(player_id, map.exits[id]) and not _fighting_at(id):
 				return id
 	return ""
+
+
+## A saída da primeira masmorra fica numa sala de luta: com a sala fechada, ela não
+## atende, para ninguém ir embora sem querer ao bater perto dela.
+func _fighting_at(exit: String) -> bool:
+	return exit == "arredores" and map is DungeonMap and (map as DungeonMap).rooms[0].closed
 
 
 ## Baú, fonte, Primordial ou item no chão mais próximo do jogador, ao alcance e

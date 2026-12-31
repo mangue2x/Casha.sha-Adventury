@@ -257,6 +257,16 @@ func test_welcome_quests() -> void:
 	var before: int = combat.enemies.size()
 	combat.companion_hit(pid, big[0].id, 1.0e6, "")
 	check_eq(combat.enemies.size(), before + 3, "não virou três")
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "ruinas")
+	var entry: Dictionary = quests.tracked(pid).filter(func(t: Dictionary) -> bool: return t.quest == "pe_na_estrada")[0]
+	check_eq(MapMarkers._quest_cells(entry, DataRegistry.get_def("quests", "pe_na_estrada"), pid), [_world().map.exits.masmorra], "não aponta as ruínas")
+	combat.companion_hit(pid, combat.spawn_enemy("obelisco", _world().actor(pid).position + Vector2(40, 0)), 1.0e6, "")
+	for i in 200:
+		combat.player(pid).grace = 1.0
+		combat.tick(0.05)
+		for e: Dictionary in combat.enemies.values():
+			if e.type == "obelisco" and e.hp > 0 and e.attack not in ["explosao", "renascer"]:
+				combat.companion_hit(pid, e.id, 1.0e6, "")
 	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "inteiro")
 	_world().travel_to("vila")
 	_talk(pid, "seu_tonho")
@@ -264,6 +274,25 @@ func test_welcome_quests() -> void:
 	check(quests.is_done(pid, "pe_na_estrada"), "não terminou")
 	check_eq(_talk(pid, "seu_tonho").changes.options.size(), 3, "sem o convite para Igarasselva")
 	check_eq(_send(pid, "quests.choose", {"option": 1}).changes.options.size(), 5, "sem as perguntas sobre a vila")
+	_world().leave()
+
+
+## Quem já venceu o SYN Ice antes desta etapa existir não precisa vencer de novo.
+func test_old_players_skip_the_first_dungeon() -> void:
+	var pid := _enter()
+	var quests := ModuleRegistry.get_module("quests")
+	var journal: Dictionary = ModuleRegistry.get_module("character").sheet(pid).journal
+	quests._quests_of(pid)["pe_na_estrada"] = {"step": 3, "done": false}
+	_world().travel_to("arredores")
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "ruinas", "pulou sem ter vencido")
+	journal["expeditions"] = {"ruinas_antigas": 1}
+	_world().travel_to("vila")
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "inteiro", "pediu de novo")
+	quests._quests_of(pid)["pe_na_estrada"] = {"step": 2, "done": false}
+	quests._advance(pid, "pe_na_estrada")
+	check_eq(quests.current_step(pid, "pe_na_estrada").get("id"), "inteiro", "não pulou ao vencer a Gosmona")
+	quests._quests_of(pid)["pe_na_estrada"] = {"step": 4, "done": true}
+	check(quests.is_open(pid, DataRegistry.get_def("quests", "passagem")), "quem terminou perdeu a missão seguinte")
 	_world().leave()
 
 

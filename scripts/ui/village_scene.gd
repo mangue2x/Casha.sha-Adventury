@@ -18,6 +18,7 @@ const EXIT_LABELS := {"salao": "Voltar ao salão", "arredores": "Sair para os ar
 	"masmorra": "Entrar nas ruínas", "atalho": "Sair das ruínas", "descer": "Descer a escada",
 	"retorno": "Voltar para a vila"}
 const AREA_NAMES := {"arredores": "Arredores de ", "masmorra": "Ruínas de "}
+const FOUNTAIN := preload("res://assets/masmorras/comum/fonte.png")
 const CRATE := preload("res://assets/masmorras/comum/caixa.png")  # inteira e rachada
 const FEATURE_ART := {"bau": "res://assets/lobby/bau.png", "fonte": "res://assets/lobby/alquimia.png",
 	"moto": "res://assets/bora_bora/npcs/moto.png",
@@ -1490,6 +1491,11 @@ func _follow_access() -> void:
 
 
 ## O andar atual, se o grupo estiver em uma expedição.
+## As Ruínas Antigas, a masmorra do SYN Ice.
+func _first_dungeon() -> bool:
+	return _world.map is DungeonMap and _expedition() == null
+
+
 func _expedition() -> DungeonMap:
 	var dungeon := _world.map as DungeonMap
 	return dungeon if dungeon != null and dungeon.expedition != "" else null
@@ -2423,7 +2429,7 @@ func _target() -> Dictionary:
 			if _quests.badge_quest(_pid) != "":
 				return {"id": "leitor", "label": "Passar o crachá"}
 		"bau":
-			return {"id": "uso", "label": "Abrir baú"}
+			return {"id": "uso", "label": "Abrir o baú do chefe" if feature.get("good", false) else "Abrir baú"}
 		DungeonMap.STATUE:
 			return {"id": "uso", "label": "Examinar a estátua"}
 		"bau_trancado":
@@ -2631,11 +2637,18 @@ func _draw_features() -> void:
 				"rachadura":
 					s.texture = ExpeditionArt.piece(_expedition(), "parede_secreta")
 				_:
-					s.texture = load(FEATURE_ART[feature.kind])
+					s.texture = load(FEATURE_ART["bau_trancado" if feature.get("good", false) else feature.kind])
 			s.hframes = {"primordial": 7, "pentagrama": 16, "altar": 4, "leitor": 8}.get(feature.kind, 1)
 			if feature.kind != DungeonMap.STATUE:
 				s.offset = Vector2(0, {"altar": -14, "leitor": -10}.get(feature.kind, -8 if FEATURE_ART.has(feature.kind) else -5))
 			s.position = VillageMap.center_of(cell)
+			if feature.kind == "fonte" and _first_dungeon():
+				s.texture = FOUNTAIN
+				s.hframes = 4
+				s.offset = Vector2(0, -16)
+				Glow.add(s, Vector2(0, -14), Color("6fd8ff"), 120.0)
+			if feature.get("good", false):
+				Glow.add(s, Vector2(0, -8), Color("ffcf6a"), 96.0)
 			if feature.kind == DrinkFinds.KIND:
 				s.offset = Vector2(0, 5 - s.texture.get_height() / 2.0)
 			if feature.kind == "rachadura":
@@ -2668,7 +2681,7 @@ func _draw_features() -> void:
 			node.visible = not feature.used
 		else:
 			node.modulate = Color(0.5, 0.5, 0.55) if feature.used else Color.WHITE
-			if feature.kind == "altar" and not feature.used:
+			if (feature.kind == "altar" or node.texture == FOUNTAIN) and not feature.used:
 				node.frame = int(_time * 6.0) % 4
 
 

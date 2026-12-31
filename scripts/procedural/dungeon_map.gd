@@ -29,8 +29,10 @@ const CRATE_EDGE := 2  # faixa livre junto às paredes e entre dois grupos de ca
 ## Grupos de caixas por tipo de sala. A do chefe tem poucos, para sobrar arena.
 const CRATE_GROUPS := {"combate": 6, "elite": 5, "tesouro": 2, "subchefe": 4, "chefe": 4}
 const CRATE_SHAPES: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 1), Vector2i(1, 2), Vector2i(2, 2)]
-const MIN_ROOMS := 7
-const MAX_ROOMS := 10
+## A primeira masmorra, das Ruínas Antigas: cinco salas em fila, sempre nesta ordem.
+## A primeira já é de luta, e quem chega espera na beirada, ao lado da saída.
+const FIRST_ROOMS := ["combate", "tesouro", "combate", "descanso", "chefe"]
+const FIRST_PATH: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1), Vector2i(3, 0)]
 const MIN_BOSS_DEPTH := 3
 const FIGHTS := ["combate", "elite", "subchefe", "chefe"]
 const FLOOR_NAMES := ["Exploração", "Desafio", "Confronto final"]
@@ -172,7 +174,10 @@ func open_room(room: Dictionary) -> void:
 		blocked.erase(cell)
 	if room.kind == "chefe":
 		exits["atalho" if expedition == "" else "retorno"] = room.rect.position + Vector2i(1, 1)
-		features[room.rect.end - Vector2i(2, 2)] = {"kind": "bau", "used": false}
+		if expedition == "":  # nas Ruínas Antigas, o baú bom é o do chefe, de frente para a porta
+			features[Vector2i(room.rect.get_center().x, room.rect.position.y)] = {"kind": "bau", "used": false, "good": true}
+		else:
+			features[room.rect.end - Vector2i(2, 2)] = {"kind": "bau", "used": false}
 	elif room.last:
 		exits["descer"] = room.rect.get_center()
 
@@ -304,16 +309,15 @@ func _build_plan(def: Dictionary) -> void:
 	exits = {"retorno": rooms[0].rect.get_center() + to_cell(def.exit)}
 
 
-func _plan(rng: RandomNumberGenerator) -> bool:
-	var boss := _layout(rng, rng.randi_range(MIN_ROOMS, MAX_ROOMS))
-	if boss < 0:
-		return false
-	rooms[boss].kind = "chefe"
-	# As salas afastadas e sem saída ganham tesouro e descanso; uma vira elite.
-	var others := _by_dead_end(func(i: int) -> bool: return i != boss and rooms[i].depth >= 2)
-	for kind: String in ["tesouro", "descanso", "elite"]:
-		if not others.is_empty():
-			rooms[others.pop_front()].kind = kind
+func _plan(_rng: RandomNumberGenerator) -> bool:
+	rooms.clear()
+	for i in FIRST_ROOMS.size():
+		_add_room({}, FIRST_PATH[i])
+		rooms[i].kind = FIRST_ROOMS[i]
+		if i > 0:
+			_link(i - 1, i)
+	_measure()
+	rooms[-1].last = true
 	return true
 
 
@@ -536,14 +540,20 @@ func _furnish() -> void:
 	var start: Rect2i = rooms[0].rect
 	exits = {"arredores": start.position + Vector2i(1, 1)}
 	spawn = start.position + Vector2i(5, 3)
+	if rooms[0].kind in FIGHTS:  # a luta só começa quando alguém sai da beirada
+		spawn = Vector2i(start.get_center().x, start.end.y - 1)
+		exits = {"arredores": spawn + Vector2i(-3, 0)}
 	for room in rooms:
 		if room.kind == "tesouro":
 			features[room.rect.get_center()] = {"kind": "bau", "used": false}
+			if expedition == "":
+				features[room.rect.get_center()]["good"] = false  # sempre comum: o bom vem depois do chefe
 		elif room.kind == "descanso":
 			features[room.rect.get_center()] = {"kind": "fonte", "used": false}
 		elif room.kind == "secreta":
 			_crack_wall(room)
-	_place_altar()
+	if expedition != "" or party > 1:  # sozinho, não há quem chamar de volta
+		_place_altar()
 
 
 ## Um altar por andar, num canto da sala de descanso ou, sem ela, da do tesouro.

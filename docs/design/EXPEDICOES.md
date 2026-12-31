@@ -14,7 +14,7 @@ Como as masmorras de três andares funcionam e o que falta. Regras das escolhas 
 ## Decisões
 
 - "A cada dois andares" vale para andares de verdade, como pede o design das perks: uma escolha por expedição de três andares. A regra antiga, por salas, volta trocando `unit` em `data/balance.json`.
-- A masmorra antiga continua como Ruínas Antigas, porque O Último Cuscuz depende do Obelisco Rabugento.
+- A masmorra antiga continua como Ruínas Antigas, a primeira do jogo, do SYN Ice: cinco salas em fila (inimigos, baú, inimigos, fonte e chefe), com o baú bom depois dele.
 
 ## Etapas
 

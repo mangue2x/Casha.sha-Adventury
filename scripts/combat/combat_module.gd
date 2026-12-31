@@ -2290,9 +2290,11 @@ func _on_use(intent: Dictionary) -> Dictionary:
 	match feature.get("kind", ""):
 		"bau":
 			rarity = Blessings.roll_rarity(rng.randf(), party_luck())
+			if feature.has("good"):  # só nas Ruínas Antigas: comum no meio, melhor depois do chefe
+				rarity = "comum" if not feature.good else ("raro" if rarity == "comum" else rarity)
 			for pid: String in _players:
 				specs.count(pid, "abrir")
-			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity))
+			_world().scatter(_world().near_feature_cell(intent.player_id), _chest_loot(rarity, "incomum" if feature.get("good", false) else "comum"))
 		"bau_trancado":
 			var err := finds.unlock(intent.player_id, feature)
 			if err != "":

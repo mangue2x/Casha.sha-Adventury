@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Bom Dia, Vila | Seu Toin | palco da praça, conversar | atacar, equipar o especial na bolsa e usar |
 | A Primeira Latinha | Zé Latinha | palco do isopor, abrir um barril, conversar | beber no meio da luta |
-| Pé na Estrada | Seu Toin | ir aos arredores, três gosmas, a Gosmona, conversar | sair da vila |
+| Pé na Estrada | Seu Toin | ir aos arredores, três gosmas, a Gosmona, o SYN Ice, conversar | sair da vila e a primeira masmorra |
 
 - A primeira abre sozinha ao sair da casa da Tia Branca (`quests.alarm`). Quem fechou o jogo ou saiu da luta fala com Seu Toin.
 - Os momentos com `if: "troca"` só aparecem para quem tem um especial para equipar. Quando os poderes voltarem a ser ganhos em missão (`Unlocks.LENDING`), eles somem, e a aula passa a ser a do primeiro poder ganho.

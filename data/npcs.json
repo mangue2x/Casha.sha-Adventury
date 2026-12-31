@@ -239,33 +239,11 @@
             }
           ]
         },
-        "missao_relato_fim": {
-          "text": "Tome umas moedas: o Ferreiro faz tua primeira arma. Se esquecer como as coisas funcionam, abra o menu e leia o Guia. Depois volte aqui, que descobri de onde elas vêm.",
-          "options": [
-            {
-              "text": "Obrigado, Seu Toin.",
-              "goto": ""
-            }
-          ]
-        },
-        "missao_nova_pe_na_estrada": {
-          "text": "As gosmas vêm da trilha, lá fora. E tem uma grandona mandando nelas, a Gosmona. Saia pelo portão a oeste, tire três do caminho e ache a chefe.",
-          "options": [
-            {
-              "text": "Pode deixar.",
-              "goto": "",
-              "quest": "aceitar"
-            },
-            {
-              "text": "Antes, umas perguntas.",
-              "goto": "volta"
-            },
-            {
-              "text": "Agora não.",
-              "goto": ""
-            }
-          ]
-        },
+        "missao_relato_fim": {"text": "Tome umas moedas: o Ferreiro faz tua primeira arma. Se esquecer como as coisas funcionam, leia o Guia no menu. Ah, e descobri de onde essas gosmas vêm!", "options": [{"text": "De onde, Seu Toin?", "goto": "missao_nova_pe_na_estrada"}, {"text": "Já volto para ouvir.", "goto": ""}]},
+        "missao_nova_pe_na_estrada": {"text": "Das ruínas, no fim da trilha. Aquilo é uma masmorra, e quem manda lá dentro é o SYN Ice, uma garrafa cheia de si. Com esse especial equipado, tu dá conta. Bora?", "options": [{"text": "Bora. Como eu chego lá?", "goto": "missao_caminho", "quest": "aceitar"}, {"text": "Antes, umas perguntas.", "goto": "volta"}, {"text": "Agora não.", "goto": ""}]},
+        "missao_caminho": {"text": "Saia pelo portão a oeste e siga a trilha. Tire três gosmas do caminho e a Gosmona, que toma conta da passagem. As ruínas ficam lá no fim: chegue perto e entre.", "options": [{"text": "E lá dentro?", "goto": "missao_salas"}, {"text": "Já entendi.", "goto": ""}]},
+        "missao_salas": {"text": "São cinco salas. Briga, baú, briga de novo, uma fonte que cura e o SYN Ice. Na briga a porta tranca, e só abre quando cair o último. Beba da fonte antes de encarar a garrafa!", "options": [{"text": "Pode deixar comigo.", "goto": ""}]},
+        "missao_ruinas": {"text": "A trilha está limpa, agora falta o dono. As ruínas ficam no fim dela, a oeste. O SYN Ice é a quinta sala, e gelo é o fraco dele.", "options": [{"text": "O que tem nas salas?", "goto": "missao_salas"}, {"text": "Tenho umas perguntas.", "goto": "volta"}, {"text": "Estou indo.", "goto": ""}]},
         "missao_portao": {
           "text": "O portão é a oeste, no alto da rua de terra. Tem duas espadas na placa, não tem erro.",
           "options": [
@@ -293,25 +271,8 @@
           ]
         },
         "missao_gosmona": {"text": "A Gosmona fica no meio da trilha. Quando ela inchar, esquive. E não comemore cedo: ela cai e vira três.", "options": [{"text": "Vira três?", "goto": ""}, {"text": "Tenho umas perguntas.", "goto": "volta"}]},
-        "missao_inteiro": {
-          "text": "Voltou inteiro! Ouvi o estouro daqui. Essa aí não entope mais nada.",
-          "options": [
-            {
-              "text": "Foi fácil. Mais ou menos.",
-              "goto": "missao_inteiro_fim",
-              "quest": "concluir"
-            }
-          ]
-        },
-        "missao_inteiro_fim": {
-          "text": "Quem limpa a trilha já pode olhar as ruínas. Só leve poção, e não diga que fui eu que mandei.",
-          "options": [
-            {
-              "text": "Combinado.",
-              "goto": ""
-            }
-          ]
-        },
+        "missao_inteiro": {"text": "Voltou inteiro! Daqui eu ouvi a tampinha voando. E aí, o SYN Ice?", "options": [{"text": "Virou casco vazio.", "goto": "missao_inteiro_fim", "quest": "concluir"}]},
+        "missao_inteiro_fim": {"text": "Pronto, tu já sabe entrar numa masmorra. As outras três têm três andares e dono mais brabo. Leve bebida, e não diga que fui eu que mandei.", "options": [{"text": "Combinado.", "goto": ""}]},
         "missao_nova_passagem": {
           "text": "{nome}, já viu o ônibus de Silvestre? Ele jura que chega a Igarasselva. Vença a Fumaça, os Fios e a Gosma, que aí ele leva você. Quero saber como é lá.",
           "options": [
@@ -433,7 +394,7 @@
           ]
         },
         "missao_nova": {
-          "text": "Meu fogão apagou, {nome}. Brask, o foguinho que morava nele, fugiu para as ruínas com medo de um obelisco rabugento. Sem ele, acabou-se o cuscuz.",
+          "text": "Meu fogão apagou, {nome}. Brask, o foguinho que morava nele, fugiu para as ruínas com medo do SYN Ice, aquela garrafa rabugenta. Sem ele, acabou-se o cuscuz.",
           "options": [
             {
               "text": "Eu trago Brask de volta.",
@@ -479,7 +440,7 @@
           ]
         },
         "missao_partida": {
-          "text": "Pronto. As ruínas ficam no fim da trilha, a oeste. O obelisco é de pedra: gelo racha ele. E não coma o cuscuz no caminho!",
+          "text": "Pronto. As ruínas ficam no fim da trilha, a oeste. O dono de lá é o SYN Ice, e gelo racha o vidro dele. E não coma o cuscuz no caminho!",
           "options": [
             {
               "text": "Prometo tentar.",
@@ -488,7 +449,7 @@
           ]
         },
         "missao_chefe": {
-          "text": "O obelisco ainda está de pé? Saia do círculo quando ele se armar, e leve um elixir de gelo.",
+          "text": "O SYN Ice ainda está de pé? Saia do círculo quando ele se armar, e leve um elixir de gelo.",
           "options": [
             {
               "text": "Pode deixar.",
@@ -497,7 +458,7 @@
           ]
         },
         "missao_vinculo": {
-          "text": "Derrubou o obelisco? Então procure Brask e ofereça o cuscuz com calma. Ele escolhe quem quer seguir.",
+          "text": "Derrubou o SYN Ice? Então procure Brask e ofereça o cuscuz com calma. Ele escolhe quem quer seguir.",
           "options": [
             {
               "text": "Vou lá.",

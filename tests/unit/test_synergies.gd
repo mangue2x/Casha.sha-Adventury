@@ -39,6 +39,8 @@ func _enter(lineage := "clt") -> String:
 	var pid := _hero(lineage)
 	_mod("world").enter_village(pid, "ardor", 5)
 	_mod("world").travel_to("masmorra")
+	var quiet: Dictionary = _mod("world").map.rooms.filter(func(r: Dictionary) -> bool: return r.kind == "descanso")[0]
+	_mod("world").place(pid, VillageMap.center_of(quiet.rect.position + Vector2i(5, 3)))
 	_combat().tick(0.0)
 	return pid
 

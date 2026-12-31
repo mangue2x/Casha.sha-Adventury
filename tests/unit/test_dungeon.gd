@@ -79,19 +79,18 @@ func test_dungeons_are_valid() -> void:
 		for s in 80:
 			var where := "%s seed %d" % [region, s]
 			var m := DungeonMap.generate(region, s) as DungeonMap
-			check(m.rooms.size() >= 5 and m.rooms.size() <= 12, where)
-			var kinds := {}
+			check_eq(m.rooms.map(func(r: Dictionary) -> String: return r.kind), ["combate", "tesouro", "combate", "descanso", "chefe"], where)
+			for i in 5:  # em fila: nenhuma porta pula uma sala
+				check_eq(m.rooms[i].depth, i, where)
+				check_eq(m.rooms[i].links.size(), 1 if i in [0, 4] else 2, where)
 			var seen := m.reachable_from(m.spawn)
 			for room in m.rooms:
-				kinds[room.kind] = int(kinds.get(room.kind, 0)) + 1
 				check(Rect2i(Vector2i.ONE, m.size - Vector2i(2, 2)).encloses(room.rect), where + ": sala fora do mapa")
 				check(seen.has(room.rect.get_center()), where + ": sala isolada")
 				check(not room.doors.is_empty(), where + ": sala sem passagem")
 				for other in m.rooms:
 					check(other == room or not other.rect.grow(1).intersects(room.rect), where + ": salas coladas")
-			for kind: String in ["entrada", "chefe", "tesouro", "combate"]:
-				check(int(kinds.get(kind, 0)) >= 1, "%s sem %s" % [where, kind])
-			check_eq(kinds.chefe, 1, where)
+			check(m.rooms[0].rect.has_point(m.spawn) and not m.rooms[0].rect.grow(-1).has_point(m.spawn), where + ": a luta começa sozinha")
 			for cell: Vector2i in m.features.keys() + m.exits.values():
 				check(m.is_free(cell), where + ": objeto na parede")
 			check_eq((DungeonMap.generate(region, s) as DungeonMap).plaza, m.plaza, where)
@@ -134,6 +133,35 @@ func test_wild_leads_to_ruins_and_back() -> void:
 	_put(pid, _mod("world").map.exits.arredores)
 	check(_send(pid, "world.travel", {"to": "arredores"}).ok, "não saiu")
 	check(VillageMap.cell_of(_mod("world").actor(pid).position).distance_to(_mod("world").map.exits.masmorra) < 4.0, "voltou longe das ruínas")
+	_leave()
+
+
+## Quem chega não apanha parado, e a saída ao lado não atende durante a luta.
+func test_first_room_waits_and_holds_the_exit() -> void:
+	var pid := _enter()
+	_mod("world").travel_to("masmorra")
+	_run(1.0)
+	var map: DungeonMap = _mod("world").map
+	check(not map.rooms[0].closed, "a luta começou com o jogador parado")
+	_put(pid, map.exits.arredores)
+	check_eq(_mod("world").near_exit(pid), "arredores", "não deixa desistir antes da luta")
+	_put(pid, map.spawn + Vector2i.UP)
+	_mod("combat").tick(0.0)
+	check(map.rooms[0].closed, "a primeira sala não fechou")
+	_put(pid, map.exits.arredores)
+	check_eq(_send(pid, "world.travel", {"to": "arredores"}).get("error"), "too_far", "saiu no meio da luta")
+	_clear(pid, map.rooms[0])
+	check_eq(_mod("world").near_exit(pid), "arredores", "a saída não voltou")
+	check(not map.features.values().any(func(f: Dictionary) -> bool: return f.get("good", false)), "baú bom antes do chefe")
+	_put(pid, _room("tesouro").rect.get_center())
+	check_eq(_send(pid, "combat.use").changes.rarity, "comum", "o baú do meio saiu melhor que o do chefe")
+	_put(pid, _room("chefe").rect.get_center() + Vector2i(3, 2))
+	_mod("combat").tick(0.0)
+	_clear(pid, _room("chefe"))
+	var good: Array = map.features.keys().filter(func(c: Vector2i) -> bool: return map.features[c].get("good", false))
+	check(good.size() == 1 and _room("chefe").rect.has_point(good[0]), "sem o baú do chefe")
+	_put(pid, good[0] + Vector2i.DOWN)
+	check(_send(pid, "combat.use").changes.rarity != "comum", "o baú do chefe veio comum")
 	_leave()
 
 

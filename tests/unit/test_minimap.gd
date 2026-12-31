@@ -318,7 +318,7 @@ func test_special_rooms_show_only_after_the_visit() -> void:
 		_world().travel_to("masmorra")
 		_run()
 		check_eq(_cells(MapMarkers.fixed(pid), "entrada"), [_world().map.exits.arredores])
-		for pair: Array in [["tesouro", "bau"], ["descanso", "fonte"], ["elite", "elite"], ["chefe", "chefe"]]:
+		for pair: Array in [["tesouro", "bau"], ["descanso", "fonte"], ["chefe", "chefe"]]:
 			var i := _index(pair[0])
 			if i < 0:
 				continue
@@ -326,7 +326,7 @@ func test_special_rooms_show_only_after_the_visit() -> void:
 			_world().explored |= 1 << i
 			check_eq(_cells(MapMarkers.fixed(pid), pair[1]).size(), 1, pair[1])
 			found[pair[1]] = true
-	check_eq(found.size(), 4)
+	check_eq(found.size(), 3)
 	_leave()
 
 

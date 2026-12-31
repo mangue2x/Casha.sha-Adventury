@@ -678,6 +678,14 @@ func _on_region_entered(player_id: String, _region_id: String) -> void:
 		if step.get("kind", "") == "chegar" and _world().map != null and step.area == _world().map.area:
 			_advance(player_id, quest_id)
 		_check_trip(player_id, quest_id)
+		_check_won(player_id, quest_id)
+
+
+## A etapa com `won` vale também para quem já venceu aquela masmorra.
+func _check_won(player_id: String, quest_id: String) -> void:
+	var step := current_step(player_id, quest_id)
+	if step.has("won") and expeditions_done(player_id, step.won) > 0:
+		_advance(player_id, quest_id)
 
 
 ## A etapa "viajar" vale também para quem já conhecia o lugar.
@@ -726,6 +734,7 @@ func _advance(player_id: String, quest_id: String) -> void:
 	EventBus.quest_updated.emit(quest_id, "done" if progress.done else str(progress.step))
 	if current_step(player_id, quest_id).has("lair"):
 		wake_foes()
+	_check_won(player_id, quest_id)
 
 
 func _give(player_id: String, items: Dictionary, received: Dictionary) -> Dictionary:

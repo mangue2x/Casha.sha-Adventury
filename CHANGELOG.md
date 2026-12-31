@@ -2,6 +2,16 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.303.0 — A primeira masmorra
+
+- **As Ruínas Antigas, do SYN Ice, têm cinco salas em fila, sempre nesta ordem:** inimigos, baú, inimigos, fonte que cura e o chefe. Antes eram de sete a dez, sorteadas. A luta da primeira só começa quando alguém sai da beirada, e a saída ao lado não atende durante a luta.
+- **O baú bom fica depois do chefe:** raro ou melhor, com arma incomum ou melhor, de frente para a porta. O da segunda sala é sempre comum.
+- **Sala de cura com uma fonte de verdade**, animada. O altar de ressurreição só aparece lá em grupo.
+- **Seu Toin ensina o caminho** logo depois da aula de equipar o especial, e Pé na Estrada termina com a derrota do SYN Ice. Quem já o venceu passa direto por essa etapa, e quem terminou a missão não perde nada.
+- Tia Branca chama o chefe de SYN Ice, e não mais de obelisco.
+- `PROTOCOL_VERSION` 143: as Ruínas Antigas mudaram.
+- `tests/unit/test_dungeon.gd` e `tests/unit/test_village.gd`; `tests/captura_ruinas.gd` filma a conversa e a masmorra; `tools/ruinas/fonte.py` desenha a fonte.
+
 ## v0.302.0 — Agora dá para achar a masmorra
 
 - **Cada masmorra de Igarasselva tem a sua entrada na vila:** Salão do Comandante e A Revanche ao lado dos arcos, Mago no Portal 01 e Corte do Jokenpô depois da ponte dos macacos. Quem sai de uma delas volta para a mesma porta.
