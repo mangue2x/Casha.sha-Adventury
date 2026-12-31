@@ -99,7 +99,7 @@ func refresh(delta: float) -> void:
 		return
 	var map: VillageMap = _world.map
 	var trail := IslandMap.area_name(map.region_id, map.area)
-	_title.text = trail if trail != "" else "%s de %s" % [MapMarkers.TITLES.get(map.area, "Mapa"), DataRegistry.get_def("regions", map.region_id).name]
+	_title.text = trail if trail != "" else "%s de %s" % [MapMarkers.title_of(map, "Mapa"), DataRegistry.get_def("regions", map.region_id).name]
 	if _expedition(map) != null:
 		_title.text = "%s, andar %d" % [_expedition(map).definition().name, _expedition(map).floor_number]
 	if Training.is_field(map):

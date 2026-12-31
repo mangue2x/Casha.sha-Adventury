@@ -76,6 +76,9 @@
     {"id": "queijo_feira", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "base": [792, 904], "text": "Migalhas amarelas e uma marca de coroa pequenininha. O Rei passou por aqui."},
     {"id": "queijo_terminal", "kind": "pista", "label": "Olhar de perto", "region": "igarasselva", "base": [504, 792], "text": "Mais migalhas, e uma nota fiscal: \"5 queijos, entrega na clareira. Cuidado com o dedo\"."},
     {"id": "poder_poco", "kind": "pista", "label": "Pegar o brilho", "region": "igarasselva", "base": [664, 808], "text": "Uma faísca dourada entre as pedras do poço. Treme como quem quer ir embora."},
-    {"id": "poder_mercado", "kind": "pista", "label": "Pegar o brilho", "region": "igarasselva", "base": [536, 952], "text": "Atrás do arcade, um brilho roxo com cheiro de bolso de rato."}
+    {"id": "poder_mercado", "kind": "pista", "label": "Pegar o brilho", "region": "igarasselva", "base": [536, 952], "text": "Atrás do arcade, um brilho roxo com cheiro de bolso de rato."},
+    {"id": "placa_jangamarelo", "kind": "placa", "label": "Ler a placa", "region": "jangamarelo", "base": [712, 982], "art": "placa", "cell": [44, 60], "size": [1, 1], "text": "PRAÇA E IGREJA: suba reto. MATHEUS: à esquerda. PRAIA E FORTE: pelo calçadão, à direita. FONTE: não beba."},
+    {"id": "conchas_jangamarelo", "kind": "segredo", "label": "Pegar o brilho", "region": "jangamarelo", "base": [1080, 1000], "coins": 70, "text": "Setenta moedas dentro de uma concha. A concha pede recibo."},
+    {"id": "garrafa_jangamarelo", "kind": "segredo", "label": "Pegar o brilho", "region": "jangamarelo", "base": [232, 168], "coins": 70, "text": "Setenta moedas numa garrafa, atrás da cachoeira. O bilhete diz: saúde."}
   ]
 }

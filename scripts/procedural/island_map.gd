@@ -12,6 +12,8 @@ const GROUNDS := {"vila": "chao", "arredores": "trilha_chao"}
 const HD := ["arvore0", "arvore1", "arvore2", "arvore3", "arvore4", "arvore5", "ipe", "moita", "toco", "cogumelo"]
 const DOOR := "trilha"   # tipo do lugar da vila que abre a trilha
 const EARTH := "2"
+const STONE := "6"
+const SAND := "7"
 const WATER := ["3", "4"]
 const WOODS := "5"   # mata fechada do desenho ampliado
 ## Onde o núcleo antigo, de 32x20, ficou no mapa ampliado. Fichas salvas antes
@@ -46,6 +48,8 @@ const TRAIL_SPACING := 4.0
 
 ## Peças do desenho: {art, position (canto, em pixels)}.
 var pieces: Array[Dictionary] = []
+## Paredes de construção, só para a cor do mapa: Vector2i -> true.
+var roofs := {}
 var lights: Array = []   # [x, y, cor, alcance]
 
 static var _files := {}   # arquivo -> conteúdo lido
@@ -75,7 +79,17 @@ static func gate_of(region: String, expedition: String) -> String:
 
 ## Textura de uma peça solta, na medida do mundo.
 static func texture_of(folder: String, piece: String) -> Texture2D:
-	return Hd.sheet(folder + piece + ".png") if piece in HD else load(folder + piece + ".png")
+	return Hd.sheet(folder + piece + ".png") if piece in HD or is_sharp(folder.trim_suffix("/").get_file()) else load(folder + piece + ".png")
+
+
+## Todas as peças desta região têm o dobro dos pontos?
+static func is_sharp(region: String) -> bool:
+	return exists(region) and _read(region, "vila").get("hd", false)
+
+
+## A região tem trilha de caça ligada à vila?
+static func has_trail(region: String) -> bool:
+	return FileAccess.file_exists(FILE % [region, "trilha"])
 
 
 static func _read(region: String, file: String) -> Dictionary:
@@ -94,6 +108,11 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 	var m := IslandMap.new()
 	m.region_id = region
 	m._draw("vila")
+	var plan := _read(region, "vila")
+	if plan.has("people"):
+		m._settle(plan)
+		BarSite.place(m, world_seed)
+		return m
 	m.npcs = {"silvestre": DRIVER_CELL, "jurema": KEEPER_CELL, "tiao": PASSENGER_CELL}.merged(PEOPLE)
 	m._place_buildings()
 	m._place_spots()
@@ -110,6 +129,23 @@ static func generate(region: String, world_seed: int) -> VillageMap:
 			m.exits["arredores"] = m.places[id]
 	BarSite.place(m, world_seed)
 	return m
+
+
+## Vila que traz no próprio desenho os moradores, o ônibus, a chegada e a pesca.
+func _settle(plan: Dictionary) -> void:
+	npcs = {}
+	for id: String in plan.people:
+		npcs[id] = to_cell(plan.people[id])
+		blocked[npcs[id]] = true
+	_place_buildings()
+	_place_spots()
+	var bus := to_cell(plan.bus)
+	_prop("viagem/onibus_parado", bus, Vector2i(6, 3))
+	_block(Rect2i(bus, Vector2i(6, 3)))
+	spawn = to_cell(plan.spawn)
+	fishing = plan.get("fishing", []).map(func(spot: Array) -> Array: return [to_cell(spot[0]), to_cell(spot[1])])
+	for spot: Array in fishing:
+		reserved[spot[0]] = true
 
 
 ## A trilha da mata: caça, ervas e o bar. O desenho é fixo; as criaturas e as
@@ -175,6 +211,14 @@ func _draw(file: String) -> void:
 				blocked[Vector2i(x, y)] = true
 			elif tile == WOODS:
 				blocked[Vector2i(x, y)] = true
+			elif tile == STONE:
+				plaza[Vector2i(x, y)] = true
+			elif tile == SAND:
+				shore[Vector2i(x, y)] = true
+			if data.has("solid") and data.solid[y][x] != "0":
+				blocked[Vector2i(x, y)] = true
+				if data.solid[y][x] == "2":
+					roofs[Vector2i(x, y)] = true
 	lights = data.get("lights", [])
 	for mark: Array in data.get("landmarks", []):
 		landmarks[Vector2i(int(mark[0]), int(mark[1]))] = mark[2]
@@ -182,6 +226,8 @@ func _draw(file: String) -> void:
 		pieces.append({"art": piece[0], "position": Vector2(piece[1], piece[2])})
 		if BRIDGES.has(piece[0]):
 			_open_bridge(Rect2(Vector2(piece[1], piece[2]), BRIDGES[piece[0]]))
+	if data.has("solid"):
+		return  # o desenho já diz onde não se anda
 	for piece in pieces:
 		_block_piece(piece)
 

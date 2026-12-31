@@ -26,6 +26,7 @@
     {"id": "saida_2", "when": "saida", "text": "Se aperreie não, que eu conheço um atalho."},
     {"id": "saida_3", "when": "saida", "text": "Essa estrada aí é meio esquisita, visse?"},
     {"id": "saida_igarasselva_1", "when": "saida", "text": "Bora pra Igarasselva? Leve repelente e suba logo!", "to": "igarasselva"},
+    {"id": "saida_jangamarelo_1", "when": "saida", "text": "Bora pra Jangamarelo? Tem mar, tem sol e tem fila no Matheus!", "to": "jangamarelo"},
     {"id": "saida_vila_inicial_1", "when": "saida", "text": "Bora pra casa, que o cuscuz tá na mesa!", "to": "vila_inicial"},
     {"id": "saida_woodlist_old_town_1", "when": "saida", "text": "Bora pra Woodlist? Suba logo!", "to": "woodlist_old_town"}
   ]

@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.308.0 — Jangamarelo, a cidade da praia
+
+- **Terceira parada do Expresso Silvestre.** Abre para quem venceu o Comandante Olorff, o Mago e A Revanche. Cidade para andar: praça, igreja, fonte, cálice, santa, calçadão, praia, cachoeira e forte.
+- **Matheus, com th:** o mercado compra e vende por dentro, tem banca de ofertas e um corredor 13. A Peixaria da Quitéria compra peixe e vende varas.
+- **Dez moradores novos** com falas, o Seu Silvestre e o Bora Bora.
+- **Sem chefes por enquanto:** igreja, altar, forte e jangada só têm um texto na porta.
+- Desenho por código: `gen_jangamarelo.py` (cidade), `gen_matheus.py` (por dentro), `gen_moradores_jangamarelo.py` e `gen_mapa.py jangamarelo` (ilha do mapa).
+- Limitação: os moradores usam corpos que já existiam, com roupas de outra cor. Não há trilha, missões nem criaturas.
+- `PROTOCOL_VERSION` 145: quem não tem a cidade não consegue entrar na sala de quem está nela.
+- Testes: `test_jangamarelo.gd`.
+
 ## v0.307.0 — O aviso de cada golpe
 
 - **Avisos de ataque refeitos em pixel.** A marca no chão nasce do próprio golpe: gosma que escorre, garras que riscam, chão que racha, fumaça que incha, fios de cabelo, brasa, zeros e uns, lâmina, raiz, gelo e a sombra do que cai.

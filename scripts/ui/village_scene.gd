@@ -1213,6 +1213,9 @@ func enter_place(id: String) -> void:
 	if place.kind == _pets.PLACE_KIND:
 		_open_page(PetsPanel.new())
 		return
+	if place.has("buys"):
+		_open_page(StorePanel.market(id, "Vender"))
+		return
 	if place.kind == "feira":
 		_open_page(ForgePanel.market(id, "tiao"))
 		return
@@ -2384,7 +2387,7 @@ func _target() -> Dictionary:
 	var me: Vector2 = _world.actor(_pid).get("position", Vector2.ZERO)
 	var place: String = _world.near_place(_pid)
 	var best := INF if place == "" else _pull(place, VillageMap.center_of(_world.map.places[place]))
-	var found := {} if place == "" else {"id": "porta", "place": place, "label": "Entrar: " + str(DataRegistry.get_def("places", place).name)}
+	var found := {} if place == "" else {"id": "porta", "place": place, "label": "%s: %s" % [DataRegistry.get_def("places", place).get("verb", "Entrar"), DataRegistry.get_def("places", place).name]}
 	for npc: String in _world.map.npcs:
 		if residents.walking(npc):
 			continue
@@ -3025,6 +3028,8 @@ func _build_village() -> void:
 	_fish = null
 	for id: String in _world.map.places:
 		var place := DataRegistry.get_def("places", id)
+		if id == BarSite.PLACE and _world.map.bar.art == "":
+			continue  # já está no desenho da cidade
 		if id == BarSite.PLACE:
 			_buildings.append(_add_piece(_world.map.bar.art, _world.map.bar.cell, _world.map.bar.size, 0, _objects))
 			continue
@@ -3059,6 +3064,7 @@ func _build_village() -> void:
 func _build_island(folder: String) -> void:
 	_falls.clear()
 	_lesson = null
+	var sharp := IslandMap.is_sharp(_world.map.region_id)
 	for piece in (_world.map as IslandMap).pieces:
 		if piece.art == IslandMap.ARCH:
 			_add_arch(folder, Vector2i((piece.position / VillageMap.TILE).round()) + Vector2i(0, 2))
@@ -3078,7 +3084,7 @@ func _build_island(folder: String) -> void:
 		(_stage if flat else _objects).add_child(s)
 		if flat:
 			_stage.move_child(s, _objects.get_index())
-		if s.texture.get_width() > 100 or (_world.map.area != "vila" and str(piece.art).begins_with("arvore")):
+		if s.texture.get_width() > 100 or (sharp and s.texture.get_height() > 40) or (_world.map.area != "vila" and str(piece.art).begins_with("arvore")):
 			_buildings.append(s)
 		elif piece.art == "poste":
 			Glow.add(s, Vector2(16, 14.0 - s.texture.get_height()))
@@ -3090,7 +3096,7 @@ func _build_island(folder: String) -> void:
 		lamp.position = Vector2(light[0], light[1])
 		_objects.add_child(lamp)
 		Glow.add(lamp, Vector2.ZERO, Color(str(light[2])), float(light[3]))
-	if _world.map.area == "vila":
+	if _world.map.area == "vila" and _world.map.region_id == _bell.REGION:
 		_lesson = MonkeyLesson.create(_stage, _objects, toast)
 
 

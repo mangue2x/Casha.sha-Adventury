@@ -51,9 +51,9 @@ func _walk_to_terminal(pid: String) -> void:
 func test_routes_follow_the_agreed_world() -> void:
 	var routes := DataRegistry.list_defs("routes")
 	routes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.order < b.order)
-	check_eq(routes.map(func(r: Dictionary) -> String: return r.id), ["vila_inicial", "igarasselva", "woodlist_old_town", "tarabajira",
+	check_eq(routes.map(func(r: Dictionary) -> String: return r.id), ["vila_inicial", "igarasselva", "jangamarelo", "woodlist_old_town", "tarabajira",
 		"ingaratus", "consetion", "ohbela_city", "hellcity", "jangateros", "itaseaca"])
-	check_eq(routes.filter(func(r: Dictionary) -> bool: return r.open).size(), 2)
+	check_eq(routes.filter(func(r: Dictionary) -> bool: return r.open).size(), 3)
 	check_eq(int(DataRegistry.get_def("routes", "jangateros").stars), 4)
 	check_eq(int(DataRegistry.get_def("regions", "jangateros").challenge), 4)
 	for r: Dictionary in routes:

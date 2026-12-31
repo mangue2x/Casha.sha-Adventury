@@ -258,6 +258,8 @@ func _free_point_near(cell: Vector2i) -> Vector2:
 
 
 static func _generate(region: String, area: String, from_seed: int, players := 1) -> VillageMap:
+	if area == "arredores" and IslandMap.exists(region) and not IslandMap.has_trail(region):
+		area = SAFE_CHECKPOINT  # a cidade sem trilha é uma área só
 	match area:
 		"masmorra":
 			return DungeonMap.generate(region, from_seed, players)
@@ -425,7 +427,9 @@ func _known_of(region: String, area: String) -> int:
 func explored_pct(region: String) -> int:
 	var sizes := {"vila": VillageMap.VILLAGE_SIZE, "arredores": VillageMap.SIZE}
 	if IslandMap.exists(region):
-		sizes = {"vila": IslandMap.size_of(region, "vila"), "arredores": IslandMap.size_of(region, "arredores")}
+		sizes = {"vila": IslandMap.size_of(region, "vila")}
+		if IslandMap.has_trail(region):
+			sizes["arredores"] = IslandMap.size_of(region, "arredores")
 	var seen := 0
 	var total := 0
 	for area: String in sizes:

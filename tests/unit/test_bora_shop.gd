@@ -259,7 +259,7 @@ func test_every_open_map_has_a_bar_within_reach() -> void:
 			var body := Rect2i(map.bar.cell, map.bar.size)
 			for cell: Vector2i in map.trees:
 				check(not body.intersects(Rect2i(cell, Vector2i(2, 2))), where + ": árvore em cima do bar")
-			check(ResourceLoader.exists("res://assets/vila/%s.png" % map.bar.art), "sem arte: " + str(map.bar.art))
+			check(map.bar.art == "" or ResourceLoader.exists("res://assets/vila/%s.png" % map.bar.art), "sem arte: " + str(map.bar.art))
 
 
 func test_fixed_maps_use_their_marker() -> void:

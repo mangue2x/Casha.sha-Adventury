@@ -117,7 +117,7 @@ static func _build(map: VillageMap, corner: Vector2i, kind: String) -> void:
 	map._fill(map.reserved, Rect2i(corner, extent + Vector2i(0, 1)))
 	map.places[PLACE] = door_of(corner, kind)
 	var front: String = FRONTS.get(map.region_id, "palha")
-	map.bar = {"cell": corner, "size": extent, "kind": kind, "art": "bora/" + front + ("_quiosque" if kind == "quiosque" else "")}
+	map.bar = {"cell": corner, "size": extent, "kind": kind, "art": "" if DataRegistry.get_def("bars", mark_id(map)).get("drawn", false) else "bora/" + front + ("_quiosque" if kind == "quiosque" else "")}
 	_join(map, map.places[PLACE])
 
 

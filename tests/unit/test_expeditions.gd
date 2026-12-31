@@ -389,6 +389,7 @@ func test_cracked_wall_opens_the_secret_room() -> void:
 			check_eq(_send(pid, "combat.use").get("error"), "fight", "parede aberta antes da luta")
 			_win(pid, beside)
 			_put(pid, cell)
+		_mod("combat").blessings.reset()  # a bênção sorteada na vitória pode ser a que mostra as salas
 		var before := MapDiscovery.progress(_map(), 0).y
 		check_eq(MapDiscovery.room_state(_map(), -1 ^ (1 << _map().features[cell].room), _map().features[cell].room), MapDiscovery.HIDDEN)
 		var chests := _cells("bau").size()

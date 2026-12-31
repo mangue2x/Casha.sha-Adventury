@@ -8,6 +8,12 @@ extends RefCounted
 ## Áreas ligadas entre si. Região nova: acrescente aqui as áreas dela.
 const LINKS := {"vila": ["arredores"], "arredores": ["vila", "masmorra"], "masmorra": ["arredores"]}
 const TITLES := {"vila": "Vila", "arredores": "Arredores", "masmorra": "Ruínas"}
+const CITIES: Array[String] = ["jangamarelo"]  # a área principal se chama Cidade
+
+
+static func title_of(map: VillageMap, other := "") -> String:
+	return "Cidade" if map.area == "vila" and map.region_id in CITIES else TITLES.get(map.area, other)
+
 ## Saída -> [ícone, nome]. Uma saída sem linha aqui usa o ícone comum.
 const EXITS := {"salao": ["portal", "Portal do salão"], "arredores": ["saida", "Saída para os arredores"],
 	"vila": ["saida", "Caminho da vila"], "masmorra": ["masmorra", "Entrada das ruínas"],

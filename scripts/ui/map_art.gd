@@ -169,6 +169,9 @@ static func _draw_land(image: Image, map: VillageMap, explored: int) -> void:
 		image.fill_rect(Rect2i(corner, Vector2i(2, 2)), colors.tree)
 	for corner in map.houses:
 		image.fill_rect(Rect2i(corner, Vector2i(3, 3)), colors.house)
+	if map is IslandMap:
+		for cell: Vector2i in (map as IslandMap).roofs:
+			image.set_pixelv(cell, colors.house)
 	if not map.bar.is_empty():
 		image.fill_rect(BarSite.solid_of(map.bar.cell, map.bar.kind), colors.house)
 	for id: String in map.places:

@@ -17,6 +17,7 @@
     {"id": "fogo_arredores", "layers": {"brasa": 0.45, "vento": 0.8}},
     {"id": "fogo_masmorra", "layers": {"caverna": 0.8, "brasa": 0.6}},
     {"id": "igarasselva_vila", "layers": {"passaros": 0.8, "mata": 0.6}},
+    {"id": "jangamarelo_vila", "layers": {"ondas": 0.7, "vento": 0.3, "passaros": 0.3}},
     {"id": "regras", "layers": {}, "every": 0.25, "fade": 1.5, "water_cells": 8, "water": 0.9, "indoors": 0.3, "indoors_hz": 700, "fight_db": -6, "menu_db": -4, "rain": 1.0, "crickets": 0.7, "birds_in_rain": 0.2}
   ]
 }

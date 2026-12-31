@@ -27,6 +27,7 @@ Ordem do GDD. As estrelas são o campo `challenge`, que nenhuma regra do jogo us
 |---|---|---|---|---|---|
 | 1 | Vila Inicial (Ardor, Ludegreens, Piratobas) | vulcânica, verde ou pesqueira | fogo, natureza ou água | 1 | os das expedições |
 | 2 | Igarasselva | mata fechada e igarapés | natureza | ❓ | Mago |
+| 3 | Jangamarelo | cidade colonial na praia | ⬜ | ❓ | ⬜ sem chefes por enquanto |
 | ❓ | Woodlist Old Town | cidade antiga de madeira, com mercado | ⬜ | ⬜ | ⬜ |
 | 3 | Tarabajira | becos dos ratos e ladrões | sombra | 2 | Ratão, o Usurpador |
 | 4 | Ingaratus | floresta selvagem | natureza | 3 | Aratus, o Guardião Ancestral |
@@ -42,6 +43,7 @@ Ordem do GDD. As estrelas são o campo `challenge`, que nenhuma regra do jogo us
 |---|---|---|---|---|---|---|
 | Vila Inicial | ✅ | ✅ três versões | ✅ | ✅ comuns | ✅ | ✅ |
 | Igarasselva | ✅ vila, trilha e masmorra | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
+| Jangamarelo | ✅ cidade, Matheus e moradores | ✅ | ✅ | ⬜ | ⬜ | ⬜ |
 | Woodlist Old Town | ⬜ | ⬜ | ✅ | ⬜ | 🔨 duas, por pergaminho | ⬜ |
 | Tarabajira | ⬜ | ✅ | ✅ | ✅ Cristal Sombrio | ✅ Adaga do Beco, Corrente Sombria | ⬜ (há um sprite de rato sem uso) |
 | Ingaratus | ⬜ | ⬜ | ✅ | ✅ Madeira Ancestral | ✅ Garra de Aroeira, Arco das Raízes | ⬜ |

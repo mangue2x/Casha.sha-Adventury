@@ -5,6 +5,7 @@ Uso: python tools/sprites/gen_mapa.py   (precisa do Pillow)
 import json
 import math
 import random
+import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -146,6 +147,7 @@ def circus(d, x, y):
 ISLES = {
     'vila_inicial': dict(ground='6fae52', sand='e3cc8c', roofs=['c8553a', '4d86c4', '4f9e58'], trees=['3f8f4a', '4fa04a'], n=(6, 9)),
     'igarasselva': dict(ground='4f9a4a', sand='d9a562', roofs=['7a4fa0', '2f7d8c'], trees=['24704a', '2f8a4f', '1f5f45'], n=(3, 20)),
+    'jangamarelo': dict(ground='7fb85a', sand='f3dca0', roofs=['d9683f', 'd9683f', '3f8fd6'], trees=['palm', 'palm', '4fa04a'], n=(6, 8)),
     'woodlist_old_town': dict(ground='8fae5a', sand='dcc28a', roofs=['9c5a34', '7a4a30', 'b8763e'], trees=['5d8f3f'], n=(11, 5)),
     'tarabajira': dict(ground='6a6078', sand='9a8c92', roofs=['4a3a66', '3a3050', '6a4a78'], trees=['4a5a50'], n=(12, 2)),
     'ingaratus': dict(ground='3f8048', sand='a99a62', roofs=[], trees=['1f5a3a', '2a6a40', '357a48'], n=(0, 20)),
@@ -165,6 +167,9 @@ def landmark(name, d, x, y, w, h):
         house(d, x + round(w * .22), y + 7, '4d86c4')
     elif name == 'igarasselva':
         arch(d, x + 1, y - 4)
+    elif name == 'jangamarelo':
+        chapel(d, x, y + 3)
+        ship(d, x + round(w * .33), y + round(h * .32))
     elif name == 'woodlist_old_town':
         circus(d, x, y + 2)
     elif name == 'tarabajira':
@@ -183,6 +188,16 @@ def landmark(name, d, x, y, w, h):
         fortress(d, x, y + 4)
     elif name == 'itaseaca':
         temple(d, x, y + 3)
+
+
+def chapel(d, x, y):
+    """Igreja branca de duas torres azuis."""
+    d.rectangle((x - 5, y - 10, x + 5, y), fill=INK)
+    d.rectangle((x - 4, y - 9, x + 4, y - 1), fill=rgb('f8f4ec'))
+    d.rectangle((x - 1, y - 4, x + 1, y - 1), fill=rgb('8a5a34'))
+    d.point((x, y - 7), fill=rgb('ffcb54'))
+    for ox in (-7, 7):
+        tower(d, x + ox, y, 'f8f4ec', '3a66c2', 11, 5)
 
 
 def ruin(d, x, y, look):
@@ -295,6 +310,8 @@ def isle(name, w, h, crowd=1.0, areas=()):
             landmark(name, d, x, y, w, h)
         elif kind == 2:
             ruin(d, x, y, RUINS[is_house])
+        elif kind == 3 and name == 'jangamarelo':
+            chapel(d, x, y)
         elif kind == 3:
             obelisk(d, x, y)
         elif kind == 4:
@@ -407,13 +424,19 @@ def bus():
 
 
 def main():
+    """Com nomes de ilhas nos argumentos, desenha só elas."""
     OUT.mkdir(parents=True, exist_ok=True)
+    only = sys.argv[1:]
     routes = json.loads((ROOT / 'data' / 'routes.json').read_text(encoding='utf8'))['entries']
     areas = {r['id']: r.get('areas', []) for r in routes}
-    for name in ISLES:
+    for name in only or ISLES:
         isle(name, 72, 52).save(OUT / f'ilha_{name}.png')
-    for name in ('vila_inicial', 'igarasselva'):  # as que já abrem ganham o mapa grande
+    for name in ('vila_inicial', 'igarasselva', 'jangamarelo'):  # as que já abrem ganham o mapa grande
+        if only and name not in only:
+            continue
         isle(name, 200, 146, 3.2, areas[name]).save(OUT / f'grande_{name}.png')
+    if only:
+        return
     parchment(400, 306).save(OUT / 'pergaminho.png')
     cloud(52, 28, 1).save(OUT / 'nuvem_0.png')
     cloud(40, 22, 5).save(OUT / 'nuvem_1.png')
