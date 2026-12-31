@@ -89,6 +89,16 @@ func _can_borrow(pid: String) -> bool:
 		and not Jokenpo.owns(_module._character().sheet(pid))
 
 
+## Na festa dele, a tela mostra o pedido e a regra de cada golpe.
+func at_party() -> bool:
+	var map: Variant = _world().map
+	return map is DungeonMap and str(map.definition().get("hall", "")) == "festa"
+
+
+static func party_middle() -> Vector2:
+	return Vector2(DungeonMap.PARTY.position) * 16.0 + DungeonMap.PARTY_MIDDLE
+
+
 func _pace() -> float:
 	return _module.difficulty().windup
 
@@ -130,7 +140,8 @@ func _begin(e: Dictionary, foe: Dictionary, act: String) -> void:
 		"rodinha":
 			queue = [[0.3, "roda", 0], [0.3 + float(s.wait) * pace, "flash", 0]]
 			end = 0.3 + float(s.wait) * pace + 0.5
-	_module.notice(e.pos + Vector2(0, 24), NAMES[act])  # em cima fica o balão
+	if not at_party():  # lá a faixa já diz
+		_module.notice(e.pos + Vector2(0, 24), NAMES[act])  # em cima fica o balão
 	e.bro.merge({"act": act, "time": 0.0, "end": end, "queue": queue, "mark": {}, "hits": 0, "early": {}}, true)
 	_module._set_state(e, _module.State.PREPARE, end)
 	e.attack = act
@@ -149,6 +160,9 @@ func _play(e: Dictionary, foe: Dictionary, dt: float) -> void:
 		"empresta":
 			if e.pose == "danca":
 				_walk(e, _at(e.hand, foe.pos), float(rules().empresta.speed), 14.0, dt)
+				for h: Dictionary in _module.brain.combat.hazards:
+					if h.kind == "giro" and h.get("king", "") == e.id and h.delay > 0.0:
+						h.pos = e.pos  # o giro vai com ele
 		"rodinha": _close_in(e)
 	if b.act != "" and b.time >= b.end:
 		_rest(e, float(rules().tired_s[b.act]))
@@ -160,6 +174,8 @@ func _step(e: Dictionary, foe: Dictionary, step: Array) -> void:
 		"botoes":
 			e.bro.mark = {}
 			var center := _at(e.hand, foe.pos)
+			if at_party():
+				center = party_middle() + Vector2(0, 14)  # os dois botões ficam na pista
 			for side: String in ["aceitar", "recusar"]:
 				var spot: Vector2 = _world().slide(center, Vector2(-float(s.apart) if side == "aceitar" else float(s.apart), 0))
 				if spot.distance_to(center) < float(s.radius) + 14.0:  # parede: o botão sobe ou desce
@@ -173,14 +189,14 @@ func _step(e: Dictionary, foe: Dictionary, step: Array) -> void:
 		"mira":
 			e.pose = "aliado"
 			e.bro.mark = _drop(e, "garrafada", _at(e.hand, foe.pos), float(s.radius), float(s.warn) * _pace(), float(s.mult))
-			e.bro.mark.merge({"follow": e.hand, "stop": float(s.stop)})
+			e.bro.mark.merge({"follow": e.hand, "stop": float(s.stop), "flat": FLAT})
 		"cai":
-			if e.pos.distance_to(e.bro.mark.pos) <= float(s.radius) + 4.0:
+			if _reach(e.pos - e.bro.mark.pos) <= float(s.radius) + 4.0:
 				_betrayed(e)
 		"mao":
 			e.pose = "toca"
 			e.bro.mark = _drop(e, "maozona", _at(e.hand, foe.pos), float(s.radius), float(s.warn) * _pace(), float(s.mult))
-			e.bro.mark.merge({"follow": e.hand, "stop": float(s.stop)})
+			e.bro.mark.merge({"follow": e.hand, "stop": float(s.stop), "flat": FLAT})
 		"enjoo":
 			e.pose = "enjoo"
 		"jato":
@@ -194,7 +210,7 @@ func _step(e: Dictionary, foe: Dictionary, step: Array) -> void:
 			e.pose = "danca"
 			_module.events.append({"type": "jo", "fx": "parte", "hand": "", "pos": _at(e.hand, foe.pos), "player": e.hand})
 		"giro":
-			_drop(e, "giro", e.pos, float(s.radius), float(s.warn) * _pace(), float(s.mult))
+			_drop(e, "giro", e.pos, float(s.radius), float(s.warn) * _pace(), float(s.mult))["flat"] = FLAT
 		"roda":
 			_circle(e)
 		"flash":
@@ -289,7 +305,7 @@ func _cling(e: Dictionary, dt: float) -> void:
 	elif e.bro.hug > 0.0:
 		e.bro.hug = -1.0
 		e.pose = "abraco"
-		_drop(e, "abraco", e.pos, float(s.hug), float(s.warn) * _pace(), float(s.mult))
+		_drop(e, "abraco", e.pos, float(s.hug), float(s.warn) * _pace(), float(s.mult))["flat"] = FLAT
 
 
 # --- Sou do Seu Time!
@@ -325,11 +341,10 @@ func _high_five(e: Dictionary) -> void:
 			if since < 0.1 and h.delay <= float(s.window) + float(s.early):
 				e.bro.early[pid] = true
 			continue
-		if since < 0.1 and not e.bro.early.has(pid) and _module.touches(pid, h.pos, float(s.radius)):
+		if since < 0.1 and not e.bro.early.has(pid) and _module.touches(pid, _module.brain.combat._nearest(h, pid), float(s.radius)):
 			_lift(e, ["maozona"])
-			_module.notice(h.pos + Vector2(0, -24), "NA MOSCA!")
 			_module.events.append({"type": "jo", "fx": "palma", "hand": "", "pos": h.pos, "player": pid})
-			e.pos = _world().slide(e.pos, h.pos.direction_to(e.pos) * float(s.knock))
+			e.pos = _world().slide(e.pos, Vector2(-1.0 if e.pos.x < h.pos.x - 4.0 else 1.0, 0.3).normalized() * float(s.knock))
 			_rest(e, float(s.open_s), "caido")
 			return
 
@@ -352,7 +367,6 @@ func _rope(e: Dictionary, dt: float) -> void:
 		e.pos = _world().slide(e.pos, e.pos.direction_to(at) * minf(over, 160.0 * dt))
 	for h: Dictionary in _module.brain.combat.hazards:
 		if h.kind == PUDDLE and h.get("king", "") == e.id and h.delay <= 0.0 and h.pos.distance_to(e.pos) < h.radius - 3.0:
-			_module.notice(e.pos + Vector2(0, -24), "Escorregou!")
 			_module.events.append({"type": "slam", "pos": e.pos, "radius": 20.0, "element": ""})
 			_rest(e, float(s.open_s), "caido")
 			return
@@ -371,7 +385,7 @@ func _spray(e: Dictionary, foe: Dictionary, i: int) -> void:
 		length += 8.0
 	e.dir = dir
 	_drop(e, "jato", e.pos + dir * (length + 14.0) / 2.0, float(s.width), float(s.warn) * _pace(), float(s.mult), 0.25, dir * (length - 14.0) / 2.0 + dir)
-	if i % 2 == 0:
+	if length >= float(s.puddle_at):
 		_drop(e, PUDDLE, e.pos + dir * minf(length, float(s.puddle_at)), float(s.puddle), float(s.warn) * _pace(), 0.0, float(s.puddle_s))
 
 
@@ -393,7 +407,6 @@ func struck(e: Dictionary) -> void:
 	e.bro.hits += 1
 	if e.bro.hits >= int(rules().empresta.hits):
 		_lift(e, ["giro"])
-		_module.notice(e.pos + Vector2(0, -24), "Devolveu!")
 		_rest(e, float(rules().empresta.open_s), "devolve")
 
 
@@ -406,7 +419,7 @@ func _circle(e: Dictionary) -> void:
 	_module.events.append({"type": "puff", "pos": e.pos})
 	var room: Dictionary = _module.room_of(e.id)
 	if not room.is_empty():
-		e.pos = VillageMap.center_of(room.rect.get_center())
+		e.pos = party_middle() if at_party() else VillageMap.center_of(room.rect.get_center())
 	for pid: String in _module.bosses.standing():  # todo mundo entra na foto
 		var gap: Vector2 = _at(pid, e.pos) - e.pos
 		if _reach(gap) > float(s.from) - WALL * 2.0:

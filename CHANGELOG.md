@@ -2,6 +2,17 @@
 
 Formato: uma seção por versão; cada módulo registra mudanças, limitações e testes.
 
+## v0.300.0 — Orlof de verdade
+
+- **O Orlof foi redesenhado:** corpo chapado, músculos só no sombreado e a parte de baixo feita de bebida escorrendo, com ondas e respingos.
+- **Tiro atravessando:** abre um furo onde a bala entra, espirra do outro lado e se fecha.
+- **Os braços dele** agora são jorros que saem do ombro e voltam para o corpo.
+- **O Comandante Olorff anda de um jeito fluido**, com passada inteira nas quatro direções.
+- A fala do Olorff some da tela quando o Orlof se levanta.
+- **Os seis ataques do Entrosa foram refeitos** e ganharam a festa, com pista, globo, banda e mesas. Ele ainda não aparece no jogo.
+- `PROTOCOL_VERSION` 140: os golpes do Entrosa mudaram de tamanho e de lugar.
+- `tests/unit/test_entrosa.gd` e `tests/unit/test_olorff.gd`.
+
 ## v0.299.0 — O Salão do Comandante
 
 - **Comandante Olorff, O Destruidor de Sonhos**, é o primeiro chefe de Igarasselva. A sala parece vazia: doze estátuas de cavaleiro e uma vermelha no centro. Examinar a estátua ou tentar sair faz ela abrir os olhos.

@@ -9,12 +9,21 @@ const STONE := preload("res://assets/enemies/olorff/pedra.png")
 const POUR := preload("res://assets/enemies/olorff/escorrido.png")
 const LIQUID := preload("res://assets/enemies/olorff/orlof.png")
 const WIDE := preload("res://assets/enemies/olorff/orlof_giro.png")
+const WALK := preload("res://assets/enemies/olorff/andar.png")        # 12 da passada, 8 da corrida, 8 parado
+const STONE_WALK := preload("res://assets/enemies/olorff/pedra_andar.png")
+const RIPPLE := preload("res://assets/shaders/orlof_furo.gdshader")
 const FONT := preload("res://assets/ui/fonte_pixel.fnt")
 const CELL := Vector2(268, 270)      # pés em (134, 220)
 const LIQUID_CELL := Vector2(360, 270)  # pés em (180, 240)
 const WIDE_CELL := Vector2(448, 270)
 const FRAMES := {"agacha": 4, "alto": 5, "cravado": 6, "voo": 7, "corre": 8, "jato": 9, "cansado": 10, "aberto": 10,
 	"ajoelha": 11, "fala": 11, "ordem": 12, "vira0": 13, "vira": 14}
+## Onde começa cada movimento na folha do Orlof, e quantos quadros tem.
+const FLOW := {"parado": [0, 8], "ergue": [8, 10], "urro": [18, 4], "soco1": [22, 11], "soco2": [33, 11], "ergue_punhos": [44, 4],
+	"martelo": [48, 2], "denso_martelo": [50, 4], "denso_gancho": [54, 4], "denso_rodada": [58, 4], "gancho": [62, 6], "derrete": [68, 5],
+	"abre_bracos": [73, 3], "anda": [76, 8]}
+const STRIDE := 36.7   # o chão que uma passada inteira percorre: 2 x 22 / 0,6 pontos finos
+const RUN := 75.0
 const DOWN := 15
 const UP := 28
 const SPIN := 41
@@ -62,6 +71,9 @@ static func pose(body: Sprite2D, e: Dictionary, now: float) -> void:
 	var moved: bool = body.position.distance_squared_to(e.pos) > 0.01
 	if moved:
 		body.set_meta("walked", now)
+		var gone: float = body.position.distance_to(e.pos)
+		if gone < 30.0:  # a passada anda com o chão, para o pé não escorregar
+			body.set_meta("road", float(body.get_meta("road", 0.0)) + gone)
 	body.position = e.pos
 	body.scale *= 0.5
 	body.flip_h = e.dir.x < 0.0
@@ -145,6 +157,8 @@ static func _armor(body: Sprite2D, e: Dictionary, now: float) -> void:
 		"agita":
 			_cell(body, BODY, FRAMES.alto, CELL)
 			body.offset.x = jitter * 2.0
+		"corre":
+			_cell(body, WALK, 12 + int(fposmod(float(body.get_meta("road", 0.0)) / RUN + now * 0.8, 1.0) * 8.0), CELL)
 		"abre":
 			var t := _time(e)
 			_cell(body, BODY, FRAMES.alto if t < 0.45 else (FRAMES.vira0 if t < 0.62 else FRAMES.vira), CELL)
@@ -161,15 +175,18 @@ static func _armor(body: Sprite2D, e: Dictionary, now: float) -> void:
 			if FRAMES.has(e.pose):
 				_cell(body, BODY, FRAMES[e.pose], CELL)
 			elif now - float(body.get_meta("walked", -1.0)) < 0.12:
-				_cell(body, BODY, [0, 4, 0, 8][int(now * 7.0) % 4], CELL)
+				_cell(body, WALK, int(fposmod(float(body.get_meta("road", 0.0)) / STRIDE, 1.0) * 12.0), CELL)
 			else:
-				_cell(body, BODY, int(now * 5.0) % 4, CELL)
+				_cell(body, WALK, 20 + int(now * 7.0) % 8, CELL)
 
 
 static func _stone(body: Sprite2D, e: Dictionary) -> void:
 	var swing := cut(e)
 	if not swing.is_empty():
 		_cell(body, STONE, 5 + roundi(swing[0] * 12.0), CELL)
+		return
+	if e.pose == "anda" and body.has_meta("road"):
+		_cell(body, STONE_WALK, int(fposmod(float(body.get_meta("road")) / STRIDE, 1.0) * 12.0), CELL)
 		return
 	_cell(body, STONE, 1 if e.pose == "anda" else 0, CELL)
 	if e.pose == "sobe_terra":  # só o que já saiu do chão
@@ -184,44 +201,79 @@ static func _liquid(body: Sprite2D, e: Dictionary, now: float) -> void:
 	body.offset = Vector2(0, -105)
 	# As folhas do Orlof olham para a esquerda.
 	body.flip_h = e.dir.x > 0.0
-	var index := int(now * 6.0) % 6
+	var move := "parado"
+	var frame := int(now * 9.0) % 8
 	match e.pose:
 		"ergue":
-			index = 6 + mini(7, int(k * 8.0))
+			move = "ergue"
+			frame = mini(9, int(k * 10.0))
 		"urro":
-			index = 14 + int(now * 12.0) % 2 if t < 1.7 else index
-		"soco1", "soco2":
-			var out: bool = t > e.span - 0.3
+			if t < 1.7:
+				move = "urro"
+				frame = int(now * 12.0) % 4
+		"soco1", "soco2":  # arma, dispara em jorro, bate e volta pingando
+			var hit: float = e.span - 0.25
 			var gap: float = e.spot.y - e.pos.y
-			var low := 0 if gap < -20.0 else (1 if gap < 0.0 else 2)
-			index = (16 if e.pose == "soco1" else 20) + (1 + low if out and t < e.span - 0.05 else 0)
+			var low := 0 if gap < -20.0 else (1 if gap < -4.0 else 2)
+			move = e.pose
+			if t < hit - 0.09:
+				frame = 0 if t < hit * 0.5 else int(now * 14.0) % 2
+			else:
+				frame = 2 + low * 3 + (0 if t < hit - 0.02 else (1 if t < hit + 0.1 else 2))
 		"ergue_punhos":
-			index = 24 if k < 0.4 else 25
+			move = "ergue_punhos"
+			frame = 3 if e.timer < 0.07 else (0 if k < 0.25 else (1 if k < 0.5 else 2))
 		"martelo":
-			index = 26
-		"denso_martelo":
-			index = 27
+			move = "martelo"
+			frame = 0 if t < 0.09 else 1
+		"denso_martelo", "denso_gancho", "denso_rodada":
+			move = e.pose
+			frame = int(now * 6.0) % 4
 		"derrete":
-			index = 33 + mini(2, int(k * 3.0))
+			move = "derrete"
+			frame = mini(4, int(k * 5.0))
+		"afunda":
+			move = "gancho"
+			frame = 3 - mini(3, int(k * 4.0))
 		"poca", "mira":
 			body.visible = false
 		"gancho":
-			index = 28 + mini(2, int(t / 0.05))
-		"afunda":
-			index = 36 + mini(2, int(k * 3.0))
-		"denso_gancho":
-			index = 31
-		"denso_rodada":
-			index = 32
+			move = "gancho"
+			frame = mini(3, int(t / 0.04)) if t < 0.2 else 3 + int(now * 10.0) % 3
 		"abre_bracos":
-			index = 40 if k < 0.35 else 39
+			move = "abre_bracos"
+			frame = mini(2, int(k * 3.5))
 		"rodada", "para":
-			var g := _arms(e)
 			body.flip_h = false
-			var near := int(roundf(fposmod(g, 360.0) / 30.0)) % 12
-			_cell(body, WIDE, 3 + near if t > 0.15 or e.pose == "para" else near % 3, WIDE_CELL)
+			var round_ := int(fposmod(_arms(e), 180.0) / 15.0) % 12
+			_cell(body, WIDE, mini(2, int(t / 0.05)) if t < 0.15 and e.pose == "rodada" else 3 + round_, WIDE_CELL)
+			_pierce(body, e, now)
 			return
-	_cell(body, LIQUID, index, LIQUID_CELL)
+		_:
+			if now - float(body.get_meta("walked", -1.0)) < 0.12:
+				move = "anda"
+	_cell(body, LIQUID, FLOW[move][0] + frame, LIQUID_CELL)
+	_pierce(body, e, now)
+
+
+## O tiro abre o corpo de verdade: o furo é transparente, e a onda corre por ele inteiro.
+static func _pierce(body: Sprite2D, e: Dictionary, now: float) -> void:
+	var list: Array[Vector4] = []
+	for hole: Array in _holes:
+		var k: float = (now - hole[2]) / HOLE_S
+		if hole[0] == e.id and k >= 0.0 and k < 1.0 and list.size() < 4:
+			list.append(Vector4(hole[1].x * 2.0, hole[1].y * 2.0, k, 1.0 if hole[1].x < 0.0 else -1.0))
+	if list.is_empty():
+		body.material = null
+		return
+	while list.size() < 4:
+		list.append(Vector4(0, 0, -1, 0))
+	if body.material == null:
+		var ink := ShaderMaterial.new()
+		ink.shader = RIPPLE
+		body.material = ink
+	body.material.set_shader_parameter("holes", list)
+	body.material.set_shader_parameter("flip", -1.0 if body.flip_h else 1.0)
 
 
 static func _arms(e: Dictionary) -> float:
@@ -306,7 +358,7 @@ static func _behind(on: Node2D, e: Dictionary, now: float) -> void:
 static func _sweep(on: Node2D, e: Dictionary, front: bool) -> void:
 	var k := Olorff.part(e) if e.pose == "rodada" else 1.0
 	var reach := (74.0 + 116.0 * smoothstep(0.0, 0.4, _time(e))) if e.pose == "rodada" else 190.0 * (1.0 - Olorff.part(e))
-	var speed := 40.0 + 100.0 * k
+	var speed := 50.0 + 95.0 * k
 	var g := _arms(e)
 	for turn: float in [0.0, 180.0]:
 		if (sin(deg_to_rad(g + turn - speed / 2.0)) > 0.0) != front:
@@ -316,9 +368,9 @@ static func _sweep(on: Node2D, e: Dictionary, front: bool) -> void:
 			var inner := PackedVector2Array()
 			for i in 17:
 				var a := deg_to_rad(g + turn - speed * (1.0 - i / 16.0))
-				var way := Vector2(cos(a), 0.4 * sin(a))
-				outer.append(Vector2(0, -50) + way * (reach + 8.0))
-				inner.append(Vector2(0, -50) + way * (reach + 8.0 - 44.0 * i / 16.0 * (1.0 - layer[2])))
+				var way := Vector2(cos(a), 0.34 * sin(a))
+				outer.append(Vector2(0, -66) + way * (reach + 8.0))
+				inner.append(Vector2(0, -66) + way * (reach + 8.0 - 44.0 * i / 16.0 * (1.0 - layer[2])))
 			strip(on, outer, inner, Color(Color(layer[0]), layer[1]))
 
 
@@ -358,11 +410,36 @@ static func _front(on: Node2D, e: Dictionary, now: float) -> void:
 		for hole: Array in _holes:
 			var k: float = (now - hole[2]) / HOLE_S
 			if hole[0] == e.id and k >= 0.0 and k < 1.0:
-				var size := 17.0 * minf(1.0, k * 5.0) * pow(1.0 - k, 0.7) + 1.0
-				on.draw_circle(hole[1] * 2.0, size + 3.0, BLUE)
-				on.draw_circle(hole[1] * 2.0, size + 2.0, WHITE)
-				on.draw_circle(hole[1] * 2.0, size, Color("06080f"))
-				splash(on, hole[1] * 2.0, k, 1.0, 12, 80.0, 3)
+				_spurt(on, hole[1] * 2.0, k, 1.0 if hole[1].x < 0.0 else -1.0)
+
+
+## A bebida que o tiro arranca do outro lado: três línguas que esticam, afinam e viram pingos.
+static func _spurt(on: CanvasItem, at: Vector2, k: float, way: float) -> void:
+	var out := Vector2(way * 18.0, at.y)
+	for i in 3:
+		var lean: float = [-0.5, 0.05, 0.42][i]
+		var far: float = [44.0, 74.0, 50.0][i] * (1.0 - pow(1.0 - minf(1.0, k * 2.6), 2.0))
+		var fat: float = [6.0, 8.0, 5.5][i] * maxf(0.0, 1.0 - k * 1.9)
+		var fall := 60.0 * k * k
+		if fat > 2.0:
+			for layer: Array in [[1.5, "2b4684"], [0.0, "dce9f9"], [-2.5, "ffffff"]]:
+				var up := PackedVector2Array()
+				var down := PackedVector2Array()
+				for j in 9:
+					var u := j / 8.0
+					var spot := out + Vector2(way * far * u, lean * far * u + fall * u * u + 3.0 * sin(u * 7.0 - k * 22.0 + i) * u)
+					var half := maxf(0.0, fat * (1.0 - u * 0.75) + layer[0])
+					up.append(spot - Vector2(0, half))
+					down.append(spot + Vector2(0, half))
+				strip(on, up, down, Color(layer[1]))
+		var luck := RandomNumberGenerator.new()
+		luck.seed = i + 11
+		for j in 5:
+			var speed := luck.randf_range(0.7, 1.7)
+			var spot := (out + Vector2(way * far * speed, lean * far * speed + luck.randf_range(-9, 9) + 95.0 * k * k)).round()
+			var size := luck.randf_range(2.0, 5.0) * (1.0 - k)
+			if k > 0.08 and size > 1.0:
+				on.draw_circle(spot, size, WHITE if j % 2 else Color("dce9f9"))
 
 
 static func _burst(on: CanvasItem, at: Vector2, k: float, tones: Array, amount: int, key: int) -> void:
@@ -487,10 +564,12 @@ static func under(on: CanvasItem, e: Dictionary, now: float) -> bool:
 				puddle(on, e.pos - e.dir * i * 7.0, 15.0 - i * 2.0, now + i)
 			puddle(on, e.pos, 23.0 + 2.0 * sin(now * 14.0), now)
 		_:
-			on.draw_set_transform(e.pos, 0.0, Vector2(1, 0.16))
-			on.draw_circle(Vector2.ZERO, 46.0, NIGHT)
-			on.draw_arc(Vector2.ZERO, 46.0, 0.0, TAU, 40, Color("7f9bc6"), 1.0)
-			on.draw_set_transform(Vector2.ZERO)
+			oval(on, e.pos + Vector2(0, 2), 47.0, Color(NIGHT, 0.8))
+			for i in 2:  # ondas que saem da poça
+				var out := fposmod(now * 0.6 + i * 0.5, 1.0)
+				on.draw_set_transform(e.pos + Vector2(0, 2), 0.0, Vector2(1, 0.2))
+				on.draw_arc(Vector2.ZERO, 40.0 + 20.0 * out, 0.0, TAU, 40, Color(PALE, 0.7 * (1.0 - out)), 1.5)
+				on.draw_set_transform(Vector2.ZERO)
 	if e.pose == "rodada":
 		on.draw_set_transform(e.pos + Vector2(0, -4), 0.0, Vector2(1, 0.45))
 		on.draw_arc(Vector2.ZERO, 98.0, 0.0, TAU, 60, Color(RED, 0.6), 1.5)
@@ -621,7 +700,7 @@ static func over(on: CanvasItem, e: Dictionary, now: float) -> void:
 		for hole: Array in _holes:
 			var age: float = now - hole[2]
 			if hole[0] == e.id and age >= 0.0 and age < 0.9:
-				word(on, e.pos + Vector2(48 * side, -58.0 - age * 7.0), "ATRAVESSOU", PALE, NIGHT)
+				word(on, e.pos + Vector2(0, -97.0 - age * 7.0), "ATRAVESSOU", PALE, NIGHT)
 				break
 		if now < _says.get(e.id, -1.0):
 			EntrosaArt.balloon(on, top + Vector2(0, -6), "Destilado nunca congela!")

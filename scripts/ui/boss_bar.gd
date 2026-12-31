@@ -43,6 +43,9 @@ const SKULL := [
 	"....#####....",
 ]
 
+const SCRIBBLE := preload("res://assets/masmorras/festa_entrosa/nome.png")  # ele risca o próprio nome
+
+var _friend := false
 var title := ""
 var epithet := ""
 var _shown := 0.0   # a vida perdida escorre atrás da barra
@@ -87,6 +90,7 @@ func refresh(e: Dictionary, delta: float) -> void:
 		_enemy = ""
 		return
 	_time += delta
+	_friend = Entrosa.is_one(e)
 	_part = clampf(float(e.hp) / maxf(1.0, float(e.max_hp)), 0.0, 1.0)
 	if e.has("syn") and e.attack == "barra":
 		_part = clampf(1.0 - e.timer, 0.0, 1.0)
@@ -122,6 +126,9 @@ func _wide(text: String, font_size: int) -> float:
 func _draw() -> void:
 	_draw_life()
 	_draw_skull()
+	if _friend:
+		draw_texture_rect(SCRIBBLE, Rect2(TEXT_LEFT - 4.0, -9.0, 201, 32), false)
+		return
 	# Nome dourado em relevo; o título vem pequeno, na mesma linha.
 	_write(title, Vector2(TEXT_LEFT, 15), 16, PX, Color("fff0b8"), GOLD_DARK)
 	if epithet != "":
@@ -149,7 +156,7 @@ func _draw_life() -> void:
 	_box(inside.position, Vector2(_steps(inside.size.x * _shown), inside.size.y), LOST)
 	# O último pixel de vida continua à vista até o chefe cair.
 	var life := maxf(PX, _steps(inside.size.x * _part))
-	var color := tone(_part)
+	var color := Color("6fe04b") if _friend and _part > 1.0 / 3.0 else tone(_part)
 	if _part <= 1.0 / 3.0 and fmod(_time, 0.6) < 0.3:
 		color = color.lightened(0.18)
 	_box(inside.position, Vector2(life, inside.size.y), color)

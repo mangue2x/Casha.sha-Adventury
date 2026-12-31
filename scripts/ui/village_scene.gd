@@ -165,6 +165,7 @@ var _room_camera := RoomCamera.new()
 var _pointers := RoomPointers.new()
 var _portals: Array[Sprite2D] = []
 var _drawn_exits := 0
+var _festa: FestaView = null  # só na festa do Entrosa
 var _salao: SalaoView = null  # só no Salão do Comandante
 var _animated: Array[Array] = []  # [Sprite2D, quadros, quadros por segundo]
 var _buildings: Array[Sprite2D] = []
@@ -769,6 +770,8 @@ func _process(delta: float) -> void:
 		portal.frame = int(_time * 6) % portal.hframes
 	_animate_village(delta)
 	_view.refresh(0.0 if hold_domain else delta)
+	if _festa != null:
+		_festa.refresh(0.0 if hold_domain else delta, _combat, _world)
 	if _salao != null:
 		_salao.refresh(0.0 if hold_domain else delta, _combat, _world)
 	_domain_scene.refresh(delta, _world)
@@ -2746,6 +2749,7 @@ func _wall_at(cell: Vector2i, parent: Node) -> Sprite2D:
 
 func _build_ground() -> void:
 	_salao = null
+	_festa = null
 	if _expedition() != null:
 		_ground = Node2D.new()
 		_stage.add_child(_ground)
@@ -2755,6 +2759,10 @@ func _build_ground() -> void:
 			_brawl = BrawlView.new()
 			_brawl.ended.connect(_end_brawl)
 			_ground.add_child(_brawl)
+			return
+		if str(_expedition().definition().get("hall", "")) == "festa":
+			_festa = FestaView.new()
+			_ground.add_child(_festa)
 			return
 		if _expedition().definition().get("hall", false):
 			_salao = SalaoView.new()
@@ -2850,6 +2858,8 @@ func _build_objects() -> void:
 	_stage.add_child(_objects)
 	if _brawl != null:
 		_brawl.dress(_objects)
+	if _festa != null:
+		_festa.dress(_objects)
 	if _salao != null:
 		_salao.dress(_objects)
 	var folder := "res://assets/tilesets/%s/" % _world.map.region_id

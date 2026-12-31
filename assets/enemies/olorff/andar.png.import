@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dri6ople0e0dx"
-path="res://.godot/imported/garrafa.png-9de430f27a5ef109df51d6dc53307685.ctex"
+uid="uid://c7j3hdeyn5vil"
+path="res://.godot/imported/andar.png-c17fc3add5753e84c6134a6fe532df04.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/effects/entrosa/garrafa.png"
-dest_files=["res://.godot/imported/garrafa.png-9de430f27a5ef109df51d6dc53307685.ctex"]
+source_file="res://assets/enemies/olorff/andar.png"
+dest_files=["res://.godot/imported/andar.png-c17fc3add5753e84c6134a6fe532df04.ctex"]
 
 [params]
 

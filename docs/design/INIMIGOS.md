@@ -160,12 +160,12 @@ Sem vida, ele derrama a última dose e volta para a parede. O Orlof se levanta c
 
 ### Entrosa, o Amigo de Todo Mundo
 
-Último chefe de Igarasselva. Ainda sem masmorra. Regras em `scripts/enemies/entrosa.gd`; números em `entrosa`, em `data/balance.json`. Cada golpe sai uma vez antes de algum voltar.
+Último chefe de Igarasselva. Ainda sem masmorra. A luta dele é numa festa (`"hall": "festa"` na expedição, desenhada por `scripts/ui/festa_view.gd`): pista, globo, banda, mesas que barram o passo e a regra de cada golpe numa faixa. Regras em `scripts/enemies/entrosa.gd`; números em `entrosa`, em `data/balance.json`. Cada golpe sai uma vez antes de algum voltar.
 
 | Golpe | O que ele faz | Como sair |
 |---|---|---|
-| **Solicitação de Amizade** | põe dois botões no chão: aceitar cura o chefe e ele gruda em você; recusar faz ele chorar; ignorar traz um meteoro | recusar e desviar das lágrimas |
-| **Sou do Seu Time!** | finge ser aliado e não toma dano; a garrafa cai em quem ele segue | levar a garrafa até ele |
+| **Solicitação de Amizade** | põe dois botões no chão: aceitar cura você, mas ele gruda e termina num abraço; recusar faz ele chorar | recusar e desviar das lágrimas |
+| **Sou do Seu Time!** | finge ser aliado e não toma dano; o Olorff, de duas garrafas, salta em cima de você | levar a marca até ele e sair |
 | **Toca Aqui!** | uma mão gigante desce | tocar na hora certa derruba ele |
 | **Tamo Junto!** | prende você numa pulseira, enjoa e vomita em volta | depois, puxar ele para a poça |
 | **Me Empresta Aí?** | pega a sua arma e gira com ela | quatro acertos de punho devolvem; ela volta sozinha no fim |

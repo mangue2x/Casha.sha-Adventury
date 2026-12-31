@@ -273,3 +273,18 @@ func test_travels_over_the_network() -> void:
 	check_eq([copy.attack, copy.pose, copy.hand], ["time", "aliado", pid])
 	check_eq(EntrosaArt.line(copy), EntrosaArt.LINES["time:aliado"])
 	_leave()
+
+
+## A festa: mesas bloqueiam, a pista fica livre, e os botões caem nela.
+func test_the_party_floor() -> void:
+	var defs: Dictionary = DataRegistry._defs.expeditions
+	defs["festa_teste"] = DataRegistry.get_def("expeditions", Olorff.HALL).merged({"id": "festa_teste", "hall": "festa", "region": ""}, true)
+	var map := DungeonMap.generate_floor("igarasselva", "festa_teste", 1, 7)
+	defs.erase("festa_teste")
+	var middle := VillageMap.cell_of(Entrosa.party_middle())
+	check(map.features.is_empty(), "a estátua do Olorff veio junto")
+	for x in range(-4, 5):
+		check(not map.blocked.has(middle + Vector2i(x, 0)), "pista tapada em %d" % x)
+	for table: Vector2 in DungeonMap.PARTY_TABLES:
+		check(map.blocked.has(VillageMap.cell_of(Entrosa.party_middle() + table + Vector2(10, 2))), "mesa sem corpo")
+	check_eq(map.reachable_from(map.spawn).size(), map.plaza.size() - map.blocked.keys().filter(func(c: Vector2i) -> bool: return map.plaza.has(c)).size(), "canto preso")

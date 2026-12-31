@@ -90,7 +90,7 @@ func lets_through(e: Dictionary, shot: Dictionary) -> bool:
 		return false
 	var struck: Dictionary = shot.get_or_add("struck", {})
 	struck[e.id] = true
-	_module.events.append({"type": "jo", "fx": "ol_furo", "hand": e.id, "pos": Vector2(clampf(shot.pos.x - e.pos.x, -14.0, 14.0), -36.0), "player": shot.owner})
+	_module.events.append({"type": "jo", "fx": "ol_furo", "hand": e.id, "pos": Vector2(-3.0 if shot.vel.x > 0.0 else 3.0, clampf(shot.pos.y - e.pos.y - 8.0, -52.0, -18.0)), "player": shot.owner})
 	if shot.element == "gelo" and e.get("cold", 0.0) <= 0.0:
 		e["cold"] = 6.0
 		_module.events.append({"type": "jo", "fx": "ol_gelo", "hand": e.id, "pos": e.pos, "player": shot.owner})

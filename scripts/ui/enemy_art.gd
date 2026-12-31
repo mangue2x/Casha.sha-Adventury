@@ -40,6 +40,13 @@ static func aura(canvas: CanvasItem, e: Dictionary, now: float) -> void:
 		if KingArt.hiding(e):
 			return
 	var size: float = float(e.def.get("radius", 8)) + 5.0 + sin(now * 4.0)
+	if Entrosa.is_one(e):  # só a sombra; o anel azul diz que agora ele é "aliado"
+		canvas.draw_set_transform(e.pos + Vector2(0, 1), 0.0, Vector2(1.0, 0.3))
+		canvas.draw_circle(Vector2.ZERO, 11.0, Color(0.02, 0.01, 0.04, 0.45))
+		if e.get("pose", "") == "aliado":
+			canvas.draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 28, Color("4fc3ff"), 1.5)
+		canvas.draw_set_transform(Vector2.ZERO)
+		return
 	canvas.draw_set_transform(e.pos + Vector2(0, 1), 0.0, Vector2(1.0, 0.5))
 	for step in 3:
 		canvas.draw_circle(Vector2.ZERO, size * (1.0 - step * 0.25), Color(FOE, 0.2))

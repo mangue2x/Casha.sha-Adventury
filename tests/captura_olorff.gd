@@ -2,7 +2,7 @@ extends Node
 ## Filma a luta do Comandante Olorff e do Orlof no salão dele, golpe por golpe.
 ##   godot --path . --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 20 res://tests/captura_olorff.tscn -- --pasta=/caminho [--so=bote]
 
-const ACTS := {"acorda": 5.0, "bote": 6.2, "saideira": 6.5, "rolha": 6.6, "guarda": 9.0, "dominio": 7.0, "dose_final": 12.0, "tiros": 4.0, "dose": 5.6, "mesa": 7.6, "rodada": 6.6}
+const ACTS := {"passo": 5.0, "nado": 4.0, "acorda": 5.0, "bote": 6.2, "saideira": 6.5, "rolha": 6.6, "guarda": 9.0, "dominio": 7.0, "dose_final": 12.0, "tiros": 3.2, "dose": 5.6, "mesa": 7.6, "rodada": 6.6}
 
 var _folder := "user://olorff"
 var _only := ""
@@ -34,7 +34,7 @@ func _ready() -> void:
 	world.open_expedition("salao_olorff", "cerveja")
 	await get_tree().create_timer(3.0).timeout
 	combat.rng.seed = 11
-	var item: Dictionary = ModuleRegistry.get_module("forge").add_weapon(_pid, "arco_das_raizes" if _only not in ["bote", "saideira", "rolha", "guarda", "dominio"] else "espada", "teste")
+	var item: Dictionary = ModuleRegistry.get_module("forge").add_weapon(_pid, "arco_das_raizes" if _only not in ["passo", "bote", "saideira", "rolha", "guarda", "dominio"] else "espada", "teste")
 	combat.loadout(_pid).weapons[int(combat.loadout(_pid).active)] = item.instance_id
 	if _only in ["", "acorda"]:
 		await _film(1.2, "dorme")
@@ -61,13 +61,13 @@ func _scene(act: String) -> void:
 	_boss.open_left = 0.0
 	if not _boss.has("ol"): combat.tick(0.05)
 	combat.commander._rest(_boss)
-	_boss.raged = act in ["tiros", "dose", "mesa", "rodada"]
+	_boss.raged = act in ["tiros", "nado", "dose", "mesa", "rodada"]
 	world.actor(_pid).position = middle + Vector2(-80, 14)
 	match act:
 		"dose_final":
 			_boss.hp = 1
 			combat.commander._change(_boss)
-		"tiros":
+		"tiros", "passo", "nado":
 			_boss.cooldown = 99.0
 		"dominio":
 			var d = combat.domain
@@ -120,5 +120,7 @@ func _walk(act: String, t: float) -> void:
 		goal = _boss.pos + Vector2(-14, 16)
 	elif act == "tiros":
 		goal = _boss.pos + Vector2(-95, 6)
+	if act in ["passo", "nado"]:  # foge em volta do salão, e ele vem andando
+		goal = SalaoView.home() + Vector2(264, 150) + Vector2(120, 60) * Vector2.from_angle(PI + t * 1.1)
 	if me.distance_to(goal) > 3.0:
 		world.actor(_pid).position = world.slide(me, me.direction_to(goal) * minf(me.distance_to(goal), 3.6))

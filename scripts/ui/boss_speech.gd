@@ -64,9 +64,16 @@ func refresh(e: Dictionary, delta: float) -> void:
 	if not e.is_empty():
 		var stage := "low" if float(e.hp) <= float(e.max_hp) * LOW_LIFE else "open"
 		var said: Array = _said.get_or_add(e.id, [])
+		if Olorff.liquid(e) and "orlof" not in said:  # o cavaleiro se foi, e a fala dele também
+			said.append_array(["open", "orlof"])
+			_left = 0.0
 		if stage not in said:
 			said.append_array(["open", stage])  # quem já está no fim não se apresenta
 			say(e.type, stage)
+			if Olorff.liquid(e):
+				_name.text = "Orlof"
+				_name.size = _name.get_minimum_size()
+				_name.position.x = floorf((size.x - _name.size.x) / 2.0)
 	visible = _left > 0.0 and not e.is_empty()
 	if visible:
 		size = _box  # a quebra da fala anterior pode ter segurado a altura

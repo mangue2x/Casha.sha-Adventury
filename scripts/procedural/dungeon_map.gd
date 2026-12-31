@@ -11,6 +11,9 @@ const BORDER := Vector2i(2, 2)
 const ARENA := "chefe_aberta"
 const ARENA_EDGE := Vector2i(4, 4)
 const HALL := Rect2i(4, 5, 33, 18)       # o salão do Comandante Olorff
+const PARTY := Rect2i(4, 8, 28, 11)      # a festa do Entrosa
+const PARTY_MIDDLE := Vector2(224, 70)   # o meio da pista, a partir do canto da sala
+const PARTY_TABLES := [Vector2(-125, -34), Vector2(-135, 42), Vector2(125, -34), Vector2(135, 42), Vector2(-196, 4), Vector2(196, 4)]
 const HALL_STATUE := Vector2i(16, 7)     # a estátua vermelha, a partir do canto dele
 const STATUE := "estatua"
 const LARGE_PCT := 35.0          # salas de luta comuns que saem do grupo grande
@@ -241,16 +244,25 @@ func _build_arena() -> void:
 ## Salão grande que parece vazio: fileiras de estátuas, uma vermelha no meio e a saída
 ## aberta. A luta só começa quando mexem na estátua ou tentam ir embora.
 func _build_hall() -> void:
-	size = HALL.end + Vector2i(4, 4)
+	var party: bool = str(definition().hall) == "festa"
+	var area := PARTY if party else HALL
+	size = area.end + Vector2i(4, 4)
 	_add_room({}, Vector2i.ZERO)
 	rooms[0].kind = "chefe"
 	rooms[0].last = true
-	rooms[0].rect = HALL
-	_fill(plaza, HALL)
+	rooms[0].rect = area
+	_fill(plaza, area)
 	for y in size.y:
 		for x in size.x:
 			if not plaza.has(Vector2i(x, y)):
 				blocked[Vector2i(x, y)] = true
+	if party:
+		for spot: Vector2 in PARTY_TABLES:
+			for side: float in [-10.0, 10.0]:
+				blocked[area.position + Vector2i(((PARTY_MIDDLE + spot + Vector2(side, 2)) / 16.0).floor())] = true
+		spawn = area.position + Vector2i(14, 9)
+		exits = {"retorno": area.position + Vector2i(14, 10)}
+		return
 	for foot: Vector2 in Olorff.PEDESTALS:
 		var cell := HALL.position + Vector2i((foot / 16.0).floor())
 		blocked[cell] = true

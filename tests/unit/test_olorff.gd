@@ -215,3 +215,19 @@ func test_first_of_igarasselva_and_no_one_loses_the_mage() -> void:
 	check_eq(ids, [Olorff.HALL, "masmorra_mago", "corte_jokenpo"])
 	check(ids.all(func(id: String) -> bool: return DataRegistry.get_def("expeditions", id).get("boss", "") != Entrosa.TYPE), "o Entrosa vazou")
 	_leave()
+
+
+## A fala do cavaleiro some quando o líquido toma o lugar dele.
+func test_his_line_goes_away_with_him() -> void:
+	var speech := BossSpeech.new()
+	var e := {"id": "x", "type": Olorff.TYPE, "hp": 100, "max_hp": 100, "raged": false}
+	speech.refresh(e, 0.1)
+	check(speech.visible, "não falou")
+	e.raged = true
+	speech.refresh(e, 0.1)
+	check(not speech.visible, "a fala ficou na tela")
+	e.hp = 1
+	speech.refresh(e, 0.1)
+	check(speech.visible, "não disse a última")
+	check_eq(speech._name.text, "Orlof")
+	speech.free()

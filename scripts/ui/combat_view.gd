@@ -92,6 +92,7 @@ func _draw_ground() -> void:
 			EnemyArt.aura(ground, e, _time)
 		if not e.elite.is_empty():
 			EliteArt.floor(ground, e, _time)
+	EntrosaArt.puddles(ground, _combat.brain.combat.hazards)
 	for h: Dictionary in _combat.brain.combat.hazards:
 		EnemyArt.hazard(ground, h, _time)
 	var wave: Dictionary = _combat.waves.view
@@ -428,7 +429,7 @@ func _new_enemy(e: Dictionary) -> Node2D:
 	body.add_child(back)
 	bodies.add_child(body)
 	var strong: bool = e.def.sprite in Hd.PEOPLE and e.def.get("elite", false)
-	body.material = EnemyArt.outline(EnemyArt.STRONG if strong else EnemyArt.FOE)
+	body.material = null if Entrosa.is_one(e) else EnemyArt.outline(EnemyArt.STRONG if strong else EnemyArt.FOE)
 	return body
 
 
@@ -585,6 +586,9 @@ func _show_fact(fact: Dictionary) -> void:
 		"mend":
 			_text("+" + CharacterRules.hearts_text(fact.amount), fact.pos + Vector2(0, -10), EnemyArt.HEAL)
 		"immune":
+			for e: Dictionary in _combat.enemies.values():
+				if Entrosa.is_one(e) and e.pos.distance_to(fact.pos) < 4.0:
+					EntrosaArt.poked(e)
 			_text("Nem doeu!", fact.pos, Color("b98cff"))
 		"dodge":
 			_text("Esquivou!", fact.pos, Color("9ce6d1"))

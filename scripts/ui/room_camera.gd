@@ -34,6 +34,9 @@ func follow(map: DungeonMap, me: Dictionary, enemies: Dictionary, dt: float, scr
 				goal = e.pos + Vector2(0, -28) - me.position
 			elif Olorff.is_one(e) and e.hp > 0:  # ele é alto: a cabeça precisa caber na tela
 				goal = ((e.pos + Vector2(0, -64 if e.raged else -40) - me.position) * 0.6).clamp(Vector2(-105, -42), Vector2(105, 45))
+	if map != null and not me.is_empty() and str(map.definition().get("hall", "")) == "festa":  # a pista fica no meio da tela
+		var eye := FestaView.middle() + Vector2(0, -28)
+		goal = eye + (((me.position as Vector2) - eye - Vector2(0, 45)) * 0.4).clamp(Vector2(-90, -5), Vector2(90, 34)) - me.position
 	var step := 1.0 - exp(-SPEED * dt)
 	offset = offset.lerp(goal, step) if map != null else Vector2.ZERO
 	zoom = lerpf(zoom, far, step) if absf(zoom - far) > 0.004 else far
